@@ -1869,33 +1869,33 @@ function validateSynopsisQuality(shows) {
   for (const show of shows) {
     // BRO-4856: provenance stamp must be a known writer (unstamped legacy rows are allowed).
     const srcProblem = synopsisSourceProblem(show);
-    if (srcProblem) { error(`Show "${show.title}" (${show.id}) ${srcProblem}`); issues++; } // armed BRO-9464 (clean week after BRO-4856)
+    if (srcProblem) { error(`Show "${show.title}" (${show.id}) ${srcProblem}`); issues++; } // armed BRO-9464 (clean week after BRO-4856) // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
     if (!show.synopsis) continue;
 
     if (accessibilityPattern.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis contains accessibility text`);
+      error(`Show "${show.title}" (${show.id}) synopsis contains accessibility text`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     if (show.synopsis.length < 30) {
-      error(`Show "${show.title}" (${show.id}) synopsis is very short (${show.synopsis.length} chars)`);
+      error(`Show "${show.title}" (${show.id}) synopsis is very short (${show.synopsis.length} chars)`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     if (/,\s*$/.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis ends mid-sentence (trailing comma)`);
+      error(`Show "${show.title}" (${show.id}) synopsis ends mid-sentence (trailing comma)`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     // Wiki markup remnants
     if (/\{\{|\}\}|\[\[|\]\]|\|\s*\w+\s*=/.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis contains wiki markup`);
+      error(`Show "${show.title}" (${show.id}) synopsis contains wiki markup`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     // Wikipedia disambiguation page content
     if (/may refer to:/i.test(show.synopsis.substring(0, 200))) {
-      error(`Show "${show.title}" (${show.id}) synopsis is a disambiguation page`);
+      error(`Show "${show.title}" (${show.id}) synopsis is a disambiguation page`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
@@ -1906,25 +1906,25 @@ function validateSynopsisQuality(shows) {
     // regex here (its FP history lives in scripts/lib/synopsis-validation.js).
     // ERROR not warn: a refusal is never a valid synopsis.
     if (detectRefusalPattern(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis is an LLM refusal, not a synopsis — delete it or write a real one`);
+      error(`Show "${show.title}" (${show.id}) synopsis is an LLM refusal, not a synopsis — delete it or write a real one`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     // Film description instead of stage show
     if (/^.{0,30}is a \d{4} American .* film/i.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis describes a film, not a stage show`);
+      error(`Show "${show.title}" (${show.id}) synopsis describes a film, not a stage show`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     // Song list instead of plot
     if (/^Act [12I]/i.test(show.synopsis) && /[""\u201C\u201D][^"""\u201C\u201D]+[""\u201C\u201D]\s*[-–—]\s*/.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis is a song list, not a plot summary`);
+      error(`Show "${show.title}" (${show.id}) synopsis is a song list, not a plot summary`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     // Scraped page chrome (cookie banner) saved as the synopsis — BRO-4853.
     if (SCRAPED_PAGE_CHROME_RE.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis is scraped page chrome (cookie banner / JS notice)`);
+      error(`Show "${show.title}" (${show.id}) synopsis is scraped page chrome (cookie banner / JS notice)`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
@@ -1932,21 +1932,21 @@ function validateSynopsisQuality(shows) {
     // synopsis (Linda Vista -> Buena Vista Social Club) — BRO-4853.
     const ledeSubject = ledeTitleMismatch(show);
     if (ledeSubject) {
-      error(`Show "${show.title}" (${show.id}) synopsis is about "${ledeSubject.slice(0, 60)}", not this show`);
+      error(`Show "${show.title}" (${show.id}) synopsis is about "${ledeSubject.slice(0, 60)}", not this show`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 
     // Tony category claim ("won Best Play revival") not backed by awards.json for
     // the show or its lineage — BRO-4853 (Other Desert Cities, Fela!). Armed to error() in BRO-9464.
     for (const claim of checkAwardClaims(show, { awardsByShow, showsById }).unsupported) {
-      error(`Show "${show.title}" (${show.id}) synopsis claims a Tony win for Best ${claim.category} that awards.json does not show: "${claim.sentence.slice(0, 90)}"`);
+      error(`Show "${show.title}" (${show.id}) synopsis claims a Tony win for Best ${claim.category} that awards.json does not show: "${claim.sentence.slice(0, 90)}"`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
   }
 
   // One long sentence on unrelated titles = a synopsis landed on the wrong show.
   for (const hit of findSharedSentences(shows)) {
-    error(`Synopsis sentence shared by unrelated shows (${hit.ids.join(', ')}): "${hit.sentence.slice(0, 80)}"`);
+    error(`Synopsis sentence shared by unrelated shows (${hit.ids.join(', ')}): "${hit.sentence.slice(0, 80)}"`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
     issues++;
   }
 
