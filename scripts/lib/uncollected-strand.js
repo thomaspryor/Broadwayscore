@@ -118,6 +118,16 @@ function normUrl(u) {
   return String(u || '').trim().toLowerCase().replace(/#.*$/, '').replace(/\/+$/, '');
 }
 
+// BRO-9778: the same article reached as http/https, with or without www., or with tracking
+// params (utm_*, fbclid, gclid) is one URL. Other query params stay: WordPress ?p=123 names an article.
+function looseUrlKey(u) {
+  const base = normUrl(u);
+  const m = base.match(/^(?:https?:\/\/)?(?:www\.)?([^?]*)(?:\?(.*))?$/);
+  if (!m) return base;
+  const kept = (m[2] || '').split('&').filter(p => p && !/^(?:utm_[^=]*|fbclid|gclid)(?:=|$)/.test(p));
+  return (m[1].replace(/\/+$/, '')) + (kept.length ? `?${kept.join('&')}` : '');
+}
+
 /**
  * BRO-7901: a never-attempted stub whose URL is already held by ANOTHER file in
  * the same show folder that WAS attempted (fetched, judged, quarantined) is a
@@ -138,11 +148,11 @@ function wasFetched(r) {
 // Only assessShow/findAgedStubs call this, never hasTerminalVerdict: the opening-night
 // poller (poller-needs-collection.js) also uses hasTerminalVerdict on already-attempted files.
 function urlAlreadyHandledBySibling(review, siblings) {
-  const key = normUrl(review.url);
+  const key = looseUrlKey(review.url);
   if (!key || !siblings) return false;
   for (const other of siblings.values()) {
     if (!other || other === review || !other.url) continue;
-    if (normUrl(other.url) !== key) continue;
+    if (looseUrlKey(other.url) !== key) continue;
     if (wasFetched(other)) return true;
   }
   return false;
@@ -355,7 +365,7 @@ function assessShow(show, files, { nowMs, maxAgeHours = DEFAULT_MAX_AGE_HOURS, s
   let oldestCountedAge = 0;
   for (const { file, review } of files || []) {
     if (review && review.url && !isOtherProductionEvidence(show, review)) {
-      discoveredUrls.add(normUrl(review.url));
+      discoveredUrls.add(looseUrlKey(review.url));
       const age = strandAgeHours(review, nowMs);
       oldestCountedAge = Math.max(oldestCountedAge, age === null || age < 0 ? Infinity : age);
       // Only a file the collector WILL fetch is pending: duplicates, sibling-fetched URLs and
@@ -507,6 +517,7 @@ function staleBlackoutKeys(conditions, blackoutShowIds) {
 
 module.exports = {
   loadSiteReviewCounts,
+  looseUrlKey,
   findAgedStubs,
   AGED_STUB_MAX_AGE_HOURS,
   staleBlackoutKeys,
