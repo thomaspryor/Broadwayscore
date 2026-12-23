@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-23T10:18:30.271Z",
+  "generatedAt": "2026-12-23T11:01:15.720Z",
   "windowDays": 1095,
-  "targets": 49,
-  "auditedThisRun": 43,
-  "carriedForward": 3208,
+  "targets": 14,
+  "auditedThisRun": 14,
+  "carriedForward": 3237,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 718,
     "missingCurrentRun": 1862,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 888,
+    "totalFlaggedMisses": 889,
     "totalRecoverable": 42,
     "totalRecovered": 121,
-    "humanExcluded": 57,
-    "automatedExcluded": 930,
+    "humanExcluded": 58,
+    "automatedExcluded": 928,
     "automatedExcludedListed": 728,
-    "priorProductionCitations": 9938
+    "priorProductionCitations": 9942
   },
   "results": [
     {
@@ -87521,7 +87521,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -87780,7 +87781,7 @@
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "bill-w-and-dr-bob-regional-2024",
@@ -104723,7 +104724,7 @@
         "liveCount": 19,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-09T06:58:23.446Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "catch-as-catch-can-regional-2026",
@@ -133036,7 +133037,7 @@
         "liveCount": 0,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-09T07:55:38.995Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "cygnets-a-magical-holiday-regional-2026",
@@ -250161,7 +250162,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "hugo-marchand-artists-at-the-center-off-broadway-2026",
@@ -260894,10 +260895,8 @@
         "https://stageraw.com/stage-raw-review-inspecting-carol/",
         "https://stagescenela.com/2026/12/inspecting-carol",
         "https://stageraw.com/stage-raw-review-inspecting-carol",
-        "https://www.theatreinla.com/inspecting-carol",
-        "https://www.seattleschild.com/a-parents-review-inspecting-carol-at-seattle-repertory-theatre/",
-        "https://www.backstage.com/magazine/article/review-inspecting-carol-26836",
         "https://stagescenela.com/2026/12/inspecting-carol/",
+        "https://www.theatreinla.com/inspecting-carol",
         "https://variety.com/legit/reviews/inspecting-carol-2-1200519738",
         "https://variety.com/legit/reviews/inspecting-carol-1200455937"
       ],
@@ -260947,95 +260946,14 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Inspecting Carol\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Inspecting Carol\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Inspecting Carol\" review group",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 15,
-        "byReason": {
-          "non-review-host": 7,
-          "roundup-page": 2,
-          "no-review-evidence": 3,
-          "tag-index-page": 2,
-          "bare-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.seattleschild.com/a-parents-review-inspecting-carol-at-seattle-repertory-theatre/",
-          "host": "seattleschild.com",
-          "knownOutletId": "seattles-child",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2012-12-10"
-        },
-        {
-          "url": "https://www.backstage.com/magazine/article/review-inspecting-carol-26836",
-          "host": "backstage.com",
-          "knownOutletId": "backstage",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2005-12-09"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
@@ -261067,7 +260985,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://variety.com/legit/reviews/inspecting-carol-1200455937",
@@ -261082,7 +261000,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -261160,22 +261078,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.seattleschild.com/a-parents-review-inspecting-carol-at-seattle-repertory-theatre/",
-            "host": "seattleschild.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.backstage.com/magazine/article/review-inspecting-carol-26836",
-            "host": "backstage.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "instructions-for-a-teenage-armageddon-west-end-2024",
@@ -264785,7 +264692,7 @@
         "https://www.classicalsource.com/concert/english-national-opera-glucks-iphigenie-en-tauride-christine-rice-jacques-imbrailo-nick-pritchard-directed-by-lyndsey-turner-conducted-by-david-bates/"
       ],
       "dirFiles": 21,
-      "dirClean": 18,
+      "dirClean": 17,
       "inReviewsJson": 17,
       "missing": [
         {
@@ -264865,6 +264772,35 @@
       ],
       "flaggedMisses": [
         {
+          "url": "https://cherylmarkosky.com/2026/11/09/london-theatre-review-iphigenie-en-tauride-english-national-opera-london-coliseum/",
+          "host": "cherylmarkosky.com",
+          "knownOutletId": "cherylmarkosky",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "cherylmarkosky--cherylmarkosky.json",
+              "flag": "nonReview",
+              "urlInDir": "https://cherylmarkosky.com/2026/11/09/london-theatre-review-iphigenie-en-tauride-english-national-opera-london-coliseum/"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
           "url": "https://www.telegraph.co.uk/iphigenie-en-tauride-english-national-opera-review",
           "host": "telegraph.co.uk",
           "knownOutletId": "sunday-telegraph",
@@ -264924,50 +264860,7 @@
         }
       ],
       "citedNoUrl": [],
-      "weReference": {
-        "rowCount": 0,
-        "sources": {
-          "westendtheatre": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "theatre-reviews": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "lbo-roundup": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "bestoftheatre": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "fetchErrors": 0
-          },
-          "thestage-archive": {
-            "found": false,
-            "rows": 0,
-            "emptyParse": false,
-            "error": null,
-            "passive": true
-          }
-        },
-        "allSourcesFailed": false,
-        "currentRunRows": 0,
-        "corroborated": 0,
-        "perSource": {}
-      },
+      "weReference": null,
       "serpCensus": {
         "ran": false,
         "reason": "out-of-window"
@@ -265053,12 +264946,6 @@
             "firstSeenAt": "2026-11-08T14:40:52.741Z"
           },
           {
-            "url": "https://cherylmarkosky.com/2026/11/09/london-theatre-review-iphigenie-en-tauride-english-national-opera-london-coliseum/",
-            "outletId": "cherylmarkosky.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-09T21:35:25.011Z"
-          },
-          {
             "url": "https://bachtrack.com/review-iphigenie-en-tauride-turner-bates-rice-imbrailo-english-national-opera-november-2026",
             "outletId": "bachtrack.com",
             "state": "live",
@@ -265112,11 +264999,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 6,
-        "candidateCount": 10
+        "excluded": [
+          {
+            "url": "https://cherylmarkosky.com/2026/11/09/london-theatre-review-iphigenie-en-tauride-english-national-opera-london-coliseum/",
+            "host": "cherylmarkosky.com",
+            "reason": "collected-and-excluded"
+          }
+        ],
+        "liveCount": 5,
+        "candidateCount": 9
       },
-      "computedAt": "2026-12-09T06:58:23.446Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "iphigenie-en-tauride-west-end-2026",
@@ -308593,15 +308486,14 @@
         "https://www.wsj.com/arts-culture/theater/lincoln-in-the-bardo-review-an-opera-of-presidential-grief-83cfed8b",
         "https://bachtrack.com/es_ES/review-mazzoli-lincoln-in-the-bardo-blain-cruz-mattei-metropolitan-opera-new-york-october-2026",
         "https://www.vulture.com/article/opera-review-lincoln-in-the-bardo-mazzoli-metropolitan.html",
-        "https://parterre.com/broadcast/109263/lincoln-in-the-bardo/",
         "https://operawire.com/dua-lipa-attends-metropolitan-operas-lincoln-in-bardo/",
         "https://slippedisc.com/2026/10/lincoln-in-the-bardo-first-review-from-the-met/",
         "https://www.nytimes.com/video/t-magazine/100000011202398/live-from-the-10th-floor-lincoln-in-the-bardo.html",
         "https://www.nytimes.com/2026/09/18/arts/music/missy-mazzoli-lincoln-in-the-bardo-met-opera.html"
       ],
       "dirFiles": 43,
-      "dirClean": 17,
-      "inReviewsJson": 16,
+      "dirClean": 18,
+      "inReviewsJson": 17,
       "missing": [
         {
           "url": "https://operawire.com/dua-lipa-attends-metropolitan-operas-lincoln-in-bardo/",
@@ -308630,44 +308522,19 @@
           "count": 1
         },
         {
+          "host": "parterre.com",
+          "count": 1
+        },
+        {
           "host": "seenandheard-international.com",
+          "count": 1
+        },
+        {
+          "host": "wisemusicclassical.com",
           "count": 1
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://parterre.com/broadcast/109263/lincoln-in-the-bardo/",
-          "host": "parterre.com",
-          "knownOutletId": "parterre-box",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "parterre-box--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://parterre.com/broadcast/109263/lincoln-in-the-bardo/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://slippedisc.com/2026/10/lincoln-in-the-bardo-first-review-from-the-met/",
           "host": "slippedisc.com",
@@ -308923,17 +308790,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://parterre.com/broadcast/109263/lincoln-in-the-bardo/",
-            "host": "parterre.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 11,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-09T06:58:23.446Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "linda-vista-2019",
@@ -344062,6 +343923,7 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [
+        "https://playbill.com/article/reviews-critics-are-weighing-in-on-new-jason-robert-brown-taylor-mac-musical-midnight-in-the-garden-of-good-and-evil",
         "https://www.broadwayworld.com/article/Review-Roundup-Critics-Sound-Off-On-MIDNIGHT-IN-THE-GARDEN-OF-GOOD-AND-EVIL-at-Goodman-Theatre-20240709"
       ],
       "aggregatorListedUrls": [
@@ -344172,13 +344034,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 263,
+        "count": 387,
         "byReason": {
-          "aggregator-internal-nav": 190,
-          "not-http-url": 41,
-          "aggregator-section-root": 4,
-          "non-review-host": 27,
-          "podcast-episode": 1
+          "non-review-host": 44,
+          "not-http-url": 49,
+          "aggregator-internal-nav": 273,
+          "aggregator-section-root": 8,
+          "production-database-listing": 11,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
@@ -344190,15 +344053,15 @@
           "host": "suntimes.com",
           "outletId": "chicago-sun-times",
           "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "midnight-in-the-garden-of-good-and-evil-regional-2024: https://chicago.suntimes.com/theater/2024/07/09/midnight-in-the-garden-of-good-and-evil-review-goodman-theatre-chicago is already owned by n-a-off-broadway-2024 — one of the two is contaminated. Inspect data/review-texts/n-a-off-broadway-2024/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+          "reason": null
         }
       ],
       "ingestSkippedByCap": [],
@@ -344246,7 +344109,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-09T10:46:08.901Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "midnight-in-the-toyshop-west-end-2026",
@@ -403878,10 +403741,11 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.thetimes.com/culture/theatre-dance/article/theatre-review-the-jungle-pinocchio-a-christmas-carol-rapunzel-the-twilight-zone-93gt9dtsv",
-        "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
         "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
-        "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
+        "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+        "https://southlondon.co.uk/area/southwark/review-pinocchio-at-the-globe/",
         "https://www.pinkprincetheatre.com/post/review-pinocchio-shakespeare-s-globe",
+        "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
         "https://www.londontheatre1.com/reviews/pinocchio-shakespeares-globe/",
         "https://southlondon.co.uk/area/southwark/review-pinocchio-the-globe/",
         "https://www.timewellspentmag.com/post/review-pinocchio-at-the-globe",
@@ -404127,12 +403991,72 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Pinocchio - Globe\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Pinocchio - Globe\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Pinocchio - Globe\" review globe",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Pinocchio - Globe Globe Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "write-path-blocked": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -404183,28 +404107,34 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
-            "outletId": "londontheatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-07T22:13:44.894Z"
-          },
-          {
             "url": "https://www.allthatdazzles.co.uk/post/review-pinocchio-shakespeare-s-globe-1",
             "outletId": "allthatdazzles.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-07T22:13:44.894Z"
           },
           {
-            "url": "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
-            "outletId": "whatsgoodtodo.com",
+            "url": "https://www.londontheatre.co.uk/reviews/pinocchio-review-shakespeares-globe-2026",
+            "outletId": "londontheatre.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-19T22:05:58.985Z"
+            "firstSeenAt": "2026-12-07T22:13:44.894Z"
+          },
+          {
+            "url": "https://southlondon.co.uk/area/southwark/review-pinocchio-at-the-globe/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T11:01:15.720Z"
           },
           {
             "url": "https://www.pinkprincetheatre.com/post/review-pinocchio-shakespeare-s-globe",
             "outletId": "pinkprincetheatre.com",
             "state": "live",
             "firstSeenAt": "2026-12-08T07:38:18.873Z"
+          },
+          {
+            "url": "https://whatsgoodtodo.com/pinocchio-at-the-globe-theatre-review/",
+            "outletId": "whatsgoodtodo.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T22:05:58.985Z"
           },
           {
             "url": "https://www.londontheatre1.com/reviews/pinocchio-shakespeares-globe/",
@@ -404237,7 +404167,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -449315,7 +449245,8 @@
       "previewsStartDate": "2024-06-29",
       "aggregatorArticles": [
         "https://www.broadwayworld.com/article/Review-Roundup-What-Did-the-Critics-Think-of-SLAVE-PLAY-on-Broadway-Updating-Live-20191006",
-        "https://www.broadwayworld.com/article/Review-Roundup-SLAVE-PLAY-Arrives-in-London-20240711"
+        "https://www.broadwayworld.com/article/Review-Roundup-SLAVE-PLAY-Arrives-in-London-20240711",
+        "https://www.broadwayworld.com/article/Review-Roundup-Read-the-Reviews-For-New-York-Theatre-Workshops-SLAVE-PLAY-20181210"
       ],
       "aggregatorListedUrls": [
         "https://www.nytimes.com/2019/10/06/theater/slave-play-review-broadway.html",
@@ -449344,9 +449275,13 @@
         "https://www.londontheatre1.com/reviews/slave-play-noel-coward-theatre-review/",
         "https://inews.co.uk/culture/arts/slave-play-review-3161647",
         "https://www.express.co.uk/entertainment/theatre/1921478/Kit-Harington-Slave-play-review-noel-coward-theatre-london",
+        "https://www.nytimes.com/2018/12/09/theater/slave-play-review-jeremy-o-harris.html",
+        "https://www.thedailybeast.com/what-makes-jeremy-o-harris-slave-play-such-a-powerful-play-about-racism",
+        "https://www.hollywoodreporter.com/review/slave-play-theater-1167768",
+        "https://www.thewrap.com/slave-play-theater-review-jeremy-harris-teyonah-parris-trigger-warning/",
         "https://www.jewishnews.co.uk/review-slave-play-noel-coward-theatre/"
       ],
-      "dirFiles": 30,
+      "dirFiles": 31,
       "dirClean": 19,
       "inReviewsJson": 25,
       "missing": [
@@ -449557,6 +449492,58 @@
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2018/12/09/theater/slave-play-review-jeremy-o-harris.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Read-the-Reviews-For-New-York-Theatre-Workshops-SLAVE-PLAY-20181210"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thedailybeast.com/what-makes-jeremy-o-harris-slave-play-such-a-powerful-play-about-racism",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Read-the-Reviews-For-New-York-Theatre-Workshops-SLAVE-PLAY-20181210"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/slave-play-theater-1167768",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Read-the-Reviews-For-New-York-Theatre-Workshops-SLAVE-PLAY-20181210"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/slave-play-theater-review-jeremy-harris-teyonah-parris-trigger-warning/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Read-the-Reviews-For-New-York-Theatre-Workshops-SLAVE-PLAY-20181210"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
         }
       ],
       "dirOnly": [
@@ -449623,14 +449610,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 576,
+        "count": 891,
         "byReason": {
-          "aggregator-internal-nav": 398,
-          "not-http-url": 109,
-          "aggregator-section-root": 8,
-          "non-review-host": 55,
-          "roundup-page": 5,
-          "podcast-episode": 1
+          "non-review-host": 76,
+          "not-http-url": 167,
+          "aggregator-internal-nav": 636,
+          "aggregator-section-root": 12
         }
       },
       "dedupedVariants": [],
@@ -449638,6 +449623,10 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-What-Did-the-Critics-Think-of-SLAVE-PLAY-on-Broadway-Updating-Live-20191006",
           "publishDate": "2019-10-06"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Read-the-Reviews-For-New-York-Theatre-Workshops-SLAVE-PLAY-20181210",
+          "publishDate": "2018-12-10"
         }
       ],
       "automatedExcludedListed": 1,
@@ -449754,6 +449743,34 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2018/12/09/theater/slave-play-review-jeremy-o-harris.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thedailybeast.com/what-makes-jeremy-o-harris-slave-play-such-a-powerful-play-about-racism",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/slave-play-theater-1167768",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/slave-play-theater-review-jeremy-harris-teyonah-parris-trigger-warning/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
         }
       ],
       "ingestResults": [],
@@ -449844,7 +449861,7 @@
         "liveCount": 10,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-09T10:46:08.901Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "sleeping-beauty-york-royal-regional-2025",
@@ -456365,7 +456382,6 @@
       "category": "off-broadway",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.nbcnewyork.com/video/entertainment/the-scene/new-york-live/tiffany-talks-spandex-the-musical-cooking-soundtracking-stranger-things/6529115/",
         "https://www.nytimes.com/2026/08/22/theater/tiffany-darwish-spandex-musical.html"
       ],
       "dirFiles": 7,
@@ -456421,39 +456437,7 @@
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
-      "unextractable": [
-        {
-          "url": "https://www.nbcnewyork.com/video/entertainment/the-scene/new-york-live/tiffany-talks-spandex-the-musical-cooking-soundtracking-stranger-things/6529115/",
-          "host": "nbcnewyork.com",
-          "knownOutletId": "nbcny",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "zeroCharAttempts": 3
-        }
-      ],
-      "ingestResults": [
-        {
-          "url": "https://www.nbcnewyork.com/video/entertainment/the-scene/new-york-live/tiffany-talks-spandex-the-musical-cooking-soundtracking-stranger-things/6529115/",
-          "host": "nbcnewyork.com",
-          "outletId": "nbcny",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": true,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
-        }
-      ],
-      "ingestSkippedByCap": [],
+      "unextractable": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -456480,7 +456464,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-09T06:58:23.446Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "spare-parts-off-broadway-2026",
@@ -480558,7 +480542,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-09T06:58:23.446Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "texas-sodomy-regional-2026",
@@ -584180,7 +584164,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
@@ -596251,16 +596235,14 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
         "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
-        "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
-        "https://www.londontheatredirect.com/pantomime/tinderella-tickets",
-        "https://www.britishtheatreguide.info/news/tinderella-panto-fun-down-by-17482",
         "https://www.thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
         "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
         "https://playstosee.com/reviews/tinderella/",
         "https://www.curtaincallreviews.co.uk/tinderella",
-        "https://www.britishtheatreguide.info/tinderella-cin-above-the-stag-12348"
+        "https://www.britishtheatreguide.info/tinderella-cin-above-the-stag-12348",
+        "https://www.londontheatredirect.com/pantomime/tinderella-tickets",
+        "https://www.britishtheatreguide.info/news/tinderella-panto-fun-down-by-17482"
       ],
       "dirFiles": 9,
       "dirClean": 5,
@@ -596281,39 +596263,6 @@
       ],
       "dirOnly": [],
       "flaggedMisses": [
-        {
-          "url": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
-          "host": "loureviews.blog",
-          "knownOutletId": "loureviews",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "loureviews--louise-penn.json",
-              "flag": "clean",
-              "urlInDir": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://www.londontheatredirect.com/pantomime/tinderella-tickets",
           "host": "londontheatredirect.com",
@@ -596389,7 +596338,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -596419,84 +596369,14 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Tinderella\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Tinderella\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Tinderella\" review riverside",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Tinderella Riverside Studios review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Tinderella Riverside Studios review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Tinderella Riverside Studios review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 7,
-          "tag-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2023-11-29"
-        }
-      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "ingestResults": [
@@ -596597,22 +596477,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
-            "host": "theatreandtonic.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
-            "host": "loureviews.blog",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-22T23:02:15.779Z"
+      "computedAt": "2026-12-23T11:01:15.720Z"
     },
     {
       "showId": "tiny-beautiful-things-off-broadway-2016",
@@ -641528,34 +641397,23 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-23T10:18:30.271Z",
+    "at": "2026-12-23T11:01:15.720Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "finn-off-broadway-2026",
-      "the-little-match-girl-off-west-end-2026",
-      "the-parlour-of-deceptions-off-broadway-2026",
-      "rent-san-regional-2026",
-      "abigails-party-west-end-2026",
-      "death-of-a-salesman-2026",
-      "jerker-off-west-end-2026",
-      "the-pianist-off-west-end-2026"
+      "pinocchio-globe-off-west-end-2026",
+      "lincoln-in-the-bardo-off-broadway-2026",
+      "midnight-in-the-garden-of-good-and-evil-regional-2024"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "fourteen-again-off-west-end-2026",
-      "the-christmas-schooner-regional-2026",
-      "13-going-on-30-toronto-regional-2026"
+      "slave-play-west-end-2024"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "abigails-party-west-end-2026",
-      "computedAt": "2026-12-09T06:58:23.446Z",
-      "ageHours": 338.9
-    },
-    "oldestDueRowAfterRun": {
       "showId": "spandex-off-broadway-2026",
       "computedAt": "2026-12-09T06:58:23.446Z",
-      "ageHours": 339.3
-    }
+      "ageHours": 339.9
+    },
+    "oldestDueRowAfterRun": null
   }
 }
