@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-22"
+    "lastUpdated": "2026-12-23"
   },
   "collections": {
     "best-of-2026": {
@@ -791,7 +791,9 @@
             },
             {
               "title": "Can I Be Frank?",
-              "showId": null
+              "showId": null,
+              "image": "/images/collections/best-of-2026/can-i-be-frank.jpg",
+              "imageSource": "https://www.canibefrank.nyc/"
             }
           ]
         },
@@ -1080,7 +1082,7 @@
             },
             {
               "title": "Degenerates",
-              "showId": null
+              "showId": "degenerates-off-broadway-2026"
             },
             {
               "title": "Here There Are Blueberries",
@@ -1189,7 +1191,64 @@
             },
             {
               "title": "Degenerates",
-              "showId": null
+              "showId": "degenerates-off-broadway-2026"
+            }
+          ]
+        },
+        {
+          "id": "dead-greg-evans",
+          "outlet": "Deadline",
+          "outletShort": "DEAD",
+          "critic": "Greg Evans",
+          "url": "https://deadline.com/2026/12/best-broadway-shows-2026-1237244584/",
+          "publishedDate": null,
+          "ranked": false,
+          "rankingNote": "Read automatically as unnumbered.",
+          "source": "https://www.broadwayworld.com/article/The-Best-Theater-of-2026-Shows-that-Ruled-the-Year-20261212",
+          "addedAt": "2026-12-23",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "School Girls; Or The African Mean Girls Play",
+              "showId": "school-girls-or-the-african-mean-girls-play-2026"
+            },
+            {
+              "title": "Every Brilliant Thing",
+              "showId": "every-brilliant-thing-2026"
+            },
+            {
+              "title": "860",
+              "showId": null,
+              "image": "/images/collections/best-of-2026/860.jpg",
+              "imageSource": "https://www.showpass.com/860-the-broadway-play-affp3"
+            },
+            {
+              "title": "Here There Are Blueberries",
+              "showId": "here-there-are-blueberries-2026"
+            },
+            {
+              "title": "Death of a Salesman",
+              "showId": "death-of-a-salesman-2026"
+            },
+            {
+              "title": "The Lost Boys",
+              "showId": "the-lost-boys-2026"
+            },
+            {
+              "title": "Paranormal Activity",
+              "showId": "paranormal-activity-2026"
             }
           ]
         }
