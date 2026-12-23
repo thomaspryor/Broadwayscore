@@ -1095,15 +1095,22 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
     const { owner, code } = R.splitOwnerSteps(remaining);
     if (owner.length) {
       const card = await linear.getIssue(id).catch(() => null);
-      // One try, not linearBrain's retries: create is not idempotent, and a failed split only leaves the items on this card.
-      const splitArgs = R.ownerStepCardArgs(id, card && card.title, owner);
-      const made = sh('node', ['scripts/linear-brain.js', ...splitArgs], { timeoutMs: 600_000 });
-      const ref = R.filedCardId(made && made.out);
-      if (made && made.code === 0 && ref) {
-        log(`${id}: owner steps split to ${ref}`);
-        body = `${body}\n\n### Owner steps split off\n${ref} (filed as a ${splitArgs.includes('--mac-only') ? 'Mac-lane card' : 'parked card'}) carries:\n${owner.map((x) => `- ${x}`).join('\n')}`;
-        remaining = code;
-        partial = code.length > 0;
+      // BRO-9832: one card per kind (a Mac-lane card per safe command, one park card for the rest). One try each,
+      // not linearBrain's retries: create is not idempotent, and a failed create only leaves its items on this card.
+      const filed = [];
+      const kept = [];
+      for (const plan of R.ownerStepCardPlans(id, card && card.title, owner)) {
+        const made = sh('node', ['scripts/linear-brain.js', ...plan.args], { timeoutMs: 600_000 });
+        const ref = R.filedCardId(made && made.out);
+        if (made && made.code === 0 && ref) {
+          log(`${id}: owner steps split to ${ref}`);
+          filed.push(`${ref} (filed as a ${plan.args.includes('--mac-only') ? 'Mac-lane card' : 'parked card'}) carries:\n${plan.items.map((x) => `- ${x}`).join('\n')}`);
+        } else kept.push(...plan.items);
+      }
+      if (filed.length) {
+        body = `${body}\n\n### Owner steps split off\n${filed.join('\n\n')}`;
+        remaining = [...code, ...kept];
+        partial = remaining.length > 0;
       }
     }
   }

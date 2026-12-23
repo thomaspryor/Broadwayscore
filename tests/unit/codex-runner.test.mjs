@@ -2082,7 +2082,7 @@ test('daily-runner parks a no-change bounce and splits owner steps off a partial
   const src = fs.readFileSync(new URL('../../scripts/codex/daily-runner.js', import.meta.url), 'utf8');
   assert.match(src, /lastHasDiff = c\.hasDiff;/);
   assert.match(src, /if \(R\.parkOnNoChange\(\{ hasDiff: lastHasDiff, landBlocked, refusedClose, bounceClass,[\s\S]{0,700}moveCard\(id, 'Paused', note\)[\s\S]{0,120}moveCard\(id, 'Backlog', note\)/);
-  assert.match(src, /R\.splitOwnerSteps\(remaining\)[\s\S]{0,500}R\.ownerStepCardArgs\([\s\S]{0,200}sh\('node', \['scripts\/linear-brain\.js', \.\.\.splitArgs/);
+  assert.match(src, /R\.splitOwnerSteps\(remaining\)[\s\S]{0,500}R\.ownerStepCardPlans\([\s\S]{0,600}sh\('node', \['scripts\/linear-brain\.js', \.\.\.plan\.args/);
 });
 
 // BRO-7356: "Codex runner: landing cards" came back 3 times in 30 days. Each time the cloud lane's

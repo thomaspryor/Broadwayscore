@@ -1195,6 +1195,24 @@ function ownerStepCardArgs(id, title, owner) {
     '--notes', [`Split from ${id} by the Codex runner (BRO-7133): Codex landed the code part; these steps need the owner.`, '', ...owner.map((x) => `- ${x}`)].join('\n')];
 }
 
+/**
+ * BRO-9832. Split a mixed owner-step list by kind: one Mac-lane card per distinct safe command (the plain Mac
+ * shell steps), and one parked card for everything else (owner hands, mutating or non-safe-form steps).
+ * -> [{ items, args }]; a list with no plain Mac step is one park card, exactly as ownerStepCardArgs makes it.
+ */
+function ownerStepCardPlans(id, title, owner) {
+  const list = Array.isArray(owner) ? owner : [];
+  const byCmd = new Map();
+  const rest = [];
+  for (const item of list) {
+    const cmd = macStepCommand(item);
+    if (cmd) { if (!byCmd.has(cmd)) byCmd.set(cmd, []); byCmd.get(cmd).push(item); } else rest.push(item);
+  }
+  const plans = [...byCmd.values()].map((items) => ({ items, args: ownerStepCardArgs(id, title, items) }));
+  if (rest.length) plans.push({ items: rest, args: ownerStepCardArgs(id, title, rest) });
+  return plans;
+}
+
 function codexCardFit({
   title = '', description = '', verify = '', comments = [], nowMs = Date.now(), canDispatch = canDispatchWorkflows(),
   ladder = codexLadderAccess(), minScore = ladder.minScore,
@@ -2529,6 +2547,7 @@ module.exports = {
   blockedParkBody,
   splitOwnerSteps,
   ownerStepCardArgs,
+  ownerStepCardPlans,
   isPlainMacStep,
   filedCardId,
   parkOnNoChange,
