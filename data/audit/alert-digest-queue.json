@@ -767,5 +767,36 @@
       }
     ],
     "queuedAt": "2026-12-23T00:21:10.678Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9749-dashboard",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9749-dashboard",
+    "description": "land.yml did not land land/bro-9749-dashboard: the unit-tests-node gate went red at b9ee07dd6e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51206776256",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9749-dashboard"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "b9ee07dd6e05fa43428a530f9bf57c0caa9a86c1"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51206776256"
+      }
+    ],
+    "queuedAt": "2026-12-23T00:28:05.472Z"
   }
 ]
