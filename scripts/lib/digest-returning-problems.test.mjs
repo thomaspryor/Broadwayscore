@@ -1,12 +1,12 @@
 // BRO-9840: a digest problem that goes quiet for a morning is not fixed.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const h = require('./health-row-history.js');
 const { decideWaitingCard, rowOfCard } = require('./health-row-waiting-cards.js');
 const { rowAbsentCheckCmd } = require('./health-row-check-cmd.js');
@@ -27,7 +27,7 @@ const replay = (on, from = 60, to = 0) => {
   return hist;
 };
 const runCheck = (snap, row = ROW, env = {}) => {
-  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rowhist-')), 's.json');
+  const file = path.join(makeTmpDir(after, 'rowhist-'), 's.json');
   fs.writeFileSync(file, JSON.stringify({ generatedAt: iso(0), errors: [], warns: [], ...snap }));
   return spawnSync('node', rowAbsentCheckCmd(row).split(' ').slice(1), { cwd: ROOT, encoding: 'utf8', env: { ...process.env, HEALTH_SNAPSHOT_OVERRIDE: file, ...env } });
 };
@@ -77,7 +77,7 @@ test('internal rows keep the old rule', () => {
 
 test('the recheck date helper knows when this check can pass, and only from a fresh snapshot', () => {
   const ask = (snap) => {
-    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rowhist-')), 's.json');
+    const file = path.join(makeTmpDir(after, 'rowhist-'), 's.json');
     fs.writeFileSync(file, JSON.stringify({ generatedAt: iso(0), errors: [], warns: [], ...snap }));
     const r = spawnSync('node', ['-e', `console.log(JSON.stringify(require('./scripts/lib/recheck-earliest-pass.js').earliestPassFor(${JSON.stringify(rowAbsentCheckCmd(ROW))})))`], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, HEALTH_SNAPSHOT_OVERRIDE: file } });
     return JSON.parse(r.stdout.trim().split('\n').pop());

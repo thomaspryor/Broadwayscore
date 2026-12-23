@@ -73,9 +73,9 @@ test('plain wording: the two rows from 2026-11-05 no longer show their raw check
 
 test('cleared line: shown for a warning that outlasted the hold, not for one that cleared inside it', () => {
   const shown = healthWith({ cleared: { 'Revenue: affiliate health': { at: iso(2), firstSeen: iso(100), status: 'warn' } } });
-  assert.match(html(shown), /Cleared since yesterday:<\/b> Ticket-link click numbers look unusual/);
+  assert.match(html(shown), /Gone since yesterday, not counted as fixed yet:<\/b> Ticket-link click numbers look unusual/);
   const quiet = healthWith({ cleared: { 'Revenue: affiliate health': { at: iso(2), firstSeen: iso(20), status: 'warn' } } });
-  assert.ok(!html(quiet).includes('Cleared since yesterday'));
+  assert.doesNotMatch(html(quiet), /Gone since yesterday|Cleared since yesterday/);
 });
 
 test('board stats, spend and technical details ride in the attachment, not the email body (BRO-7075)', () => {
