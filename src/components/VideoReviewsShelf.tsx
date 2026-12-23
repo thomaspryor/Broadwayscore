@@ -94,7 +94,7 @@ export default function VideoReviewsShelf({ reviews }: { reviews: VideoReview[] 
                     <div className="relative aspect-[2/3] rounded-lg overflow-hidden bg-surface-overlay mb-1.5">
                       {review.thumbnail ? (
                         <ShowImage
-                          sources={[review.thumbnail]}
+                          sources={[review.cover, review.thumbnail]}
                           sizes="(min-width: 640px) 128px, 112px"
                           fallback={<div className="absolute inset-0 bg-surface-elevated" />}
                           alt=""

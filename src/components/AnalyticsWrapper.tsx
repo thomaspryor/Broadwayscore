@@ -87,9 +87,10 @@ export default function AnalyticsWrapper() {
   // LCP-critical window on every page (card #311, 2026-07-21 CWV regression).
   useEffect(() => {
     const loadPostHog = () => {
-      import('posthog-js').then(({ default: posthog }) => {
+      import('@/lib/analytics/posthog-client').then(({ default: posthog, POSTHOG_EXTENSIONS }) => {
         if (!posthog.__loaded) {
           posthog.init(POSTHOG_KEY, {
+            __extensionClasses: POSTHOG_EXTENSIONS,
             api_host: POSTHOG_PROXY_PATH,
             ui_host: POSTHOG_UI_HOST,
             autocapture: true,

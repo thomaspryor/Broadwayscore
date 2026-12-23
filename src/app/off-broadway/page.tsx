@@ -8,7 +8,7 @@ import { getAwardWinnerSets } from '@/lib/data-awards';
 import { createShowSerializer } from '@/lib/serialize-show';
 import { generateBreadcrumbSchema, generateItemListSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { isRecentlyOpenedAwaitingReviews } from '@/lib/recently-opened';
-import { getOptimizedImageUrl } from '@/lib/images';
+import PosterPreload from '@/components/PosterPreload';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import OffBroadwayPageClient from '@/components/OffBroadwayPageClient';
@@ -146,23 +146,13 @@ export default function OffBroadwayPage() {
     })
     .sort((a, b) => (b.criticScore?.score || 0) - (a.criticScore?.score || 0));
 
-  const preloadPosterUrls = topRecentShows
-    .slice(0, 4)
-    .map(s => {
-      const img = s.images?.poster || s.images?.thumbnail || s.images?.hero;
-      return img ? getOptimizedImageUrl(img, 'card') : null;
-    })
-    .filter((u): u is string => !!u);
-
   // Client only renders the Top Recent shelf when there are >3 shows; match that
   // so the above-fold layout is identical whether server- or client-rendered.
   const showServerShelf = topRecentShows.length > 3;
 
   return (
     <>
-      {showServerShelf && preloadPosterUrls.map((url, i) => (
-        <link key={`preload-${i}`} rel="preload" as="image" href={url} fetchPriority={i === 0 ? 'high' : undefined} />
-      ))}
+      {showServerShelf && <PosterPreload shows={topRecentShows.slice(0, 4)} />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
