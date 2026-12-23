@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9765",
   "planId": "3a62396e-7731-457d-a628-6a66a56d1cfc",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-23T03:38:15.961Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: liberace-and-liza-a-tribute-off-west-end-2026.closingDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-23T04:10:08.211Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for liberace-and-liza-a-tribute-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
