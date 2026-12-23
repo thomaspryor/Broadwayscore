@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-23T20:14:58.808Z",
+  "generatedAt": "2026-12-23T21:17:55.860Z",
   "windowDays": 1095,
-  "targets": 12,
-  "auditedThisRun": 12,
-  "carriedForward": 3239,
+  "targets": 17,
+  "auditedThisRun": 17,
+  "carriedForward": 3234,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 716,
+    "withGap": 717,
     "missingCurrentRun": 1851,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 893,
     "totalRecoverable": 42,
-    "totalRecovered": 121,
+    "totalRecovered": 122,
     "humanExcluded": 60,
-    "automatedExcluded": 930,
+    "automatedExcluded": 929,
     "automatedExcludedListed": 730,
-    "priorProductionCitations": 9868
+    "priorProductionCitations": 9870
   },
   "results": [
     {
@@ -22859,11 +22859,15 @@
       "aggregatorListedUrls": [
         "https://wernerstheatrereviews.wordpress.com/2026/11/17/chicago-shakes-midsummer-nights-dream-is-a-whimsical-night-of-comedy-wonder/"
       ],
-      "dirFiles": 14,
-      "dirClean": 10,
-      "inReviewsJson": 10,
+      "dirFiles": 16,
+      "dirClean": 11,
+      "inReviewsJson": 11,
       "missing": [],
       "dirOnly": [
+        {
+          "host": "aroundthetownchicago.com",
+          "count": 1
+        },
         {
           "host": "broadwayworld.com",
           "count": 1
@@ -22915,6 +22919,20 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "recoveryResults": [
+        {
+          "url": "https://stageandcinema.com/2026/12/22/midsummer-nights-dream-review-shakespeare-theatre-company/",
+          "host": "stageandcinema.com",
+          "file": "stageandcinema--barbara-papendorp.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -22932,7 +22950,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-16T20:31:51.862Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "a-midsummer-nights-dream-off-broadway-2017",
@@ -111100,15 +111118,20 @@
         "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
         "https://ew.com/theater/theater-reviews/peter-pan-goes-wrong-review/",
         "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
-        "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
+        "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
+        "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
         "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
+        "https://www.salfordnow.co.uk/2025/11/07/christmas-carol-goes-wrong-review-hilarity-in-the-guise-of-misfortune/",
         "https://www.miltonkeynes-theatre.co.uk/reviews/christmas-carol-goes-wrong",
         "https://www.cardifftheater.co.uk/reviews/christmas-carol-goes-wrong",
+        "https://amyleighchandler.co.uk/review-christmas-carol-goes-wrong-apollo-theatre-7-dec-2025/",
+        "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+        "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
         "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong/",
         "https://www.manchester-theatre.co.uk/reviews/customer-reviews/christmas-carol-goes-wrong",
         "https://www.manchester-theatre.co.uk/reviews/christmas-carol-goes-wrong",
         "https://www.aylesbury-theatre.co.uk/reviews/christmas-carol-goes-wrong",
-        "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong",
         "https://northernartsreview.co.uk/central-north/review-christmas-carol-goes-wrong-at-opera-house-manchester/",
         "https://www.theatrereviewsnorth.com/post/christmas-carol-goes-wrong",
         "https://jadar.uk/2026/11/20/review-christmas-carol-goes-wrong/",
@@ -111119,9 +111142,9 @@
         "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/",
         "https://www.telegraph.co.uk/theatre/what-to-see/christmas-carol-goes-wrong-mischief-review/"
       ],
-      "dirFiles": 28,
-      "dirClean": 4,
-      "inReviewsJson": 16,
+      "dirFiles": 29,
+      "dirClean": 5,
+      "inReviewsJson": 17,
       "missing": [
         {
           "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/a-christmas-carol-zoonation-sadlers-wells-b2878040.html",
@@ -111220,6 +111243,35 @@
           ]
         },
         {
+          "url": "https://amyleighchandler.co.uk/review-christmas-carol-goes-wrong-apollo-theatre-7-dec-2025/",
+          "host": "amyleighchandler.co.uk",
+          "knownOutletId": "amyleighchandler",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "url-names-prior-run-venue",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+          "host": "raysofadventure.com",
+          "knownOutletId": "raysofadventure",
+          "publishDate": "2025-11-17",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "pending-file-date:2025-11-17",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong/",
           "host": "thesecretbookreview.co.uk",
           "knownOutletId": null,
@@ -111288,6 +111340,10 @@
         }
       ],
       "dirOnly": [
+        {
+          "host": "allthatdazzles.co.uk",
+          "count": 1
+        },
         {
           "host": "londonboxoffice.co.uk",
           "count": 1
@@ -111689,17 +111745,101 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Christmas Carol Goes Wrong\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Christmas Carol Goes Wrong\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Christmas Carol Goes Wrong\" review wyndham",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Christmas Carol Goes Wrong Wyndham's Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 9,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 5,
+        "count": 14,
         "byReason": {
-          "non-review-host": 1,
-          "roundup-page": 4
+          "non-review-host": 9,
+          "roundup-page": 4,
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+          "host": "everything-theatre.co.uk",
+          "knownOutletId": "everything-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-16"
+        },
+        {
+          "url": "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+          "host": "matineemouse.substack.com",
+          "knownOutletId": "matineemouse",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-12-17"
+        },
+        {
+          "url": "https://www.salfordnow.co.uk/2025/11/07/christmas-carol-goes-wrong-review-hilarity-in-the-guise-of-misfortune/",
+          "host": "salfordnow.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-11-07"
+        }
+      ],
       "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
@@ -111736,6 +111876,20 @@
           "host": "cardifftheater.co.uk",
           "priorRun": false,
           "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://amyleighchandler.co.uk/review-christmas-carol-goes-wrong-apollo-theatre-7-dec-2025/",
+          "host": "amyleighchandler.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://raysofadventure.com/a-christmas-carol-goes-wrong-theatre-review",
+          "host": "raysofadventure.com",
+          "priorRun": true,
+          "reason": "prior-run",
           "censusGateOn": true
         },
         {
@@ -112032,11 +112186,27 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://everything-theatre.co.uk/2025/12/review-christmas-carol-goes-wrong-apollo-theatre/",
+            "host": "everything-theatre.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://matineemouse.substack.com/christmas-carol-goes-wrong-review",
+            "host": "matineemouse.substack.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.salfordnow.co.uk/2025/11/07/christmas-carol-goes-wrong-review-hilarity-in-the-guise-of-misfortune/",
+            "host": "salfordnow.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 1,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -114696,12 +114866,15 @@
         "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
         "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
         "https://www.timeout.com/london/theatre/cinderella-58",
+        "https://www.ayoungertheatre.com/review-cinderella-london-coliseum",
+        "https://www.thestage.co.uk/reviews/cinderella-review-at-lyric-hammersmith-london--heartfelt-and-joyous",
+        "https://www.ayoungertheatre.com/review-cinderella-london-coliseum/",
+        "https://www.britishtheatreguide.info/cinderella-london-palladiu-13850",
         "https://overtures-live-on-stage.com/cinderella-review",
         "https://www.thestage.co.uk/reviews/cinderella-review-2026-michael-harrison-london-palladium-dawn-french-jennifer-saunders",
         "https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/",
         "https://www.theguardian.com/stage/2026/dec/22/cinderella-london-palladium-review-french-and-saunders",
         "https://www.timeout.com/london/news/cinderella-2026-french-saunders-palladium-review-122226",
-        "https://www.britishtheatreguide.info/cinderella-london-palladiu-13850",
         "https://www.thetimes.com/culture/theatre-dance/article/cinderella-review-french-saunders-london-palladium-panto-xhg53gfdn",
         "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
         "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review",
@@ -114710,7 +114883,7 @@
         "https://inews.co.uk/culture/cinderella-gillian-lynne-theatre-review-sugary-so-called-feminist-take-that-sets-women-against-each-other-1158145",
         "https://theartsdesk.com/theatre/cinderella-gillian-lynne-theatre-review-spectacular-show-hits-and-misses"
       ],
-      "dirFiles": 78,
+      "dirFiles": 79,
       "dirClean": 9,
       "inReviewsJson": 8,
       "missing": [
@@ -115300,16 +115473,74 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Cinderella\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Cinderella\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Cinderella\" review london",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Cinderella London Palladium review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Cinderella London Palladium review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Cinderella London Palladium review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 9,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 586,
+        "count": 593,
         "byReason": {
-          "non-review-host": 50,
-          "not-http-url": 95,
+          "non-review-host": 56,
           "aggregator-internal-nav": 433,
-          "aggregator-section-root": 8
+          "not-http-url": 95,
+          "aggregator-section-root": 8,
+          "live-under-other-show": 1
         }
       },
       "dedupedVariants": [],
@@ -115321,6 +115552,32 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-CINDERELLA-Opens-on-Broadway-Updating-LIVE-20130303",
           "publishDate": "2013-03-03"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.ayoungertheatre.com/review-cinderella-london-coliseum",
+          "host": "ayoungertheatre.com",
+          "knownOutletId": "a-younger-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2015-07-09"
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/cinderella-review-at-lyric-hammersmith-london--heartfelt-and-joyous",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2019-11-25"
+        },
+        {
+          "url": "https://www.ayoungertheatre.com/review-cinderella-london-coliseum/",
+          "host": "ayoungertheatre.com",
+          "knownOutletId": "a-younger-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2015-07-09"
         }
       ],
       "automatedExcludedListed": 1,
@@ -115517,7 +115774,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -115631,11 +115888,27 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.ayoungertheatre.com/review-cinderella-london-coliseum",
+            "host": "ayoungertheatre.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/cinderella-review-at-lyric-hammersmith-london--heartfelt-and-joyous",
+            "host": "thestage.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.ayoungertheatre.com/review-cinderella-london-coliseum/",
+            "host": "ayoungertheatre.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 8,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -153953,9 +154226,9 @@
         "https://www.london-now.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
         "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/"
       ],
-      "dirFiles": 6,
-      "dirClean": 5,
-      "inReviewsJson": 5,
+      "dirFiles": 7,
+      "dirClean": 6,
+      "inReviewsJson": 6,
       "missing": [
         {
           "url": "https://www.hackneygazette.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
@@ -154005,7 +154278,12 @@
           ]
         }
       ],
-      "dirOnly": [],
+      "dirOnly": [
+        {
+          "host": "hamhigh.co.uk",
+          "count": 1
+        }
+      ],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
@@ -154023,7 +154301,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -154192,7 +154471,7 @@
         "liveCount": 5,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -189077,8 +189356,8 @@
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
-          "zeroChar": true,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=beyondthecurtain.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=beyondthecurtain.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://broadwaybaby.com/shows/fly-you-fools/826409",
@@ -189223,7 +189502,7 @@
         "liveCount": 0,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -348876,6 +349155,7 @@
         "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
         "https://www.allthatdazzles.co.uk/post/review-mother-russia-hampstead-theatre",
         "https://www.londonboxoffice.co.uk/news/post/mother-russia-hampstead-theatre-review",
+        "https://www.timeout.com/london/theatre/mother-russia",
         "https://www.londontheatre.co.uk/reviews/mother-russia-review-hampstead-theatre",
         "https://theatreandtonic.co.uk/blog/mother-russia-at-hampstead-theatre-london-review",
         "https://www.thetimes.com/culture/theatre-dance/article/mother-russia-review-ngh9sqkjc",
@@ -349030,15 +349310,72 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Mother Russia\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Mother Russia\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Mother Russia\" review hampstead",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 287,
+        "count": 289,
         "byReason": {
-          "non-review-host": 27,
-          "not-http-url": 52,
+          "non-review-host": 29,
           "aggregator-internal-nav": 199,
+          "not-http-url": 52,
           "aggregator-section-root": 4,
           "roundup-page": 5
         }
@@ -349048,6 +349385,15 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223",
           "publishDate": "2026-02-23"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/mother-russia",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
         }
       ],
       "automatedExcludedListed": 0,
@@ -349210,11 +349556,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/theatre/mother-russia",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          }
+        ],
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -370205,7 +370557,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -370337,7 +370690,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -370471,7 +370824,7 @@
         "liveCount": 8,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -410176,6 +410529,7 @@
         "https://thespyinthestalls.com/2026/12/private-jones",
         "https://www.thereviewshub.com/private-jones-southwark-playhouse-elephant-london/",
         "https://musicaltheatrereview.com/private-jones-southwark-playhouse-elephant",
+        "https://medium.com/found-worlds/the-musical-private-jones-depicting-a-world-without-sound-7c5f7945e5d9",
         "https://closeupculture.com/2026/12/19/private-jones-theatre-review",
         "https://www.broadwayworld.com/translate/pl/Review-PRIVATE-JONES-Southwark-Playhouse-Elephant-20261219",
         "https://www.broadwayworld.com/translate/pt/Review-PRIVATE-JONES-Southwark-Playhouse-Elephant-20261219",
@@ -410201,12 +410555,11 @@
         "https://www.harrytheatrelife.co.uk/post/review-private-jones-southwark-playhouse-elephant-london",
         "https://firstnightmagazine.com/2026/12/21/review-of-private-jones-inspiring-concept-might-be-unheard-of-but-its-execution-doesnt-listen-to-its-heart/",
         "https://thetheatrediaries.substack.com/p/private-jones-review-southwark-playhouse-elephant",
-        "https://medium.com/found-worlds/the-musical-private-jones-depicting-a-world-without-sound-7c5f7945e5d9",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30202"
       ],
-      "dirFiles": 38,
-      "dirClean": 29,
-      "inReviewsJson": 29,
+      "dirFiles": 39,
+      "dirClean": 30,
+      "inReviewsJson": 30,
       "missing": [
         {
           "url": "https://thetheatrediaries.substack.com/p/private-jones-review-southwark-playhouse-elephant",
@@ -410233,6 +410586,10 @@
         }
       ],
       "dirOnly": [
+        {
+          "host": "cineramafilm.com",
+          "count": 1
+        },
         {
           "host": "loureviews.blog",
           "count": 1
@@ -410325,12 +410682,73 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Private Jones\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Private Jones\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Private Jones\" review southwark",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Private Jones Southwark Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Private Jones Southwark Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Private Jones Southwark Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 3,
+          "census-junk-host": 1,
+          "non-review-path": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -410584,7 +411002,7 @@
         "liveCount": 27,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "private-lives-2025",
@@ -430156,12 +430574,75 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Rowling In It: Villain in Progress\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Rowling In It: Villain in Progress\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Rowling In It: Villain in Progress\" review asylum",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Rowling In It: Villain in Progress Asylum NYC review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Rowling In It: Villain in Progress Asylum NYC review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Rowling In It: Villain in Progress Asylum NYC review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 4,
+          "aggregator-internal-nav": 1,
+          "no-review-evidence": 1,
+          "news-roundup-site": 1,
+          "show-hub": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -430209,7 +430690,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "russian-troll-farm-a-workplace-comedy-off-broadway-2024",
@@ -434708,27 +435189,13 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
-        "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
-        "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
         "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
-        "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/"
+        "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review"
       ],
       "dirFiles": 3,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
-        {
-          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
-          "host": "number9reviews.blogspot.com",
-          "knownOutletId": "number9reviews",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
           "host": "timeout.com",
@@ -434790,7 +435257,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -434820,104 +435288,17 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Scrooge: Cirque Extravaganza\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Scrooge: Cirque Extravaganza\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Scrooge: Cirque Extravaganza\" review excel",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 6,
-          "ticket-seller-product-page": 1,
-          "no-review-evidence": 2,
-          "show-hub": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
-          "host": "theatrevillage.co.uk",
-          "knownOutletId": "theatre-village",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-10-08"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
-          "host": "number9reviews.blogspot.com",
-          "outletId": "number9reviews",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=number9reviews.blogspot.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
           "host": "timeout.com",
@@ -434938,13 +435319,6 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "number9reviews",
-            "outlet": "number9reviews",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque"
-          },
           {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
@@ -434969,13 +435343,6 @@
             "firstSeenAt": "2026-12-23T07:18:20.710Z"
           },
           {
-            "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
-            "outletId": "number9reviews",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-23T20:14:58.808Z"
-          },
-          {
             "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
             "outletId": "timeout-london",
             "state": "IN_FLIGHT",
@@ -434991,17 +435358,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
-            "host": "theatrevillage.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
-        "candidateCount": 4
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-23T20:14:58.808Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -477791,6 +478152,7 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://rolandcat.substack.com/review-taylor-mac-holiday-sauce-soho",
+        "https://uk.style.yahoo.com/taylor-mac-holiday-sauce-133632217",
         "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho",
         "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
         "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
@@ -477804,7 +478166,20 @@
       "dirFiles": 11,
       "dirClean": 7,
       "inReviewsJson": 7,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://uk.style.yahoo.com/taylor-mac-holiday-sauce-133632217",
+          "host": "yahoo.com",
+          "knownOutletId": "yahoo",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
@@ -477859,18 +478234,95 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Taylor Mac: Holiday Sauce\" review soho",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 8,
         "byReason": {
-          "non-review-host": 2
+          "non-review-host": 5,
+          "venue-production-page": 1,
+          "no-review-evidence": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://uk.style.yahoo.com/taylor-mac-holiday-sauce-133632217",
+          "host": "yahoo.com",
+          "outletId": "yahoo",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": true,
+          "reason": "Article extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -477938,11 +478390,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://uk.style.yahoo.com/taylor-mac-holiday-sauce-133632217",
+            "host": "yahoo.com",
+            "reason": "syndication-portal"
+          }
+        ],
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "ted-talks-and-talks-regional-2026",
@@ -481652,6 +482110,7 @@
         "https://www.londontheatre.co.uk/reviews/the-animals-come-to-the-table-review-shakespeares-globe",
         "https://www.theguardian.com/stage/2026/dec/22/the-animals-come-to-the-table-wanamaker-playhouse-timberlake-wertenbaker",
         "https://www.allthatdazzles.co.uk/post/review-the-animals-come-to-the-table-sam-wanamaker-playhouse",
+        "https://uktheatrereviews.com/shows/animals-come-to-the-table-globe/reviews/stage-dave-fargnoli/",
         "https://www.thestage.co.uk/reviews/the-animals-come-to-the-table-review-sam-wanamaker-playhouse-shakespeares-globe-timberlake-wertenbaker",
         "https://www.thetimes.com/culture/theatre-dance/article/the-animals-come-to-the-table-review-w0dvrrd5v",
         "https://ayoungishperspective.co.uk/2026/12/19/review-the-animals-come-to-the-table/",
@@ -481667,7 +482126,6 @@
         "https://www.westendbestfriend.co.uk/news/review-the-animals-come-to-the-table-sam-wanamaker-playhouse",
         "https://www.theupcoming.co.uk/2026/12/18/the-animals-come-to-the-table-at-sam-wanamaker-playhouse-theatre-review/",
         "https://theqr.co.uk/2026/12/21/the-animals-come-to-the-table-review-wertenbaker-at-the-globe/",
-        "https://uktheatrereviews.com/shows/animals-come-to-the-table-globe/reviews/stage-dave-fargnoli/",
         "https://oazis.app/en/event/the-animals-come-to-the-table-sam-wanamaker-playhouse-what",
         "https://hitthetheatre.co.uk/london/shows/the-animals-come-to-the-table-globe",
         "https://oazis.app/en/event/the-animals-come-to-the-table-london",
@@ -481819,12 +482277,72 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Animals Come to the Table\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Animals Come to the Table\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Animals Come to the Table\" review wanamaker",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Animals Come to the Table Sam Wanamaker Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 4,
+          "review-hub-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -482051,7 +482569,7 @@
         "liveCount": 18,
         "candidateCount": 21
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "the-antiquities-off-broadway-2025",
@@ -502505,7 +503023,7 @@
       "showId": "the-difficulty-adjustment-regional-2026",
       "title": "The Difficulty Adjustment",
       "openingDate": "2026-11-10",
-      "status": "open",
+      "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
@@ -502614,7 +503132,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-09T21:12:38.175Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "the-dinosaurs-off-broadway-2026",
@@ -548395,73 +548913,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Nutcracker And The Mouse King\" review soho",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 6,
-          "venue-production-page": 1,
-          "event-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -548483,7 +548940,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-23T20:14:58.808Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -548531,74 +548988,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Nutcracker Suite: Dorrance Dance\" review skirball",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 5,
-          "aggregator-internal-nav": 2,
-          "ticketing-listing": 1,
-          "news-roundup-site": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -548676,7 +549071,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-23T20:14:58.808Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -568968,12 +569363,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Secret Diary of Mrs. Santa\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Secret Diary of Mrs. Santa\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Secret Diary of Mrs. Santa\" review irish",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Secret Diary of Mrs. Santa Irish Rep review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Secret Diary of Mrs. Santa Irish Rep review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Secret Diary of Mrs. Santa Irish Rep review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 4,
+          "census-junk-host": 1,
+          "aggregator-internal-nav": 2,
+          "static-asset": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -569036,7 +569493,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "the-secret-garden-regional-2024",
@@ -592887,7 +593344,6 @@
       "aggregatorListedUrls": [
         "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
         "https://thefrontrowcenter.com/2026/12/tim-and-scrooge",
-        "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
         "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
         "https://theaterscene.com/reviews/tim-and-scrooge",
         "https://theaterpizzazz.com/tim-and-scrooge-a-lovely-holiday-bonbon-not-too-too-sweet/",
@@ -592934,113 +593390,16 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
-          "host": "nitelifeexchange.com",
-          "knownOutletId": "nitelifeexchange-com",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nitelifeexchange-com--nitelife-exchange.json",
-              "flag": "clean",
-              "urlInDir": "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Tim and Scrooge\" review 59e59",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Tim and Scrooge 59E59 Theaters review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Tim and Scrooge 59E59 Theaters review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Tim and Scrooge 59E59 Theaters review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 8,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
-        "byReason": {
-          "non-review-host": 5,
-          "aggregator-internal-nav": 2,
-          "news-roundup-site": 2,
-          "show-listing-page": 1,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [
         {
@@ -593150,17 +593509,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
-            "host": "nitelifeexchange.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-23T17:53:52.127Z"
+      "computedAt": "2026-12-23T21:17:55.860Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -639682,20 +640035,22 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-23T20:14:58.808Z",
+    "at": "2026-12-23T21:17:55.860Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "kevin-off-broadway-2026",
-      "sherlocks-last-tape-off-west-end-2026",
-      "the-extraordinary-nutcracker-regional-2026"
+      "the-difficulty-adjustment-regional-2026",
+      "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "rowling-in-it-villain-in-progress-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "a-midsummer-nights-dream-jentes-regional-2026"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "computedAt": "2026-12-22T23:02:15.779Z",
-      "ageHours": 21.1
+      "showId": "the-difficulty-adjustment-regional-2026",
+      "computedAt": "2026-12-09T21:12:38.175Z",
+      "ageHours": 335.9
     },
     "oldestDueRowAfterRun": null
   }
