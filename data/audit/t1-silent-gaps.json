@@ -1,28 +1,7 @@
 {
-  "generatedAt": "2026-12-22T23:03:07.299Z",
+  "generatedAt": "2026-12-23T00:05:44.419Z",
   "windowDays": 45,
-  "showsScanned": 294,
-  "gaps": [
-    {
-      "showId": "msblackforpresident-off-broadway-2026",
-      "title": "Ms. Blakk for President",
-      "openingDate": "2026-11-08",
-      "file": "guardian--unknown.json",
-      "outletId": "guardian",
-      "tier": 1,
-      "type": "empty-body",
-      "recoverable": false,
-      "url": "https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play",
-      "recovery": null,
-      "recoveryCount": 3,
-      "forumLinkRecoveryCount": 0,
-      "fix": "node scripts/ingest-review-from-url.js --show=msblackforpresident-off-broadway-2026 --url=https://www.theguardian.com/stage/2026/nov/ms-blakk-for-president-play --outlet=guardian   # run LOCALLY (cookie jar lives on the Mac)",
-      "firstSeen": "2026-11-09T07:02:09.044Z",
-      "fileAgeHours": 1048.0157566666667,
-      "gapSeenAt": "2026-11-10T05:35:04.300Z",
-      "nonTerminalAgeHours": 1025.4674994444445,
-      "needsManualRecovery": true
-    }
-  ],
+  "showsScanned": 288,
+  "gaps": [],
   "contradictions": []
 }

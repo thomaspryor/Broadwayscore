@@ -1,13 +1,8 @@
 {
-  "generatedAt": "2026-12-22T23:04:26.281Z",
+  "generatedAt": "2026-12-23T00:06:47.037Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
-    {
-      "id": "bill-bailey-vaudevillean-off-west-end-2026",
-      "title": "Bill Bailey: Vaudevillean",
-      "openingDate": "2026-12-16"
-    },
     {
       "id": "cinderella-west-end-2026",
       "title": "Cinderella",
@@ -17,11 +12,6 @@
       "id": "the-animals-come-to-the-table-globe-off-west-end-2026",
       "title": "The Animals Come to the Table",
       "openingDate": "2026-12-18"
-    },
-    {
-      "id": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "openingDate": "2026-12-16"
     },
     {
       "id": "mother-russia-off-west-end-2026",
@@ -39,29 +29,14 @@
       "openingDate": "2026-12-19"
     },
     {
-      "id": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "title": "The Choir of Man",
-      "openingDate": "2026-12-16"
-    },
-    {
       "id": "nutcracker-west-end-2026",
       "title": "Nutcracker",
       "openingDate": "2026-12-17"
     },
     {
-      "id": "the-very-gay-christmas-prince-off-broadway-2026",
-      "title": "The (Very Gay) Christmas Prince",
-      "openingDate": "2026-12-16"
-    },
-    {
       "id": "tim-and-scrooge-off-broadway-2026",
       "title": "Tim and Scrooge",
       "openingDate": "2026-12-21"
-    },
-    {
-      "id": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "openingDate": "2026-12-16"
     },
     {
       "id": "dickens-christmas-off-west-end-2026",
@@ -91,10 +66,6 @@
   ],
   "skipped": [
     {
-      "showId": "how-to-write-a-holiday-regional-2026",
-      "reason": "no data/review-texts directory for this show"
-    },
-    {
       "showId": "west-end-does-christmas-2026-off-west-end-2026",
       "reason": "no data/review-texts directory for this show"
     }
@@ -102,33 +73,73 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
+    },
+    {
+      "outletId": "british-theatre",
+      "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
+    },
+    {
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
+    },
+    {
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
     },
     {
-      "outletId": "chicagotribune",
-      "error": "fetchPage returned an unexpected page for https://www.chicagotribune.com/wp-json/wp/v2/posts?categories=135&per_page=20&"
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "everything-theatre",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1331,
-  "matchedGaps": 12,
-  "possibleGaps": 3,
+  "itemsScanned": 1097,
+  "matchedGaps": 7,
+  "possibleGaps": 2,
   "gaps": [
     {
       "showId": "cinderella-west-end-2026",
@@ -167,15 +178,6 @@
       "publishDate": "2026-12-18"
     },
     {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "british-theatre",
-      "url": "https://www.britishtheatreguide.info/reviews/cinderella-the-broadway-th-26336",
-      "headline": "Cinderella",
-      "publishDate": "2026-12-22"
-    },
-    {
       "showId": "fly-you-fools-off-broadway-2026",
       "title": "Fly, You Fools!",
       "level": "matched",
@@ -194,24 +196,6 @@
       "publishDate": "2026-12-14"
     },
     {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "matched",
-      "outletId": "seeing-dance",
-      "url": "https://www.seeingdance.com/bayerisches-staatsballett-the-nutcracker-261222/",
-      "headline": "Bayerisches Staatsballett in John Neumeier’s The Nutcracker",
-      "publishDate": "2026-12-22"
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "matched",
-      "outletId": "seeing-dance",
-      "url": "https://www.seeingdance.com/clara-the-nutcracker-261221/",
-      "headline": "Clara & The Nutcracker: An Immersive Experience",
-      "publishDate": "2026-12-21"
-    },
-    {
       "showId": "private-jones-off-west-end-2026",
       "title": "Private Jones",
       "level": "matched",
@@ -219,33 +203,6 @@
       "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
       "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
       "publishDate": "2026-12-17"
-    },
-    {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "title": "Sherlock's Last Tape",
-      "level": "matched",
-      "outletId": "viewfromthegods",
-      "url": "https://viewfromthegods.co.uk/2026/12/19/sherlocks-last-tape-southwark-playhouse-borough/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=sherlocks-last-tape-southwark-playhouse-borough",
-      "headline": "“Sherlock’s Last  Tape” Southwark Playhouse Borough",
-      "publishDate": "2026-12-19"
-    },
-    {
-      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
-      "title": "The Choir of Man",
-      "level": "matched",
-      "outletId": "all-that-dazzles-uk",
-      "url": "https://www.allthatdazzles.co.uk/post/daz-gale-to-host-the-choir-of-man-post-show-q-a-on-january-7th",
-      "headline": "Daz Gale To Host 'The Choir Of Man' Post-Show Q&A On January 7th",
-      "publishDate": "2026-12-22"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
-      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
-      "publishDate": "2026-12-16"
     },
     {
       "showId": "nutcracker-west-end-2026",
