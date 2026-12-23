@@ -5,14 +5,15 @@
 // Touches no spend guard; it only reads the ledger.
 
 function isBilledSerp(r) {
-  return !!(r && r.qh && r.provider === 'scrapingdog' && Number(r.credits) > 0);
+  // success:false rows are billed but never cached, so a retry after one is not an avoidable repeat
+  return !!(r && r.qh && r.provider === 'scrapingdog' && r.success !== false && Number(r.credits) > 0);
 }
 
 function parseLedger(text) {
   const rows = [];
   let badLines = 0;
   for (const l of String(text).split('\n')) {
-    if (!l) continue;
+    if (!l.trim()) continue;
     try { rows.push(JSON.parse(l)); } catch { badLines++; }
   }
   return { rows, badLines };

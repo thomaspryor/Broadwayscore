@@ -32,6 +32,11 @@ test('rows without qh, free, null-credit, bad ts or non-SD rows are ignored', ()
   assert.equal(isBilledSerp(row('x', { provider: 'brightdata' })), false);
   assert.deepEqual(repeatRateByScript([row('not-a-date')]), {});
 });
+test('failed (success:false) calls neither count as repeats nor start a repeat window', () => {
+  const r = repeatRateByScript([row('2026-12-20T00:00:00Z', { success: false }), row('2026-12-20T01:00:00Z')]);
+  assert.equal(r['a.js'].calls, 1);
+  assert.equal(r['a.js'].repeats, 0);
+});
 test('parseLedger skips malformed lines and counts them', () => {
   const { rows, badLines } = parseLedger('{"a":1}\n{broken\n\n{"b":2}\n');
   assert.equal(rows.length, 2);

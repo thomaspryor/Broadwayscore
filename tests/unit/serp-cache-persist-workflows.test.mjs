@@ -1,35 +1,49 @@
 // BRO-8932: workflows that run SERP-heavy scripts must carry /tmp/bd-serp-cache across runs.
-// Ledger evidence (scripts/lib/scraper-spend-audit.js): 89% of collect-review-texts.js and 58% of
+// Ledger evidence (scripts/lib/scraper-spend-audit.js): the majority of collect-review-texts.js and
 // audit-show-review-gap.js SD searches were same show+query repeats inside the 24h TTL from a cold cache.
+// Checked per job: restore before the script, prune then save after it, same key family, no opening-night use.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const wf = (n) => fs.readFileSync(new URL(`../../.github/workflows/${n}.yml`, import.meta.url), 'utf8');
-const count = (s, re) => (s.match(re) || []).length;
+const read = (n) => fs.readFileSync(new URL(`../../.github/workflows/${n}.yml`, import.meta.url), 'utf8');
+
+function jobsOf(y) {
+  const m = y.split('\njobs:\n')[1];
+  const parts = m.split(/\n  (?=[A-Za-z0-9_-]+:\n)/);
+  return parts.map((p) => ({ name: p.split(':')[0].trim(), body: p }));
+}
 
 const CASES = [
-  { file: 'collect-review-texts', script: 'collect-review-texts.js', jobs: 2 },
-  { file: 'audit-aggregator-gap', script: 'audit-show-review-gap.js', jobs: 1 },
+  { file: 'collect-review-texts', script: 'collect-review-texts.js', jobs: { 'collect-reviews-single': 'collect-single-', 'collect-reviews-parallel': 'collect-parallel-${{ matrix.outlet_tier }}-' }, openingNightGuard: true },
+  { file: 'audit-aggregator-gap', script: 'audit-show-review-gap.js', jobs: { audit: 'audit-gap-' }, openingNightGuard: false },
 ];
 
 for (const c of CASES) {
-  test(`${c.file}: restores and saves the SERP cache around ${c.script}`, () => {
-    const y = wf(c.file);
-    assert.equal(count(y, /node scripts\/[\w.-]*/g) >= c.jobs, true);
-    assert.equal(count(y, /actions\/cache\/restore@[0-9a-f]{40}[\s\S]{0,200}?path: \/tmp\/bd-serp-cache/g), c.jobs, 'restore step per job');
-    assert.equal(count(y, /if: always\(\)\n(?:\s*#.*\n)*\s*uses: actions\/cache\/save@[0-9a-f]{40}[\s\S]{0,200}?path: \/tmp\/bd-serp-cache/g), c.jobs, 'save step per job runs even when the script fails');
-    assert.equal(count(y, /find \/tmp\/bd-serp-cache -type f -mmin \+1440 -delete/g), c.jobs, 'expired files pruned before save');
-    assert.equal(count(y, /hygiene-cache-runid-ok/g) >= c.jobs * 2, true, 'run-id keys carry the hygiene exemption');
-  });
+  const jobs = jobsOf(read(c.file));
+  for (const [job, family] of Object.entries(c.jobs)) {
+    test(`${c.file}/${job}: restore -> ${c.script} -> prune -> save, one key family`, () => {
+      const j = jobs.find((x) => x.name === job);
+      assert.ok(j, `job ${job} exists`);
+      const b = j.body;
+      const iRestore = b.indexOf('actions/cache/restore@');
+      const iRun = b.indexOf(`node scripts/${c.script}`);
+      const iPrune = b.indexOf('find /tmp/bd-serp-cache -type f -mmin +1440 -delete');
+      const iSave = b.indexOf('actions/cache/save@');
+      assert.ok(iRestore > 0 && iRun > iRestore, 'restore comes before the script');
+      assert.ok(iPrune > iRun && iSave > iPrune, 'prune after the script, save after prune');
+      const key = `serp-cache-${family}\${{ github.run_id }}-\${{ github.run_attempt }}`;
+      assert.equal(b.split(`key: ${key}`).length - 1, 2, 'restore and save use the same run-id key');
+      assert.ok(b.includes(`restore-keys: |\n            serp-cache-${family}\n`), 'restore-keys prefix matches the key family');
+      if (job === 'audit') assert.equal(b.split("vars.AGGREGATOR_GAP_AUDIT_DISABLED != 'true'").length - 1 >= 4, true, 'audit kill switch also gates the cache steps');
+      assert.equal(b.split('path: /tmp/bd-serp-cache').length - 1, 2, 'both steps use the SERP cache path only');
+      assert.match(b.slice(iSave - 200, iSave), /if: always\(\)/, 'save runs even when the script fails');
+      assert.equal((b.match(/hygiene-cache-runid-ok/g) || []).length >= 2, true);
+      if (c.openingNightGuard) assert.equal(b.split('!inputs.opening_night').length - 1, 3, 'restore, prune and save skip opening-night chain runs');
+    });
+  }
 }
 
-test('parallel collect shards and the single job use separate cache chains', () => {
-  const y = wf('collect-review-texts');
-  assert.match(y, /key: serp-cache-collect-single-\$\{\{ github\.run_id \}\}/);
-  assert.match(y, /key: serp-cache-collect-parallel-\$\{\{ matrix\.outlet_tier \}\}-\$\{\{ github\.run_id \}\}/);
-});
-
 test('opening-night-reviews stays uncached on purpose (opening night needs fresh results)', () => {
-  assert.equal(/bd-serp-cache/.test(wf('opening-night-reviews')), false);
+  assert.equal(/bd-serp-cache/.test(read('opening-night-reviews')), false);
 });

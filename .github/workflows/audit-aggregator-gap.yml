@@ -165,13 +165,14 @@ jobs:
       # BRO-8932: persist the 24h SERP cache across runs. The ledger showed most of this
       # script's SD searches were the same show+query repeated inside 24h from a cold /tmp.
       - name: Restore SERP cache (BRO-8932)
+        if: vars.AGGREGATOR_GAP_AUDIT_DISABLED != 'true'
         # hygiene-cache-runid-ok: KB-sized payload (SERP json only, never core data); the run-id in
         # the SAVE key is load-bearing, an exact key hit skips the save and would freeze the cache.
         # Cross-run reuse comes from the restore-keys prefix. Same pattern as opening-night-poller.yml.
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: /tmp/bd-serp-cache
-          key: serp-cache-audit-gap-${{ github.run_id }}
+          key: serp-cache-audit-gap-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             serp-cache-audit-gap-
 
@@ -299,16 +300,16 @@ jobs:
           node scripts/audit-show-review-gap.js $ARGS
 
       - name: Prune expired SERP cache files (BRO-8932)
-        if: always()
+        if: always() && vars.AGGREGATOR_GAP_AUDIT_DISABLED != 'true'
         run: find /tmp/bd-serp-cache -type f -mmin +1440 -delete 2>/dev/null || true
 
       - name: Save SERP cache (BRO-8932)
-        if: always()
+        if: always() && vars.AGGREGATOR_GAP_AUDIT_DISABLED != 'true'
         # hygiene-cache-runid-ok: see the restore step above (KB-sized, run-id key is load-bearing).
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: /tmp/bd-serp-cache
-          key: serp-cache-audit-gap-${{ github.run_id }}
+          key: serp-cache-audit-gap-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Coverage Verdict S2 (#906) scope item 4 — WARN-ONLY. The audit step
       # above is the single writer of data/audit/show-review-gap.json and, since
