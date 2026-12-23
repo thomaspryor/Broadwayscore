@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-23T21:34:39.865Z",
-  "processed": 97,
-  "failed": 40,
-  "successRate": "70.8%",
+  "updatedAt": "2026-12-23T22:03:20.025Z",
+  "processed": 137,
+  "failed": 60,
+  "successRate": "69.5%",
   "tierBreakdown": {
-    "playwright": 69,
+    "playwright": 90,
     "amp": 0,
     "browserbase": 7,
     "directCookies": 1,
-    "scrapingdog": 5,
+    "scrapingdog": 10,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 3,
-    "archive": 18
+    "brightdata": 8,
+    "archiveToday": 10,
+    "archive": 28
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 9,
   "recentActivity": [
     {
       "t": "2026-12-23T21:04:44.025Z",
@@ -57,6 +57,18 @@
       "event": "bb-session",
       "session": "d0b1371c",
       "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    },
+    {
+      "t": "2026-12-23T21:41:32.478Z",
+      "event": "bb-session",
+      "session": "d9fe4ed0",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+    },
+    {
+      "t": "2026-12-23T21:50:03.246Z",
+      "event": "bb-session",
+      "session": "d8e8ac3d",
+      "url": "https://parterre.com/broadcast/109261/la-boheme/"
     }
   ]
 }
