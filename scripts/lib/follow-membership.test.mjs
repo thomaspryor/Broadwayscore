@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   buildFollowMembership, membershipPairs, planFollowEvents, isFollowKey,
-  MAX_ALERTS_PER_KEY, MAX_JOINS_PER_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, BASELINE_SHOW,
+  MAX_ALERTS_PER_KEY, MAX_CAST_PER_FRESH_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, BASELINE_SHOW,
   validateMembership,
 } = require('./follow-membership.js');
 
@@ -95,13 +95,19 @@ test('planFollowEvents: a venue fix on an existing show, a late opening credit a
   assert.deepEqual(news(plan), []);
 });
 
-test('planFollowEvents: a replacement joining a running show alerts; a closed show never does', () => {
-  const before = buildFollowMembership(base());
+test('planFollowEvents: data catching up on a long-running show is never news, whatever the kind of follow', () => {
   const input = base();
-  input.people['new-lead'] = { n: 'New Lead', c: [{ i: 'running-2025', k: 'r' }, { i: 'closed-1999', k: 'c' }] };
-  input.feedShows[1].tg = ['nyt-pick'];
-  const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input) });
-  assert.deepEqual(news(plan), ['person:new-lead|running-2025', 'tag:nyt-pick|running-2025']);
+  input.feedShows.push(feedShow('buena-vista-social-club-2025', { od: '2025-03-19', ps: '2025-02-21' }));
+  input.feedShows.push(feedShow('undated-open'));
+  const before = buildFollowMembership(input);
+  // The real Dec 23 row: joined Oct 6, first in our data 11 weeks later as a "current" credit.
+  input.people['eric-parra'] = { n: 'Eric Parra', c: [{ i: 'buena-vista-social-club-2025', k: 'c' }, { i: 'undated-open', k: 'r' }, { i: 'closed-1999', k: 'c' }] };
+  input.feedShows.at(-2).tg = ['nyt-pick'];                                        // pick tagged late
+  input.feedShows.push(feedShow('listed-late-2019', { od: '2019-05-01', tg: ['nyt-pick'] })); // old show new to the site
+  input.theaters[0].rows.push(['listed-late-2019'], ['undated-open']);
+  const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input), now: NOW });
+  assert.deepEqual(news(plan), []);
+  assert.ok(plan.rows.some(r => r.key === 'person:eric-parra' && r.seeded), 'recorded, so it can never alert later');
 });
 
 test('planFollowEvents: per-key, per-show and per-run brakes record as seeded with a warning', () => {
@@ -110,14 +116,15 @@ test('planFollowEvents: per-key, per-show and per-run brakes record as seeded wi
   const many = Array.from({ length: MAX_ALERTS_PER_KEY + 1 }, (_, i) => `brand-new-${i}`);
   for (const id of many) input.feedShows.push(feedShow(id, { st: 'announced' }));
   input.people['busy-actor'] = { n: 'Busy Actor', c: many.map(i => ({ i, k: 'o' })) };
-  for (let i = 0; i <= MAX_JOINS_PER_SHOW; i++) input.people[`joiner-${i}`] = { n: `J${i}`, c: [{ i: 'running-2025', k: 'c' }] };
+  input.feedShows.push(feedShow('big-cast', { st: 'previews' }));
+  for (let i = 0; i <= MAX_CAST_PER_FRESH_SHOW; i++) input.people[`joiner-${i}`] = { n: `J${i}`, c: [{ i: 'big-cast', k: 'c' }] };
   const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input) });
   assert.deepEqual(news(plan), []);
   assert.equal(plan.warnings.length, 2);
 
   const flood = base();
   for (let i = 0; i <= MAX_ALERTS_PER_RUN; i++) {
-    flood.feedShows.push(feedShow(`flood-${i}`));
+    flood.feedShows.push(feedShow(`flood-${i}`, { st: 'upcoming' }));
     flood.theaters.push({ slug: `ob-flood-${i}`, title: `Flood ${i}`, market: 'nyc', rows: [[`flood-${i}`]] });
   }
   const p2 = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(flood) });
@@ -137,21 +144,24 @@ test('planFollowEvents: a first run that died midway (even inside its site rows)
   assert.ok(plan.rows.some(r => r.show_id === BASELINE_SHOW));
 });
 
-test('planFollowEvents: cast and venue announced after the title arrive as news while the show is fresh', () => {
+test('planFollowEvents: news on a show stays news until FRESH_DAYS after it opened', () => {
+  const on = days => new Date(NOW - days * DAY).toISOString().slice(0, 10);
   const input = base();
-  input.feedShows.push(feedShow('listed-2027', { st: 'upcoming' }));
-  input.feedShows.push(feedShow('opened-recently', { st: 'open' }));
+  input.feedShows.push(
+    feedShow('listed-2027', { st: 'upcoming', od: '2027-04-01' }),
+    feedShow('long-previews', { st: 'previews', ps: on(FRESH_DAYS + 20) }),
+    feedShow('opened-recently', { od: on(FRESH_DAYS - 2) }),
+    feedShow('opened-a-while-ago', { od: on(FRESH_DAYS + 2) }),
+    feedShow('no-opening-night', { ps: on(5) }),
+  );
   const before = buildFollowMembership(input);
-  const seenAt = new Map([['opened-recently', NOW - 10 * DAY], ['running-2025', NOW - (FRESH_DAYS + 5) * DAY]]);
-  input.theaters[0].rows.push(['listed-2027']);                                   // venue named later
-  input.people['jane-star'].c.push({ i: 'listed-2027', k: 'o' });                 // cast named later
-  input.people['new-face'] = { n: 'New Face', c: [{ i: 'opened-recently', k: 'o' }, { i: 'running-2025', k: 'o' }] };
-  const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input), siteSeenAt: seenAt, now: NOW });
-  assert.deepEqual(news(plan), [
-    'person:jane-star|listed-2027',
-    'person:new-face|opened-recently',
-    'theater:b-palace|listed-2027',
-  ]);
+  const ids = input.feedShows.slice(5).map(s => s.id);
+  for (const id of ids) input.theaters[0].rows.push([id]);
+  input.people['new-face'] = { n: 'New Face', c: ids.map(i => ({ i, k: 'o' })) };
+  for (const s of input.feedShows.slice(5)) s.tg = ['nyt-pick'];
+  const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input), now: NOW });
+  const want = ids.filter(id => id !== 'opened-a-while-ago');
+  assert.deepEqual(news(plan), ['person:new-face', 'tag:nyt-pick', 'theater:b-palace'].flatMap(k => want.map(id => `${k}|${id}`)).sort());
 });
 
 test('validateMembership: rejects thin or shrunken files', () => {

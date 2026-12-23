@@ -66,13 +66,12 @@ async function loadMembership(baselineDone) {
 function rest(base, key) {
   const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
   return {
-    /** Every recorded pair, plus when each show's site row was recorded (the freshness window). */
+    /** Every recorded pair, as `key|show_id`. */
     async existing() {
       const pairs = new Set();
-      const siteSeenAt = new Map();
       for (let offset = 0; ; offset += PAGE) {
         // limit/offset (not a Range header): an ignored header would return page one forever.
-        const res = await fetch(`${base}/rest/v1/follow_events?select=key,show_id,detected_at&order=id&limit=${PAGE}&offset=${offset}`, {
+        const res = await fetch(`${base}/rest/v1/follow_events?select=key,show_id&order=id&limit=${PAGE}&offset=${offset}`, {
           headers,
           signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
         });
@@ -83,11 +82,8 @@ function rest(base, key) {
         }
         if (!res.ok) throw new Error(`reading follow_events failed: HTTP ${res.status}`);
         const page = await res.json();
-        for (const r of page) {
-          pairs.add(`${r.key}|${r.show_id}`);
-          if (r.key === 'site') siteSeenAt.set(r.show_id, Date.parse(r.detected_at));
-        }
-        if (page.length < PAGE) return { pairs, siteSeenAt };
+        for (const r of page) pairs.add(`${r.key}|${r.show_id}`);
+        if (page.length < PAGE) return pairs;
       }
     },
     async insert(rows) {
@@ -112,13 +108,13 @@ async function main() {
   if (!base || !key) throw new Error('NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set');
 
   const db = rest(base, key);
-  const { pairs: existing, siteSeenAt } = await db.existing();
+  const existing = await db.existing();
   const baselineDone = existing.has(`site|${BASELINE_SHOW}`);
   const membership = await loadMembership(baselineDone);
-  const existingSiteShows = [...siteSeenAt.keys()].filter(id => id !== BASELINE_SHOW).length;
+  const existingSiteShows = [...existing].filter(p => p.startsWith('site|') && p !== `site|${BASELINE_SHOW}`).length;
   const invalid = validateMembership(membership, { existingSiteShows });
   if (invalid) throw new Error(`follow-membership.json looks incomplete: ${invalid}; not recording events`);
-  const plan = planFollowEvents({ existingPairs: existing, membership, siteSeenAt });
+  const plan = planFollowEvents({ existingPairs: existing, membership });
 
   // Followable rows first, then the site rows, then the baseline marker: a run that dies
   // midway never marks a show "seen" before its followable rows are written, and a first
