@@ -1,60 +1,32 @@
 {
-  "updatedAt": "2026-12-23T16:37:52.083Z",
-  "processed": 162,
-  "failed": 78,
-  "successRate": "67.5%",
+  "updatedAt": "2026-12-23T16:41:37.320Z",
+  "processed": 78,
+  "failed": 32,
+  "successRate": "70.9%",
   "tierBreakdown": {
-    "playwright": 119,
+    "playwright": 48,
     "amp": 0,
-    "browserbase": 14,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 27,
+    "scrapingdog": 18,
     "scrapingbee": 0,
-    "brightdata": 18,
-    "archiveToday": 15,
-    "archive": 17
+    "brightdata": 6,
+    "archiveToday": 2,
+    "archive": 4
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-23T15:29:16.087Z",
+      "t": "2026-12-23T16:16:00.353Z",
       "event": "bb-session",
-      "session": "ec1ae236",
+      "session": "1b8d3110",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     },
     {
-      "t": "2026-12-23T15:31:04.986Z",
+      "t": "2026-12-23T16:18:02.341Z",
       "event": "bb-session",
-      "session": "0eb78d68",
+      "session": "8fbe97bc",
       "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-23T15:50:48.360Z",
-      "event": "bb-session",
-      "session": "e239b23a",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-23T15:52:50.069Z",
-      "event": "bb-session",
-      "session": "3098f6ef",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-23T15:52:50.529Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-23T16:29:38.079Z",
-      "event": "bb-session",
-      "session": "fe4eb4eb",
-      "url": "https://www.ft.com/content/c040ed99-9417-4ace-8f52-666ca5e7d127?syn-25a6b1a6=1"
-    },
-    {
-      "t": "2026-12-23T16:29:38.941Z",
-      "event": "bb-cookie-inject",
-      "domain": "ft.com"
     }
   ]
 }
