@@ -1164,12 +1164,13 @@ const OWNER_HANDS_RE = /\bvisual approval\b|\bapprove\b|\bowner (?:must|needs? t
 const MAC_SHELL_CMD_RE = /`([^`]+)`|\b((?:node|npm|npx|bash|sh)\s+[\w./=:@-]+(?:\s+(?:-[\w=.:/@-]+|[\w@-]*[./=][\w./=:@-]*))*)/;
 function macStepCommand(item) {
   const t = String(item || '');
-  if (!MOM.MAC_WORK_RE.test(t) || MOM.REAL_BLOCK_RE.test(t) || MOM.EXTRA_OWNER_BLOCK_RE.test(t) || OWNER_HANDS_RE.test(t)) return null;
+  // The Mac drain only takes a card whose reason names something only the Mac has (macLaneVerdict); a bare "Mac" is cloud-fit and no lane would take it.
+  if (!MOM.MAC_WORK_RE.test(t) || !MOM.MAC_SPECIFIC_RE.test(t) || MOM.REAL_BLOCK_RE.test(t) || MOM.EXTRA_OWNER_BLOCK_RE.test(t) || OWNER_HANDS_RE.test(t)) return null;
   const m = MAC_SHELL_CMD_RE.exec(t);
   const cmd = m && (m[1] || m[2]).trim();
   if (!cmd || !/^(?:node|npm|npx|bash|sh)\s/.test(cmd)) return null;
   // Whitelist, not denylist: what is left around the command may only be filler like "On the Mac, run ... to confirm it passes".
-  const rest = t.replace(m[0], ' ').replace(/`/g, ' ');
+  const rest = t.replace(m[0], ' ').replace(/`/g, ' ').replace(new RegExp(MOM.MAC_SPECIFIC_RE.source, 'gi'), ' ');
   if (!/^(?:[\s.,:;()-]|\b(?:on|from|the|owner'?s?|mac|studio|run|then|and|to|confirm|check|verify|that|it|they|passes|pass|again|also|once|with|in|a|terminal|shell|script)\b)*$/i.test(rest)) return null;
   const ok = require('./verify-gate.js').evaluateVerifiability(`VERIFY: ${cmd}`, []).cmd;
   return ok ? cmd : null;
@@ -1180,7 +1181,8 @@ function isPlainMacStep(item) { return macStepCommand(item) !== null; }
 function ownerStepCardArgs(id, title, owner) {
   const short = String(title || '').replace(/\s+/g, ' ').slice(0, 70);
   const list = Array.isArray(owner) ? owner : [];
-  if (list.length && list.every(isPlainMacStep)) {
+  // One VERIFY covers the card, so every step must resolve to the same single command.
+  if (list.length && list.every(isPlainMacStep) && new Set(list.map(macStepCommand)).size === 1) {
     const verifyCmd = macStepCommand(list[0]);
     return ['create', `Mac step from ${id}: ${short}`,
       '--dispatch', '--mac-only', `plain shell step on the owner's Mac: ${String(list[0]).replace(/\s+/g, ' ').slice(0, 120)}`,

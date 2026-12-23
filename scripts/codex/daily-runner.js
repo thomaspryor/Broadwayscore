@@ -1100,7 +1100,7 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
       const ref = R.filedCardId(made && made.out);
       if (made && made.code === 0 && ref) {
         log(`${id}: owner steps split to ${ref}`);
-        body = `${body}\n\n### Owner steps split off\n${ref} (parked) carries:\n${owner.map((x) => `- ${x}`).join('\n')}`;
+        body = `${body}\n\n### Owner steps split off\n${ref} (filed as a ${owner.length && R.isPlainMacStep(owner[0]) ? 'Mac-lane card' : 'parked card'}) carries:\n${owner.map((x) => `- ${x}`).join('\n')}`;
         remaining = code;
         partial = code.length > 0;
       }
