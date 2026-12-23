@@ -357,8 +357,8 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `BLOOMBERG_EMAIL` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BLOOMBERG_PASSWORD` | 3 cross-repo writers (of 3 workflows using it): `bulk-collect-review-texts.yml`, `collect-hard-paywall.yml`, `collect-review-texts.yml` |
 | `BRIGHTDATA_SERP_ZONE` | 2 cross-repo writers (of 3 workflows using it): `commercial-rss-poll.yml`, `update-show-status.yml` |
-| `BRIGHTDATA_TOKEN` | 79 cross-repo writers (of 109 workflows using it) |
-| `BRIGHTDATA_ZONE` | 73 cross-repo writers (of 101 workflows using it) |
+| `BRIGHTDATA_TOKEN` | 82 cross-repo writers (of 112 workflows using it) |
+| `BRIGHTDATA_ZONE` | 76 cross-repo writers (of 104 workflows using it) |
 | `BROWSERBASE_API_KEY` | 18 cross-repo writers (of 23 workflows using it) |
 | `BROWSERBASE_PROJECT_ID` | 18 cross-repo writers (of 23 workflows using it) |
 | `COOKIES_BUNDLE_1` | 30 cross-repo writers (of 34 workflows using it) |
@@ -422,7 +422,7 @@ Workflows without any concurrency block, by class (read-only / alerting / test j
 | `RESEND_WE_AUDIENCE_ID` | 2 cross-repo writers (of 2 workflows using it): `opening-night-broadcast.yml`, `recreate-broadcast-draft.yml` |
 | `REVIEW_TEXTS_TOKEN` | 145 cross-repo writers (of 265 workflows using it) |
 | `SCRAPINGBEE_API_KEY` | 83 cross-repo writers (of 112 workflows using it) |
-| `SCRAPINGDOG_API_KEY` | 86 cross-repo writers (of 115 workflows using it) |
+| `SCRAPINGDOG_API_KEY` | 89 cross-repo writers (of 118 workflows using it) |
 | `SUPABASE_SERVICE_ROLE_KEY` | 6 cross-repo writers (of 23 workflows using it) |
 | `THEATR_REFRESH_TOKEN` | 1 cross-repo writers (of 1 workflows using it): `update-theatr.yml` |
 | `TR_EMAIL` | 1 cross-repo writers (of 6 workflows using it): `review-refresh.yml` |

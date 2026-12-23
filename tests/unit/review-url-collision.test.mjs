@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const { sameUrlKey, sameUrlDuplicateKey, findSiblingUrlOwner } =
+const { sameUrlKey, sameUrlDuplicateKey, findSiblingUrlOwner, currentUrlOfMovedReview } =
   require(path.join(REPO, 'scripts/lib/review-url-collision.js'));
 const { mergeReviews, maybeUpgradeUrl } =
   require(path.join(REPO, 'scripts/lib/review-normalization.js'));
@@ -323,4 +323,57 @@ test('review-file-writer guards BOTH the upgrade and the first-set url paths', (
     'maybeUpgradeUrl call must pass showDir');
   assert.ok(src.includes('findSiblingUrlOwner'),
     'the first-set branch must check the collision guard directly');
+});
+
+// BRO-9840, king-kong-2018: WAMC redirected its review to a new address. Show
+// Score still cited the old one under another critic's name, so the review was
+// filed and scored twice.
+const OLD_WAMC = 'https://www.wamc.org/post/bob-goepfert-reviews-king-kong';
+const NEW_WAMC = 'https://www.wamc.org/arts-culture/2018-11-20/bob-goepfert-reviews-king-kong';
+const movedFile = (extra = {}) => ({
+  outletId: 'wamc', outlet: 'WAMC', criticName: 'Bob Goepfert', url: NEW_WAMC,
+  previousUrl: OLD_WAMC, urlDiscoveryMethod: 'http-redirect', ...extra,
+});
+const movedIn = (files, outlet = 'wamc', url = OLD_WAMC) => {
+  const dir = fixtureShowDir(files);
+  try { return currentUrlOfMovedReview({ showDir: dir, url, outlet }); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+};
+
+test('currentUrlOfMovedReview: an old address resolves to the review we already hold', () => {
+  assert.deepEqual(movedIn({ 'wamc--bob-goepfert.json': movedFile() }), { url: NEW_WAMC, filename: 'wamc--bob-goepfert.json' });
+});
+
+test('currentUrlOfMovedReview: only a real redirect of the same outlet counts', () => {
+  const name = 'wamc--bob-goepfert.json';
+  assert.equal(movedIn({ [name]: movedFile({ urlDiscoveryMethod: 'serp-google' }) }), null, 'a searched replacement may be another article');
+  assert.equal(movedIn({ [name]: movedFile() }, 'variety'), null);
+  assert.equal(movedIn({ [name]: movedFile({ wrongProduction: true }) }), null);
+  assert.equal(movedIn({ [name]: movedFile() }, 'wamc', 'https://www.wamc.org/post/other'), null);
+  assert.equal(movedIn({ [name]: movedFile(), 'wamc--x.json': { outletId: 'wamc', criticName: 'X', url: OLD_WAMC } }), null, 'a file still holding the address wins');
+  assert.equal(movedIn({ [name]: movedFile(), 'wamc--y.json': movedFile({ criticName: 'Y', url: NEW_WAMC + '-2' }) }), null, 'two candidates prove nothing');
+});
+
+test('currentUrlOfMovedReview: a leftover previousUrl from another critic is not a move (the-snow-geese-2013)', () => {
+  const suskin = 'http://www.huffingtonpost.com/steven-suskin/aisle-view-geese-fly-south_b_4151282.html';
+  const groner = { outletId: 'huffpost', criticName: 'Danny Groner', previousUrl: suskin, urlDiscoveryMethod: 'domain-redirect',
+    url: 'http://www.huffingtonpost.com/danny-groner/ithe-snow-geesei-fighting_b_4160598.html' };
+  assert.equal(movedIn({ 'huffpost--danny-groner.json': groner }, 'huffpost', suskin), null);
+});
+
+test('both review writers keep one review when an aggregator cites the old address', () => {
+  const { createOrMergeReviewFile } = require(path.join(REPO, 'scripts/lib/review-file-writer.js'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9840-'));
+  try {
+    const dir = path.join(root, 'king-kong-2018');
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir, 'wamc--bob-goepfert.json'), JSON.stringify({ showId: 'king-kong-2018', ...movedFile(), fullText: 'King Kong on Broadway. '.repeat(80), contentTier: 'complete' }));
+    createOrMergeReviewFile('king-kong-2018', {
+      outlet: 'WAMC', outletId: 'wamc', criticName: 'Clive Paget', url: OLD_WAMC, source: 'show-score', fields: { showScoreExcerpt: 'A big puppet.' },
+    }, { reviewTextsDir: root });
+    assert.deepEqual(fs.readdirSync(dir).filter(f => f.startsWith('wamc--')), ['wamc--bob-goepfert.json']);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+  // gather-reviews has its own write path; it must make the same call.
+  const src = fs.readFileSync(path.join(REPO, 'scripts/gather-reviews.js'), 'utf8');
+  const body = src.slice(src.indexOf('function createReviewFile('));
+  assert.match(body.slice(0, 4000), /currentUrlOfMovedReview\(\{ showDir, url: reviewData\.url/);
 });

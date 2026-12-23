@@ -36,7 +36,7 @@ const {
 } = require('./review-normalization');
 // Lazy: scripts/lib is copied flat into fixtures and sparse checkouts that carry no subdirectory, so a top-level require would break them.
 const laneBypasses = (...args) => require('./opening-night-lane/trust-model').laneBypasses(...args);
-const { findSiblingUrlOwner } = require('./review-url-collision');
+const { findSiblingUrlOwner, currentUrlOfMovedReview } = require('./review-url-collision');
 const { siblingUrlHolder } = require('./sibling-same-url');
 const { findMergedDuplicateOwner } = require('./merged-duplicate-urls');
 const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy } = require('./review-slot-guards');
@@ -456,6 +456,15 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // post is (see wordpressAttachmentParentUrl). Rewrite before every url guard.
   const attachmentParent = input && input.url ? require('./non-review-url-patterns').wordpressAttachmentParentUrl(input.url) : null;
   if (attachmentParent) input = { ...input, url: attachmentParent };
+  // BRO-9840: an aggregator can keep citing an address the outlet has since redirected.
+  // Use the address our own file moved to, or the same review is filed and counted twice.
+  const moved = input && input.url
+    ? currentUrlOfMovedReview({ showDir: path.join(reviewTextsDir, showId), url: input.url, outlet: input.outletId || input.outlet })
+    : null;
+  if (moved) {
+    console.log(`    ↪ ${input.url} moved to ${moved.url} (already held by ${moved.filename})`);
+    input = { ...input, url: moved.url };
+  }
   let fields = input.fields || {};
   // A top-level input.publishDate drives the guards below but was never written:
   // only fields are spread into the file, so every ingest-urls review landed

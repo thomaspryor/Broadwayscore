@@ -146,4 +146,59 @@ function findSiblingUrlOwner({ showDir, url, selfOutletId, selfCriticName, selfF
   return null;
 }
 
-module.exports = { sameUrlKey, sameArticleUrl, sameUrlDuplicateKey, findSiblingUrlOwner };
+// rediscover-review-urls.js methods where the site itself answered "this page
+// moved there". A url swapped by search (SERP) can be a different article, so
+// it never proves two addresses are one review.
+const pathOf = (u) => { try { return new URL(u).pathname.replace(/\/$/, ''); } catch { return null; } };
+
+const REDIRECT_METHODS = new Set(['http-redirect', 'domain-redirect']);
+
+/**
+ * The current address of a review this show already holds under a NEW address.
+ *
+ * king-kong-2018, 2026-12-23: WAMC moved Bob Goepfert's review, so
+ * wamc--bob-goepfert.json carried the new url and previousUrl = the old one.
+ * Show Score still cited the old url (with the wrong critic), every url guard
+ * compared only `url`, and the same review was filed and scored a second time
+ * as wamc--clive-paget.json. 30 pairs in the corpus had this shape.
+ *
+ * Returns null unless exactly one live same-outlet file was redirected away
+ * from `url`, and no file still holds `url` itself. Fails open.
+ *
+ * @param {object} args
+ * @param {string} args.showDir
+ * @param {string} args.url       incoming address
+ * @param {string} args.outlet    incoming outlet id or name
+ * @returns {{url: string, filename: string}|null}
+ */
+function currentUrlOfMovedReview({ showDir, url, outlet } = {}) {
+  if (!showDir || !outlet || !sameUrlKey(url)) return null;
+  let files;
+  try {
+    files = fs.readdirSync(showDir).filter(f => isReviewTextFile(f));
+  } catch {
+    return null;
+  }
+  const { normalizeOutlet } = require('./review-normalization');
+  const { isPlausibleArticleRedirect } = require('./rediscovery-candidate');
+  const incoming = normalizeOutlet(outlet);
+  const moved = [];
+  for (const filename of files) {
+    let data;
+    try { data = JSON.parse(fs.readFileSync(path.join(showDir, filename), 'utf8')); } catch { continue; }
+    if (!data || !data.url) continue;
+    if (sameArticleUrl(data.url, url)) return null; // the ordinary same-url paths decide
+    if (!REDIRECT_METHODS.has(data.urlDiscoveryMethod) || !data.previousUrl) continue;
+    if (data.wrongProduction || data.wrongShow || data.duplicateOf || data.wrongAttribution) continue;
+    if (normalizeOutlet(data.outletId || filename.split('--')[0]) !== incoming) continue;
+    // The method and previousUrl outlive a later url change, so the stored pair must
+    // still look like one move: huffpost--danny-groner (the-snow-geese-2013) carries
+    // Steven Suskin's address as previousUrl and holds a different review.
+    if (!isPlausibleArticleRedirect(data.previousUrl, data.url).ok) continue;
+    if (data.urlDiscoveryMethod === 'domain-redirect' && pathOf(data.previousUrl) !== pathOf(data.url)) continue;
+    if (sameArticleUrl(data.previousUrl, url)) moved.push({ url: data.url, filename });
+  }
+  return moved.length === 1 ? moved[0] : null;
+}
+
+module.exports = { sameUrlKey, sameArticleUrl, sameUrlDuplicateKey, findSiblingUrlOwner, currentUrlOfMovedReview };

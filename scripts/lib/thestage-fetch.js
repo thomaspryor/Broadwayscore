@@ -85,7 +85,7 @@ async function fetchPublic(url, { timeoutMs = 30000, fetchImpl = fetch } = {}) {
 }
 
 /** Every roundup URL The Stage publishes: public sitemaps first, the 20-newest listing as a cross-check. */
-async function discoverRoundupUrlsPlain({ fetchImpl = fetch, log = console.log } = {}) {
+async function discoverRoundupUrlsPlain({ fetchImpl = fetch, log = console.log } = {}, budget = null) {
   const urls = [];
   const seen = new Set();
   const add = (list) => { for (const u of list) if (!seen.has(u)) { seen.add(u); urls.push(u); } };
@@ -93,6 +93,7 @@ async function discoverRoundupUrlsPlain({ fetchImpl = fetch, log = console.log }
   try {
     const idx = await fetchPublic(SITEMAP_INDEX, { fetchImpl });
     for (const sm of parseArticleSitemaps(idx)) {
+      if (budget && budget.exceeded()) break;
       try { add(parseRoundupUrls(await fetchPublic(sm, { fetchImpl }))); }
       catch (err) { log(`  sitemap ${sm} failed: ${err.message}`); }
     }
@@ -106,7 +107,28 @@ async function discoverRoundupUrlsPlain({ fetchImpl = fetch, log = console.log }
   return urls;
 }
 
+/**
+ * One roundup page: saved cookies over plain HTTPS, then the shared paid chain.
+ * The Stage answers GitHub's servers with HTTP 429 from the first request, and
+ * with no second way in every page failed on every weekly run (BRO-9840).
+ *
+ * A gate or challenge served to the paid route says nothing about the saved
+ * login (the provider may not have passed our cookies on), so it is a failed
+ * fetch and never "login expired". Only the plain route can report that.
+ */
+async function fetchRoundupHtml(url, { plain, paid }) {
+  const res = await plain(url);
+  if (res && typeof res.content === 'string') return res.content;
+  const alt = await paid(url);
+  const html = alt && alt.format === 'html' && typeof alt.content === 'string' ? alt.content : null;
+  if (!html) throw new Error('plain fetch failed; the paid route returned no html');
+  const kind = classifyRoundupPage(html, require('./thestage-extract').extractReviews(html, '').length);
+  if (kind === 'gated' || kind === 'challenge') throw new Error(`plain fetch failed; the paid route was served a ${kind} page`);
+  return html;
+}
+
 module.exports = {
+  fetchRoundupHtml,
   SITE,
   SITEMAP_INDEX,
   LISTING_URL,

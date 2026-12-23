@@ -85,10 +85,19 @@ test('split: a card on a legacy row, or a deferred row past 72h, is known; every
   assert.deepEqual(knownKeys, [a.conditionKey, b.conditionKey]);
   assert.deepEqual(newKeys, [c.conditionKey, d.conditionKey]);
 });
-test('split: a deferred row that kept the PREVIOUS incident\'s card is NEW until its own 72h passes', () => {
-  const [a] = route('recurred');
-  const { newKeys } = splitNewAndKnown([a], { [a.conditionKey]: { status: 'open', incidentOpenedAt: hoursAgo(10), deferredAuto: true, linearIdentifier: 'BRO-OLD', ...seen(1) } }, NOW);
-  assert.deepEqual(newKeys, [a.conditionKey]);
+test('split: a finding an earlier run put on the card clock is known; past 72h it needs the card (BRO-9840)', () => {
+  const [a, b, c] = route('second-sighting', 'recurred-old-card', 'overdue');
+  const on = (h, x = {}) => ({ status: 'open', incidentOpenedAt: hoursAgo(h), deferredAuto: true, ...seen(2), ...x });
+  const { newKeys, knownKeys } = splitNewAndKnown([a, b, c], {
+    [a.conditionKey]: on(5), [b.conditionKey]: on(10, { linearIdentifier: 'BRO-OLD' }), [c.conditionKey]: on(80),
+  }, NOW);
+  assert.deepEqual(knownKeys, [a.conditionKey, b.conditionKey]);
+  assert.deepEqual(newKeys, [c.conditionKey]);
+});
+test('split: class-A stays red on the card clock too', () => {
+  const key = conditionKeyFor('scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks');
+  const { newKeys } = splitNewAndKnown([{ conditionKey: key }], { [key]: { status: 'open', incidentOpenedAt: hoursAgo(5), deferredAuto: true, ...seen(2) } }, NOW);
+  assert.deepEqual(newKeys, [key]);
 });
 test('split: a crashed suite (run-crashed) never counts as known, however old and carded', () => {
   const key = `${KEY_PREFIX}run-crashed`;

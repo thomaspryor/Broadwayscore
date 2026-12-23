@@ -17,8 +17,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const https = require('https');
 const cheerio = require('cheerio');
+const { fetchWpList } = require('./lib/wp-json-fetch');
 const { matchTitleToShow, loadShows } = require('./lib/show-matching');
 const { classifyContentTier, extractTheaterLifeByline } = require('./lib/content-quality');
 const { cleanText } = require('./lib/text-cleaning');
@@ -101,45 +101,6 @@ const archiveBaseDir = path.join(__dirname, '../data/aggregator-archive');
 // HTTP helpers
 // ---------------------------------------------------------------------------
 
-function fetchJSON(url) {
-  return new Promise((resolve, reject) => {
-    const urlObj = new URL(url);
-    const options = {
-      hostname: urlObj.hostname,
-      path: urlObj.pathname + urlObj.search,
-      method: 'GET',
-      headers: {
-        'User-Agent': 'BroadwayScorecard/1.0 (review aggregator)',
-        'Accept': 'application/json',
-      },
-    };
-
-    const req = https.request(options, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        if (res.statusCode === 200) {
-          try {
-            const totalPages = parseInt(res.headers['x-wp-totalpages'] || '1', 10);
-            const totalPosts = parseInt(res.headers['x-wp-total'] || '0', 10);
-            resolve({ data: JSON.parse(data), totalPages, totalPosts });
-          } catch (e) {
-            reject(new Error(`JSON parse error: ${e.message}`));
-          }
-        } else if (res.statusCode === 400 && data.includes('rest_post_invalid_page_number')) {
-          resolve({ data: [], totalPages: 0, totalPosts: 0 });
-        } else {
-          reject(new Error(`HTTP ${res.statusCode}: ${data.slice(0, 200)}`));
-        }
-      });
-    });
-
-    req.on('error', reject);
-    req.setTimeout(60000, () => { req.destroy(); reject(new Error('Request timeout')); });
-    req.end();
-  });
-}
-
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
@@ -203,7 +164,7 @@ async function fetchAuthorMapping(site) {
   while (true) {
     try {
       const url = `${site.apiBase}/users?per_page=50&page=${page}`;
-      const { data: users, totalPages } = await fetchJSON(url);
+      const { data: users, totalPages } = await fetchWpList(url);
 
       if (!users || users.length === 0) break;
 
@@ -360,7 +321,7 @@ function saveReviewFile(showId, outletId, outletName, reviewData) {
 async function healthCheck(site) {
   try {
     const url = `${site.apiBase}/posts?per_page=1`;
-    const { data } = await fetchJSON(url);
+    const { data } = await fetchWpList(url);
     if (!data || data.length === 0) {
       console.log(`  [${site.id}] Health check: API returned empty — skipping`);
       return false;
@@ -420,7 +381,7 @@ async function scrapeSite(site, shows) {
 
     console.log(`  Fetching page ${page}...`);
     try {
-      const { data: posts, totalPages } = await fetchJSON(url);
+      const { data: posts, totalPages } = await fetchWpList(url);
 
       if (!posts || posts.length === 0) {
         console.log('    No more posts.');

@@ -2160,6 +2160,7 @@ function __setChromiumForTest(fake) {
  * @param {string} url - The JSON API URL to fetch
  * @param {object} [options]
  * @param {object} [options.headers] - Additional headers (e.g. Accept: application/json)
+ * @param {boolean} [options.skipDirect] - the caller has just seen the direct request refused
  * @returns {Promise<any>} Parsed JSON response
  */
 async function fetchJSON(url, options = {}) {
@@ -2197,6 +2198,7 @@ async function fetchJSON(url, options = {}) {
   // hang would delay every single call, not just the rare one that fell
   // through past ScrapingBee.
   try {
+    if (options.skipDirect) throw new Error('skipped by caller');
     const proto = url.startsWith('https') ? https : require('http');
     const DIRECT_TIMEOUT_MS = 15000;
     const response = await new Promise((resolve, reject) => {

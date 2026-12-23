@@ -29,6 +29,9 @@ jobs:
         with:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
+          # BRO-2388 (task #466 class): depth 300 keeps push-with-retry.sh's shallow boundary an ancestor
+          # of main for this 60-min job's final ledger commit; depth-1 aborted when churn outran it.
+          fetch-depth: 300
 
 
 
@@ -49,6 +52,11 @@ jobs:
       - name: Scrape WordPress theater blogs
         env:
           INPUT_SITE: ${{ inputs.site }}
+          # Paid way in when the site blocks GitHub's servers (owner approved 2026-12-23, BRO-9840).
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          SCRAPER_USE_SCRAPINGDOG: '1'
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
         run: |
           SITE_ARG=""
           if [ -n "${INPUT_SITE}" ]; then
@@ -57,6 +65,12 @@ jobs:
           echo "Scraping WordPress theater blog reviews..."
           node scripts/scrape-wp-theater-blogs.js $SITE_ARG
 
+      - name: Commit scraper-spend ledger
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: scrape-wp-blogs
 
       - name: Push review-texts to private repo
         if: always()

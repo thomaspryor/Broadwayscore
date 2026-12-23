@@ -33,7 +33,9 @@ const { resolveArchiveRowOutletId } = require('./lib/archive-outlet-identity');
 const { checkAggregatorPageProduction, resolveProductionByPageDate, canonicalUrlFromHtml, sameRoundupUrl } = require('./lib/aggregator-page-production');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { fetchWithCookiesPlain } = require('./lib/fetch-plain');
-const { discoverRoundupUrlsPlain, classifyRoundupPage, LOGIN_EXPIRED_MESSAGE } = require('./lib/thestage-fetch');
+const { fetchPage } = require('./lib/scraper');
+const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+const { discoverRoundupUrlsPlain, fetchRoundupHtml, classifyRoundupPage, LOGIN_EXPIRED_MESSAGE } = require('./lib/thestage-fetch');
 const { launchExtras } = require('./lib/playwright-exe'); // BRO-7448: cloud chromium build differs from the pinned one
 
 // Memoized sibling-category index (same shape as scrape-bww-reviews.js) so
@@ -212,7 +214,10 @@ function targetsTitle(targetIds, show, shows) {
   return shows.some(s => targetIds.includes(s.id) && normalizeTitle(s.title || '') === key);
 }
 
-async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null } = {}) {
+// One fetchPage() chain can take ~2.5 min (see run-budget.js), so a page is not started with less left.
+const MIN_REMAINING_MS_TO_START = 150_000;
+
+async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null, budget = null } = {}) {
   const matched = [];
   const siblingIndex = () => siblings || siblingCategoriesByShowId();
 
@@ -273,6 +278,10 @@ async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null } = {}
       }
     }
 
+    if (budget && !budget.canStartItem(MIN_REMAINING_MS_TO_START)) {
+      console.log(`  Time budget reached after ${budget.elapsedMin()} min: the remaining pages wait for the next run`);
+      break;
+    }
     console.log(`  Fetching: ${show.title} → ${url}`);
     try {
       let html;
@@ -460,19 +469,16 @@ async function main() {
       console.error('✗ No Stage cookies found (COOKIES_BUNDLE_* / data/cookies/thestage.json). Only the Mac renews them.');
       process.exit(1);
     }
-    const urls = await discoverRoundupUrlsPlain();
+    const budget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
+    const urls = await discoverRoundupUrlsPlain({}, budget);
     if (urls.length === 0) {
       console.error('✗ Found no roundup URLs in the sitemaps or the listing page (site change or blocked).');
       process.exit(1);
     }
-    const fetchHtml = async (url) => {
-      const res = await fetchWithCookiesPlain(url);
-      if (!res || typeof res.content !== 'string') throw new Error('plain fetch failed');
-      return res.content;
-    };
+    const fetchHtml = (url) => fetchRoundupHtml(url, { plain: fetchWithCookiesPlain, paid: fetchPage });
     let matched;
     try {
-      matched = await scrapeRoundups(fetchHtml, urls, weShows);
+      matched = await scrapeRoundups(fetchHtml, urls, weShows, { budget });
     } catch (err) {
       if (!err.loginExpired) throw err;
       console.error(`❌ ${err.message}`);

@@ -70,7 +70,7 @@ const {
 const { resolveUrlEditionOutletId } = require('./lib/outlet-canonicalize');
 const { applyGuardianPublication } = require('./lib/guardian-publication');
 const { fallbackOutletIdFromHost, resolveUnlabelledShowScoreOutlet } = require('./lib/show-score-outlet-identity');
-const { findSiblingUrlOwner } = require('./lib/review-url-collision');
+const { findSiblingUrlOwner, currentUrlOfMovedReview } = require('./lib/review-url-collision');
 const { extractBwwThumbIcons, pairBwwThumbsByCritic } = require('./lib/bww-thumb-pairing');
 const { findMatchingReviewFile } = require('./lib/review-file-match');
 const { verifyProduction, quickDateCheck, getShowData, verifierCategoryFor } = require('./lib/production-verifier');
@@ -3220,6 +3220,13 @@ function createReviewFile(showId, reviewData, options = {}) {
     if (blocked) {
       console.log(`    ✗ Skipping ${reviewData.url}: blocklisted (${blocked.reason})`);
       return 'blocklisted';
+    }
+    // BRO-9840: see currentUrlOfMovedReview. With the current address, the write
+    // guard's url-collision check sees the copy we already hold.
+    const moved = currentUrlOfMovedReview({ showDir, url: reviewData.url, outlet: reviewData.outletId || reviewData.outlet });
+    if (moved) {
+      console.log(`    ↪ ${reviewData.url} moved to ${moved.url} (already held by ${moved.filename})`);
+      reviewData = { ...reviewData, url: moved.url };
     }
   }
 
