@@ -7,6 +7,7 @@ import HowThisWorks from '@/components/HowThisWorks';
 import WhatsPlayingClient from '@/components/WhatsPlayingClient';
 import { getWhatsPlayingData, showsPlayingOnDays } from '@/lib/whats-playing-data';
 import { WEEKDAYS, nextWeekday, addDays, playingOn, curtainLabel } from '@/lib/whats-playing';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // Day landing pages (BRO-9597): /browse/whats-playing/monday ... sunday and /tonight, for searches like
 // "Broadway shows on Monday" and "Broadway shows tonight". Each renders the pick-a-date page preset to the
@@ -85,7 +86,7 @@ export default async function WhatsPlayingDayPage(props: { params: Promise<{ day
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(schema) }} />
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
         <Breadcrumb className="mb-3 sm:mb-6" items={[{ label: 'Home', href: '/' }, { label: "What's Playing", href: '/browse/whats-playing' }, { label: isTonight ? 'Tonight' : cap(day) }]} />
         {/* Phones: title, then the picker and list, then this paragraph. From sm up: title, paragraph, picker, list. */}

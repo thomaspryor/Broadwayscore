@@ -17,6 +17,7 @@ import { BASE_URL, generateBreadcrumbSchema } from '@/lib/seo';
 import { formatShowDate } from '@/lib/date-utils';
 import { getOutletLogoUrl, getOutletConfig } from '@/config/outlet-logos';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const OWN_BEST_OF_YEARS = [2026];
 
@@ -173,7 +174,7 @@ export default async function CollectionPage(props: { params: Promise<{ slug: st
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }} />
       <main className="min-h-screen bg-surface">
         <div className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
           <Breadcrumb className="mb-4" items={[

@@ -3,6 +3,7 @@ import { getAllLondonTheaters, getAllWestEndComplexes } from '@/lib/data-core';
 import { generateBreadcrumbSchema, BASE_URL, WEST_END_OG_IMAGE } from '@/lib/seo';
 import { getTheaterAvgScore } from '@/lib/theater-avg-score';
 import LondonTheaterIndexClient from './LondonTheaterIndexClient';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 
 export const metadata: Metadata = {
@@ -58,7 +59,7 @@ export default function LondonTheaterIndexPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbSchema) }}
       />
       <LondonTheaterIndexClient theaters={theaterSummaries} />
     </>

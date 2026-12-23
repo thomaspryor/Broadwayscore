@@ -33,6 +33,7 @@ import {
   type MoneyRole,
 } from '@/lib/money-gate';
 import { MONEY_EMAIL_PROBLEM_MESSAGES, moneyEmailProblem, suggestMoneyEmail } from '@/lib/money-email';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 interface MoneyGateProps {
   children: ReactNode;
@@ -168,7 +169,7 @@ export default function MoneyGate({ children, page, preview = 'tall', schema = t
       {schema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(moneyGatePaywallSchema()) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(moneyGatePaywallSchema()) }}
         />
       )}
       {justUnlocked && (

@@ -26,6 +26,7 @@ import HeaderUserIcon from '@/components/HeaderUserIcon';
 import HeaderSecondaryMarketLink from '@/components/HeaderSecondaryMarketLink';
 import { ADSENSE_CLIENT } from '@/lib/ads';
 import { MONEY_LIST_LINK_CAPTURE_SCRIPT } from '@/lib/money-gate';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // Inter is self-hosted (see the @font-face block at the top of globals.css for
 // why next/font/google was removed). This is the one file the browser needs for
@@ -135,7 +136,7 @@ export default function RootLayout({
         {/* Site-wide structured data */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify([
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml([
             generateOrganizationSchema(),
             generateWebSiteSchema(),
           ]) }}

@@ -25,6 +25,7 @@ import { GoldListNav } from '@/components/gold-list/GoldListNav';
 import Breadcrumb from '@/components/Breadcrumb';
 import TicketGlyph from '@/components/TicketGlyph';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
 
@@ -100,7 +101,7 @@ export default async function GoldListAllTimePage(props: { params: Promise<{ lis
     <div className="min-h-screen bg-surface">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbSchema, itemListSchema, generateGoldListFAQSchema(config, { entryCount: entries.length, topShow: entries[0]?.title })]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([breadcrumbSchema, itemListSchema, generateGoldListFAQSchema(config, { entryCount: entries.length, topShow: entries[0]?.title })]) }}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
         {/* Breadcrumb */}

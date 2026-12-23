@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { marketAlternates, BASE_URL } from '@/lib/seo';
 import { BuyMeACoffeeWidget } from '@/components/BuyMeACoffeeWidget';
 import { methodologyOutletList } from '@/lib/methodology-tiers';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // Static OG image (API routes don't work with static export)
 const ogImageUrl = `${BASE_URL}/og/west-end.png`;
@@ -148,7 +149,7 @@ export default function WestEndMethodologyPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleSchema, faqSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([articleSchema, faqSchema]) }}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         <div className="mb-8">

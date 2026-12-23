@@ -21,6 +21,7 @@ import TheaterDetailClient from '../../../theater/[slug]/TheaterDetailClient';
 import Breadcrumb from '@/components/Breadcrumb';
 import VenueInfoCard from '@/components/VenueInfoCard';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 export function generateStaticParams() {
   const slugs = new Set([...getAllLondonTheaterSlugs(), ...getAllWestEndComplexSlugs()]);
@@ -142,7 +143,7 @@ export default async function LondonTheaterPage(props: { params: Promise<{ slug:
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([breadcrumbSchema, theaterSchema]).replace(/</g, '\\u003c'),
+          __html: jsonLdHtml([breadcrumbSchema, theaterSchema]),
         }}
       />
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">

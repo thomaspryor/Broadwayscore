@@ -4,6 +4,7 @@ import Link from 'next/link';
 import fs from 'fs';
 import path from 'path';
 import { BASE_URL, fitMetaDescription } from '@/lib/seo';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 type Row = {
   id: string;
@@ -254,7 +255,7 @@ export default function CriticAudienceDivergencePage() {
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd).replace(/</g, '\\u003c') }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(articleJsonLd) }}
       />
 
       {/* Header */}

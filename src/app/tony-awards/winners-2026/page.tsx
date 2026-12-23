@@ -6,6 +6,7 @@ import { getNomineesByCategory } from '@/lib/data-tony-nominees';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { SHOW_LEVEL_CATEGORIES, PERSON_LEVEL_CATEGORIES } from '@/components/tony-noms/CategorySection';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // This route is the 2026 ceremony, permanently. Reading getTonySeasonWindow() here
 // meant that when the 2026-27 season opened, the page titled itself "2026 Tony Award
@@ -181,7 +182,7 @@ export default function TonyWinners2026Page() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }}
       />
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">

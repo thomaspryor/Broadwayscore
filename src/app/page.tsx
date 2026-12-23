@@ -20,6 +20,7 @@ import { isDraftOpen, draftDeadlineDate, PRIZE_VALUE } from '@/config/fantasy';
 import { isFantasyListed } from '@/config/fantasy-listing';
 import { formatShowDate } from '@/lib/date-utils';
 import { getListOverlay, applyOverlay } from '@/lib/show-render';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 const homeOgImageUrl = `${BASE_URL}/og/home.png`;
 const currentYear = new Date().getFullYear();
@@ -127,7 +128,7 @@ export default async function HomePage() {
       <PosterPreload shows={bestRecentShows.slice(0, 1)} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(generateHomepageFAQSchema({ totalShows: siteStats.scoredShows, totalReviews: siteStats.totalReviews })) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(generateHomepageFAQSchema({ totalShows: siteStats.scoredShows, totalReviews: siteStats.totalReviews })) }}
       />
       {/* Server-rendered hero + featured row — LCP image appears in initial HTML, no JS needed */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-12">

@@ -4,6 +4,7 @@ import { getWestEndShows } from '@/lib/data-core';
 import { generateBreadcrumbSchema, BASE_URL, fitMetaDescription } from '@/lib/seo';
 import { getScoreTier } from '@/components/show-cards/ScoreBadge';
 import awardsData from '../../../data/awards.json';
+import { jsonLdHtml } from '@/lib/json-ld';
 
 // --- SEO ---
 
@@ -153,7 +154,7 @@ export default function OlivierAwardsHubPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([faqSchema, breadcrumbSchema]) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml([faqSchema, breadcrumbSchema]) }}
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col">
