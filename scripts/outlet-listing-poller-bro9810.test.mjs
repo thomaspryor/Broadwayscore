@@ -10,6 +10,9 @@ test('fringereview reads the reviews feed, not the interviews/news feed', () => 
   const c = poller.OUTLET_STRATEGY_CONFIG.fringereview;
   assert.equal(c.strategy, 'rss');
   assert.equal(c.url, 'https://fringereview.co.uk/review/feed/');
+  // bare-title headlines on a UK-wide feed must be page-confirmed (reviewer warning)
+  assert.equal(c.pageConfirmUnlabelled, true);
+  assert.equal(c.titleLedReviews, true);
 });
 
 test('fringereview is window-pollable for the missed Off-West-End openings', () => {
