@@ -169,6 +169,10 @@ function canonicalUrl(url) {
   u.search = '';
   for (const [k, v] of keep) u.searchParams.append(k, v);
   let p = u.pathname.replace(/\/amp\/?$/i, '').replace(/\/+$/, '');
+  // Variety serves one article under every section (/2026/legit/news/<slug>-<id> 301s to /2026/legit/reviews/<slug>-<id>):
+  // the trailing id is the article, the section is not. Fold the section so both spellings are one key (BRO-9802: the
+  // Balusters replay scored Brent Lang twice, once per section, counted as a duplicate AND a false positive).
+  if (host === 'variety.com') p = p.replace(/^\/(\d{4})\/([a-z0-9-]+)\/[a-z0-9-]+\/([^/]*-\d{6,})$/i, '/$1/$2/reviews/$3');
   u.pathname = p === '' ? '/' : p;
   return u.toString().replace(/\/$/, '');
 }
