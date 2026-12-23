@@ -1,19 +1,62 @@
 {
-  "updatedAt": "2026-12-23T20:54:14.445Z",
-  "processed": 27,
-  "failed": 3,
-  "successRate": "90.0%",
+  "updatedAt": "2026-12-23T21:32:05.517Z",
+  "processed": 97,
+  "failed": 40,
+  "successRate": "70.8%",
   "tierBreakdown": {
-    "playwright": 22,
+    "playwright": 69,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 7,
+    "directCookies": 1,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 5
+    "brightdata": 1,
+    "archiveToday": 3,
+    "archive": 18
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 7,
+  "recentActivity": [
+    {
+      "t": "2026-12-23T21:04:44.025Z",
+      "event": "bb-session",
+      "session": "cc8e6eb5",
+      "url": "https://www.theaterscene.net/musicals/broadway/the-color-purple/elliot-rush/"
+    },
+    {
+      "t": "2026-12-23T21:07:47.997Z",
+      "event": "bb-session",
+      "session": "779487e3",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-23T21:09:13.643Z",
+      "event": "bb-session",
+      "session": "af5d73d0",
+      "url": "https://oazis.app/en/event/rent-san-francisco"
+    },
+    {
+      "t": "2026-12-23T21:12:49.482Z",
+      "event": "bb-session",
+      "session": "3fd53d67",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-23T21:15:53.849Z",
+      "event": "bb-session",
+      "session": "7e44bd8e",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-23T21:30:31.806Z",
+      "event": "bb-session",
+      "session": "0c411677",
+      "url": "https://www.theaterscene.net/musicals/broadway/the-fantasticks/victor-gluck/"
+    },
+    {
+      "t": "2026-12-23T21:30:54.825Z",
+      "event": "bb-session",
+      "session": "d0b1371c",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    }
+  ]
 }
