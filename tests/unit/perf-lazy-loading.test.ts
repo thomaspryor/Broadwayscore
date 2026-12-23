@@ -113,6 +113,36 @@ test('PostHog: surveys off, replay sampled before init', () => {
   assert.match(src, /disable_session_recording:[^\n]*!sampledForReplay\(\)/);
 });
 
+test('the browser loads the trimmed PostHog, never the full entry (BRO-9800)', () => {
+  // The stock entry adds ~50kB gz of features the project has switched off.
+  const offenders: string[] = [];
+  for (const file of walk(join(ROOT, 'src'))) {
+    const src = readFileSync(file, 'utf8');
+    if (/(?:from\s+|import\(\s*)['"]posthog-js(?:\/full[^'"]*)?['"]/.test(src.replace(/^\s*import\s+type\b.*$/gm, ''))) {
+      offenders.push(relative(ROOT, file).split('\\').join('/'));
+    }
+  }
+  assert.deepEqual(offenders, [], "Load '@/lib/analytics/posthog-client' instead");
+  const wrapper = readFileSync(join(ROOT, 'src/components/AnalyticsWrapper.tsx'), 'utf8');
+  assert.match(wrapper, /import\('@\/lib\/analytics\/posthog-client'\)/);
+  // Without this line the slim build silently records no clicks, flags or replays.
+  assert.match(wrapper, /__extensionClasses:\s*POSTHOG_EXTENSIONS/);
+});
+
+test('the trimmed PostHog still carries every feature the site records with', () => {
+  // Fails if a posthog-js upgrade renames or drops a bundle we rely on.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const bundles = require('posthog-js/dist/extension-bundles');
+  const client = readFileSync(join(ROOT, 'src/lib/analytics/posthog-client.ts'), 'utf8');
+  const kept: Record<string, unknown> = {};
+  for (const name of Object.keys(bundles)) {
+    if (new RegExp(`\\.\\.\\.${name}\\b`).test(client)) Object.assign(kept, bundles[name]);
+  }
+  for (const feature of ['autocapture', 'historyAutocapture', 'featureFlags', 'sessionRecording', 'toolbar']) {
+    assert.equal(typeof kept[feature], 'function', `${feature} is missing from posthog-client.ts`);
+  }
+});
+
 function memStore(initial: Record<string, string> = {}) {
   const m = new Map(Object.entries(initial));
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, m };

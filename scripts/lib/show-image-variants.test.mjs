@@ -59,15 +59,47 @@ test('every show-image URL the site uses has its variant on disk (advisory mirro
 test('a jpg and a webp original in one dir get separate variants; a placeholder drops its variant', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'variants2-'));
   const mk = (w, c) => sharp({ create: { width: w, height: w, channels: 3, background: c } });
-  fs.writeFileSync(path.join(dir, 'thumbnail.jpg'), await mk(300, '#c33').jpeg().toBuffer());
+  fs.writeFileSync(path.join(dir, 'thumbnail.jpg'), await mk(500, '#c33').jpeg().toBuffer());
   fs.writeFileSync(path.join(dir, 'thumbnail.webp'), await mk(540, '#39c').webp().toBuffer());
   await caps.writeVariant(path.join(dir, 'thumbnail.jpg'));
   await caps.writeVariant(path.join(dir, 'thumbnail.webp'));
-  assert.equal((await sharp(path.join(dir, 'sm', 'thumbnail.jpg.webp')).metadata()).width, 240);
-  assert.equal((await sharp(path.join(dir, 'sm', 'thumbnail.webp.webp')).metadata()).width, 240);
+  assert.equal((await sharp(path.join(dir, 'sm', 'thumbnail.jpg.webp')).metadata()).width, caps.VARIANT_WIDTHS.thumbnail);
+  assert.equal((await sharp(path.join(dir, 'sm', 'thumbnail.webp.webp')).metadata()).width, caps.VARIANT_WIDTHS.thumbnail);
   caps.removeVariant(path.join(dir, 'thumbnail.jpg'));
   assert.ok(!fs.existsSync(path.join(dir, 'sm', 'thumbnail.jpg.webp')));
   assert.ok(fs.existsSync(path.join(dir, 'sm', 'thumbnail.webp.webp')));
+});
+
+test('variants are wide enough that a 3x phone never needs the original in a card slot (BRO-9800)', () => {
+  // Read the real slot widths, so a bigger phone slot fails here instead of
+  // quietly putting megabytes of full-size posters back on list pages.
+  const phoneSlot = (file) => {
+    const s = fs.readFileSync(new URL(`../../src/components/${file}`, import.meta.url), 'utf8');
+    return Math.max(...[...s.matchAll(/(?:sizes=|SIZES = |\? )["'][^"']*?(\d+)px["']/g)].map(m => Number(m[1])));
+  };
+  for (const file of ['show-cards/MiniShowCard.tsx', 'FeaturedRowServer.tsx', 'RelatedShows.tsx']) {
+    assert.ok(phoneSlot(file) * 3 <= caps.VARIANT_WIDTHS.poster, `${file}: ${phoneSlot(file)}px poster slot`);
+  }
+  assert.ok(phoneSlot('show-cards/ShowListCard.tsx') * 3 <= caps.VARIANT_WIDTHS.thumbnail);
+  // Square thumbs fill a slot up to ~142px tall in list rows; at 288px they looked soft next to the original.
+  assert.ok(142 * 3 <= caps.VARIANT_WIDTHS.thumbnail);
+});
+
+test('a variant made at an older, narrower width counts as missing; a small original does not', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'variants3-'));
+  const mk = (w) => sharp({ create: { width: w, height: w, channels: 3, background: '#39c' } }).webp().toBuffer();
+  const big = path.join(dir, 'poster.webp');
+  fs.writeFileSync(big, await mk(480));
+  assert.equal(await caps.variantIsUndersized(big), false, 'absent is not undersized');
+  fs.mkdirSync(path.join(dir, 'sm'));
+  fs.writeFileSync(caps.variantPathFor(big), await mk(256));
+  assert.equal(await caps.variantIsUndersized(big), true);
+  await caps.writeVariant(big, { force: true });
+  assert.equal(await caps.variantIsUndersized(big), false);
+  const tiny = path.join(dir, 'thumbnail.webp');
+  fs.writeFileSync(tiny, await mk(100));
+  await caps.writeVariant(tiny);
+  assert.equal(await caps.variantIsUndersized(tiny), false);
 });
 
 test('LOCAL_SHOW_IMAGE accepts the ?v=<hash> that BRO-6197 appends and carries it onto the variant', () => {

@@ -108,15 +108,17 @@ export function isOptimizableCDN(url: string | undefined): boolean {
 
 // Small list/card variants (BRO-6277). Mirrors scripts/lib/show-image-caps.js
 // (VARIANT_WIDTHS / IMAGE_WIDTH_CAPS), asserted equal in scripts/lib/show-image-variants.test.mjs.
-export const VARIANT_WIDTHS = { poster: 256, thumbnail: 240 } as const;
+export const VARIANT_WIDTHS = { poster: 336, thumbnail: 432 } as const;
 const ORIGINAL_WIDTH_CAPS = { poster: 480, thumbnail: 540 } as const;
+// Raise when the variants are re-made from unchanged originals: the client-built URL carries the original's hash, so it alone would keep serving the old file from caches (BRO-9800).
+const VARIANT_REVISION = 'r2';
 // Optional ?v=<hash> (BRO-5734/6197 content versioning) is carried onto the variant so it busts caches exactly when the original does.
 const LOCAL_SHOW_IMAGE = /^(\/images\/shows\/[^/?#]+)\/(poster|thumbnail)\.(webp|jpe?g|png)(\?v=[0-9a-f]+)?$/i;
 
 /** `/images/shows/<id>/sm/<role>.<ext>.webp` for a canonical local poster/thumbnail URL, else ''. */
 export function getShowImageVariantUrl(url: string | undefined | null): string {
   const m = url ? LOCAL_SHOW_IMAGE.exec(url) : null;
-  return m ? `${m[1]}/sm/${m[2].toLowerCase()}.${m[3].toLowerCase()}.webp${m[4] ?? ''}` : '';
+  return m ? `${m[1]}/sm/${m[2].toLowerCase()}.${m[3].toLowerCase()}.webp${m[4] ? `${m[4]}${VARIANT_REVISION}` : ''}` : '';
 }
 
 /**
