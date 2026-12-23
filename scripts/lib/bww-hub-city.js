@@ -151,7 +151,7 @@ function shouldFlagWrongCityHub(d, show) {
   if (!d || isHumanCleared(d) || d.wrongProduction === true) return { flag: false };
   const v = hubCityMatchesShow(d.url, show);
   if (v.verdict !== 'mismatch') return { flag: false };
-  const where = v.source === 'country-domain' ? `Outlet domain${v.hub} publishes from` : `BroadwayWorld ${v.hub} hub covers`;
+  const where = v.source === 'country-domain' ? `Outlet domain ${v.hub} publishes from` : `BroadwayWorld ${v.hub} hub covers`;
   return { flag: true, hub: v.hub, detail: `${where} ${v.hubRegions.join('/')}, the show is staged in ${v.showRegion}` };
 }
 
