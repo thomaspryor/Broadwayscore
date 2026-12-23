@@ -524,8 +524,8 @@
           "title": "Stereophonic",
           "slug": "stereophonic",
           "rank": 1,
-          "value": 88.5,
-          "displayValue": "88.5",
+          "value": 88.3,
+          "displayValue": "88.3",
           "season": "2023-2024",
           "venue": "John Golden Theatre",
           "type": "play",
@@ -1610,8 +1610,8 @@
           "title": "The Humans",
           "slug": "the-humans-2016",
           "rank": 3,
-          "value": 86.3,
-          "displayValue": "86.3",
+          "value": 86.2,
+          "displayValue": "86.2",
           "season": "2015-2016",
           "venue": "Helen Hayes Theater",
           "type": "play",
@@ -1658,8 +1658,8 @@
           "title": "Eclipsed",
           "slug": "eclipsed-2016",
           "rank": 6,
-          "value": 83,
-          "displayValue": "83.0",
+          "value": 82.9,
+          "displayValue": "82.9",
           "season": "2015-2016",
           "venue": "John Golden Theatre",
           "type": "play",
@@ -3518,26 +3518,10 @@
           "isRevival": true
         },
         {
-          "showId": "stereophonic-2024",
-          "title": "Stereophonic",
-          "slug": "stereophonic",
-          "rank": 6,
-          "value": 88.5,
-          "displayValue": "88.5",
-          "season": "2023-2024",
-          "venue": "John Golden Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/stereophonic-2024/thumbnail.webp",
-          "openingDate": "2024-04-19",
-          "closingDate": "2025-01-12",
-          "status": "closed",
-          "isRevival": false
-        },
-        {
           "showId": "kimberly-akimbo-2022",
           "title": "Kimberly Akimbo",
           "slug": "kimberly-akimbo-2022",
-          "rank": 7,
+          "rank": 6,
           "value": 88.4,
           "displayValue": "88.4",
           "season": "2022-2023",
@@ -3546,6 +3530,22 @@
           "thumbnail": "/images/shows/kimberly-akimbo-2022/thumbnail.jpg",
           "openingDate": "2022-11-10",
           "closingDate": "2024-04-28",
+          "status": "closed",
+          "isRevival": false
+        },
+        {
+          "showId": "stereophonic-2024",
+          "title": "Stereophonic",
+          "slug": "stereophonic",
+          "rank": 7,
+          "value": 88.3,
+          "displayValue": "88.3",
+          "season": "2023-2024",
+          "venue": "John Golden Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/stereophonic-2024/thumbnail.webp",
+          "openingDate": "2024-04-19",
+          "closingDate": "2025-01-12",
           "status": "closed",
           "isRevival": false
         },
@@ -7238,8 +7238,8 @@
           "title": "A View from the Bridge",
           "slug": "a-view-from-the-bridge-off-broadway",
           "rank": 10,
-          "value": 86.2,
-          "displayValue": "86.2",
+          "value": 86.3,
+          "displayValue": "86.3",
           "season": "2026-2027",
           "venue": "La MaMa Experimental Theatre Club",
           "type": "play",
@@ -9116,10 +9116,26 @@
           "isRevival": false
         },
         {
+          "showId": "a-view-from-the-bridge-off-broadway-2026",
+          "title": "A View from the Bridge",
+          "slug": "a-view-from-the-bridge-off-broadway",
+          "rank": 24,
+          "value": 86.3,
+          "displayValue": "86.3",
+          "season": "2026-2027",
+          "venue": "La MaMa Experimental Theatre Club",
+          "type": "play",
+          "thumbnail": "/images/shows/a-view-from-the-bridge-off-broadway-2026/thumbnail.webp",
+          "openingDate": "2026-12-13",
+          "closingDate": "2027-02-27",
+          "status": "open",
+          "isRevival": true
+        },
+        {
           "showId": "petite-rouge-off-broadway-2026",
           "title": "Petite Rouge",
           "slug": "petite-rouge-off-broadway-2026",
-          "rank": 24,
+          "rank": 25,
           "value": 86.3,
           "displayValue": "86.3",
           "season": "2025-2026",
@@ -9130,22 +9146,6 @@
           "closingDate": "2026-10-31",
           "status": "closed",
           "isRevival": false
-        },
-        {
-          "showId": "porgy-and-bess-off-broadway-2025",
-          "title": "Porgy and Bess",
-          "slug": "porgy-and-bess-off-broadway",
-          "rank": 25,
-          "value": 86.3,
-          "displayValue": "86.3",
-          "season": "2025-2026",
-          "venue": "Metropolitan Opera House",
-          "type": "opera",
-          "thumbnail": "/images/shows/porgy-and-bess-off-broadway-2025/thumbnail.webp",
-          "openingDate": "2025-12-02",
-          "closingDate": "2026-01-24",
-          "status": "closed",
-          "isRevival": true
         }
       ]
     },
@@ -16350,10 +16350,26 @@
           "isRevival": false
         },
         {
+          "showId": "bill-bailey-vaudevillean-off-west-end-2026",
+          "title": "Bill Bailey: Vaudevillean",
+          "slug": "bill-bailey-vaudevillean-west-end",
+          "rank": 3,
+          "value": 93.12,
+          "displayValue": "93.12",
+          "season": "2026-2027",
+          "venue": "Theatre Royal Haymarket",
+          "type": "play",
+          "thumbnail": "/images/shows/bill-bailey-vaudevillean-off-west-end-2026/thumbnail.webp",
+          "openingDate": "2026-12-16",
+          "closingDate": "2027-02-06",
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "the-comedy-about-spies-west-end-2026",
           "title": "The Comedy About Spies",
           "slug": "the-comedy-about-spies-west-end",
-          "rank": 3,
+          "rank": 4,
           "value": 92.89,
           "displayValue": "92.89",
           "season": "2026-2027",
@@ -16369,7 +16385,7 @@
           "showId": "rent-west-end-2026",
           "title": "Rent",
           "slug": "rent-west-end",
-          "rank": 4,
+          "rank": 5,
           "value": 92.69,
           "displayValue": "92.69",
           "season": "2026-2027",
@@ -16380,22 +16396,6 @@
           "closingDate": "2027-09-04",
           "status": "open",
           "isRevival": true
-        },
-        {
-          "showId": "bill-bailey-vaudevillean-off-west-end-2026",
-          "title": "Bill Bailey: Vaudevillean",
-          "slug": "bill-bailey-vaudevillean-west-end",
-          "rank": 5,
-          "value": 92.5,
-          "displayValue": "92.5",
-          "season": "2026-2027",
-          "venue": "Theatre Royal Haymarket",
-          "type": "play",
-          "thumbnail": "/images/shows/bill-bailey-vaudevillean-off-west-end-2026/thumbnail.webp",
-          "openingDate": "2026-12-16",
-          "closingDate": "2027-02-06",
-          "status": "open",
-          "isRevival": false
         },
         {
           "showId": "my-sons-a-queer-but-what-can-you-do-west-end-2026",
@@ -18524,10 +18524,26 @@
           "isRevival": false
         },
         {
+          "showId": "bill-bailey-vaudevillean-off-west-end-2026",
+          "title": "Bill Bailey: Vaudevillean",
+          "slug": "bill-bailey-vaudevillean-west-end",
+          "rank": 17,
+          "value": 93.12,
+          "displayValue": "93.12",
+          "season": "2026-2027",
+          "venue": "Theatre Royal Haymarket",
+          "type": "play",
+          "thumbnail": "/images/shows/bill-bailey-vaudevillean-off-west-end-2026/thumbnail.webp",
+          "openingDate": "2026-12-16",
+          "closingDate": "2027-02-06",
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "oliver-west-end-2024",
           "title": "Oliver!",
           "slug": "oliver-west-end",
-          "rank": 17,
+          "rank": 18,
           "value": 93.04,
           "displayValue": "93.04",
           "season": "2024-2025",
@@ -18543,7 +18559,7 @@
           "showId": "my-sons-a-queer-but-what-can-you-do-west-end-2023",
           "title": "My Son's a Queer but What Can You Do",
           "slug": "my-sons-a-queer-but-what-can-you-do-west-end-2023",
-          "rank": 18,
+          "rank": 19,
           "value": 93,
           "displayValue": "93",
           "season": "2022-2023",
@@ -18559,7 +18575,7 @@
           "showId": "cyrano-de-bergerac-west-end-2022",
           "title": "Cyrano De Bergerac",
           "slug": "cyrano-de-bergerac-west-end-2022",
-          "rank": 19,
+          "rank": 20,
           "value": 93,
           "displayValue": "93",
           "season": "2021-2022",
@@ -18575,7 +18591,7 @@
           "showId": "cabaret-at-the-kit-kat-club-west-end-2021",
           "title": "Cabaret at the Kit Kat Club",
           "slug": "cabaret-at-the-kit-kat-club-west-end-2021",
-          "rank": 20,
+          "rank": 21,
           "value": 92.98,
           "displayValue": "92.98",
           "season": "2021-2022",
@@ -18591,7 +18607,7 @@
           "showId": "my-neighbour-totoro-west-end-2025",
           "title": "My Neighbour Totoro",
           "slug": "my-neighbour-totoro-west-end",
-          "rank": 21,
+          "rank": 22,
           "value": 92.92,
           "displayValue": "92.92",
           "season": "2024-2025",
@@ -18607,7 +18623,7 @@
           "showId": "the-comedy-about-spies-west-end-2026",
           "title": "The Comedy About Spies",
           "slug": "the-comedy-about-spies-west-end",
-          "rank": 22,
+          "rank": 23,
           "value": 92.89,
           "displayValue": "92.89",
           "season": "2026-2027",
@@ -18623,7 +18639,7 @@
           "showId": "mamma-mia-west-end-2021",
           "title": "Mamma Mia!",
           "slug": "mamma-mia-west-end",
-          "rank": 23,
+          "rank": 24,
           "value": 92.84,
           "displayValue": "92.84",
           "season": "1998-1999",
@@ -18639,7 +18655,7 @@
           "showId": "rent-west-end-2026",
           "title": "Rent",
           "slug": "rent-west-end",
-          "rank": 24,
+          "rank": 25,
           "value": 92.69,
           "displayValue": "92.69",
           "season": "2026-2027",
@@ -18650,22 +18666,6 @@
           "closingDate": "2027-09-04",
           "status": "open",
           "isRevival": true
-        },
-        {
-          "showId": "the-phantom-of-the-opera-west-end-1986",
-          "title": "The Phantom of the Opera",
-          "slug": "the-phantom-of-the-opera-west-end",
-          "rank": 25,
-          "value": 92.66,
-          "displayValue": "92.66",
-          "season": "1986-1987",
-          "venue": "His Majesty's Theatre",
-          "type": "musical",
-          "thumbnail": "/images/shows/the-phantom-of-the-opera-west-end-1986/thumbnail.webp",
-          "openingDate": "1986-10-09",
-          "closingDate": null,
-          "status": "open",
-          "isRevival": false
         }
       ]
     },
@@ -32190,7 +32190,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 6
+        "rank": 7
       },
       {
         "listType": "hot-ticket-gold",
@@ -32335,7 +32335,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 7
+        "rank": 6
       },
       {
         "listType": "hot-ticket-gold",
@@ -34833,7 +34833,12 @@
       {
         "listType": "audience-gold-west-end",
         "season": "2026-2027",
-        "rank": 5
+        "rank": 3
+      },
+      {
+        "listType": "audience-gold-west-end",
+        "season": "all-time",
+        "rank": 17
       }
     ],
     "harry-potter-and-the-cursed-child-one-part-west-end-2026": [
@@ -34879,12 +34884,12 @@
       {
         "listType": "audience-gold-west-end",
         "season": "2026-2027",
-        "rank": 3
+        "rank": 4
       },
       {
         "listType": "audience-gold-west-end",
         "season": "all-time",
-        "rank": 22
+        "rank": 23
       }
     ],
     "the-gruffalo-west-end-2026": [
@@ -35128,7 +35133,7 @@
       {
         "listType": "audience-gold-west-end",
         "season": "all-time",
-        "rank": 17
+        "rank": 18
       }
     ],
     "the-comedy-about-spies-west-end-2025": [
@@ -35169,7 +35174,7 @@
       {
         "listType": "audience-gold-west-end",
         "season": "all-time",
-        "rank": 21
+        "rank": 22
       }
     ],
     "the-importance-of-being-earnest-west-end-2024": [
@@ -35349,7 +35354,7 @@
       {
         "listType": "audience-gold-west-end",
         "season": "all-time",
-        "rank": 18
+        "rank": 19
       }
     ],
     "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2023": [
@@ -35428,7 +35433,7 @@
       {
         "listType": "audience-gold-west-end",
         "season": "all-time",
-        "rank": 19
+        "rank": 20
       }
     ],
     "jerusalem-west-end-2022": [
@@ -35462,7 +35467,7 @@
       {
         "listType": "audience-gold-west-end",
         "season": "all-time",
-        "rank": 20
+        "rank": 21
       }
     ],
     "for-black-boys-who-have-considered-suicide-when-the-hue-gets-too-heavy-west-end-2022": [
@@ -36492,7 +36497,7 @@
       {
         "listType": "audience-gold-west-end",
         "season": "all-time",
-        "rank": 23
+        "rank": 24
       }
     ],
     "the-phantom-of-the-opera-west-end-1986": [
@@ -36505,11 +36510,6 @@
         "listType": "audience-gold-west-end",
         "season": "1986-1987",
         "rank": 1
-      },
-      {
-        "listType": "audience-gold-west-end",
-        "season": "all-time",
-        "rank": 25
       }
     ],
     "les-miserables-west-end-2021": [
@@ -36654,6 +36654,11 @@
         "rank": 10
       },
       {
+        "listType": "critical-gold-off-broadway",
+        "season": "all-time",
+        "rank": 24
+      },
+      {
         "listType": "audience-gold-off-broadway",
         "season": "2026-2027",
         "rank": 4
@@ -36757,7 +36762,7 @@
       {
         "listType": "critical-gold-off-broadway",
         "season": "all-time",
-        "rank": 24
+        "rank": 25
       },
       {
         "listType": "audience-gold-off-broadway",
@@ -36775,11 +36780,6 @@
         "listType": "critical-gold-off-broadway",
         "season": "2025-2026",
         "rank": 9
-      },
-      {
-        "listType": "critical-gold-off-broadway",
-        "season": "all-time",
-        "rank": 25
       }
     ],
     "la-boheme-off-broadway-2025": [
@@ -40170,12 +40170,12 @@
       {
         "listType": "audience-gold-west-end",
         "season": "2026-2027",
-        "rank": 4
+        "rank": 5
       },
       {
         "listType": "audience-gold-west-end",
         "season": "all-time",
-        "rank": 24
+        "rank": 25
       }
     ],
     "horrible-histories-barmy-britain-the-best-bits-west-end-2026": [

@@ -19,10 +19,13 @@ const fs = require('fs'), path = require('path');
 const root = ${JSON.stringify(fileURLToPath(new URL('.', import.meta.url)))};
 const W = () => JSON.parse(fs.readFileSync(${JSON.stringify(world)}, 'utf8'));
 const save = (f) => { const w = W(); f(w); fs.writeFileSync(${JSON.stringify(world)}, JSON.stringify(w)); };
-const put = (rel, exports) => { const id = path.join(root, rel); require.cache[id] = { id, filename: id, loaded: true, exports }; };
+const put = (rel, exports) => { const id = path.join(root, rel);
+  // A stand-in may only offer what the real module exports (a made-up function hid a real break here).
+  for (const k of Object.keys(exports)) if (typeof require(id)[k] !== 'function') { console.error('fake ' + rel + ' offers ' + k + ', the real module does not'); process.exit(97); }
+  require.cache[id] = { id, filename: id, loaded: true, exports }; };
 put('lib/posthog-query.js', { phQuery: async (q) => q.includes('last_run_crashed') ? [] : q.includes('AS prevEvent') ? W().restarts : q.includes('GROUP BY d') ? [] : [[5]] });
 put('lib/linear-issue-create.js', { createLinearIssue: async (c) => { if (W().linearDown) throw new Error('Linear down'); save((w) => w.cards.push(c)); return { issue: { identifier: 'BRO-' + W().cards.length } }; } });
-put('lib/linear-client.js', { listIssuesByProvenance: async () => [], getIssue: async () => ({ state: { type: W().cardState } }), allIssueComments: async () => [{ createdAt: '2026-12-24T00:00:00Z', body: 'INBOX-RESOLUTION: A photo screen crashed. It is fixed.' }] });
+put('lib/linear-client.js', { listIssuesByProvenance: async () => [], getIssue: async () => ({ state: { type: W().cardState } }), listIssueComments: async (ids) => new Map(ids.map((id) => [id, [{ createdAt: '2026-12-24T00:00:00Z', body: 'INBOX-RESOLUTION: A photo screen crashed. It is fixed.' }]])) });
 put('lib/board-worker-wake.js', { requestWake: async () => { save((w) => w.wakes++); return { requested: true }; } });
 put('lib/owner-email-send.js', { sendOwnerEmail: async (m) => { if (W().emailDown) throw new Error('Resend down'); save((w) => w.emails.push(m.subject + ' ' + m.html)); return { id: 'x' }; } });
 globalThis.fetch = async (u) => /sessions/.test(u) ? { ok: true, json: async () => ({ groups: [{ by: { 'session.status': 'crashed' }, totals: { 'sum(session)': 1 } }] }) }

@@ -180,7 +180,7 @@ async function followUp(state, nowIso) {
       const issue = await linear.getIssue(inv.id);
       if (!issue || !issue.state) continue;
       const stateType = issue.state.type;
-      const resolution = stateType === 'completed' || stateType === 'canceled' ? L.resolutionText(await linear.allIssueComments(inv.id)) : '';
+      const resolution = stateType === 'completed' || stateType === 'canceled' ? L.resolutionText((await linear.listIssueComments([inv.id])).get(inv.id)) : '';
       cards[inv.id] = { stateType, resolution };
     } catch (e) { log(`investigation ${inv.id}: could not read (${e.message})`); }
   }
