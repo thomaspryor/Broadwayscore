@@ -1,7 +1,8 @@
-# BRO-9323 state (2026-12-14 ~14:10)
-DONE: fix + tests committed (urlPlaceHeld marker; shouldStampUrlPlaceHeld; full-body hash), ship-check run (Claude + Codex reviewers), 12/12 tests pass, red-then-green verified.
-NOT DONE: landing on main. land.yml checks + E2E pass, but the final "Land" job (queue admission) was cancelled 3 times by landing-queue churn.
-NEXT: git fetch origin main; if `git log origin/main..HEAD` is non-empty, re-create the ref:
-  git push origin --delete land/job-linear-BRO-9323-mxnjpd0s; git push origin HEAD:refs/heads/land/job-linear-BRO-9323-mxnjpd0s
-  then scripts/lib/wait-for-run.sh <land run id> 9
-AFTER LAND: node scripts/linear-session.js report --issue=BRO-9323 --status=paused (RECHECK-AFTER land+21d), Outcome with ROOT-CAUSE/CLASS-GUARD scripts/lib/url-place-included.test.mjs/RED-THEN-GREEN/COUSINS/EFFECT (2 unjudged -> 0 after next Sunday drain marks the 2 held rows).
+# BRO-8949 state (2026-12-23)
+Done: 3 commits on job/linear-BRO-8949-my0oo06b, pushed as land/bro-8949-gap-tally (land run 51453352215).
+- URL_FIND tally exhaustion (owner 2-3 real tries), paid_tier_host_skipped settled + voided when lifted.
+- Dry run: write-off candidates 0 -> 326. Ship-check recorded pass.
+Remaining: confirm land run green (gh run view 51453352215), then on main:
+  node --test scripts/lib/gap-route-exhaustion.test.mjs
+  node scripts/linear-session.js report --issue=BRO-8949 --status=done ...
+Next gaps: 763 waiting (271 url_find_unreadable_cooldown, 239 no_free_tier, 85 walled waiting login).
