@@ -279,7 +279,8 @@ jobs:
             if (!/^\d/.test(rawIssue)) {
               core.info(`Plan ${rawIssue} is not a GitHub issue; result=${result}`);
               const refused = parseInt(process.env.FIX_FAILED || '0') || 0;
-              if (result !== 'fixed' && result !== 'already-applied' && result !== 'rejected') core.setFailed(`Plan ${rawIssue}: ${result}`);
+              // BRO-9758: 'no-changes' with nothing refused is a re-run whose edits are already in place: success.
+              if (result !== 'fixed' && result !== 'already-applied' && result !== 'rejected' && result !== 'no-changes') core.setFailed(`Plan ${rawIssue}: ${result}`);
               else if (refused > 0) core.setFailed(`Plan ${rawIssue}: ${refused} action(s) refused; see the Execute step log`);
               return;
             }
@@ -318,6 +319,13 @@ jobs:
                   state: 'closed', state_reason: 'completed'
                 });
               }
+            } else if (result === 'no-changes' && refusedCount === 0) {
+              // BRO-9758: nothing left to apply and nothing refused: the edits were already in place.
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: issueNumber,
+                body: '## Already In Place\n\nEvery change in this plan was already set. Nothing needed to be applied.'
+              });
             } else if (result === 'already-applied') {
               await github.rest.issues.createComment({
                 owner: context.repo.owner, repo: context.repo.repo,
@@ -344,6 +352,8 @@ jobs:
                 owner: context.repo.owner, repo: context.repo.repo,
                 issue_number: issueNumber, labels: ['needs-manual-review']
               });
+              // BRO-9758: a no-changes run where edits were refused is a failed apply, like the Linear-id branch.
+              if (result === 'no-changes') core.setFailed(`Plan ${rawIssue}: no-changes with ${refusedCount} change(s) refused; see the Execute step log`);
             }
       - name: Notify on failure
         if: failure()
