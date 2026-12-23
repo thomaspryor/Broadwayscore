@@ -59,7 +59,7 @@ function funnel({ m }) {
   const moved = L.now - L.before; const google = L.googleNow - L.googleBefore; const share = div(google, moved);
   if (key === 'show' && L.before >= 500 && Math.abs(div(moved, L.before)) >= 0.05 && (moved > 0) === up && share >= 0.3 && share <= 1) t.push(`The biggest change is in people whose visit starts on a show page. From Google, that ${up ? 'rose' : 'fell'} from ${n0(L.googleBefore)} to ${n0(L.googleNow)} people, which is ${pc(share, 0)} of the ${up ? 'rise' : 'fall'} in such visitors.`);
   if (key === 'buy') t.push(`${n0(m.funnel.now.buyers)} people bought, against ${n0(m.funnel.was.buyers)} in the 28 days before.`);
-  t.push(Math.abs(x.z) >= 3 ? 'Chance is very unlikely to explain it.' : 'It is probably real, but not certain yet.');
+  t.push(Math.abs(x.z) >= 3 ? 'That is far more than normal noise.' : 'It is probably real, but not certain yet.');
   return { id: 'funnel', title: `${up ? 'More' : 'Fewer'} ${name}: ${pc(x.now)}, was ${pc(x.before)}.`, text: t.join(' ') };
 }
 

@@ -36,7 +36,7 @@ const tiles = (list) => (list.length ? `<div style="font-size:0;margin:12px 0 4p
 function cell(c, i, tag = 'td') {
   const o = c && typeof c === 'object' ? c : { v: c };
   const right = i > 0;
-  return `<${tag} style="padding:7px ${right ? 0 : 6}px 7px ${right ? 6 : 0}px;border-bottom:1px solid ${LINE};text-align:${right ? 'right' : 'left'};vertical-align:top;font-size:14px;line-height:1.35;font-weight:400;color:${INK};">${esc(o.v)}${o.s ? `<div style="font-size:14px;color:${GREY};">${esc(o.s)}</div>` : ''}${o.p ? `<div>${pillText(o.p)}</div>` : ''}</${tag}>`;
+  return `<${tag} style="padding:7px ${right ? 0 : 6}px 7px ${right ? 6 : 0}px;border-bottom:1px solid ${LINE};text-align:${right ? 'right' : 'left'};vertical-align:top;font-size:14px;line-height:1.35;font-weight:400;color:${INK};">${esc(o.v)}${o.s ? `<div style="font-size:14px;color:${GREY};${/^\$?[\d,.]+ to /.test(o.s) ? 'white-space:nowrap;' : ''}">${esc(o.s)}</div>` : ''}${o.p ? `<div>${pillText(o.p)}</div>` : ''}</${tag}>`;
 }
 function table(b, max) {
   const head = b.head.some(Boolean) ? `<tr>${b.head.map((h, i) => `<th style="padding:5px ${i ? 0 : 6}px 5px ${i ? 6 : 0}px;border-bottom:2px solid ${LINE};text-align:${i ? 'right' : 'left'};vertical-align:bottom;font-size:14px;color:${GREY};font-weight:600;">${esc(h)}</th>`).join('')}</tr>` : '';
@@ -154,7 +154,7 @@ const APP = {
       `<h1 style="font-size:22px;line-height:1.25;margin:0 0 8px;">iPhone app, week of ${esc(monday(view.end))}</h1>`,
       para(`<strong>${esc(g('app-daily').sub)}</strong>${g('app-downloads') ? ` ${esc(g('app-downloads').sub.split('. ')[0])}.` : ''}`, 'font-size:16px;'),
       back && tap && para(esc(`Of the ${people} people, ${v(back[1]).v} came back on another day and ${v(tap[1]).v} tapped a ticket link.${Number(String(people).replace(/,/g, '')) < 50 ? ' Numbers this small swing a lot from week to week, so watch the direction, not the size.' : ''}`)),
-      tiles([box('Daily (DAU)', app[1], 'Average day last week'), box('Weekly (WAU)', app[2], 'Different people, 7 days'), box('Monthly (MAU)', app[3], 'Different people, 28 days')]),
+      tiles([box('DAU, daily', app[1], 'people on an average day'), box('WAU, weekly', app[2], 'people last week'), box('MAU, monthly', app[3], 'people in 28 days')]),
       draw(g('app-daily'), { images, sub: 'First day means the first time that person used it.' }),
       draw(g('app-downloads'), { images }),
       draw(g('app-stayed')),

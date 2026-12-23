@@ -29,7 +29,7 @@ test('the revenue email splits new from existing and shows the funnel, escaped, 
 
 test('the app email leads with daily, weekly and monthly active people', () => {
   const m = buildOwnerEmail('app', make());
-  for (const s of ['(DAU)', '(WAU)', '(MAU)', 'since Dec 14', '5 came back on another day']) assert.ok(m.html.includes(s), s);
+  for (const s of ['DAU', 'WAU', 'MAU', 'since Dec 14', '5 came back on another day']) assert.ok(m.html.includes(s), s);
   assert.equal(m.subject, 'iPhone app, week of December 14: 33 people, 7.5 a day'); assert.ok(!/undefined|NaN|\[object/.test(m.html));
 });
 
