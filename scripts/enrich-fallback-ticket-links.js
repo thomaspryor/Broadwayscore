@@ -55,6 +55,7 @@ const {
   needsListingConfirmation, foldTitle,
 } = require('./lib/ticket-link-discovery');
 const { parseSitemapLocs } = require('./lib/gap-url-find');
+const { venueSitesForShow, pageNames, serpTurnOrder } = require('./lib/venue-site-pages');
 const { isFirstPartyVenueUrl, pickFirstPartyVenueUrl } = require('./lib/first-party-venue-url');
 const { parseSitemapLines } = require('./lib/sitemap-urls');
 const { findTicketUrlHolder } = require('./lib/show-duplicate-detection');
@@ -107,6 +108,10 @@ function officialItemWorstMs(show) {
   const hub = pickFirstPartyVenueUrl(show) || hubDetailUrl(show) ? OFFICIAL_ITEM_WORST_MS : 0;
   return hub + (companySitePages(show).length ? COMPANY_ITEM_WORST_MS : 0);
 }
+// BRO-7976 venue-website item: up to three spelled front pages (10s each), one
+// what's-on page and the show page (10s each), and two probeCompanyPage calls
+// (one hop is the norm; 3 x 15s worst, and a dead host fails the read first).
+const VENUE_WEBSITE_ITEM_WORST_MS = 115_000;
 const MAX_VENUE_FETCHES = 8;
 // Politeness gap between consecutive reads of one venue host.
 const VENUE_REQUEST_GAP_MS = 500;
@@ -644,6 +649,98 @@ function seasonPageNamingShow(read, show) {
   return hit ? hit.page : null;
 }
 
+/**
+ * Same-host links whose whole text is the show's title ("The Death of
+ * Meyerhold" -> /show/meyerhold/, a slug scoreVenuePage cannot spell).
+ */
+function linksNamingShow(html, pageUrl, show) {
+  const title = listingTitle(show);
+  if (!title || title.replace(/ /g, '').length < 4) return [];
+  const { NON_SHOW_SEGMENT_RE } = require('./lib/ticket-link-discovery');
+  const runYears = [show.openingDate, show.previewsStartDate, show.closingDate].map((d) => Number(String(d || '').slice(0, 4))).filter(Boolean);
+  const host = bareHost(pageUrl);
+  const out = new Set();
+  const src = String(html || '').replace(/<!--[\s\S]*?-->/g, ' ').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ');
+  for (const m of src.matchAll(/<a\b[^>]*?href\s*=\s*["']([^"'#]+)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+    if (foldTitle(decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/['’]/g, '')) !== title) continue;
+    let u;
+    try { u = new URL(m[1].replace(/&amp;/g, '&').trim(), pageUrl); } catch { continue; }
+    if (!/^https?:$/.test(u.protocol) || bareHost(u.href) !== host || u.pathname.replace(/\/+$/, '') === '') continue;
+    // "/event?id=42" loses its event without the query, so it is not used.
+    if ([...u.searchParams.keys()].some((k) => !/^(utm_\w+|fbclid|gclid)$/i.test(k))) continue;
+    // The path must not say news, archive or another year (last season's run).
+    const segs = u.pathname.toLowerCase().split('/').filter(Boolean);
+    if (segs.some((seg) => NON_SHOW_SEGMENT_RE.test(seg))) continue;
+    const pathYears = (u.pathname.match(/(?<!\d)(?:19|20)\d{2}(?!\d)/g) || []).map(Number);
+    if (pathYears.some((y) => !runYears.includes(y))) continue;
+    out.add(`https://${u.hostname}${u.pathname}`);
+  }
+  return [...out];
+}
+
+/**
+ * BRO-7976 (Dec 23): this show's page on the venue's own website
+ * (venue-site-pages.js says which site), or null. Reads only the home and
+ * what's-on pages, so a hit is something the venue is selling now, never an
+ * archived page. A spelled (guessed) site must name the show's city; a page on
+ * a site shared by several venues must name this one.
+ * Returns { url, host, homepage? }. `homepage` = a live researched website
+ * whose page for the show was not found: the venue's front page still beats no
+ * button (owner decision 2026-08-04, BRO-166).
+ */
+async function discoverVenueWebsitePage(show, sites, { fetchText = fetchVenueText, fetchStatusFn = fetchStatus, cache = new Map(), log = console.log } = {}) {
+  const read = (url) => {
+    if (!cache.has(url)) cache.set(url, Promise.resolve().then(() => fetchText(url)).then((t) => t || null, () => null));
+    return cache.get(url);
+  };
+  for (const site of sites) {
+    const home = `https://${site.host}/`;
+    const homeHtml = await read(home);
+    // A spelled host is this theatre's only if its page says so: name and city.
+    if (!site.known && !(homeHtml && pageNames(homeHtml, site.mustNameCity) && pageNames(homeHtml, site.mustNameVenue))) continue;
+    const listings = [home, `${home}whats-on/`];
+    const links = [];
+    const named = new Set();
+    for (const listing of listings) {
+      const html = await read(listing);
+      if (!html) continue;
+      links.push(...companySiteLinks(html, listing, new Set([site.host])));
+      for (const u of linksNamingShow(html, listing, show)) if (!listings.some((l) => pageKey(l) === pageKey(u))) named.add(u);
+    }
+    // The slug match first: it carries the twin, tie and old-season guards.
+    // Link text decides only when no path spells the title at all, so it can
+    // never overrule those guards.
+    let pick = pickCompanySitePage(links, show, listings);
+    const slug = listingTitle(show).replace(/ /g, '-');
+    const spelled = links.some((u) => String(u).toLowerCase().includes(slug));
+    if (!pick && !spelled && new Set([...named].map(pageKey)).size === 1) pick = [...named][0];
+    const url = pick ? await probeCompanyPage(pick, 15000, fetchStatusFn) : null;
+    if (url && site.shared && !pageNames(await read(url), show.venue)) log(`  ✗ ${show.id}: ${url} does not name ${show.venue}`);
+    else if (url) return { url, host: site.host };
+    // The site is this theatre's: no other spelling can be too.
+    break;
+  }
+  const known = sites.find((s) => s.known);
+  if (!known) return null;
+  if (show.officialUrl) {
+    // Re-check of a page an earlier run stored: gone from the site and dead.
+    const stale = /^venue-site:/.test(show.officialUrlSource || '')
+      && !(await probeCompanyPage(show.officialUrl, 15000, fetchStatusFn));
+    return stale ? { url: `https://${known.host}/`, host: known.host, homepage: true } : null;
+  }
+  const front = await probeCompanyPage(known.website, 15000, fetchStatusFn);
+  return front ? { url: front, host: known.host, homepage: true } : null;
+}
+
+function loadVenueInfo() {
+  try {
+    return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'venue-info.json'), 'utf8'));
+  } catch (err) {
+    console.log(`  ⚠ data/venue-info.json unreadable (${err.message}); researched venue websites skipped`);
+    return { venues: {} };
+  }
+}
+
 /** Another row already uses this officialUrl (another run of the title at the company): not evidence for this one. */
 function officialUrlHolder(shows, show, url) {
   return (shows || []).find((o) => o && o !== show && o.id !== show.id && o.officialUrl && pageKey(o.officialUrl) === pageKey(url)) || null;
@@ -745,21 +842,52 @@ async function main() {
     }
     if (!url) { console.log(`  ✗ ${show.id}: no live first-party page`); continue; }
     console.log(`  ✓ ${show.id}: officialUrl ${url}${source ? ` (${source})` : ''}`);
-    if (!DRY_RUN) {
-      show.officialUrl = url;
-      if (source) show.officialUrlSource = source;
-    }
+    // In --dry-run too (nothing is saved), so the later phases see the real state.
+    show.officialUrl = url;
+    if (source) show.officialUrlSource = source;
     officialAdded++;
   }
+
+  // Phase 2b (BRO-7976, Dec 23): the venue's own website, for shows with no
+  // button first, then for shows whose button is only that site's front page,
+  // then a re-check of pages this phase stored. Rotated by day within each.
+  const venueInfo = loadVenueInfo();
+  const epochDay = Math.floor(Date.now() / 86_400_000);
+  const siteRank = ({ show }) => (!show.officialUrl ? 0 : /^venue-site:/.test(show.officialUrlSource || '') ? 2 : 1);
+  const siteAll = targets
+    .filter((s) => s.category !== 'tour')
+    .map((show) => ({ show, sites: venueSitesForShow(show, venueInfo) }))
+    .filter((t) => t.sites.length > 0);
+  const siteOffset = siteAll.length ? (epochDay * 7) % siteAll.length : 0;
+  const siteTargets = siteAll.slice(siteOffset).concat(siteAll.slice(0, siteOffset))
+    .sort((a, b) => siteRank(a) - siteRank(b));
+  console.log(`\nVenue website: ${siteTargets.length} show(s) with a site to read.`);
+  const siteCache = new Map();
+  for (const { show, sites } of siteTargets) {
+    if (!timeBudget.canStartItem(OFFICIAL_PHASE_SERP_RESERVE_MS + VENUE_WEBSITE_ITEM_WORST_MS)) {
+      console.log('\n⏱ Venue-website phase stopped to leave the SERP phase its time budget.');
+      break;
+    }
+    const hit = await discoverVenueWebsitePage(show, sites, { cache: siteCache });
+    if (!hit) { console.log(`  ✗ ${show.id}: no page for it on ${sites.map((s) => s.host).join(', ')}`); continue; }
+    if (hit.url === show.officialUrl) continue;
+    const holder = hit.homepage ? null : officialUrlHolder(shows, show, hit.url);
+    if (holder) { console.log(`  ✗ ${show.id}: ${hit.url} is already ${holder.id}'s official page`); continue; }
+    const source = `${hit.homepage ? 'venue-homepage' : 'venue-site'}:${hit.host}`;
+    console.log(`  ✓ ${show.id}: officialUrl ${hit.url} (${source})${show.officialUrl ? `, was ${show.officialUrl}` : ''}`);
+    show.officialUrl = hit.url;
+    show.officialUrlSource = source;
+    officialAdded++;
+  }
+  const unread = [...siteCache.entries()].filter(([u]) => u.endsWith('.org/') || u.endsWith('.com/') || u.endsWith('.uk/'));
+  const unreadCount = (await Promise.all(unread.map(([, p]) => p))).filter((t) => !t).length;
+  console.log(`Venue website: ${unreadCount} of ${unread.length} front page(s) could not be read.`);
   console.log(`\nSERP phase: ${targets.length} show(s) still without ticketLinks.`);
 
   if (targets.length > LIMIT) {
-    // Day-of-month rotation so permanently-unfindable shows at the head of
-    // the list can't starve the tail forever (every gap show gets attempts
-    // across successive daily runs).
-    const offset = (new Date().getUTCDate() * LIMIT) % targets.length;
-    targets = targets.slice(offset).concat(targets.slice(0, offset)).slice(0, LIMIT);
-    console.log(`Attempting ${LIMIT} this run (--limit, rotation offset ${offset}); the daily cron cycles the rest.`);
+    // Shows with no button first, few slots to tours, each group rotated by day.
+    targets = serpTurnOrder(targets, LIMIT, epochDay);
+    console.log(`Attempting ${targets.length} this run (--limit; no-button shows first, one slot in ten to tours); the daily cron cycles the rest.`);
   }
 
   for (const show of targets) {
@@ -828,7 +956,7 @@ module.exports = {
   needsOfficialPage, hubDetailUrl, parseHubWebsite, probeFirstPartyUrl, discoverOfficialPage,
   parseHubTicketsUrl, hubTicketsUrlMatchesTitle, probeSameSiteUrl,
   companySitePages, companySiteHosts, companySiteLinks, pickCompanySitePage, probeCompanyPage,
-  discoverCompanySitePage, officialUrlHolder, pageText, seasonPageNamingShow, OFFICIAL_PHASE_SERP_RESERVE_MS, SERP_PHASE_RESERVE_MS, officialItemWorstMs,
+  discoverCompanySitePage, officialUrlHolder, discoverVenueWebsitePage, linksNamingShow, pageText, seasonPageNamingShow, OFFICIAL_PHASE_SERP_RESERVE_MS, SERP_PHASE_RESERVE_MS, officialItemWorstMs,
 };
 
 if (require.main === module) {
