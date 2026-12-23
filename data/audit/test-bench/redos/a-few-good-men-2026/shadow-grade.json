@@ -1,0 +1,345 @@
+{
+  "show": "a-few-good-men-2026",
+  "night": "2026-10-29",
+  "replayAnchorAt": "2026-10-30T02:00:00.000Z",
+  "pass": false,
+  "checks": [
+    {
+      "name": "onTimeRecall",
+      "value": 0.793,
+      "threshold": ">= 0.85",
+      "pass": false
+    },
+    {
+      "name": "falsePositives",
+      "value": 0,
+      "threshold": "<= 2",
+      "pass": true
+    },
+    {
+      "name": "duplicates",
+      "value": 0,
+      "threshold": "<= 0",
+      "pass": true
+    },
+    {
+      "name": "publishErrors",
+      "value": 0,
+      "threshold": "<= 0",
+      "pass": true
+    },
+    {
+      "name": "meanAbsScoreDiff",
+      "value": 2.5,
+      "threshold": "<= 6",
+      "pass": true
+    },
+    {
+      "name": "scoreGapsBeyondEnsemble",
+      "value": 1,
+      "threshold": "<= 1",
+      "pass": true
+    },
+    {
+      "name": "sandboxPublished",
+      "value": 27,
+      "threshold": "> 0 when anything scored",
+      "pass": true
+    }
+  ],
+  "counts": {
+    "laneScored": 27,
+    "siteLive": 44,
+    "both": 27,
+    "laneOnly": 0,
+    "siteOnly": 17,
+    "laneUnscored": 3
+  },
+  "recall": 0.614,
+  "onTimeRecall": 0.793,
+  "meanAbsScoreDiff": 2.5,
+  "siteMeta": {
+    "reviews": 63
+  },
+  "siteScoreSpread": {
+    "reviews": 44,
+    "matched": 27,
+    "ofDiffs": 27
+  },
+  "scoreGapsBeyondEnsemble": [
+    {
+      "url": "https://theaterscene.net/plays/broadway-plays/a-few-good-men/joseph-pisano",
+      "outlet": "Theater Scene",
+      "critic": "Joseph Pisano",
+      "laneScore": 34,
+      "siteScore": 19,
+      "delta": 15,
+      "laneTextChars": 7849,
+      "laneContentTier": "complete",
+      "laneModels": {
+        "claude": 38,
+        "openai": 12,
+        "gemini": 45
+      },
+      "siteModels": {
+        "claude": 22,
+        "openai": 14,
+        "gemini": 22
+      },
+      "siteTextChars": 6990,
+      "laneRating": null,
+      "laneScoreSource": "llm-v6",
+      "sameText": false,
+      "siteScoreSpread": 8,
+      "siteBand": null,
+      "siteModelAgreement": "2/3 models agree: Pan",
+      "siteScoreConfidence": "medium",
+      "beyondEnsemble": true
+    }
+  ],
+  "falsePositives": [],
+  "excluded": [],
+  "missed": [
+    {
+      "url": "https://nytimes.com/2026/10/29/theater/few-good-men-review-whitford-blyth-sorkin.html",
+      "outlet": "The New York Times",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 60,
+      "siteDate": "2026-10-29",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://theaterlife.com/a-few-good-men-sheward/",
+      "outlet": "Theater Life",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 87,
+      "siteDate": "2026-11-20",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://theaterlife.com/a-few-good-men/",
+      "outlet": "Theater Life",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 78,
+      "siteDate": "2026-11-12",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://cititour.com/NYC_Broadway/A-Few-Good-Men/1406",
+      "outlet": "Cititour",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 77,
+      "siteDate": "2026-10-29",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://exeuntnyc.com/reviews/review-a-few-good-men-at-the-vivian-beaumont-theater/",
+      "outlet": "Exeunt Magazine",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 77,
+      "siteDate": "2026-11-07",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://theaterscene.com/reviews/a-few-good-men/",
+      "outlet": "Theater Scene",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 75,
+      "siteDate": "2026-11-05",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TNQ36D",
+      "outlet": "Lighting & Sound America",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 45,
+      "siteDate": "2026-10-29",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://www.amny.com/entertainment/theater/a-few-good-men-cant-handle-the-stage/",
+      "outlet": "amNewYork",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 43,
+      "siteDate": "2026-11-01",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://t2conline.com/a-few-good-men-michael-ardens-brilliant-broadway-revival-is-a-masterclass-in-theatrical-precision/",
+      "outlet": "Times Square Chronicles",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 94,
+      "siteDate": "2026-11-04",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://blogcritics.org/theater-review-a-few-good-men-more-relevant-than-ever/",
+      "outlet": "Blogcritics",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 89,
+      "siteDate": "2026-11-16",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://stageandcinema.com/2026/11/12/a-few-good-men-lincoln-center-review/",
+      "outlet": "Stage and Cinema",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 89,
+      "siteDate": "2026-11-12",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://www.thekomisarscoop.com/2026/11/a-few-good-men-is-ironic-label-of-immoral-killer-military/",
+      "outlet": "The Komisar Scoop",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 88,
+      "siteDate": "2026-11-09",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://www.soz6.com/news/a-few-good-men-review-broadway-revival-breathes-new-life-into-aaron-sorkin-s-courtroom-classic",
+      "outlet": "Soz6",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 77,
+      "siteDate": "2026-10-30",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://theaterpizzazz.com/tell-it-to-the-marines-a-few-good-men-is-revived/",
+      "outlet": "Theater Pizzazz",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 71,
+      "siteDate": "2026-11-04",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://stagebuddy.com/theater/theater-review/a-few-good-men",
+      "outlet": "Stage Buddy",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 58,
+      "siteDate": "2026-11-19",
+      "late": true,
+      "excluded": false
+    },
+    {
+      "url": "https://nyunews.com/arts/performance/2026/10/30/a-few-good-men/",
+      "outlet": "Washington Square News",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 42,
+      "siteDate": "2026-10-30",
+      "late": false,
+      "excluded": false
+    },
+    {
+      "url": "https://gotham-playgoer.blogspot.com/2026/10/a-few-good-men.html",
+      "outlet": "Bob's Theater Blog",
+      "critic": null,
+      "laneScore": null,
+      "siteScore": 79,
+      "siteDate": "2026-10-17",
+      "late": false,
+      "excluded": false
+    }
+  ],
+  "duplicates": [],
+  "scoreGaps": [
+    {
+      "url": "https://theaterscene.net/plays/broadway-plays/a-few-good-men/joseph-pisano",
+      "outlet": "Theater Scene",
+      "critic": "Joseph Pisano",
+      "laneScore": 34,
+      "siteScore": 19,
+      "delta": 15,
+      "laneTextChars": 7849,
+      "laneContentTier": "complete",
+      "laneModels": {
+        "claude": 38,
+        "openai": 12,
+        "gemini": 45
+      },
+      "siteModels": {
+        "claude": 22,
+        "openai": 14,
+        "gemini": 22
+      },
+      "siteTextChars": 6990,
+      "laneRating": null,
+      "laneScoreSource": "llm-v6",
+      "sameText": false,
+      "siteScoreSpread": 8,
+      "siteBand": null,
+      "siteModelAgreement": "2/3 models agree: Pan",
+      "siteScoreConfidence": "medium",
+      "beyondEnsemble": true
+    },
+    {
+      "url": "https://newyorktheatreguide.com/reviews/a-few-good-men-broadway-review-tom-blyth-bradley-whitford",
+      "outlet": "New York Theatre Guide",
+      "critic": "Amelia Merrill",
+      "laneScore": 58,
+      "siteScore": 48,
+      "delta": 10,
+      "laneTextChars": 11883,
+      "laneContentTier": "complete",
+      "laneModels": {
+        "claude": 60,
+        "openai": 47,
+        "gemini": 62
+      },
+      "siteModels": {
+        "claude": 42,
+        "openai": 45,
+        "gemini": 60
+      },
+      "siteTextChars": 7679,
+      "laneRating": null,
+      "laneScoreSource": "llm-v6",
+      "sameText": false,
+      "siteScoreSpread": 18,
+      "siteBand": null,
+      "siteModelAgreement": "2/3 models agree: Negative",
+      "siteScoreConfidence": "medium",
+      "beyondEnsemble": false
+    }
+  ],
+  "timeToScoreMin": {
+    "median": 3,
+    "p90": 4,
+    "max": 6,
+    "from": "embargo"
+  },
+  "publish": {
+    "errors": 0,
+    "sandboxPublished": 27
+  }
+}
