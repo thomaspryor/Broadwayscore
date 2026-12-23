@@ -18,7 +18,7 @@
  *  • Multi-viewing card shows latest highlighted + "All N ratings →" footer link.
  *  • No inline trash on the rating card — delete moves into the edit panel.
  *  • Closed shows: rating card renders if rated; tickets CTA + secondary row hidden;
- *    "Want to See" still functions ("wished I'd seen" semantics).
+ *    the watchlist button reads "Wish I'd seen it", or is gone once rated (BRO-9795).
  *  • Rating a show REMOVES it from the watchlist (watchlist = unseen wants;
  *    owner rule 2026-07-12). The poster bookmark and Want to See both toggle
  *    the same watchlist.
@@ -101,6 +101,7 @@ import type { TicketLinkData } from '@/lib/ticket-utils';
 import type { UserReview, PendingAction } from '@/types/user';
 import type { ShowRanks } from '@/lib/data-show-ranks';
 import LimitedRunBadge from '@/components/show-page/LimitedRunBadge';
+import DotSeparatedLine from '@/components/show-page/DotSeparatedLine';
 import { ShowPageAddToListButton } from '@/components/user/ShowPageUserButtons';
 import { scoreGateArg } from '@/config/scoring';
 import { shouldShowReviewsSyncing } from '../../../scripts/lib/show-page-provisional-state';
@@ -304,6 +305,7 @@ function Inner({
   const criticReviewsForBar = show.criticScore?.reviews ?? [];
   const tier = score !== null ? getScoreTier(score, getTierMarket(show)) : null;
   const isClosed = show.status === 'closed';
+  const watchlistLabel = getWatchlistCtaLabel({ onWatchlist, hasRating: hasRating || (isClosed && !!localRating), isClosed });
   const isPreviews = show.status === 'previews' || show.status === 'upcoming';
   // Not opened yet and no reviews (BRO-7426). The hero puts a one-line review
   // status in the title column instead of the centered "Awaiting reviews" box,
@@ -444,7 +446,7 @@ function Inner({
         // fails on the duplicate): saved is saved.
         const saved = await getWatchlist(true).then(l => l.some(w => w.show_id === show.id), () => false);
         if (saved) already();
-        else showToast?.('Couldn’t add to To See. Tap Want to See to try again.', 'error');
+        else showToast?.('Couldn’t add to To See. Please try again.', 'error');
       }
     })();
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -708,7 +710,7 @@ function Inner({
           <HeroPillRow status={show.status}>
             {isNonTheatricalGenre(show.genre) ? <GenrePill genre={show.genre} /> : <FormatPill type={show.type} />}
             {show.isRevival && <ProductionPill isRevival />}
-            {show.limitedRun && <LimitedRunBadge />}
+            <LimitedRunBadge show={show} />
             {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />}
           </HeroPillRow>
           <h1 className="text-2xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
@@ -848,23 +850,24 @@ function Inner({
         // Phones never get an auto-width column: rows are two equal columns, and "Log another
         // viewing" (too long for half a phone row at 14px) takes its own full-width row, so every
         // label fits (reviewer caught the overflow, 2026-11-10).
-        <div className={`grid gap-2 ${showRateButton
+        // A closed show they already rated has no watchlist button, so it drops that column (BRO-9795).
+        <div className={`grid gap-2 ${!watchlistLabel ? (isAuthenticated ? 'grid-cols-1 sm:grid-cols-[1fr_auto]' : 'grid-cols-1') : showRateButton
           ? (isAuthenticated
               ? 'grid-cols-2 sm:grid-cols-[1fr_1fr_auto]'
               : (showMobileStars ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'))
           : (isAuthenticated ? 'grid-cols-2 sm:grid-cols-[1fr_auto]' : 'grid-cols-1')}`}>
-          <WantToSeeButton
-            label={getWatchlistCtaLabel({ onWatchlist, hasRating, isClosed })}
+          {watchlistLabel && <WantToSeeButton
+            label={watchlistLabel}
             onWatchlist={onWatchlist}
             onClick={handleWantToSee}
             extraClass={!isAuthenticated && showRateButton && hasRating ? 'col-span-2 sm:col-span-1' : ''}
-          />
+          />}
           {showRateButton && (
           <RateItButton
             label={!hasRating ? 'Rate it' : 'Log another viewing'}
             onClick={handleRateIt}
             hideOnPhone={showMobileStars}
-            extraClass={hasRating ? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''}
+            extraClass={hasRating && watchlistLabel ? 'col-span-2 order-last sm:col-span-1 sm:order-none' : ''}
             buttonRef={rateBtnRef}
             handlers={preloadHandlers}
           />
@@ -878,7 +881,7 @@ function Inner({
             // "Seen it" (log a viewing, no stars) lives here now, not as a link on the card (owner pick "A", 2026-12-10).
             // Hidden while the rating panel is open: reopening it would drop an unsaved edit.
             seenIt={showRateButton && !ratePanelOpen ? { seen: hasRating, onClick: handleRateIt } : undefined}
-            wantToSee={{ on: onWatchlist, onClick: handleWantToSee, label: getWatchlistCtaLabel({ onWatchlist, hasRating, isClosed }) }}
+            wantToSee={watchlistLabel ? { on: onWatchlist, onClick: handleWantToSee, label: watchlistLabel } : undefined}
           /></LazyChunkBoundary>}
         </div>
       )}
@@ -886,7 +889,8 @@ function Inner({
       {/* Your plans — date + showtime for a watchlisted show, edited in a
           sheet. Replaced the caption's date link and 10px Matinee / Evening /
           Custom chips (owner, 2026-10-03: "tiny and unprofessional"). */}
-      {userFeaturesEnabled && onWatchlist && watchlistEntry && (
+      {/* A closed show never asks "When are you going?"; a date already saved still shows (BRO-9795). */}
+      {userFeaturesEnabled && onWatchlist && watchlistEntry && (!isClosed || watchlistDate) && (
         <WatchlistPlanCard
           showId={show.id}
           showTitle={show.title}
@@ -1040,15 +1044,7 @@ function DateLine({ show, tourReviewYears }: { show: ComputedShowWithReviews<Pic
   // The duration segment reads today's date ("Just opened" -> "1 month"), and the
   // cached page can be a day behind the viewer: keep the server text (BRO-5419).
   return (
-    <p className={dateClass} suppressHydrationWarning>
-      {segments.map((seg, i) => (
-        <React.Fragment key={i}>
-          {i > 0 ? ' · ' : ''}
-          {/* Each segment stays on one line so a date never splits ("Closes Jan 3," / "2027"). */}
-          <span className={`whitespace-nowrap${seg.emphasize ? ' text-amber-400' : ''}`}>{seg.text}</span>
-        </React.Fragment>
-      ))}
-    </p>
+    <DotSeparatedLine className={dateClass} parts={segments.map(seg => ({ text: seg.text, className: seg.emphasize ? 'text-amber-400' : undefined }))} />
   );
 }
 

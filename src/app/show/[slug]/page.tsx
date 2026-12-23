@@ -75,6 +75,7 @@ import ShowTrustLines from '@/components/show-page/ShowTrustLines';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
 import { RedesignOn, RedesignOff } from '@/components/show-page/RedesignGate';
 import LimitedRunBadge from '@/components/show-page/LimitedRunBadge';
+import { showsLimitedRun } from '@/lib/hero-status-pill';
 import { getShowRanks } from '@/lib/data-show-ranks';
 import { getBrowseSlug } from '@/lib/browse-slugs';
 import HeroRankLine from '@/components/show-page/HeroRankLine';
@@ -693,7 +694,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                 )}
                 <span className={isOpera ? 'text-indigo-400' : isNonTheatricalGenre(show.genre) ? 'text-amber-400' : showFormatTextClass(show.type)}>{isOpera ? 'Opera' : isNonTheatricalGenre(show.genre) ? show.genre : showFormatTitle(show.type)}</span>
                 <span className={show.isRevival ? 'text-gray-400' : 'text-amber-400'}>{show.isRevival ? 'Revival' : 'Original'}</span>
-                {show.limitedRun && <span className="text-red-400">Limited</span>}
+                {showsLimitedRun(show) && <span className="text-red-400">Limited</span>}
               </div>
             </div>
 
@@ -704,7 +705,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
                 {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOpera} />}
                 {isNonTheatricalGenre(show.genre) ? <GenrePill genre={show.genre} /> : <FormatPill type={show.type} />}
                 <ProductionPill isRevival={show.isRevival === true} />
-                {show.limitedRun && <LimitedRunBadge />}
+                <LimitedRunBadge show={show} />
                 <StatusBadge status={show.status} />
               </div>
 
@@ -964,6 +965,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
             <LazyChunkBoundary><Suspense fallback={null}>
               <ShowPageWatchlistButton
                 showId={show.id}
+                isClosed={show.status === 'closed'}
                 title={show.title}
                 slug={show.slug}
                 category={show.category}

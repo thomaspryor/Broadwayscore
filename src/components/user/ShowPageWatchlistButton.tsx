@@ -29,6 +29,8 @@ interface ShowPageWatchlistButtonProps {
   variant?: 'hero';
   /** hero variant only: the viewer already rated this show, so the label reads "See it again". */
   hasRating?: boolean;
+  /** Closed shows say "Wish I'd seen it" and are never asked for a date (BRO-9795). */
+  isClosed?: boolean;
 }
 
 /**
@@ -37,7 +39,7 @@ interface ShowPageWatchlistButtonProps {
  * holds the date, showtime, calendar and remove (same card as ShowHeroRedesign).
  */
 export default function ShowPageWatchlistButton({
-  showId, title, slug, diaryOnly, category, venue, theaterAddress, runtime, runtimeMin, variant, hasRating = false,
+  showId, title, slug, diaryOnly, category, venue, theaterAddress, runtime, runtimeMin, variant, hasRating = false, isClosed = false,
 }: ShowPageWatchlistButtonProps) {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const { isSavedLocally, toggleLocal } = useLocalWatchlist();
@@ -86,7 +88,8 @@ export default function ShowPageWatchlistButton({
       )
     : null;
 
-  const planCard = watched && watchlistEntry ? (
+  const label = getWatchlistCtaLabel({ onWatchlist: watched, hasRating, isClosed });
+  const planCard = watched && watchlistEntry && (!isClosed || watchlistEntry.planned_date) ? (
     <WatchlistPlanCard
       showId={showId}
       showTitle={title || showId}
@@ -101,12 +104,12 @@ export default function ShowPageWatchlistButton({
   if (variant === 'hero') {
     return (
       <>
-        <WantToSeeButton
-          label={getWatchlistCtaLabel({ onWatchlist: watched, hasRating, isClosed: false })}
+        {label && <WantToSeeButton
+          label={label}
           onWatchlist={watched}
           onClick={handleToggle}
           loading={loading}
-        />
+        />}
         {planCard && <div className="col-span-full">{planCard}</div>}
       </>
     );
@@ -115,11 +118,12 @@ export default function ShowPageWatchlistButton({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2 flex-shrink-0">
-        <WatchlistButton
+        {label && <WatchlistButton
           isWatchlisted={watched}
           onToggle={handleToggle}
           loading={loading}
-        />
+          label={label}
+        />}
       </div>
       {planCard}
     </div>

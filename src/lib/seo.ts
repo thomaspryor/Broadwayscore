@@ -8,6 +8,7 @@ import { getVisibleTicketLinks } from './ticket-utils';
 import { SOCIAL_ACCOUNTS, type SocialPlatform } from '@/config/branding';
 import { AUTHOR } from '@/config/author';
 import { formatShowDate } from './date-utils';
+import { isPreOpeningStatus } from './pre-opening';
 import { formatClosingLabel, isRepeatedlyExtended } from './closing-label';
 import { shortCity, stopPlace, stopKey, type TourNowNext, type TourStop } from './tour-schedule';
 import { isTourScored, isTourScoreHidden } from './tour-listing';
@@ -758,24 +759,33 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   // BRO-9256): don't print the venue twice.
   const labelRepeatsVenue = !!show.venue && marketLabel.startsWith('at ') && show.venue.startsWith(marketLabel.slice(3));
   const playingWhere = labelRepeatsVenue ? at : `${at} ${marketLabel}`;
+  // Previews count as playing; upcoming and announced do not.
+  const notPlayingYet = show.status === 'upcoming' || show.status === 'announced';
+  const whereLabel = labelRepeatsVenue ? '' : ` ${marketLabel}`;
   if (!isTour) faqs.push({
-    question: `Is ${show.title} still running ${marketLabel}?`,
+    // A show that has not opened can't be "still running" (BRO-9795). Ask only what the
+    // answer below can say: "when does it open" needs an opening date.
+    question: !isPreOpeningStatus(show.status)
+      ? `Is ${show.title} still running ${marketLabel}?`
+      : openingDateStr
+      ? `When does ${show.title} open ${marketLabel}?`
+      : previewsStartStr && show.status !== 'previews'
+      ? `When do ${show.title} previews begin ${marketLabel}?`
+      : `Is ${show.title} open ${marketLabel} yet?`,
     answer: show.status === 'open'
       ? `Yes, ${show.title} is currently playing${playingWhere}.${closingDateStr ? ` It is scheduled to close on ${closingDateStr}.` : ''}`
       : show.status === 'previews'
-      ? `${show.title} is currently in previews${at}.${openingDateStr ? ` It officially opens on ${openingDateStr}.` : ''}`
-      : show.status === 'upcoming'
-      ? `${show.title} is upcoming${at}. Previews begin ${previewsStartStr || 'soon'}${openingDateStr ? ` and it officially opens on ${openingDateStr}.` : '.'}`
-      : show.status === 'announced'
-      ? `${show.title} has been announced${at}.${openingDateStr ? ` It opens on ${openingDateStr}.` : ' Dates have not been set yet.'}`
+      ? `${openingDateStr ? '' : 'Not yet. '}${show.title} is currently in previews${at}.${openingDateStr ? ` It officially opens on ${openingDateStr}.` : ''}`
+      : notPlayingYet
+      ? `${openingDateStr || previewsStartStr ? '' : 'Not yet. '}${show.title} ${show.status === 'announced' ? 'has been announced' : 'is upcoming'}${at}.${previewsStartStr ? ` Previews begin ${previewsStartStr}${openingDateStr ? ` and it officially opens on ${openingDateStr}` : ''}.` : openingDateStr ? ` It opens on ${openingDateStr}.` : ' Dates have not been set.'}`
       : `No, ${show.title} has closed. It played${at}${closingDateStr ? ` and closed on ${closingDateStr}` : ''}.`,
   });
 
   // Q: Where is it playing?
   if (show.status !== 'closed' && !isTour && show.venue) {
     faqs.push({
-      question: `Where is ${show.title} playing ${marketLabel}?`,
-      answer: `${show.title} is playing at ${show.venue}${show.theaterAddress ? `, located at ${show.theaterAddress}` : ''}.`,
+      question: notPlayingYet ? `Where will ${show.title} play${whereLabel}?` : `Where is ${show.title} playing${whereLabel}?`,
+      answer: `${show.title} ${notPlayingYet ? 'will play' : 'is playing'} at ${show.venue}${show.theaterAddress ? `, located at ${show.theaterAddress}` : ''}.`,
     });
   }
 

@@ -27,7 +27,7 @@ test('hero renders the Add to list button for signed-in users only', () => {
 });
 
 test('hero renders the shared Limited Run badge for limitedRun shows', () => {
-  assert.match(HERO, /show\.limitedRun && <LimitedRunBadge \/>/);
+  assert.match(HERO, /<LimitedRunBadge show=\{show\} \/>/);
   assert.ok(!/function LimitedRunBadge/.test(PAGE), 'page.tsx must import the shared LimitedRunBadge, not redefine it');
 });
 
