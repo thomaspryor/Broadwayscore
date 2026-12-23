@@ -5,13 +5,17 @@ name: App Health Watch
 #   - the app probably crashed: a cold start ("Application Opened") whose
 #     previous event from that person was an in-app action, not a background
 #     or install. The app starts PostHog once per launch, so that pattern means
-#     iOS killed it mid-use (crash or freeze). Heuristic; real crash reports
-#     come from Sentry once the app's DSN fix (BRO-9582) is on phones.
+#     iOS killed it mid-use, or the person swiped it closed. Sentry's session
+#     record decides which (BRO-9837); closed-by-hand is not emailed.
 #   - new or growing app errors in Sentry (issues with a "dist", which only the
 #     app sends)
 #   - app analytics silent for 24h while they normally arrive daily
 #   - a new App Store review (Apple's public review feed, six storefronts) or a
 #     change in the star-rating count
+# An alert that describes a problem also files one Linear investigation card and
+# starts a board worker on it; the worker's answer is emailed to Tom (BRO-9837).
+# Off switch for that part: repo variable APP_WATCH_INVESTIGATE=false.
+# mode=drill files a practice card to prove the hand-off end to end.
 # Rules: scripts/lib/app-health-watch.js. Runner: scripts/app-health-watch.js.
 # State (what was already reported) lives in the Actions cache, so nothing is
 # pushed. Losing the cache only means a first run: it reports reviews from the
@@ -28,7 +32,7 @@ name: App Health Watch
 # first 4h on Dec 19, so the redispatch sweep is the real clock: ~1-1.5h).
 #
 # runs-budget: 50/day (30-min cron, often throttled by GitHub, plus redispatches)
-# ledger-exempt: no paid APIs (PostHog, Sentry, Apple feeds, one Resend email); contents: read
+# ledger-exempt: no paid APIs (PostHog, Sentry, Apple feeds, a Resend email; an alert starts one board worker session on the Claude plan)
 
 on:
   schedule:
@@ -36,11 +40,11 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'live (emails Tom when there is news) | dry-run (prints counts, sends nothing, saves nothing)'
+        description: 'live (emails Tom when there is news) | dry-run (prints counts, sends nothing, saves nothing) | drill (files a practice investigation card and starts a worker)'
         required: false
         default: 'live'
         type: choice
-        options: [live, dry-run]
+        options: [live, dry-run, drill]
       redispatched:
         # Set by scripts/cron-redispatch.js when GitHub dropped the scheduled run.
         # redispatch-after-hours: 1  (GitHub fired none of the first 4h of :07/:37 ticks on Dec 19; a crash should reach Tom within the hour, BRO-9582)
@@ -51,6 +55,7 @@ on:
 
 permissions:
   contents: read
+  actions: write   # dispatch board-worker-wake.yml after an investigation card is filed
 
 concurrency:
   group: app-health-watch
@@ -86,10 +91,16 @@ jobs:
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          APP_WATCH_INVESTIGATE: ${{ vars.APP_WATCH_INVESTIGATE }}
+          BOARD_WORKER_WAKE_ENABLED: 'true'
+          GITHUB_TOKEN: ${{ github.token }}   # requestWake dispatches board-worker-wake.yml (the only holder of the routine token)
           MODE: ${{ inputs.mode || 'live' }}
         run: |
           if [ "$MODE" = "dry-run" ]; then
             node scripts/app-health-watch.js --dry-run --state=app-watch-state.json
+          elif [ "$MODE" = "drill" ]; then
+            node scripts/app-health-watch.js --drill --state=app-watch-state.json
           else
             node scripts/app-health-watch.js --state=app-watch-state.json
           fi
@@ -98,7 +109,7 @@ jobs:
       # already emailed) before exiting 1 for a failing source.
       # hygiene-cache-runid-ok: same rolling state file as the restore above
       - name: Save watcher memory
-        if: always() && (inputs.mode || 'live') == 'live' && hashFiles('app-watch-state.json') != ''
+        if: always() && inputs.mode != 'dry-run' && hashFiles('app-watch-state.json') != ''
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: app-watch-state.json

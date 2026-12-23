@@ -19,9 +19,14 @@
  * guard; the app never calls reloadAsync). So a new "Application Opened" whose
  * previous event is not Backgrounded/Installed/Updated means the runtime died
  * while on screen. A 30-day replay (Dec 2026) flagged 6 of 105 cold starts.
- * This is a bridge: once Sentry crash reports arrive from phones (app commit
- * e01348c, shipped by OTA), Sentry is the primary crash source. Remove this
- * signal if the app ever reloads its JS runtime on purpose.
+ * A swipe-close from the app switcher looks the same (Dec 23: a false "probably
+ * crashed" email), so each one is checked against Sentry's session record first
+ * (crashVerdict, BRO-9837). Remove this signal if the app ever reloads its JS
+ * runtime on purpose.
+ *
+ * Every alert that describes a problem also files an investigation card and
+ * wakes a worker; its answer is emailed to Tom (buildInvestigationCard,
+ * investigationActions).
  */
 
 const NORMAL_BEFORE_OPEN = new Set([
@@ -76,6 +81,63 @@ function crashesToSend(crashes, seenIds, lastCrashEmailIso, nowMs) {
   const recent = lastCrashEmailIso && nowMs - Date.parse(lastCrashEmailIso) < CRASH_EMAIL_COOLDOWN_MS;
   if (recent && fresh.length < CRASH_BURST) return [];
   return fresh;
+}
+
+// First build that reports to Sentry from its first second; older ones got the
+// address later, so their silence proves nothing.
+const FIRST_REPORTING_BUILD = 123;
+// The crash report uploads when the app is next opened, so give it time.
+const VERDICT_MIN_AGE_MS = 10 * 60 * 1000;
+const VERDICT_FINAL_AGE_MS = 2 * 3600 * 1000;
+
+/**
+ * What Sentry's session record says about one restart.
+ * sessions: { crashed, abnormal, healthy, errored } for that app version around
+ * that time, or null when Sentry could not be read.
+ * 'confirmed' | 'closed-by-hand' | 'unknown' | 'wait' (ask again next run).
+ */
+function crashVerdict(crash, sessions, nowMs) {
+  if (crash.lastRunCrashed === true) return 'confirmed';
+  // Sessions are counted per app version, not per person. When this phone says
+  // its last run did not crash, a crashed session is someone else's; a freeze
+  // ('abnormal') is still possible, because the phone only reports crashes.
+  const crashed = crash.lastRunCrashed === false ? 0 : (sessions && sessions.crashed) || 0;
+  if (crashed + ((sessions && sessions.abnormal) || 0) > 0) return 'confirmed';
+  const age = nowMs - Date.parse(crash.ts);
+  if (!(Number(crash.build) >= FIRST_REPORTING_BUILD)) return age < VERDICT_MIN_AGE_MS ? 'wait' : 'unknown';
+  if (age < VERDICT_FINAL_AGE_MS) return 'wait';
+  return sessions && (sessions.healthy || 0) + (sessions.errored || 0) > 0 ? 'closed-by-hand' : 'unknown';
+}
+
+/**
+ * Give each restart what the phone itself said on that launch: the app's
+ * app_launch_timing event carries last_run_crashed (app versions after Dec 23).
+ * launches: [{ person, ts, lastRunCrashed }]
+ */
+function attachLastRun(crashes, launches) {
+  return (crashes || []).map((c) => {
+    const at = Date.parse(c.ts);
+    const l = (launches || []).find((x) => x.person === c.person && Math.abs(Date.parse(x.ts) - at) < 2 * 60 * 1000);
+    return l ? { ...c, lastRunCrashed: l.lastRunCrashed } : c;
+  });
+}
+
+/**
+ * Sort judged restarts ({ ...crash, verdict }) into what to report and what to
+ * remember. Restarts closed by hand are only remembered, until 3 of them fall
+ * inside 24h: many people closing the app at once can mean a frozen screen.
+ * handClosed: [{ id, ts, ... }] remembered so far and not yet reported.
+ */
+function sortJudged(judged, handClosed, nowMs) {
+  const list = judged || [];
+  const known = new Set((handClosed || []).map((c) => c.id));
+  const hand = [...(handClosed || []), ...list.filter((c) => c.verdict === 'closed-by-hand' && !known.has(c.id))]
+    .filter((c) => nowMs - Date.parse(c.ts) < 24 * 3600 * 1000);
+  return {
+    report: list.filter((c) => c.verdict === 'confirmed' || c.verdict === 'unknown'),
+    handClosed: hand,
+    frozen: hand.length >= CRASH_BURST ? hand : [],
+  };
 }
 
 /**
@@ -238,7 +300,7 @@ function fmtTime(iso) {
  * One email for everything found this run, or null when there is nothing.
  * Subject leads with the most urgent item; ids for idempotency come back too.
  */
-function buildAlertEmail({ crashes = [], quiet = null, sentryFresh = [], sentrySpikes = [], sentryUrl = '', reviews = [], rating = null, blind = [] }) {
+function buildAlertEmail({ crashes = [], frozen = [], investigation = null, quiet = null, sentryFresh = [], sentrySpikes = [], sentryUrl = '', reviews = [], rating = null, blind = [] }) {
   const parts = [];
   const subjectBits = [];
   const ids = [];
@@ -256,14 +318,26 @@ function buildAlertEmail({ crashes = [], quiet = null, sentryFresh = [], sentryS
 </div>`).join('')}`);
   }
 
+  const restartRow = (c) => `<li>${esc(fmtTime(c.ts))}: version ${esc(c.version || '?')} (build ${esc(c.build)}), while ${esc(actionWords(c.prevEvent))}. It reopened ${Math.round(c.gapMs / 1000)}s later.</li>`;
   if (crashes.length) {
     const people = new Set(crashes.map((c) => c.person)).size;
     const versions = [...new Set(crashes.map((c) => c.version || `build ${c.build}`))].join(', ');
-    subjectBits.push(`app probably crashed ${crashes.length}x (${people} ${people === 1 ? 'person' : 'people'})`);
+    const sure = crashes.every((c) => c.verdict === 'confirmed');
+    const word = sure ? 'crashed' : 'probably crashed';
+    subjectBits.push(`app ${word} ${crashes.length}x (${people} ${people === 1 ? 'person' : 'people'})`);
     ids.push(...crashes.map((c) => c.id));
-    const rows = crashes.map((c) => `<li>${esc(fmtTime(c.ts))}: version ${esc(c.version || '?')} (build ${esc(c.build)}), while ${esc(actionWords(c.prevEvent))}. It reopened ${Math.round(c.gapMs / 1000)}s later.</li>`).join('');
-    parts.push(`<h3 style="margin:16px 0 6px">The app probably crashed ${crashes.length === 1 ? 'once' : `${crashes.length} times`}</h3>
-<p style="margin:0 0 6px">Version ${esc(versions)}. Each time the app started over from scratch without the person leaving it first. On an iPhone that almost always means it crashed or froze and was shut down.</p><ul style="margin:0;padding-left:18px">${rows}</ul>`);
+    const why = sure
+      ? "The crash reporter recorded a crash or a freeze in this version around that time."
+      : "Each time the app started over from scratch without the person leaving it first, and the crash reporter couldn't rule out a crash.";
+    parts.push(`<h3 style="margin:16px 0 6px">The app ${word} ${crashes.length === 1 ? 'once' : `${crashes.length} times`}</h3>
+<p style="margin:0 0 6px">Version ${esc(versions)}. ${why}</p><ul style="margin:0;padding-left:18px">${crashes.map(restartRow).join('')}</ul>`);
+  }
+
+  if (frozen.length) {
+    subjectBits.push(`app closed and reopened ${frozen.length}x in a day`);
+    ids.push(...frozen.map((c) => `hand:${c.id}`));
+    parts.push(`<h3 style="margin:16px 0 6px">The app was closed and reopened ${frozen.length} times in a day</h3>
+<p style="margin:0 0 6px">The crash reporter recorded no crash, so these were closed by hand. One is normal; this many can mean a screen got stuck.</p><ul style="margin:0;padding-left:18px">${frozen.map(restartRow).join('')}</ul>`);
   }
 
   if (sentryFresh.length || sentrySpikes.length) {
@@ -284,7 +358,7 @@ function buildAlertEmail({ crashes = [], quiet = null, sentryFresh = [], sentryS
   if (quiet) {
     subjectBits.push(`no app analytics for ${quiet.quietHours}h`);
     ids.push(`quiet:${quiet.median}`);
-    parts.push(`<h3 style="margin:16px 0 6px">The app has gone quiet</h3><p style="margin:0">No analytics at all from real phones in the last ${quiet.quietHours} hours. A normal day last week had about ${quiet.median} events. Either nobody opened the app, or the app stopped sending them. Opening the app on your phone once tells you which: if it works, this was just a slow day.</p>`);
+    parts.push(`<h3 style="margin:16px 0 6px">The app has gone quiet</h3><p style="margin:0">No analytics at all from real phones in the last ${quiet.quietHours} hours. A normal day last week had about ${quiet.median} events. Either nobody opened the app, or the app stopped sending them.</p>`);
   }
 
   if (rating) {
@@ -301,15 +375,142 @@ function buildAlertEmail({ crashes = [], quiet = null, sentryFresh = [], sentryS
   }
 
   if (!parts.length) return null;
+  if (investigation) {
+    parts.push(`<p style="margin:16px 0 0;padding:10px 12px;background:#f2f6f2;border-radius:6px"><b>Nothing for you to do.</b> ${investigation === 'started'
+      ? "Claude is starting on this now. You'll get an email with the answer."
+      : investigation === 'queued'
+        ? "Claude will look into this shortly. You'll get an email with the answer."
+        : 'The automatic investigation could not be started this time. The watcher keeps trying.'}</p>`);
+  }
   const s = subjectBits.join('; ').replace(/\s+/g, ' ').trim(); // review titles can hold line breaks
   const subject = 'App watch: ' + s.charAt(0).toUpperCase() + s.slice(1);
   const html = `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#111;max-width:600px">${parts.join('\n')}
-<p style="color:#888;font-size:12px;margin-top:20px">Checked every 30 minutes. Crashes come from app analytics, errors from the app's error reports, reviews from Apple's public review feed (US, UK, Canada, Australia, Ireland, New Zealand).</p></div>`;
+<p style="color:#888;font-size:12px;margin-top:20px">Checked every 30 minutes. Crashes come from app analytics and the crash reporter, errors from the app's error reports, reviews from Apple's public review feed (US, UK, Canada, Australia, Ireland, New Zealand).</p></div>`;
   return { subject: subject.length > 160 ? subject.slice(0, 157) + '...' : subject, html, ids };
 }
 
+const LOW_REVIEW_STARS = 3;
+/** The findings that describe a problem (a good review or a new star count does not). */
+function problemsIn(found) {
+  return {
+    crashes: found.crashes || [], frozen: found.frozen || [],
+    errors: [...(found.sentryFresh || []), ...(found.sentrySpikes || [])],
+    quiet: found.quiet || null, blind: found.blind || [],
+    lowReviews: (found.reviews || []).filter((r) => r.rating > 0 && r.rating <= LOW_REVIEW_STARS),
+  };
+}
+const hasProblem = (p) => !!(p.crashes.length || p.frozen.length || p.errors.length || p.quiet || p.blind.length || p.lowReviews.length);
+
+/** Ids of the problems alone, so a good review arriving between two tries is not a new problem. */
+function problemIds(found) {
+  const p = problemsIn(found);
+  const mail = buildAlertEmail({ crashes: p.crashes, frozen: p.frozen, quiet: p.quiet, blind: p.blind, sentryFresh: found.sentryFresh, sentrySpikes: found.sentrySpikes, reviews: p.lowReviews });
+  return mail ? mail.ids : [];
+}
+
+const oneLine = (v) => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').trim();
+/** Words for one alert, used in the card title and the answer email. */
+function problemWords(p) {
+  const n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const bits = [];
+  if (p.crashes.length) bits.push(p.crashes.every((c) => c.verdict === 'confirmed') ? n(p.crashes.length, 'crash', 'crashes') : n(p.crashes.length, 'possible crash', 'possible crashes'));
+  if (p.frozen.length) bits.push(`the app closed and reopened ${p.frozen.length} times in a day`);
+  if (p.errors.length) bits.push(n(p.errors.length, 'app error', 'app errors'));
+  if (p.quiet) bits.push('no app analytics');
+  if (p.lowReviews.length) bits.push(n(p.lowReviews.length, 'low App Store review', 'low App Store reviews'));
+  if (p.blind.length) bits.push('the app watcher being partly blind');
+  return bits.join(', ');
+}
+
+/**
+ * The card a worker picks up straight away. It borrows the daily inbox
+ * reviewer's key and close format, so the Done gate already knows its check.
+ * Never carries review text; the card points at the store page instead.
+ */
+function buildInvestigationCard({ found, key, nowIso, drill = false }) {
+  const p = problemsIn(found);
+  const what = drill ? 'a practice run of the alert hand-off' : problemWords(p);
+  const command = `node scripts/lib/inbox-review-resolution.js --key=${key}`;
+  const crashLine = (c) => `- ${c.ts}: version ${oneLine(c.version)} build ${oneLine(c.build)}, person ${oneLine(c.person)}, last action "${oneLine(c.prevEvent)}" at ${c.prevTs}, reopened ${Math.round(c.gapMs / 1000)}s later (${c.verdict === 'confirmed' ? 'Sentry recorded a crashed or abnormal session in this version around then' : c.verdict === 'closed-by-hand' ? 'Sentry recorded no crash' : 'Sentry could not say'})`;
+  const description = [
+    'START-NOW: the owner was just emailed this alert and wants every one looked into immediately, without having to ask (BRO-9837).',
+    'START-NOW-READY: filed whole by scripts/app-health-watch.js.',
+    `inbox-review-key: inbox-review:issue:${key}`,
+    '',
+    ...(drill ? ['This is a practice run. Nothing is wrong with the app. Check that you can read the app repo checkout, app events in PostHog and app errors in Sentry, change nothing, and close the card saying which of the three worked.'] : [
+      `The iPhone app watcher found: ${what} (${nowIso}).`,
+      ...(p.crashes.length || p.frozen.length ? ['', 'Restarts:', ...[...p.crashes, ...p.frozen].map(crashLine)] : []),
+      ...(p.errors.length ? ['', 'Error reports:', ...p.errors.map((i) => `- ${oneLine(i.title)} (${i.count} events, ${i.userCount || 0} people): ${safeUrl(i.permalink)}`)] : []),
+      ...(p.quiet ? ['', `No events from phones in ${p.quiet.quietHours}h; a normal day has about ${p.quiet.median}. Tell a slow day apart from a broken analytics key or a bad release.`] : []),
+      ...(p.lowReviews.length ? ['', `Low reviews: ${p.lowReviews.map((r) => `${r.rating} stars, ${oneLine(r.country).toUpperCase()} store, version ${oneLine(r.version) || '?'}, ${r.updated}`).join('; ')}. Read them in Apple's public feed: https://itunes.apple.com/<country>/rss/customerreviews/page=1/id=6760090370/sortby=mostrecent/json. Do not copy the text here. Fix any problem they describe; never reply to the reviewer.`] : []),
+      ...(p.blind.length ? ['', `The watcher could not read: ${p.blind.join(', ')} for 6+ hours. Read the App Health Watch run log.`] : []),
+      '',
+      'How to look: scripts/lib/posthog-query.js (that person\'s events around the time, $lib = posthog-react-native), Sentry issues with a dist (only the app sends one) and the Sentry sessions endpoint for the version. Say what is proven and what is a guess.',
+      'If the app has a bug, fix it at the root in BroadwayScorecard-app and ship it as that repo says. If nothing is wrong, say so, and if the alert was false fix scripts/lib/app-health-watch.js so it stops.',
+    ]),
+    '',
+    'Run the VERIFY below from the Broadwayscore checkout, also when the fix is in the app repo.',
+    '',
+    '## Acceptance criteria',
+    '- The cause is named with the evidence for it.',
+    '- The app is fixed and shipped, or the alert is shown to be harmless.',
+    `- The close comment has a line starting \`INBOX-RESOLUTION:\`. That line is emailed to the owner word for word. Write two or three plain sentences: what happened, whether people were affected, what was fixed and when phones get it. No ids, file names or jargon.`,
+    '',
+    `VERIFY: ${command}`,
+  ].join('\n');
+  return { title: `From the inbox: iOS app watch: ${what} (${nowIso.slice(0, 16).replace('T', ' ')} UTC)`, description, what };
+}
+
+const REWAKE_AFTER_MS = 2.5 * 3600 * 1000;
+const LATE_AFTER_MS = 48 * 3600 * 1000;
+const MAX_WAKES = 12;
+/**
+ * What to do about each open investigation.
+ * list: [{ id, what, filedAt, wokenAt, wakes, lateTold }]
+ * cards: { id: { stateType, resolution } }; a missing card means "could not read", keep it.
+ */
+function investigationActions(list, cards, nowMs) {
+  const out = { answered: [], rewake: [], late: [], open: [] };
+  for (const inv of list || []) {
+    const card = (cards || {})[inv.id];
+    if (card && (card.stateType === 'completed' || card.stateType === 'canceled')) { out.answered.push({ ...inv, resolution: card.resolution || '' }); continue; }
+    out.open.push(inv);
+    if (!card) continue;
+    if (card.stateType === 'unstarted' && (inv.wakes || 0) < MAX_WAKES && !(nowMs - Date.parse(inv.wokenAt) < REWAKE_AFTER_MS)) out.rewake.push(inv);
+    if (!inv.lateTold && nowMs - Date.parse(inv.filedAt) > LATE_AFTER_MS) out.late.push(inv);
+  }
+  return out;
+}
+
+/** The newest INBOX-RESOLUTION line in a card's comments, without the label. */
+function resolutionText(comments) {
+  const { stripCode } = require('../../src/lib/owner-decision-link.js'); // same reading as the Done gate's check
+  const lines = [...(comments || [])].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+    .flatMap((c) => stripCode(c.body || '')).map((l) => l.trim()).filter((l) => /^INBOX-RESOLUTION:/.test(l));
+  return lines.length ? lines[lines.length - 1].slice('INBOX-RESOLUTION:'.length).replace(/\\([*_`[\]()#.!-])/g, '$1').trim() : '';
+}
+
+/** The email that carries answers back to Tom, or null. */
+function buildAnswerEmail({ answered = [], late = [] }) {
+  if (!answered.length && !late.length) return null;
+  const drill = answered.length > 0 && !late.length && answered.every((a) => a.drill);
+  const parts = answered.map((a) => `<h3 style="margin:16px 0 6px">${esc(a.what.charAt(0).toUpperCase() + a.what.slice(1))}</h3>
+<p style="margin:0 0 4px">${esc(a.resolution || 'The investigation was closed without a written answer.')}</p>
+<p style="margin:0;color:#666;font-size:13px">From the alert on ${esc(fmtTime(a.filedAt))}.</p>`);
+  if (late.length) parts.push(`<h3 style="margin:16px 0 6px">Taking longer than it should</h3><p style="margin:0">${late.map((l) => `${esc(l.what)}, from the alert on ${esc(fmtTime(l.filedAt))}`).join('; ')}: no answer after two days. It is still open.</p>`);
+  const subject = answered.length
+    ? `App watch: what we found (${answered.map((a) => a.what).join('; ')})`
+    : 'App watch: an investigation is taking too long';
+  return {
+    subject: `${drill ? '[Test] ' : ''}${subject.length > 150 ? `${subject.slice(0, 147)}...` : subject}`,
+    html: `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;color:#111;max-width:600px">${parts.join('\n')}</div>`,
+    ids: [...answered.map((a) => `answer:${a.id}`), ...late.map((l) => `late:${l.id}`)],
+  };
+}
+
 module.exports = {
-  isPhoneBuild,
+  isPhoneBuild, crashVerdict, attachLastRun, sortJudged, FIRST_REPORTING_BUILD,
+  problemsIn, problemIds, hasProblem, problemWords, buildInvestigationCard, investigationActions, resolutionText, buildAnswerEmail,
   NORMAL_BEFORE_OPEN, RESTART_MAX_GAP_MS, CRASH_EMAIL_COOLDOWN_MS, CRASH_BURST, FAIL_RED_AFTER, FAIL_TELL_OWNER_AFTER,
   findCrashRestarts, crashesToSend, quietAlert, sentryChanges,
   parseRssReviews, isFeedShape, newReviews, nextReviewSeen, ratingChange,

@@ -769,13 +769,16 @@ function issueKey(topic) {
 function knownTopics(issues) {
   const re = new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([a-z0-9-]+)`);
   const out = new Set();
-  for (const i of issues || []) { const m = re.exec((i && i.description) || ''); if (m && m[1] !== 'unnamed') out.add(m[1].replace(/-/g, ' ')); }
+  for (const i of issues || []) { const m = re.exec((i && i.description) || ''); if (m && m[1] !== 'unnamed' && !m[1].startsWith('app-watch-')) out.add(m[1].replace(/-/g, ' ')); }
   return [...out];
 }
 
-/** Only the cards this reviewer filed for reported problems (not the Dec 14 wording cards). PURE. */
+/**
+ * Only the cards this reviewer filed for reported problems (not the Dec 14 wording cards, and not the
+ * app watcher's, BRO-9837: they share the key format but must not use up this reviewer's open-card slots). PURE.
+ */
 function isIssueCard(issue) {
-  return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test((issue && issue.description) || '');
+  return new RegExp(`(?:^|\\n)${KEY_PREFIX}-key: ${ISSUE_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!app-watch-)`).test((issue && issue.description) || '');
 }
 
 /** BRO-9642: a card holds one of the open-card slots only while unstarted or started; a Paused (backlog) card is not being worked. PURE. */

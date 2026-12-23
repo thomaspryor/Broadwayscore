@@ -61,7 +61,16 @@ async function phQueryFull(hogql, opts = {}) {
 
 async function phQuery(hogql) {
   const data = await phQueryFull(hogql);
-  return data.results || [];
+  const rows = data.results || [];
+  if (looksCutOff(hogql, rows.length)) console.error(`[posthog-query] WARNING: exactly ${rows.length} rows and no LIMIT in the query, so PostHog has probably cut the answer short. Add a LIMIT.`);
+  return rows;
+}
+
+// PostHog returns at most 100 rows for a query without LIMIT and says nothing.
+// The app crash watcher missed its newest restart that way (BRO-9837).
+const DEFAULT_ROW_CAP = 100;
+function looksCutOff(hogql, rowCount) {
+  return rowCount === DEFAULT_ROW_CAP && !/\blimit\s+(\d|\$)/i.test(String(hogql));
 }
 
 // Real Users lens (memory/feedback_analytics_real_users_lens.md): drop the
@@ -296,6 +305,7 @@ async function getPromoClicks() {
 }
 
 module.exports = {
+  looksCutOff,
   BOT_FINGERPRINTS,
   realUsersWhere,
   phQuery,

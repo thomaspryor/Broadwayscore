@@ -13,7 +13,12 @@
  *   node scripts/app-health-watch.js --dry-run [--state=...]             # prints counts, sends nothing
  *   node scripts/app-health-watch.js --dry-run --print-email             # local only: prints the email HTML
  *
- * Env: POSTHOG_PERSONAL_API_KEY, SENTRY_AUTH_TOKEN (+ SENTRY_ORG), RESEND_API_KEY, OWNER_EMAIL.
+ * A problem alert also files one investigation card, wakes a board worker, and
+ * later emails Tom that worker's answer (BRO-9837). --drill runs only that part,
+ * with a practice card (needs --state). Off switch: APP_WATCH_INVESTIGATE=false.
+ *
+ * Env: POSTHOG_PERSONAL_API_KEY, SENTRY_AUTH_TOKEN (+ SENTRY_ORG), RESEND_API_KEY, OWNER_EMAIL,
+ * LINEAR_API_KEY, and for the wake BOARD_WORKER_WAKE_ENABLED + GITHUB_TOKEN.
  * A source whose key is missing is skipped with a warning; the others still run.
  * PUBLIC repo, public logs: this prints counts only, never review text or person ids.
  */
@@ -25,6 +30,9 @@ const args = process.argv.slice(2);
 const flag = (n) => args.includes(`--${n}`);
 const opt = (n, d) => { const a = args.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const DRY = flag('dry-run');
+const DRILL = flag('drill');
+const INVESTIGATE = process.env.APP_WATCH_INVESTIGATE !== 'false';
+const SENTRY_PROJECT_ID = '4510890285400064';
 const STATE_PATH = opt('state', '');
 const APP_ID = '6760090370';
 const STOREFRONTS = ['us', 'gb', 'ca', 'au', 'ie', 'nz'];
@@ -55,10 +63,21 @@ async function posthogCrashes() {
         -- same launch; it says nothing about how the previous session ended
         AND event != 'app_launch_timing'
     ) WHERE event = 'Application Opened' AND ts > now() - INTERVAL 46 HOUR
-    ORDER BY ts`);
+    ORDER BY ts LIMIT 10000`); // PostHog returns only 100 rows unless told otherwise
   return (rows || []).map(([id, person, ts, build, version, prevEvent, prevTs]) => ({
     id, person, ts: toIso(ts), build, version, prevEvent: prevEvent || '', prevTs: toIso(prevTs),
   }));
+}
+
+/** What phones said on launch about how their previous run ended. */
+async function launchReports() {
+  const { phQuery } = require('./lib/posthog-query');
+  const rows = await phQuery(`
+    SELECT toString(person_id), timestamp, toString(properties.last_run_crashed) FROM events
+    WHERE timestamp > now() - INTERVAL 2 DAY AND event = 'app_launch_timing'
+      AND toString(properties.last_run_crashed) IN ('true', 'false')
+    ORDER BY timestamp LIMIT 10000`);
+  return (rows || []).map(([person, ts, v]) => ({ person, ts: toIso(ts), lastRunCrashed: v === 'true' }));
 }
 
 function toIso(v) {
@@ -101,6 +120,92 @@ async function sentryAppIssues() {
   };
 }
 
+/**
+ * Sessions of the app version this restart came from, by how they ended, around
+ * the restart. Sentry counts a session in the hour it STARTED, so look back 3h
+ * from the last action. Null when it can't be read.
+ */
+async function sentrySessions(crash, nowMs) {
+  if (!process.env.SENTRY_AUTH_TOKEN) return null;
+  const org = process.env.SENTRY_ORG || 'broadway-scorecard';
+  const day = (ms) => new Date(ms).toISOString().slice(0, 19);
+  const params = new URLSearchParams({
+    project: SENTRY_PROJECT_ID, interval: '1h', field: 'sum(session)', groupBy: 'session.status',
+    start: day(Date.parse(crash.prevTs) - 3 * 3600e3), end: day(Math.min(nowMs, Date.parse(crash.ts) + 3600e3)),
+    query: `release:"com.broadwayscorecard.app@${crash.version}+${crash.build}"`,
+  });
+  try {
+    const res = await fetch(`https://sentry.io/api/0/organizations/${org}/sessions/?${params}`, {
+      headers: { Authorization: `Bearer ${process.env.SENTRY_AUTH_TOKEN}` }, signal: AbortSignal.timeout(30000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const { groups } = await res.json();
+    if (!Array.isArray(groups)) throw new Error('unexpected answer');
+    return Object.fromEntries(groups.map((g) => [g.by['session.status'], Number(g.totals['sum(session)']) || 0]));
+  } catch (e) { log(`sentry sessions: ${e.message}`); return null; }
+}
+
+/** File the card and start a worker on it. Returns the investigation to remember. */
+async function startInvestigation({ card, key, nowIso, drill = false }) {
+  const { createLinearIssue } = require('./lib/linear-issue-create.js');
+  const unpickable = require('./lib/cloud-worker-pick.js').startNowUnpickableReason({ ...card, priority: 2, mode: 'dispatch' });
+  if (unpickable) throw new Error(`no worker would take the card (${unpickable.reason})`);
+  // A run that died after filing left the card but no memory of it: use that card.
+  const marker = require('./lib/inbox-review-resolution.js').keyFromSlug(key);
+  const [twin] = await require('./lib/linear-client.js').listIssuesByProvenance({ since: new Date(Date.parse(nowIso) - 7 * 86400e3).toISOString(), descriptionMarkers: [marker] });
+  const { issue } = twin ? { issue: twin } : await createLinearIssue({
+    title: card.title, description: card.description, dispatch: true, priority: 2, model: 'opus',
+    source: 'app-health-watch', newAnyway: 'each app alert gets its own investigation; the watcher remembers which it filed',
+  });
+  if (!/^BRO-\d+$/.test(String(issue && issue.identifier))) throw new Error('Linear returned no card');
+  const inv = { id: issue.identifier, key, what: card.what, filedAt: nowIso, wokenAt: null, wakes: 0, ...(drill && { drill: true }) };
+  await wake(inv, nowIso);
+  return inv;
+}
+
+async function wake(inv, nowIso) {
+  const w = await require('./lib/board-worker-wake.js').requestWake({ reason: `app-watch ${inv.id}` });
+  if (w.requested) { inv.wokenAt = nowIso; inv.wakes = (inv.wakes || 0) + 1; }
+  log(`investigation ${inv.id}: ${w.requested ? 'worker started' : `worker not started (${w.why})`}`);
+}
+
+/** Open investigations: email answers, wake again when nobody took one. */
+async function followUp(state, nowIso) {
+  const list = state.investigations || [];
+  if (!list.length || !process.env.LINEAR_API_KEY) return;
+  const linear = require('./lib/linear-client.js');
+  const cards = {};
+  for (const inv of list) {
+    try {
+      const issue = await linear.getIssue(inv.id);
+      if (!issue || !issue.state) continue;
+      const stateType = issue.state.type;
+      const resolution = stateType === 'completed' || stateType === 'canceled' ? L.resolutionText(await linear.allIssueComments(inv.id)) : '';
+      cards[inv.id] = { stateType, resolution };
+    } catch (e) { log(`investigation ${inv.id}: could not read (${e.message})`); }
+  }
+  const act = L.investigationActions(list, cards, Date.parse(nowIso));
+  log(`investigations: ${list.length} open, ${act.answered.length} answered, ${act.rewake.length} to wake again, ${act.late.length} late`);
+  if (DRY) return;
+  for (const inv of INVESTIGATE ? act.rewake : []) await wake(inv, nowIso);
+  const email = L.buildAnswerEmail(act);
+  if (email) {
+    await send(email, 'app-watch-answer', nowIso);
+    for (const inv of act.late) inv.lateTold = nowIso;
+  }
+  state.investigations = act.open;
+}
+
+async function send(email, keyPrefix, nowIso) {
+  const { sendOwnerEmail } = require('./lib/owner-email-send');
+  const to = process.env.OWNER_EMAIL;
+  if (!to) throw new Error('OWNER_EMAIL not set');
+  const { id } = await sendOwnerEmail({ fromName: 'BWSC App Watch', subject: email.subject, html: email.html, to, keyPrefix, weekKey: nowIso.slice(0, 10), payloadHash: hashOf(email.ids) });
+  log(`emailed Tom (${id})`);
+}
+const hashOf = (ids) => require('crypto').createHash('sha1').update(ids.join('|')).digest('hex').slice(0, 12);
+const saveState = (state) => { if (STATE_PATH && !DRY) fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2)); };
+
 /** Reviews from every storefront, and how many feeds actually answered. */
 async function appStoreReviews() {
   const all = []; const feedsRead = [];
@@ -137,28 +242,44 @@ async function main() {
   const nowIso = new Date(now).toISOString();
   const prev = loadState();
   const state = { ...(prev || {}), lastRunAt: nowIso };
-  const found = { crashes: [], quiet: null, sentryFresh: [], sentrySpikes: [], sentryUrl: '', reviews: [], rating: null, blind: [] };
+  const found = { crashes: [], frozen: [], quiet: null, sentryFresh: [], sentrySpikes: [], sentryUrl: '', reviews: [], rating: null, blind: [] };
   const failed = { posthog: false, sentry: false, apple: false };
+  if (DRILL) {
+    if (!INVESTIGATE || !STATE_PATH) throw new Error('--drill needs --state and investigations switched on');
+    const key = `app-watch-drill-${now}`;
+    const card = L.buildInvestigationCard({ found, key, nowIso, drill: true });
+    if (DRY) { log(`DRY RUN: would file "${card.title}"`); return; }
+    state.investigations = [...(state.investigations || []), await startInvestigation({ card, key, nowIso, drill: true })];
+    state.lastRunAt = prev?.lastRunAt;
+    saveState(state);
+    return;
+  }
   const after = []; // state changes that only stick once the email went out
 
   if (process.env.POSTHOG_PERSONAL_API_KEY) {
     try {
       const crashes = L.findCrashRestarts(await posthogCrashes());
-      const seen = prev?.crashSeen || null;
-      if (!seen) {
-        // No memory yet: only the last 2h is news; remember the rest silently.
-        const old = crashes.filter((c) => now - Date.parse(c.ts) >= 2 * 3600e3).map((c) => c.id);
-        state.crashSeen = old;
-        found.crashes = L.crashesToSend(crashes, old, null, now);
-      } else found.crashes = L.crashesToSend(crashes, seen, prev?.lastCrashEmailAt, now);
+      // No memory yet: only the last 2h is news; remember the rest silently.
+      const seen = prev?.crashSeen || crashes.filter((c) => now - Date.parse(c.ts) >= 2 * 3600e3).map((c) => c.id);
+      const judged = [];
+      const open = crashes.filter((x) => !seen.includes(x.id));
+      for (const c of L.attachLastRun(open, open.length ? await launchReports() : [])) judged.push({ ...c, verdict: L.crashVerdict(c, await sentrySessions(c, now), now) });
+      const sorted = L.sortJudged(judged, prev?.handClosed, now);
+      const closedByHand = judged.filter((c) => c.verdict === 'closed-by-hand').map((c) => c.id);
+      state.crashSeen = [...seen, ...closedByHand].slice(-2000);
+      state.handClosed = sorted.handClosed;
+      found.frozen = sorted.frozen;
+      if (found.frozen.length) after.push(() => { state.handClosed = []; });
+      found.crashes = L.crashesToSend(sorted.report, seen, prev?.crashSeen ? prev?.lastCrashEmailAt : null, now);
       delete state.crashWatermark;
       if (found.crashes.length) {
-        const base = state.crashSeen || [];
         after.push(() => {
-          state.crashSeen = [...base, ...found.crashes.map((c) => c.id)].slice(-2000);
+          state.crashSeen = [...state.crashSeen, ...found.crashes.map((c) => c.id)].slice(-2000);
           state.lastCrashEmailAt = nowIso;
         });
       }
+      const tally = (v) => judged.filter((c) => c.verdict === v).length;
+      log(`restarts not yet handled: ${judged.length} (${tally('confirmed')} crash confirmed, ${tally('closed-by-hand')} closed by hand, ${tally('unknown')} unknown, ${tally('wait')} waiting for the crash reporter)`);
       const vol = await posthogVolume();
       found.quiet = L.quietAlert({ ...vol, quietHours: QUIET_HOURS, lastAlertIso: prev?.quietAlertAt, nowMs: now });
       if (found.quiet) after.push(() => { state.quietAlertAt = nowIso; });
@@ -202,30 +323,61 @@ async function main() {
   found.blind = blind.names;
   if (blind.keys.length) after.push(() => { state.blindToldAt = { ...(prev?.blindToldAt || {}), ...Object.fromEntries(blind.keys.map((k) => [k, nowIso])) }; });
 
-  const email = L.buildAlertEmail(found);
+  let email = L.buildAlertEmail(found);
   if (!email) log('nothing to report');
   else if (DRY) {
-    log(`DRY RUN: would email (${email.ids.length} findings)`);
-    if (flag('print-email')) { console.log(email.subject); console.log(email.html); }
+    log(`DRY RUN: would email (${email.ids.length} findings)${INVESTIGATE && L.hasProblem(L.problemsIn(found)) ? ' and start an investigation' : ''}`);
+    if (flag('print-email')) {
+      console.log(email.subject); console.log(email.html);
+      if (L.hasProblem(L.problemsIn(found))) console.log(L.buildInvestigationCard({ found, key: 'app-watch-preview', nowIso }));
+    }
   } else {
+    if (INVESTIGATE && L.hasProblem(L.problemsIn(found))) {
+      const hash = hashOf(L.problemIds(found));
+      const key = `app-watch-${nowIso.slice(0, 10)}-${hash}`;
+      const known = [...(state.investigations || []), ...(state.unfiled || [])].find((i) => i.key.endsWith(`-${hash}`));
+      let status = known && known.wokenAt ? 'started' : 'queued';
+      if (!known) {
+        const card = L.buildInvestigationCard({ found, key, nowIso });
+        try {
+          const inv = await startInvestigation({ card, key, nowIso });
+          state.investigations = [...(state.investigations || []), inv];
+          status = inv.wokenAt ? 'started' : 'queued';
+        } catch (e) {
+          log(`investigation not filed: ${e.message}`);
+          state.unfiled = [...(state.unfiled || []), { key, card }].slice(-10);
+          status = 'failed';
+        }
+        saveState(state); // before the email: a failed send must not file or wake twice
+      } else if (!known.id) status = 'failed';
+      email = L.buildAlertEmail({ ...found, investigation: status });
+    }
     try {
-      const { sendOwnerEmail } = require('./lib/owner-email-send');
-      const to = process.env.OWNER_EMAIL;
-      if (!to) throw new Error('OWNER_EMAIL not set');
-      // Same findings on the same day = same send key, so a rerun never emails twice.
-      const hash = require('crypto').createHash('sha1').update(email.ids.join('|')).digest('hex').slice(0, 12);
-      const { id } = await sendOwnerEmail({ fromName: 'BWSC App Watch', subject: email.subject, html: email.html, to, keyPrefix: 'app-watch', weekKey: nowIso.slice(0, 10), payloadHash: hash });
-      log(`emailed Tom (${id})`);
+      await send(email, 'app-watch', nowIso);
       for (const fn of after) fn();
     } catch (e) {
       // Keep what was learned (failure streaks, quiet sources); the findings stay
       // unreported and go out on the next run. Red run reaches the digest.
-      if (STATE_PATH) fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
+      saveState(state);
       throw new Error(`email not sent: ${e.message}`);
     }
   }
+  saveState(state);
 
-  if (STATE_PATH && !DRY) fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
+  // Alerts whose card could not be filed last time, then answers for the open ones.
+  for (const u of DRY || !INVESTIGATE ? [] : (prev?.unfiled || [])) {
+    try {
+      const inv = await startInvestigation({ card: u.card, key: u.key, nowIso });
+      state.investigations = [...(state.investigations || []), inv];
+      state.unfiled = state.unfiled.filter((x) => x.key !== u.key);
+      saveState(state);
+    } catch (e) { log(`investigation still not filed: ${e.message}`); }
+  }
+  let followUpError = null;
+  try { await followUp(state, nowIso); } catch (e) { followUpError = e; }
+
+  saveState(state);
+  if (followUpError) throw new Error(`answer email not sent: ${followUpError.message}`);
   const red = Object.entries(state.failStreaks).filter(([, n]) => n >= L.FAIL_RED_AFTER);
   if (red.length) {
     // State is saved; a red run reaches the failure notifier (digest, not Tom's inbox).

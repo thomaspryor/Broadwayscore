@@ -60,7 +60,7 @@ async function fetchTraffic() {
            countIf(event = 'rating_submitted') AS signups
     FROM events
     WHERE timestamp > now() - INTERVAL ${days} DAY AND coalesce(session.$entry_utm_medium, '') = 'social' AND ${REAL_USERS_WHERE}
-    GROUP BY src, camp`);
+    GROUP BY src, camp LIMIT 10000`);
   return rows.map(r => ({ source: r[0], campaign: r[1], sessions: r[2], signups: r[3] }));
 }
 

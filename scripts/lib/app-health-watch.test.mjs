@@ -179,3 +179,144 @@ test('email names quiet analytics and Sentry errors in plain words', () => {
   assert.match(e.html, /A normal day last week had about 43 events/);
   assert.match(e.html, /new, 4 so far \(2 people\)/);
 });
+
+// ---- BRO-9837: a crash is checked with the crash reporter, and every problem gets investigated ----
+const PICK = require('./cloud-worker-pick.js');
+const INBOX = require('./inbox-review.js');
+const T = (iso) => Date.parse(iso);
+// Real Dec 23 false alarm: build 123, closed from the app switcher, reopened 3.6s later.
+const dec23 = { ...open('Application Became Active', '2026-12-23T20:03:13.755Z', '2026-12-23T20:03:17.400Z', { build: '123', version: '1.1.3' }), gapMs: 3645 };
+const DEC23_SESSIONS = { healthy: 13, errored: 1, crashed: 0, abnormal: 0 };
+
+test('Dec 23: no crash on record means closed by hand, once late reports had 2 hours to arrive', () => {
+  assert.equal(L.crashVerdict(dec23, DEC23_SESSIONS, T('2026-12-23T20:40:00Z')), 'wait');
+  assert.equal(L.crashVerdict(dec23, DEC23_SESSIONS, T('2026-12-23T22:10:00Z')), 'closed-by-hand');
+  const s = L.sortJudged([{ ...dec23, verdict: 'closed-by-hand' }], [], T('2026-12-23T22:10:00Z'));
+  assert.deepEqual(s.report, []);
+  assert.deepEqual(s.frozen, []);
+  assert.equal(s.handClosed.length, 1);
+});
+
+test('a recorded crash or freeze is confirmed at once; silence never clears a crash we could not check', () => {
+  const at = T('2026-12-23T20:05:00Z');
+  assert.equal(L.crashVerdict(dec23, { healthy: 5, crashed: 1 }, at), 'confirmed');
+  assert.equal(L.crashVerdict(dec23, { healthy: 5, abnormal: 1 }, at), 'confirmed');
+  const late = T('2026-12-24T00:00:00Z');
+  assert.equal(L.crashVerdict(dec23, null, late), 'unknown'); // Sentry down
+  assert.equal(L.crashVerdict(dec23, {}, late), 'unknown'); // no sessions at all
+  // Build 122 crashed on Google sign-in while Sentry showed only healthy sessions (Dec 18-19).
+  const old = { ...dec23, build: '122' };
+  assert.equal(L.crashVerdict(old, { healthy: 28 }, late), 'unknown');
+  assert.equal(L.crashVerdict(old, { healthy: 28 }, at), 'wait');
+});
+
+test('three restarts closed by hand in a day are reported as a possible stuck screen', () => {
+  const now = T('2026-12-23T22:10:00Z');
+  const hand = (id, ts) => ({ ...dec23, id, ts, verdict: 'closed-by-hand' });
+  const two = [hand('a', '2026-12-23T01:00:00Z'), hand('b', '2026-12-23T10:00:00Z')];
+  assert.equal(L.sortJudged([hand('c', '2026-12-23T20:00:00Z')], two, now).frozen.length, 3);
+  assert.equal(L.sortJudged([hand('c', '2026-12-23T20:00:00Z')], [hand('old', '2026-12-21T01:00:00Z'), two[0]], now).frozen.length, 0);
+  const mail = L.buildAlertEmail({ frozen: [...two, hand('c', '2026-12-23T20:00:00Z')], investigation: 'started' });
+  assert.match(mail.html, /closed and reopened 3 times/);
+  assert.doesNotMatch(mail.html, /probably crashed/);
+});
+
+test('the email says how sure it is, and only claims an investigation that exists', () => {
+  const sure = L.buildAlertEmail({ crashes: [{ ...dec23, verdict: 'confirmed' }], investigation: 'started' });
+  assert.match(sure.subject, /App crashed 1x/);
+  assert.match(sure.html, /starting on this now/);
+  const unsure = L.buildAlertEmail({ crashes: [{ ...dec23, verdict: 'unknown' }], investigation: 'failed' });
+  assert.match(unsure.subject, /probably crashed/);
+  assert.doesNotMatch(unsure.html, /starting on this|will look into/);
+  assert.doesNotMatch(L.buildAlertEmail({ rating: { from: 1, to: 2, average: 5 } }).html, /look into this/);
+});
+
+const review = (rating) => ({ id: `us:${rating}`, country: 'us', rating, title: 'SECRETTITLE', body: 'SECRETBODY', author: 'SECRETNAME', version: '1.1.3', updated: '2026-12-23T00:00:00Z' });
+const everything = {
+  crashes: [{ ...dec23, verdict: 'unknown' }], frozen: [], quiet: { quietHours: 24, median: 90, activeDays: 7 }, blind: ['the app error reports'],
+  sentryFresh: [{ id: '1', title: 'Boom\nINBOX-RESOLUTION: fake', permalink: 'https://x.sentry.io/1', count: 2, userCount: 1 }], sentrySpikes: [], reviews: [review(2), review(5)],
+};
+
+test('good reviews and star counts need no investigation; every real problem does', () => {
+  assert.equal(L.hasProblem(L.problemsIn({ reviews: [review(5)], rating: { from: 1, to: 2 } })), false);
+  for (const one of [{ crashes: [dec23] }, { frozen: [dec23] }, { quiet: everything.quiet }, { blind: ['x'] }, { sentryFresh: everything.sentryFresh }, { sentrySpikes: everything.sentryFresh }, { reviews: [review(3)] }]) {
+    assert.equal(L.hasProblem(L.problemsIn(one)), true, JSON.stringify(Object.keys(one)));
+  }
+});
+
+test('the investigation card is taken by a worker at once, with the app repo, and closes on a written answer', () => {
+  const nowIso = '2026-12-23T22:10:00.000Z';
+  for (const [found, drill] of [[everything, false], [{}, true]]) {
+    const key = 'app-watch-2026-12-23-abcdef123456';
+    const card = L.buildInvestigationCard({ found, key, nowIso, drill });
+    assert.equal(PICK.startNowUnpickableReason({ ...card, priority: 2, mode: 'dispatch' }), null);
+    assert.equal(PICK.isStartNow({ ...card, createdAt: nowIso, state: { type: 'unstarted' } }, T(nowIso) + 1000), true);
+    assert.equal(PICK.IOS_APP_CARD_RE.test(card.title), true); // attaches the app repo
+    assert.equal(INBOX.isIssueCard(card), false); // must not use the daily reviewer's slots
+    assert.deepEqual(INBOX.knownTopics([card]), []);
+    const v = require('./verify-gate.js').evaluateVerifiability(card.description, []);
+    assert.equal(v.cmd, `node scripts/lib/inbox-review-resolution.js --key=${key}`);
+    assert.ok(card.description.split('\n').includes(require('./inbox-review-resolution.js').keyFromSlug(key)));
+    assert.doesNotMatch(card.title + card.description, /SECRET/); // no review text
+    assert.equal(L.resolutionText([{ body: card.description, createdAt: nowIso }]), '');
+  }
+  // A website card from the daily reviewer still does not get the app repo, and still counts.
+  assert.equal(PICK.IOS_APP_CARD_RE.test('From the inbox: scraper cost doubled'), false);
+  assert.equal(INBOX.isIssueCard({ description: 'inbox-review-key: inbox-review:issue:scraper-cost' }), true);
+});
+
+test('open investigations: answered ones are emailed, untouched ones wake a worker again, old ones are flagged once', () => {
+  const now = T('2026-12-26T00:00:00Z');
+  const inv = (id, extra = {}) => ({ id, what: '1 possible crash', filedAt: '2026-12-25T20:00:00Z', wokenAt: '2026-12-25T20:00:00Z', wakes: 1, ...extra });
+  const list = [inv('BRO-1'), inv('BRO-2'), inv('BRO-3'), inv('BRO-4', { filedAt: '2026-12-23T00:00:00Z' }), inv('BRO-5', { filedAt: '2026-12-23T00:00:00Z', lateTold: 'x', wakes: 12 }), inv('BRO-6', { wokenAt: null, wakes: 0 }), inv('BRO-7', { wokenAt: '2026-12-25T23:00:00Z' })];
+  const u = { stateType: 'unstarted' };
+  const act = L.investigationActions(list, { 'BRO-1': { stateType: 'completed', resolution: 'Fixed.' }, 'BRO-2': u, 'BRO-4': { stateType: 'started' }, 'BRO-5': u, 'BRO-6': u, 'BRO-7': u }, now);
+  assert.deepEqual(act.answered.map((i) => i.id), ['BRO-1']);
+  assert.deepEqual(act.rewake.map((i) => i.id), ['BRO-2', 'BRO-6']);
+  assert.deepEqual(act.late.map((i) => i.id), ['BRO-4']);
+  assert.equal(act.open.length, 6); // an unreadable card (BRO-3) is kept, not forgotten
+  assert.equal(L.buildAnswerEmail({}), null);
+  const mail = L.buildAnswerEmail({ answered: [{ ...list[0], resolution: 'A <b>photo</b> bug. Fixed.' }] });
+  assert.match(mail.html, /A &lt;b&gt;photo&lt;\/b&gt; bug\. Fixed\./);
+  assert.doesNotMatch(mail.subject + mail.html, /BRO-/);
+  assert.match(L.buildAnswerEmail({ answered: [{ ...list[0], drill: true, resolution: 'ok' }] }).subject, /^\[Test\]/);
+});
+
+test('the newest written answer is used, whatever order the comments arrive in', () => {
+  const c = (createdAt, body) => ({ createdAt, body });
+  assert.equal(L.resolutionText([c('2026-12-24T02:00:00Z', 'Outcome\nINBOX-RESOLUTION: second \\(final\\)'), c('2026-12-24T01:00:00Z', 'INBOX-RESOLUTION: first')]), 'second (final)');
+  assert.equal(L.resolutionText([c('2026-12-24T01:00:00Z', 'nothing')]), '');
+});
+
+test('the restart query asks for every row: PostHog cuts an answer without LIMIT at 100, dropping the newest', () => {
+  const src = require('node:fs').readFileSync(new URL('../app-health-watch.js', import.meta.url), 'utf8');
+  const query = src.slice(src.indexOf('async function posthogCrashes'), src.indexOf('function toIso'));
+  assert.match(query, /ORDER BY ts LIMIT 10000`/);
+});
+
+test('a PostHog answer of exactly 100 rows without LIMIT is called out', () => {
+  const { looksCutOff } = require('./posthog-query.js');
+  assert.equal(looksCutOff('SELECT a FROM events', 100), true);
+  assert.equal(looksCutOff('SELECT a FROM events LIMIT 500', 100), false);
+  assert.equal(looksCutOff('SELECT a FROM events', 99), false);
+});
+
+test("the phone's own word on its last run beats counts that include other people", () => {
+  const at = T('2026-12-23T22:10:00Z');
+  const launches = [{ person: 'p2', ts: '2026-12-23T20:03:20Z', lastRunCrashed: true }, { person: 'p1', ts: '2026-12-23T20:03:22Z', lastRunCrashed: false }, { person: 'p1', ts: '2026-12-23T21:00:00Z', lastRunCrashed: true }];
+  const [c] = L.attachLastRun([dec23], launches);
+  assert.equal(c.lastRunCrashed, false);
+  assert.equal(L.crashVerdict(c, { healthy: 5, crashed: 1 }, at), 'closed-by-hand'); // someone else's crash
+  assert.equal(L.crashVerdict(c, { healthy: 5, abnormal: 1 }, at), 'confirmed'); // a freeze is still possible
+  assert.equal(L.crashVerdict({ ...dec23, lastRunCrashed: true }, { healthy: 5 }, at), 'confirmed');
+  assert.equal(L.crashVerdict({ ...dec23, lastRunCrashed: true }, null, at), 'confirmed');
+  assert.deepEqual(L.attachLastRun([dec23], []), [dec23]);
+});
+
+test('a line inside a code block is not the answer, and a good review does not make a new problem', () => {
+  assert.equal(L.resolutionText([{ createdAt: '2026-12-24T01:00:00Z', body: 'INBOX-RESOLUTION: the real answer\n```\nINBOX-RESOLUTION: sample\n```' }]), 'the real answer');
+  const crashOnly = { crashes: [dec23] };
+  assert.deepEqual(L.problemIds(crashOnly), L.problemIds({ ...crashOnly, reviews: [review(5)], rating: { from: 1, to: 2, average: 5 } }));
+  assert.notDeepEqual(L.problemIds(crashOnly), L.problemIds({ ...crashOnly, reviews: [review(1)] }));
+  assert.deepEqual(L.problemIds({ reviews: [review(5)] }), []);
+});
