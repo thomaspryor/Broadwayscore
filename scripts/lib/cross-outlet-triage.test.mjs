@@ -67,3 +67,10 @@ test('a home reached through a registry alias counts as evidence', () => {
 test('refuses an empty corpus instead of silently dropping every home', () => {
   assert.throws(() => buildEvidencedDefaultHomes(reg, []), /non-empty reviews/);
 });
+
+test('BRO-9811: a roundup page excluded from scoring is not an attribution suspect', () => {
+  const d = { criticName: 'Jonathan Mandell', outletId: 'broadwayworld', isRoundupArticle: true, fullText: 'roundup body' };
+  assert.equal(isTriagedOut(d, () => 'isRoundupArticle'), true);
+  // a roundup flag that was cleared (explainExclusion null) is scored, so it is still audited
+  assert.equal(isTriagedOut(d, () => null), false);
+});

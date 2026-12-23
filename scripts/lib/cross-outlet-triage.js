@@ -54,6 +54,12 @@ function isTriagedOut(d, explainExclusion) {
   // means its outlet/critic pairing still matters.
   const reason = explainExclusion(d);
   if (reason === 'wrongShow' || reason === 'wrongProduction') return true;
+  // BRO-9811: a multi-critic roundup page (BWW "Review Roundup", Playbill verdicts...) is excluded
+  // from scoring and has no single byline. Enrichment can stamp one quoted critic's name on it
+  // (the-pass-off-broadway-2026 broadwayworld--jonathan-mandell.json), and fullText mode then
+  // cannot find that byline in the truncated page. Same reasoning as the wrong-show flags: not an
+  // attribution question. Asked through explainExclusion, so a cleared roundup flag still audits.
+  if (reason === 'isRoundupArticle') return true;
   // NOT excluded: duplicateOf. It was added here and then removed on review.
   // Scoring's isScoreable() does group it with the wrong-show flags, but
   // duplication and attribution are INDEPENDENT dimensions: a duplicated
