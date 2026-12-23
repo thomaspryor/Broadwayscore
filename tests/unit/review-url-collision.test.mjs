@@ -374,17 +374,4 @@ test('currentUrlOfMovedReview: a leftover previousUrl from another critic is not
   assert.equal(movedIn({ 'huffpost--danny-groner.json': groner }, 'huffpost', suskin), null);
 });
 
-test('the shared review writer keeps one review when an aggregator cites the old address', () => {
-  const { createOrMergeReviewFile } = require(path.join(REPO, 'scripts/lib/review-file-writer.js'));
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9840-'));
-  try {
-    const dir = path.join(root, 'king-kong-2018');
-    fs.mkdirSync(dir);
-    fs.writeFileSync(path.join(dir, 'wamc--bob-goepfert.json'), JSON.stringify({ showId: 'king-kong-2018', ...movedFile(), fullText: 'King Kong on Broadway. '.repeat(80), contentTier: 'complete' }));
-    createOrMergeReviewFile('king-kong-2018', {
-      outlet: 'WAMC', outletId: 'wamc', criticName: 'Clive Paget', url: OLD_WAMC, source: 'show-score', fields: { showScoreExcerpt: 'A big puppet.' },
-    }, { reviewTextsDir: root });
-    assert.deepEqual(fs.readdirSync(dir).filter(f => f.startsWith('wamc--')), ['wamc--bob-goepfert.json']);
-  } finally { fs.rmSync(root, { recursive: true, force: true }); }
-  // gather-reviews' own write path: gather-reviews-createreviewfile-preserves-exclusion-flags.test.mjs.
-});
+// Both writers' own use of it: gather-reviews-createreviewfile-preserves-exclusion-flags.test.mjs (live-data lane).

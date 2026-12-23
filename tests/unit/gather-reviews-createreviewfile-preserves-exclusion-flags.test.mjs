@@ -121,3 +121,20 @@ test('createReviewFile keeps one review, and its byline, when an aggregator cite
     assert.equal(JSON.parse(fs.readFileSync(held, 'utf8')).criticName, 'Bob Goepfert');
   });
 });
+
+test('the shared review writer keeps one review when an aggregator cites an address the outlet moved', () => {
+  const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer.js');
+  withTempShowDir(() => {
+    fs.writeFileSync(path.join(showDir, 'wamc--bob-goepfert.json'), JSON.stringify({
+      showId: SHOW_ID, outletId: 'wamc', outlet: 'WAMC', criticName: 'Bob Goepfert', source: 'bww-roundup', sources: ['bww-roundup'],
+      url: 'https://www.wamc.org/arts-culture/2018-11-20/bob-goepfert-reviews-bro-9840-on-broadway',
+      previousUrl: 'https://www.wamc.org/post/bob-goepfert-reviews-bro-9840-broadway', urlDiscoveryMethod: 'http-redirect',
+      fullText: 'A review of the show on Broadway. '.repeat(80), contentTier: 'complete',
+    }));
+    createOrMergeReviewFile(SHOW_ID, {
+      outlet: 'WAMC', outletId: 'wamc', criticName: 'Clive Paget', source: 'show-score', fields: { showScoreExcerpt: 'A big puppet.' },
+      url: 'https://www.wamc.org/post/bob-goepfert-reviews-bro-9840-broadway',
+    }, { reviewTextsDir: REVIEW_TEXTS_DIR });
+    assert.deepEqual(fs.readdirSync(showDir).filter(f => f.startsWith('wamc--')), ['wamc--bob-goepfert.json']);
+  });
+});
