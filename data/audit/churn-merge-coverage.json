@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-23T11:50:19.937Z",
+    "generatedAt": "2026-12-23T13:28:16.696Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -10,8 +10,8 @@
     "minChurn": 30,
     "flaggedCount": 6,
     "exemptCount": 30,
-    "coveredCount": 35,
-    "highChurnTracked": 71
+    "coveredCount": 36,
+    "highChurnTracked": 72
   },
   "flagged": [
     {
@@ -42,23 +42,23 @@
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 603
+      "churn": 602
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 207
+      "churn": 202
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 207
+      "churn": 202
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 207
+      "churn": 202
     },
     {
       "path": "data/llm-scoring-runs.json",
-      "churn": 203
+      "churn": 198
     },
     {
       "path": "data/audit/alert-digest-queue.json",
@@ -66,19 +66,15 @@
     },
     {
       "path": "public/data/stats-reviews.json",
-      "churn": 127
+      "churn": 123
     },
     {
       "path": "public/opening-night-status.json",
-      "churn": 87
+      "churn": 86
     },
     {
       "path": "data/audit/processed-feedback.json",
-      "churn": 69
-    },
-    {
-      "path": "public/data/shows/cirque-alice-west-end-2026.json",
-      "churn": 54
+      "churn": 70
     },
     {
       "path": "data/audit/t1-outlet-breaker.json",
@@ -86,6 +82,10 @@
     },
     {
       "path": "public/data/shows/the-animals-come-to-the-table-globe-off-west-end-2026.json",
+      "churn": 52
+    },
+    {
+      "path": "public/data/shows/cirque-alice-west-end-2026.json",
       "churn": 51
     },
     {
@@ -125,10 +125,6 @@
       "churn": 36
     },
     {
-      "path": "public/data/shows/the-kings-ransom-off-west-end-2026.json",
-      "churn": 36
-    },
-    {
       "path": "public/data/shows/a-view-from-the-bridge-off-broadway-2026.json",
       "churn": 35
     },
@@ -157,6 +153,10 @@
       "churn": 32
     },
     {
+      "path": "public/data/shows/the-kings-ransom-off-west-end-2026.json",
+      "churn": 32
+    },
+    {
       "path": "public/data/shows/imitation-of-life-off-broadway-2026.json",
       "churn": 31
     }
@@ -164,77 +164,67 @@
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 712,
+      "churn": 711,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/stage-latency.jsonl",
-      "churn": 531,
+      "churn": 524,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 526,
+      "churn": 520,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 444,
+      "churn": 441,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 362,
+      "churn": 358,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 362,
+      "churn": 358,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/landings.jsonl",
-      "churn": 279,
+      "churn": 284,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 276,
+      "churn": 273,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/opening-night-completeness-state.json",
-      "churn": 248,
+      "churn": 246,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/scoring-progress.json",
-      "churn": 219,
+      "churn": 215,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/live-progress.json",
-      "churn": 216,
+      "churn": 213,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/progress.json",
-      "churn": 216,
+      "churn": 213,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 193,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/verify-all-scored-state.json",
-      "churn": 121,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/pipeline-health/collect-review-texts.last-success",
-      "churn": 120,
+      "churn": 190,
       "mergeAttr": "ours"
     },
     {
@@ -243,23 +233,33 @@
       "mergeAttr": "ours"
     },
     {
+      "path": "data/audit/verify-all-scored-state.json",
+      "churn": 117,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/pipeline-health/collect-review-texts.last-success",
+      "churn": 116,
+      "mergeAttr": "ours"
+    },
+    {
       "path": "data/audit/pipeline-health/rebuild-reviews.last-success",
-      "churn": 87,
+      "churn": 86,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/tour-sweep.json",
-      "churn": 87,
+      "churn": 86,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/browserbase-usage.json",
-      "churn": 83,
+      "churn": 81,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/session-retro.jsonl",
-      "churn": 69,
+      "churn": 70,
       "mergeAttr": "union"
     },
     {
@@ -269,17 +269,17 @@
     },
     {
       "path": "data/audit/bww-roundup-miss-ledger.jsonl",
-      "churn": 62,
+      "churn": 63,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/poller-backoff/the-smartest-giant-in-town-west-end-2026.json",
-      "churn": 54,
+      "churn": 55,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/room-on-the-broom-live-on-stage-west-end-2026.json",
-      "churn": 53,
+      "churn": 54,
       "mergeAttr": "ours"
     },
     {
@@ -336,6 +336,11 @@
       "path": "data/audit/llm-session-usage.jsonl",
       "churn": 37,
       "mergeAttr": "union"
+    },
+    {
+      "path": "data/audit/poller-backoff/dickens-christmas-off-west-end-2026.json",
+      "churn": 30,
+      "mergeAttr": "ours"
     }
   ]
 }
