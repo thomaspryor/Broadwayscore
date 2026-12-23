@@ -1,32 +1,21 @@
 {
-  "updatedAt": "2026-12-23T04:07:14.806Z",
-  "processed": 440,
-  "failed": 301,
-  "successRate": "59.4%",
+  "updatedAt": "2026-12-23T04:09:05.369Z",
+  "processed": 454,
+  "failed": 302,
+  "successRate": "60.1%",
   "tierBreakdown": {
-    "playwright": 25,
+    "playwright": 29,
     "amp": 0,
-    "browserbase": 1,
+    "browserbase": 5,
     "directCookies": 0,
     "scrapingdog": 5,
     "scrapingbee": 0,
     "brightdata": 31,
     "archiveToday": 31,
-    "archive": 52
+    "archive": 55
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 2,
   "recentActivity": [
-    {
-      "t": "2026-12-23T00:10:49.147Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-23T00:18:11.900Z",
-      "event": "bb-session",
-      "session": "2418f7af",
-      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
-    },
     {
       "t": "2026-12-23T00:32:32.558Z",
       "event": "bb-session",
@@ -130,6 +119,18 @@
       "event": "bb-session",
       "session": "fe662858",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-23T04:05:15.554Z",
+      "event": "bb-session",
+      "session": "4a2978fd",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-23T04:08:29.473Z",
+      "event": "bb-session",
+      "session": "b1906fce",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
