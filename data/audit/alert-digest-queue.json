@@ -76,5 +76,43 @@
       }
     ],
     "queuedAt": "2026-12-23T18:32:33.567Z"
+  },
+  {
+    "conditionKey": "cron-fire-rate:ceo-dashboard.yml",
+    "title": "ceo-dashboard.yml is running 4% of the time it should",
+    "description": "In the last 14 days GitHub started 1 scheduled runs of ceo-dashboard.yml where its cron (23 10 * * *, 23 15 * * *) calls for 28. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "1 / 28 (4%)"
+      }
+    ],
+    "queuedAt": "2026-12-23T19:13:20.322Z"
+  },
+  {
+    "conditionKey": "cron-cancelled:scrape-new-aggregators.yml",
+    "title": "scrape-new-aggregators.yml: 5 of its 16 runs were cancelled — still happening after 7 days",
+    "description": "Filed BRO-9833: this has been happening for 7+ days without clearing.\n\nCancelled runs skip failure notification (`if: always()` does not run on cancel), so a workflow killed at its timeout cap or by a concurrency group is silent. 5 of 16 runs in the last 14 days were cancelled.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9833",
+    "fields": [
+      {
+        "name": "Cancelled / scheduled runs",
+        "value": "5 / 16"
+      }
+    ],
+    "queuedAt": "2026-12-23T19:13:24.566Z"
   }
 ]
