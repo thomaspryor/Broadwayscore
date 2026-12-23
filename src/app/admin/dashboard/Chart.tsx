@@ -37,6 +37,8 @@ export default function Chart({ data, height = 170, spark = false }: { data: Cha
   useEffect(() => {
     const el = box.current;
     if (!el) return;
+    setWidth(el.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return; // old Safari
     const ro = new ResizeObserver(() => setWidth(el.clientWidth));
     ro.observe(el);
     return () => ro.disconnect();

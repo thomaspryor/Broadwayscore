@@ -23,6 +23,8 @@ function Table({ head, rows, min }: { head: string[]; rows: Cell[][]; min?: numb
   useEffect(() => {
     const el = box.current;
     if (!el) return;
+    setWide(el.scrollWidth > el.clientWidth + 4);
+    if (typeof ResizeObserver === 'undefined') return; // old Safari
     const ro = new ResizeObserver(() => setWide(el.scrollWidth > el.clientWidth + 4));
     ro.observe(el);
     return () => ro.disconnect();
