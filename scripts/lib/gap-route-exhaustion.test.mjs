@@ -22,6 +22,8 @@ const uf = (daysAgo, methods = allAnswered, over = {}) => ({
   strategy: 'URL_FIND', outcome: 'no_evidence', reason: 'url_not_found', ts: ts(daysAgo), runId: `r${daysAgo}`,
   detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods }, ...over,
 });
+// BRO-8949: the strict same-pass rule alone (its sub-rule tests); the owner-rule tally is tested separately below.
+const strictEx = (rows, strategy, o = {}) => RE.routeExhaustion(rows, strategy, { ...o, tally: false });
 const fetchRow = (strategy, outcome, reason, daysAgo, url = 'https://x.com/r') => ({ strategy, outcome, reason, ts: ts(daysAgo), url, runId: `r${daysAgo}` });
 
 test('URL_FIND: exhausted after 2 clean passes, not after 1 (owner decision 2026-12-08, BRO-8949)', () => {
@@ -46,77 +48,77 @@ test('URL_FIND: a pass where no free method answered never counts', () => {
 
 test('URL_FIND: an index that was down on every pass keeps the route open (replay: every later find came that way)', () => {
   const cdxDown = { ...allAnswered, WAYBACK_CDX: 'error' };
-  const ex = RE.routeExhaustion([uf(9, cdxDown), uf(5, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  const ex = strictEx([uf(9, cdxDown), uf(5, cdxDown), uf(1, cdxDown)], 'URL_FIND');
   assert.equal(ex.exhausted, false);
   assert.deepEqual(ex.unanswered, ['WAYBACK_CDX']);
   // BRO-8862: answered once is NOT enough any more: a pass whose archive errored is not clean, so 1 clean < K=2
-  assert.equal(RE.routeExhaustion([uf(9, cdxDown), uf(5), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
-  assert.equal(RE.routeExhaustion([uf(9), uf(5), uf(1)], 'URL_FIND').exhausted, true);
+  assert.equal(strictEx([uf(9, cdxDown), uf(5), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([uf(9), uf(5), uf(1)], 'URL_FIND').exhausted, true);
 });
 
 test('URL_FIND: an archive index that failed on 4+ nights over 14+ days is unavailable, not unanswered (2026-12-03 IA refusals/outages)', () => {
   const cdxDown = { ...allAnswered, WAYBACK_CDX: 'error' };
   const cdxAuth = { ...allAnswered, WAYBACK_CDX: 'archive_auth_required' };
   // 4 nights spread over 15 days: unavailable, the route is spent, evidence says so
-  const long = RE.routeExhaustion([uf(16, cdxDown), uf(13, cdxDown), uf(6, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  const long = strictEx([uf(16, cdxDown), uf(13, cdxDown), uf(6, cdxDown), uf(1, cdxDown)], 'URL_FIND');
   assert.equal(long.exhausted, true);
   assert.deepEqual(long.unavailable, ['WAYBACK_CDX']);
   assert.deepEqual(long.unanswered, []);
   assert.ok(long.evidence.some((e) => /WAYBACK_CDX: unavailable, its lookup failed on 4 nights/.test(e)));
   // 4 nights inside one outage (<14 days apart): still open (every later find came after an outage)
-  const short = RE.routeExhaustion([uf(9, cdxDown), uf(7, cdxDown), uf(4, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  const short = strictEx([uf(9, cdxDown), uf(7, cdxDown), uf(4, cdxDown), uf(1, cdxDown)], 'URL_FIND');
   assert.equal(short.exhausted, false);
   assert.deepEqual(short.unanswered, ['WAYBACK_CDX']);
   // 3 nights over 20 days: too few nights
-  assert.equal(RE.routeExhaustion([uf(20, cdxDown), uf(10, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([uf(20, cdxDown), uf(10, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
   // two passes on the same night count once
-  assert.equal(RE.routeExhaustion([uf(16, cdxDown), uf(15.9, cdxDown), uf(15.8, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([uf(16, cdxDown), uf(15.9, cdxDown), uf(15.8, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
   // only archive indexes: a paid search or the outlet's own sitemap never becomes "unavailable"
   const serpDown = { ...allAnswered, OUTLET_SITEMAP: 'error' };
-  const s = RE.routeExhaustion([uf(16, serpDown), uf(11, serpDown), uf(6, serpDown), uf(1, serpDown)], 'URL_FIND');
+  const s = strictEx([uf(16, serpDown), uf(11, serpDown), uf(6, serpDown), uf(1, serpDown)], 'URL_FIND');
   assert.equal(s.exhausted, false);
   assert.deepEqual(s.unanswered, ['OUTLET_SITEMAP']);
   // our time budget and a mostly-answered partial never count; breaker skips alone (no lookup ever sent) do not either
   const withErr = (d, msg) => { const r = uf(d, cdxDown); r.detail.methodErrors = { WAYBACK_CDX: msg }; return r; };
   for (const msg of ['index_down_this_run', 'method_time_budget', 'WAYBACK_CDX partial: 1/2 queries failed']) {
-    assert.equal(RE.routeExhaustion([withErr(16, msg), withErr(11, msg), withErr(6, msg), withErr(1, msg)], 'URL_FIND').exhausted, false, msg);
+    assert.equal(strictEx([withErr(16, msg), withErr(11, msg), withErr(6, msg), withErr(1, msg)], 'URL_FIND').exhausted, false, msg);
   }
   // v3 (2026-12-04 sweep): index-down (breaker-skip) nights count once this review was itself refused on 2 nights
   const SKIP = 'index_down_this_run';
   const downNights = [withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(11, SKIP), withErr(6, SKIP), withErr(1, 'WAYBACK_CDX down: HTTP 504')];
-  const dn = RE.routeExhaustion(downNights, 'URL_FIND');
+  const dn = strictEx(downNights, 'URL_FIND');
   assert.equal(dn.exhausted, true);
   assert.deepEqual(dn.unavailable, ['WAYBACK_CDX']);
   assert.ok(dn.evidence.some((e) => /refused on 2, archive down on the rest/.test(e)));
   // one own refusal (first or last, or a publisher auth refusal) is not enough
-  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
-  assert.equal(RE.routeExhaustion([withErr(16, SKIP), withErr(11, SKIP), withErr(6, SKIP), withErr(1, 'WAYBACK_CDX down: HTTP 503')], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([withErr(16, SKIP), withErr(11, SKIP), withErr(6, SKIP), withErr(1, 'WAYBACK_CDX down: HTTP 503')], 'URL_FIND').exhausted, false);
   const authRow = uf(16, cdxAuth);
-  assert.equal(RE.routeExhaustion([authRow, withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([authRow, withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
   // two refusals on the SAME night count once
-  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(15.9, 'WAYBACK_CDX down: HTTP 503'), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(15.9, 'WAYBACK_CDX down: HTTP 503'), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
   // refusals before a gain do not unlock later down nights
   const gain0 = { strategy: 'URL_FIND', outcome: 'recovered', reason: 'landed_on_origin_main', ts: ts(17), runId: 'g0' };
-  assert.equal(RE.routeExhaustion([withErr(30, 'WAYBACK_CDX down: HTTP 503'), withErr(25, 'WAYBACK_CDX down: HTTP 503'), gain0, withErr(16, SKIP), withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([withErr(30, 'WAYBACK_CDX down: HTTP 503'), withErr(25, 'WAYBACK_CDX down: HTTP 503'), gain0, withErr(16, SKIP), withErr(11, SKIP), withErr(6, SKIP), withErr(1, SKIP)], 'URL_FIND').exhausted, false);
   // Common Crawl follows the same rule
   const ccErr = (d, msg) => { const r = uf(d, { ...allAnswered, COMMON_CRAWL: 'error' }); r.detail.methodErrors = { COMMON_CRAWL: msg }; return r; };
-  const cc = RE.routeExhaustion([ccErr(16, 'COMMON_CRAWL down: HTTP 504'), ccErr(11, SKIP), ccErr(6, '[index_down_this_run] COMMON_CRAWL down: HTTP 504'), ccErr(1, SKIP)], 'URL_FIND');
+  const cc = strictEx([ccErr(16, 'COMMON_CRAWL down: HTTP 504'), ccErr(11, SKIP), ccErr(6, '[index_down_this_run] COMMON_CRAWL down: HTTP 504'), ccErr(1, SKIP)], 'URL_FIND');
   assert.deepEqual(cc.unavailable, ['COMMON_CRAWL']);
   // ...but time-budget / partial nights still do not, and a down night inside 14 days still does not
-  assert.equal(RE.routeExhaustion([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(11, 'method_time_budget'), withErr(6, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
-  assert.equal(RE.routeExhaustion([withErr(9, 'WAYBACK_CDX down: HTTP 503'), withErr(7, 'index_down_this_run'), withErr(4, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([withErr(16, 'WAYBACK_CDX down: HTTP 503'), withErr(11, 'method_time_budget'), withErr(6, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([withErr(9, 'WAYBACK_CDX down: HTTP 503'), withErr(7, 'index_down_this_run'), withErr(4, 'index_down_this_run'), withErr(1, 'index_down_this_run')], 'URL_FIND').exhausted, false);
   // an answer on any pass still wins over down nights
-  assert.deepEqual(RE.routeExhaustion([...downNights.slice(0, 2), uf(8, { ...allAnswered, SERP: 'skipped_paid' }), ...downNights.slice(2)], 'URL_FIND').unavailable, []);
+  assert.deepEqual(strictEx([...downNights.slice(0, 2), uf(8, { ...allAnswered, SERP: 'skipped_paid' }), ...downNights.slice(2)], 'URL_FIND').unavailable, []);
   // the failure that opened the breaker, a failed probe, an HTTP 503 and a mostly-failed partial are real failures
   const real = [withErr(16, '[index_down_this_run] WAYBACK_CDX down: HTTP 503'), withErr(11, 'WAYBACK_CDX down: HTTP 503'), withErr(6, 'WAYBACK_CDX partial: 5/6 queries failed'), withErr(1, '[index_down_this_run] WAYBACK_CDX down: HTTP 504')];
-  assert.equal(RE.routeExhaustion(real, 'URL_FIND').exhausted, true);
+  assert.equal(strictEx(real, 'URL_FIND').exhausted, true);
   // a method that answered on a pass that was not clean (paid search skipped) did answer: never "unavailable"
   const answeredDirty = uf(8, { ...allAnswered, SERP: 'skipped_paid' });
-  const d = RE.routeExhaustion([uf(16, cdxDown), uf(11, cdxDown), answeredDirty, uf(6, cdxDown), uf(1, cdxDown)], 'URL_FIND');
+  const d = strictEx([uf(16, cdxDown), uf(11, cdxDown), answeredDirty, uf(6, cdxDown), uf(1, cdxDown)], 'URL_FIND');
   assert.deepEqual(d.unavailable, []);
   // failures before a gain on the route do not count (the count restarts)
   const gain = { strategy: 'URL_FIND', outcome: 'recovered', reason: 'landed_on_origin_main', ts: ts(8), runId: 'g' };
-  assert.equal(RE.routeExhaustion([uf(30, cdxDown), uf(25, cdxDown), uf(20, cdxDown), uf(15, cdxDown), gain, uf(6, cdxDown), uf(4, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
+  assert.equal(strictEx([uf(30, cdxDown), uf(25, cdxDown), uf(20, cdxDown), uf(15, cdxDown), gain, uf(6, cdxDown), uf(4, cdxDown), uf(1, cdxDown)], 'URL_FIND').exhausted, false);
 });
 
 test('URL_FIND: a found-but-unreadable link or an older evidence policy is not a clean empty pass', () => {
@@ -276,23 +278,23 @@ test('BRO-8808: access-blocked index lookups (IA auth_required, Common Crawl IP 
   const blocked = { ...allAnswered, COMMON_CRAWL: 'index_ip_blocked' };
   const errRow = (d, m, st, err) => uf(d, { ...allAnswered, [m]: st }, { detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods: { ...allAnswered, [m]: st }, methodErrors: { [m]: err } } });
   // typed statuses over 4 nights / 15 days: still unanswered, review stays open
-  const a = RE.routeExhaustion([uf(16, auth), uf(11, auth), uf(6, auth), uf(1, auth)], 'URL_FIND');
+  const a = strictEx([uf(16, auth), uf(11, auth), uf(6, auth), uf(1, auth)], 'URL_FIND');
   assert.deepEqual(a.unavailable, []); assert.equal(a.exhausted, false); assert.deepEqual(a.unanswered, ['WAYBACK_CDX']);
-  const b = RE.routeExhaustion([uf(16, blocked), uf(11, blocked), uf(6, blocked), uf(1, blocked)], 'URL_FIND');
+  const b = strictEx([uf(16, blocked), uf(11, blocked), uf(6, blocked), uf(1, blocked)], 'URL_FIND');
   assert.deepEqual(b.unavailable, []); assert.equal(b.exhausted, false); assert.deepEqual(b.unanswered, ['COMMON_CRAWL']);
   // the same access errors written as an 'error' status (legacy rows, breaker-labelled) are access too
   for (const err of ['archive_auth_required', 'index_ip_blocked', '[index_down_this_run] COMMON_CRAWL index_ip_blocked']) {
-    const r = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', err)), 'URL_FIND');
+    const r = strictEx([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', err)), 'URL_FIND');
     assert.deepEqual(r.unavailable, [], err); assert.equal(r.exhausted, false, err);
   }
   // a real outage (HTTP 503, confirmed from a second IP: 'down:') still counts
-  const real = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', 'COMMON_CRAWL down: HTTP 503')), 'URL_FIND');
+  const real = strictEx([16, 11, 6, 1].map((d) => errRow(d, 'COMMON_CRAWL', 'error', 'COMMON_CRAWL down: HTTP 503')), 'URL_FIND');
   assert.deepEqual(real.unavailable, ['COMMON_CRAWL']);
 });
 
 test('BRO-8808: BRO-8810 class tags blocked_us / auth_required are access too; a confirmed down still counts', () => {
   const errRow = (d, err) => uf(d, { ...allAnswered, COMMON_CRAWL: 'error' }, { detail: { policy: UF.URL_FIND_POLICY, refusalPolicy: UF.REFUSAL_POLICY, serpPolicy: UF.SERP_POLICY, methods: { ...allAnswered, COMMON_CRAWL: 'error' }, methodErrors: { COMMON_CRAWL: err } } });
-  const ledger = (err) => RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, err)), 'URL_FIND');
+  const ledger = (err) => strictEx([16, 11, 6, 1].map((d) => errRow(d, err)), 'URL_FIND');
   for (const err of ['COMMON_CRAWL blocked_us: fetch failed', '[index_down_this_run] COMMON_CRAWL blocked_us: fetch failed', 'WAYBACK_CDX auth_required: HTTP 403']) {
     const r = ledger(err);
     assert.deepEqual(r.unavailable, [], err); assert.equal(r.exhausted, false, err);
@@ -317,15 +319,15 @@ test('BRO-8822: index load failures (transient, rate_limited, unconfirmed 5xx / 
   for (const err of load) {
     const m = err.includes('COMMON_CRAWL') ? 'COMMON_CRAWL' : 'WAYBACK_CDX';
     assert.notEqual(RE.indexLookupFailed('error', err), 'sent', err);
-    const r = RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, m, err)), 'URL_FIND');
+    const r = strictEx([16, 11, 6, 1].map((d) => errRow(d, m, err)), 'URL_FIND');
     assert.deepEqual(r.unavailable, [], err); assert.equal(r.exhausted, false, err);
   }
   for (const err of ['WAYBACK_CDX transient: HTTP 503', 'WAYBACK_CDX rate_limited: HTTP 429', 'WAYBACK_CDX HTTP 429']) assert.equal(RE.indexLookupFailed('error', err), null, err);
   // mixed with a confirmed down night: still needs two confirmed refusals
   const W = 'WAYBACK_CDX';
   const mixed = [errRow(16, W, 'WAYBACK_CDX down: HTTP 503'), errRow(11, W, 'WAYBACK_CDX HTTP 503'), errRow(6, W, 'WAYBACK_CDX fetch failed'), errRow(1, W, 'WAYBACK_CDX HTTP 504')];
-  assert.deepEqual(RE.routeExhaustion([16, 11, 6, 1].map((d) => errRow(d, W, 'WAYBACK_CDX down: HTTP 503')), 'URL_FIND').unavailable, [W]); // sanity: confirmed downs do count
-  assert.equal(RE.routeExhaustion(mixed, 'URL_FIND').exhausted, false);
+  assert.deepEqual(strictEx([16, 11, 6, 1].map((d) => errRow(d, W, 'WAYBACK_CDX down: HTTP 503')), 'URL_FIND').unavailable, [W]); // sanity: confirmed downs do count
+  assert.equal(strictEx(mixed, 'URL_FIND').exhausted, false);
   // ship-check: the file route's own messages and an unscanned too-broad prefix are load / unsearched, never a refusal
   for (const err of ['COMMON_CRAWL HTTP 503 data.commoncrawl.org', 'COMMON_CRAWL data.commoncrawl.org HTTP 503', '[index_down_this_run] COMMON_CRAWL HTTP 502 data.commoncrawl.org index file missing',
     'COMMON_CRAWL cc_prefix_too_broad: com,x)/ spans more than 120 index blocks']) assert.notEqual(RE.indexLookupFailed('error', err), 'sent', err);
@@ -417,4 +419,52 @@ test('BRO-8950: a browser 404 on the walled link clears its entry, so its no-gai
   assert.equal(RE.cleanAttempt(row).clean, true);
   // a lost login (not dead) leaves it waiting
   assert.deepEqual(UF.applyWalledBrowserResult(got, got.foundUnreadable[0], { outcome: 'non_evidence', reason: 'session_lost' }).methodsOpen, { SLUG_GUESS: ['walled https://w'] });
+});
+
+// BRO-8949 (owner rule 2026-12-11: 2 to 3 real tries including archives, never wait on slow processes).
+test('BRO-8949 tally: paid search answered on 2 passes + Wayback tried on 3 passes over 2+ days (never answered) = exhausted', () => {
+  const cdxErr = { ...allAnswered, WAYBACK_CDX: 'error' };
+  const freeOnly = { ...allAnswered, SERP: 'skipped_paid', WAYBACK_CDX: 'pending_index' };
+  // live shape 2026-12-23: SERP and Wayback never answer in the same pass, so the strict rule never fires
+  const rows = [uf(9, cdxErr), uf(5, freeOnly), uf(1, cdxErr)];
+  assert.equal(strictEx(rows, 'URL_FIND').exhausted, false);
+  const ex = RE.routeExhaustion(rows, 'URL_FIND');
+  assert.equal(ex.exhausted, true);
+  assert.equal(ex.tally, true);
+  assert.ok(ex.evidence.some((e) => /paid search answered with nothing on 2 passes/.test(e)));
+  assert.ok(ex.evidence.some((e) => /^WAYBACK_CDX: tried on 3 passes over 3 days, never answered/.test(e)));
+  // the planner gate reads it: historic = spent for good, recent = monthly recheck
+  assert.equal(RE.exhaustionGate(rows, 'URL_FIND', { recency: 'historic' }).reason, 'route_exhausted');
+});
+
+test('BRO-8949 tally: what it never counts', () => {
+  const cdxErr = { ...allAnswered, WAYBACK_CDX: 'error' };
+  const freeOnly = { ...allAnswered, SERP: 'skipped_paid' };
+  // one paid answer is not two, however many free-only passes ran
+  assert.equal(RE.routeExhaustion([uf(9, freeOnly), uf(7, freeOnly), uf(5, cdxErr), uf(3, freeOnly), uf(1, freeOnly)], 'URL_FIND').exhausted, false);
+  // a method tried only twice is not "really tried"
+  assert.equal(RE.routeExhaustion([uf(5, cdxErr), uf(1, cdxErr)], 'URL_FIND').exhausted, false);
+  // three tries on one day are one try
+  assert.equal(RE.routeExhaustion([uf(1.3, cdxErr), uf(1.2, cdxErr), uf(1.1, cdxErr)], 'URL_FIND').exhausted, false);
+  // a method that was never run at all (missing status) is not tried
+  const noCdx = { ...allAnswered }; delete noCdx.WAYBACK_CDX;
+  assert.equal(RE.routeExhaustion([uf(9, noCdx), uf(5, noCdx), uf(1, noCdx)], 'URL_FIND').exhausted, false);
+  // the paid answers must include one under today's search code
+  const oldSerp = (d, m) => { const r = uf(d, m); r.detail.serpPolicy = 0; return r; };
+  assert.equal(RE.routeExhaustion([oldSerp(9, cdxErr), oldSerp(5, cdxErr), oldSerp(1, cdxErr)], 'URL_FIND').exhausted, false);
+  // a found link restarts the count
+  const found = { ...allAnswered, COMMON_CRAWL: 'found_unreadable' };
+  assert.equal(RE.routeExhaustion([uf(12, cdxErr), uf(9, cdxErr), uf(7, cdxErr), uf(5, found, { reason: 'url_found_unreadable' }), uf(1, cdxErr)], 'URL_FIND').exhausted, false);
+  // other routes are untouched
+  assert.equal(RE.routeExhaustion([fetchRow('ARCHIVE', 'non_evidence', 'archive_unavailable: x', 9), fetchRow('ARCHIVE', 'non_evidence', 'archive_unavailable: x', 1)], 'ARCHIVE').tally, undefined);
+});
+
+test('BRO-8949 tally: gap-terminal writes the row off as NOT_FINDABLE with the tally evidence', () => {
+  const cdxErr = { ...allAnswered, WAYBACK_CDX: 'error' };
+  const rows = [uf(9, cdxErr), uf(5, cdxErr), uf(1, cdxErr)];
+  const row = { reviewKey: 'x-2015/standard--a.json', gapClass: 'TRUNCATED_OTHER', recency: 'historic', strategy: null, outletId: 'standard', url: 'https://x.com/r',
+    skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted' }, { strategy: 'REFETCH_FREE', reason: 'abandoned' }] };
+  const g = GT.groupTerminalCandidates([row], new Map([[row.reviewKey, rows]]));
+  assert.equal(g.owner.NOT_FINDABLE.length, 1);
+  assert.ok(g.owner.NOT_FINDABLE[0].evidence.some((e) => /owner rule 2026-12-11/.test(e)));
 });
