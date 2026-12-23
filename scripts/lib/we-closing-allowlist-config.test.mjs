@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: audits the live audit config, which a bot or worker may edit; must not block test.yml
 // BRO-9567: every ambiguousAllowlist entry in the WE closing-date audit config
 // must carry the verified date, when it was verified, and a cited source, so a
 // suppressed alert is never an undocumented one.
