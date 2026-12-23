@@ -141,7 +141,8 @@ jobs:
     # 167->173 (BRO-8286): the NYT-pick step 10->15 min for the review-page pass; (10020*0.85+300)/0.85 = ~10373s.
     # 173->190 (BRO-9270): fast_path rebuild step 15->25 adds 600s to the summed step budgets; (10380*0.85+600)/0.85 = ~11090s.
     # 190->198 (BRO-7117): readiness rebuild step 15->25 adds 600s; (11100*0.85+600)/0.85 = ~11806s.
-    timeout-minutes: 198
+    # 198->210 (BRO-9251): fast_path rebuild step 25->35 adds 600s; (11806*0.85+600)/0.85 = ~12512s, so 210min = 12600s.
+    timeout-minutes: 210
     steps:
       # BRO-4231: this job checks out a blobless partial clone (filter: blob:none
       # on the checkout below), so rebase/diff/show fetch missing blobs over the
@@ -1389,8 +1390,9 @@ jobs:
         # never finish. 15 = two rebuilds plus the re-clone, with headroom.
         # audit-workflow-hygiene.js rule (y) enforces the floor.
         # BRO-9270: 15 -> 25. A cold rebuild now takes 14-15 min on CI (rebuild-fast
-        # takes 9-13), so a row-cache miss must still finish; the job cap is 84 min.
-        timeout-minutes: 25
+        # takes 9-13), so a row-cache miss must still finish; the job cap is 210 min.
+        # BRO-9251: 25 -> 35. Slowest recent cold rebuild took 21.1 min (84% of 25, run 51133894804); job cap is 210 min.
+        timeout-minutes: 35
 
       # BRO-9291: save the row cache only after a COLD rebuild (see
       # scripts/lib/row-cache-save-decision.js); warm runs skip, so no churn.
