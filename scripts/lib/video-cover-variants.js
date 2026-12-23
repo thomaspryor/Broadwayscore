@@ -10,7 +10,7 @@
  * matches nothing and the page serves the original, until
  * scripts/video-reviews/backfill-thumbnails.js (the weekly video job, which
  * commits this folder) makes the new one and deletes the old.
- * src/lib/data-video-reviews.ts mirrors the naming (tested for equality).
+ * src/lib/video-cover-url.ts mirrors the naming (tested for equality).
  */
 const fs = require('fs');
 const path = require('path');

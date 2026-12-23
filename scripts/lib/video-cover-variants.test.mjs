@@ -8,8 +8,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 require('tsx/cjs');
 const sharp = require('sharp');
-const { coverNameFor, encodeCover, syncVideoCovers, SLOT, COVER_DIR } = require('./video-cover-variants.js');
-const { videoCoverUrl } = require('../../src/lib/data-video-reviews.ts');
+const { coverNameFor, encodeCover, syncVideoCovers, SLOT } = require('./video-cover-variants.js');
+const { videoCoverUrl } = require('../../src/lib/video-cover-url.ts');
 const { versionedImagePath } = require('./versioned-image-path.js');
 
 const jpeg = (width, height, background) => sharp({ create: { width, height, channels: 3, background } }).jpeg().toBuffer();
@@ -39,11 +39,16 @@ test('a replaced video never keeps the old cover', async () => {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the page asks for exactly the file the script writes, and falls back when there is none', (t) => {
-  const file = fs.existsSync(COVER_DIR) && fs.readdirSync(COVER_DIR).find((f) => f.endsWith('.jpg'));
-  if (!file) return t.skip('no covers in this checkout');
-  const want = `/images/video-reviews/sm/${coverNameFor(file, fs.readFileSync(path.join(COVER_DIR, file)))}`;
-  assert.equal(videoCoverUrl(`/images/video-reviews/${file}`, versionedImagePath, () => true), want);
-  assert.equal(videoCoverUrl(`/images/video-reviews/${file}`, versionedImagePath, () => false), undefined);
-  assert.equal(videoCoverUrl(null), undefined);
+test('the page asks for exactly the file the script writes, and falls back when there is none', async () => {
+  const pub = fs.mkdtempSync(path.join(os.tmpdir(), 'covers-pub-'));
+  try {
+    const buf = await jpeg(540, 960, '#3a3');
+    fs.mkdirSync(path.join(pub, 'images/video-reviews'), { recursive: true });
+    fs.writeFileSync(path.join(pub, 'images/video-reviews/a-show.jpg'), buf);
+    const version = (p) => versionedImagePath(p, pub);
+    const src = '/images/video-reviews/a-show.jpg';
+    assert.equal(videoCoverUrl(src, version, () => true), `/images/video-reviews/sm/${coverNameFor('a-show.jpg', buf)}`);
+    assert.equal(videoCoverUrl(src, version, () => false), undefined);
+    assert.equal(videoCoverUrl(null, version, () => true), undefined);
+  } finally { fs.rmSync(pub, { recursive: true, force: true }); }
 });

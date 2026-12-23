@@ -210,3 +210,13 @@ test('image preloads go through PosterPreload, which offers phones the small fil
   const own = readFileSync(join(ROOT, 'src/components/PosterPreload.tsx'), 'utf8');
   assert.match(own, /imageSrcSet: srcSet/);
 });
+
+test('links in the first screen wait for the page before prefetching the next one (BRO-9800)', () => {
+  // A plain next/link here makes a slow phone download the next page's posters
+  // and code while its own page is still loading.
+  const read = (f: string) => readFileSync(join(ROOT, 'src/components', f), 'utf8');
+  for (const f of ['MarketFilterBar.tsx', 'Breadcrumb.tsx']) assert.doesNotMatch(read(f), /<Link\b/, f);
+  assert.match(read('MarketNav.tsx'), /<LateLink href=\{logoHref\}/);
+  assert.match(read('show-page/ShowHeroRedesign.tsx'), /<LateLink href=\{venueLink\}/);
+  assert.match(read('LateLink.tsx'), /prefetch=\{loaded \? prefetch : false\}/);
+});
