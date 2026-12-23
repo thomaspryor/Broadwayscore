@@ -38239,12 +38239,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T01:50:03.487Z",
+      "lastSeen": "2026-12-23T07:35:52.085Z",
       "lastNotifiedAt": "2026-12-23T01:50:03.487Z",
       "lastSurfacedAt": "2026-12-23T01:50:03.487Z",
       "notifyCount": 30,
       "cardId": null,
-      "linearIdentifier": "BRO-9034"
+      "linearIdentifier": "BRO-9034",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -45990,13 +45991,12 @@
       "firstSeen": "2026-11-18T13:11:44.559Z",
       "incidentOpenedAt": "2026-12-22T03:54:00.720Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T01:50:03.115Z",
-      "lastNotifiedAt": "2026-12-22T03:54:00.720Z",
-      "lastSurfacedAt": "2026-12-22T03:54:00.720Z",
-      "notifyCount": 13,
+      "lastSeen": "2026-12-23T07:35:51.791Z",
+      "lastNotifiedAt": "2026-12-23T07:35:51.791Z",
+      "lastSurfacedAt": "2026-12-23T07:35:51.791Z",
+      "notifyCount": 14,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 7
+      "linearIdentifier": null
     },
     "opening-night-remediation-exhausted-t1-missing:the-good-thief-off-broadway-2026": {
       "status": "resolved",
@@ -47205,12 +47205,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T01:50:03.156Z",
+      "lastSeen": "2026-12-23T07:35:51.819Z",
       "lastNotifiedAt": "2026-12-23T01:50:03.156Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 15,
       "cardId": null,
-      "linearIdentifier": "BRO-9551"
+      "linearIdentifier": "BRO-9551",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -64506,7 +64507,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: BRO-3792: closed West End shows always carry a closingDate (tests/unit/audit-we-closing-dates.test.mjs)",
       "firstSeen": "2026-12-22T03:54:01.105Z",
@@ -64518,7 +64519,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-23T07:35:52.228Z",
+      "resolveReason": "live-data test green"
     },
     "review-gap:opening-window:taylor-mac-holiday-sauce-off-west-end-2026": {
       "status": "open",
@@ -64814,6 +64817,20 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-23T05:38:19.160Z"
+    },
+    "live-data-test:tests/unit/skew-protection-deployment-id.test.mjs::a production build emits the same dpl ID in JavaScript and CSS URLs on every page": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: a production build emits the same dpl ID in JavaScript and CSS URLs on every page (tests/unit/skew-protection-deployment-id.test.mjs)",
+      "firstSeen": "2026-12-23T07:35:52.206Z",
+      "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-23T07:35:52.206Z",
+      "lastNotifiedAt": "2026-12-23T07:35:52.206Z",
+      "lastSurfacedAt": "2026-12-23T07:35:52.206Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
