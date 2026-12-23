@@ -53,3 +53,44 @@ test('projection counts days from the real cycle start, not a flat 30-day guess'
   const d = days(30, { perDay: 0, used: () => 900000 });
   assert.match(buildWeeklyScraperCostEmail(d).text, /cycle ends near 964,286 credits/);
 });
+
+test('BRO-9751: cycle usage and renewal countdown name the actual billing reading', () => {
+  // The Dec 20 ledger row was read on Dec 21. The live table later showed
+  // 1,924,919 credits; these are separate observations, not conflicting bills.
+  const d = [{ day: '2026-12-20', providers: { scrapingdog: {
+    status: 'ok', cycleUsed: 1881881, cap: 5180673, dayCredits: 84559,
+    readAt: '2026-12-21T09:02:54.317Z', renewalDate: '2027-01-03',
+  } } }];
+  const before = structuredClone(d);
+  for (const opts of [{}, { today: '2026-12-23' }]) {
+    const e = buildWeeklyScraperCostEmail(d, opts);
+    for (const body of [e.text, e.html]) {
+      assert.match(body, /1,881,881 of 5,180,673 credits used this cycle as of 2026-12-21T09:02:54.317Z/);
+      assert.match(body, /renews 2027-01-03 \(13 days from that reading\)/);
+    }
+  }
+  assert.deepEqual(d, before);
+});
+
+test('a carried-forward reading keeps its own date and projection', () => {
+  const d = days(30, { perDay: 0, used: () => 900000 });
+  d.at(-1).providers.scrapingdog.readAt = '2026-12-01T08:00:00Z';
+  d.push({ day: '2026-12-02', providers: {} });
+  const e = buildWeeklyScraperCostEmail(d);
+  assert.match(e.text, /as of 2026-12-01T08:00:00.000Z/);
+  assert.match(e.text, /renews 2026-12-03 \(2 days from that reading\)/);
+  assert.match(e.text, /cycle ends near 931,034 credits/);
+});
+
+test('legacy readings without a valid timestamp name the ledger day, never invent a reading time', () => {
+  for (const readAt of [undefined, 'invalid']) {
+    const d = days(30, { perDay: 0, used: () => 900000 });
+    d.at(-1).providers.scrapingdog.readAt = readAt;
+    d.push({ day: '2026-12-02', providers: {} });
+    const e = buildWeeklyScraperCostEmail(d);
+    assert.match(e.text, /this cycle \(ledger day 2026-11-30; reading time unavailable\)/);
+    assert.match(e.text, /renews 2026-12-03,/);
+    assert.doesNotMatch(e.text, /days from that reading|Invalid Date/);
+    assert.match(e.text, /cycle ends near 964,286 credits/);
+  }
+});

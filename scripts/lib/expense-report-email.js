@@ -111,7 +111,7 @@ function scrapingHtml(r, images) {
     parts.push(`<p style="margin:12px 0 4px;font-size:15px;"><strong>Plan allowances</strong></p>`);
     parts.push(table(['Plan', 'Used so far', 'By renewal'], sc.plans.map((pl) => [
       { text: pl.name, sub: !pl.renewalDate ? (pl.cancelled ? 'cancelled' : '') : pl.cancelled ? `cancelled, ends ${shortDate(pl.renewalDate)}` : `renews ${shortDate(pl.renewalDate)}` },
-      `${pl.usedPct}%`,
+      `${pl.usedPct}% ${pl.readingLabel}`,
       pl.cancelled ? { text: pl.weekCredits ? `${pl.weekCredits.toLocaleString('en-US')} used this week` : 'not used', color: pl.weekCredits ? RED : GREY }
         : { text: pl.projPct == null ? 'n/a' : `about ${pl.projPct}%`, color: pl.projPct > 100 ? RED : INK, bold: pl.projPct > 100 },
     ]), { alignRight: [1, 2] }));

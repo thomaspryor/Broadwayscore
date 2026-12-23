@@ -15,6 +15,7 @@
  */
 
 const DAY = 86400000;
+const { providerReading } = require('./provider-reading');
 const round2 = (n) => Math.round(n * 100) / 100;
 const ymd = (d) => new Date(d).toISOString().slice(0, 10);
 const addDays = (s, n) => ymd(Date.parse(`${s}T00:00:00Z`) + n * DAY);
@@ -178,7 +179,8 @@ function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEn
     let last7 = 0; let seen = 0;
     for (let i = 0; i < 7; i++) { const d = byDay.get(addDays(weekStart, i)); const v = d && d.providers && d.providers[key] && d.providers[key].dayCredits; if (Number.isFinite(v)) { last7 += v; seen++; } }
     const pace = seen ? last7 / seen : 0;
-    const daysLeft = p.renewalDate ? Math.max(0, Math.round((Date.parse(`${p.renewalDate}T00:00:00Z`) - Date.parse(`${latest.day}T00:00:00Z`)) / DAY)) : null;
+    const reading = providerReading(p, latest.day);
+    const daysLeft = p.renewalDate ? Math.max(0, Math.round((Date.parse(`${p.renewalDate}T00:00:00Z`) - Date.parse(`${reading.day}T00:00:00Z`)) / DAY)) : null;
     const projected = daysLeft == null ? null : Math.round(p.cycleUsed + pace * daysLeft);
     const usedPct = Math.round(p.cycleUsed / p.cap * 100);
     const projPct = projected == null ? null : Math.round(projected / p.cap * 100);
@@ -186,7 +188,7 @@ function buildScrapingSection({ providerDaily = [], rows = [], weekStart, weekEn
     let flag = null;
     if (cancelled && last7 > 0) flag = `ScrapingBee is cancelled but used ${count(last7)} credits this week.`;
     else if (!cancelled && projPct != null && projPct > 100) flag = `${name} is on pace to use ${projPct}% of its plan by ${shortDate(p.renewalDate)}, which would run out before renewal.`;
-    plans.push({ name, used: p.cycleUsed, cap: p.cap, usedPct, projPct, renewalDate: p.renewalDate, weekCredits: last7, cancelled, flag });
+    plans.push({ name, used: p.cycleUsed, cap: p.cap, usedPct, projPct, renewalDate: p.renewalDate, weekCredits: last7, cancelled, flag, readingLabel: reading.label });
   }
 
   // Plan fees (receipts) for scraping vendors: this month so far vs the 3 months before.

@@ -6,6 +6,22 @@ const require = createRequire(import.meta.url);
 const { buildWeeklyCheck, buildMonthlyReport, firstBusinessDay, money } = require('./expense-report.js');
 const { buildWeeklyHtml, buildWeeklySubject, buildMonthlyHtml } = require('./expense-report-email.js');
 
+test('BRO-9751: prepaid projections and labels use the account reading date, not yesterday’s spend day', () => {
+  const providerDaily = [{ day: '2026-12-20', providers: {
+    scrapingdog: { status: 'ok', cycleUsed: 1881881, cap: 5180673, dayCredits: 84559,
+      readAt: '2026-12-21T09:02:54.317Z', renewalDate: '2027-01-03' },
+    scrapingbee: { status: 'ok', cycleUsed: 100, cap: 1000, dayCredits: 0,
+      readAt: '2026-12-21T09:02:54.317Z', renewalDate: '2026-12-24' },
+  } }];
+  for (let day = 14; day < 20; day++) providerDaily.unshift({
+    day: `2026-12-${day}`, providers: structuredClone(providerDaily.at(-1).providers),
+  });
+  const r = buildWeeklyCheck({ expenses: [], providerDaily, asOf: '2026-12-21' });
+  assert.equal(r.scraping.plans[0].projPct, 58); // 13 days, not 14 (59%)
+  for (const plan of r.scraping.plans) assert.equal(plan.readingLabel, 'as of 2026-12-21T09:02:54.317Z');
+  assert.match(buildWeeklyHtml(r), /36% as of 2026-12-21T09:02:54.317Z/);
+});
+
 const row = (date, vendorKey, amt, kind = 'subscription', category = 'hosting', extra = {}) => ({ date, vendorKey, vendor: vendorKey, kind, category, amountUsd: amt, amountBusiness: amt, ...extra });
 
 function ledger() {

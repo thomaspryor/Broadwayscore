@@ -6,6 +6,7 @@
  * buildWeeklyScraperCostEmail is pure: ledger days in, { subject, text, html } out.
  */
 const billed = require('./billed-spend-summary');
+const { providerReading } = require('./provider-reading');
 
 const SCRAPINGBEE_NEW_USAGE_CREDITS = 5000; // cancelled 2026-12; under this in 7 days is retry noise, not usage
 // Scrapingdog is a flat prepaid plan, so the ledger has no dollars for it. Pro plan $200/month for 3M credits
@@ -33,7 +34,7 @@ function latestEntry(days, provider, today, maxAgeDays) {
     const e = days[i].providers[provider];
     if (e && e.status !== 'baseline' && typeof e.cycleUsed === 'number') {
       if (maxAgeDays != null && daysUntil(today, days[i].day) > maxAgeDays) return null;
-      return e;
+      return { ...e, ledgerDay: days[i].day };
     }
   }
   return null;
@@ -70,15 +71,20 @@ function prepaidLines(days, today) {
   const sd = latestEntry(days, 'scrapingdog', today, SD_MAX_AGE_DAYS);
   if (sd) {
     const credits30 = credits(days, 'scrapingdog', 30);
-    const left = sd.renewalDate ? daysUntil(sd.renewalDate, today) : null;
+    // BRO-9751: the daily ledger labels yesterday's spend, but cycleUsed is
+    // read from the account API today. Keep its timestamp with the balance;
+    // live readings later in the report can legitimately be higher.
+    const { readAt, day: readingDay, label } = providerReading(sd, sd.ledgerDay);
+    const left = sd.renewalDate ? daysUntil(sd.renewalDate, readingDay) : null;
     let line = `Scrapingdog: ${usd(SCRAPINGDOG_PLAN.usd)} a month flat for ${num(SCRAPINGDOG_PLAN.credits)} credits. ${num(sd.cycleUsed)} of ${num(sd.cap)} credits used this cycle`;
-    line += left !== null ? `, renews ${sd.renewalDate} (${left} days)` : '';
+    line += ` ${label}`;
+    if (left !== null) line += `, renews ${sd.renewalDate}${readAt ? ` (${left} days from that reading)` : ''}`;
     line += `, ${num(credits30)} credits over 30 days.`;
     let flag = null;
     const start = sd.renewalDate ? cycleStart(sd.renewalDate) : null;
     if (left !== null && left >= 0 && start) {
       const length = daysUntil(sd.renewalDate, start);
-      const elapsed = Math.max(1, daysUntil(today, start) + 1); // today's reading counts today
+      const elapsed = Math.max(1, daysUntil(readingDay, start) + 1); // count the reading day, not the report day
       const projected = (sd.cycleUsed / elapsed) * length;
       if (projected < SCRAPINGDOG_NEXT_DOWN.credits) flag = `At this pace the cycle ends near ${num(projected)} credits, so the ${usd(SCRAPINGDOG_NEXT_DOWN.usd)} plan (${num(SCRAPINGDOG_NEXT_DOWN.credits)} credits) would fit.`;
     }
