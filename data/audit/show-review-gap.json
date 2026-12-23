@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-23T22:47:07.807Z",
+  "generatedAt": "2026-12-23T23:47:38.742Z",
   "windowDays": 1095,
-  "targets": 36,
-  "auditedThisRun": 36,
-  "carriedForward": 3215,
+  "targets": 19,
+  "auditedThisRun": 19,
+  "carriedForward": 3232,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 715,
-    "missingCurrentRun": 1852,
+    "withGap": 716,
+    "missingCurrentRun": 1854,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 891,
     "totalRecoverable": 42,
     "totalRecovered": 121,
     "humanExcluded": 60,
-    "automatedExcluded": 926,
+    "automatedExcluded": 927,
     "automatedExcludedListed": 728,
     "priorProductionCitations": 9873
   },
@@ -86481,13 +86481,15 @@
       "previewsStartDate": "2026-12-16",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
         "https://www.londontheatre.co.uk/reviews/bill-bailey-vaudevillean-review-theatre-royal-haymarket",
-        "https://theartsdesk.com/comedy/bill-bailey-theatre-royal-haymarket-review-one-man-variety-show",
-        "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
-        "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360",
+        "https://www.chortle.co.uk/review/2026/12/18/62251/bill_bailey%3A_vaudevillean",
         "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
+        "https://www.timeout.com/london/comedy/bill-bailey-thoughtifier",
+        "https://theartsdesk.com/comedy/bill-bailey-theatre-royal-haymarket-review-one-man-variety-show",
         "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
+        "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360",
+        "https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
+        "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
         "https://www.southamptontheatre.co.uk/reviews/customer-reviews/bill-bailey-vaudevillean",
         "https://hitthetheatre.co.uk/london/shows/bill-bailey",
         "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/",
@@ -86499,9 +86501,21 @@
       "inReviewsJson": 4,
       "missing": [
         {
-          "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
+          "url": "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
+          "host": "southamptontheatre.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
           "serpCensus": true,
           "sources": [
             {
@@ -86523,21 +86537,9 @@
           ]
         },
         {
-          "url": "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
-          "host": "southamptontheatre.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
-          "host": "theguardian.com",
-          "knownOutletId": "guardian",
+          "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
           "serpCensus": true,
           "sources": [
             {
@@ -86571,12 +86573,7 @@
           ]
         }
       ],
-      "dirOnly": [
-        {
-          "host": "chortle.co.uk",
-          "count": 1
-        }
-      ],
+      "dirOnly": [],
       "flaggedMisses": [
         {
           "url": "https://therecs.co.uk/bill-bailey-vaudevillean-edinburgh-playhouse-touring/",
@@ -86682,8 +86679,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -86713,27 +86709,101 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Bill Bailey: Vaudevillean\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Bill Bailey: Vaudevillean\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Bill Bailey: Vaudevillean\" review haymarket",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Bill Bailey: Vaudevillean Theatre Royal Haymarket review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 5,
+          "no-review-evidence": 1,
+          "ticketing-listing": 2,
+          "non-review-path": 1,
+          "ticketing-reseller": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/comedy/bill-bailey-thoughtifier",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2024-12-03"
+        }
+      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360",
-          "host": "stagelogged.com",
+          "url": "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
+          "host": "southamptontheatre.co.uk",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
-          "url": "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
-          "host": "southamptontheatre.co.uk",
+          "url": "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360",
+          "host": "stagelogged.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
@@ -86755,21 +86825,6 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
-          "host": "timeout.com",
-          "outletId": "timeout-london",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "timeout-listing-capsule",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "bill-bailey-vaudevillean-off-west-end-2026: https://www.timeout.com/london/comedy/bill-bailey-vaudevillean is a Time Out listing capsule, not a review (lib/timeout-capsule.js). Expected rejection; no action needed unless Time Out later publishes a full review at this URL, which a later audit will then ingest."
-        },
-        {
           "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review",
           "host": "theguardian.com",
           "outletId": "guardian",
@@ -86783,26 +86838,27 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+        },
+        {
+          "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
+          "host": "timeout.com",
+          "outletId": "timeout-london",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "timeout-listing-capsule",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "bill-bailey-vaudevillean-off-west-end-2026: https://www.timeout.com/london/comedy/bill-bailey-vaudevillean is a Time Out listing capsule, not a review (lib/timeout-capsule.js). Expected rejection; no action needed unless Time Out later publishes a full review at this URL, which a later audit will then ingest."
         }
       ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "timeout-london",
-            "outlet": "timeout-london",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean"
-          },
-          {
-            "outletId": "stagelogged.com",
-            "outlet": "stagelogged.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360"
-          },
           {
             "outletId": "southamptontheatre.co.uk",
             "outlet": "southamptontheatre.co.uk",
@@ -86816,6 +86872,20 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theguardian.com/stage/nov/bill-bailey-vaudevillean-review"
+          },
+          {
+            "outletId": "stagelogged.com",
+            "outlet": "stagelogged.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360"
+          },
+          {
+            "outletId": "timeout-london",
+            "outlet": "timeout-london",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean"
           },
           {
             "outletId": "southamptontheatre.co.uk",
@@ -86856,16 +86926,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
-            "outletId": "standard.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-21T10:07:37.689Z"
-          },
-          {
             "url": "https://www.londontheatre.co.uk/reviews/bill-bailey-vaudevillean-review-theatre-royal-haymarket",
             "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-19T12:24:06.383Z"
+          },
+          {
+            "url": "https://www.chortle.co.uk/review/2026/12/18/62251/bill_bailey%3A_vaudevillean",
+            "outletId": "chortle.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T23:47:38.742Z"
           },
           {
             "url": "https://theartsdesk.com/comedy/bill-bailey-theatre-royal-haymarket-review-one-man-variety-show",
@@ -86874,18 +86944,10 @@
             "firstSeenAt": "2026-12-22T18:13:40.513Z"
           },
           {
-            "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
-            "outletId": "timeout-london",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-18T05:19:01.585Z"
-          },
-          {
-            "url": "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360",
-            "outletId": "stagelogged.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-22T02:59:18.023Z"
+            "url": "https://www.standard.co.uk/culture/comedy/bill-bailey-review-b1309393.html",
+            "outletId": "standard.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T10:07:37.689Z"
           },
           {
             "url": "https://www.southamptontheatre.co.uk/reviews/bill-bailey-vaudevillean",
@@ -86900,6 +86962,20 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-16T23:13:32.692Z"
+          },
+          {
+            "url": "https://www.stagelogged.com/show/bill-bailey-vaudevillean-360",
+            "outletId": "stagelogged.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-22T02:59:18.023Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/comedy/bill-bailey-vaudevillean",
+            "outletId": "timeout-london",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-18T05:19:01.585Z"
           },
           {
             "url": "https://www.southamptontheatre.co.uk/reviews/customer-reviews/bill-bailey-vaudevillean",
@@ -86938,11 +87014,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 3,
-        "candidateCount": 10
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/comedy/bill-bailey-thoughtifier",
+            "host": "timeout.com",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 4,
+        "candidateCount": 11
       },
-      "computedAt": "2026-12-23T11:01:15.720Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "bill-w-and-dr-bob-regional-2024",
@@ -90360,36 +90442,179 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
-      "dirClean": 0,
-      "inReviewsJson": 0,
-      "missing": [],
+      "aggregatorListedUrls": [
+        "https://stageraw.com/bobs-holiday-office-party-6/",
+        "https://www.theatreinla.com/bobs-holiday-office-party",
+        "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
+        "https://stageraw.com/bobs-holiday-office-party-turns-26"
+      ],
+      "dirFiles": 1,
+      "dirClean": 1,
+      "inReviewsJson": 1,
+      "missing": [
+        {
+          "url": "https://www.theatreinla.com/bobs-holiday-office-party",
+          "host": "theatreinla.com",
+          "knownOutletId": "theatreinla",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Bob's Holiday Office Party\" review zephyr",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 3,
+          "aggregator-internal-nav": 1,
+          "tag-index-page": 1,
+          "roundup-page": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
+          "host": "lajournal.co",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2022-12-07"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.theatreinla.com/bobs-holiday-office-party",
+          "host": "theatreinla.com",
+          "outletId": "theatreinla",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "no-census-yet",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "theatreinla",
+            "outlet": "theatreinla",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theatreinla.com/bobs-holiday-office-party"
+          }
+        ],
         "suppressedMissing": [],
-        "candidates": [],
+        "candidates": [
+          {
+            "url": "https://stageraw.com/bobs-holiday-office-party-6/",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T23:47:38.742Z"
+          },
+          {
+            "url": "https://stageraw.com/bobs-holiday-office-party-turns-26",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T23:47:38.742Z"
+          },
+          {
+            "url": "https://www.theatreinla.com/bobs-holiday-office-party",
+            "outletId": "theatreinla",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-23T23:47:38.742Z"
+          }
+        ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 0,
-        "candidateCount": 0
+        "excluded": [
+          {
+            "url": "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
+            "host": "lajournal.co",
+            "reason": "page-date-before-run"
+          }
+        ],
+        "liveCount": 1,
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-23T03:12:19.349Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "body-count-off-broadway-2026",
@@ -118359,9 +118584,9 @@
         "https://www.beyondthejoke.co.uk/content/18097/theatre-review-cloud-9",
         "https://www.ft.com/content/ef9eec04-6960-4997-a0ca-f974b7eddc9e"
       ],
-      "dirFiles": 53,
-      "dirClean": 41,
-      "inReviewsJson": 42,
+      "dirFiles": 54,
+      "dirClean": 42,
+      "inReviewsJson": 43,
       "missing": [
         {
           "url": "https://www.beyondthejoke.co.uk/content/theatre-review-cloud-9",
@@ -118399,6 +118624,10 @@
         },
         {
           "host": "theartsdesk.com",
+          "count": 1
+        },
+        {
+          "host": "dailymail.com",
           "count": 1
         },
         {
@@ -118568,9 +118797,9 @@
         "byReason": {
           "non-review-host": 25,
           "aggregator-internal-nav": 214,
+          "roundup-page": 2,
           "not-http-url": 51,
-          "aggregator-section-root": 4,
-          "roundup-page": 2
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [
@@ -118816,7 +119045,7 @@
         "liveCount": 23,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-16T23:48:58.487Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "cloud-nine-off-broadway-2015",
@@ -249075,12 +249304,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"How to Write a Holiday\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"How to Write a Holiday\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"How to Write a Holiday\" review coast",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 12,
+        "byReason": {
+          "non-review-host": 5,
+          "no-review-evidence": 1,
+          "aggregator-internal-nav": 5,
+          "venue-production-page": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -249094,7 +249385,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T11:01:15.720Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "hugo-marchand-artists-at-the-center-off-broadway-2026",
@@ -259886,10 +260177,10 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://stageraw.com/stage-raw-review-inspecting-carol/",
+        "https://www.theatreinla.com/inspecting-carol",
         "https://stagescenela.com/2026/12/inspecting-carol",
         "https://stageraw.com/stage-raw-review-inspecting-carol",
         "https://stagescenela.com/2026/12/inspecting-carol/",
-        "https://www.theatreinla.com/inspecting-carol",
         "https://variety.com/legit/reviews/inspecting-carol-2-1200519738",
         "https://variety.com/legit/reviews/inspecting-carol-1200455937"
       ],
@@ -259939,12 +260230,76 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Inspecting Carol\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Inspecting Carol\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Inspecting Carol\" review group",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Inspecting Carol The Group Rep Theatre, North Hollywood, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 15,
+        "byReason": {
+          "non-review-host": 8,
+          "no-review-evidence": 2,
+          "aggregator-internal-nav": 2,
+          "bare-host": 1,
+          "tag-index-page": 1,
+          "roundup-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -259963,7 +260318,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://variety.com/legit/reviews/inspecting-carol-2-1200519738",
@@ -259993,7 +260348,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -260075,7 +260430,7 @@
         "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-23T11:01:15.720Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "instructions-for-a-teenage-armageddon-west-end-2024",
@@ -267946,7 +268301,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -267956,7 +268311,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -267966,7 +268321,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -267976,7 +268331,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -267986,7 +268341,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 0,
+            "results": 3,
             "accepted": 0,
             "error": null
           }
@@ -267997,11 +268352,11 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 9,
+        "count": 10,
         "byReason": {
-          "non-review-host": 7,
-          "no-review-evidence": 1,
-          "static-asset": 1
+          "non-review-host": 8,
+          "aggregator-internal-nav": 1,
+          "show-hub": 1
         }
       },
       "dedupedVariants": [],
@@ -268016,7 +268371,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T03:12:19.349Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -302227,10 +302582,7 @@
       "openingDate": "2026-11-10",
       "status": "open",
       "category": "regional",
-      "aggregatorArticles": [
-        "https://playbill.com/article/read-the-reviews-for-the-les-miserables-arena-concert-spectacular-at-radio-city-music-hall",
-        "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323"
-      ],
+      "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://mdtheatreguide.com/2026/11/theatre-review-les-miserables-at-olney-theater-center/",
         "https://washingtoncitypaper.com/article/794655/a-galvanizing-les-miserables-takes-the-stage-at-olney-theatre-center/",
@@ -302284,33 +302636,10 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 376,
-        "byReason": {
-          "non-review-host": 44,
-          "aggregator-internal-nav": 246,
-          "not-http-url": 69,
-          "production-database-listing": 5,
-          "aggregator-section-root": 9,
-          "non-stage-review": 2,
-          "bare-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "otherShowArticles": [
-        {
-          "url": "https://playbill.com/article/read-the-reviews-for-the-les-miserables-arena-concert-spectacular-at-radio-city-music-hall",
-          "ownerShowId": "les-miserables-arena-concert-spectacular-off-broadway-2026",
-          "owned": 8,
-          "total": 8
-        },
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-LES-MISERABLES-Opens-on-Broadway-Updating-Live-20140323",
-          "ownerShowId": "les-miserables-2014",
-          "owned": 0,
-          "total": 11,
-          "reason": "same-title-new-york-run"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
@@ -302342,7 +302671,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -302398,7 +302727,7 @@
         "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-16T23:48:58.487Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "les-miserables-west-end-2021",
@@ -376132,7 +376461,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 0,
             "accepted": 0,
             "error": null
           },
@@ -376142,7 +376471,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -376152,7 +376481,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -376163,7 +376492,7 @@
             "geo": "us",
             "ok": true,
             "results": 4,
-            "accepted": 0,
+            "accepted": 1,
             "error": null
           },
           {
@@ -376172,8 +376501,8 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 1,
+            "results": 2,
+            "accepted": 0,
             "error": null
           }
         ],
@@ -376183,11 +376512,14 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 12,
+        "count": 13,
         "byReason": {
-          "non-review-host": 7,
+          "non-review-host": 6,
           "aggregator-internal-nav": 3,
-          "write-path-blocked": 2
+          "bare-host": 1,
+          "venue-production-page": 1,
+          "news-roundup-site": 1,
+          "review-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -376217,7 +376549,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T03:12:19.349Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "old-friends-west-end-2023",
@@ -402483,72 +402815,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Pinocchio - Globe\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Pinocchio - Globe\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Pinocchio - Globe\" review globe",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Pinocchio - Globe Globe Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "write-path-blocked": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -402659,7 +402931,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-23T11:01:15.720Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "pins-and-needles-off-west-end-2024",
@@ -435055,7 +435327,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-23T22:47:07.807Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -460466,8 +460738,12 @@
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
         "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
+        "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
+        "https://minitravellers.co.uk/stick-man-live-on-stage",
         "https://www.londonbornandbred.co.uk/post/stick-man-the-review",
+        "https://jupiterhadley.com/stick-man-play-review",
         "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
         "https://mumsclub.co.uk/stick-man-theatre-review",
         "https://hpmcq.com/stick-man",
@@ -460475,7 +460751,6 @@
         "https://mumsclub.co.uk/stick-man-theatre-review/",
         "https://www.wandermum.co.uk/stick-man-theatre-review/",
         "https://www.acrossthearts.co.uk/news/artsblog/theatre-review-stick-man--live-on-stage-/",
-        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
         "https://www.timeout.com/london/theatre/stick-man-review",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/"
@@ -460723,16 +460998,113 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Stick Man\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Stick Man\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Stick Man\" review bloomsbury",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Stick Man\" Donaldson review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Stick Man Bloomsbury Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Stick Man Bloomsbury Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Stick Man Bloomsbury Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 12,
         "byReason": {
-          "write-path-blocked": 1
+          "non-review-host": 7,
+          "no-review-evidence": 1,
+          "write-path-blocked": 2,
+          "bare-host": 1,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
+          "host": "hodgepodgedays.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2015-05-26"
+        },
+        {
+          "url": "https://minitravellers.co.uk/stick-man-live-on-stage",
+          "host": "minitravellers.co.uk",
+          "knownOutletId": "mini-travellers",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2018-12-03"
+        },
+        {
+          "url": "https://jupiterhadley.com/stick-man-play-review",
+          "host": "jupiterhadley.com",
+          "knownOutletId": "jupiterhadley",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2023-10-23"
+        }
+      ],
       "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
@@ -460956,11 +461328,27 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
+            "host": "hodgepodgedays.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://minitravellers.co.uk/stick-man-live-on-stage",
+            "host": "minitravellers.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://jupiterhadley.com/stick-man-play-review",
+            "host": "jupiterhadley.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-23T03:12:19.349Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "still-off-broadway-2024",
@@ -548867,7 +549255,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-23T22:47:07.807Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -548998,7 +549386,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-23T22:47:07.807Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -572185,8 +572573,8 @@
       "previewsStartDate": "2026-12-09",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
         "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-605378",
+        "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
         "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
         "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre/"
       ],
@@ -572344,76 +572732,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Smartest Giant in Town\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Smartest Giant in Town\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Smartest Giant in Town\" review martin",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 14,
-        "byReason": {
-          "non-review-host": 6,
-          "write-path-blocked": 1,
-          "no-review-evidence": 2,
-          "ticketing-listing": 3,
-          "ticket-seller-product-page": 1,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 3,
@@ -572504,7 +572828,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-23T03:12:19.349Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -576970,73 +577294,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Tall Girls\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Tall Girls\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Tall Girls\" review tysons",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 4,
-          "census-junk-host": 2,
-          "non-stage-review": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -577064,7 +577327,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=chicago.suntimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=chicago.suntimes.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -577114,7 +577377,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-23T03:12:19.349Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "the-taming-of-the-shrew-off-broadway-2026",
@@ -583242,12 +583505,86 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The (Very Gay) Christmas Prince\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The (Very Gay) Christmas Prince\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The (Very Gay) Christmas Prince\" Karp review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The (Very Gay) Christmas Prince SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 17,
+        "byReason": {
+          "non-review-host": 7,
+          "no-review-evidence": 3,
+          "event-listing": 3,
+          "aggregator-internal-nav": 1,
+          "merch-store": 2,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -583333,7 +583670,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-23T11:01:15.720Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
@@ -595289,9 +595626,11 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
+        "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
         "https://www.thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
+        "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
         "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
+        "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
         "https://playstosee.com/reviews/tinderella/",
         "https://www.curtaincallreviews.co.uk/tinderella",
         "https://www.britishtheatreguide.info/tinderella-cin-above-the-stag-12348",
@@ -595317,6 +595656,39 @@
       ],
       "dirOnly": [],
       "flaggedMisses": [
+        {
+          "url": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
+          "host": "loureviews.blog",
+          "knownOutletId": "loureviews",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "loureviews--louise-penn.json",
+              "flag": "clean",
+              "urlInDir": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
         {
           "url": "https://www.londontheatredirect.com/pantomime/tinderella-tickets",
           "host": "londontheatredirect.com",
@@ -595392,8 +595764,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -595423,14 +595794,83 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tinderella\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tinderella\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tinderella\" review riverside",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tinderella Riverside Studios review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tinderella Riverside Studios review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tinderella Riverside Studios review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 2,
+        "byReason": {
+          "non-review-host": 2
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2023-11-29"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "ingestResults": [
@@ -595447,7 +595887,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -595479,16 +595919,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T13:38:06.694Z"
-          },
-          {
             "url": "https://www.thestage.co.uk/reviews/tinderella-review-riverside-studios-london-happy-ending-pantomimes",
             "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T10:04:20.110Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/tinderella-riverside-studi-26327",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T13:38:06.694Z"
           },
           {
             "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
@@ -595531,11 +595971,22 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://theatreandtonic.co.uk/blog/review-tinderella-union-theatre",
+            "host": "theatreandtonic.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://loureviews.blog/2026/12/10/adult-panto-preview-tinderella-at-riverside-studios/",
+            "host": "loureviews.blog",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-23T11:01:15.720Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "tiny-beautiful-things-off-broadway-2016",
@@ -613512,14 +613963,28 @@
       "previewsStartDate": "2026-11-28",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening",
+        "https://openingnight.online/two-women-two-lifetimes-one-evening/",
         "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening/",
-        "https://abc7ny.com/videoClip/20162262/"
+        "https://abc7ny.com/videoClip/20162262/",
+        "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening"
       ],
       "dirFiles": 3,
       "dirClean": 1,
       "inReviewsJson": 1,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://openingnight.online/two-women-two-lifetimes-one-evening/",
+          "host": "openingnight.online",
+          "knownOutletId": "openingnight",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [
         {
@@ -613571,7 +614036,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 1,
             "error": null
           },
@@ -613591,7 +614056,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -613601,7 +614066,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -613611,7 +614076,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 0,
             "error": null
           }
@@ -613622,19 +614087,44 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 8,
+        "count": 6,
         "byReason": {
-          "non-review-host": 5,
           "aggregator-internal-nav": 2,
-          "show-hub": 1
+          "show-hub": 2,
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://openingnight.online/two-women-two-lifetimes-one-evening/",
+          "host": "openingnight.online",
+          "outletId": "openingnight",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "openingnight",
+            "outlet": "openingnight",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://openingnight.online/two-women-two-lifetimes-one-evening/"
+          },
           {
             "outletId": "abc-new-york",
             "outlet": "abc-new-york",
@@ -613646,16 +614136,23 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening/",
+            "outletId": "thefrontrowcenter.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T13:38:06.694Z"
+          },
+          {
             "url": "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening",
             "outletId": "thefrontrowcenter.com",
             "state": "live",
             "firstSeenAt": "2026-12-19T13:38:06.694Z"
           },
           {
-            "url": "https://thefrontrowcenter.com/2026/12/two-women-two-lifetimes-one-evening/",
-            "outletId": "thefrontrowcenter.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T13:38:06.694Z"
+            "url": "https://openingnight.online/two-women-two-lifetimes-one-evening/",
+            "outletId": "openingnight",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-23T23:47:38.742Z"
           },
           {
             "url": "https://abc7ny.com/videoClip/20162262/",
@@ -613668,9 +614165,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 2
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-23T03:12:19.349Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "ugly-lies-the-bone-regional-2025",
@@ -624036,7 +624533,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -624046,7 +624543,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 1,
             "accepted": 0,
             "error": null
           },
@@ -624066,7 +624563,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -624076,7 +624573,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
@@ -624087,13 +624584,11 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 11,
+        "count": 8,
         "byReason": {
-          "non-review-host": 4,
-          "venue-production-page": 2,
-          "aggregator-internal-nav": 3,
+          "non-review-host": 6,
           "write-path-blocked": 1,
-          "roundup-page": 1
+          "show-listing-page": 1
         }
       },
       "dedupedVariants": [],
@@ -624230,7 +624725,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-23T03:12:19.349Z"
+      "computedAt": "2026-12-23T23:47:38.742Z"
     },
     {
       "showId": "we-are-your-robots-off-broadway-2024",
@@ -640232,27 +640727,23 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-23T22:47:07.807Z",
+    "at": "2026-12-23T23:47:38.742Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "finn-off-broadway-2026",
-      "a-christmas-carol-regional-2026-olney-theatre-center",
-      "anthony-devito-jersey-boy-off-broadway-2026",
-      "the-little-mermaid-regional-2026",
-      "balkan-erotic-epic-off-broadway-2026",
-      "alice-formerly-of-wonderland-regional-2026"
+      "the-very-gay-christmas-prince-off-broadway-2026",
+      "cloud-9-west-end-2026",
+      "two-women-two-lifetimes-one-evening-off-broadway-2026",
+      "old-fools-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "fourteen-again-off-west-end-2026",
-      "the-christmas-schooner-regional-2026",
-      "13-going-on-30-toronto-regional-2026"
+      "les-miserables-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "maria-stuarda-off-broadway-2026",
-      "computedAt": "2026-12-23T01:41:57.508Z",
-      "ageHours": 20.7
+      "showId": "les-miserables-regional-2026",
+      "computedAt": "2026-12-16T23:48:58.487Z",
+      "ageHours": 167.7
     },
     "oldestDueRowAfterRun": null
   }
