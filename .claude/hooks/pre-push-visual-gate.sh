@@ -248,12 +248,12 @@ if [ -f "$_DUR" ] && command -v timeout >/dev/null 2>&1 && timeout 20 node "$_DU
   printf '%s\tdurable-approval\t%s\n' "$(date +%s)" "$DIFF_REF" >> "$_logdir/visual-gate-bypass.log" 2>/dev/null
   exit 0
 fi
-# Mint the marker once this exact UI diff is approved (verdict.uiPatchId must equal the current id). Never on bypass paths.
+# BRO-9570: await storage before a restart can kill the writer. Mint only this approved UI diff, never on bypass paths.
 _mint_durable() {
   [ -f "$_DUR" ] && command -v timeout >/dev/null 2>&1 || return 0
   local vid; vid=$(jq -r '.uiPatchId // empty' "$VERDICT_PATH" 2>/dev/null)
   [ -n "$vid" ] || return 0
-  ( VISUAL_GATE_MINT=1 timeout 25 node "$_DUR" mint --repo="$SESSION_ROOT" --ref="$DIFF_REF" --verdict-id="$vid" >/dev/null 2>&1 & ) 2>/dev/null
+  VISUAL_GATE_MINT=1 timeout 25 node "$_DUR" mint --repo="$SESSION_ROOT" --ref="$DIFF_REF" --verdict-id="$vid" >/dev/null 2>&1 || true
 }
 
 # BRO-7849: one ordered checklist of everything this land still needs (scripts/land-ready.mjs, report-only), appended to
