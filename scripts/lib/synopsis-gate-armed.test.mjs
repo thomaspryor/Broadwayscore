@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: spawns validate-data.js, which reads live reviews/aliases/retired-ids core data
 // BRO-9464: synopsis fact checks in validate-data.js are error() (not warn()).
 // A bad synopsis in a fixture shows.json must make validate-data exit non-zero
 // with a synopsis ERROR line; the same fixture with a good synopsis must not.
