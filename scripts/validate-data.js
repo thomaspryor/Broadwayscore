@@ -1869,33 +1869,33 @@ function validateSynopsisQuality(shows) {
   for (const show of shows) {
     // BRO-4856: provenance stamp must be a known writer (unstamped legacy rows are allowed).
     const srcProblem = synopsisSourceProblem(show);
-    if (srcProblem) { warn(`Show "${show.title}" (${show.id}) ${srcProblem}`); issues++; } // advisory first (CLAUDE.md §19)
+    if (srcProblem) { error(`Show "${show.title}" (${show.id}) ${srcProblem}`); issues++; } // armed BRO-9464 (clean week after BRO-4856)
     if (!show.synopsis) continue;
 
     if (accessibilityPattern.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis contains accessibility text`);
+      error(`Show "${show.title}" (${show.id}) synopsis contains accessibility text`);
       issues++;
     }
 
     if (show.synopsis.length < 30) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is very short (${show.synopsis.length} chars)`);
+      error(`Show "${show.title}" (${show.id}) synopsis is very short (${show.synopsis.length} chars)`);
       issues++;
     }
 
     if (/,\s*$/.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis ends mid-sentence (trailing comma)`);
+      error(`Show "${show.title}" (${show.id}) synopsis ends mid-sentence (trailing comma)`);
       issues++;
     }
 
     // Wiki markup remnants
     if (/\{\{|\}\}|\[\[|\]\]|\|\s*\w+\s*=/.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis contains wiki markup`);
+      error(`Show "${show.title}" (${show.id}) synopsis contains wiki markup`);
       issues++;
     }
 
     // Wikipedia disambiguation page content
     if (/may refer to:/i.test(show.synopsis.substring(0, 200))) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is a disambiguation page`);
+      error(`Show "${show.title}" (${show.id}) synopsis is a disambiguation page`);
       issues++;
     }
 
@@ -1912,19 +1912,19 @@ function validateSynopsisQuality(shows) {
 
     // Film description instead of stage show
     if (/^.{0,30}is a \d{4} American .* film/i.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis describes a film, not a stage show`);
+      error(`Show "${show.title}" (${show.id}) synopsis describes a film, not a stage show`);
       issues++;
     }
 
     // Song list instead of plot
     if (/^Act [12I]/i.test(show.synopsis) && /[""\u201C\u201D][^"""\u201C\u201D]+[""\u201C\u201D]\s*[-–—]\s*/.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is a song list, not a plot summary`);
+      error(`Show "${show.title}" (${show.id}) synopsis is a song list, not a plot summary`);
       issues++;
     }
 
     // Scraped page chrome (cookie banner) saved as the synopsis — BRO-4853.
     if (SCRAPED_PAGE_CHROME_RE.test(show.synopsis)) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is scraped page chrome (cookie banner / JS notice)`);
+      error(`Show "${show.title}" (${show.id}) synopsis is scraped page chrome (cookie banner / JS notice)`);
       issues++;
     }
 
@@ -1932,22 +1932,21 @@ function validateSynopsisQuality(shows) {
     // synopsis (Linda Vista -> Buena Vista Social Club) — BRO-4853.
     const ledeSubject = ledeTitleMismatch(show);
     if (ledeSubject) {
-      warn(`Show "${show.title}" (${show.id}) synopsis is about "${ledeSubject.slice(0, 60)}", not this show`);
+      error(`Show "${show.title}" (${show.id}) synopsis is about "${ledeSubject.slice(0, 60)}", not this show`);
       issues++;
     }
 
     // Tony category claim ("won Best Play revival") not backed by awards.json for
-    // the show or its lineage — BRO-4853 (Other Desert Cities, Fela!). Advisory
-    // until the sweep is clean (CLAUDE.md §19), then promote to error().
+    // the show or its lineage — BRO-4853 (Other Desert Cities, Fela!). Armed to error() in BRO-9464.
     for (const claim of checkAwardClaims(show, { awardsByShow, showsById }).unsupported) {
-      warn(`Show "${show.title}" (${show.id}) synopsis claims a Tony win for Best ${claim.category} that awards.json does not show: "${claim.sentence.slice(0, 90)}"`);
+      error(`Show "${show.title}" (${show.id}) synopsis claims a Tony win for Best ${claim.category} that awards.json does not show: "${claim.sentence.slice(0, 90)}"`);
       issues++;
     }
   }
 
   // One long sentence on unrelated titles = a synopsis landed on the wrong show.
   for (const hit of findSharedSentences(shows)) {
-    warn(`Synopsis sentence shared by unrelated shows (${hit.ids.join(', ')}): "${hit.sentence.slice(0, 80)}"`);
+    error(`Synopsis sentence shared by unrelated shows (${hit.ids.join(', ')}): "${hit.sentence.slice(0, 80)}"`);
     issues++;
   }
 
