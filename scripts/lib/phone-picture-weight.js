@@ -29,8 +29,12 @@ function readReport(report) {
   if (!report || report.runtimeError) return null;
   const items = report.audits?.['network-requests']?.details?.items;
   if (!Array.isArray(items)) return null;
-  const document = items.find((i) => i.resourceType === 'Document');
-  const pictures = items.filter((i) => i.resourceType === 'Image' && i.transferSize > 0);
+  // Skip redirects: the first document that is not a 3xx is the page itself.
+  const document = items.find((i) => i.resourceType === 'Document' && !(i.statusCode >= 300 && i.statusCode < 400));
+  const requested = items.filter((i) => i.resourceType === 'Image');
+  const pictures = requested.filter((i) => i.transferSize > 0 && i.statusCode < 400);
+  // Many broken pictures make a page look light, so that is no reading either.
+  if (requested.filter((i) => i.statusCode >= 400).length > requested.length * 0.2) return null;
   if (!document || document.statusCode !== 200 || !pictures.length) return null;
   const kb = (n) => Math.round(n / 1024);
   return {
@@ -65,18 +69,27 @@ function toMarkdown({ rows }, limitKB = LIMIT_KB) {
   ].join('\n');
 }
 
-function measure(url, attempts = 2) {
+function measure(url) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phone-pictures-'));
-  const out = path.join(dir, 'report.json');
+  try {
+    return tryLighthouse(url, path.join(dir, 'report.json'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function tryLighthouse(url, out, attempts = 2) {
   for (let i = 1; i <= attempts; i++) {
     try {
-      execFileSync('lighthouse', [
+      // `timeout` sends TERM first, so Lighthouse can close its Chrome.
+      execFileSync('timeout', ['-k', '10', '90', 'lighthouse',
         url, '--output=json', `--output-path=${out}`, '--quiet', '--only-audits=network-requests,metrics',
         '--throttling-method=devtools', '--screenEmulation.mobile', '--screenEmulation.width=390',
         '--screenEmulation.height=844', '--screenEmulation.deviceScaleFactor=3',
         `--chrome-flags=${process.env.LIGHTHOUSE_CHROME_FLAGS || '--headless --no-sandbox'}`,
-      ], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 90000, killSignal: 'SIGKILL' });
+      ], { stdio: ['ignore', 'ignore', 'pipe'] });
       const reading = readReport(JSON.parse(fs.readFileSync(out, 'utf8')));
+      fs.rmSync(out);
       if (reading) return reading;
       console.log(`  ${url} attempt ${i}: no usable reading`);
     } catch (err) {

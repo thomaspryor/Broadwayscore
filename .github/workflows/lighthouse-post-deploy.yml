@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     # BRO-9253: leaves room for the confirmation attempts below; a cancelled job
     # skips the alert step, so it must never hit this limit. Worst case ~1180s for
-    # the audits + ~540s for the picture check (BRO-9805).
+    # the audits + ~600s for the picture check (BRO-9805).
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -168,7 +168,8 @@ jobs:
       # files a card and blocks nothing.
       - name: Check picture weight on a sharp-screen phone
         id: pictures
-        if: github.event_name != 'push'
+        # always(): a failed Lighthouse alert above must not skip this check.
+        if: always() && github.event_name != 'push'
         run: |
           status=0
           node scripts/lib/phone-picture-weight.js --report=/tmp/picture-weight.md || status=$?
@@ -180,7 +181,7 @@ jobs:
           esac
 
       - name: Route alert on heavy pictures
-        if: steps.pictures.outputs.verdict == 'over'
+        if: always() && steps.pictures.outputs.verdict == 'over'
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
@@ -189,7 +190,7 @@ jobs:
         run: node scripts/route-workflow-alerts.js route phone-picture-weight
 
       - name: Resolve picture alert when clean
-        if: steps.pictures.outputs.verdict == 'ok'
+        if: always() && steps.pictures.outputs.verdict == 'ok'
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
