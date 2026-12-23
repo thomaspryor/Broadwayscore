@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { showsLimitedRun } from '../../src/lib/hero-status-pill.ts';
-import { getShowFAQs } from '../../src/lib/seo.ts';
+import { getShowFAQs, generateShowFAQSchema, generateShowSchema, metaVerdictSentence } from '../../src/lib/seo.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -86,4 +86,56 @@ test('the date line puts each dot before its part, where a wrapped line clips it
   assert.match(line, /-ml-2\.5/);
   assert.match(line, /relative pl-2\.5"/);
   assert.match(line, /absolute left-0 w-2\.5/);
+});
+
+// BRO-9814: a closed show's "worth seeing?" answer spoke as if tickets were on sale ("Don't miss it").
+const SCORES = [95, 78, 68, 58, 40];
+const scored = (score) => ({ criticScore: { score, reviewCount: 30, tier1Count: 10, tier2Count: 10 } });
+const ADVICE = /Don't miss|will have|skip it|Save your|unless you|if you're|is worth seeing|appeals to you|interests you|don't recommend|earning|on the road/i;
+
+test('a closed show is asked about in the past, with no advice to go, at every score and market', () => {
+  for (const category of ['broadway', 'off-broadway', 'west-end', 'off-west-end', 'regional', 'tour']) {
+    for (const score of SCORES) {
+      const over = { category, status: 'closed', closingDate: '2026-01-04', ...scored(score) };
+      const ctx = `${category} ${score}`;
+      assert.doesNotMatch(text(over), ADVICE, ctx);
+      const q = faqs(over).find((f) => /worth seeing\?/.test(f.question));
+      assert.equal(q?.question, 'Was X worth seeing?', ctx);
+      assert.match(q.answer, new RegExp(`${score}/100 from 30 reviews.*This ${category === 'tour' ? 'tour' : 'production'} closed on January 4, 2026\\.$`), ctx);
+      const inSchema = JSON.stringify(generateShowFAQSchema({ id: 'x', slug: 'x', title: 'X', type: 'musical', venue: 'Shubert Theatre', ...over }));
+      assert.ok(inSchema.includes(q.answer), `${ctx}: Google data matches the page`);
+    }
+  }
+  assert.match(text({ status: 'closed', ...scored(95) }), /This production has closed\./);
+});
+
+test('a show that is playing keeps the present-tense answer', () => {
+  for (const status of ['open', 'previews']) {
+    const t = text({ status, ...scored(95) });
+    if (status === 'open') assert.match(t, /Is X worth seeing\? Absolutely: .*Don't miss it\./);
+    assert.doesNotMatch(t, /Was X worth seeing/);
+  }
+});
+
+test('the search description speaks of a closed show in the past', () => {
+  for (const tier of ['Critical Gold', 'Recommended', 'Worth Seeing', 'Mixed', 'Critical Miss']) {
+    const closed = metaVerdictSentence(tier, 'X', 70, 30, true);
+    assert.doesNotMatch(closed, /\b(rave|earns|say|is|are|gets)\b/, tier);
+    assert.match(metaVerdictSentence(tier, 'X', 70, 30, false), /\b(rave|earns|say|are|gets)\b/, tier);
+  }
+});
+
+test('the closed answer follows each market\'s Critical Gold line', () => {
+  const worth = (category, score) => faqs({ category, status: 'closed', ...scored(score) }).find((f) => /worth seeing/.test(f.question)).answer;
+  assert.match(worth('broadway', 83), /^Absolutely, .*rave reviews/);
+  assert.match(worth('broadway', 82), /^Yes, /);
+  assert.match(worth('west-end', 84), /^Yes, /);
+  assert.match(worth('west-end', 85), /^Absolutely, /);
+  assert.match(worth('tour', 90), /This tour has closed\.$/);
+});
+
+test('a closed show offers no tickets in its Google data, even with old ticket links', () => {
+  const schema = (status) => generateShowSchema({ id: 'x', slug: 'x', title: 'X', category: 'broadway', type: 'musical', venue: 'Shubert Theatre', openingDate: '2025-10-01', status, ticketLinks: [{ platform: 'Telecharge', url: 'https://www.telecharge.com/x', priceFrom: 59 }] });
+  assert.equal(schema('closed').offers, undefined);
+  assert.equal(schema('open').offers?.length, 1);
 });
