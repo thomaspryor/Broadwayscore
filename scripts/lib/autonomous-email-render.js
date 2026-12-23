@@ -22,6 +22,7 @@
 const { CHECK_NAME: AUTOFIX_EFFECTIVENESS_CHECK_NAME } = require('./autofix-effectiveness.js');
 const { BSC_DAILY_TITLE_PREFIX } = require('./autofix-filed-marker.js');
 const { splitHealthByAudience, classifyHealthCheck } = require('./digest-audience.js');
+const { rowRecord, justConfirmed, QUIET_DAYS } = require('./health-row-history.js');
 const { isSettling, SETTLE_HOURS, LEGACY_SEED, reportableCleared } = require('./health-first-seen.js');
 
 function esc(s) {
@@ -827,6 +828,8 @@ function buildOwnerView({
   // BRO-9530: every still-open row by its message-free line, so a row whose open text is built from
   // its message (critic names, counts) still blocks a same-name sibling from "cleared".
   const openStatic = new Set();
+  // BRO-9840: how many separate times this row has appeared; only a returning row says so.
+  const returnsOf = (name) => { const rec = rowRecord(health && health.rowHistory, name); return rec && rec.times > 1 ? { times: rec.times, firstEver: shortDateET(rec.firstEver) } : {}; };
   for (const [severity, list] of [['error', split.visitors.errors], ['warn', split.visitors.warns]]) {
     for (const r of list) {
       openStatic.add(plainHealthLine(r.name));
@@ -839,7 +842,7 @@ function buildOwnerView({
       const handled = !!fix && OWNER_HANDLED_STATES.has(fix.state) && !(fix.state === 'watching' && severity === 'error');
       const seenAt = realFirstSeen(r.firstSeen);
       const item = {
-        name: r.name, plain, severity, handled, since: seenAt ? shortDateET(seenAt) : null,
+        name: r.name, plain, severity, handled, ...returnsOf(r.name), since: seenAt ? shortDateET(seenAt) : null,
         sinceDays: seenAt ? Math.max(0, Math.floor((nowMs - Date.parse(seenAt)) / 86400000)) : null, status: loginRow ? 'needs your login: only you can fix this' : ownerFixStatus(r, autofixRows, loopDead),
         ...(loginRow ? { loginSource: true, fixUrl: r.fixUrl || null } : {}),
         kind: !handled ? null : fix.state === 'watching' ? 'watching' : fix.state === 'file-next-run' ? 'nextRun' : fix.state === 'acknowledged' ? 'acknowledged' : 'ticket',
@@ -869,16 +872,24 @@ function buildOwnerView({
     if (byPlain.has(plain) || openStatic.has(plainHealthLine(c.name)) || clearedNames.includes(plain)) continue;
     clearedNames.push(plain);
   }
+  // BRO-9840: rows whose quiet wait ended in the last day.
+  const confirmedFixed = [];
+  for (const v of Object.values((health && health.rowHistory) || {})) {
+    if (!v || !v.name || !justConfirmed(health.rowHistory, v.name, nowMs)) continue;
+    const plain = plainHealthLine(v.name);
+    if (!byPlain.has(plain) && !openStatic.has(plain) && !confirmedFixed.includes(plain)) confirmedFixed.push(plain);
+  }
   return {
     siteState,
     settling,
     cleared: clearedNames,
+    confirmedFixed,
     isMonday: isMondayET(nowMs),
     visitorItems,
     visitorHandled: handledItems.length,
     // BRO-9530 (Tom, Dec 18: "Are these actually getting fixed?"): the handled rows by name and age,
     // so a problem that has sat for weeks is visible instead of hidden in a count.
-    visitorHandledItems: handledItems.map((i) => ({ plain: i.plain, since: i.since, sinceDays: i.sinceDays, kind: i.kind })),
+    visitorHandledItems: handledItems.map((i) => ({ plain: i.plain, times: i.times, firstEver: i.firstEver, since: i.since, sinceDays: i.sinceDays, kind: i.kind })),
     visitorHandledWatching: handledItems.filter((i) => i.kind === 'watching').length,
     visitorHandledAcknowledged: handledItems.filter((i) => i.kind === 'acknowledged').length,
     visitorHandledNextRun: handledItems.filter((i) => i.kind === 'nextRun').length,
@@ -937,6 +948,14 @@ function settlingLine(n) {
   return `${n} possible ${one ? 'problem' : 'problems'} showed up in the last day or two. ${one ? 'It is' : 'They are'} not listed yet because most clear on their own; any still there after 3 days gets a fix started automatically.`;
 }
 
+// BRO-9840: tells a problem that keeps coming back from a new one. PURE.
+function returnNote(i) {
+  if (!(i.times > 1)) return '';
+  const t = i.times % 100;
+  const suffix = t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[t % 10] || 'th');
+  return `${i.times}${suffix} time since ${i.firstEver}`;
+}
+
 // BRO-9530: the problems that already have a fix ticket, one line each with how long they have
 // been there, so a fix that is not moving shows (an item there a week or more is marked "taking a while"). PURE.
 function renderHandledList(view) {
@@ -948,7 +967,7 @@ function renderHandledList(view) {
   const rest = all.length - items.length;
   // No first-seen date means the age is unknown: say nothing rather than "today".
   const when = (i) => (!i.since || i.sinceDays == null ? '' : i.sinceDays >= 1 ? `since ${i.since}` : 'since today');
-  return `<div style="margin:0 0 12px;">${items.map((i) => `<div style="font-size:13px;color:#333;margin:0 0 4px;">• ${esc(i.plain)}${when(i) ? ` <span style="color:${old(i) ? '#92400e' : '#555'};">(${esc(when(i))}${old(i) ? ', taking a while' : ''})</span>` : ''}</div>`).join('')}${rest > 0 ? `<div style="font-size:12px;color:#555;">+${rest} more in the attached report</div>` : ''}</div>`;
+  return `<div style="margin:0 0 12px;">${items.map((i) => `<div style="font-size:13px;color:#333;margin:0 0 4px;">• ${esc(i.plain)}${when(i) || i.times ? ` <span style="color:${old(i) || i.times ? '#92400e' : '#555'};">(${esc([when(i), old(i) ? 'taking a while' : '', returnNote(i)].filter(Boolean).join(', '))})</span>` : ''}</div>`).join('')}${rest > 0 ? `<div style="font-size:12px;color:#555;">+${rest} more in the attached report</div>` : ''}</div>`;
 }
 
 function renderVisitorItems(view) {
@@ -956,7 +975,7 @@ function renderVisitorItems(view) {
   const rest = view.visitorItems.length - shown.length;
   // A dead loop gives every row the same status; say it once, not per row.
   return shown.map((i) => `<div style="margin:0 0 5px;">
-        <div style="font-size:13px;color:#333;">• ${esc(i.plain)}${i.since && i.sinceDays >= 1 ? ` <span style="font-size:11px;color:#777;">(since ${esc(i.since)})</span>` : ''}</div>
+        <div style="font-size:13px;color:#333;">• ${esc(i.plain)}${(i.since && i.sinceDays >= 1) || i.times ? ` <span style="font-size:11px;color:#777;">(${esc([i.since && i.sinceDays >= 1 ? `since ${i.since}` : '', returnNote(i)].filter(Boolean).join(', '))})</span>` : ''}</div>
         ${i.loginSource ? `<div style="font-size:11px;color:#92400e;margin:1px 0 0 12px;">${esc(i.status)}${i.fixUrl ? ` · <a href="${esc(i.fixUrl)}" style="color:#1d4ed8;">fix it here</a>` : ''}</div>` : view.loopDead ? '' : `<div style="font-size:11px;color:#777;margin:1px 0 0 12px;">${esc(i.status)}</div>`}
       </div>`).join('')
     + (rest > 0 ? `<div style="font-size:11px;color:#777;margin-top:4px;">+${rest} more (listed under Technical details)</div>` : '')
@@ -1024,7 +1043,11 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
   // BRO-7040: one line for what cleared (only things this email could have
   // shown), and one small line for warnings still inside the 48h hold.
   if (view.cleared && view.cleared.length) {
-    parts.push(`<p style="font-size:13px;color:#15803d;margin:0 0 6px;"><b>Cleared since yesterday:</b> ${esc(view.cleared.slice(0, 4).join('; '))}${view.cleared.length > 4 ? ` (+${view.cleared.length - 4} more)` : ''}.</p>`);
+    // BRO-9840: gone for a morning is not fixed. Each counts only after QUIET_DAYS without coming back.
+    parts.push(`<p style="font-size:13px;color:#444;margin:0 0 6px;"><b>Gone since yesterday, not counted as fixed yet:</b> ${esc(view.cleared.slice(0, 4).join('; '))}${view.cleared.length > 4 ? ` (+${view.cleared.length - 4} more)` : ''}. A problem counts as fixed after ${QUIET_DAYS} days without coming back.</p>`);
+  }
+  if (view.confirmedFixed && view.confirmedFixed.length) {
+    parts.push(`<p style="font-size:13px;color:#15803d;margin:0 0 6px;"><b>Fixed, ${QUIET_DAYS} days without coming back:</b> ${esc(view.confirmedFixed.slice(0, 4).join('; '))}${view.confirmedFixed.length > 4 ? ` (+${view.confirmedFixed.length - 4} more)` : ''}.</p>`);
   }
   if (view.settling > 0) {
     parts.push(`<p style="font-size:12px;color:#555;margin:0 0 12px;">${esc(settlingLine(view.settling))}</p>`);

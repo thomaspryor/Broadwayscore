@@ -54,6 +54,7 @@ const { landedShas, CASES_COVERED_BRIEF } = require('./lib/root-cause-cases-cove
 const ROOT = path.join(__dirname, '..');
 const SNAPSHOT = path.join(ROOT, 'data/audit/recurrence-classes.json');
 const LEDGER = path.join(ROOT, 'data/audit/alert-ledger.json');
+const HEALTH_SNAPSHOT = path.join(ROOT, 'data/audit/health-digest-snapshot.json');
 // BRO-7375: reviews the first pass did not get (grade-openings.js keeps the history).
 // Read-only inputs (grade-openings.js writes them); joined from a dir so the
 // orphaned-audit-write lint does not take them for writes.
@@ -1028,6 +1029,40 @@ function caseTimesFrom(cards, snap) {
   return byKey;
 }
 
+/**
+ * BRO-9840. A health row's card now stays open while the row has to stay gone, so a return files no new
+ * card and the class would look quiet and its fix "held". Each return that no card marks is dated here.
+ * Only case times and last-seen dates are touched: never the card lists, so nothing here can become a
+ * root card, a Linear id or part of a recurring count. Only classes the detector already knows. PURE.
+ * @returns {number} returns added
+ */
+function addRowReturns(snap, caseTimesByKey, cards, history, nowMs = Date.now(), subjects = loadSubjects()) {
+  const { quietRuleApplies } = require('./lib/health-row-history.js');
+  snap.lastSeenByKey = snap.lastSeenByKey || {};
+  const known = new Set([...(snap.knownKeys || []), ...Object.keys(snap.lastSeenByKey || {}), ...Object.keys(caseTimesByKey)]);
+  const filed = {};
+  const keyOf = (title, description) => rc.cardClassKey({ title, description }, { subjects });
+  for (const c of cards || []) { if (!c || !c.title) continue; const k = keyOf(c.title, c.description); if (k) (filed[k] = filed[k] || []).push(Date.parse(c.createdAt)); }
+  let added = 0;
+  for (const v of Object.values(history || {})) {
+    if (!v || !v.name || !Array.isArray(v.ep) || !quietRuleApplies(v.name)) continue;
+    const key = keyOf(`BSC Daily: ${v.name}`);
+    if (!known.has(key)) continue;
+    for (const [from, to] of v.ep.slice(1)) {
+      const t = Date.parse(from);
+      // A warning gets its card up to 3 days after it appears; allow the length of the appearance plus that.
+      if (nowMs - t > WINDOW_DAYS * DAY || (filed[key] || []).some((x) => x >= t - DAY && x <= Date.parse(to) + 4 * DAY)) continue;
+      const owner = (snap.classes || []).find((c) => c.key === key || (c.mergedFrom || []).includes(key));
+      for (const k of new Set([key, owner && owner.key].filter(Boolean))) {
+        (caseTimesByKey[k] = caseTimesByKey[k] || []).push(t);
+        if (!(Date.parse(snap.lastSeenByKey[k]) >= t)) snap.lastSeenByKey[k] = from;
+      }
+      added++;
+    }
+  }
+  return added;
+}
+
 /** BRO-9301: keep one fixOutcomes point per week (Monday, UTC), the newest 8. PURE. */
 function withFixOutcomesHistory(prevHistory, outcomes, nowMs = Date.now()) {
   const d = new Date(nowMs);
@@ -1172,13 +1207,19 @@ async function main() {
   const smp = readJson(SAMPLE_FILE);
   if (smp && smp.generatedAt) snap.sample = { generatedAt: smp.generatedAt, graded: smp.graded, rootCause: smp.rootCause, spot: smp.spot, share: smp.share, calibrationOk: smp.calibrationOk !== false };
   let handbacks = [];
+  const caseTimes = caseTimesFrom(cards, snap);
+  if (!input) {
+    try {
+      const n = addRowReturns(snap, caseTimes, cards, require('./lib/health-row-history.js').historyOf(readJson(HEALTH_SNAPSHOT)), now);
+      console.log(`row returns with no new card: ${n} counted as cases`);
+    } catch (e) { console.warn(`[recurrence] row history not read (${e.message}); returns on open cards are not counted this run`); }
+  }
   // BRO-9301: did the fixes hold? Fail-soft: a failed read keeps last run's numbers, marked stale.
   if (!input) {
     try {
       // A hard deadline: --apply has 240s in CI and timed out before (BRO-8426).
       const roots = await Promise.race([fetchRootCardsWithComments(),
         new Promise((_, rej) => { const t = setTimeout(() => rej(new Error('took over 45s')), 45000); t.unref(); })]);
-      const caseTimes = caseTimesFrom(cards, snap);
       const fo = fixOutcomes(roots, snap, now, caseTimes);
       handbacks = failedFixHandbacks(roots, snap, caseTimes);
       snap.fixOutcomes = { ...fo, at: new Date(now).toISOString() };
@@ -1220,6 +1261,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-  fixOutcomes, failedFixHandbacks, handBackFailedFixes, fixAttemptTimes, caseTimesFrom, quietDaysForSlug, withFixOutcomesHistory, fetchRootCardsWithComments,
+  fixOutcomes, failedFixHandbacks, handBackFailedFixes, fixAttemptTimes, caseTimesFrom, addRowReturns, quietDaysForSlug, withFixOutcomesHistory, fetchRootCardsWithComments,
   earlySnapshot, applyRefusal, fetchCards, fetchRootCards, loadFilesById, fixCardFiles, ROOT_LOOKUP_SINCE,
   sample, alreadyNoted, freshCaseIds, loadSubjects, retiredRootKeys, readableName, statusComment, buildSnapshot, missesFromGrades, missCardTitle, missCardDescription, firstPassCoverageLine, backtest, rootCardTitle, rootCardDescription, slugOf, checkClass, checkAll, earliestClassPass, earliestPassForArgv, QUIET_DAYS_BY_CLASS, quietDaysFor, openingsSince, gradedOpeningsFrom };

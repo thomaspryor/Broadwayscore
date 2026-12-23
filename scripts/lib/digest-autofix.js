@@ -625,6 +625,7 @@ function planAutofix({ health, extraIssues = [], tasks = [], today, queued } = {
       row.firstSeen = validFirstSeen(r.firstSeen);
       if (fromHealth.has(r)) row.fromHealth = true;
       if (healthErrors.has(r)) row.healthError = true;
+      row.record = rowRecord(health && health.rowHistory, r.name); // BRO-9840
       planRows.push(row);
       continue;
     }
@@ -704,6 +705,7 @@ function planAutofix({ health, extraIssues = [], tasks = [], today, queued } = {
 const { rowAbsentCheckCmd, alertAbsentCheckCmd, sanitizeRowText } = require('./health-row-check-cmd.js');
 const { CONDITION_PREFIX: LAND_CONDITION_PREFIX } = require('./land-alert.js');
 const { testIdMarker } = require('./test-identity.js');
+const { rowRecord, QUIET_DAYS } = require('./health-row-history.js');
 
 // BRO-6475: what a folded row's affected items are. The "<condition> on <X>"
 // fold is shape-based, so land.yml's "Landing blocked: <gate> red on <land ref>"
@@ -736,6 +738,19 @@ function affectedNoun(affected) {
 // "Done" once the first show clears while the rest are still flagged — the
 // single-row branch below (row.affected absent/length<=1) is BYTE-IDENTICAL
 // to before this change.
+/** BRO-9840: what a worker must know about a problem earlier fixes did not stop. [] for a first appearance. */
+function returnHistoryLines(row) {
+  const rec = row.record;
+  if (!rec || rec.times < 2) return [];
+  const spans = rec.episodes.slice(-8).map(([a, b]) => (a.slice(0, 10) === b.slice(0, 10) ? a.slice(0, 10) : `${a.slice(0, 10)} to ${b.slice(0, 10)}`));
+  return [
+    '## This problem keeps coming back',
+    `It has appeared ${rec.times} separate times since ${rec.firstEver.slice(0, 10)}: ${spans.join('; ')}. Earlier cards closed when it went quiet for a day.`,
+    `Clearing today's rows by hand is not a fix. Find the earlier cards (\`node scripts/linear-brain.js find "${row.title.replace(/["`$\\]/g, '')}"\`), say why their fix missed this return, and fix what lets new cases appear.`,
+    '',
+  ];
+}
+
 function buildCardNotes(row) {
   const affected = Array.isArray(row.affected) && row.affected.length > 1 ? row.affected : null;
   const name = sanitizeRowText(row.name);
@@ -753,6 +768,7 @@ function buildCardNotes(row) {
         ? `land.yml's landing alert (\`scripts/lib/land-alert.js\`) reports "${name}": ${message || '(no detail message)'}`
         : `The daily health check (\`node scripts/health-check.js\`) reports an issue named "${name}": ${message || '(no detail message — reproduce locally for specifics)'}`,
       '',
+      ...returnHistoryLines(row),
       '## Evidence',
       landing
         ? `Auto-filed by the morning digest (Digest v3, owner mandate 2026-08-02: fix automatically, never ask) from land.yml's alert; the message above is the alert's own text.`
@@ -774,7 +790,7 @@ function buildCardNotes(row) {
         ? `\`${row.verifyCmd}\` passes.`
         : row.affected && row.affected[0] && row.affected[0].conditionKey
         ? `\`${alertAbsentCheckCmd(row.affected[0].conditionKey)}\` passes — i.e. the alert condition for "${name}" is no longer open.`
-        : `\`${rowAbsentCheckCmd(row.name)}\` passes — i.e. the daily health check no longer lists "${name}" among errors or warnings.`,
+        : `\`${rowAbsentCheckCmd(row.name)}\` passes — i.e. the daily health check no longer lists "${name}" among errors or warnings${isVisitorFacingRow(row) ? `, and it has stayed gone for ${QUIET_DAYS} days. Until then the check exits 3 and names the RECHECK-AFTER date to pause with` : ''}.`,
       // BRO-7102 item 4: lets the alert router's test filers find this card.
       // Never on a fold (affected[], even a one-item fold): a fold card can grow to
       // many tests, and runAutofix never searches the marker for one.

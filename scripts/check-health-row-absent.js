@@ -30,8 +30,11 @@
  * whitespace with no quote parsing, and the safe-form regex in
  * autonomous-triage-core.js constrains args to a single [A-Za-z0-9_-] token.
  *
+ * BRO-9840: a visitor-facing row must also have stayed gone for 21 days (scripts/lib/health-row-history.js).
+ * One quiet morning is not a fix: 98 of 159 cards closed that way came back. Until then this exits 3.
+ *
  * Exit codes: 0 row absent (fixed) · 1 row present · 2 usage/decode error
- *             3 snapshot missing/stale, or (--live) cannot verify in this
+ *             3 absent but not for long enough yet, snapshot missing/stale, or (--live) cannot verify in this
  *             environment
  */
 
@@ -58,6 +61,33 @@ const MAX_AGE_H = 48;
 
 function b64urlDecode(s) {
   return Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+}
+
+function readSnapshot() {
+  try { return JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')); } catch { return null; }
+}
+
+/** True (and says until when) while an absent visitor-facing row has not been gone long enough. */
+function stillWaiting(row, snap) {
+  const { historyOf, quietWait, recheckDay, isoDay, QUIET_DAYS } = require('./lib/health-row-history.js');
+  const wait = quietWait(historyOf(snap), row);
+  if (!wait) return false;
+  console.error(`[check-health-row-absent] TOO EARLY: "${row}" is ${wait.measuredGone ? 'gone' : 'not listed, but the newest check did not confirm it is gone'}, and was last listed ${isoDay(wait.lastSeenMs)} (seen ${wait.times} separate time(s) since ${wait.firstEver.slice(0, 10)}). `
+    + `It counts as fixed after ${QUIET_DAYS} days without coming back. Land the root fix, then pause the card with RECHECK-AFTER: ${recheckDay(wait)}`);
+  return true;
+}
+
+/** For scripts/lib/recheck-earliest-pass.js: null while the row is present (waiting alone will not clear it). */
+function earliestPassForArgv(argv, nowMs = Date.now()) {
+  const at = argv.indexOf('--row-b64');
+  if (at === -1 || !argv[at + 1]) return null;
+  const row = b64urlDecode(argv[at + 1]);
+  const { historyOf, quietWait, historyKey, QUIET_DAYS } = require('./lib/health-row-history.js');
+  const snap = readSnapshot();
+  if (!snap || !(nowMs - Date.parse(snap.generatedAt) <= MAX_AGE_H * 36e5)) return null; // cannot tell whether it is present
+  const listed = [...(snap.errors || []), ...(snap.warns || []), ...(snap.queued || [])].some((r) => r && historyKey(r.name || r.title) === historyKey(row));
+  const wait = listed ? null : quietWait(historyOf(snap), row, nowMs);
+  return wait ? { atMs: wait.quietUntilMs, why: `the problem must stay gone for ${QUIET_DAYS} days and was last listed ${new Date(wait.lastSeenMs).toISOString().slice(0, 10)}` } : null;
 }
 
 async function main(argv) {
@@ -107,6 +137,7 @@ async function main(argv) {
       console.error(`[check-health-row-absent] --live FAIL: "${row}" still flagged (${probe.matched.status}): ${probe.matched.message}`);
       return 1;
     }
+    if (stillWaiting(row, readSnapshot())) return 3;
     console.log(`[check-health-row-absent] --live PASS: "${row}" absent from the live check run (${probe.generatedAt})`);
     return 0;
   }
@@ -156,6 +187,7 @@ async function main(argv) {
     console.error(`[check-health-row-absent] FAIL: "${row}" still listed in the ${snap.generatedAt} health snapshot`);
     return 1;
   }
+  if (stillWaiting(row, snap)) return 3;
   console.log(`[check-health-row-absent] PASS: "${row}" absent from the ${snap.generatedAt} health snapshot`);
   return 0;
 }
@@ -166,4 +198,4 @@ if (require.main === module) {
     (err) => { console.error(`[check-health-row-absent] crashed: ${err.stack || err.message}`); process.exit(3); }
   );
 }
-module.exports = { main, MAX_AGE_H };
+module.exports = { main, MAX_AGE_H, earliestPassForArgv };

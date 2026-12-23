@@ -39,6 +39,7 @@ const { execSync, execFileSync } = require('child_process');
 const { getTodayJsonlPath } = require('./lib/exclusion-logger');
 const { classifyHealthCheck } = require('./lib/digest-audience');
 const { updateFirstSeen } = require('./lib/health-first-seen');
+const { updateRowHistory, historyOf } = require('./lib/health-row-history');
 const { computeCommercialModelDriftStatus } = require('./lib/commercial-model-drift');
 const { checkBizOgCoverage, RENDER_HINT: BIZ_OG_RENDER_HINT } = require('./lib/audit-biz-og-coverage');
 const { fitCheckStatus: waltzFitCheckStatus } = require('./lib/waltz-model-fit');
@@ -6354,6 +6355,7 @@ async function sendEmailDigest(results, history, workflowSummary, autoFixResults
     // BRO-7040: rows that left the list since the last run, for the digest's
     // single "Cleared since yesterday" line. {name: {at, firstSeen, status}}
     cleared: history.cleared || {},
+    rowHistory: history.rowHistory || undefined, // BRO-9840
     // owner-alert-router's disposition='digest' queue (ship-check finding,
     // card #364): whatever it held only ever reaches the owner if it's
     // carried here. Losing it would silently reintroduce the exact bug card
@@ -6829,6 +6831,8 @@ async function main() {
     history.firstSeen = fs2.firstSeen;
     history.cleared = fs2.cleared;
     history.openStatus = fs2.openStatus;
+    // BRO-9840: every appearance of every row, so a problem that comes back is never read as fixed.
+    history.rowHistory = updateRowHistory(historyOf(history), allResults, history.lastRun);
   }
   saveHistory(history);
 
