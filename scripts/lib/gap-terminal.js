@@ -186,7 +186,8 @@ function paywallRouteEvidence(tries, routes) {
 }
 
 // Skip reasons where the route would run again after a switch or a credential comes back: never a write-off.
-const REOPENABLE_SKIPS = new Set(['adapter_nightly_off', 'no_paid_tier', 'no_free_tier', 'browser_unavailable']);
+// BRO-8949: no_free_tier / paid_tier_host_skipped are host config (gap-open-disposition), not reopenable by a switch or credential.
+const REOPENABLE_SKIPS = new Set(['adapter_nightly_off', 'no_paid_tier', 'browser_unavailable']);
 // Skip reasons that mean the route was actually run until a rule stopped it (not config).
 const TRIED_TO_THE_END = new Set(['route_exhausted', 'url_find_exhausted', 'abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached']);
 

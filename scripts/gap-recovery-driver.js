@@ -197,6 +197,7 @@ function planCandidates({ dir, shows, outlets, ledgerIndex, runGates }) {
       hasAnyAdapter: !!require('./lib/browser-outlet-adapters').adapterFor(review.outletId),
       freeTierOk: !review.url || require('./lib/scraper').freeTiersForUrl(review.url).length > 0,
       paidTierOk: !review.url || require('./lib/scraper').paidTierAvailable(review.url),
+      paidTierHostSkipped: !!review.url && require('./lib/scraper').paidTierSkipReason(review.url) === 'host_skipped', // BRO-8949
       // An unknown show date counts as 'recent' for ordering, but such shows
       // are often old: do not take ARCHIVE away from them.
       recency: row.dateKnown === false ? null : row.recency,
