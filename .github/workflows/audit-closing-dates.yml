@@ -35,13 +35,16 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          # The job can run 30 min and ends by pushing a ledger commit: a depth-1
+          # clone cannot rebase once main has moved on (BRO-2388).
+          fetch-depth: 300
 
       - name: Checkout core data
         uses: ./.github/actions/checkout-core-data
@@ -59,6 +62,11 @@ jobs:
 
       - name: Setup Playwright
         uses: ./.github/actions/setup-playwright
+
+      # BRO-7976: what was already wrong before this job touched anything, so one
+      # bad row elsewhere cannot throw away this job's edits (validate-core-push.js).
+      - name: Record data errors that were there before this run
+        run: node scripts/validate-core-push.js --baseline
 
       - name: Snapshot pre-audit closingDates (rollback baseline)
         run: |
@@ -108,8 +116,8 @@ jobs:
           # on this step succeeding (see `if: success()` below), so a failed
           # validation skips the push entirely — the next run starts from a
           # clean baseline.
-          if ! node scripts/validate-data.js 2>&1 | tail -30; then
-            echo "::error::validate-data.js failed after audit — reverting shows.json"
+          if ! node scripts/validate-core-push.js; then
+            echo "::error::validation failed after audit — reverting shows.json"
             if [ -f /tmp/core-data-checkout/shows.json ]; then
               cp -f /tmp/core-data-checkout/shows.json data/shows.json
               echo "Restored data/shows.json from /tmp/core-data-checkout/"

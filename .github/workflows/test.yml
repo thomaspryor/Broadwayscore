@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/validate-core-push.js' # BRO-7976: scripts/lib/core-push-gate.test.mjs spawns it
       - 'data/collections.json' # BRO-9163: scripts/lib/collection-tally.test.mjs reads it
       - 'scripts/cron-redispatch.js' # BRO-8882: scripts/lib/re-dispatcher.test.mjs spawns it (--dry-run)
       - 'scripts/visual-compare.mjs' # BRO-9346: scripts/visual-compare.test.mjs covers it; the thread visual-show gate reads its ledger

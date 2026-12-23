@@ -22,8 +22,10 @@
 const { splitUnquoted } = require('./shell-split-unquoted.js');
 
 // An actual invocation, not a mention in an echo/comment.
-const VALIDATE_RE = /\bnode\s+(?:[\w./-]*\/)?validate-data\.js\b/;
-const INLINE_HANDLED_RE = /\bif\s+node\s+(?:[\w./-]*\/)?validate-data\.js\b/;
+// validate-core-push.js is validate-data.js with a before/after comparison
+// (BRO-7976); its --baseline step only records and gates nothing.
+const VALIDATE_RE = /\bnode\s+(?:[\w./-]*\/)?(?:validate-data\.js\b|validate-core-push\.js\b(?!\s+--baseline))/;
+const INLINE_HANDLED_RE = /\bif\s+node\s+(?:[\w./-]*\/)?(?:validate-data|validate-core-push)\.js\b/;
 // A non-zero exit inside the step (e.g. the else branch of an inline if).
 const HARD_EXIT_RE = /\bexit\s+(?:[1-9]|"?\$)/;
 
@@ -310,7 +312,7 @@ function unscannableWorkflows(dir, fs = require('fs'), path = require('path')) {
   const files = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).sort();
   return files.filter((f) => {
     const text = fs.readFileSync(path.join(dir, f), 'utf8');
-    if (!/validate-data\.js/.test(text)) return false;
+    if (!/validate-(?:data|core-push)\.js/.test(text)) return false;
     return !parseJobs(text).some((j) => j.steps && j.steps.length);
   });
 }

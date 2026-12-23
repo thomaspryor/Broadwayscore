@@ -37,7 +37,7 @@ jobs:
   detect:
     name: Run OB closing-date detector
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     steps:
       - name: Checkout repository
@@ -58,6 +58,11 @@ jobs:
 
       - uses: ./.github/actions/setup-node
 
+      # BRO-7976: what was already wrong before this job touched anything, so one
+      # bad row elsewhere cannot throw away this job's edits (validate-core-push.js).
+      - name: Record data errors that were there before this run
+        run: node scripts/validate-core-push.js --baseline
+
       - name: Run detector
         env:
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
@@ -70,15 +75,14 @@ jobs:
 
       - name: Validate shows.json before push (rollback on failure)
         run: |
-          # pipefail is load-bearing: GitHub's default shell is `bash -e {0}`,
-          # so `node validate-data.js | tail -30` reports TAIL's exit status and
-          # a failed validation would sail through as success.
-          set -o pipefail
+          # Never pipe this: GitHub's default shell is `bash -e {0}`, so
+          # `node ... | tail -30` reports TAIL's exit status and a failed
+          # validation would sail through as success.
           # The detector can now write shows.json. If it produced something
           # invalid, restore the pristine core-data copy and fail before the
           # push steps run.
-          if ! node scripts/validate-data.js 2>&1 | tail -30; then
-            echo "::error::validate-data.js failed after detector — reverting shows.json"
+          if ! node scripts/validate-core-push.js; then
+            echo "::error::validation failed after detector — reverting shows.json"
             if [ -f /tmp/core-data-checkout/shows.json ]; then
               cp -f /tmp/core-data-checkout/shows.json data/shows.json
               echo "Restored data/shows.json from /tmp/core-data-checkout/"
