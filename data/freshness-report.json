@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-23T06:19:43.999Z",
+  "generatedAt": "2026-12-23T13:50:07.935Z",
   "summary": {
     "totalShows": 6553,
     "openShows": 331,
-    "closedShows": 5641
+    "closedShows": 5643
   },
   "grosses": {
     "lastUpdated": "2026-12-22T20:46:55.732Z",
@@ -445,6 +445,12 @@
     {
       "id": "vape-the-grease-parody-regional-2026",
       "title": "Vape! The Grease Parody",
+      "closingDate": "2027-01-03",
+      "daysLeft": 11
+    },
+    {
+      "id": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+      "title": "The Nutcracker And The Mouse King",
       "closingDate": "2027-01-03",
       "daysLeft": 11
     },
@@ -1152,24 +1158,6 @@
         ]
       },
       {
-        "id": "los-soles-truncos-off-broadway-2025",
-        "title": "Los soles truncos",
-        "issues": [
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_age_rec",
-            "severity": "low"
-          },
-          {
-            "type": "no_closing_date",
-            "severity": "info"
-          }
-        ]
-      },
-      {
         "id": "drunk-romeo-and-juliet-off-broadway-2025",
         "title": "Drunk Romeo & Juliet",
         "issues": [
@@ -1486,24 +1474,6 @@
           {
             "type": "missing_age_rec",
             "severity": "low"
-          }
-        ]
-      },
-      {
-        "id": "the-magicians-table-off-west-end-2026",
-        "title": "The Magicians Table",
-        "issues": [
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_age_rec",
-            "severity": "low"
-          },
-          {
-            "type": "no_closing_date",
-            "severity": "info"
           }
         ]
       },
@@ -2319,10 +2289,6 @@
         "id": "spring-awakening-off-broadway-2026",
         "title": "Spring Awakening",
         "issues": [
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
           {
             "type": "missing_age_rec",
             "severity": "low"
@@ -4952,10 +4918,6 @@
         "title": "Degenerates",
         "issues": [
           {
-            "type": "missing_synopsis",
-            "severity": "high"
-          },
-          {
             "type": "missing_cast",
             "severity": "medium"
           },
@@ -5170,6 +5132,36 @@
         ]
       },
       {
+        "id": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "title": "The Nutcracker And The Mouse King",
+        "issues": [
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "tickets_official_site_only",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_runtime",
+            "severity": "low"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
         "id": "annie-regional-2026-drury-lane-oakbrook",
         "title": "Annie",
         "issues": [
@@ -5245,10 +5237,6 @@
           },
           {
             "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_creative",
             "severity": "medium"
           },
           {
@@ -5387,10 +5375,6 @@
           },
           {
             "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_creative",
             "severity": "medium"
           },
           {
@@ -5579,6 +5563,40 @@
         "id": "my-fair-lady-regional-2026",
         "title": "My Fair Lady",
         "issues": [
+          {
+            "type": "missing_runtime",
+            "severity": "low"
+          },
+          {
+            "type": "missing_age_rec",
+            "severity": "low"
+          }
+        ]
+      },
+      {
+        "id": "the-secret-diary-of-mrs-santa-off-broadway-2026",
+        "title": "The Secret Diary of Mrs. Santa",
+        "issues": [
+          {
+            "type": "poster_from_fallback",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_hero",
+            "severity": "medium"
+          },
+          {
+            "type": "tickets_official_site_only",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_cast",
+            "severity": "medium"
+          },
+          {
+            "type": "missing_creative",
+            "severity": "medium"
+          },
           {
             "type": "missing_runtime",
             "severity": "low"
@@ -6770,7 +6788,6 @@
       "missing_age_rec": [
         "The Rocky Horror Show",
         "Galileo",
-        "Los soles truncos",
         "Masquerade",
         "La Breve y Maravillosa Vida de Oscar Wao",
         "The Dead, 1904",
@@ -6785,7 +6802,6 @@
         "ABBA Voyage",
         "Desire Under the Elms",
         "Robin Hood and the Merry Mandem",
-        "The Magicians Table",
         "The Jungle Book",
         "Heated Rivalry: The Unauthorized Musical Parody",
         "Inter Alia",
@@ -6924,6 +6940,7 @@
         "A Christmas Carol",
         "Cygnet's A Magical Holiday",
         "Big Apple Circus",
+        "The Nutcracker And The Mouse King",
         "Annie",
         "Les Miserables",
         "Theater of the Mind",
@@ -6941,6 +6958,7 @@
         "Whispering Jack: The John Farnham Musical",
         "A Beautiful Noise: The Neil Diamond Musical",
         "My Fair Lady",
+        "The Secret Diary of Mrs. Santa",
         "Fiddler on the Roof",
         "Mrs. Doubtfire",
         "Beetlejuice The Musical",
@@ -7107,17 +7125,17 @@
         "A Christmas Carol",
         "Cygnet's A Magical Holiday",
         "Big Apple Circus",
+        "The Nutcracker And The Mouse King",
         "Annie",
         "Les Miserables",
-        "Theater of the Mind",
         "Waiting in the Wings",
         "Saulo García: Parejas Disparejas",
         "Engines and Instruments of Flight: A Fantasia in Three Acts",
-        "The Farce Awakens: Feydeau x 2",
         "A Clockwork Orange: A Play with Music",
         "Trilogies: Triathlon",
         "Taylor Mac: Holiday Sauce",
         "Cult of Love",
+        "The Secret Diary of Mrs. Santa",
         "Beetlejuice The Musical",
         "It’s a Wonderful Life",
         "A Christmas Story",
@@ -7156,7 +7174,6 @@
       "no_closing_date": [
         "Wanted",
         "Singfeld! A Musical About Nothing",
-        "Los soles truncos",
         "La Breve y Maravillosa Vida de Oscar Wao",
         "The Book of Mormon",
         "Les Misérables",
@@ -7166,7 +7183,6 @@
         "Chamber Magic",
         "58th Street",
         "ABBA Voyage",
-        "The Magicians Table",
         "The Traitors: Live Experience",
         "The King’s Ransom",
         "Golden Boy",
@@ -7239,7 +7255,6 @@
         "Saulo García: Parejas Disparejas"
       ],
       "missing_cast": [
-        "Los soles truncos",
         "Drunk Romeo & Juliet",
         "Messy Millie",
         "The Dead, 1904",
@@ -7249,7 +7264,6 @@
         "The Snowman",
         "58th Street",
         "Desire Under the Elms",
-        "The Magicians Table",
         "Heated Rivalry: The Unauthorized Musical Parody",
         "A Christmas Carol",
         "Eurotrash",
@@ -7282,7 +7296,6 @@
         "Miss Bennet: Christmas at Pemberley",
         "Toc Toc",
         "La Gringa",
-        "Spring Awakening",
         "The Conversation",
         "Potted Panto",
         "Come Alive! The Greatest Showman Circus Spectacular",
@@ -7388,6 +7401,7 @@
         "A Christmas Carol",
         "Cygnet's A Magical Holiday",
         "Big Apple Circus",
+        "The Nutcracker And The Mouse King",
         "Annie",
         "Les Miserables",
         "Theater of the Mind",
@@ -7402,6 +7416,7 @@
         "Trilogies: Triathlon",
         "Taylor Mac: Holiday Sauce",
         "Cult of Love",
+        "The Secret Diary of Mrs. Santa",
         "Mrs. Doubtfire",
         "The Lion King",
         "It’s a Wonderful Life",
@@ -7538,6 +7553,7 @@
         "Mexodus",
         "A Christmas Carol",
         "Cygnet's A Magical Holiday",
+        "The Nutcracker And The Mouse King",
         "Annie",
         "13 Going on 30",
         "Theater of the Mind",
@@ -7549,6 +7565,7 @@
         "A Clockwork Orange: A Play with Music",
         "It's a Wonderful Life - A Live Radio Play",
         "Cult of Love",
+        "The Secret Diary of Mrs. Santa",
         "It’s a Wonderful Life",
         "A Christmas Story",
         "Dr. Seuss's How the Grinch Stole Christmas!",
@@ -7616,6 +7633,7 @@
         "A CHRISTMAS CAROL A Musical Ghost Story",
         "A Christmas Carol",
         "Cygnet's A Magical Holiday",
+        "The Nutcracker And The Mouse King",
         "Annie",
         "Les Miserables",
         "Theater of the Mind",
@@ -7630,6 +7648,7 @@
         "Whispering Jack: The John Farnham Musical",
         "A Beautiful Noise: The Neil Diamond Musical",
         "My Fair Lady",
+        "The Secret Diary of Mrs. Santa",
         "Fiddler on the Roof",
         "Mrs. Doubtfire",
         "Beetlejuice The Musical",
@@ -7696,10 +7715,12 @@
         "Mexodus",
         "A Christmas Carol",
         "Cygnet's A Magical Holiday",
+        "The Nutcracker And The Mouse King",
         "Annie",
         "Engines and Instruments of Flight: A Fantasia in Three Acts",
         "It's a Wonderful Life - A Live Radio Play",
         "Cult of Love",
+        "The Secret Diary of Mrs. Santa",
         "It’s a Wonderful Life",
         "A Christmas Story",
         "Lamb's Festival of Christmas",
@@ -7767,6 +7788,7 @@
         "I'll Be Seeing You",
         "13 Going on 30",
         "It's a Wonderful Life - A Live Radio Play",
+        "The Secret Diary of Mrs. Santa",
         "Lamb's Festival of Christmas",
         "Lear",
         "It's A Wonderful Life Live in Chicago",
@@ -7791,7 +7813,6 @@
       "missing_synopsis": [
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
-        "Degenerates",
         "Cygnet's A Magical Holiday",
         "Wilderness Generation",
         "King Philip's Head Is Still On That Pike Just Down The Road"
