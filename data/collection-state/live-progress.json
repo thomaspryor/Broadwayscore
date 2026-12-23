@@ -1,21 +1,26 @@
 {
-  "updatedAt": "2026-12-23T03:17:48.176Z",
-  "processed": 16,
+  "updatedAt": "2026-12-23T03:20:55.697Z",
+  "processed": 26,
   "failed": 300,
-  "successRate": "5.1%",
+  "successRate": "8.0%",
   "tierBreakdown": {
-    "playwright": 6,
+    "playwright": 24,
     "amp": 0,
-    "browserbase": 4,
+    "browserbase": 1,
     "directCookies": 0,
     "scrapingdog": 5,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 28,
-    "archive": 3
+    "archive": 2
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 1,
   "recentActivity": [
+    {
+      "t": "2026-12-23T00:10:49.147Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
     {
       "t": "2026-12-23T00:18:11.900Z",
       "event": "bb-session",
@@ -121,16 +126,10 @@
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-23T03:13:57.712Z",
+      "t": "2026-12-23T03:15:07.362Z",
       "event": "bb-session",
-      "session": "e29fc66c",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-23T03:17:22.267Z",
-      "event": "bb-session",
-      "session": "47b6a6eb",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+      "session": "fe662858",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
