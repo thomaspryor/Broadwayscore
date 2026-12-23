@@ -21,6 +21,10 @@ for (const file of [
   });
 }
 
-test('homepage preload uses the same hero fallback as FeaturedRowServer', () => {
-  assert.match(readFileSync('src/app/page.tsx', 'utf8'), /s\.images\?\.poster\s*\|\|\s*s\.images\?\.thumbnail\s*\|\|\s*s\.images\?\.hero/);
+test('featured-row preloads use the same hero fallback as FeaturedRowServer', () => {
+  // The pages preload through one shared component (BRO-9800), so the order is checked there.
+  assert.match(readFileSync('src/components/PosterPreload.tsx', 'utf8'), /images\?\.poster\s*\|\|\s*images\?\.thumbnail\s*\|\|\s*images\?\.hero/);
+  for (const page of ['src/app/page.tsx', 'src/app/off-broadway/page.tsx', 'src/app/west-end/page.tsx']) {
+    assert.match(readFileSync(page, 'utf8'), /<PosterPreload shows=/, page);
+  }
 });
