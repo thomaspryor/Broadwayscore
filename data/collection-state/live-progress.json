@@ -1,39 +1,21 @@
 {
-  "updatedAt": "2026-12-23T00:01:21.047Z",
-  "processed": 305,
-  "failed": 169,
-  "successRate": "64.3%",
+  "updatedAt": "2026-12-23T00:34:46.577Z",
+  "processed": 369,
+  "failed": 235,
+  "successRate": "61.1%",
   "tierBreakdown": {
-    "playwright": 214,
+    "playwright": 265,
     "amp": 0,
-    "browserbase": 10,
+    "browserbase": 13,
     "directCookies": 4,
-    "scrapingdog": 37,
+    "scrapingdog": 44,
     "scrapingbee": 0,
-    "brightdata": 17,
-    "archiveToday": 14,
-    "archive": 38
+    "brightdata": 20,
+    "archiveToday": 20,
+    "archive": 42
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 4,
   "recentActivity": [
-    {
-      "t": "2026-12-22T18:47:52.305Z",
-      "event": "bb-session",
-      "session": "1b700bdd",
-      "url": "https://www.metrmag.com/latest-reviews/a-christmas-carol-adaptation-by-troy-sieb"
-    },
-    {
-      "t": "2026-12-22T19:40:29.781Z",
-      "event": "bb-session",
-      "session": "2e2509ff",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-22T19:43:44.750Z",
-      "event": "bb-session",
-      "session": "5bc8daf0",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
     {
       "t": "2026-12-22T21:31:06.126Z",
       "event": "bb-session",
@@ -119,6 +101,35 @@
       "event": "bb-session",
       "session": "3f344d1b",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-23T00:04:51.742Z",
+      "event": "bb-session",
+      "session": "923e0648",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-23T00:10:48.851Z",
+      "event": "bb-session",
+      "session": "1a6864ad",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-23T00:10:49.147Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-23T00:18:11.900Z",
+      "event": "bb-session",
+      "session": "2418f7af",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2026-12-23T00:32:32.558Z",
+      "event": "bb-session",
+      "session": "6fd2ec91",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/giant-recoups-broadway-investme"
     }
   ]
 }
