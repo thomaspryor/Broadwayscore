@@ -97,5 +97,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-23T11:54:11.759Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9688-diary-venue",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9688-diary-venue",
+    "description": "land.yml did not land land/bro-9688-diary-venue: the unit-tests-node gate went red at d9a6bf8701. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51326054475",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9688-diary-venue"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "d9a6bf87012b9f9720c5e0798b4bfaaa4e2ec629"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51326054475"
+      }
+    ],
+    "queuedAt": "2026-12-23T12:02:38.520Z"
   }
 ]
