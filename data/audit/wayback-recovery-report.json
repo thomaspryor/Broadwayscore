@@ -1,28 +1,24 @@
 {
-  "totalCandidates": 30,
+  "totalCandidates": 12,
   "cdxFound": 8,
-  "cdxNotFound": 7,
-  "recovered": 7,
+  "cdxNotFound": 1,
+  "recovered": 8,
   "recoveredByTier": {
     "1": 0,
     "2": 0,
-    "3": 7
+    "3": 8
   },
   "recoveredByDomain": {
-    "broadwayworld.com": 1,
-    "musicaltheatrereview.com": 1,
-    "playstosee.com": 1,
-    "slantmagazine.com": 1,
-    "whatsonstage.com": 1,
-    "theatrely.com": 1,
-    "theatermania.com": 1
+    "playstosee.com": 3,
+    "theglobeandmail.com": 4,
+    "dctheatrescene.com": 1
   },
   "tooShort": 0,
   "garbage": 0,
   "wrongShow": 0,
   "archiveTodayRecovered": 0,
-  "errors": 15,
-  "notInArchive": 7,
+  "errors": 3,
+  "notInArchive": 1,
   "domainSkipped": 0,
   "circuitBrokenDomains": []
 }
