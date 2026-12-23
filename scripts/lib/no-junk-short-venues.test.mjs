@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: guards the live shows.json and diary-search output; runs in check-corpus-drift.yml so a bot data commit cannot turn test.yml red.
 // BRO-9688 class guard: a 1-2 char venue in shows.json leaks into diary-search
 // (public/data/diary-search.json `v`). Fails if any such venue reappears.
 import test from 'node:test';
