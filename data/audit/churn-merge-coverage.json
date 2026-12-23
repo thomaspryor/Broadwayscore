@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-23T07:53:12.671Z",
+    "generatedAt": "2026-12-23T11:09:21.344Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -8,10 +8,10 @@
   },
   "summary": {
     "minChurn": 30,
-    "flaggedCount": 8,
+    "flaggedCount": 6,
     "exemptCount": 31,
-    "coveredCount": 37,
-    "highChurnTracked": 76
+    "coveredCount": 35,
+    "highChurnTracked": 72
   },
   "flagged": [
     {
@@ -32,57 +32,49 @@
     },
     {
       "path": "data/audit/bundle-size-history.json",
-      "churn": 34
+      "churn": 35
     },
     {
       "path": "data/audit/indexing-api-usage.json",
-      "churn": 34
-    },
-    {
-      "path": "data/audit/lane-rehearsal-recorded.json",
-      "churn": 30
-    },
-    {
-      "path": "data/show-score-candidates.json",
-      "churn": 30
+      "churn": 33
     }
   ],
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 608
+      "churn": 601
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 208
+      "churn": 206
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 208
+      "churn": 206
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 208
+      "churn": 206
     },
     {
       "path": "data/llm-scoring-runs.json",
-      "churn": 202
+      "churn": 203
     },
     {
       "path": "data/audit/alert-digest-queue.json",
-      "churn": 143
+      "churn": 144
     },
     {
       "path": "public/data/stats-reviews.json",
-      "churn": 130
+      "churn": 127
     },
     {
       "path": "public/opening-night-status.json",
-      "churn": 85
+      "churn": 86
     },
     {
       "path": "data/audit/processed-feedback.json",
-      "churn": 67
+      "churn": 69
     },
     {
       "path": "public/data/shows/cirque-alice-west-end-2026.json",
@@ -93,55 +85,55 @@
       "churn": 52
     },
     {
+      "path": "public/data/shows/the-animals-come-to-the-table-globe-off-west-end-2026.json",
+      "churn": 50
+    },
+    {
       "path": "data/audit/we-gate-proving.json",
       "churn": 49
     },
     {
-      "path": "public/data/shows/the-animals-come-to-the-table-globe-off-west-end-2026.json",
+      "path": "public/data/shows/nutcracker-west-end-2026.json",
       "churn": 49
     },
     {
-      "path": "public/data/shows/galileo-2026.json",
-      "churn": 48
-    },
-    {
-      "path": "public/data/shows/nutcracker-west-end-2026.json",
-      "churn": 48
-    },
-    {
       "path": "public/data/shows/private-jones-off-west-end-2026.json",
-      "churn": 47
+      "churn": 48
     },
     {
       "path": "public/data/shows/tim-and-scrooge-off-broadway-2026.json",
+      "churn": 48
+    },
+    {
+      "path": "public/data/shows/galileo-2026.json",
       "churn": 47
     },
     {
       "path": "public/data/shows/cinderella-west-end-2026.json",
-      "churn": 44
+      "churn": 43
     },
     {
       "path": "public/data/shows/mother-russia-off-west-end-2026.json",
-      "churn": 42
+      "churn": 40
     },
     {
       "path": "public/data/shows/inter-alia-2026.json",
-      "churn": 38
+      "churn": 37
     },
     {
       "path": "public/data/shows/the-kings-ransom-off-west-end-2026.json",
-      "churn": 38
+      "churn": 37
     },
     {
       "path": "public/data/shows/spring-awakening-off-broadway-2026.json",
       "churn": 36
     },
     {
-      "path": "public/data/shows/a-view-from-the-bridge-off-broadway-2026.json",
-      "churn": 35
+      "path": "public/data/shows/taylor-mac-holiday-sauce-off-west-end-2026.json",
+      "churn": 36
     },
     {
-      "path": "public/data/shows/taylor-mac-holiday-sauce-off-west-end-2026.json",
+      "path": "public/data/shows/a-view-from-the-bridge-off-broadway-2026.json",
       "churn": 35
     },
     {
@@ -169,59 +161,64 @@
       "churn": 31
     },
     {
-      "path": "public/data/shows/sherlocks-last-tape-off-west-end-2026.json",
+      "path": "public/data/shows/christmas-carol-goes-wrong-west-end-2026.json",
       "churn": 30
     }
   ],
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 736,
-      "mergeAttr": "union"
-    },
-    {
-      "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 538,
+      "churn": 719,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/stage-latency.jsonl",
-      "churn": 530,
+      "churn": 534,
+      "mergeAttr": "union"
+    },
+    {
+      "path": "data/audit/gemini-usage-ledger.jsonl",
+      "churn": 528,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 443,
+      "churn": 444,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 365,
+      "churn": 362,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 365,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 281,
+      "churn": 362,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/landings.jsonl",
-      "churn": 276,
+      "churn": 279,
       "mergeAttr": "union"
     },
     {
+      "path": "data/audit/cross-show-fingerprint-collisions.json",
+      "churn": 277,
+      "mergeAttr": "ours"
+    },
+    {
       "path": "data/audit/opening-night-completeness-state.json",
-      "churn": 249,
+      "churn": 247,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/collection-state/scoring-progress.json",
+      "churn": 219,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/live-progress.json",
-      "churn": 219,
+      "churn": 218,
       "mergeAttr": "ours"
     },
     {
@@ -230,28 +227,28 @@
       "mergeAttr": "ours"
     },
     {
-      "path": "data/collection-state/scoring-progress.json",
-      "churn": 218,
-      "mergeAttr": "ours"
-    },
-    {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 197,
+      "churn": 194,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/verify-all-scored-state.json",
-      "churn": 124,
+      "churn": 121,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pipeline-health/collect-review-texts.last-success",
-      "churn": 117,
+      "churn": 120,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/pipeline-health/test.last-success",
-      "churn": 115,
+      "churn": 117,
+      "mergeAttr": "ours"
+    },
+    {
+      "path": "data/audit/tour-sweep.json",
+      "churn": 86,
       "mergeAttr": "ours"
     },
     {
@@ -260,18 +257,13 @@
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/tour-sweep.json",
-      "churn": 85,
-      "mergeAttr": "ours"
-    },
-    {
       "path": "data/collection-state/browserbase-usage.json",
-      "churn": 84,
+      "churn": 83,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/session-retro.jsonl",
-      "churn": 67,
+      "churn": 69,
       "mergeAttr": "union"
     },
     {
@@ -281,17 +273,17 @@
     },
     {
       "path": "data/audit/bww-roundup-miss-ledger.jsonl",
-      "churn": 64,
+      "churn": 63,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/poller-backoff/the-smartest-giant-in-town-west-end-2026.json",
-      "churn": 56,
+      "churn": 54,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/room-on-the-broom-live-on-stage-west-end-2026.json",
-      "churn": 55,
+      "churn": 53,
       "mergeAttr": "ours"
     },
     {
@@ -346,18 +338,8 @@
     },
     {
       "path": "data/audit/llm-session-usage.jsonl",
-      "churn": 36,
+      "churn": 37,
       "mergeAttr": "union"
-    },
-    {
-      "path": "data/audit/poller-backoff/dickens-christmas-off-west-end-2026.json",
-      "churn": 31,
-      "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/lane-rehearsal.json",
-      "churn": 30,
-      "mergeAttr": "ours"
     }
   ]
 }
