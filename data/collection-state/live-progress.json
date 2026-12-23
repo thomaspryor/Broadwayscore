@@ -1,19 +1,135 @@
 {
-  "updatedAt": "2026-12-23T01:25:56.295Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-23T01:31:36.039Z",
+  "processed": 395,
+  "failed": 274,
+  "successRate": "59.0%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "playwright": 282,
+    "amp": 1,
+    "browserbase": 18,
+    "directCookies": 4,
+    "scrapingdog": 52,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 23,
+    "archiveToday": 22,
+    "archive": 43
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 7,
+  "recentActivity": [
+    {
+      "t": "2026-12-22T22:20:58.835Z",
+      "event": "bb-session",
+      "session": "1413a9d0",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-22T22:20:59.681Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-22T23:08:34.199Z",
+      "event": "bb-session",
+      "session": "3f344d1b",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-23T00:04:51.742Z",
+      "event": "bb-session",
+      "session": "923e0648",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-23T00:10:48.851Z",
+      "event": "bb-session",
+      "session": "1a6864ad",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-23T00:10:49.147Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-23T00:18:11.900Z",
+      "event": "bb-session",
+      "session": "2418f7af",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2026-12-23T00:32:32.558Z",
+      "event": "bb-session",
+      "session": "6fd2ec91",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/giant-recoups-broadway-investme"
+    },
+    {
+      "t": "2026-12-23T00:35:51.494Z",
+      "event": "bb-session",
+      "session": "fcf93668",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/tracee-ellis-ross-broadway-ever"
+    },
+    {
+      "t": "2026-12-23T00:44:30.444Z",
+      "event": "bb-session",
+      "session": "5fc263f9",
+      "url": "https://deadline.com/2026/02/jake-shane-broadway-all-out-comedy-about-ambition-1"
+    },
+    {
+      "t": "2026-12-23T01:03:05.542Z",
+      "event": "bb-session",
+      "session": "c2e7046f",
+      "url": "https://www.dailymail.com/tvshowbiz/article-16389551/CHRISTOPHER-STEVENS-reviews"
+    },
+    {
+      "t": "2026-12-23T01:09:45.189Z",
+      "event": "bb-session",
+      "session": "1ad470d5",
+      "url": "https://www.ft.com/content/793deb01-35f9-40f5-9ac4-36bcd4354dfa?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-23T01:09:45.495Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    },
+    {
+      "t": "2026-12-23T01:12:39.498Z",
+      "event": "bb-session",
+      "session": "15e0ca12",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-23T01:13:18.086Z",
+      "event": "bb-session",
+      "session": "91723cb6",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-23T01:13:18.472Z",
+      "event": "bb-session",
+      "session": "17cc91af",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-23T01:13:18.693Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-23T01:14:25.200Z",
+      "event": "bb-session",
+      "session": "f623cb48",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-23T01:16:30.342Z",
+      "event": "bb-session",
+      "session": "fa4afa8a",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-23T01:16:30.562Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    }
+  ]
 }
