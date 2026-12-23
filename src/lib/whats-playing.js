@@ -14,15 +14,18 @@
 const NY_TZ = 'America/New_York';
 /** The strip shows today plus this many days (14 chips in total). */
 const STRIP_DAYS = 14;
-/** The index covers this many days from its start; later days read "not posted yet". */
-const HORIZON_DAYS = 180;
 /**
- * How far ahead a visitor may pick a day (BRO-9793). Longer than the index: a day
- * past the posted schedules still lists the shows scheduled to be running then.
- * It used to equal HORIZON_DAYS, so a July pick made in December was silently
- * dropped (iPhone Safari ignores the picker's max) and the page stayed on today.
+ * How far ahead a visitor may pick a day (BRO-9793). It used to be 180 days, so a
+ * July pick made in December was silently dropped (iPhone Safari ignores the
+ * picker's max) and the page stayed on today.
  */
 const PICK_HORIZON_DAYS = 730;
+/**
+ * The index covers every pickable day (plus one: it starts the day before the build).
+ * Shows sell a year or more ahead, so a shorter index calls posted performances "not
+ * posted". It still ends at the last posted day; later days list scheduled shows.
+ */
+const HORIZON_DAYS = PICK_HORIZON_DAYS + 1;
 /**
  * Index size cap (bytes of JSON) enforced by the unit test. The page's real
  * index (about 120 Broadway + Off-Broadway shows) is about 80KB; the cap is the
@@ -34,7 +37,9 @@ const INDEX_MAX_BYTES = 200 * 1024;
  * A performance in the index is [showPosition, flags, timesPosition]: flags
  * 1 = matinee, 2 = evening; timesPosition points into `t`, the table of distinct
  * [matineeTime, eveningTime] pairs (null = plays, clock time not posted).
- * @typedef {{ from: string, last: string, ids: string[], t: Array<[string | null, string | null]>, days: Record<string, { p: Array<[number, number, number]>, u: number[], n: number }> }} PlayingIndex
+ * A day's `u` points into `us`, the table of distinct lists of running shows with
+ * no posted times: far-off days share one long list, so it is stored once.
+ * @typedef {{ from: string, last: string, ids: string[], t: Array<[string | null, string | null]>, us: number[][], days: Record<string, { p: Array<[number, number, number]>, u: number, n: number }> }} PlayingIndex
  */
 
 /** Marks a slot that plays on a day whose clock time is not posted. */
@@ -204,7 +209,7 @@ function dayState(schedule, day, showtimes) {
 
 /**
  * Compact per-day index for the browser.
- *   { from, last, ids: [showId...], days: { 'YYYY-MM-DD': { p: [[i, m, e], ...], u: [i, ...], n: covered } } }
+ *   { from, last, ids: [showId...], days: { 'YYYY-MM-DD': { p: [[i, m, e], ...], u: position in `us`, n: covered } } }
  * i = position in `ids`. p = shows with a performance, u = running shows with
  * no posted schedule that day, n = running shows whose schedule is held (posted
  * or dark). Dark days are only counted in n, never listed. `last` is the final
@@ -241,6 +246,9 @@ function buildIndex(shows, getSchedule, from, getShowtimes = () => undefined) {
   /** @type {PlayingIndex['t']} */
   const t = [];
   const tPos = new Map();
+  /** @type {PlayingIndex['us']} */
+  const us = [];
+  const uPos = new Map();
   /** @type {PlayingIndex['days']} */
   const days = {};
   for (let day = from; day <= last; day = addDays(day, 1)) {
@@ -262,9 +270,11 @@ function buildIndex(shows, getSchedule, from, getShowtimes = () => undefined) {
         }
       }
     }
-    days[day] = { p, u, n };
+    const uKey = u.join(',');
+    if (!uPos.has(uKey)) { uPos.set(uKey, us.length); us.push(u); }
+    days[day] = { p, u: uPos.get(uKey), n };
   }
-  return { from, last, ids, t, days };
+  return { from, last, ids, t, us, days };
 }
 
 /**
@@ -291,7 +301,7 @@ function playingOn(index, day, slot = 'any') {
       m: flags & 1 ? index.t[ti][0] || NO_TIME : null,
       e: flags & 2 ? index.t[ti][1] || NO_TIME : null,
     }));
-  return { status: 'ok', playing, unposted: entry.u.map((i) => index.ids[i]) };
+  return { status: 'ok', playing, unposted: index.us[entry.u].map((i) => index.ids[i]) };
 }
 
 /** "14:00" -> "2:00 PM". */
