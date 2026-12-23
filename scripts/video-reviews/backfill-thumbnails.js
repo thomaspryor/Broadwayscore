@@ -133,6 +133,15 @@ if (!DRY && ok > 0) {
   console.log(`\nWrote ${DATA_PATH}`);
 }
 
+if (!DRY) {
+  // Slot-sized copies the show page serves instead of the full frames (BRO-9800).
+  // Never fails the run: a cover with no small copy falls back to the original.
+  try {
+    const { syncVideoCovers } = require('../lib/video-cover-variants');
+    console.log('small covers:', JSON.stringify(await syncVideoCovers(OUT_DIR)));
+  } catch (e) { console.warn(`small covers skipped: ${e.message}`); }
+}
+
 console.log(`\nDone. ok=${ok} fail=${fail}`);
 if (failures.length) {
   console.log('\nFailures:');
