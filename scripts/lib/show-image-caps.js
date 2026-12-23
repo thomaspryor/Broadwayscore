@@ -11,8 +11,12 @@ const IMAGE_WIDTH_CAPS = { poster: 480, thumbnail: 540, hero: 1920 };
 const RESIZE_QUALITY = 80;
 
 /**
- * Small list/card variants (BRO-6277). List and card slots render at 96-128 CSS
- * px, so 2x is 192-256px; the originals are 480-540px. Each canonical
+ * Small list/card variants (BRO-6277, widened BRO-9800). On phones, card posters
+ * render at 112 CSS px and list thumbs at 96, and most phones are 3x: 336 and
+ * 288 real pixels. A variant any narrower makes those phones skip it and pull
+ * the 480-540px original (1.4MB of posters on the homepage). List thumbs are
+ * square files in a slot that stretches with its row, to about 142 CSS px tall,
+ * so they need 142 * 3 = 426 pixels or the art looks soft. Each canonical
  * `<show>/poster.<ext>` / `<show>/thumbnail.<ext>` gets a webp sibling at
  * `<show>/sm/<role>.<ext>.webp` (e.g. sm/poster.jpg.webp). One variant per source
  * file, because 78 show dirs hold both a poster.jpg and a poster.webp and the
@@ -21,9 +25,13 @@ const RESIZE_QUALITY = 80;
  * (listImageFiles) never see the variants.
  * src/lib/images.ts mirrors these numbers (tested for equality).
  */
-const VARIANT_WIDTHS = { poster: 256, thumbnail: 240 };
+const VARIANT_WIDTHS = { poster: 336, thumbnail: 432 };
+// Card art fills its slot by height too (object-cover): posters 168 CSS px tall,
+// list thumbs up to 142, at 3x. Art wider than its slot needs more width than
+// VARIANT_WIDTHS to stay sharp, so those files are made wider.
+const VARIANT_MIN_HEIGHTS = { poster: 504, thumbnail: 426 };
 const VARIANT_DIR = 'sm';
-const VARIANT_QUALITY = 78;
+const VARIANT_WEBP = { quality: 72, effort: 6, smartSubsample: true };
 
 /** Canonical (unsuffixed) role files only: poster.webp / thumbnail.jpg, not hero or thumbnail-v2. */
 function variantRoleFromFilename(filename) {
@@ -41,6 +49,17 @@ function variantPathFor(absPath) {
   const path = require('path');
   const name = variantNameFor(path.basename(absPath));
   return name ? path.join(path.dirname(absPath), VARIANT_DIR, name) : null;
+}
+
+/** Pixel width the variant of a `width`x`height` original should have (never enlarged). */
+function variantWidthFor(role, width, height) {
+  return Math.min(width, Math.max(VARIANT_WIDTHS[role], Math.ceil(VARIANT_MIN_HEIGHTS[role] * width / height)));
+}
+
+/** Displayed size of an image buffer, after EXIF rotation. */
+async function displayedSize(buf) {
+  const { width, height, orientation } = await require('sharp')(buf).metadata();
+  return orientation >= 5 ? { width: height, height: width } : { width, height };
 }
 
 /**
@@ -63,13 +82,32 @@ async function writeVariant(absPath, { force = false } = {}) {
   }
   if (!force && fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(absPath).mtimeMs) return 'skipped';
   try {
+    const { width, height } = await displayedSize(buf);
     const small = await require('sharp')(buf).rotate()
-      .resize({ width: VARIANT_WIDTHS[role], withoutEnlargement: true })
-      .webp({ quality: VARIANT_QUALITY }).toBuffer();
+      .resize({ width: variantWidthFor(role, width, height), withoutEnlargement: true })
+      .webp(VARIANT_WEBP).toBuffer();
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, small);
     return 'written';
   } catch { return 'unreadable'; }
+}
+
+/**
+ * True when the variant on disk is narrower than today's variantWidthFor asks
+ * (made before the widths grew, or by an older checkout). The srcset would
+ * promise a sharper file than it serves.
+ */
+async function variantIsUndersized(absPath) {
+  const fs = require('fs');
+  const out = variantPathFor(absPath);
+  if (!out || !fs.existsSync(out)) return false;
+  try {
+    const role = variantRoleFromFilename(require('path').basename(absPath));
+    // Buffers, not paths: sharp caches by path and would report the width from before a rewrite.
+    const have = (await displayedSize(fs.readFileSync(out))).width;
+    const { width, height } = await displayedSize(fs.readFileSync(absPath));
+    return have < variantWidthFor(role, width, height);
+  } catch { return false; }
 }
 
 /** Delete the variant of the original at `absPath` (used when the original is quarantined or removed). */
@@ -114,4 +152,4 @@ async function encodeToCap(buf, role, ext) {
   return img.toBuffer();
 }
 
-module.exports = { variantNameFor, removeVariant, VARIANT_WIDTHS, VARIANT_DIR, variantRoleFromFilename, variantPathFor, writeVariant, encodeToCap, IMAGE_WIDTH_CAPS, RESIZE_QUALITY, WIDTH_CAP_EXCEPTIONS, imageRoleFromFilename, exceedsWidthCap };
+module.exports = { variantNameFor, removeVariant, VARIANT_WIDTHS, variantWidthFor, VARIANT_DIR, variantRoleFromFilename, variantPathFor, writeVariant, variantIsUndersized, encodeToCap, IMAGE_WIDTH_CAPS, RESIZE_QUALITY, WIDTH_CAP_EXCEPTIONS, imageRoleFromFilename, exceedsWidthCap };

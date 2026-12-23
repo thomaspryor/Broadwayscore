@@ -12,7 +12,7 @@ import { pickRegionalShelf } from '@/lib/regional-shelf';
 import { getUkRegionalVenueCity } from '@/lib/market-utils';
 import { createShowSerializer } from '@/lib/serialize-show';
 import { generateBreadcrumbSchema, generateItemListSchema, BASE_URL } from '@/lib/seo';
-import { getOptimizedImageUrl } from '@/lib/images';
+import PosterPreload from '@/components/PosterPreload';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import WestEndPageClient from '@/components/WestEndPageClient';
@@ -215,20 +215,10 @@ export default function WestEndPage() {
     .filter(s => s.type === 'musical' && s.status === 'open' && s.criticScore?.score && weHasEnoughReviews(s))
     .sort((a, b) => (b.criticScore?.score || 0) - (a.criticScore?.score || 0));
 
-  // Preload the first few posters so the LCP image starts downloading early.
-  const preloadPosterUrls = topMusicals
-    .slice(0, 4)
-    .map(s => {
-      const img = s.images?.poster || s.images?.thumbnail || s.images?.hero;
-      return img ? getOptimizedImageUrl(img, 'card') : null;
-    })
-    .filter((u): u is string => !!u);
-
   return (
     <>
-      {preloadPosterUrls.map((url, i) => (
-        <link key={`preload-${i}`} rel="preload" as="image" href={url} fetchPriority={i === 0 ? 'high' : undefined} />
-      ))}
+      {/* The first few posters, so the LCP image starts downloading early. */}
+      <PosterPreload shows={topMusicals.slice(0, 4)} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}

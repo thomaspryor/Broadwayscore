@@ -7,7 +7,7 @@
  *   node scripts/resize-show-images.js --check    # list oversized files, exit 1 if any
  *   node scripts/resize-show-images.js --dry-run  # report what would change
  *   node scripts/resize-show-images.js --variants        # also write missing/stale <show>/sm/ list variants (BRO-6277)
- *   node scripts/resize-show-images.js --variants --missing-only  # CI sweep: create only absent variants (sweep-image-variants.yml)
+ *   node scripts/resize-show-images.js --variants --missing-only  # CI sweep: create only absent or too-narrow variants (sweep-image-variants.yml)
  *   node scripts/resize-show-images.js --check-variants  # list originals without a variant, exit 1 if any (advisory)
  *
  * Widths come from scripts/lib/show-image-caps.js. A file is only rewritten when
@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs.js');
-const { VARIANT_WIDTHS, variantPathFor, writeVariant, IMAGE_WIDTH_CAPS, encodeToCap, WIDTH_CAP_EXCEPTIONS, imageRoleFromFilename, exceedsWidthCap } = require('./lib/show-image-caps');
+const { VARIANT_WIDTHS, variantPathFor, writeVariant, variantIsUndersized, IMAGE_WIDTH_CAPS, encodeToCap, WIDTH_CAP_EXCEPTIONS, imageRoleFromFilename, exceedsWidthCap } = require('./lib/show-image-caps');
 
 const IMAGES_DIR = path.join(__dirname, '..', 'public', 'images', 'shows');
 
@@ -46,6 +46,7 @@ async function main() {
       if (width <= VARIANT_WIDTHS[f.role]) continue; // already small: srcset needs no variant
       total++;
       if (!fs.existsSync(out)) missing.push(f.rel);
+      else if (await variantIsUndersized(f.abs)) missing.push(`${f.rel} (variant too narrow for its slot)`);
     }
     // A variant whose original is gone would be served by srcset with no fallback.
     for (const d of fs.readdirSync(IMAGES_DIR)) {
@@ -74,14 +75,18 @@ async function main() {
       files = files.filter(f => set.has(`public/images/shows/${f.rel}`));
     }
     const written = [];
-    for (const f of files) {
-      if (f.role === 'hero' || !variantPathFor(f.abs)) continue;
-      // --missing-only (CI sweep): fresh-checkout mtimes are meaningless, so only create absent variants.
-      if (missingOnly && fs.existsSync(variantPathFor(f.abs))) { tally.skipped = (tally.skipped || 0) + 1; continue; }
-      const r = await writeVariant(f.abs, { force: staged });
-      tally[r] = (tally[r] || 0) + 1;
-      if (r === 'written') written.push(variantPathFor(f.abs));
-    }
+    const queue = files.filter(f => f.role !== 'hero' && variantPathFor(f.abs));
+    const work = async () => {
+      for (let f = queue.shift(); f; f = queue.shift()) {
+        const undersized = await variantIsUndersized(f.abs);
+        // --missing-only (CI sweep): fresh-checkout mtimes are meaningless, so only create absent or undersized variants.
+        if (missingOnly && !undersized && fs.existsSync(variantPathFor(f.abs))) { tally.skipped = (tally.skipped || 0) + 1; continue; }
+        const r = await writeVariant(f.abs, { force: staged || undersized });
+        tally[r] = (tally[r] || 0) + 1;
+        if (r === 'written') written.push(variantPathFor(f.abs));
+      }
+    };
+    await Promise.all(Array.from({ length: 4 }, work));
     // Email poster crops (BRO-9344): a 2:3 crop for shows whose poster isn't
     // 2:3, so every email tile has one shape. Same show set as the variants.
     try {

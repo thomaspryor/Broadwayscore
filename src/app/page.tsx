@@ -10,8 +10,7 @@ import { createShowSerializer } from '@/lib/serialize-show';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { scoreGateArg } from '@/config/scoring';
 import { BASE_URL, generateHomepageFAQSchema } from '@/lib/seo';
-import { getOptimizedImageUrl } from '@/lib/images';
-import { getServerImageSrcSet } from '@/lib/show-image-srcset.server';
+import PosterPreload from '@/components/PosterPreload';
 import HomePageClient from '@/components/HomePageClient';
 import type { HomepageShow } from '@/components/HomePageClient';
 import FeaturedRowServer from '@/components/FeaturedRowServer';
@@ -121,25 +120,11 @@ export default async function HomePage() {
     .slice(0, 10)
     .map(serializeShow);
 
-  // Preload the LCP poster only; the other first-row posters load eagerly
-  // from the markup without competing with it.
-  const featuredPosterUrls = bestRecentShows
-    .slice(0, 1)
-    .map(s => {
-      const img = s.images?.poster || s.images?.thumbnail || s.images?.hero;
-      if (!img) return null;
-      const href = getOptimizedImageUrl(img, 'card');
-      // Match the <img> srcset/sizes in FeaturedRowServer so the browser preloads the file it will use.
-      return { href, srcSet: getServerImageSrcSet(href) };
-    })
-    .filter((u): u is { href: string; srcSet: string } => !!u);
-
   return (
     <>
-      {featuredPosterUrls.map(({ href, srcSet }, i) => (
-        <link key={`preload-${i}`} rel="preload" as="image" href={href} fetchPriority="high"
-          {...(srcSet ? { imageSrcSet: srcSet, imageSizes: '(min-width: 640px) 128px, 112px' } : {})} />
-      ))}
+      {/* The LCP poster only; the other first-row posters load eagerly from
+          the markup without competing with it. */}
+      <PosterPreload shows={bestRecentShows.slice(0, 1)} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(generateHomepageFAQSchema({ totalShows: siteStats.scoredShows, totalReviews: siteStats.totalReviews })) }}
