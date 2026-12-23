@@ -38,5 +38,5 @@ test('every native date input bounds its value in code, not only with min/max', 
   const unbounded = withInput.filter((f) => !/\b(clampDateInput|pickedDay)\(/.test(readFileSync(new URL(f, root), 'utf8')));
   assert.deepEqual(unbounded, []);
   // The touch path is the one iPhone uses, so it is checked by name.
-  assert.match(readFileSync(new URL('components/user/DatePickerButton.tsx', root), 'utf8'), /onBlur=\{[\s\S]*?settleDatePick\(staged\.current, value, min, max\)/);
+  assert.match(readFileSync(new URL('components/user/DatePickerButton.tsx', root), 'utf8'), /onBlur=\{[\s\S]*?settleDatePick\(staged\.current, value, min, max\)[\s\S]*?if \(commit\) onChange\(v\)/);
 });
