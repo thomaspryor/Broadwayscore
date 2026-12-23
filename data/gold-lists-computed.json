@@ -524,8 +524,8 @@
           "title": "Stereophonic",
           "slug": "stereophonic",
           "rank": 1,
-          "value": 88.3,
-          "displayValue": "88.3",
+          "value": 88.5,
+          "displayValue": "88.5",
           "season": "2023-2024",
           "venue": "John Golden Theatre",
           "type": "play",
@@ -702,8 +702,8 @@
           "title": "Into the Woods",
           "slug": "into-the-woods-2022",
           "rank": 2,
-          "value": 88.2,
-          "displayValue": "88.2",
+          "value": 87.9,
+          "displayValue": "87.9",
           "season": "2022-2023",
           "venue": "St. James Theatre",
           "type": "musical",
@@ -1610,8 +1610,8 @@
           "title": "The Humans",
           "slug": "the-humans-2016",
           "rank": 3,
-          "value": 86.1,
-          "displayValue": "86.1",
+          "value": 86.3,
+          "displayValue": "86.3",
           "season": "2015-2016",
           "venue": "Helen Hayes Theater",
           "type": "play",
@@ -1638,26 +1638,10 @@
           "isRevival": true
         },
         {
-          "showId": "eclipsed-2016",
-          "title": "Eclipsed",
-          "slug": "eclipsed-2016",
-          "rank": 5,
-          "value": 83.2,
-          "displayValue": "83.2",
-          "season": "2015-2016",
-          "venue": "John Golden Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/eclipsed-2016/thumbnail.jpg",
-          "openingDate": "2016-03-06",
-          "closingDate": "2016-06-19",
-          "status": "closed",
-          "isRevival": false
-        },
-        {
           "showId": "blackbird-2016",
           "title": "Blackbird",
           "slug": "blackbird-2016",
-          "rank": 6,
+          "rank": 5,
           "value": 83.1,
           "displayValue": "83.1",
           "season": "2015-2016",
@@ -1666,6 +1650,22 @@
           "thumbnail": "/images/shows/blackbird-2016/thumbnail.jpg",
           "openingDate": "2016-03-10",
           "closingDate": "2016-06-11",
+          "status": "closed",
+          "isRevival": false
+        },
+        {
+          "showId": "eclipsed-2016",
+          "title": "Eclipsed",
+          "slug": "eclipsed-2016",
+          "rank": 6,
+          "value": 83,
+          "displayValue": "83.0",
+          "season": "2015-2016",
+          "venue": "John Golden Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/eclipsed-2016/thumbnail.jpg",
+          "openingDate": "2016-03-06",
+          "closingDate": "2016-06-19",
           "status": "closed",
           "isRevival": false
         },
@@ -3518,10 +3518,26 @@
           "isRevival": true
         },
         {
+          "showId": "stereophonic-2024",
+          "title": "Stereophonic",
+          "slug": "stereophonic",
+          "rank": 6,
+          "value": 88.5,
+          "displayValue": "88.5",
+          "season": "2023-2024",
+          "venue": "John Golden Theatre",
+          "type": "play",
+          "thumbnail": "/images/shows/stereophonic-2024/thumbnail.webp",
+          "openingDate": "2024-04-19",
+          "closingDate": "2025-01-12",
+          "status": "closed",
+          "isRevival": false
+        },
+        {
           "showId": "kimberly-akimbo-2022",
           "title": "Kimberly Akimbo",
           "slug": "kimberly-akimbo-2022",
-          "rank": 6,
+          "rank": 7,
           "value": 88.4,
           "displayValue": "88.4",
           "season": "2022-2023",
@@ -3530,22 +3546,6 @@
           "thumbnail": "/images/shows/kimberly-akimbo-2022/thumbnail.jpg",
           "openingDate": "2022-11-10",
           "closingDate": "2024-04-28",
-          "status": "closed",
-          "isRevival": false
-        },
-        {
-          "showId": "stereophonic-2024",
-          "title": "Stereophonic",
-          "slug": "stereophonic",
-          "rank": 7,
-          "value": 88.3,
-          "displayValue": "88.3",
-          "season": "2023-2024",
-          "venue": "John Golden Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/stereophonic-2024/thumbnail.webp",
-          "openingDate": "2024-04-19",
-          "closingDate": "2025-01-12",
           "status": "closed",
           "isRevival": false
         },
@@ -3566,26 +3566,10 @@
           "isRevival": false
         },
         {
-          "showId": "into-the-woods-2022",
-          "title": "Into the Woods",
-          "slug": "into-the-woods-2022",
-          "rank": 9,
-          "value": 88.2,
-          "displayValue": "88.2",
-          "season": "2022-2023",
-          "venue": "St. James Theatre",
-          "type": "musical",
-          "thumbnail": "/images/shows/into-the-woods-2022/thumbnail.jpg",
-          "openingDate": "2022-07-10",
-          "closingDate": "2023-01-08",
-          "status": "closed",
-          "isRevival": true
-        },
-        {
           "showId": "the-bands-visit-2017",
           "title": "The Band's Visit",
           "slug": "the-bands-visit-2017",
-          "rank": 10,
+          "rank": 9,
           "value": 88.2,
           "displayValue": "88.2",
           "season": "2017-2018",
@@ -3601,7 +3585,7 @@
           "showId": "oh-mary-2024",
           "title": "Oh, Mary!",
           "slug": "oh-mary",
-          "rank": 11,
+          "rank": 10,
           "value": 88,
           "displayValue": "88.0",
           "season": "2024-2025",
@@ -3617,7 +3601,7 @@
           "showId": "bridge-and-tunnel-2006",
           "title": "Bridge & Tunnel",
           "slug": "bridge-and-tunnel-2006",
-          "rank": 12,
+          "rank": 11,
           "value": 88,
           "displayValue": "88.0",
           "season": "2005-2006",
@@ -3628,6 +3612,22 @@
           "closingDate": "2006-08-06",
           "status": "closed",
           "isRevival": false
+        },
+        {
+          "showId": "into-the-woods-2022",
+          "title": "Into the Woods",
+          "slug": "into-the-woods-2022",
+          "rank": 12,
+          "value": 87.9,
+          "displayValue": "87.9",
+          "season": "2022-2023",
+          "venue": "St. James Theatre",
+          "type": "musical",
+          "thumbnail": "/images/shows/into-the-woods-2022/thumbnail.jpg",
+          "openingDate": "2022-07-10",
+          "closingDate": "2023-01-08",
+          "status": "closed",
+          "isRevival": true
         },
         {
           "showId": "fun-home-2015",
@@ -7142,8 +7142,8 @@
           "title": "The Dead, 1904",
           "slug": "the-dead-1904",
           "rank": 4,
-          "value": 89.3,
-          "displayValue": "89.3",
+          "value": 89.4,
+          "displayValue": "89.4",
           "season": "2026-2027",
           "venue": "American Irish Historical Society",
           "type": "special",
@@ -8864,8 +8864,8 @@
           "title": "The Dead, 1904",
           "slug": "the-dead-1904",
           "rank": 8,
-          "value": 89.3,
-          "displayValue": "89.3",
+          "value": 89.4,
+          "displayValue": "89.4",
           "season": "2026-2027",
           "venue": "American Irish Historical Society",
           "type": "special",
@@ -16386,8 +16386,8 @@
           "title": "Bill Bailey: Vaudevillean",
           "slug": "bill-bailey-vaudevillean-west-end",
           "rank": 5,
-          "value": 92.31,
-          "displayValue": "92.31",
+          "value": 92.5,
+          "displayValue": "92.5",
           "season": "2026-2027",
           "venue": "Theatre Royal Haymarket",
           "type": "play",
@@ -18736,10 +18736,26 @@
           "isRevival": false
         },
         {
+          "showId": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+          "title": "The Nutcracker And The Mouse King",
+          "slug": "the-nutcracker-and-the-mouse-king-off-west-end",
+          "rank": 5,
+          "value": 93.97,
+          "displayValue": "93.97",
+          "season": "2026-2027",
+          "venue": "Soho Theatre Walthamstow",
+          "type": "play",
+          "thumbnail": "/images/shows/the-nutcracker-and-the-mouse-king-off-west-end-2026/thumbnail.jpg",
+          "openingDate": "2026-12-23",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "heathers-the-musical-off-west-end-2026",
           "title": "Heathers the Musical",
           "slug": "heathers-the-musical-off-west-end",
-          "rank": 5,
+          "rank": 6,
           "value": 93.27,
           "displayValue": "93.27",
           "season": "2026-2027",
@@ -18755,7 +18771,7 @@
           "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
           "title": "The Choir of Man",
           "slug": "the-choir-of-man-marble-arch-off-west-end",
-          "rank": 6,
+          "rank": 7,
           "value": 93.25,
           "displayValue": "93.25",
           "season": "2026-2027",
@@ -18771,7 +18787,7 @@
           "showId": "shamilton-the-improvised-hip-hop-musical-off-west-end-2026",
           "title": "Shamilton! The Improvised Hip-Hop Musical",
           "slug": "shamilton-the-improvised-hip-hop-musical-west-end",
-          "rank": 7,
+          "rank": 8,
           "value": 93.23,
           "displayValue": "93.23",
           "season": "2026-2027",
@@ -18787,7 +18803,7 @@
           "showId": "the-car-man-off-west-end-2026",
           "title": "The Car Man",
           "slug": "the-car-man-west-end",
-          "rank": 8,
+          "rank": 9,
           "value": 93.08,
           "displayValue": "93.08",
           "season": "2026-2027",
@@ -18803,7 +18819,7 @@
           "showId": "much-ado-about-nothing-off-west-end-2026",
           "title": "Much Ado About Nothing",
           "slug": "much-ado-about-nothing-off-west-end",
-          "rank": 9,
+          "rank": 10,
           "value": 93,
           "displayValue": "93",
           "season": "2026-2027",
@@ -18814,22 +18830,6 @@
           "closingDate": "2026-08-22",
           "status": "closed",
           "isRevival": true
-        },
-        {
-          "showId": "the-hungry-ghost-off-west-end-2026",
-          "title": "The Hungry Ghost",
-          "slug": "the-hungry-ghost-off-west-end",
-          "rank": 10,
-          "value": 92.86,
-          "displayValue": "92.86",
-          "season": "2026-2027",
-          "venue": "Bush Theatre",
-          "type": "play",
-          "thumbnail": "/images/shows/the-hungry-ghost-off-west-end-2026/thumbnail.jpg",
-          "openingDate": "2026-10-06",
-          "closingDate": "2026-10-31",
-          "status": "closed",
-          "isRevival": false
         }
       ],
       "2025-2026": [
@@ -19374,10 +19374,26 @@
           "isRevival": false
         },
         {
+          "showId": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+          "title": "The Nutcracker And The Mouse King",
+          "slug": "the-nutcracker-and-the-mouse-king-off-west-end",
+          "rank": 8,
+          "value": 93.97,
+          "displayValue": "93.97",
+          "season": "2026-2027",
+          "venue": "Soho Theatre Walthamstow",
+          "type": "play",
+          "thumbnail": "/images/shows/the-nutcracker-and-the-mouse-king-off-west-end-2026/thumbnail.jpg",
+          "openingDate": "2026-12-23",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "isRevival": false
+        },
+        {
           "showId": "dear-england-new-wimbledon-theatre-off-west-end-2026",
           "title": "Dear England",
           "slug": "dear-england-new-wimbledon-theatre-west-end",
-          "rank": 8,
+          "rank": 9,
           "value": 93.54,
           "displayValue": "93.54",
           "season": "2025-2026",
@@ -19393,7 +19409,7 @@
           "showId": "heathers-the-musical-off-west-end-2026",
           "title": "Heathers the Musical",
           "slug": "heathers-the-musical-off-west-end",
-          "rank": 9,
+          "rank": 10,
           "value": 93.27,
           "displayValue": "93.27",
           "season": "2026-2027",
@@ -19409,7 +19425,7 @@
           "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
           "title": "The Choir of Man",
           "slug": "the-choir-of-man-marble-arch-off-west-end",
-          "rank": 10,
+          "rank": 11,
           "value": 93.25,
           "displayValue": "93.25",
           "season": "2026-2027",
@@ -19425,7 +19441,7 @@
           "showId": "shamilton-the-improvised-hip-hop-musical-off-west-end-2026",
           "title": "Shamilton! The Improvised Hip-Hop Musical",
           "slug": "shamilton-the-improvised-hip-hop-musical-west-end",
-          "rank": 11,
+          "rank": 12,
           "value": 93.23,
           "displayValue": "93.23",
           "season": "2026-2027",
@@ -19441,7 +19457,7 @@
           "showId": "the-car-man-off-west-end-2026",
           "title": "The Car Man",
           "slug": "the-car-man-west-end",
-          "rank": 12,
+          "rank": 13,
           "value": 93.08,
           "displayValue": "93.08",
           "season": "2026-2027",
@@ -19457,7 +19473,7 @@
           "showId": "much-ado-about-nothing-off-west-end-2026",
           "title": "Much Ado About Nothing",
           "slug": "much-ado-about-nothing-off-west-end",
-          "rank": 13,
+          "rank": 14,
           "value": 93,
           "displayValue": "93",
           "season": "2026-2027",
@@ -19473,7 +19489,7 @@
           "showId": "the-hungry-ghost-off-west-end-2026",
           "title": "The Hungry Ghost",
           "slug": "the-hungry-ghost-off-west-end",
-          "rank": 14,
+          "rank": 15,
           "value": 92.86,
           "displayValue": "92.86",
           "season": "2026-2027",
@@ -19489,7 +19505,7 @@
           "showId": "high-school-musical-off-west-end-2026",
           "title": "High School Musical",
           "slug": "high-school-musical-off-west-end",
-          "rank": 15,
+          "rank": 16,
           "value": 92.33,
           "displayValue": "92.33",
           "season": "2026-2027",
@@ -19505,7 +19521,7 @@
           "showId": "starlight-express-off-west-end-2024",
           "title": "Starlight Express",
           "slug": "starlight-express-off-west-end-2024",
-          "rank": 16,
+          "rank": 17,
           "value": 92.2,
           "displayValue": "92.2",
           "season": "2023-2024",
@@ -19521,7 +19537,7 @@
           "showId": "witness-for-the-prosecution-off-west-end-2022",
           "title": "Witness for the Prosecution",
           "slug": "witness-for-the-prosecution-off-west-end-2022",
-          "rank": 17,
+          "rank": 18,
           "value": 92.18,
           "displayValue": "92.18",
           "season": "2017-2018",
@@ -19537,7 +19553,7 @@
           "showId": "magic-mike-live-off-west-end-2021",
           "title": "Magic Mike Live",
           "slug": "magic-mike-live-west-end",
-          "rank": 18,
+          "rank": 19,
           "value": 91.45,
           "displayValue": "91.45",
           "season": "2018-2019",
@@ -19553,7 +19569,7 @@
           "showId": "tango-after-dark-off-west-end-2026",
           "title": "Tango After Dark",
           "slug": "tango-after-dark-west-end",
-          "rank": 19,
+          "rank": 20,
           "value": 91.41,
           "displayValue": "91.41",
           "season": "2026-2027",
@@ -19569,7 +19585,7 @@
           "showId": "jajas-african-hair-braiding-off-west-end-2026",
           "title": "Jaja's African Hair Braiding",
           "slug": "jajas-african-hair-braiding-west-end",
-          "rank": 20,
+          "rank": 21,
           "value": 91.35,
           "displayValue": "91.35",
           "season": "2025-2026",
@@ -19585,7 +19601,7 @@
           "showId": "miss-bennet-christmas-at-pemberley-off-west-end-2026",
           "title": "Miss Bennet: Christmas at Pemberley",
           "slug": "miss-bennet-christmas-at-pemberley-off-west-end",
-          "rank": 21,
+          "rank": 22,
           "value": 91.24,
           "displayValue": "91.24",
           "season": "2026-2027",
@@ -19601,7 +19617,7 @@
           "showId": "into-the-woods-off-west-end-2025",
           "title": "Into the Woods",
           "slug": "into-the-woods-off-west-end-2025",
-          "rank": 22,
+          "rank": 23,
           "value": 91.18,
           "displayValue": "91.18",
           "season": "2025-2026",
@@ -19617,7 +19633,7 @@
           "showId": "million-dollar-quartet-off-west-end-2026",
           "title": "Million Dollar Quartet",
           "slug": "million-dollar-quartet-off-west-end",
-          "rank": 23,
+          "rank": 24,
           "value": 91.17,
           "displayValue": "91.17",
           "season": "2026-2027",
@@ -19633,7 +19649,7 @@
           "showId": "ceilidh-the-musical-off-west-end-2026",
           "title": "Ceilidh The Musical",
           "slug": "ceilidh-the-musical-off-west-end",
-          "rank": 24,
+          "rank": 25,
           "value": 91.16,
           "displayValue": "91.16",
           "season": "2026-2027",
@@ -19644,22 +19660,6 @@
           "closingDate": "2027-02-28",
           "status": "open",
           "isRevival": false
-        },
-        {
-          "showId": "fences-off-west-end-2026",
-          "title": "Fences",
-          "slug": "fences-off-west-end",
-          "rank": 25,
-          "value": 91.12,
-          "displayValue": "91.12",
-          "season": "2026-2027",
-          "venue": "Lyric Hammersmith",
-          "type": "play",
-          "thumbnail": "/images/shows/fences-off-west-end-2026/thumbnail.webp",
-          "openingDate": "2026-10-10",
-          "closingDate": "2026-10-31",
-          "status": "closed",
-          "isRevival": true
         }
       ]
     },
@@ -32045,7 +32045,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 11
+        "rank": 10
       },
       {
         "listType": "audience-gold",
@@ -32190,7 +32190,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 7
+        "rank": 6
       },
       {
         "listType": "hot-ticket-gold",
@@ -32335,7 +32335,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 6
+        "rank": 7
       },
       {
         "listType": "hot-ticket-gold",
@@ -32352,7 +32352,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 9
+        "rank": 12
       },
       {
         "listType": "audience-gold",
@@ -32830,7 +32830,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 10
+        "rank": 9
       },
       {
         "listType": "audience-gold",
@@ -33284,23 +33284,23 @@
         "rank": 8
       }
     ],
-    "eclipsed-2016": [
+    "blackbird-2016": [
       {
         "listType": "critical-gold",
         "season": "2015-2016",
         "rank": 5
+      }
+    ],
+    "eclipsed-2016": [
+      {
+        "listType": "critical-gold",
+        "season": "2015-2016",
+        "rank": 6
       },
       {
         "listType": "audience-gold",
         "season": "2015-2016",
         "rank": 10
-      }
-    ],
-    "blackbird-2016": [
-      {
-        "listType": "critical-gold",
-        "season": "2015-2016",
-        "rank": 6
       }
     ],
     "a-view-from-the-bridge-2015": [
@@ -34569,7 +34569,7 @@
       {
         "listType": "critical-gold",
         "season": "all-time",
-        "rank": 12
+        "rank": 11
       }
     ],
     "faith-healer-2006": [
@@ -37573,12 +37573,12 @@
       {
         "listType": "audience-gold-off-west-end",
         "season": "2026-2027",
-        "rank": 8
+        "rank": 9
       },
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 12
+        "rank": 13
       }
     ],
     "garry-starr-classic-penguins-off-west-end-2026": [
@@ -37725,7 +37725,7 @@
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 22
+        "rank": 23
       }
     ],
     "welcome-to-pemfort-off-west-end-2026": [
@@ -37914,7 +37914,7 @@
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 16
+        "rank": 17
       }
     ],
     "abba-voyage-off-west-end-2026": [
@@ -37953,7 +37953,7 @@
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 17
+        "rank": 18
       }
     ],
     "the-wind-in-the-willows-off-west-end-2026": [
@@ -40676,7 +40676,7 @@
         "rank": 5
       }
     ],
-    "heathers-the-musical-off-west-end-2026": [
+    "the-nutcracker-and-the-mouse-king-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "2026-2027",
@@ -40685,10 +40685,10 @@
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 9
+        "rank": 8
       }
     ],
-    "the-choir-of-man-marble-arch-off-west-end-2026": [
+    "heathers-the-musical-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "2026-2027",
@@ -40700,7 +40700,7 @@
         "rank": 10
       }
     ],
-    "shamilton-the-improvised-hip-hop-musical-off-west-end-2026": [
+    "the-choir-of-man-marble-arch-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "2026-2027",
@@ -40712,19 +40712,19 @@
         "rank": 11
       }
     ],
-    "much-ado-about-nothing-off-west-end-2026": [
+    "shamilton-the-improvised-hip-hop-musical-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "2026-2027",
-        "rank": 9
+        "rank": 8
       },
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 13
+        "rank": 12
       }
     ],
-    "the-hungry-ghost-off-west-end-2026": [
+    "much-ado-about-nothing-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "2026-2027",
@@ -40769,7 +40769,7 @@
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 8
+        "rank": 9
       }
     ],
     "jajas-african-hair-braiding-off-west-end-2026": [
@@ -40781,7 +40781,7 @@
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 20
+        "rank": 21
       }
     ],
     "much-ado-about-nothing-globe-off-west-end-2026": [
@@ -40856,45 +40856,45 @@
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 18
+        "rank": 19
       }
     ],
-    "high-school-musical-off-west-end-2026": [
+    "the-hungry-ghost-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
         "rank": 15
       }
     ],
+    "high-school-musical-off-west-end-2026": [
+      {
+        "listType": "audience-gold-off-west-end",
+        "season": "all-time",
+        "rank": 16
+      }
+    ],
     "tango-after-dark-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 19
+        "rank": 20
       }
     ],
     "miss-bennet-christmas-at-pemberley-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 21
+        "rank": 22
       }
     ],
     "million-dollar-quartet-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",
-        "rank": 23
-      }
-    ],
-    "ceilidh-the-musical-off-west-end-2026": [
-      {
-        "listType": "audience-gold-off-west-end",
-        "season": "all-time",
         "rank": 24
       }
     ],
-    "fences-off-west-end-2026": [
+    "ceilidh-the-musical-off-west-end-2026": [
       {
         "listType": "audience-gold-off-west-end",
         "season": "all-time",

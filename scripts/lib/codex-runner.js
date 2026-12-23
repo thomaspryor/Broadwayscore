@@ -1159,22 +1159,31 @@ function filedCardId(out) {
 
 /** linear-brain create args for the parked card that carries a partial landing's owner steps. */
 // BRO-9691: an item that only needs the Mac (a shell check, a script run) has its own lane; the owner's
-// logins, money, keys and visual approvals stay the owner's. One such item among the rest keeps the park.
-const OWNER_HANDS_RE = /\bvisual approval\b|\bapprove\b|\bowner (?:must|needs? to|has to)\b/i;
-function isPlainMacStep(item) {
+// logins, money, keys, 2FA and visual approvals stay the owner's. The Mac lane takes only a card with a safe
+// VERIFY command, so an item needs a concrete command in it, or it stays an owner park.
+const OWNER_HANDS_RE = /\bvisual approval\b|\bapprove\b|\bowner (?:must|needs? to|has to)\b|\bsign[- ]?in\b|\b2fa\b|\bpasscode\b|\bkeychain\b|\bunlock\b|\b(?:tap|click|install)\b/i;
+const MAC_SHELL_CMD_RE = /`([^`]+)`|\b((?:node|npm|npx|bash|sh)\s+[\w./=:@-]+(?:\s+(?:-[\w=.:/@-]+|[\w@-]*[./=][\w./=:@-]*))*)/;
+function macStepCommand(item) {
   const t = String(item || '');
-  return MOM.MAC_WORK_RE.test(t) && !MOM.REAL_BLOCK_RE.test(t) && !MOM.EXTRA_OWNER_BLOCK_RE.test(t) && !OWNER_HANDS_RE.test(t);
+  if (!MOM.MAC_WORK_RE.test(t) || MOM.REAL_BLOCK_RE.test(t) || MOM.EXTRA_OWNER_BLOCK_RE.test(t) || OWNER_HANDS_RE.test(t)) return null;
+  const m = MAC_SHELL_CMD_RE.exec(t);
+  const cmd = m && (m[1] || m[2]).trim();
+  if (!cmd || !/^(?:node|npm|npx|bash|sh)\s/.test(cmd)) return null;
+  const ok = require('./verify-gate.js').evaluateVerifiability(`VERIFY: ${cmd}`, []).cmd;
+  return ok ? cmd : null;
 }
+function isPlainMacStep(item) { return macStepCommand(item) !== null; }
 
+/** linear-brain create args for the parked card that carries a partial landing's owner steps. */
 function ownerStepCardArgs(id, title, owner) {
   const short = String(title || '').replace(/\s+/g, ' ').slice(0, 70);
   const list = Array.isArray(owner) ? owner : [];
   if (list.length && list.every(isPlainMacStep)) {
+    const verifyCmd = macStepCommand(list[0]);
     return ['create', `Mac step from ${id}: ${short}`,
       '--dispatch', '--mac-only', `plain shell step on the owner's Mac: ${String(list[0]).replace(/\s+/g, ' ').slice(0, 120)}`,
       '--source', 'codex-runner',
-      '--notes', [`Split from ${id} by the Codex runner (BRO-9691): Codex landed the code part; these steps only need the Mac, so the Mac lane runs them.`, '', ...list.map((x) => `- ${x}`), ''].join('\n'),
-      '--no-verify', 'the step is a Mac shell command named in the notes; its own output is the check'];
+      '--notes', [`Split from ${id} by the Codex runner (BRO-9691): Codex landed the code part; these steps only need the Mac, so the Mac lane runs them.`, '', ...list.map((x) => `- ${x}`), '', `VERIFY: ${verifyCmd}`].join('\n')];
   }
   return ['create', `Owner step from ${id}: ${short}`,
     '--park', `needs the owner's own hands: ${String(owner[0]).replace(/\s+/g, ' ').slice(0, 120)}`,

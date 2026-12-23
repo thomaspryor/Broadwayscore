@@ -2026,11 +2026,13 @@ test('blockedParkNote: Codex\'s verdict line is the reason and a later date beco
 });
 
 test('ownerStepCardArgs: plain Mac shell steps go to the Mac lane, owner hands stay parked (BRO-9691)', () => {
-  const plain = ['On the Mac, run node scripts/x.js to confirm it passes', 'Then run gc-merged-worktrees.sh on the Mac'];
+  const plain = ['On the Mac, run `node scripts/validate-data.js --strict` to confirm it passes', 'On the Mac, run node scripts/validate-data.js --strict again'];
   const a = r.ownerStepCardArgs('BRO-9690', 'Worktree gc', plain);
   assert.ok(a.includes('--dispatch') && a.includes('--mac-only') && !a.includes('--park'));
+  // The Mac lane refuses a card with no safe VERIFY line, so the notes carry one the real gate accepts.
+  assert.ok(require('../../scripts/lib/verify-gate.js').evaluateVerifiability(a[a.indexOf('--notes') + 1], []).cmd);
   assert.equal(r.splitOwnerSteps(plain).owner.length, 2);
-  for (const keep of ['On the Mac, log in to App Store Connect', 'Visual approval on the Mac', 'On the Mac, paste the API key', 'On the Mac, enter your password']) {
+  for (const keep of ['On the Mac, run the gc script', 'On the Mac, sign in to Xcode', 'On the Mac, log in to App Store Connect', 'Visual approval on the Mac', 'On the Mac, paste the API key', 'On the Mac, enter your password']) {
     assert.equal(r.isPlainMacStep(keep), false, keep);
     assert.ok(r.ownerStepCardArgs('BRO-1', 't', [keep]).includes('--park'), keep);
   }
