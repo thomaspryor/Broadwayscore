@@ -2,12 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const D = require('./dates'); const M = require('./model'); const S = require('./sources'); const I = require('./insights'); const V = require('./view');
-const B = require('../../build-ceo-dashboard');
+const D = require('./ceo-dashboard/dates'); const M = require('./ceo-dashboard/model'); const S = require('./ceo-dashboard/sources'); const I = require('./ceo-dashboard/insights'); const V = require('./ceo-dashboard/view');
+const B = require('../build-ceo-dashboard'); const { makeTmpDir } = require('./tmpdir-for-tests');
 
 const END = '2026-12-20'; const E = D.dayIndex(END); const iso = (back) => D.isoOf(E - back); const ms = (back, h = 17) => Date.parse(`${iso(back)}T${h}:00:00Z`);
 const SHOWS = [{ id: 'wicked-2003', slug: 'wicked', title: 'Wicked', category: 'broadway', status: 'open', openingDate: '2003-10-30', ticketLinks: [{ platform: 'TodayTix' }] }, { id: 'six-we', slug: 'six-west-end', title: 'SIX', category: 'west-end', market: 'west-end', status: 'open', openingDate: '2019-01-01', ticketLinks: [{ platform: 'TodayTix' }] }];
@@ -102,8 +101,8 @@ test('nothing with an email or an id is ever published', () => {
   for (const bad of ['jane@example.com', '0198c2d1-7a51-7c3e-9d2b-1234567890ab', '1234567890123456', '{"a":NaN}']) assert.ok(B.privacyProblem(bad), bad);
 });
 
-test('a missing required source publishes nothing', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ceo-')); fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify({ shows: SHOWS })); const f = fixture();
+test('a missing required source publishes nothing', async (t) => {
+  const dir = makeTmpDir(t, 'ceo-'); fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify({ shows: SHOWS })); const f = fixture();
   const ok = { ...S, gatherUsers: async () => ({ users: f.users, ownerIds: [] }), gatherOrders: async () => f.orders, gatherSite: async () => f.site, runQueries: async (q) => (q.soFar ? { soFar: span(9, (p) => [p, 100, 8]) } : q.days ? { days: [], counts: [], launch: [], cold: [] } : f.funnel), gatherScores: async () => ({}) };
   for (const k of ['gatherSearch', 'gatherEmailClicks', 'gatherSocial', 'gatherSubscribers', 'gatherAppStore']) ok[k] = async () => { throw new Error('HTTP 500'); };
   const run = (src) => B.build({ now: new Date('2026-12-22T10:23:00Z'), dataDir: dir, src, log: () => {} });

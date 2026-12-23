@@ -10,6 +10,7 @@ const J = require('../trend-judge');
 const { computeFinanceStats } = require('../finance-stats');
 const { findCrashRestarts } = require('../app-health-watch');
 const { analyzeTodaytixMix } = require('../affiliate-stats');
+const { isBroadwayCategory } = require('../venue-classification');
 const { WEEKS, APP_FROM, ACCOUNTS_FROM } = require('./sources');
 const { dayIndex, nyDay, isoOf, addDays, parseTs } = require('./dates');
 
@@ -36,7 +37,7 @@ function customerType(action) {
 }
 
 const isOpen = (s) => !!s && ['open', 'previews', 'upcoming', 'announced'].includes(s.status);
-const marketOf = (s) => (!s ? 'Not known' : s.market === 'west-end' || /west-end/.test(s.category || '') ? 'London' : s.category === 'broadway' ? 'Broadway' : s.category === 'off-broadway' ? 'Off-Broadway' : 'Regional and other');
+const marketOf = (s) => (!s ? 'Not known' : s.market === 'west-end' || /west-end/.test(s.category || '') ? 'London' : isBroadwayCategory(s) ? 'Broadway' : s.category === 'off-broadway' ? 'Off-Broadway' : 'Regional and other');
 const sellerOf = (p) => (p === 'TodayTix' || p === 'SeatPlan' ? p : /official|website|\.com$|mirvish/i.test(p) ? 'Show websites' : /box office/i.test(p) ? 'Venue box offices' : p);
 
 function buildModel({ end, site, funnel, orders, users, shows, soFar = null, today = addDays(end, 1) }) {

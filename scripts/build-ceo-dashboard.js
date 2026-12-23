@@ -11,6 +11,7 @@
  * that has been failing for more than 3 days is named in <out>.stale, so the workflow can fail loudly
  * AFTER publishing. This log is public: source names and fixed codes only.
  */
+require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const path = require('path');
 const S = require('./lib/ceo-dashboard/sources');
