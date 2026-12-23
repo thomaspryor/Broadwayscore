@@ -39,8 +39,9 @@ test('gap shows of any market go first, capped, and the rest of the queue keeps 
 });
 
 test('health row reports only gaps the weekly job has had time to close', () => {
-  const rows = [show('old'), show('new', { openingDate: '2026-12-16' }), show('nodate', { openingDate: null })];
-  assert.deepEqual(overdueCastPageGaps(rows, () => null, NOW).map((s) => s.id), ['old', 'nodate']);
+  const rows = [show('old'), show('new', { openingDate: '2026-12-16' }), show('nodate', { openingDate: null }),
+    show('long-previews', { status: 'previews', openingDate: '2027-01-10', previewsStartDate: '2026-12-01' })];
+  assert.deepEqual(overdueCastPageGaps(rows, () => null, NOW).map((s) => s.id), ['old', 'nodate', 'long-previews']);
 });
 
 test('a fix plan that sets cast warns unless the page file has one', () => {

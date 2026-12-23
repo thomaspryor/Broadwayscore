@@ -55,8 +55,9 @@ function gapShowsFirst(queue, allShows, readCastFile, { step = 0, now = Date.now
 const GAP_REPORT_DAYS = 14;
 function overdueCastPageGaps(shows, readCastFile, now = Date.now()) {
   return findCastPageGaps(shows, readCastFile).filter((s) => {
-    const opened = Date.parse(s.openingDate || s.previewsStartDate || '');
-    return !Number.isFinite(opened) || now - opened > GAP_REPORT_DAYS * 864e5;
+    // First night on stage, so a long preview run is not hidden behind a future opening date.
+    const dates = [s.previewsStartDate, s.openingDate].map((d) => Date.parse(d || '')).filter(Number.isFinite);
+    return !dates.length || now - Math.min(...dates) > GAP_REPORT_DAYS * 864e5;
   });
 }
 

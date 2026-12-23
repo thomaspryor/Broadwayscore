@@ -528,7 +528,7 @@ async function main() {
     if (!force && !showFilter) {
       const { gapShowsFirst } = require('./lib/cast-page-gaps');
       const eligible = showsData.shows.filter(s => !castWebSkipReason(s));
-      shows = gapShowsFirst(shows, eligible, readCastFile, { step: Math.floor(Date.now() / 604800000) });
+      shows = gapShowsFirst(shows, eligible, readCastFile, { step: Math.floor(Date.now() / 604800000), ...(limit > 0 && limit < 30 ? { slots: Math.ceil(limit / 2) } : {}) });
     }
   }
   if (limit > 0) shows = shows.slice(0, limit);
