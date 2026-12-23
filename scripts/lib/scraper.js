@@ -1668,6 +1668,12 @@ function freeTiersForUrl(url) {
  * @param {string} url
  * @returns {boolean}
  */
+/** BRO-8949: why the paid tier is off for this url: 'no_token' (credential outage, waits), 'host_skipped' (domain config, permanent while it holds), null = available. */
+function paidTierSkipReason(url) {
+  if (!BRIGHTDATA_TOKEN) return 'no_token';
+  return paidTierAvailable(url) ? null : 'host_skipped';
+}
+
 function paidTierAvailable(url) {
   if (!BRIGHTDATA_TOKEN) return false;
   try {
@@ -2701,6 +2707,7 @@ module.exports = {
   freeTiersForUrl,
   CF_MANAGED_HOSTS,
   paidTierAvailable,
+  paidTierSkipReason,
   _providerPassthroughParams,
   fetchJSON,
   fetchWithCookiesPlain,

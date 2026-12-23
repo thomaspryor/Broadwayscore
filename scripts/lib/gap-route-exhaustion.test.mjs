@@ -468,3 +468,23 @@ test('BRO-8949 tally: gap-terminal writes the row off as NOT_FINDABLE with the t
   assert.equal(g.owner.NOT_FINDABLE.length, 1);
   assert.ok(g.owner.NOT_FINDABLE[0].evidence.some((e) => /owner rule 2026-12-11/.test(e)));
 });
+
+test('BRO-8949: host-config tier skips are settled, a missing Bright Data token still waits', () => {
+  assert.ok(PERMANENT_SKIPS.test('no_free_tier'));
+  assert.ok(PERMANENT_SKIPS.test('paid_tier_host_skipped'));
+  assert.ok(!PERMANENT_SKIPS.test('no_paid_tier'));
+  const base = { gapClass: 'TRUNCATED_OTHER', recency: 'historic', strategy: null };
+  assert.equal(openDisposition({ ...base, skipped: [{ strategy: 'REFETCH_FREE', reason: 'no_free_tier' }, { strategy: 'PAID_FETCH', reason: 'paid_tier_host_skipped' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] }).disposition, 'given_up_historic');
+  assert.equal(openDisposition({ ...base, skipped: [{ strategy: 'PAID_FETCH', reason: 'no_paid_tier' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] }).disposition, 'waiting');
+  const { selectStrategy } = require('./gap-strategy-table.js');
+  const sel = (o) => selectStrategy({ gapClass: 'TRUNCATED_OTHER', hasUrl: true, hasAdapter: false, recency: 'historic', only: ['PAID_FETCH'], ...o }).skipped.find((k) => k.strategy === 'PAID_FETCH');
+  assert.equal(sel({ paidTierOk: false, paidTierHostSkipped: true }).reason, 'paid_tier_host_skipped');
+  assert.equal(sel({ paidTierOk: false }).reason, 'no_paid_tier');
+  // gap-terminal: host-config skips no longer veto a write-off; a token outage still does
+  const cdxErr = { ...allAnswered, WAYBACK_CDX: 'error' };
+  const rows = [uf(9, cdxErr), uf(5, cdxErr), uf(1, cdxErr)];
+  const row = (extra) => ({ reviewKey: 'x-2015/standard--a.json', gapClass: 'TRUNCATED_OTHER', recency: 'historic', strategy: null, outletId: 'standard', url: 'https://x.com/r', skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted' }, extra] });
+  assert.equal(GT.groupTerminalCandidates([row({ strategy: 'REFETCH_FREE', reason: 'no_free_tier' })], new Map([['x-2015/standard--a.json', rows]])).owner.NOT_FINDABLE.length, 1);
+  assert.equal(GT.groupTerminalCandidates([row({ strategy: 'PAID_FETCH', reason: 'paid_tier_host_skipped' })], new Map([['x-2015/standard--a.json', rows]])).owner.NOT_FINDABLE.length, 1);
+  assert.equal(GT.groupTerminalCandidates([row({ strategy: 'PAID_FETCH', reason: 'no_paid_tier' })], new Map([['x-2015/standard--a.json', rows]])).owner.NOT_FINDABLE.length, 0);
+});

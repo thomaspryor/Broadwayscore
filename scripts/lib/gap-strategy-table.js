@@ -114,7 +114,7 @@ function browserRouteUsable(flags, runGates) {
 /** BRO-8628: `only` is one strategy or a comma list (the batch's free-only rounds pass several). */
 function onlyAllows(only, s) { return String(only).split(',').map((x) => x.trim()).includes(s); }
 
-function selectStrategy({ gapClass, hasUrl, hasAdapter, outletId = null, urlFindTried = false, hasAnyAdapter = hasAdapter, freeTierOk = true, paidTierOk = true, recency = null, showAgeDays = null, storedUrlOk = { ok: true, reason: 'not_gated' }, eligible = () => ({ ok: true, reason: 'not_gated' }), runGates = {}, flags = STRATEGY_FLAGS, only = null }) {
+function selectStrategy({ gapClass, hasUrl, hasAdapter, outletId = null, urlFindTried = false, hasAnyAdapter = hasAdapter, freeTierOk = true, paidTierOk = true, paidTierHostSkipped = false, recency = null, showAgeDays = null, storedUrlOk = { ok: true, reason: 'not_gated' }, eligible = () => ({ ok: true, reason: 'not_gated' }), runGates = {}, flags = STRATEGY_FLAGS, only = null }) {
   let order = CLASS_STRATEGIES[gapClass] || [];
   // Subscriber outlet (Stage 4): a free refetch of a hard-paywalled page
   // returns the teaser, so the browser goes first; the free refetch stays as
@@ -170,7 +170,8 @@ function selectStrategy({ gapClass, hasUrl, hasAdapter, outletId = null, urlFind
     if (s === 'BROWSER_SESSION' && !hasAdapter) { skipped.push({ strategy: s, reason: hasAnyAdapter ? 'adapter_nightly_off' : 'no_adapter' }); continue; }
     if (s === 'REFETCH_FREE' && !freeTierOk) { skipped.push({ strategy: s, reason: 'no_free_tier' }); continue; }
     // same for the paid route: no token, or Bright Data tier-skipped for the host
-    if (s === 'PAID_FETCH' && !paidTierOk) { skipped.push({ strategy: s, reason: 'no_paid_tier' }); continue; }
+    // BRO-8949: a token is present but the host's domain config skips Bright Data: a setting, not an outage.
+    if (s === 'PAID_FETCH' && !paidTierOk) { skipped.push({ strategy: s, reason: paidTierHostSkipped ? 'paid_tier_host_skipped' : 'no_paid_tier' }); continue; }
     // BRO-7997: Bright Data cannot log in. On an outlet with a usable subscriber
     // browser it went 0/19 (wsj, thestage, times-uk, nytimes); the browser is the
     // route that can read the page, so paid stays only as the fallback when the
