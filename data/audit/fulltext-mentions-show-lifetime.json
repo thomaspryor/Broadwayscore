@@ -1,13 +1,10 @@
 {
-  "updatedAt": "2026-12-22T09:21:33.503Z",
-  "scanned": 5276,
-  "showsWithViolations": 509,
-  "totalViolations": 694,
-  "newSinceLastRun": 2,
-  "newViolationKeys": [
-    "sweat-2017::newyorker--unknown.json",
-    "miss-saigon-2017::newyorker--unknown.json"
-  ],
+  "updatedAt": "2026-12-23T09:13:29.558Z",
+  "scanned": 5280,
+  "showsWithViolations": 507,
+  "totalViolations": 692,
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 6,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -177,10 +174,8 @@
     "the-vertical-hour-2006::latimes--charles-mcnulty.json",
     "mamma-mia-2001::broadway-voice--kristen-balzano.json",
     "mamma-mia-2001::celebrityradio--prashant-kumar.json",
-    "anything-goes-2002::northjerseycom--robert-feldberg.json",
     "proof-2000::nydailynews--david-kaufman.json",
     "copenhagen-2000::the-nation--carol-rocamora.json",
-    "merrily-we-roll-along-1981::nydailynews--joe-dzieminaowicz.json",
     "an-ark-off-broadway-2026::ap--mark-kennedy.json",
     "the-devil-wears-prada-west-end-2024::standard--martin-robinson.json",
     "mj-the-musical-west-end-2024::whatsonstage--sarah-crompton.json",
@@ -4223,30 +4218,6 @@
       ]
     },
     {
-      "showId": "anything-goes-2002",
-      "title": "Anything Goes",
-      "openingDate": "2002-04-01",
-      "message": "northjerseycom/Robert Feldberg (northjerseycom--robert-feldberg.json) SHIPPED but fullText never mentions 'Anything Goes' (500 chars): https://www.northjersey.com/arts_entertainment/119458339_As_much_fun_as__Anything__gets.html",
-      "violations": [
-        {
-          "filename": "northjerseycom--robert-feldberg.json",
-          "url": "https://www.northjersey.com/arts_entertainment/119458339_As_much_fun_as__Anything__gets.html",
-          "outletId": "northjerseycom",
-          "criticName": "Robert Feldberg",
-          "haystackLength": 500,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "proof-2000",
       "title": "Proof",
       "openingDate": "2000-10-24",
@@ -4287,30 +4258,6 @@
             "bucket": "truncated",
             "evidence": [
               "contentTier=truncated"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "merrily-we-roll-along-1981",
-      "title": "Merrily We Roll Along",
-      "openingDate": "1981-11-16",
-      "message": "nydailynews/Joe Dzieminaowicz (nydailynews--joe-dzieminaowicz.json) SHIPPED but fullText never mentions 'Merrily We Roll Along' (500 chars): https://www.nydailynews.com/entertainment/music-arts/stephen-sondheim-merrily-roll-returns-doesn-t-glide-article-1.1019845?localLinksEnabled=false",
-      "violations": [
-        {
-          "filename": "nydailynews--joe-dzieminaowicz.json",
-          "url": "https://www.nydailynews.com/entertainment/music-arts/stephen-sondheim-merrily-roll-returns-doesn-t-glide-article-1.1019845?localLinksEnabled=false",
-          "outletId": "nydailynews",
-          "criticName": "Joe Dzieminaowicz",
-          "haystackLength": 500,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
@@ -7354,21 +7301,21 @@
       "showId": "children-of-the-night-off-west-end-2026",
       "title": "Children of the Night",
       "openingDate": "2026-03-11",
-      "message": "londonpubtheatres/Chris Lilly (londonpubtheatres--chris-lilly.json) SHIPPED but fullText never mentions 'Children of the Night' (2008 chars, textIssues flag set): https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
+      "message": "londonpubtheatres/Chris Lilly (londonpubtheatres--chris-lilly.json) SHIPPED but fullText never mentions 'Children of the Night' (2099 chars, textIssues flag set): https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
       "violations": [
         {
           "filename": "londonpubtheatres--chris-lilly.json",
           "url": "https://www.londonpubtheatres.com/review-children-of-the-night-at-southwark-playhouse-11-march-4-april-2026",
           "outletId": "londonpubtheatres",
           "criticName": "Chris Lilly",
-          "haystackLength": 2008,
+          "haystackLength": 2099,
           "textIssuesFlag": true,
           "triage": {
-            "bucket": "truncated",
+            "bucket": "unresolved",
             "evidence": [
-              "contentTier=truncated"
+              "no-conclusive-triage-metadata"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         }
@@ -13602,14 +13549,14 @@
       "showId": "revolution-days-citizens-regional-2026",
       "title": "Revolution Days",
       "openingDate": "2026-05-22",
-      "message": "herald/Neil Cooper (herald--neil-cooper.json) SHIPPED but fullText never mentions 'Revolution Days' (1657 chars): https://www.heraldscotland.com/life_style/26131435.review-revolution-days-citizens-theatre-glasgow-may-2026/",
+      "message": "herald/Neil Cooper (herald--neil-cooper.json) SHIPPED but fullText never mentions 'Revolution Days' (1654 chars): https://www.heraldscotland.com/life_style/26131435.review-revolution-days-citizens-theatre-glasgow-may-2026/",
       "violations": [
         {
           "filename": "herald--neil-cooper.json",
           "url": "https://www.heraldscotland.com/life_style/26131435.review-revolution-days-citizens-theatre-glasgow-may-2026/",
           "outletId": "herald",
           "criticName": "Neil Cooper",
-          "haystackLength": 1657,
+          "haystackLength": 1654,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "truncated",
@@ -15896,12 +15843,12 @@
     }
   ],
   "triage": {
-    "total": 694,
+    "total": 692,
     "counts": {
-      "excerpt": 116,
+      "excerpt": 114,
       "wrong-production": 6,
-      "unresolved": 539,
-      "truncated": 33
+      "unresolved": 540,
+      "truncated": 32
     },
     "outletPlans": [
       {
@@ -19114,17 +19061,17 @@
         "outletId": "londonpubtheatres",
         "total": 1,
         "counts": {
-          "truncated": 1
+          "unresolved": 1
         },
         "requiresArticleReview": true,
         "candidates": [
           {
             "file": "children-of-the-night-off-west-end-2026/londonpubtheatres--chris-lilly.json",
-            "bucket": "truncated",
+            "bucket": "unresolved",
             "evidence": [
-              "contentTier=truncated"
+              "no-conclusive-triage-metadata"
             ],
-            "nextStep": "recover-full-article-and-verify-attribution",
+            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           }
         ]
@@ -19337,21 +19284,12 @@
       },
       {
         "outletId": "northjerseycom",
-        "total": 15,
+        "total": 14,
         "counts": {
-          "excerpt": 15
+          "excerpt": 14
         },
         "requiresArticleReview": true,
         "candidates": [
-          {
-            "file": "anything-goes-2002/northjerseycom--robert-feldberg.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
           {
             "file": "cat-on-a-hot-tin-roof-2013/northjerseycom--robert-feldberg.json",
             "bucket": "excerpt",
@@ -19565,24 +19503,15 @@
       },
       {
         "outletId": "nydailynews",
-        "total": 5,
+        "total": 4,
         "counts": {
-          "excerpt": 4,
+          "excerpt": 3,
           "unresolved": 1
         },
         "requiresArticleReview": true,
         "candidates": [
           {
             "file": "how-to-succeed-in-business-without-really-trying-2011/nydailynews--joe-dziemianowicz.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "merrily-we-roll-along-1981/nydailynews--joe-dzieminaowicz.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"

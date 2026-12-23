@@ -1,12 +1,10 @@
 {
-  "updatedAt": "2026-12-22T09:24:05.990Z",
-  "scanned": 5276,
+  "updatedAt": "2026-12-23T09:16:19.906Z",
+  "scanned": 5280,
   "showsWithViolations": 9,
   "totalViolations": 9,
-  "newSinceLastRun": 1,
-  "newViolationKeys": [
-    "the-secret-garden-regional-2026"
-  ],
+  "newSinceLastRun": 0,
+  "newViolationKeys": [],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -125,11 +123,11 @@
       "showId": "the-secret-garden-regional-2026",
       "title": "The Secret Garden",
       "openingDate": "2026-12-11",
-      "message": "the-secret-garden-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "message": "the-secret-garden-regional-2026 review text mentions \"revival\" 4x but isRevival is not true — verify and set isRevival if this is a revival",
       "violations": [
         {
           "titleMatch": false,
-          "mentionCount": 3
+          "mentionCount": 4
         }
       ]
     }
