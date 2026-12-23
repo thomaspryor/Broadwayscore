@@ -336,11 +336,9 @@
     "always-patsy-cline-regional-2026/peopleandplaces--cate-hessel.json",
     "sabrage-off-west-end-2026/londontheatre1--ryan-collins.json",
     "lizzy-sunshine-off-broadway-2026/the-knockturnal--karen-snyder.json",
-    "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
-    "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
-    "monument-west-end-2026/north-west-end--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
+    "speculations-off-west-end-2026/londonlivinglarge--london-living-large.json",
+    "the-bathroom-attendant-off-broadway-2026/stagebuddy--unknown.json",
+    "rosie-odonnell-common-knowledge-off-broadway-2026/broadwayworld--greg-evans.json"
   ],
   "failed": [
     "_superseded-misattributed/ruthless-the-musical-off-broadway-2015--stagezine--scott-harrah--1792981888134.json",
@@ -473,7 +471,6 @@
     "man-to-man-west-end-2026/latimes--alexandra-del-rosario.json",
     "man-to-man-west-end-2026/plays-to-see--tim-hochstrasser.json",
     "spellbound-off-broadway-2026/theater-life--paulanne-simmons.json",
-    "the-bathroom-attendant-off-broadway-2026/stagebuddy--unknown.json",
     "the-winters-tale-off-broadway-2026/publictheaterorg--unknown.json",
     "cats-off-west-end-2026/times-uk--carol-midgley.json",
     "disruption-off-broadway-2026/thestage--dave-fargnoli.json",
@@ -505,7 +502,8 @@
     "equus-off-west-end-2026/standard--nick-curtis.json",
     "hamlet-off-broadway-2026/dc-theater-arts--deb-miller.json",
     "hamlet-off-broadway-2026/here--unknown.json",
-    "hamlet-off-broadway-2026/washpost--peter-marks.json"
+    "hamlet-off-broadway-2026/washpost--peter-marks.json",
+    "garry-starr-classic-penguins-off-west-end-2026/londonlivinglarge--london-living-large.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -767,11 +765,8 @@
       "always-patsy-cline-regional-2026/peopleandplaces--cate-hessel.json",
       "sabrage-off-west-end-2026/londontheatre1--ryan-collins.json",
       "lizzy-sunshine-off-broadway-2026/the-knockturnal--karen-snyder.json",
-      "the-kings-ransom-off-west-end-2026/1883magazine--unknown.json",
-      "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
-      "monument-west-end-2026/north-west-end--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
-      "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
+      "speculations-off-west-end-2026/londonlivinglarge--london-living-large.json",
+      "ceilidh-the-musical-off-west-end-2026/broadway-baby--unknown.json"
     ],
     "amp": [
       "data/review-texts/the-outsiders-2024/hollywood-reporter--angie-han.json",
@@ -868,7 +863,8 @@
       "rosie-odonnell-common-knowledge-off-broadway-2026/broadwayworld--nicole-rosky.json",
       "the-family-album-regional-2026/broadwayworld--michael-major.json",
       "hairspray-san-regional-2026/broadwayworld--steve-murray.json",
-      "birthright-off-broadway-2026/broadwayworld--kyle-turner.json"
+      "birthright-off-broadway-2026/broadwayworld--kyle-turner.json",
+      "rosie-odonnell-common-knowledge-off-broadway-2026/broadwayworld--greg-evans.json"
     ],
     "archiveToday": [
       "data/review-texts/cinderella-west-end-2026/thestage--paul-vale.json",
@@ -889,7 +885,8 @@
       "data/review-texts/precarious-regional-2026/morris-theatre-dc--unknown.json",
       "data/review-texts/white-rabbit-red-rabbit-west-end-2026/times-uk--anya-ryan.json",
       "data/review-texts/pippin-regional-2026/morris-theatre-dc--unknown.json",
-      "data/review-texts/hamlet-off-broadway-2026/here--unknown.json"
+      "data/review-texts/hamlet-off-broadway-2026/here--unknown.json",
+      "data/review-texts/garry-starr-classic-penguins-off-west-end-2026/londonlivinglarge--london-living-large.json"
     ],
     "archive": [
       "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
@@ -902,11 +899,12 @@
       "oh-mary-2024/broadwaynews--brittani-samuel.json",
       "hadestown-west-end-2024/fairypoweredproductions--fairypoweredproductions.json",
       "the-afronauts-west-end-2026/theupcoming--sophia-moss.json",
-      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json"
+      "roleplay-off-west-end-2026/broadwayworld--cindy-marcolina.json",
+      "the-bathroom-attendant-off-broadway-2026/stagebuddy--unknown.json"
     ]
   },
   "startTime": "2026-12-23T11:12:25.100Z",
-  "lastProcessed": "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+  "lastProcessed": "small-off-broadway-2026/washpost--unknown.json",
   "log": [
     {
       "t": "2026-12-23T11:55:00.357Z",
@@ -1074,5 +1072,8 @@
       "session": "6b8bcb07",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
+  ],
+  "recoveredAfterFailure": [
+    "the-bathroom-attendant-off-broadway-2026/stagebuddy--unknown.json"
   ]
 }
