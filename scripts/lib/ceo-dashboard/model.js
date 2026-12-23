@@ -135,7 +135,7 @@ function buildModel({ end, site, funnel, orders, users, shows, soFar = null, tod
     end, today, ends: zeros().map((_, i) => isoOf(E - 7 * (LAST - i))), starts: zeros().map((_, i) => isoOf(E - 6 - 7 * (LAST - i))),
     k: {
       pay: level(pay), orders: level(weekly(() => 1)), newOrders: level(customers.weekly.new), existingOrders: level(customers.weekly.existing), newPay: level(customers.weekly.newPay), existingPay: level(customers.weekly.existingPay),
-      per1k: level(zeros().map((_, i) => 1000 * div(pay[i], visitors[i])), { rate: true }), visitors: level(visitors), tapped: level(wk(3)), dau: level(dau),
+      per1k: level(zeros().map((_, i) => 1000 * div(pay[i], visitors[i])), { rate: true }), visitors: level(visitors), opened: level(wk(2)), tapped: level(wk(3)), paying: level(wk(4)), dau: level(dau),
       signups: level(accounts.signups, { from: Math.max(0, wkOf(ACCOUNTS_FROM)) }), activeAccounts: level(zeros(N - accounts.weeks.length).concat(accounts.weeks.map((x) => x.wau)), { from: N - accounts.weeks.length }),
     },
     customers,
@@ -188,7 +188,7 @@ function appModel(end, { days, counts, launch, cold }) {
   const from = addDays(end, -6); const active = [...between(from, end)].map((i) => [...byDay].filter(([d, ids]) => d >= from && ids.has(i)).length);
   const t = (v) => { const ms = v ? parseTs(v) : NaN; return Number.isFinite(ms) ? new Date(ms).toISOString() : ''; };
   const crashes = findCrashRestarts(cold.map(([id, person, ts, build, version, prevEvent, prevTs]) => ({ id, person, ts: t(ts), build, version, prevEvent: prevEvent || '', prevTs: t(prevTs) }))).filter((c) => c.prevEvent !== 'Application Opened' && c.prevEvent !== 'Application Became Active');
-  return { weeks, days: list, counts: Object.fromEntries(counts.map(([e, , p]) => [e, +p])), severalDays: active.filter((n) => n >= 2).length, launchMs: launch[0] && launch[0][0] != null ? +launch[0][0] : null, crashes: crashes.length, monthFrom: addDays(APP_FROM, 27) };
+  return { weeks, days: list, counts: Object.fromEntries(counts.map(([e, , p]) => [e, +p])), severalDays: active.filter((n) => n >= 2).length, launchMs: launch[0] && launch[0][0] != null ? +launch[0][0] : null, crashes: crashes.length, monthFrom: addDays(APP_FROM, 27), soFar: between(addDays(end, -27), end).size };
 }
 
 /** This week up to yesterday, beside the same days of the 8 weeks before. */

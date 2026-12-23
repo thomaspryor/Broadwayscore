@@ -8,6 +8,7 @@
  * { v, s: small line under it, p: pill, b: bold }.
  */
 const F = require('./format');
+const { APP_FROM } = require('./sources');
 const { n0, n1, usd, usd2, pc, times, pill, weekPill, trendPill, sharePill, stepPill } = F;
 const { sum, mean, div, level, zTest, LAST } = require('./model');
 const { whatHappened, whatNext, lastMonth, groupName } = require('./insights');
@@ -93,6 +94,7 @@ function buildView({ m, aux, scores, shows, updated }) {
   const unmatched = now.orders - sum(fn.source.map((s) => s.now.orders));
   const rate = (t) => div(t.pay, t.amt); const newValue = (o) => div(o.new.amt, sum(Object.values(o).map((t) => t.amt)));
   const pays = (fn.sellers.TodayTix || 0) + (fn.sellers.SeatPlan || 0);
+  const weekRow = (label, k, f) => [{ v: label, p: weekPill(k) }, f(k.last), { v: k.usual < 100 && f === n0 ? n1(k.usual) : f(k.usual), s: `${f(k.lo)} to ${f(k.hi)}` }];
   const funnel = { id: 'funnel', nav: 'Ticket funnel', title: 'From visitor to paid ticket', sub: `The 28 days to ${dayLong(m.end)} against the 28 days before. Website only. The small line on each step is its rate over six 28-day periods.`, cards: [
     card('funnel-steps', null, null, [{ type: 'funnel', steps: [
       step('Visited the site', 'vis', ['', 'Everyone who came'], null, P.map((p) => p.vis), 'int'),
@@ -101,6 +103,7 @@ function buildView({ m, aux, scores, shows, updated }) {
       step('Tapped a link that pays us', 'paid', of(S.paid, 'tappers'), S.paid, ratio('paid', 'tap'), 'pct1'),
       step('Bought tickets', 'buyers', of(S.buy, 'those'), S.buy, ratio('buyers', 'paid'), 'pct1'),
     ] }, note(`${times(now.buyers, 'buyer')} placed ${times(now.orders, 'order')} (was ${n0(was.orders)}) worth ${usd(now.amt)} and earned ${usd(now.pay)} (was ${usd(was.pay)}). That is ${usd2(div(now.pay, now.paid))} for each person who tapped a paying link (was ${usd2(div(was.pay, was.paid))}), and ${usd2(div(now.pay, now.orders))} an order (was ${usd2(div(was.pay, was.orders))}).`)], { wide: true }),
+    card('funnel-week', 'Last week', 'Monday to Sunday, beside the usual week.', [table(['', 'Last week', 'Usual'], [weekRow('Visitors', K.visitors, n0), weekRow('Opened a show page', K.opened, n0), weekRow('Tapped a ticket link', K.tapped, n0), weekRow('Tapped a link that pays us', K.paying, n0), weekRow('Ticket orders', K.orders, n0), weekRow('Commission', K.pay, usd)])]),
     card('tap-rate', 'Share of visitors who tap a ticket link', `Six 28-day periods, by end date. ${rateNote(S.tap, now.tap, 'people')}`, [chart('line', px, [['Tapped a ticket link', ratio('tap', 'vis')]], 'pct1', 'Share of visitors who tap a ticket link', per28)]),
     card('buy-rate', 'Share of paying-link tappers who buy', `Same six periods. ${rateNote(S.buy, now.buyers, 'buyers')}`, [chart('line', px, [['Bought', ratio('buyers', 'paid')]], 'pct1', 'Share of tappers who buy', per28)]),
     card('orders-weekly', 'Orders each week', '', [bar(K.orders.s, 'int', 'Orders')]),
@@ -113,9 +116,8 @@ function buildView({ m, aux, scores, shows, updated }) {
   ] };
 
   // ---- 3 customers
-  const half = (label, k) => { const a = C.now[k]; const b = C.before[k]; const h = C.half[k]; const each = (t, f = usd2) => (t.orders ? f(div(t.pay, t.orders)) : '–'); const sale = (t) => (t.orders ? usd(div(t.amt, t.orders)) : '–'); return { label, value: usd(a.pay), sub: `commission, was ${usd(b.pay)}`, rows: [['Orders', n0(a.orders)], ['Before', n0(b.orders)], ['Per order', each(a)], ['Before', each(b)], ['26 weeks', each(h)], ['Average sale', sale(a)], ['Before', sale(b)]] }; };
+  const half = (label, k) => { const a = C.now[k]; const b = C.before[k]; const h = C.half[k]; const each = (t, f = usd2) => (t.orders ? f(div(t.pay, t.orders)) : '–'); const sale = (t) => (t.orders ? usd(div(t.amt, t.orders)) : '–'); return { label, value: usd(a.pay), sub: `commission, was ${usd(b.pay)}`, rows: [['Orders', n0(a.orders)], ['Before', n0(b.orders)], ['Per order', each(a)], ['Before', each(b)], ['26 weeks', each(h)], ['Avg sale', sale(a)], ['Before', sale(b)]] }; };
   const ns = (o) => div(o.new.orders, o.new.orders + o.existing.orders); const z = zTest(C.now.new.orders, C.now.new.orders + C.now.existing.orders, C.before.new.orders, C.before.new.orders + C.before.existing.orders);
-  const weekRow = (label, k, f) => [{ v: label, p: weekPill(k) }, f(k.last), { v: k.usual < 100 && f === n0 ? n1(k.usual) : f(k.usual), s: `${f(k.lo)} to ${f(k.hi)}` }];
   const place = (r, name) => [{ v: name, s: times(r.orders, 'order') }, newShare(r), usd(r.pay), usd2(div(r.pay, r.orders))];
   const ny = C.region.find((r) => r.k === 'NY' || r.k === 'New York'); const gb = C.country.find((r) => r.k === 'GB' || r.k === 'United Kingdom');
   const customers = { id: 'cust', nav: 'Customers', title: 'New and existing TodayTix customers', sub: 'TodayTix pays 5% when the buyer is new to them and 1% when they are not. So new customers drive your revenue.', cards: [
@@ -204,7 +206,7 @@ function activeSection(m, aux) {
     card('dau-wau-mau', null, null, [table(['', 'Daily (DAU)', 'Weekly (WAU)', 'Monthly (MAU)'], [
       [{ v: 'Website', s: `DAU ÷ MAU ${st(A.dau[LAST], R.visitors)}` }, { v: n0(A.dau[LAST]), s: was(A.dau[LAST - 1]) }, { v: n0(A.weekly[LAST]), s: was(A.weekly[LAST - 1]) }, { v: n0(R.visitors), s: was(Q.visitors) }],
       a && [{ v: 'Accounts', s: a.mau ? `DAU ÷ MAU ${st(a.dau, a.mau)}` : undefined }, { v: n0(a.dau), s: was(b && b.dau) }, { v: n0(a.wau), s: was(b && b.wau) }, a.mau == null ? 'Too new' : { v: n0(a.mau), s: was(c && c.mau) }],
-      aw && [{ v: 'iPhone app', s: aw.mau ? `DAU ÷ MAU ${st(aw.dau, aw.mau)}` : undefined }, { v: n1(aw.dau), s: was(bw && bw.dau, n1) }, { v: n0(aw.wau), s: was(bw && bw.wau) }, aw.mau == null ? 'Too new' : { v: n0(aw.mau) }],
+      aw && [{ v: 'iPhone app', s: aw.mau ? `DAU ÷ MAU ${st(aw.dau, aw.mau)}` : undefined }, { v: n1(aw.dau), s: was(bw && bw.dau, n1) }, { v: n0(aw.wau), s: was(bw && bw.wau) }, aw.mau == null ? app.soFar == null ? 'Too new' : { v: n0(app.soFar), s: `since ${day(APP_FROM)}` } : { v: n0(aw.mau) }],
     ].filter(Boolean))], { wide: true }),
     card('website-daily', 'Website: daily active people', 'Average day in each week.', [chart('line', x, [['Daily average', A.dau]], 'int', 'Website daily active people')]),
     card('accounts-active', 'Accounts: weekly and monthly active', '', [chart('line', W.map((w) => day(w.end)), [['Monthly', W.map((w) => w.mau)], ['Weekly', W.map((w) => w.wau), 'c2']], 'int', 'Accounts weekly and monthly active', { xn: 'Week to' })]),
@@ -260,7 +262,7 @@ function appSection(m, aux) {
     C2('app-daily', 'People using the app each day', `${n0(w.wau)} people last week, ${n1(w.dau)} on an average day, busiest day ${n0(top)}.`, [chart('stack', d.map((r) => day(r.date)), [['First day', d.map((r) => r.fresh)], ['Came back', d.map((r) => r.people - r.fresh), 'c2']], 'int', 'People using the app each day', { xn: 'Day' })]),
     optional('app-downloads', 'Downloads each day', aux.appStore, (s) => { const all = Object.entries(s.byDate).filter(([k]) => k >= '2026-12-12').sort(); const week = downloads(aux.appStore, w.end); const r = all.slice(-28); return card('app-downloads', 'Downloads each day', `${week ? `${week}, ` : ''}${n0(sum(all.map((e) => e[1])))} since launch. First-time downloads, from Apple.`, [chart('bar', r.map(([k]) => day(k)), [['Downloads', r.map((e) => e[1])]], 'int', 'Downloads each day', { xn: 'Day' })]); }),
     A.weeks.length >= 2 && C2('app-stayed', 'Who joined, stayed and left', 'Weekly active people.', [table(['', 'Last week', 'Week before'], [['Active the week before', 'prev'], ['Stayed', 'kept'], ['New', 'new'], ['Back after a gap', 'back'], ['Did not come back', 'lost'], ['Active now', 'wau']].map(([l, k]) => [l, n0(w[k]), n0(A.weeks[A.weeks.length - 2][k])]))]),
-    C2('app-actions', `What the ${n0(w.wau)} people did`, 'Last week.', [table(['Action', 'People'], [['Opened a show', p('show_detail_viewed')], ['Came back another day', A.severalDays], ['Searched', p('search_performed')], ['Saved a show', p('watchlist_add')], ['Signed in', p('sign_in_completed')], ['Tapped a ticket link', p('ticket_tapped')], ['Rated a show', p('rating_submitted')]].sort((a, b) => b[1] - a[1]).map(([l, v]) => [l, n0(v)]))]),
+    C2('app-actions', `What the ${n0(w.wau)} people did`, 'Last week, and the share of everyone who used the app.', [table(['Action', 'People'], [['Opened a show', p('show_detail_viewed')], ['Came back another day', A.severalDays], ['Searched', p('search_performed')], ['Saved a show', p('watchlist_add')], ['Signed in', p('sign_in_completed')], ['Tapped a ticket link', p('ticket_tapped')], ['Rated a show', p('rating_submitted')]].sort((a, b) => b[1] - a[1]).map(([l, v]) => [l, { v: n0(v), s: pc(div(v, w.wau), 0) }]))]),
     C2('app-quality', 'Quality', 'Last week.', [table(['', ''], [['Crashes', n0(A.crashes)], ['Typical start-up time', A.launchMs == null ? 'Not known' : `${n1(A.launchMs / 1000)} seconds`], [{ v: 'App Store ratings', s: store && !aux.appStore.fresh ? `From ${day(aux.appStore.asOf)}` : undefined }, !store || !store.ratings ? 'Not known' : store.ratings.count ? `${n1(store.ratings.average)} from ${n0(store.ratings.count)}` : 'None yet'], ['App ticket orders, 26 weeks', n0(appOrders.orders)]])]),
   ].filter(Boolean) };
 }
