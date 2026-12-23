@@ -931,5 +931,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-23T07:58:00.433Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs",
+    "title": "Live-data test failing: scripts/lib/synopsis-gate-armed.test.mjs (scripts/lib/synopsis-gate-armed.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"scripts/lib/synopsis-gate-armed.test.mjs\" in scripts/lib/synopsis-gate-armed.test.mjs is red against the live corpus.\n\ntest timed out after 300000ms",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs",
+    "fields": [],
+    "queuedAt": "2026-12-23T08:19:16.296Z"
   }
 ]
