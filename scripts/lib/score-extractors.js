@@ -187,6 +187,43 @@ function findOwnWordStars(sources, { anchored = false } = {}) {
   return null;
 }
 
+/**
+ * Blank out star ratings that belong to ANOTHER story on the page (BRO-9708).
+ * Old Evening Standard and Daily Mail reviews no longer print their own stars,
+ * so the raw-HTML fallbacks took the first ones they met:
+ *   - a photo gallery of other shows, whose captions sit in an attribute's JSON
+ *     ("caption":"★★★★, Apollo Theatre"): 91 of 98 such Standard files read 4/5;
+ *   - a sidebar headline link ("... trade except two stars... as NBA champs"):
+ *     every such Daily Mail page read 2/5.
+ *   - a blog's "recent comments" tooltip: title="Aladdin - Playhouse ★★★★★ - Blog".
+ * Only the glyphs / the word "stars" are dropped, and only inside gallery
+ * captions, worded tooltips and link text, so every structural reader still sees its markup.
+ */
+const GALLERY_CAPTION_RE = /((?:&quot;|&#34;|")caption(?:&quot;|&#34;|")\s*:\s*(?:&quot;|&#34;|"))([\s\S]{0,2000}?)(?=(?<!\\)(?:&quot;|&#34;|"))/gi;
+// The Standard's gallery widget: item titles carry stars too ("The Deep Blue Sea ★★★★").
+const ISLAND_PROPS_RE = /\sdata-island-hydrate-props="[^"]*"/gi;
+// An icon sheet (Letterboxd) labels its unused star icons "★", "★½", "★★★".
+const ICON_SHEET_SVG_RE = /<svg\b[^>]*\sid="icon-[^>]*>[\s\S]{0,4000}?<\/svg>/gi;
+// A review's own <h1> may link to itself, so headings are matched first and kept.
+const H1_OR_LINK_RE = /<h1\b[^>]*>[\s\S]{0,4000}?<\/h1\s*>|<a\b[^>]*>(?:(?!<a\b)[\s\S]){0,4000}?<\/a\s*>/gi;
+const TITLE_ATTR_RE = /\stitle=("[^"]*"|'[^']*')/gi;
+const STAR_GLYPHS_RE = /[★☆⭐🌟]/gu;
+// Text naming something: a bare "★★★★☆" or "4 stars" can be the review's own widget.
+const namesAnotherStory = (t) => (t.match(/\p{L}/gu) || []).length > 12 && !/\brat(?:ed|ing)\b|\bout of (?:5|five)\b/i.test(t);
+function stripOtherStoryStars(html) {
+  if (typeof html !== 'string' || !/[★☆⭐🌟]|\bstars?\b/iu.test(html)) return html || '';
+  const noGlyphs = (t) => t.replace(STAR_GLYPHS_RE, '');
+  return html
+    .replace(GALLERY_CAPTION_RE, (m, key, value) => key + noGlyphs(value))
+    .replace(ISLAND_PROPS_RE, m => (/&quot;gallery&quot;\s*:\s*\[/i.test(m) ? noGlyphs(m) : m))
+    .replace(ICON_SHEET_SVG_RE, noGlyphs)
+    .replace(TITLE_ATTR_RE, m => (namesAnotherStory(m.slice(7)) ? noGlyphs(m) : m))
+    .replace(H1_OR_LINK_RE, (block) => {
+      if (/^<h1/i.test(block) || !namesAnotherStory(block.replace(/<[^>]*>/g, ' '))) return block;
+      return block.replace(/>[^<]+/g, t => noGlyphs(t).replace(/\bstars?\b/gi, ''));
+    });
+}
+
 // Star rating to numeric (out of 5)
 function starsToNumeric(filled, total = 5) {
   return Math.round((filled / total) * 100);
@@ -2268,7 +2305,7 @@ function extractScore(html, text, outletId, showTitle) {
   // carry star glyphs (inews.co.uk's Jetpack widget: content:"★★★★★"), which
   // the raw-HTML outlet-extractor pass below read as 5/5 on a ★★★ review.
   // Drop those glyphs up front so every extractor (raw and cleaned) is covered.
-  html = stripStyleStarGlyphs(html || '');
+  html = stripOtherStoryStars(stripStyleStarGlyphs(html || '')); // BRO-9708: nor do other stories' links and gallery captions
   text = text || '';
   outletId = (outletId || '').toLowerCase();
 
@@ -2708,5 +2745,6 @@ module.exports = {
   findStarGroups,
   OUTLET_STAR_AUTHORITATIVE,
   OUTLET_EXTRACTORS,
-  EXTRACTOR_VERSION
+  EXTRACTOR_VERSION,
+  stripOtherStoryStars
 };
