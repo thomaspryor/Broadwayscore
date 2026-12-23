@@ -1,56 +1,30 @@
 {
-  "generatedAt": "2026-12-22T09:24:25.663Z",
+  "generatedAt": "2026-12-23T09:16:45.881Z",
   "workflow": "test.yml",
   "branch": "main",
-  "latestRunHeadSha": "ed2cc7fcb87faeb61710f669b99ce2757bceb11b",
-  "state": "RED",
-  "consecutiveFailures": 46,
-  "consecutiveSuccesses": 0,
-  "greenSince": null,
-  "greenForHours": null,
+  "latestRunHeadSha": "d4b892374c84eadb059538e14c7d57d54a0a40f8",
+  "state": "GREEN",
+  "consecutiveFailures": 0,
+  "consecutiveSuccesses": 12,
+  "greenSince": "2026-12-23T04:04:13Z",
+  "greenForHours": 5.2091336111111115,
   "greenDurationIsFloor": false,
-  "redSince": "2026-12-21T20:31:33Z",
-  "redForHours": 12.881295277777777,
+  "redSince": null,
+  "redForHours": null,
   "redDurationIsFloor": false,
-  "lastSuccessAt": "2026-12-21T20:06:02Z",
-  "latestFailedRunId": "51017457823",
-  "latestFailedRunUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51017457823",
-  "decidedRuns": 97,
+  "lastSuccessAt": "2026-12-23T08:04:51Z",
+  "latestFailedRunId": null,
+  "latestFailedRunUrl": null,
+  "decidedRuns": 100,
   "verdictLag": {
-    "verdictSha": "ed2cc7fcb87faeb61710f669b99ce2757bceb11b",
-    "verdictAt": "2026-12-22T09:03:28Z",
-    "verdictAgeHours": 0.34935083333333333,
-    "newerHeads": 3,
-    "runsInFlight": 3,
+    "verdictSha": "d4b892374c84eadb059538e14c7d57d54a0a40f8",
+    "verdictAt": "2026-12-23T08:04:51Z",
+    "verdictAgeHours": 1.1985780555555556,
+    "newerHeads": 0,
+    "runsInFlight": 0,
     "lagging": false
   },
-  "failingJobs": [
-    {
-      "name": "Unit Test Shard (3)",
-      "steps": [
-        "Run scripts/lib tests shard"
-      ]
-    },
-    {
-      "name": "Data Validation",
-      "steps": [
-        "Run data validation"
-      ]
-    },
-    {
-      "name": "Test Summary",
-      "steps": [
-        "Check results"
-      ]
-    }
-  ],
-  "failingPaths": [
-    {
-      "path": "scripts/lib/root-cause-stop.test.mjs",
-      "job": "Unit Test Shard (3)",
-      "step": "Run scripts/lib tests shard",
-      "evidence": "not ok 4064 - main(): blocks within its budget, then lets go"
-    }
-  ],
-  "topFailingJob": "Unit Test Shard (3)"
+  "failingJobs": [],
+  "failingPaths": [],
+  "topFailingJob": null
 }
