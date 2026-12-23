@@ -183,7 +183,7 @@ export function buildMockup(snapshot, spec) {
 export async function freeze({ keep, max, title }) {
   if (keep) [...document.querySelectorAll(keep)].slice(max).forEach((n) => n.remove());
   const toData = async (url, size) => {
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(`${res.status} ${url}`);
     const blob = await res.blob();
     if (size && /^image\/(?!svg)/.test(blob.type)) {
