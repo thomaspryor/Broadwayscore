@@ -19556,7 +19556,7 @@
       "title": "Roundup gaps: 1 listed review(s) not captured across 1 show(s)",
       "firstSeen": "2026-10-16T17:15:04.341Z",
       "incidentOpenedAt": "2026-10-16T17:15:04.341Z",
-      "lastSeen": "2026-12-23T07:18:21.340Z",
+      "lastSeen": "2026-12-23T10:18:31.070Z",
       "lastNotifiedAt": "2026-12-23T04:06:16.721Z",
       "lastSurfacedAt": null,
       "notifyCount": 115,
@@ -19595,9 +19595,11 @@
         "penelope-an-epic-new-musical-off-broadway-2026",
         "private-jones-off-west-end-2026",
         "cirque-alice-west-end-2026",
-        "taylor-mac-holiday-sauce-off-west-end-2026"
+        "taylor-mac-holiday-sauce-off-west-end-2026",
+        "cinderella-west-end-2026",
+        "dickens-christmas-off-west-end-2026"
       ],
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-5478-land-hold-doc": {
       "status": "resolved",
@@ -55430,13 +55432,13 @@
       "title": "Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
       "firstSeen": "2026-12-04T06:17:05.353Z",
       "incidentOpenedAt": "2026-12-04T06:17:05.353Z",
-      "lastSeen": "2026-12-23T01:46:40.109Z",
+      "lastSeen": "2026-12-23T10:23:17.220Z",
       "lastNotifiedAt": "2026-12-18T17:38:13.673Z",
       "lastSurfacedAt": "2026-12-18T17:38:13.673Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": "BRO-9206",
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "outlet-ground-truth:a-christmas-carol-off-broadway-2026:https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/": {
       "status": "resolved",
@@ -61817,17 +61819,16 @@
     },
     "outlet-ground-truth:cinderella-west-end-2026:https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Missing review from a tracked outlet: cinderella-west-end-2026 — whatsonstage",
       "firstSeen": "2026-12-16T05:01:24.302Z",
       "incidentOpenedAt": "2026-12-16T05:01:24.302Z",
-      "lastSeen": "2026-12-23T01:46:40.140Z",
-      "lastNotifiedAt": "2026-12-16T05:01:24.302Z",
-      "lastSurfacedAt": "2026-12-16T05:01:24.302Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-23T10:23:17.254Z",
+      "lastNotifiedAt": "2026-12-23T10:23:17.254Z",
+      "lastSurfacedAt": "2026-12-23T10:23:17.254Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 24
+      "linearIdentifier": "BRO-9817"
     },
     "dependabot-pr:1247": {
       "status": "resolved",
@@ -64878,6 +64879,45 @@
       "lastSeen": "2026-12-23T08:19:16.295Z",
       "lastNotifiedAt": "2026-12-23T08:19:16.295Z",
       "lastSurfacedAt": "2026-12-23T08:19:16.295Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "review-gap:opening-window:christmas-carol-goes-wrong-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"Christmas Carol Goes Wrong\" missing 2 cited review(s)",
+      "firstSeen": "2026-12-23T10:18:30.929Z",
+      "incidentOpenedAt": "2026-12-23T10:18:30.929Z",
+      "lastSeen": "2026-12-23T10:18:30.929Z",
+      "lastNotifiedAt": "2026-12-23T10:18:30.929Z",
+      "lastSurfacedAt": "2026-12-23T10:18:30.929Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "review-gap:opening-window:cinderella-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"Cinderella\" missing 1 cited review(s)",
+      "firstSeen": "2026-12-23T10:18:30.953Z",
+      "incidentOpenedAt": "2026-12-23T10:18:30.953Z",
+      "lastSeen": "2026-12-23T10:18:30.953Z",
+      "lastNotifiedAt": "2026-12-23T10:18:30.953Z",
+      "lastSurfacedAt": "2026-12-23T10:18:30.953Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "review-gap:opening-window:dickens-christmas-off-west-end-2026": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Review gap — \"A Dickens of a Christmas\" missing 1 cited review(s)",
+      "firstSeen": "2026-12-23T10:18:30.978Z",
+      "incidentOpenedAt": "2026-12-23T10:18:30.978Z",
+      "lastSeen": "2026-12-23T10:18:30.978Z",
+      "lastNotifiedAt": "2026-12-23T10:18:30.978Z",
+      "lastSurfacedAt": "2026-12-23T10:18:30.978Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
