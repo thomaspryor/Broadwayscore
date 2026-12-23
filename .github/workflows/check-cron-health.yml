@@ -222,7 +222,9 @@ jobs:
             # before that window go unreported that week. 192h = weekly cadence
             # + 24h cron-lag cushion (observed runs land up to ~8h late).
             # Watchable only since its link-integrity job moved to its own
-            # workflow: a success now means the email was delivered.
+            # workflow: a success means the old report was delivered. While
+            # AFFILIATE_EMAIL_V2 is on it only means the run stood aside: the ticket
+            # revenue email then goes from ceo-dashboard.yml, watched above.
             "weekly-affiliate-report.yml|192|Weekly Affiliate Report"
             # BRO-4958: Monday owner traffic email (BRO-3419), exempt until
             # now, so a dead cron meant no report and no alert. A red run is

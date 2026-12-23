@@ -647,6 +647,7 @@ on:
       - 'scripts/fix-printed-bylines.js'
       # tests/unit/build-ob-venues.test.mjs
       - 'scripts/build-ob-venues.js'
+      - 'scripts/build-ceo-dashboard.js'
       # scripts/lib/stuck-card-closer.test.mjs (BRO-4523 CLI exit-code tests)
       - 'scripts/close-stuck-verified-cards.js'
       # scripts/lib/board-closer.test.mjs (BRO-7135 sweep CLI end-to-end)
