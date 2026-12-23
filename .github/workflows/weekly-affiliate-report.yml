@@ -29,10 +29,11 @@ jobs:
         with:
           node-version: '22'
 
-      # BRO-9749: the redesigned email (trend, usual ranges, top shows) sends instead of the old
-      # report once the owner says yes and repo variable AFFILIATE_EMAIL_V2 is 'true'. If it fails,
-      # the old report below still goes out, so a bad week never leaves the owner with nothing.
-      - name: Fetch finance ledger for the new email
+      # BRO-9749: the ticket revenue email drawn from the owner dashboard sends instead of the old
+      # report once the owner says yes and repo variable AFFILIATE_EMAIL_V2 is 'true'. It refuses a
+      # saved page that is not last week's. If it fails before sending, the old report below still
+      # goes out, so a bad week never leaves the owner with nothing.
+      - name: Fetch the saved dashboard page
         if: vars.AFFILIATE_EMAIL_V2 == 'true'
         continue-on-error: true
         env:
@@ -46,13 +47,9 @@ jobs:
         if: vars.AFFILIATE_EMAIL_V2 == 'true'
         continue-on-error: true
         env:
-          IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
-          IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
-          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
-          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-        run: node scripts/send-affiliate-email.js --ledger=/tmp/finance-data/data/finances/revenue-ledger.json
+        run: node scripts/send-owner-dashboard-email.js --kind=revenue --page=/tmp/finance-data/analytics/ceo-dashboard.json
 
       - name: Generate affiliate report
         id: report
@@ -112,7 +109,7 @@ jobs:
         with:
           title: 'New affiliate email failed'
           severity: 'warning'
-          description: 'The redesigned weekly affiliate email (scripts/send-affiliate-email.js) failed. If it failed before trying to send, the old report went out instead; if it failed while sending, nothing more was sent in case it was delivered. Read the "Send new affiliate email" step log.'
+          description: 'The ticket revenue email (scripts/send-owner-dashboard-email.js) failed. If it failed before trying to send, the old report went out instead; if it failed while sending, nothing more was sent in case it was delivered. Read the "Send new affiliate email" step log.'
 
       # Failed mid-send: the old report was held back to avoid a double email, so the run must go red.
       - name: Fail when the new email failed while sending

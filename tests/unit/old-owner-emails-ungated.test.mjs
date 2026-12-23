@@ -39,3 +39,13 @@ test('the retired growth brief stays retired: one Monday owner email', () => {
   assert.ok(!fs.existsSync(new URL('../../.github/workflows/weekly-growth-brief.yml', import.meta.url)));
   assert.ok(!fs.existsSync(new URL('../../scripts/weekly-growth-brief.js', import.meta.url)));
 });
+
+// BRO-9749: the app email rides the dashboard job, after the page is saved, so it never mails an old page.
+test('Monday app email: off until approved, Monday only, after the page is saved, failure is red', () => {
+  const y = read('ceo-dashboard.yml');
+  const s = step(y, 'Send the Monday app email');
+  assert.match(s, /if: vars\.APP_EMAIL_ENABLED == 'true'/);
+  assert.match(s, /TZ=America\/New_York date \+%u\)" != "1"/);
+  assert.doesNotMatch(s, /continue-on-error/);
+  assert.ok(y.indexOf('- name: Save the page') < y.indexOf('- name: Send the Monday app email'));
+});

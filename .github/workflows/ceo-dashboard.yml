@@ -78,7 +78,20 @@ jobs:
             fi
           done
 
+      # The Monday iPhone app email, drawn from the page just saved. Off until the owner says yes
+      # (repo variable APP_EMAIL_ENABLED). It goes once a week: the backup run sends it only when
+      # the first did not, and it refuses a page that is not last week's.
+      - name: Send the Monday app email
+        if: vars.APP_EMAIL_ENABLED == 'true'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+        run: |
+          if [ "$(TZ=America/New_York date +%u)" != "1" ]; then echo "Not Monday."; exit 0; fi
+          node scripts/send-owner-dashboard-email.js --kind=app --page=/tmp/core-data-checkout/analytics/ceo-dashboard.json
+
       - name: Fail when a source has been down for 3 days
+        if: ${{ !cancelled() }}
         run: |
           if [ -f "$RUNNER_TEMP/ceo-dashboard.json.stale" ]; then
             echo "::error::not updating for 3 days or more: $(cat "$RUNNER_TEMP/ceo-dashboard.json.stale")"

@@ -12,6 +12,7 @@ const TOGGLES = {
   EXPENSE_EMAIL_ENABLED: ['true', 'false'], // finance-ingest.yml owner cost emails (BRO-9749)
   SCRAPER_COST_EMAIL_ENABLED: ['true', 'false'], // scraper-cost-report.yml scheduled email, retired BRO-9749
   AFFILIATE_EMAIL_V2: ['true', 'false'], // weekly-affiliate-report.yml: new email instead of the old report (BRO-9749)
+  APP_EMAIL_ENABLED: ['true', 'false'], // ceo-dashboard.yml: Monday iPhone app email (BRO-9749)
 };
 const READ = 'read';
 
