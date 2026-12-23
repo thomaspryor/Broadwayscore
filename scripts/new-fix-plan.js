@@ -38,6 +38,10 @@ function parseValue(raw) {
   try { return JSON.parse(raw); } catch { return raw; }
 }
 
+function readPageCast(showId) {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'cast', `${showId}.json`), 'utf8')); } catch { return null; }
+}
+
 /** '<key>.<field>=VALUE' -> { key, field, value }. The key is everything before the last dot ahead of '='. */
 function parseDotted(spec) {
   const eq = spec.indexOf('=');
@@ -313,6 +317,9 @@ function main(argv) {
   if (dryRun && actions.some((a) => ['batch-transform', 'add-commercial-entry', 'drop-orphan-key', 'run-script', 'add-show', 'retire-show', 'retitle-show'].includes(a.type))) {
     console.log('warning: closing-watch preview only includes data-edit actions; other actions may also change its inputs');
   }
+
+  // BRO-9826: the page and the app read cast from different files; say so before the plan lands.
+  for (const w of require('./lib/cast-page-gaps').castEditWarnings(actions, readPageCast)) console.error(`warning: ${w}`);
 
   const plans = buildPlans(id, summary, actions, { risk: get('risk') || 'low' });
   const files = plans.map((p) => path.join(PLAN_DIR, `${p.name}.json`));

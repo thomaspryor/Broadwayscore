@@ -523,6 +523,12 @@ async function main() {
   if (rotateArg !== undefined && rotateArg !== null && rotateArg !== '') {
     // Shows on stage now take the window first (BRO-7381, Dec 2026); the rest rotate behind them.
     shows = require('./lib/rotate-show-window').prioritizeOnStage(shows, limit, parseInt(rotateArg, 10));
+    // BRO-9826: a show whose app cast never reached its page is retried every week, in any category.
+    if (!force && !showFilter) {
+      const { gapShowsFirst } = require('./lib/cast-page-gaps');
+      const eligible = showsData.shows.filter(s => !castWebSkipReason(s));
+      shows = gapShowsFirst(shows, eligible, readCastFile, { step: parseInt(rotateArg, 10) });
+    }
   }
   if (limit > 0) shows = shows.slice(0, limit);
 

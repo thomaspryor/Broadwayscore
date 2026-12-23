@@ -338,8 +338,8 @@ const AUTO_FIX_PLAYBOOK = [
   { match: /^Sync: review-texts vs reviews\.json$/, urgency: 'fix-now', workflow: 'rebuild-reviews.yml',
     humanFallback: 'Review database is out of sync with source files.' },
   { match: /^Sync: cast coverage$/, urgency: 'this-week',
-    ownerText: "Some open Broadway shows are missing their cast lists. Nothing is needed from you.",
-    workerInstruction: "Run `node scripts/backfill-cast.js` to repopulate cast data for open shows, then confirm the Sync: cast coverage row clears." },
+    ownerText: "Some open shows are missing their cast lists. Nothing is needed from you.",
+    workerInstruction: "Broadway shows: run `node scripts/backfill-cast.js`. Shows with a cast in the app but none on the page: read the cast on the show's official or venue page and write data/cast/<id>.json (source manual-verified, sourceUrl); never copy the shows.json cast unchecked, it is often stale or from another production, and correct it with a fix plan when it differs (BRO-9826). Then confirm the Sync: cast coverage row clears." },
   { match: /^Sync: open show coverage$/, urgency: 'this-week',
     ownerText: "Some open shows are missing reviews or box office numbers. Nothing is needed from you.",
     workerInstruction: "Find which open shows are missing reviews or grosses data and collect reviews for them." },
@@ -1045,15 +1045,23 @@ function checkSync() {
       else if (state === 'exhausted') empty.push(show.title);
     }
 
-    const total = missing.length + empty.length;
+    // BRO-9826: any market. The app has a cast (shows.json) and the show page does not (data/cast).
+    const { overdueCastPageGaps } = require('./lib/cast-page-gaps');
+    const broadwayIds = new Set(activeShows.map(s => s.id));
+    const pageGaps = overdueCastPageGaps(showList.filter(s => !broadwayIds.has(s.id)), (id) => {
+      try { return readJSON(path.join(castDir, `${id}.json`)); } catch { return null; }
+    });
+
+    const total = missing.length + empty.length + pageGaps.length;
     if (total === 0) {
-      return { name: 'Sync: cast coverage', status: 'pass', message: `${activeShows.length} active Broadway shows all have cast data` };
+      return { name: 'Sync: cast coverage', status: 'pass', message: `${activeShows.length} active Broadway shows all have cast data; no other open show has an app cast missing from its page` };
     }
     const parts = [];
     if (missing.length) parts.push(`${missing.length} missing file${missing.length > 1 ? 's' : ''}: ${missing.slice(0, 3).join(', ')}`);
     if (empty.length) parts.push(`${empty.length} empty cast: ${empty.slice(0, 3).join(', ')}`);
+    if (pageGaps.length) parts.push(`${pageGaps.length} open show${pageGaps.length > 1 ? 's' : ''} with a cast in the app but none on the page: ${pageGaps.slice(0, 3).map(s => s.id).join(', ')}`);
     const status = total > 3 ? 'error' : 'warn';
-    return { name: 'Sync: cast coverage', status, message: parts.join('; '), hint: 'Run: node scripts/backfill-cast.js to repopulate' };
+    return { name: 'Sync: cast coverage', status, message: parts.join('; '), hint: 'Broadway: node scripts/backfill-cast.js. Others: check the cast on the official page, then write data/cast/<id>.json (source manual-verified)' };
   }));
 
   // B5: Baseline drift
