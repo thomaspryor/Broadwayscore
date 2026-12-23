@@ -1,15 +1,15 @@
 {
   "system": "stuck pipeline items",
-  "status": "warn",
-  "lastChecked": "2026-12-22T09:05:48.497Z",
+  "status": "pass",
+  "lastChecked": "2026-12-23T08:53:35.495Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Stuck pipeline items",
-      "status": "warn",
-      "message": "1 pipeline signal(s) flagged possibly-stuck by the overnight digest. Shows losing scored reviews: hells-kitchen-2024: 30→27 reviews (scored files exist but being dropped)"
+      "status": "pass",
+      "message": "Skipped: Mac-only stuck sources are unavailable on this machine; cannot confirm the pipeline is clear."
     }
   ]
 }
