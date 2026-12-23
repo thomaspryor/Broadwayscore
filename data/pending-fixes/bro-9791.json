@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9791",
   "planId": "b5f8c43e-5045-4dc4-9fe3-2905e4524372",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-23T13:19:03.154Z",
   "submitter": {
     "name": null,
@@ -114,5 +114,19 @@
         "description": "shows.json: spring-awakening-off-broadway-2026.creativeTeam"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-23T13:31:19.541Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for spring-awakening-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for spring-awakening-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
