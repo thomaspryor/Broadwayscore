@@ -1,29 +1,23 @@
 {
-  "generatedAt": "2026-12-22T09:18:41.724Z",
+  "generatedAt": "2026-12-23T09:09:51.899Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-22T09:16:21.555Z",
+  "auditGeneratedAt": "2026-12-23T09:05:35.219Z",
   "counts": {
     "skip:no-verify-command": 1,
     "bounce:no-auto-worker": 3,
     "bounce:recheck-after-pending": 4,
-    "bounced": 1,
-    "recent-activity": 3,
+    "bounce:recent-activity": 1,
     "no-commit-naming-card-touched-test": 2,
+    "recent-activity": 9,
     "gate-refused": 3,
-    "landing-evidence-needs-in-review": 1,
-    "closed": 1,
+    "refusal-breaker": 3,
     "sweep:eligible": 1,
     "sweep:refused-recently": 1,
-    "backlog:skip:not-a-single-test-file": 2,
-    "backlog:state-Paused": 4
+    "backlog:skip:not-a-single-test-file": 3,
+    "backlog:recent-activity": 3,
+    "backlog:state-Paused": 2
   },
   "rows": [
-    {
-      "id": "BRO-9620",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "no-auto-worker"
-    },
     {
       "id": "BRO-9356",
       "state": "In Review",
@@ -39,7 +33,8 @@
     {
       "id": "BRO-8968",
       "state": "In Review",
-      "action": "bounced"
+      "action": "leave",
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-8349",
@@ -66,28 +61,22 @@
       "reason": "no-auto-worker"
     },
     {
-      "id": "BRO-9711",
+      "id": "BRO-9620",
       "state": "In Review",
       "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9698",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9687",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
+      "reason": "no-auto-worker"
     },
     {
       "id": "BRO-9484",
       "state": "In Review",
       "action": "leave",
       "reason": "no-commit-naming-card-touched-test"
+    },
+    {
+      "id": "BRO-9464",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-9418",
@@ -102,10 +91,10 @@
       "reason": "no-commit-naming-card-touched-test"
     },
     {
-      "id": "BRO-9142",
-      "state": "In Progress",
+      "id": "BRO-8924",
+      "state": "In Review",
       "action": "leave",
-      "reason": "landing-evidence-needs-in-review"
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-8632",
@@ -114,10 +103,10 @@
       "reason": "❌ REFUSED (data-effect-unmeasured) — BRO-8632 not moved to Done BRO-8632 is about a data count (\"22 recovered review\"), and a passing test does not show that count moved. Done needs an EFFECT line on the close comment, measured just now, e.g."
     },
     {
-      "id": "BRO-4939",
+      "id": "BRO-8398",
       "state": "In Review",
-      "action": "closed",
-      "sha": "5b9456d51fae18386959775976c6dd260a126089"
+      "action": "leave",
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-4053",
@@ -126,35 +115,77 @@
       "reason": "❌ REFUSED (data-effect-unmeasured) — BRO-4053 not moved to Done BRO-4053 is about a data count (\"119 shows currently missing\"), and a passing test does not show that count moved. Done needs an EFFECT line on the close comment, measured just now, e.g."
     },
     {
+      "id": "BRO-9802",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9776",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9774",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9737",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9688",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9616",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
       "id": "BRO-9444",
       "state": "In Review",
       "action": "sweep-leave",
       "reason": "refused-recently"
     },
     {
+      "id": "BRO-9760",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9758",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9744",
+      "state": "Paused",
+      "action": "backlog-leave",
+      "reason": "state-Paused"
+    },
+    {
+      "id": "BRO-9691",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recent-activity"
+    },
+    {
       "id": "BRO-9641",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
-    },
-    {
-      "id": "BRO-9602",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
-    },
-    {
-      "id": "BRO-9596",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
-    },
-    {
-      "id": "BRO-9558",
       "state": "Paused",
       "action": "backlog-leave",
       "reason": "state-Paused"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-22T09:16:07.073Z"
+  "backlogSweepGeneratedAt": "2026-12-23T09:05:06.692Z"
 }
