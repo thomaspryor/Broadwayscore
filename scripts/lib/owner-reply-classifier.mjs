@@ -212,4 +212,28 @@ export function isAskOnlyComplaint(text) {
   return words.every((w) => COMPLAINT_FILLER_WORDS.has(w) || /^\d+$/.test(w));
 }
 
+// BRO-9739: a whole message that only asks where things stand ("Can I send the email yet?"). A short list of WHOLE
+// phrasings, not a word list: a word list also spelled doubts ("Does this have to go live now?", "Is this ready?", "Are you
+// going to push this?"), and skipping one of those would push against the owner's wish. Anything else stays a barrier.
+// "ready", "done", "already", "should" and asking permission to push are left out on purpose.
+const IT = '(?:it|this|that)';
+const WENT_OUT = '(?:live|deployed|pushed|landed|shipped|published)';
+const STATUS_QUESTION_RES = [
+  '(?:can|could|may) (?:i|we) (?:now )?send (?:out )?(?:the |my |this )?(?:e-?mails?|newsletter)(?: out)?(?: now| yet| today)*',
+  `is ${IT} ${WENT_OUT}(?: yet| now)?`,
+  `has ${IT} (?:been ${WENT_OUT}|${WENT_OUT}|gone live)(?: yet)?`,
+  `did ${IT} (?:deploy|land|go live|go through)(?: yet)?`,
+  `when (?:will|does) ${IT} (?:be|go) live`,
+  `how long (?:will|does) ${IT} take(?: to (?:deploy|land|go live))?`,
+  `why (?:isn't|hasn't) ${IT} (?:been )?${WENT_OUT} yet`,
+].map((p) => new RegExp(`^(?:(?:ok|okay|thanks),? )?${p}$`));
+/** True for a whole message that is only status questions: neither a yes nor a no to an earlier ask. */
+export function isStatusQuestionOnly(text) {
+  if (typeof text !== 'string') return false;
+  const norm = text.replace(/[\u2018\u2019\u02BC]/g, "'").toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!norm.endsWith('?')) return false;
+  const questions = norm.split('?').map((q) => q.trim()).filter(Boolean);
+  return questions.length > 0 && questions.every((q) => STATUS_QUESTION_RES.some((re) => re.test(q)));
+}
+
 export const _STOP_WORD_LISTS = { HARD_STOP_WORDS, SOFT_STOP_WORDS };

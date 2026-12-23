@@ -27,7 +27,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir, homedir } from 'node:os';
 import { isMainModule } from './is-main-module.mjs';
-import { classifyOwnerReply, classifyOwnerReplyTier, isAskOnlyComplaint, isAckOnly } from './owner-reply-classifier.mjs';
+import { classifyOwnerReply, classifyOwnerReplyTier, isAskOnlyComplaint, isAckOnly, isStatusQuestionOnly } from './owner-reply-classifier.mjs';
 import { shownVisuals } from './thread-visual-show-gate.mjs';
 
 // This file lives at <root>/scripts/lib/, so the checkout root is two levels
@@ -498,6 +498,12 @@ export function findShotAfterUiEdit(events, uiMtimeMs, { mtime = defaultMtimeMs 
   return out.length ? out : null;
 }
 
+/** Why a later owner message neither gives nor takes back an approval, or null when it must be judged itself. */
+function skippableReply(text) {
+  if (isAskOnlyComplaint(text) || isAckOnly(text)) return 'aside';
+  return isStatusQuestionOnly(text) ? 'question' : null; // BRO-9739
+}
+
 export function queryApprovalOf(events, hash, { after = null, shot = null } = {}) {
   const re = approvalRe(hash);
   if (!re) return { approved: false, reason: 'invalid hash' };
@@ -510,6 +516,9 @@ export function queryApprovalOf(events, hash, { after = null, shot = null } = {}
   // A new question put to the owner after the yes ends the walk-back: a later "ok" may answer that question instead.
   let skips = 0;
   let newQuestionAfterYes = false;
+  // BRO-9739: "Can I send the email yet?" after the owner tapped "Yes, ship it" hid the yes. A pure status question is
+  // skipped the same way, but only a rules approval may stand behind it: an unclear earlier reply is not sent to the judge.
+  let skippedQuestion = false;
   for (let i = events.length - 1; i >= 0; i--) {
     const e = events[i];
     if (skips > 0 && e.kind === 'assistant_tool_use' && /request_decision|AskUserQuestion|post_widget/.test(String(e.name || ''))) newQuestionAfterYes = true;
@@ -517,8 +526,8 @@ export function queryApprovalOf(events, hash, { after = null, shot = null } = {}
       // An unrecognized card question cannot approve through rules or the judge.
       if (e.threadOwner && CARD_PICK_RE.test(e.text)) return { approved: false, via: null, lastUserText: e.text.slice(0, 200), matchedHash: hash, tier: 'hard-stop', reason: 'decision card is not a visual approval' };
       if (newQuestionAfterYes) return { approved: false, via: null, lastUserText: String(e.text).slice(0, 200), matchedHash: hash, tier: 'hard-stop', reason: 'a new question was asked after this reply' };
-      if (skips < 3 && process.env.ASK_COMPLAINT_SKIP_DISABLED !== '1' && !re.test(e.text) && !isPlainApproval(e.text)
-          && (isAskOnlyComplaint(e.text) || isAckOnly(e.text))) { skips++; continue; }
+      const skip = skips < 3 && process.env.ASK_COMPLAINT_SKIP_DISABLED !== '1' && !re.test(e.text) && !isPlainApproval(e.text) && skippableReply(e.text);
+      if (skip) { skips++; if (skip === 'question') skippedQuestion = true; continue; }
       const exact = re.test(e.text);
       const plain = isPlainApproval(e.text);
       const viaLetter = !exact && !plain && optionLetterApproves(events, i, after);
@@ -547,7 +556,7 @@ export function queryApprovalOf(events, hash, { after = null, shot = null } = {}
       const tier = (rejectedByShape(e.text) || isBareOptionLetter(e.text)) ? 'hard-stop' : classifyOwnerReplyTier(e.text);
       // Freshness applies to the judge too: no timestamp, or a reply older than the verdict, is never judged.
       const fresh = after == null || Date.parse(e.ts || '') >= Date.parse(after);
-      const judgeCandidate = !approved && !reason && fresh && tier === 'gray';
+      const judgeCandidate = !approved && !reason && fresh && tier === 'gray' && !skippedQuestion;
       return {
         approved,
         via: approved ? (exact ? 'hash' : viaLetter ? 'option-letter' : 'plain-affirmative') : null,
