@@ -83,7 +83,10 @@ const US_COVERAGE_CCTLD_HOSTS = new Set(['theamerican.co.uk']);
 /** The country-code TLD of a review URL ("ca", "uk"), or null. */
 function urlCountryTld(url) {
   let host;
-  try { host = new URL(String(url || '').trim()).hostname.toLowerCase(); } catch { return null; }
+  let pathname = '';
+  try { const u = new URL(String(url || '').trim()); host = u.hostname.toLowerCase(); pathname = u.pathname.toLowerCase(); } catch { return null; }
+  // BRO-9771: a .com outlet that files its UK reviews under /uk-reviews/ (playstosee.com/reviews/uk-reviews/london/...)
+  if (/\/uk-reviews\//.test(pathname)) return 'uk';
   if (US_COVERAGE_CCTLD_HOSTS.has(host.replace(/^www\./, ''))) return null;
   const m = /\.([a-z]{2})$/.exec(host);
   return m && CCTLD_REGIONS[m[1]] ? m[1] : null;

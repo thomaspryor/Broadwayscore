@@ -147,3 +147,9 @@ test('country-code domains match their own country and stay silent elsewhere', (
   assert.equal(h.urlCountryTld('not a url'), null);
   assert.equal(hubCityMatchesShow('https://www.theamerican.co.uk/pr/ft-The-Last-Victorian-at-Washington-Stage-Guild', { market: 'regional', city: 'washington-dc', venue: 'Washington Stage Guild, Washington, DC' }).verdict, 'unknown');
 });
+
+test('BRO-9771: a /uk-reviews/ path on a .com outlet is a UK signal (Plays To See London review on a San Diego show)', () => {
+  const show = { market: 'regional', city: 'san-diego-ca', venue: 'Cygnet Theatre, San Diego, CA' };
+  assert.equal(hubCityMatchesShow('https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12/', show).verdict, 'mismatch');
+  assert.equal(hubCityMatchesShow('https://playstosee.com/reviews/a-christmas-carol-11/', show).verdict, 'unknown');
+});
