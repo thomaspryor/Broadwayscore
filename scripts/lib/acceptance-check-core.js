@@ -143,25 +143,37 @@ function reapDeadSiblings(prefix) {
 }
 
 // BRO-9646: a host-state check (scripts/check-mac-disk-free.js) run inside this
-// checkout measures the disk AFTER the checkout took its own ~2.4 GiB, so a
-// low-disk card at 42 GiB free read 39.8 against a 41 floor and could never
-// close. Measure what the checkout itself consumed (free just before it, after
-// the sibling reap, minus free once prepared) and hand that footprint to the
-// child as BSC_CHECKOUT_FOOTPRINT_GIB. A delta, not an absolute reading, so a
-// checkout reused for minutes cannot pass a check on stale free space.
+// checkout measures the disk AFTER the checkout took its own ~3.9 GiB, so a
+// low-disk card at 42.1 GiB free read 38.3 against a 41 floor and could never
+// close. Measure what the checkout itself holds and hand it to the child as
+// BSC_CHECKOUT_FOOTPRINT_GIB. The credit is the SMALLER of (a) the free-space
+// drop across provisioning, taken after the sibling reap, and (b) the checkout
+// directory's own allocated size (du, symlinked node_modules not followed). (a)
+// alone would credit whatever else wrote to the disk meanwhile (other jobs, the
+// data-clone refresh); (b) alone would over-credit APFS clones. A delta, not an
+// absolute reading, so a checkout reused for minutes cannot pass on stale space.
 const CHECKOUT_FOOTPRINT_ENV = 'BSC_CHECKOUT_FOOTPRINT_GIB';
 function tmpFreeGiB() {
   try { const s = fs.statfsSync(os.tmpdir()); return (s.bavail * s.bsize) / 1024 ** 3; } catch { return null; }
 }
-function footprintSince(freeBefore) {
-  const after = tmpFreeGiB();
-  if (freeBefore == null || after == null) return null;
-  return Math.max(0, freeBefore - after);
+function duGiB(dir) {
+  try {
+    const kb = Number(execFileSync('du', ['-sk', dir], { encoding: 'utf8', timeout: 120000, stdio: ['ignore', 'pipe', 'ignore'] }).split(/\s/)[0]);
+    return Number.isFinite(kb) ? kb / 1024 ** 2 : null;
+  } catch { return null; }
 }
-function checkoutFootprintFor(cwd) {
+/** Pure given its probes. null (no credit, strict check) when either reading is unavailable. */
+function measureCheckoutFootprint(dir, freeBefore, { freeNow = tmpFreeGiB, du = duGiB } = {}) {
+  const after = freeNow();
+  if (!Number.isFinite(freeBefore) || !Number.isFinite(after)) return null;
+  const size = du(dir);
+  if (!Number.isFinite(size)) return null;
+  return Math.max(0, Math.min(freeBefore - after, size));
+}
+function checkoutFootprintFor(cwd, registry = ownedCheckouts) {
   let real;
   try { real = fs.realpathSync(cwd); } catch { return null; }
-  for (const co of ownedCheckouts.values()) {
+  for (const co of registry.values()) {
     let wt;
     try { wt = fs.realpathSync(co.wt); } catch { continue; }
     if (wt === real) return Number.isFinite(co.footprintGiB) ? co.footprintGiB : null;
@@ -253,7 +265,7 @@ function provisionFreshCheckout({ repo = DEFAULT_REPO, prefix = 'acceptance-chec
   // BRO-4830: a stale-but-dirty/diverged data clone was copied above; its
   // results would measure old data, not the card, so report unprepared.
   const prepared = fs.existsSync(path.join(wt, 'node_modules')) && dataClone.status !== 'unsafe';
-  return { dir, wt, repo, sha, prepared, unpreparedReason: unpreparedReason(wt, dataClone), dataClone, footprintGiB: footprintSince(freeBefore) };
+  return { dir, wt, repo, sha, prepared, unpreparedReason: unpreparedReason(wt, dataClone), dataClone, footprintGiB: measureCheckoutFootprint(dir, freeBefore) };
 }
 
 /**
@@ -297,7 +309,7 @@ function makeStandaloneCheckout({ repo = DEFAULT_REPO, prefix = 'acceptance-chec
   }
   const sha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: wt, encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).trim();
   const prepared = fs.existsSync(path.join(wt, 'node_modules')) && dataClone.status !== 'unsafe';
-  return { dir, wt, repo, sha, prepared, unpreparedReason: unpreparedReason(wt, dataClone), dataClone, standalone: true, footprintGiB: footprintSince(freeBefore) };
+  return { dir, wt, repo, sha, prepared, unpreparedReason: unpreparedReason(wt, dataClone), dataClone, standalone: true, footprintGiB: measureCheckoutFootprint(dir, freeBefore) };
 }
 
 /**
@@ -473,4 +485,4 @@ function runVerify(cwd, cmd, { attempts = 2, timeoutMs = CHECK_TIMEOUT_MS, prepa
   return { status: 'fail', detail: last };
 }
 
-module.exports = { CHECKOUT_FOOTPRINT_ENV, makeFreshCheckout, removeCheckout, runVerify, zeroPassingTests, shouldCloneAfterFetchFailure, isLockContention, DEFAULT_REPO, CHECK_TIMEOUT_MS };
+module.exports = { CHECKOUT_FOOTPRINT_ENV, measureCheckoutFootprint, checkoutFootprintFor, makeFreshCheckout, removeCheckout, runVerify, zeroPassingTests, shouldCloneAfterFetchFailure, isLockContention, DEFAULT_REPO, CHECK_TIMEOUT_MS };
