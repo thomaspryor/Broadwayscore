@@ -112,7 +112,7 @@ const { pickLinearModel } = require('./lib/bsc-next-model.js');
 // The shared guard/gate lib (task #1303 plan review item 2) — see that
 // file's header for the DispatchGuardTask shape these expect.
 const {
-  findLiveWorkspaceForTask, makeProvablyDeadFn, safeLedgerEntries, checkDeadDispatch, parkedGuard,
+  findLiveWorkspaceForTask, makeProvablyDeadFn, safeLedgerEntries, checkDeadDispatch, parkedGuard, parkAnsweredByTodo,
   evaluateVerifiability, classifyHeadlessDispatchability, remainingHeadlessBlockers, HEADLESS_BLOCKERS, isAutomationParked, isDrainableSessionParked,
   exactTitleOverlapGuard, sessionTrackingCloneGuard, dispatchClaimGuard,
   workBranchCollisionGuard, resolvePathCheck, pathVerifiabilityGuard, resolveCanonicalRepoRoot,
@@ -1058,7 +1058,11 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   // re-dispatch, same as bsc-next.js. --force is the unpark.
   if (!args.force) {
     try {
-      const parkErr = parkedGuard(pseudoTask, entries0, args, CLI_NAME);
+      const answered = parkAnsweredByTodo(pseudoTask, issue, entries0, args);
+      if (answered) {
+        console.error(`[linear-next] NOTE: ${identifier} was parked when its tab vanished on ${String(answered.ts || '').slice(0, 10)}, but the card is back in Todo; going ahead.`);
+      }
+      const parkErr = answered ? null : parkedGuard(pseudoTask, entries0, args, CLI_NAME);
       if (parkErr) { console.error(`[linear-next] ${parkErr}`); process.exit(1); }
     } catch (e) { console.error(`[linear-next] park check failed (continuing): ${e.message}`); }
   }
