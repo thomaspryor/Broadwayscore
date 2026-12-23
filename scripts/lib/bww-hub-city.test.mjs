@@ -152,4 +152,6 @@ test('BRO-9771: a /uk-reviews/ path on a .com outlet is a UK signal (Plays To Se
   const show = { market: 'regional', city: 'san-diego-ca', venue: 'Cygnet Theatre, San Diego, CA' };
   assert.equal(hubCityMatchesShow('https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12/', show).verdict, 'mismatch');
   assert.equal(hubCityMatchesShow('https://playstosee.com/reviews/a-christmas-carol-11/', show).verdict, 'unknown');
+  assert.equal(hubCityMatchesShow('https://example.com/uk-reviews/x', show).verdict, 'unknown', 'publisher-specific, not any host');
+  assert.equal(hubCityMatchesShow('https://www.theamerican.co.uk/uk-reviews/x', show).verdict, 'unknown', 'US-coverage exemption wins');
 });

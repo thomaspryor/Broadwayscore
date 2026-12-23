@@ -85,9 +85,10 @@ function urlCountryTld(url) {
   let host;
   let pathname = '';
   try { const u = new URL(String(url || '').trim()); host = u.hostname.toLowerCase(); pathname = u.pathname.toLowerCase(); } catch { return null; }
-  // BRO-9771: a .com outlet that files its UK reviews under /uk-reviews/ (playstosee.com/reviews/uk-reviews/london/...)
-  if (/\/uk-reviews\//.test(pathname)) return 'uk';
-  if (US_COVERAGE_CCTLD_HOSTS.has(host.replace(/^www\./, ''))) return null;
+  const bare = host.replace(/^www\./, '');
+  if (US_COVERAGE_CCTLD_HOSTS.has(bare)) return null;
+  // BRO-9771: Plays To See (.com) files its UK reviews under /reviews/uk-reviews/<city>/. Publisher-specific on purpose.
+  if (bare === 'playstosee.com' && /^\/reviews\/uk-reviews\//.test(pathname)) return 'uk';
   const m = /\.([a-z]{2})$/.exec(host);
   return m && CCTLD_REGIONS[m[1]] ? m[1] : null;
 }
@@ -150,7 +151,7 @@ function shouldFlagWrongCityHub(d, show) {
   if (!d || isHumanCleared(d) || d.wrongProduction === true) return { flag: false };
   const v = hubCityMatchesShow(d.url, show);
   if (v.verdict !== 'mismatch') return { flag: false };
-  const where = v.source === 'country-domain' ? `Outlet domain ${v.hub} publishes from` : `BroadwayWorld ${v.hub} hub covers`;
+  const where = v.source === 'country-domain' ? `Outlet domain/URL section ${v.hub} publishes from` : `BroadwayWorld ${v.hub} hub covers`;
   return { flag: true, hub: v.hub, detail: `${where} ${v.hubRegions.join('/')}, the show is staged in ${v.showRegion}` };
 }
 
