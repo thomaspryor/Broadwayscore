@@ -2,8 +2,8 @@
 /**
  * write-follow-events.js (BRO-9678)
  *
- * Records newly seen memberships of followable things (NYT Critic's Pick, a New
- * York theater, a performer) as follow_events rows, which the iOS app's
+ * Records newly seen memberships of followable things (NYT Critic's Pick, Critical
+ * Gold, new Broadway shows, a New York theater, a performer) as follow_events rows, which the iOS app's
  * "followed" alert reads. The pure decision is planFollowEvents in
  * scripts/lib/follow-membership.js; the table's unique key (key, show_id) is the
  * diff, so there is no baseline file to go stale (the show_events pattern,

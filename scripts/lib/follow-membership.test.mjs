@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   buildFollowMembership, membershipPairs, planFollowEvents, isFollowKey,
-  MAX_ALERTS_PER_KEY, MAX_CAST_PER_FRESH_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, BASELINE_SHOW,
+  MAX_ALERTS_PER_KEY, MAX_CAST_PER_FRESH_SHOW, MAX_ALERTS_PER_RUN, FRESH_DAYS, GOLD_MIN_REVIEWS, BASELINE_SHOW,
   validateMembership,
 } = require('./follow-membership.js');
 
@@ -74,6 +74,7 @@ test('planFollowEvents: a brand-new show alerts its theater, its cast and the NY
   const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input) });
   assert.deepEqual(news(plan), [
     'person:jane-star|new-musical-2027',
+    'tag:new-broadway|new-musical-2027',
     'tag:nyt-pick|new-musical-2027',
     'theater:b-palace|new-musical-2027',
   ]);
@@ -120,7 +121,7 @@ test('planFollowEvents: per-key, per-show and per-run brakes record as seeded wi
   for (let i = 0; i <= MAX_CAST_PER_FRESH_SHOW; i++) input.people[`joiner-${i}`] = { n: `J${i}`, c: [{ i: 'big-cast', k: 'c' }] };
   const plan = planFollowEvents({ existingPairs: pairsOf(before), membership: buildFollowMembership(input) });
   assert.deepEqual(news(plan), []);
-  assert.equal(plan.warnings.length, 2);
+  assert.equal(plan.warnings.length, 3); // the actor, the new-Broadway tag and the cast list
 
   const flood = base();
   for (let i = 0; i <= MAX_ALERTS_PER_RUN; i++) {
@@ -178,4 +179,51 @@ test('validateMembership: rejects thin or shrunken files', () => {
   const noPeople = { members: { ...big.members } };
   for (const k of Object.keys(noPeople.members)) if (k.startsWith('person:')) delete noPeople.members[k];
   assert.match(validateMembership(noPeople), /performers/);
+});
+
+const gold = (rc = GOLD_MIN_REVIEWS, l = 'Critical Gold') => ({ cr: { l, rc } });
+
+test('tag:critical-gold: the top rating counts only with enough reviews, New York only', () => {
+  const input = base();
+  input.feedShows.push(
+    feedShow('gold-2026', gold()), feedShow('gold-offb-2026', { cat: 'off-broadway', ...gold(30) }),
+    feedShow('thin-2026', gold(GOLD_MIN_REVIEWS - 1)), feedShow('good-2026', gold(40, 'Recommended')), feedShow('london-gold-2026', { cat: 'west-end', ...gold(40) }),
+  );
+  assert.deepEqual(buildFollowMembership(input).members['tag:critical-gold'], ['gold-2026', 'gold-offb-2026']);
+});
+
+test('tag:critical-gold: a show that just opened alerts when it reaches the bar; an old one does not', () => {
+  const day = n => new Date(NOW - n * DAY).toISOString().slice(0, 10);
+  const input = base();
+  input.feedShows.push(feedShow('earlier-2026', { od: day(200), ...gold() }), feedShow('tonight-2026', { od: day(1), ...gold(6) }), feedShow('spring-2026', { od: day(200), ...gold(6) }));
+  const before = pairsOf(buildFollowMembership(input));
+  for (const s of input.feedShows) if (s.cr) s.cr.rc = 30;
+  assert.deepEqual(news(planFollowEvents({ existingPairs: before, membership: buildFollowMembership(input), now: NOW })), ['tag:critical-gold|tonight-2026']);
+});
+
+test('tag:new-broadway: a newly announced Broadway show alerts once; Off-Broadway, opened, recategorized and renamed ones do not', () => {
+  const input = base();
+  input.feedShows.push(feedShow('moved-2027', { st: 'upcoming', cat: 'off-broadway' }), feedShow('old-name-2027', { st: 'upcoming' }));
+  const before = pairsOf(buildFollowMembership(input));
+  input.feedShows = input.feedShows.filter(s => s.id !== 'old-name-2027');
+  delete input.feedShows.find(s => s.id === 'moved-2027').cat;
+  input.feedShows.push(
+    feedShow('brand-new-2027', { st: 'announced' }), feedShow('new-offb-2027', { st: 'announced', cat: 'off-broadway' }),
+    feedShow('just-opened-2026', { od: '2026-12-19' }), feedShow('old-name-2028', { st: 'upcoming' }),
+  );
+  const m = buildFollowMembership(input);
+  const plan = planFollowEvents({ existingPairs: before, membership: m, now: NOW });
+  assert.deepEqual(news(plan), ['tag:new-broadway|brand-new-2027']);
+  for (const r of plan.rows) before.add(`${r.key}|${r.show_id}`);
+  assert.equal(planFollowEvents({ existingPairs: before, membership: m, now: NOW }).rows.length, 0);
+});
+
+test('a tag added to the app later is seeded on its first run', () => {
+  const input = base();
+  input.feedShows.push(feedShow('soon-2027', { st: 'upcoming', ...gold() }));
+  const m = buildFollowMembership(input);
+  const before = new Set([...pairsOf(m)].filter(p => !/^tag:(critical-gold|new-broadway)/.test(p)));
+  const plan = planFollowEvents({ existingPairs: before, membership: m, now: NOW });
+  assert.equal(plan.alerting, 0);
+  assert.ok(plan.rows.some(r => r.key === 'tag:new-broadway' && r.show_id === 'soon-2027'));
 });

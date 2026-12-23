@@ -3,6 +3,8 @@
  * newly seen memberships are news. Pure: no I/O, plain values in and out.
  *
  *   tag:nyt-pick          shows the NYT named a Critic's Pick (mobile feed tag)
+ *   tag:critical-gold     New York shows rated Critical Gold with GOLD_MIN_REVIEWS+ reviews
+ *   tag:new-broadway      every Broadway show (news only while it has not opened)
  *   theater:<b-|ob-slug>  every show the app's theater screen lists for that house
  *   person:<cast-slug>    every show a performer has a credit on (the app's /cast slugs)
  *   site                  every New York show in the feed: not followable, it only
@@ -27,13 +29,22 @@ function isFollowKey(k) {
 /** The mobile feed leaves `cat` off Broadway shows. */
 const isNycCategory = cat => cat === undefined || cat === null || cat === 'broadway' || cat === 'off-broadway';
 
+/** The site's top critic rating, as the mobile feed labels it (`cr.l`). */
+const GOLD_LABEL = 'Critical Gold';
+/**
+ * Reviews a show needs before its rating counts as earned here. In the year to
+ * Dec 2026, 76 New York shows carried the label but 45 of them on 4 reviews or
+ * fewer; at 15 it is about a dozen a year, and the score has stopped moving.
+ */
+const GOLD_MIN_REVIEWS = 15;
+
 /** Cast credit types from the people files: o opening, r replacement, c current. */
 const CREDITS = new Set(['o', 'r', 'c']);
 const CREDIT_RANK = { o: 3, r: 2, c: 2, '': 1 };
 
 /**
  * @param {object} input
- * @param {Array<{id:string,t:string,st:string,cat?:string,tg?:string[],od?:string,ps?:string}>} input.feedShows  mobile-shows.json `shows`
+ * @param {Array<{id:string,t:string,st:string,cat?:string,tg?:string[],od?:string,ps?:string,cr?:{l?:string,rc?:number}}>} input.feedShows  mobile-shows.json `shows`
  * @param {Array<{slug:string,title:string,market?:string,rows:Array<[string]>}>} input.theaters  public/data/theaters/<key>.json files
  * @param {Record<string,{n:string,c:Array<{i:string,k?:string}>}>} input.people  every cast person, slug -> person
  * @param {string} [input.generatedAt]
@@ -54,6 +65,12 @@ function buildFollowMembership({ feedShows, theaters, people, generatedAt = new 
   const nyt = (feedShows || []).filter(s => shows[s.id] && Array.isArray(s.tg) && s.tg.includes('nyt-pick')).map(s => s.id);
   members['tag:nyt-pick'] = [...new Set(nyt)].sort();
   labels['tag:nyt-pick'] = "NYT Critic's Pick";
+
+  const inFeed = keep => (feedShows || []).filter(s => shows[s.id] && keep(s)).map(s => s.id);
+  members['tag:critical-gold'] = [...new Set(inFeed(s => s.cr?.l === GOLD_LABEL && s.cr.rc >= GOLD_MIN_REVIEWS))].sort();
+  labels['tag:critical-gold'] = 'Critical Gold';
+  members['tag:new-broadway'] = [...new Set(inFeed(s => !s.cat || s.cat === 'broadway'))].sort();
+  labels['tag:new-broadway'] = 'New Broadway shows';
 
   for (const th of theaters || []) {
     if (!th || !/^(b|ob)-/.test(th.slug || '') || (th.market && th.market !== 'nyc')) continue;
@@ -161,6 +178,9 @@ function validateMembership(membership, { existingSiteShows = 0 } = {}) {
  *   FRESH_DAYS ago. A running show with no known date is not fresh. So a pick tagged late,
  *   a venue correction, a renamed slug and a late-listed old show all stay quiet.
  * - theater: only before opening, because the alert says "Just announced at".
+ * - A tag with no rows yet is new to the app: its first run is seeded, like the first run.
+ * - tag:new-broadway: only before opening, and only a show the site has never listed. One
+ *   seen before (a corrected category) or renamed (its old id gone from the site) is not new.
  * - Someone joining a long-running show is NOT news: neither cast source (IBDB, Playbill)
  *   gives us a start date, and both lag. Eric Parra joined Buena Vista Social Club Oct 6
  *   2026 and first showed up here Dec 23 (BRO-9678). Needs a dated source to bring back.
@@ -180,11 +200,23 @@ function planFollowEvents({ existingPairs, membership, now = Date.now() }) {
     return d ? Date.parse(d) >= cutoff : PRE_OPENING.has(st);
   };
 
+  const startedTags = new Set([...existing].filter(p => p.startsWith('tag:')).map(p => p.slice(0, p.indexOf('|'))));
+  const siteSeen = new Set([...existing].filter(p => p.startsWith('site|')).map(p => p.slice('site|'.length)));
+  const baseSlug = id => id.replace(/-\d{4}$/, '');
+  const goneSlugs = new Set([...siteSeen].filter(id => !shows[id]).map(baseSlug));
+  /** Limits beyond freshness, by kind of follow. */
+  const allowed = (key, showId, show) => {
+    if (key.startsWith('tag:') && !startedTags.has(key)) return false;
+    if (key.startsWith('theater:')) return PRE_OPENING.has(show.st);
+    if (key === 'tag:new-broadway') return PRE_OPENING.has(show.st) && !siteSeen.has(showId) && !goneSlugs.has(baseSlug(showId));
+    return true;
+  };
+
   const rows = [];
   for (const { key, showId, credit } of membershipPairs(membership)) {
     if (existing.has(`${key}|${showId}`)) continue;
     const show = shows[showId];
-    const news = !firstRun && key !== 'site' && !!show && fresh(show) && (!key.startsWith('theater:') || PRE_OPENING.has(show.st));
+    const news = !firstRun && key !== 'site' && !!show && fresh(show) && allowed(key, showId, show);
     rows.push({
       key,
       show_id: showId,
@@ -229,6 +261,7 @@ module.exports = {
   MAX_ALERTS_PER_RUN,
   MAX_CAST_PER_FRESH_SHOW,
   FRESH_DAYS,
+  GOLD_MIN_REVIEWS,
   BASELINE_SHOW,
   isFollowKey,
   validateMembership,

@@ -66,7 +66,7 @@ function main() {
   fs.writeFileSync(OUT, json);
   const keys = Object.keys(membership.members);
   const count = p => keys.filter(k => k.startsWith(p)).length;
-  console.log(`[follow-membership] v${membership.v}: ${pairs} pairs, ${count('theater:')} theaters, ${count('person:')} people, ${membership.members['tag:nyt-pick'].length} NYT picks (${(json.length / 1024).toFixed(0)}KB)`);
+  console.log(`[follow-membership] v${membership.v}: ${pairs} pairs, ${count('theater:')} theaters, ${count('person:')} people, ${membership.members['tag:nyt-pick'].length} NYT picks, ${membership.members['tag:critical-gold'].length} Critical Gold, ${membership.members['tag:new-broadway'].length} Broadway shows (${(json.length / 1024).toFixed(0)}KB)`);
 }
 
 if (require('./lib/cli-help.js').hasHelpFlag(process.argv.slice(2))) {
