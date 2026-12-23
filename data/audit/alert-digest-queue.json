@@ -740,5 +740,32 @@
       }
     ],
     "queuedAt": "2026-12-22T23:59:41.728Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
+    "title": "Test red on main: BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]",
+    "description": "tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9788-video-recipe. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51202788937",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/audit-we-closing-dates.test.mjs::BRO-3792: closed West End shows always carry a closingDate [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51202788937"
+      }
+    ],
+    "queuedAt": "2026-12-23T00:21:10.678Z"
   }
 ]
