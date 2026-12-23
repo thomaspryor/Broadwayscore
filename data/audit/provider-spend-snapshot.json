@@ -1,33 +1,36 @@
 {
-  "generatedAt": "2026-12-22T09:11:28.687Z",
-  "bannerText": "Within budget · streak 45 of 7 verified days",
+  "generatedAt": "2026-12-23T09:01:00.567Z",
+  "bannerText": "Within budget · streak 46 of 7 verified days",
   "items": [
     {
-      "title": "2026-12-21 · Browserbase: $0.7 (69 sessions, 13.55min)"
+      "title": "2026-12-22 · Browserbase: $0.79 (83 sessions, 61.27min)"
     },
     {
-      "title": "2026-12-21 · Bright Data: $2.08 (14 serp / 1372 unlocker)"
+      "title": "2026-12-22 · Bright Data: $2.08 (12 serp / 1377 unlocker)"
     },
     {
       "title": "ScrapingBee: 0 credits (100614 this cycle)"
     },
     {
-      "title": "ScrapingDog: 77159 credits (1959040 this cycle)"
+      "title": "ScrapingDog: 46979 credits (2006019 this cycle)"
     },
     {
-      "title": "Browserbase attribution: 100% attributed — top callers (covers 100% of billed calls): collect-review-texts.js 68, collect-talkinbroadway-index.js 1, refresh-nyt-critics-picks.js 1"
+      "title": "Browserbase attribution: 100% attributed — top callers (covers 100% of billed calls): collect-review-texts.js 78, refresh-nyt-critics-picks.js 2, collect-talkinbroadway-index.js 1, scrape-stagedoor-critics.js 1, sweep-we-aggregators.js:the-stage 1"
     },
     {
-      "title": "Bright Data attribution: 100% attributed — top callers (covers 98% of billed calls): opening-night-poller.js 537, audit-show-review-gap.js 338, ingest-review-from-url.js 196, gather-reviews.js 141, collect-review-texts.js 140"
+      "title": "Bright Data attribution: 100% attributed — top callers (covers 100% of billed calls): opening-night-poller.js 555, audit-show-review-gap.js 430, ingest-review-from-url.js 259, collect-review-texts.js 185, replay-pending-bylines.js 86"
     },
     {
       "title": "ScrapingBee attribution: 100% attributed"
     },
     {
-      "title": "ScrapingDog attribution: 100% attributed — top callers (covers 80% of billed credits): gather-reviews.js 33587cr, audit-show-review-gap.js 11417cr, discover-opening-night-reviews.js 8702cr, collect-outlet-reviews.js 4151cr, fetch-show-images-auto.js 3900cr"
+      "title": "ScrapingDog attribution: 100% attributed — top callers (covers 75% of billed credits): audit-show-review-gap.js 10779cr, discover-opening-night-reviews.js 9639cr, gather-reviews.js 8069cr, collect-review-texts.js 4359cr, opening-night-poller.js 2204cr"
     },
     {
-      "title": "2026-12-21 · LLM APIs (metered estimate, not the full bill): Claude est $14.27 (1813 calls; 1 repeats) · Gemini est $12.95 (10520 calls; 44 search-grounded, 45 repeats) · OpenAI est $1.56 (531 calls; 84 search-grounded, 22 repeats) · top: scripts/gemini/review.js [local] $4.31; scripts/video-reviews/classify-reviews.js [Weekly Video Reviews] $2.08; scripts/audit-live-show-art.js [Audit Live Show Art] $2.04"
+      "title": "⚠️ ScrapingDog top-caller coverage low: 75% of billed credits < 80% threshold — BRO-2961 (uninstrumented direct-caller cleanup) is the fix in flight"
+    },
+    {
+      "title": "2026-12-22 · LLM APIs (metered estimate, not the full bill): Claude est $10.40 (1942 calls) · Gemini est $9.50 (2435 calls; 12 repeats) · OpenAI est $5.01 (547 calls; 143 search-grounded) · top: scripts/gemini/review.js [local] $7.72; scripts/audit-city-hub-dual-model.js [Audit Review Quality] $4.40; scripts/collect-review-texts.js [Collect Review Texts] $3.79"
     }
   ],
   "moreCount": 0
