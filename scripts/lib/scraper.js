@@ -1660,6 +1660,15 @@ function freeTiersForUrl(url) {
   return cfManaged ? [] : chain.filter((t) => FREE.has(t));
 }
 
+/** BRO-8949: why the paid tier is off for this url: 'no_token' (credential outage, waits), 'host_skipped' (domain config, permanent while it holds), 'error' (url did not parse, waits), null = available. */
+function paidTierSkipReason(url) {
+  if (!BRIGHTDATA_TOKEN) return 'no_token';
+  try {
+    const u = require('./review-url-entity-decode').decodeUrlEntities(unwrapRedirectUrl(url));
+    return _getDomainSkips(u).has('brightdata') ? 'host_skipped' : null;
+  } catch { return 'error'; } // never a settled skip
+}
+
 /**
  * Can fetchPage(url, {tiers:['brightdata']}) issue a request at all? False with
  * no token or a domain-tier-skip on brightdata for the host (broadway.news,
@@ -1668,12 +1677,6 @@ function freeTiersForUrl(url) {
  * @param {string} url
  * @returns {boolean}
  */
-/** BRO-8949: why the paid tier is off for this url: 'no_token' (credential outage, waits), 'host_skipped' (domain config, permanent while it holds), null = available. */
-function paidTierSkipReason(url) {
-  if (!BRIGHTDATA_TOKEN) return 'no_token';
-  return paidTierAvailable(url) ? null : 'host_skipped';
-}
-
 function paidTierAvailable(url) {
   if (!BRIGHTDATA_TOKEN) return false;
   try {

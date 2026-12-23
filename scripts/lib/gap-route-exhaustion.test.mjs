@@ -421,12 +421,15 @@ test('BRO-8950: a browser 404 on the walled link clears its entry, so its no-gai
   assert.deepEqual(UF.applyWalledBrowserResult(got, got.foundUnreadable[0], { outcome: 'non_evidence', reason: 'session_lost' }).methodsOpen, { SLUG_GUESS: ['walled https://w'] });
 });
 
+// tally tests: a URL_FIND row whose errored archive carries the error text of a lookup really sent
+const ufE = (d, m = allAnswered, over = {}) => { const r = uf(d, m, over); if (m.WAYBACK_CDX === 'error') r.detail.methodErrors = { WAYBACK_CDX: 'WAYBACK_CDX partial: 1/1 queries failed', ...(r.detail.methodErrors || {}) }; return r; };
 // BRO-8949 (owner rule 2026-12-11: 2 to 3 real tries including archives, never wait on slow processes).
 test('BRO-8949 tally: paid search answered on 2 passes + Wayback tried on 3 passes over 2+ days (never answered) = exhausted', () => {
   const cdxErr = { ...allAnswered, WAYBACK_CDX: 'error' };
+  const sent = { WAYBACK_CDX: 'WAYBACK_CDX partial: 1/1 queries failed' }; // a lookup really sent
   const freeOnly = { ...allAnswered, SERP: 'skipped_paid', WAYBACK_CDX: 'pending_index' };
   // live shape 2026-12-23: SERP and Wayback never answer in the same pass, so the strict rule never fires
-  const rows = [uf(9, cdxErr), uf(5, freeOnly), uf(1, cdxErr)];
+  const rows = [ufE(9, cdxErr), ufE(5, freeOnly), ufE(1, cdxErr)];
   assert.equal(strictEx(rows, 'URL_FIND').exhausted, false);
   const ex = RE.routeExhaustion(rows, 'URL_FIND');
   assert.equal(ex.exhausted, true);
@@ -439,29 +442,42 @@ test('BRO-8949 tally: paid search answered on 2 passes + Wayback tried on 3 pass
 
 test('BRO-8949 tally: what it never counts', () => {
   const cdxErr = { ...allAnswered, WAYBACK_CDX: 'error' };
+  const sent = { WAYBACK_CDX: 'WAYBACK_CDX partial: 1/1 queries failed' }; // a lookup really sent
   const freeOnly = { ...allAnswered, SERP: 'skipped_paid' };
   // one paid answer is not two, however many free-only passes ran
-  assert.equal(RE.routeExhaustion([uf(9, freeOnly), uf(7, freeOnly), uf(5, cdxErr), uf(3, freeOnly), uf(1, freeOnly)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([ufE(9, freeOnly), ufE(7, freeOnly), ufE(5, cdxErr), ufE(3, freeOnly), ufE(1, freeOnly)], 'URL_FIND').exhausted, false);
   // a method tried only twice is not "really tried"
-  assert.equal(RE.routeExhaustion([uf(5, cdxErr), uf(1, cdxErr)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([ufE(5, cdxErr), ufE(1, cdxErr)], 'URL_FIND').exhausted, false);
   // three tries on one day are one try
-  assert.equal(RE.routeExhaustion([uf(1.3, cdxErr), uf(1.2, cdxErr), uf(1.1, cdxErr)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([ufE(1.3, cdxErr), ufE(1.2, cdxErr), ufE(1.1, cdxErr)], 'URL_FIND').exhausted, false);
+  // ship-check: rows of one run (sweep shards) are one try
+  const sameRun = (d) => ufE(d, cdxErr, { runId: 'sweep-1' });
+  assert.equal(RE.routeExhaustion([sameRun(5), sameRun(4.5), ufE(1, cdxErr)], 'URL_FIND').exhausted, false);
+  // ship-check: lookups never sent (breaker skip, our time budget, CC index list not loaded) are not tries
+  for (const msg of ['index_down_this_run', 'WAYBACK_CDX method_time_budget', 'collinfo: HTTP 503']) {
+    const unsent = (d) => { const r = ufE(d, cdxErr); r.detail.methodErrors = { WAYBACK_CDX: msg }; return r; };
+    assert.equal(RE.routeExhaustion([unsent(9), unsent(5), unsent(1)], 'URL_FIND').exhausted, false, msg);
+  }
+  // a found link read and refused counts only as found_no_gain (same bar as cleanAttempt)
+  const unreadNoFlag = (d) => ufE(d, cdxErr, { reason: 'url_found_unreadable' });
+  assert.equal(RE.routeExhaustion([unreadNoFlag(9), unreadNoFlag(5), unreadNoFlag(1)], 'URL_FIND').exhausted, false);
   // a method that was never run at all (missing status) is not tried
   const noCdx = { ...allAnswered }; delete noCdx.WAYBACK_CDX;
-  assert.equal(RE.routeExhaustion([uf(9, noCdx), uf(5, noCdx), uf(1, noCdx)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([ufE(9, noCdx), ufE(5, noCdx), ufE(1, noCdx)], 'URL_FIND').exhausted, false);
   // the paid answers must include one under today's search code
-  const oldSerp = (d, m) => { const r = uf(d, m); r.detail.serpPolicy = 0; return r; };
+  const oldSerp = (d, m) => { const r = ufE(d, m); r.detail.serpPolicy = 0; return r; };
   assert.equal(RE.routeExhaustion([oldSerp(9, cdxErr), oldSerp(5, cdxErr), oldSerp(1, cdxErr)], 'URL_FIND').exhausted, false);
   // a found link restarts the count
   const found = { ...allAnswered, COMMON_CRAWL: 'found_unreadable' };
-  assert.equal(RE.routeExhaustion([uf(12, cdxErr), uf(9, cdxErr), uf(7, cdxErr), uf(5, found, { reason: 'url_found_unreadable' }), uf(1, cdxErr)], 'URL_FIND').exhausted, false);
+  assert.equal(RE.routeExhaustion([ufE(12, cdxErr), ufE(9, cdxErr), ufE(7, cdxErr), ufE(5, found, { reason: 'url_found_unreadable' }), ufE(1, cdxErr)], 'URL_FIND').exhausted, false);
   // other routes are untouched
   assert.equal(RE.routeExhaustion([fetchRow('ARCHIVE', 'non_evidence', 'archive_unavailable: x', 9), fetchRow('ARCHIVE', 'non_evidence', 'archive_unavailable: x', 1)], 'ARCHIVE').tally, undefined);
 });
 
 test('BRO-8949 tally: gap-terminal writes the row off as NOT_FINDABLE with the tally evidence', () => {
   const cdxErr = { ...allAnswered, WAYBACK_CDX: 'error' };
-  const rows = [uf(9, cdxErr), uf(5, cdxErr), uf(1, cdxErr)];
+  const sent = { WAYBACK_CDX: 'WAYBACK_CDX partial: 1/1 queries failed' }; // a lookup really sent
+  const rows = [ufE(9, cdxErr), ufE(5, cdxErr), ufE(1, cdxErr)];
   const row = { reviewKey: 'x-2015/standard--a.json', gapClass: 'TRUNCATED_OTHER', recency: 'historic', strategy: null, outletId: 'standard', url: 'https://x.com/r',
     skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted' }, { strategy: 'REFETCH_FREE', reason: 'abandoned' }] };
   const g = GT.groupTerminalCandidates([row], new Map([[row.reviewKey, rows]]));
@@ -470,11 +486,12 @@ test('BRO-8949 tally: gap-terminal writes the row off as NOT_FINDABLE with the t
 });
 
 test('BRO-8949: host-config tier skips are settled, a missing Bright Data token still waits', () => {
-  assert.ok(PERMANENT_SKIPS.test('no_free_tier'));
+  assert.ok(!PERMANENT_SKIPS.test('no_free_tier')); // ship-check: an empty free chain can mean missing cookies
   assert.ok(PERMANENT_SKIPS.test('paid_tier_host_skipped'));
   assert.ok(!PERMANENT_SKIPS.test('no_paid_tier'));
   const base = { gapClass: 'TRUNCATED_OTHER', recency: 'historic', strategy: null };
-  assert.equal(openDisposition({ ...base, skipped: [{ strategy: 'REFETCH_FREE', reason: 'no_free_tier' }, { strategy: 'PAID_FETCH', reason: 'paid_tier_host_skipped' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] }).disposition, 'given_up_historic');
+  assert.equal(openDisposition({ ...base, skipped: [{ strategy: 'PAID_FETCH', reason: 'paid_tier_host_skipped' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] }).disposition, 'given_up_historic');
+  assert.equal(openDisposition({ ...base, skipped: [{ strategy: 'REFETCH_FREE', reason: 'no_free_tier' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] }).disposition, 'waiting');
   assert.equal(openDisposition({ ...base, skipped: [{ strategy: 'PAID_FETCH', reason: 'no_paid_tier' }, { strategy: 'URL_FIND', reason: 'route_exhausted' }] }).disposition, 'waiting');
   const { selectStrategy } = require('./gap-strategy-table.js');
   const sel = (o) => selectStrategy({ gapClass: 'TRUNCATED_OTHER', hasUrl: true, hasAdapter: false, recency: 'historic', only: ['PAID_FETCH'], ...o }).skipped.find((k) => k.strategy === 'PAID_FETCH');
@@ -482,9 +499,19 @@ test('BRO-8949: host-config tier skips are settled, a missing Bright Data token 
   assert.equal(sel({ paidTierOk: false }).reason, 'no_paid_tier');
   // gap-terminal: host-config skips no longer veto a write-off; a token outage still does
   const cdxErr = { ...allAnswered, WAYBACK_CDX: 'error' };
-  const rows = [uf(9, cdxErr), uf(5, cdxErr), uf(1, cdxErr)];
+  const sent = { WAYBACK_CDX: 'WAYBACK_CDX partial: 1/1 queries failed' }; // a lookup really sent
+  const rows = [ufE(9, cdxErr), ufE(5, cdxErr), ufE(1, cdxErr)];
   const row = (extra) => ({ reviewKey: 'x-2015/standard--a.json', gapClass: 'TRUNCATED_OTHER', recency: 'historic', strategy: null, outletId: 'standard', url: 'https://x.com/r', skipped: [{ strategy: 'URL_FIND', reason: 'route_exhausted' }, extra] });
-  assert.equal(GT.groupTerminalCandidates([row({ strategy: 'REFETCH_FREE', reason: 'no_free_tier' })], new Map([['x-2015/standard--a.json', rows]])).owner.NOT_FINDABLE.length, 1);
+  assert.equal(GT.groupTerminalCandidates([row({ strategy: 'REFETCH_FREE', reason: 'no_free_tier' })], new Map([['x-2015/standard--a.json', rows]])).owner.NOT_FINDABLE.length, 0);
   assert.equal(GT.groupTerminalCandidates([row({ strategy: 'PAID_FETCH', reason: 'paid_tier_host_skipped' })], new Map([['x-2015/standard--a.json', rows]])).owner.NOT_FINDABLE.length, 1);
   assert.equal(GT.groupTerminalCandidates([row({ strategy: 'PAID_FETCH', reason: 'no_paid_tier' })], new Map([['x-2015/standard--a.json', rows]])).owner.NOT_FINDABLE.length, 0);
+});
+
+test('BRO-8949: a write-off resting on a host Bright Data skip is void once the skip is lifted', () => {
+  const review = { showId: null, url: 'https://www.nytimes.com/x', outletId: 'standard' };
+  const rec = GT.buildTerminalRecord({ review, reason: 'NOT_FINDABLE', evidence: ['PAID_FETCH: not available (paid_tier_host_skipped)', 'URL_FIND: tried to the end'], decidedBy: 't', approvedBy: 'owner' });
+  // nytimes.com carries no brightdata skip: the record must not stand
+  assert.equal(GT.validateTerminal({ ...review, textUnrecoverable: rec }, { closureEligible: true }).reason, 'routes_changed');
+  const plain = GT.buildTerminalRecord({ review, reason: 'NOT_FINDABLE', evidence: ['URL_FIND: tried to the end'], decidedBy: 't', approvedBy: 'owner' });
+  assert.equal(GT.validateTerminal({ ...review, textUnrecoverable: plain }, { closureEligible: true }).valid, true);
 });

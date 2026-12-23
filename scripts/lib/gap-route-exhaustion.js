@@ -328,7 +328,8 @@ function urlFindTriedTally(live, { k, since, unavailable = [] }) {
     const m = UF.urlFindRowMethods(r);
     if (Object.values(m).includes('candidates_refused') && !UF.refusalTrusted(r)) continue; // untrusted refusal: not evidence
     // same outcome bar as cleanAttempt: a 'nothing found' row (or a found link read and refused as no gain)
-    const notFound = URL_FIND_NOT_FOUND.has(r.reason) || (r.reason === 'url_found_unreadable' && !Object.values(m).some((st) => URL_FIND_FOUND.has(st)));
+    const vals = Object.values(m);
+    const notFound = URL_FIND_NOT_FOUND.has(r.reason) || (r.reason === 'url_found_unreadable' && vals.includes(UF.FOUND_NO_GAIN) && !vals.some((st) => URL_FIND_FOUND.has(st)));
     if (r.outcome === 'no_evidence' && notFound && (SERP_NOTHING.has(m.SERP) || m.SERP === UF.FOUND_NO_GAIN)) {
       serp++;
       if (ms(r.ts) >= ms(since) && UF.serpEvidenceTrusted(r) && UF.METHODS.every((x) => x in m)) serpCurrent++;
@@ -340,9 +341,13 @@ function urlFindTriedTally(live, { k, since, unavailable = [] }) {
       const st = m[x];
       if (st == null || st === 'skipped_paid') continue;
       const errs = d.methodErrors || {};
+      // ship-check: a lookup that was never sent is not a try (breaker skip: the index failed 8 in a row that run;
+      // our own time budget ran out first). A refusal, an outage answer, an access refusal or a queued slow-lane
+      // query was sent (owner rule: never wait on slow processes).
+      if (st === 'error' && (!errs[x] || notSentLookup(errs[x]))) continue; // no recorded error text: cannot show it was sent
       if (ARCHIVE_METHODS.includes(x) ? archiveAnswered(x, st, errs[x], d.waybackQueue) : UF.methodAnswered(st)) answeredM.add(x);
-      if (!tried.has(x)) tried.set(x, { n: 0, days: new Set(), last: null });
-      const e = tried.get(x); e.n++; if (day) e.days.add(day); e.last = st;
+      if (!tried.has(x)) tried.set(x, { runs: new Set(), days: new Set(), last: null });
+      const e = tried.get(x); e.runs.add(r.runId || r.ts); if (day) e.days.add(day); e.last = st; // one try per run (a 16-shard sweep night writes many rows)
     }
   }
   if (serp < k || serpCurrent < 1) return no;
@@ -350,12 +355,19 @@ function urlFindTriedTally(live, { k, since, unavailable = [] }) {
   for (const x of UF.METHODS) {
     if (x === 'SERP' || answeredM.has(x) || unavailable.includes(x)) continue;
     const e = tried.get(x);
-    if (!e || e.n < TALLY_TRIED_PASSES || e.days.size < TALLY_TRIED_DAYS) return no;
-    evidence.push(`${x}: tried on ${e.n} passes over ${e.days.size} days, never answered (last status ${e.last})`);
+    if (!e || e.runs.size < TALLY_TRIED_PASSES || e.days.size < TALLY_TRIED_DAYS) return no;
+    evidence.push(`${x}: tried on ${e.runs.size} passes over ${e.days.size} days, never answered (last status ${e.last})`);
   }
   return { exhausted: true, evidence, lastTs };
 }
 const URL_FIND_EVIDENCE_OUTCOMES = new Set(['no_evidence', 'rejected']);
+/** Was this method error a lookup we never sent (breaker skip / our time budget / Common Crawl index list not loaded)? Pure. */
+function notSentLookup(err) {
+  const e = String(err || '');
+  if (!e) return false;
+  const H = require('./url-find-method-health');
+  return H.isBreakerSkip(e) || /method_time_budget/.test(e) || /^collinfo:/.test(e);
+}
 
 /**
  * Planner gate. Historic shows: an exhausted route is never planned again

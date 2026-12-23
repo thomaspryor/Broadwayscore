@@ -18,11 +18,11 @@
 //   free_copy_not_longer                              paid fetch would read the copy the free route already read
 // no_paid_tier is NOT here: it is what a missing Bright Data token looks like (scraper.paidTierAvailable), a
 // credential outage, not a spent route (ship-check). BRO-8949 (2026-12-23): paid_tier_host_skipped (token present,
-// the host's domain config skips Bright Data) and no_free_tier (the host's config leaves no free tier; gap-strategy-table
-// REFETCH_SPENT already reads it as spent) are settings, not timers: 267 historic reviews sat "waiting" on them forever.
+// the host's domain config skips Bright Data) is a setting, not a timer (gap-terminal voids a record resting on it when the
+// skip is lifted). no_free_tier stays waiting: an empty free chain can mean missing cookies (scraper.freeTiersForUrl).
 // Complete-text proofs (identical_refetch_complete, corroborated_complete, subscriber_read_complete)
 // are NOT here: gap-close-corroborated closes those, they must never reach the owner as unfindable.
-const ROUTE_SPENT_SKIPS = Object.freeze(['abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached', 'superseded_at_url', 'lost_loop_at_url', 'subscriber_read_wrong_page', 'free_copy_not_longer', 'route_exhausted', 'no_free_tier', 'paid_tier_host_skipped']);
+const ROUTE_SPENT_SKIPS = Object.freeze(['abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached', 'superseded_at_url', 'lost_loop_at_url', 'subscriber_read_wrong_page', 'free_copy_not_longer', 'route_exhausted', 'paid_tier_host_skipped']);
 const PERMANENT_SKIPS = new RegExp(`^(?:disabled|disabled_recent|no_url|no_adapter|adapter_nightly_off|url_names_other_(?:show|venue)|url_find_exhausted|${ROUTE_SPENT_SKIPS.join('|')})$`);
 
 /**

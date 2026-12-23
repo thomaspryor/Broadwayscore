@@ -139,6 +139,9 @@ function validateTerminal(review, { recency = null, closureEligible } = {}) {
     // legacy record, written before this outlet had a browser adapter: the route was never tried
     return { valid: false, reason: 'routes_changed' };
   }
+  // BRO-8949: a record that rests on the host's Bright Data skip is void once that skip is lifted (routeFingerprint has no host config).
+  if (review.url && t.evidence.some((e) => /^PAID_FETCH: not available \(paid_tier_host_skipped\)/.test(String(e)))
+    && require('./scraper').paidTierSkipReason(review.url) !== 'host_skipped') return { valid: false, reason: 'routes_changed' };
   if (recency === 'recent') return { valid: false, reason: 'recent_show' };
   // BRO-9446: a running show, a show closed under 90 days, or unknown/conflicting dates is never terminal
   // (before this, unknown dates passed recency null and an old still-running show counted as historic).
@@ -186,8 +189,9 @@ function paywallRouteEvidence(tries, routes) {
 }
 
 // Skip reasons where the route would run again after a switch or a credential comes back: never a write-off.
-// BRO-8949: no_free_tier / paid_tier_host_skipped are host config (gap-open-disposition), not reopenable by a switch or credential.
-const REOPENABLE_SKIPS = new Set(['adapter_nightly_off', 'no_paid_tier', 'browser_unavailable']);
+// BRO-8949: paid_tier_host_skipped is host config (gap-open-disposition), not reopenable by a switch or credential; validateTerminal
+// voids a record resting on it once the host's Bright Data skip is lifted. no_free_tier stays: it can mean missing cookies (ship-check).
+const REOPENABLE_SKIPS = new Set(['adapter_nightly_off', 'no_paid_tier', 'no_free_tier', 'browser_unavailable']);
 // Skip reasons that mean the route was actually run until a rule stopped it (not config).
 const TRIED_TO_THE_END = new Set(['route_exhausted', 'url_find_exhausted', 'abandoned', 'max_retries_reached', 'collector_abandoned', 'collector_max_retries_reached']);
 
@@ -210,7 +214,7 @@ function spentRouteEvidence(row, tries, skips) {
     const ex = RE.routeExhaustion(tries, k.strategy, { reviewUrl: row.url || null });
     if (ex.exhausted) {
       exhausted.add(k.strategy);
-      evidence.push(`${k.strategy}: tried ${ex.clean} times cleanly, nothing found`, ...ex.evidence.map((e) => `  ${e}`));
+      evidence.push(ex.tally ? `${k.strategy}: tried to the end (owner rule 2-3 real tries), nothing found` : `${k.strategy}: tried ${ex.clean} times cleanly, nothing found`, ...ex.evidence.map((e) => `  ${e}`));
     } else {
       const last = [...tries].reverse().find((t) => t.strategy === k.strategy);
       evidence.push(`${k.strategy}: given up (${reason})${last ? `, last try ${String(last.ts || '').slice(0, 10)} ${last.outcome} (${last.reason || '?'}) run ${last.runId || '?'}` : ''}`);
