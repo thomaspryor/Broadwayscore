@@ -178,6 +178,8 @@ async function main() {
 
     const props = e.properties || {};
     if (props.page_type !== 'show') return false;
+    // The scroll-bar button (since 2026-12-23) would add a second click per visitor to a series that measured the main button.
+    if (props.placement === 'sticky_header') return false;
 
     const variant = props.ab_variant;
     if (typeof variant !== 'string') return false;
@@ -187,7 +189,7 @@ async function main() {
     return true;
   });
 
-  say(`After filters (page_type=show, valid ab_variant, no fallback): ${filtered.length}`);
+  say(`After filters (page_type=show, valid ab_variant, no fallback, main button only): ${filtered.length}`);
   say(`Excluded: ${events.length - filtered.length} events (other page types, fallback, pre-test format)`);
 
   // ── Group by the relevant variant segment ──
