@@ -812,5 +812,32 @@
     "tracked": "BRO-9034",
     "fields": [],
     "queuedAt": "2026-12-23T01:50:03.711Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is#a32b07fff1",
+    "title": "Test red on main: REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]",
+    "description": "scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9795-status-wording. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51235296216",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51235296216"
+      }
+    ],
+    "queuedAt": "2026-12-23T03:39:06.985Z"
   }
 ]
