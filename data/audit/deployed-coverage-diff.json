@@ -1,13 +1,70 @@
 {
-  "generatedAt": "2026-12-23T16:58:09.489Z",
+  "generatedAt": "2026-12-23T17:55:46.027Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 370,
-  "clean": 370,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 367,
+  "defective": 3,
+  "byType": {
+    "missing-from-prod": 3
+  },
+  "shows": [
+    {
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-11-21",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: telegraph"
+        }
+      ],
+      "missingFromProd": [
+        "telegraph"
+      ],
+      "localCount": 20,
+      "deployedCount": 19,
+      "firstDefectAt": "2026-12-23T17:55:36.858Z"
+    },
+    {
+      "showId": "buena-vista-social-club-tour-2026",
+      "title": "Buena Vista Social Club",
+      "openingDate": "2026-09-12",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: orlando-sentinel"
+        }
+      ],
+      "missingFromProd": [
+        "orlando-sentinel"
+      ],
+      "localCount": 11,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-23T17:55:36.858Z"
+    },
+    {
+      "showId": "the-great-gatsby-tour-2026",
+      "title": "The Great Gatsby",
+      "openingDate": "2026-01-31",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: nuvo"
+        }
+      ],
+      "missingFromProd": [
+        "nuvo"
+      ],
+      "localCount": 35,
+      "deployedCount": 34,
+      "firstDefectAt": "2026-12-23T17:55:36.858Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
