@@ -1,20 +1,19 @@
 {
-  "generatedAt": "2026-12-24T00:36:48.032Z",
+  "generatedAt": "2026-12-24T04:56:13.407Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-24T00:32:17.750Z",
+  "auditGeneratedAt": "2026-12-24T04:52:39.978Z",
   "counts": {
     "skip:no-verify-command": 1,
     "bounce:no-auto-worker": 3,
     "bounce:recheck-after-pending": 4,
     "gate-refused": 3,
-    "closed": 2,
-    "recent-activity": 10,
-    "no-commit-naming-card-touched-test": 2,
-    "refusal-breaker": 3,
+    "recent-activity": 4,
+    "no-commit-naming-card-touched-test": 3,
+    "refusal-breaker": 5,
     "sweep:eligible": 1,
     "sweep:refused-recently": 1,
     "backlog:skip:not-a-single-test-file": 3,
-    "backlog:recent-activity": 1,
+    "backlog:recent-activity": 2,
     "backlog:state-Paused": 1
   },
   "rows": [
@@ -67,22 +66,10 @@
       "reason": "❌ REFUSED (root-cause-missing) — BRO-9737 not moved to Done BRO-9737 looks like a fix card but its close does not show the root cause was fixed. Missing: ROOT-CAUSE, EFFECT."
     },
     {
-      "id": "BRO-9711",
-      "state": "In Review",
-      "action": "closed",
-      "sha": "80c35d7d7cc32ab6776c7309dd551de88b1b4e33"
-    },
-    {
       "id": "BRO-9698",
       "state": "In Review",
       "action": "gate-refused",
       "reason": "❌ REFUSED (root-cause-missing) — BRO-9698 not moved to Done BRO-9698 looks like a fix card but its close does not show the root cause was fixed. Missing: ROOT-CAUSE, RED-THEN-GREEN, EFFECT."
-    },
-    {
-      "id": "BRO-9687",
-      "state": "In Review",
-      "action": "closed",
-      "sha": "45cdadfb7f7517824a769994b3f66b2a791296e8"
     },
     {
       "id": "BRO-9616",
@@ -115,31 +102,13 @@
       "reason": "no-commit-naming-card-touched-test"
     },
     {
-      "id": "BRO-8949",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-8610",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
       "id": "BRO-8398",
       "state": "In Review",
       "action": "leave",
-      "reason": "recent-activity"
+      "reason": "no-commit-naming-card-touched-test"
     },
     {
       "id": "BRO-9840",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9827",
       "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
@@ -151,22 +120,16 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9776",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9774",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
       "id": "BRO-9444",
       "state": "In Review",
       "action": "sweep-leave",
       "reason": "refused-recently"
+    },
+    {
+      "id": "BRO-9848",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-9760",
@@ -181,5 +144,5 @@
       "reason": "state-Paused"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-24T00:31:30.680Z"
+  "backlogSweepGeneratedAt": "2026-12-24T04:52:30.780Z"
 }
