@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "lastUpdated": "2026-12-23",
+    "lastUpdated": "2026-12-24",
     "source": "westendtheatre.com via SERP (scripts/lib/westend-slug-discovery.js)",
-    "matchedShows": 63
+    "matchedShows": 64
   },
   "shows": {
     "avenue-q-west-end-2026": {
@@ -224,7 +224,11 @@
       "discoveredAt": "2026-12-10"
     },
     "potted-panto-west-end-2026": {
-      "notFoundAt": "2026-12-10"
+      "notFoundAt": "2026-12-24",
+      "onlyMatchRejected": "https://www.westendtheatre.com/68510/shows/potted-panto-tickets/",
+      "rejectedUrls": {
+        "https://www.westendtheatre.com/68510/shows/potted-panto-tickets/": "2026-12-24"
+      }
     },
     "the-rise-and-fall-of-little-voice-west-end-2026": {
       "notFoundAt": "2026-12-11"
@@ -256,6 +260,9 @@
     },
     "derren-brown-only-human-off-west-end-2026": {
       "notFoundAt": "2026-12-22"
+    },
+    "christmas-carol-goes-wrong-west-end-2026": {
+      "notFoundAt": "2026-12-24"
     }
   }
 }
