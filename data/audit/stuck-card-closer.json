@@ -1,18 +1,19 @@
 {
-  "generatedAt": "2026-12-24T04:56:13.407Z",
+  "generatedAt": "2026-12-24T06:17:09.759Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-24T04:52:39.978Z",
+  "auditGeneratedAt": "2026-12-24T06:13:57.094Z",
   "counts": {
     "skip:no-verify-command": 1,
     "bounce:no-auto-worker": 3,
     "bounce:recheck-after-pending": 4,
+    "closed": 2,
     "gate-refused": 3,
-    "recent-activity": 4,
+    "recent-activity": 3,
     "no-commit-naming-card-touched-test": 3,
-    "refusal-breaker": 5,
+    "refusal-breaker": 4,
     "sweep:eligible": 1,
     "sweep:refused-recently": 1,
-    "backlog:skip:not-a-single-test-file": 3,
+    "backlog:skip:not-a-single-test-file": 4,
     "backlog:recent-activity": 2,
     "backlog:state-Paused": 1
   },
@@ -60,6 +61,18 @@
       "reason": "no-auto-worker"
     },
     {
+      "id": "BRO-9776",
+      "state": "In Review",
+      "action": "closed",
+      "sha": "c49f6ad1ed784d2258668faec87c278b8292c9e5"
+    },
+    {
+      "id": "BRO-9774",
+      "state": "In Review",
+      "action": "closed",
+      "sha": "6aa0a0e8aeb8c83c73200a2235bc825065496295"
+    },
+    {
       "id": "BRO-9737",
       "state": "In Review",
       "action": "gate-refused",
@@ -88,12 +101,6 @@
       "state": "In Review",
       "action": "leave",
       "reason": "no-commit-naming-card-touched-test"
-    },
-    {
-      "id": "BRO-9464",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
     },
     {
       "id": "BRO-9274",
@@ -144,5 +151,5 @@
       "reason": "state-Paused"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-24T04:52:30.780Z"
+  "backlogSweepGeneratedAt": "2026-12-24T06:13:28.593Z"
 }
