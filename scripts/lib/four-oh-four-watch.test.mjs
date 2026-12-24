@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { analyze, renderSummary, isNoise, badSlugSegment } = createRequire(import.meta.url)('./four-oh-four-watch.js');
+const { analyze, renderSummary, isNoise, badSlugSegment, UNREFERRED_GUESS_MIN, ROUTE_FLOOD_ALERT } = createRequire(import.meta.url)('./four-oh-four-watch.js');
 
 let n = 0;
 const row = (requestPath, route, id) => ({ requestPath, route, statusCode: 404, requestId: id || `r${n++}` });
@@ -34,7 +34,7 @@ test('alerts on null slugs, groups by route, dedupes by requestId, ignores non-4
 });
 
 test('route flood: reported at 20 distinct paths, alerts only at the alert threshold', () => {
-  const mk = (k) => Array.from({ length: k }, (_, i) => row(`/theater/t${i}`, '/theater/[slug]'));
+  const mk = (k) => Array.from({ length: k }, (_, i) => ({ ...row(`/theater/t${i}`, '/theater/[slug]'), requestReferer: 'https://www.google.com/' })); // referred clicks: real dead links (BRO-9498)
   assert.equal(analyze(mk(25)).floods.length, 1);
   assert.equal(analyze(mk(25)).alerts.length, 0);
   const big = analyze(mk(70));
@@ -64,4 +64,49 @@ test('route summaries retain crawler and other request counts for investigating 
   assert.equal(result.routes[0].crawlerHits, 1);
   assert.equal(result.routes[0].otherHits, 2);
   assert.match(renderSummary(result), /1 crawler, 2 other\/unknown/);
+});
+
+// BRO-9498: 61 guessed /critics/<name> slugs in 24h, none with a referer and none from a crawler, fired route-flood.
+const hit = (path, ua, ref, id) => ({ ...row(path, '/critics/[slug]', id), clientUserAgent: ua, requestReferer: ref });
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36';
+
+test('a trickle of unreferred guesses from non-crawlers does not fire route-flood', () => {
+  const rows = [];
+  for (let i = 0; i < ROUTE_FLOOD_ALERT + 5; i++) rows.push(hit(`/critics/guess-${i}`, MAC, ''));
+  const r = analyze(rows);
+  assert.equal(r.alerts.filter((a) => a.kind === 'route-flood').length, 0);
+  assert.equal(r.routes[0].distinct, 0);
+  assert.equal(r.routes[0].scannerDistinct, ROUTE_FLOOD_ALERT + 5);
+});
+
+test('real dead links still fire: crawler hits and referred clicks count', () => {
+  const rows = [];
+  for (let i = 0; i < 40; i++) rows.push(hit(`/critics/dead-${i}`, 'Mozilla/5.0 (compatible; Googlebot/2.1)', ''));
+  for (let i = 40; i < ROUTE_FLOOD_ALERT + 5; i++) rows.push(hit(`/critics/dead-${i}`, MAC, 'https://www.google.com/'));
+  for (let i = 0; i < UNREFERRED_GUESS_MIN; i++) rows.push(hit(`/critics/guess-${i}`, MAC, ''));
+  const r = analyze(rows);
+  assert.equal(r.alerts.filter((a) => a.kind === 'route-flood').length, 1);
+  assert.equal(r.routes[0].distinct, ROUTE_FLOOD_ALERT + 5);
+});
+
+test('fewer than the minimum unreferred paths stay visible', () => {
+  const rows = [];
+  for (let i = 0; i < UNREFERRED_GUESS_MIN - 1; i++) rows.push(hit(`/critics/guess-${i}`, MAC, ''));
+  assert.equal(analyze(rows).routes[0].distinct, UNREFERRED_GUESS_MIN - 1);
+});
+
+test('the guessed-slug exclusion is limited to /critics/[slug]: empty-referer floods elsewhere still alert', () => {
+  const rows = Array.from({ length: ROUTE_FLOOD_ALERT + 5 }, (_, i) => ({ ...row(`/theater/dead-${i}`, '/theater/[slug]'), clientUserAgent: MAC, requestReferer: '' }));
+  const r = analyze(rows);
+  assert.equal(r.alerts.filter((a) => a.kind === 'route-flood').length, 1);
+});
+
+test('null-slug alerts survive the exclusion, and one crawler hit keeps a path counted', () => {
+  const rows = Array.from({ length: 30 }, (_, i) => hit(`/critics/guess-${i}`, MAC, ''));
+  rows.push(hit('/critics/undefined', MAC, ''));
+  rows.push(hit('/critics/guess-0', 'Mozilla/5.0 (compatible; Googlebot/2.1)', ''));
+  const r = analyze(rows);
+  assert.equal(r.alerts.filter((a) => a.kind === 'null-slug').length, 1);
+  assert.equal(r.routes[0].scannerDistinct, 30); // 31 unreferred, minus guess-0 which a crawler also hit
+  assert.match(renderSummary(r, {}), /from a scanner burst, not counted/);
 });

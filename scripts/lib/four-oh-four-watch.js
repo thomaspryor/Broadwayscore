@@ -42,6 +42,15 @@ const ROUTE_FLOOD_ALERT = 60;
 const SCANNER_BURST_MIN = 25;
 const SCANNER_OTHER_MAX = 0.25; // other-referer 404s in that hour may not exceed this share of the burst's distinct paths
 
+// BRO-9498: a steady trickle of guessed slugs (every critic name seen on a show page, tried as /critics/<name>) from
+// non-crawler clients that send no referer at all. Nothing links to these paths, so they are not dead links we emit.
+// Googlebot hits (crawler UA) and clicks from other pages (a referer) are never counted here, so a real batch of dead
+// links like BRO-7229 still alerts. Below UNREFERRED_GUESS_MIN paths on one route nothing is excluded.
+const UNREFERRED_GUESS_MIN = 25;
+// Only routes whose pages nothing links to by guessable name. Email links, the app and privacy browsers send no
+// referer, so on any other route an empty referer could be a real batch of dead links (BRO-7229).
+const GUESSED_SLUG_ROUTES = new Set(['/critics/[slug]']);
+
 function isSiteRootReferer(ref) {
   return /^https?:\/\/(www\.)?broadwayscorecard\.com\/?$/i.test(String(ref || '').trim());
 }
@@ -87,7 +96,8 @@ function analyze(rows, opts = {}) {
     if (!path || isNoise(path)) { noise += 1; continue; }
     kept += 1;
     const route = r.route || '(unknown route)';
-    const e = byRoute.get(route) || { route, hits: 0, crawlerHits: 0, otherHits: 0, paths: new Set(), pathHits: new Map(), scanPaths: new Map() };
+    const e = byRoute.get(route) || { route, hits: 0, crawlerHits: 0, otherHits: 0, paths: new Set(), pathHits: new Map(), scanPaths: new Map(), referredPaths: new Set() };
+    if (isCrawlerUa(r.clientUserAgent) || String(r.requestReferer || '').trim()) e.referredPaths.add(path); // any hit that a link or a crawler could explain
     e.hits += 1; e.paths.add(path); byRoute.set(route, e);
     e.pathHits.set(path, (e.pathHits.get(path) || 0) + 1);
     const hk = `${route}|${String(r.timestamp || '').slice(0, 13) || 'no-time'}`;
@@ -111,6 +121,8 @@ function analyze(rows, opts = {}) {
       const isBurstHour = (hk) => rootRefHour.get(hk).size >= SCANNER_BURST_MIN && (otherRefHour.has(hk) ? otherRefHour.get(hk).size : 0) <= rootRefHour.get(hk).size * SCANNER_OTHER_MAX;
       // A path is scanner traffic only when EVERY hit on it was a home-page-referer hit in a burst hour.
       const scanner = new Set([...e.scanPaths].filter(([p, hks]) => hks.length === e.pathHits.get(p) && hks.every(isBurstHour)).map(([p]) => p));
+      const unreferred = [...e.paths].filter((p) => !scanner.has(p) && !e.referredPaths.has(p));
+      if (GUESSED_SLUG_ROUTES.has(e.route) && unreferred.length >= UNREFERRED_GUESS_MIN) for (const p of unreferred) scanner.add(p);
       const real = [...e.paths].filter((p) => !scanner.has(p));
       return { route: e.route, hits: e.hits, crawlerHits: e.crawlerHits, otherHits: e.otherHits, distinct: real.length, scannerDistinct: scanner.size, samples: real.slice(0, 5).map(safe) };
     })
@@ -144,4 +156,4 @@ function renderSummary(result, meta = {}) {
   return lines.join('\n') + '\n';
 }
 
-module.exports = { analyze, isCrawlerUa, renderSummary, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT, SCANNER_BURST_MIN, isSiteRootReferer };
+module.exports = { UNREFERRED_GUESS_MIN, analyze, isCrawlerUa, renderSummary, isNoise, badSlugSegment, ROUTE_FLOOD_REPORT, ROUTE_FLOOD_ALERT, SCANNER_BURST_MIN, isSiteRootReferer };
