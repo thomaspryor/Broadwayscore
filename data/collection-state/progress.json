@@ -17,7 +17,9 @@
     "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
   ],
   "failed": [
-    "the-nutcracker-and-the-mouse-king-off-west-end-2026/timeout-london--unknown.json"
+    "the-nutcracker-and-the-mouse-king-off-west-end-2026/timeout-london--unknown.json",
+    "a-view-from-the-bridge-off-broadway-2026/daily-mail--jamie-boys.json",
+    "kevin-off-broadway-2026/deadline--glenn-garner.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -33,7 +35,8 @@
       "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
       "the-conversation-off-broadway-2026/deadline--katie-campione.json",
       "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
-      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--glenn-garner.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -53,7 +56,7 @@
     ]
   },
   "startTime": "2026-12-24T09:18:49.375Z",
-  "lastProcessed": "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+  "lastProcessed": "kevin-off-broadway-2026/deadline--glenn-garner.json",
   "log": [
     {
       "t": "2026-12-24T09:41:19.321Z",
@@ -66,6 +69,12 @@
       "event": "bb-session",
       "session": "d799740a",
       "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-24T10:17:49.361Z",
+      "event": "bb-session",
+      "session": "6747dab6",
+      "url": "https://deadline.com/2026/12/kevin-feige-avengers-secret-wars-end-multiverse-sag"
     }
   ]
 }
