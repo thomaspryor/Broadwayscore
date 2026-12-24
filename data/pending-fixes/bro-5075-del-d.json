@@ -8,7 +8,7 @@
     "email": null
   },
   "plan": {
-    "summary": "HELD (owner chose repairs first, BRO-5075): BRO-5075: repair or remove the 127 review files whose url is not an absolute http(s) url. 37 repaired in place to the same article (BroadwayWorld relative paths given their host, scheme typos, schemeless hosts; score and flags kept, needs the url-change-invariant repair rule landed with this plan). 90 deleted, none live today: 67 /people/ critic-profile paths and 4 text-fragment urls with no fullText (the rebuild excludes them as skippedInvalidUrl), plus 19 duplicates whose article a sibling or another show already holds with a valid url. (part 4 of 6)",
+    "summary": "2026-12-24: repairs checked, owner chose B then A; deletes now apply, pruned to files whose url is still non-absolute. BRO-5075: repair or remove the 127 review files whose url is not an absolute http(s) url. 37 repaired in place to the same article (BroadwayWorld relative paths given their host, scheme typos, schemeless hosts; score and flags kept, needs the url-change-invariant repair rule landed with this plan). 90 deleted, none live today: 67 /people/ critic-profile paths and 4 text-fragment urls with no fullText (the rebuild excludes them as skippedInvalidUrl), plus 19 duplicates whose article a sibling or another show already holds with a valid url. (part 4 of 6)",
     "steps": [
       "BRO-5075: duplicate of broadwayworld--alyssa-biederman.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score.",
       "BRO-5075: duplicate of broadwayworld--alyssa-biederman.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score.",
@@ -41,36 +41,6 @@
       {
         "type": "review-file-op",
         "operation": "delete",
-        "sourcePath": "miss-saigon-2017/broadwayworld--andria-tieman.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyssa-biederman.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "miss-saigon-2017/broadwayworld--brett-cullum.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyssa-biederman.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "miss-saigon-2017/broadwayworld--jennifer-perry.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyssa-biederman.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "miss-saigon-2017/broadwayworld--misha-davenport.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyssa-biederman.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "miss-saigon-2017/broadwayworld--rob-levy.json",
-        "description": "BRO-5075: duplicate of broadwayworld--alyssa-biederman.json, which holds (or after this plan holds) the same article url; the copy is excluded today (duplicateOf/wrongProduction), so the delete changes no score."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
         "sourcePath": "miss-saigon-2017/third-coast-review--matthew-nerber.json",
         "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
       },
@@ -96,18 +66,6 @@
         "type": "review-file-op",
         "operation": "delete",
         "sourcePath": "oedipus-west-end-2024/wsj--charles-isherwood.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "oedipus-west-end-2025/nytg--kyle-turner.json",
-        "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
-      },
-      {
-        "type": "review-file-op",
-        "operation": "delete",
-        "sourcePath": "oedipus-west-end-2025/vulture--sara-holdren.json",
         "description": "BRO-5075: url is a /people/ critic profile path, not a review; no fullText; the rebuild already excludes it (skippedInvalidUrl)."
       },
       {
