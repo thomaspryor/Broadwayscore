@@ -293,7 +293,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
             <span className="text-fg-muted text-sm py-1.5">By year:</span>
             <Link
               href={`/guides/${config.slug}`}
-              className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
+              className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-colors ${
                 !year ? 'bg-cta text-white text-shadow-cta' : 'bg-surface-overlay hover:bg-surface-raised text-gray-400 hover:text-white'
               }`}
             >
@@ -303,7 +303,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
               <Link
                 key={y}
                 href={`/guides/${config.slug}-${y}`}
-                className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
+                className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm transition-colors ${
                   year === y ? 'bg-cta text-white text-shadow-cta' : 'bg-surface-overlay hover:bg-surface-raised text-gray-400 hover:text-white'
                 }`}
               >

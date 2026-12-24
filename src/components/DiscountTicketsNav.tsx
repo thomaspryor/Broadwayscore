@@ -35,7 +35,7 @@ export function DiscountTicketsNav({ active, market = 'broadway' }: DiscountTick
           <Link
             key={tab.id}
             href={href}
-            className={`whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-colors shrink-0 ${
+            className={`inline-flex items-center whitespace-nowrap px-3 py-2 rounded-lg text-sm font-medium transition-colors shrink-0 ${
               isActive
                 ? 'bg-brand/15 text-brand border border-brand/30'
                 : 'text-gray-400 hover:text-white hover:bg-white/5'

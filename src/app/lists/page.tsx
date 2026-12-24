@@ -152,7 +152,7 @@ export default function GoldListsIndex() {
               <Link
                 key={season}
                 href={`/lists/critical-gold/${season}`}
-                className="px-3 py-1.5 rounded-lg bg-surface-overlay border border-white/5 text-sm text-gray-300 hover:text-white hover:border-white/15 transition-colors"
+                className="inline-flex items-center px-3 py-1.5 rounded-lg bg-surface-overlay border border-white/5 text-sm text-gray-300 hover:text-white hover:border-white/15 transition-colors"
               >
                 {season}
               </Link>
