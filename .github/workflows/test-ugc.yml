@@ -188,6 +188,7 @@ jobs:
   ugc-signed-in-tests:
     name: UGC Signed-in Save Tests (advisory)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     continue-on-error: true
     steps:
       - name: Checkout

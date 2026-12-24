@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const config = readFileSync(join(root, 'playwright.config.ts'), 'utf8');
-const workflow = readFileSync(join(root, '.github/workflows/test-ugc.yml'), 'utf8');
+// Comment lines do not count as registration.
+const workflow = readFileSync(join(root, '.github/workflows/test-ugc.yml'), 'utf8')
+  .split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
 
 // The UGC block is the RUN_UGC_TESTS ternary inside testIgnore.
 export function ugcIgnoredSpecs(src) {
