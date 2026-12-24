@@ -21,10 +21,10 @@ const FORMSPREE_SUBSCRIBER_FORM_ID = process.env.NEXT_PUBLIC_FORMSPREE_SUBSCRIBE
 const FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID = process.env.NEXT_PUBLIC_FORMSPREE_WESTEND_SUBSCRIBER_FORM_ID || '';
 
 // Profitability Scorecard sign-ups (BRO-6309) live in Supabase, not Formspree.
-// The SECURITY DEFINER RPC only stamps unsubscribed_at, so the anon key is enough.
+// The RPC takes the service key only: this route has checked the link first.
 async function unsubscribeMoney(email: string): Promise<boolean> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {
     console.error('Money unsubscribe skipped: Supabase env vars missing');
     return false;

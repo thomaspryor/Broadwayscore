@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSupabaseClient } from '@/lib/supabase-server';
+import { getServiceSupabaseClient } from '@/lib/supabase-server';
 import { FANTASY_SEASON } from '@/config/fantasy';
 import { isValidLeaderboardEntry } from '@/lib/data-fantasy';
 
@@ -18,7 +18,7 @@ export async function GET(_request: NextRequest, props: { params: Promise<{ code
     return NextResponse.json({ error: 'Invalid league code' }, { status: 400 });
   }
 
-  const supabase = getServerSupabaseClient();
+  const supabase = getServiceSupabaseClient();
   if (!supabase) {
     return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
   }
@@ -29,7 +29,7 @@ export async function GET(_request: NextRequest, props: { params: Promise<{ code
     .eq('code', code)
     .maybeSingle();
 
-  // Count members via public view — anon no longer has SELECT on fantasy_entries.
+  // Count members via the masked view: no email ever reaches this route.
   const { data: members } = await supabase
     .from('fantasy_entries_public')
     .select('picks, created_at')

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSupabaseClient } from '@/lib/supabase-server';
+import { getServiceSupabaseClient } from '@/lib/supabase-server';
 import { computeLeaderboard } from '@/lib/data-fantasy';
 import { FANTASY_SEASON, canonicalFantasyEmail } from '@/config/fantasy';
 import type { FantasyEntry } from '@/config/fantasy';
@@ -11,10 +11,8 @@ import { isEmailFormat } from '@/lib/email-format';
 // against a breached email list. Same in-memory-per-instance rate limit
 // shape as the draft route (src/app/api/fantasy/draft/route.ts), sized
 // generously for a legit user checking a few emails (self + friends).
-// Does not cover the RPC being callable directly via Supabase REST with
-// the public anon key — same boundary every anon-grantable read in this
-// schema already trusts (e.g. the unthrottled full-table
-// fantasy_entries_public list this same route already exposes).
+// The lookup function itself takes the service key only
+// (20261224c_fantasy_server_only.sql), so this limit cannot be walked around.
 const emailSearchRateLimitMap = new Map<string, { count: number; resetAt: number }>();
 const EMAIL_SEARCH_RATE_LIMIT = 20;
 const EMAIL_SEARCH_RATE_WINDOW_MS = 60 * 60 * 1000; // 1 hour
@@ -35,7 +33,7 @@ function checkEmailSearchRateLimit(ip: string): boolean {
 // PostgREST returns at most 1000 rows per request; read every page so entry
 // #1001 still ranks (and can win).
 const PAGE_SIZE = 1000;
-type SupabaseClient = NonNullable<ReturnType<typeof getServerSupabaseClient>>;
+type SupabaseClient = NonNullable<ReturnType<typeof getServiceSupabaseClient>>;
 async function fetchSeasonEntries(
   supabase: SupabaseClient,
   leagueName: string | null,
@@ -100,7 +98,7 @@ function toFantasyEntries(rows: FantasyEntryPublicRow[]): FantasyEntry[] {
  */
 export async function GET(request: NextRequest) {
   try {
-    const supabase = getServerSupabaseClient();
+    const supabase = getServiceSupabaseClient();
     if (!supabase) {
       return NextResponse.json(
         { entries: [], error: 'Database unavailable' },

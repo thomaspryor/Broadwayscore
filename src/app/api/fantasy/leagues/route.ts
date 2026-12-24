@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSupabaseClient } from '@/lib/supabase-server';
+import { getServiceSupabaseClient } from '@/lib/supabase-server';
 import { canonicalFantasyEmail } from '@/config/fantasy';
 import { isEmailFormat } from '@/lib/email-format';
 
@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
     // the database trigger's 5-a-day cap (BRO-5548 audit).
     const cleanEmail = canonicalFantasyEmail(created_by_email);
 
-    const supabase = getServerSupabaseClient();
+    const supabase = getServiceSupabaseClient();
     if (!supabase) {
       return NextResponse.json({ error: 'Database unavailable' }, { status: 503 });
     }
@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
 
     if (dbError) {
       // Per-email cap (5 per 24h) lives in the database trigger, which can read
-      // created_by; this route's anon key cannot (BRO-9799).
+      // created_by; this route never does (BRO-9799).
       if (dbError.code === '23514' && dbError.message?.includes('rate_limit_exceeded')) {
         return NextResponse.json({ error: 'You can create up to 5 leagues per day' }, { status: 429 });
       }

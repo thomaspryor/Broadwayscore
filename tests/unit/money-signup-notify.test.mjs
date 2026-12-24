@@ -76,9 +76,9 @@ test('a burst inside an hour digests only the burst rows; older rows still go on
 });
 
 // BRO-9481 class guard: the owner notice must never depend on GitHub's throttled cron alone.
-test('owner notice is started by both sign-up wake routes and its cron has a re-dispatch backstop', async () => {
+test('owner notice is started by the sign-up kick route and its cron has a re-dispatch backstop', async () => {
   const fs = await import('node:fs');
-  for (const r of ['money-welcome-wake', 'money-welcome-kick']) {
+  for (const r of ['money-welcome-kick']) {
     const src = fs.readFileSync(new URL(`../../src/app/api/${r}/route.ts`, import.meta.url), 'utf8');
     assert.match(src, /kickOwnerNotify\(/, `${r} must start money-signup-notify.yml`);
   }

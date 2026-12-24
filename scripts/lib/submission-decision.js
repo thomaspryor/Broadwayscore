@@ -14,6 +14,8 @@
 const { urlFor } = require('./new-show-types');
 const { isLocalOnlyShow } = require('./local-market');
 const { isSocialMediaUrl } = require('./domain-filters');
+const { lookupOutletForHost } = require('./outlet-canonicalize');
+const { platformSuffixOf } = require('./host-suffix-lists');
 
 const ALREADY_LISTED = 'already-listed';
 
@@ -128,6 +130,24 @@ function approvedEmailText(reviewUrl) {
   return `Thanks for sending me your review. It's approved, and it'll show up on Broadway Scorecard shortly.\n\n${reviewUrl}\n\n${SIGN_OFF}`;
 }
 
+/**
+ * The submitted link, for an email to the submitted address: only when its
+ * site is a publication we know. Anyone can type someone else's address into
+ * the form, and a link to an unknown site would then arrive in our name.
+ */
+function emailableLink(url) {
+  try {
+    const u = new URL(String(url));
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    if (u.username || u.password || u.port) return '';
+    // medium.com, substack.com and the like: anyone can publish there.
+    if (platformSuffixOf(u.hostname.replace(/^www\./, '')) || isSocialMediaUrl(u.href)) return '';
+    return lookupOutletForHost(u.hostname) ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function rejectEmailText(kind, reviewUrl) {
   const why = {
     'no-url': "I couldn't find a link in the submission.",
@@ -136,12 +156,14 @@ function rejectEmailText(kind, reviewUrl) {
     'outside-market': "it looks like a review of a production outside the New York and London theater I cover. If that's wrong, reply and I'll take another look.",
     'untracked-outlet': "the publication isn't one I include yet. I add publications from time to time, so if you think this one belongs, reply and tell me a little about it.",
   }[kind] || "it didn't pass my automatic checks. If that looks wrong, reply and I'll take a look.";
-  const link = reviewUrl ? `:\n\n${reviewUrl}\n\n` : '.\n\n';
+  const known = emailableLink(reviewUrl);
+  const link = known ? `:\n\n${known}\n\n` : '.\n\n';
   return `Thanks for sending me a review${link}I haven't added it, because ${why}\n\n${SIGN_OFF}`;
 }
 
 function alreadyListedEmailText(reviewUrl, showUrl) {
-  return `Thanks for sending me this review:\n\n${reviewUrl}\n\nGood news: it's already on Broadway Scorecard${showUrl ? `, here:\n\n${showUrl}` : '.'}\n\n${SIGN_OFF}`;
+  const known = emailableLink(reviewUrl);
+  return `Thanks for sending me this review${known ? `:\n\n${known}\n\n` : '. '}Good news: it's already on Broadway Scorecard${showUrl ? `, here:\n\n${showUrl}` : '.'}\n\n${SIGN_OFF}`;
 }
 
 
@@ -176,6 +198,7 @@ module.exports = {
   blockedSubmissionRejectKind,
   rejectKind,
   approvedEmailText,
+  emailableLink,
   rejectEmailText,
   alreadyListedEmailText,
 };

@@ -15,7 +15,6 @@ src/app/__tests__/sitemap-shard-id.test.mjs
 src/app/api/__tests__/gmail-reauth-route.test.mjs
 src/app/api/__tests__/mezzanine-token-route.test.mjs
 src/app/api/__tests__/money-welcome-kick-route.test.mjs
-src/app/api/__tests__/money-welcome-wake-route.test.mjs
 src/app/api/__tests__/submit-review-pii-route.test.mjs
 src/sanity/__tests__/sanity-fetch.test.mjs
 tests/unit/HoverRateStars.test.mjs
@@ -190,6 +189,7 @@ tests/unit/recoup-weeks-estimate.test.ts
 tests/unit/recoupment-progress-label.test.mjs
 tests/unit/regional-city-title.test.mjs
 tests/unit/related-shows-fallback.test.ts
+tests/unit/request-limit.test.ts
 tests/unit/review-arrival.test.ts
 tests/unit/review-expectation.test.ts
 tests/unit/review-photos.test.ts

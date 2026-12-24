@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { isAdmin } from '@/lib/admin-auth';
+import { isShowId } from '@/lib/show-id-format';
 import { detectFromReview } from '@/lib/admin-ingest-detect';
 import { parseScore } from '@/lib/admin-ingest-score';
 import { createRequire } from 'module';
@@ -235,6 +236,9 @@ export async function POST(request: NextRequest): Promise<NextResponse<IngestRes
   }
 
   const showId = (body.showId?.trim()) || detected.showId;
+  if (showId && !isShowId(showId)) {
+    return NextResponse.json({ success: false, error: 'showId is not a valid show id' }, { status: 400 });
+  }
   if (!showId) {
     return NextResponse.json(
       {

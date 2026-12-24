@@ -47,9 +47,9 @@ const AUTH_TOKEN_PARAM = /\b(access_token|refresh_token|provider_token|provider_
 // site-wide. The whole query string is rewritten in one pass, so any number of
 // params is caught, and the percent-encoded form (inside ?next= or a referrer) too.
 /** Pages opened from an email link: GA and session replay stay off there (BRO-9347). */
-export const EMAIL_LINK_PATHS = ['/email-settings', '/unsubscribe'] as const;
-const EMAIL_LINK_QUERY = /(\/(?:email-settings|unsubscribe|api\/email-prefs(?:\/[a-z-]+)?)\/?\?)([^#\s"'<>]*)/gi;
-const EMAIL_LINK_QUERY_ENCODED = /(%2F(?:email-settings|unsubscribe|api%2Femail-prefs(?:%2F[a-z-]+)?)(?:%2F)?%3F)((?:(?!%23)[^#&\s"'<>])*)/gi;
+export const EMAIL_LINK_PATHS = ['/email-settings', '/unsubscribe', '/unfollow'] as const;
+const EMAIL_LINK_QUERY = /(\/(?:email-settings|unsubscribe|unfollow|api\/email-prefs(?:\/[a-z-]+)?)\/?\?)([^#\s"'<>]*)/gi;
+const EMAIL_LINK_QUERY_ENCODED = /(%2F(?:email-settings|unsubscribe|unfollow|api%2Femail-prefs(?:%2F[a-z-]+)?)(?:%2F)?%3F)((?:(?!%23)[^#&\s"'<>])*)/gi;
 
 function redactEmailLinkParams(value: string): string {
   return value

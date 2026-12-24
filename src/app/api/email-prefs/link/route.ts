@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { client, json, token, topics } from '@/lib/email-prefs-server';
 import { isEmailFormat } from '@/lib/email-format';
+import { callerIp, createRequestLimit } from '@/lib/request-limit';
 
 // BRO-9315: "Email me a link to my settings". The answer is the same whether
 // or not the address is on a list (no way to probe who subscribes), and a link
@@ -13,10 +14,14 @@ const COOLDOWN_MS = 10 * 60 * 1000;
 // Every answer takes at least this long, so response time does not tell a
 // stranger whether an address is on a list (a lookup alone is ~0.3s, a send ~1s).
 const MIN_ANSWER_MS = 2500;
+// Every request below costs at least one Resend call, and Resend's allowance is
+// shared with unsubscribes and every other email we send.
+const limit = createRequestLimit({ perCaller: 6, total: 30, windowMs: 60_000 });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const FROM = 'Broadway Scorecard <updates@broadwayscorecard.com>';
 
 export async function POST(req: NextRequest) {
+  if (!limit.allow(callerIp(req.headers))) return json({ ok: false, reason: 'slow-down' }, 429);
   const started = Date.now();
   const res = await handle(req);
   const wait = MIN_ANSWER_MS - (Date.now() - started);

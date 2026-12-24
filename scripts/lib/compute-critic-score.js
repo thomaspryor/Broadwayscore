@@ -81,6 +81,22 @@ const TOP_CRITICS = new Set([
 ]);
 
 /**
+ * True when a review earns Tier 1 weight from its critic's name. The byline
+ * alone is not enough: it comes from the page, so the outlet must be one we
+ * know. An outlet made up from a new web address (provisional) is in neither
+ * list. With no registry loaded there is nothing to check against, so the
+ * byline decides, as before.
+ */
+function isTopCriticReview(review, outletRegistry = {}) {
+  if (!review.criticName || !TOP_CRITICS.has(review.criticName)) return false;
+  for (const _ in outletRegistry) {
+    const id = review.outletId?.toLowerCase()?.trim();
+    return !!id && (Object.hasOwn(outletRegistry, id) || Object.hasOwn(OUTLET_TIER_OVERRIDES, id));
+  }
+  return true;
+}
+
+/**
  * Compute tier-weighted composite critic score with per-review detail.
  *
  * @param {Array} showReviews - Reviews for a single show
@@ -143,7 +159,7 @@ function scoreReviews(showReviews, outletRegistry = {}, showCategory, showType) 
     //   2. OUTLET_TIER_OVERRIDES (mirrors scoring.ts OUTLET_TIERS)
     //   3. outletRegistry (falls back to ~775 long-tail outlets)
     //   4. DEFAULT_TIER
-    const isTopCritic = !!(review.criticName && TOP_CRITICS.has(review.criticName));
+    const isTopCritic = isTopCriticReview(review, outletRegistry);
     const normalizedId = review.outletId?.toLowerCase()?.trim();
     const overrideTier = normalizedId ? _resolveOverrideTier(normalizedId, showCategory) : undefined;
     let registryTier;
@@ -241,4 +257,4 @@ function computeCriticScore(showReviews, outletRegistry = {}, showCategory, show
   return { s: r.s, rc: r.rc, t1: r.t1, t2: r.t2 };
 }
 
-module.exports = { computeCriticScore, scoreReviews, DESIGNATION_BUMPS, DESIGNATION_FLOORS, TIER_WEIGHTS, OFF_MARKET_MULTIPLIER, TOP_CRITICS, DEFAULT_TIER };
+module.exports = { computeCriticScore, scoreReviews, DESIGNATION_BUMPS, DESIGNATION_FLOORS, TIER_WEIGHTS, OFF_MARKET_MULTIPLIER, TOP_CRITICS, isTopCriticReview, DEFAULT_TIER };

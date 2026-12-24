@@ -11,6 +11,7 @@ import { SITE_URL } from '@/lib/site-url';
  */
 
 const MAX_TITLE = 200;
+const MAX_URL = 2000;
 const MAX_LOCATION = 200;
 const MAX_COMPANIONS = 10;
 // Companions are share display names (plan_shares.display_name, 1–30 chars).
@@ -95,6 +96,9 @@ export function decodeEventParams(qs: URLSearchParams): PerformanceEvent | null 
  * and data: URLs, which would otherwise land in a calendar event.
  */
 function isSiteUrl(value: string): boolean {
+  // new URL() drops line breaks before parsing, but the raw text is what goes
+  // into the event, where a second line can hold any link.
+  if (value.length > MAX_URL || !/^[\x21-\x7e]+$/.test(value)) return false;
   try {
     const u = new URL(value);
     return (u.protocol === 'http:' || u.protocol === 'https:') && u.origin === new URL(SITE_URL).origin;

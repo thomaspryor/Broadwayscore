@@ -7,19 +7,9 @@ const require = createRequire(import.meta.url);
 const wake = require('../../src/lib/money-welcome-wake.js');
 const w = require('../../scripts/lib/money-welcome.js');
 
-const NOW = Date.parse('2026-11-17T12:00:00Z');
-const ago = (min) => new Date(NOW - min * 60000).toISOString();
-const row = (min, extra = {}) => ({ created_at: ago(min), welcomed_at: null, unsubscribed_at: null, ...extra });
-
-test('shouldWake: only a fresh, unwelcomed, subscribed row wakes the run', () => {
-  assert.equal(wake.shouldWake([row(2)], NOW), true);
-  assert.equal(wake.shouldWake([row(29)], NOW), true);
-  assert.equal(wake.shouldWake([row(45)], NOW), false, 'older rows are the cron\'s job');
-  assert.equal(wake.shouldWake([row(2, { welcomed_at: ago(1) })], NOW), false);
-  assert.equal(wake.shouldWake([row(2, { unsubscribed_at: ago(1) })], NOW), false);
-  assert.equal(wake.shouldWake([], NOW), false);
-  assert.equal(wake.shouldWake(null, NOW), false);
-  assert.equal(wake.shouldWake([{ created_at: 'junk' }], NOW), false);
+test('isQuotaRefusal: only a spent or throttled GitHub allowance keeps the cooldown', () => {
+  assert.deepEqual([403, 429].map(wake.isQuotaRefusal), [true, true]);
+  assert.deepEqual([204, 404, 500, 502].map(wake.isQuotaRefusal), [false, false, false, false]);
 });
 
 test('hasQueuedRun: queued or pending runs count, a running one does not', () => {

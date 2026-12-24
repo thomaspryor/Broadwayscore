@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSupabaseClient } from '@/lib/supabase-server';
+import { getServiceSupabaseClient } from '@/lib/supabase-server';
 import { getFantasyShows, getFantasyConfig } from '@/lib/data-fantasy';
 import {
   FANTASY_BUDGET,
@@ -24,7 +24,7 @@ import { isEmailFormat } from '@/lib/email-format';
 // In-memory rate limiting — resets per Vercel serverless instance.
 // Effective for burst protection but not persistent across deploys.
 // The database also caps inserts at 10 per email per 24h (migration
-// 20260422c_fantasy_rate_limit_triggers.sql), which covers direct REST posts.
+// 20260422c_fantasy_rate_limit_triggers.sql), as a second line behind this one.
 // Counts saved entries only: a league drafting together on one wifi, or a
 // player fixing a typo'd email, must not lock out the rest of the room.
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -207,7 +207,7 @@ export async function POST(request: NextRequest) {
     const cleanLeagueName = league_name && !practice ? String(league_name).trim().toLowerCase().slice(0, 50) : null;
 
     // If league_name looks like a 6-char code, validate it exists
-    const supabase = getServerSupabaseClient();
+    const supabase = getServiceSupabaseClient();
     let leagueTitle: string | null = null;
     if (cleanLeagueName && /^[a-z0-9]{6}$/.test(cleanLeagueName)) {
       if (supabase) {
@@ -265,10 +265,9 @@ export async function POST(request: NextRequest) {
       price_version_at_submission: priceVersion,
     };
 
-    // No .select() here: INSERT ... RETURNING needs a SELECT policy, and anon
-    // has none (emails are private, 20260422b_fantasy_entries_pii_fix.sql), so
-    // asking for the row back failed EVERY draft with an RLS error from April
-    // to October 2026. The database sets created_at to its own clock
+    // No .select() here: this route never needs the stored row (emails are
+    // private), and asking for it back failed EVERY draft from April to
+    // October 2026, when it still ran on the public key. The database sets created_at to its own clock
     // (20261016_fantasy_entries_insert_hardening.sql); this is the same moment
     // to within the request's latency.
     const createdAt = new Date().toISOString();
