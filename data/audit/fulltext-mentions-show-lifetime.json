@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-24T04:59:17.296Z",
+  "updatedAt": "2026-12-24T06:21:17.514Z",
   "scanned": 5286,
-  "showsWithViolations": 508,
-  "totalViolations": 694,
+  "showsWithViolations": 507,
+  "totalViolations": 693,
   "newSinceLastRun": 0,
   "newViolationKeys": [],
   "actionableViolations": 6,
@@ -305,7 +305,6 @@
     "the-children-off-west-end-2026::thestage--dave-fargnoli.json",
     "the-imaginary-invalid-2026::bobs-theater-blog--unknown.json",
     "i-became-we-off-broadway-2026::bobs-theater-blog--unknown.json",
-    "the-kings-ransom-off-west-end-2026::financialtimes--unknown.json",
     "kimberly-akimbo-off-west-end-2026::londonatlarge--laladmin.json",
     "golden-boy-off-west-end-2026::plays-to-see--tim-hochstrasser.json",
     "golden-boy-off-west-end-2026::thestage--dave-fargnoli.json",
@@ -6952,30 +6951,6 @@
           "criticName": "Unknown",
           "haystackLength": 1928,
           "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "the-kings-ransom-off-west-end-2026",
-      "title": "The King’s Ransom",
-      "openingDate": "2026-12-16",
-      "message": "financialtimes/Tim Bano (financialtimes--unknown.json) SHIPPED but fullText never mentions 'The King’s Ransom' (3527 chars, textIssues flag set): https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4",
-      "violations": [
-        {
-          "filename": "financialtimes--unknown.json",
-          "url": "https://www.ft.com/content/3cc71b1a-fcad-47c8-a9e0-3539c99f73d4",
-          "outletId": "financialtimes",
-          "criticName": "Tim Bano",
-          "haystackLength": 3527,
-          "textIssuesFlag": true,
           "triage": {
             "bucket": "unresolved",
             "evidence": [
@@ -15885,11 +15860,11 @@
     }
   ],
   "triage": {
-    "total": 694,
+    "total": 693,
     "counts": {
       "excerpt": 116,
       "wrong-production": 6,
-      "unresolved": 540,
+      "unresolved": 539,
       "truncated": 32
     },
     "outletPlans": [
@@ -17171,9 +17146,9 @@
       },
       {
         "outletId": "financialtimes",
-        "total": 11,
+        "total": 10,
         "counts": {
-          "unresolved": 10,
+          "unresolved": 9,
           "truncated": 1
         },
         "requiresArticleReview": true,
@@ -17243,15 +17218,6 @@
           },
           {
             "file": "the-curious-incident-of-the-dog-in-the-night-time-west-end-2013/financialtimes--ian-shuttleworth.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "the-kings-ransom-off-west-end-2026/financialtimes--unknown.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
