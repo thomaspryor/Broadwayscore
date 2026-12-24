@@ -35,7 +35,7 @@ function makeFilerEvidenceVerifier({ cwd = process.cwd(), originRepo = evidence.
   // At most 200 distinct HTTP reads for this opt-in report. Cached references
   // remain usable after the cap; unseen ones become unknown, never failures.
   const lookups = new Set();
-  for (const method of ['commitIn', 'pull']) {
+  for (const method of ['commitIn', 'pull', 'pullIn']) {
     const read = remote[method].bind(remote);
     remote[method] = (...args) => {
       const key = JSON.stringify([method, ...args]);
@@ -55,6 +55,7 @@ function makeFilerEvidenceVerifier({ cwd = process.cwd(), originRepo = evidence.
         return pr ? { sha: pr.mergeSha, state: pr.state } : null;
       },
       siblingCommit: (repo, sha) => remote.commitIn(repo, sha),
+      siblingPull: (repo, n) => remote.pullIn(repo, n),
     },
   );
 }

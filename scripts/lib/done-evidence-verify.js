@@ -196,7 +196,8 @@ function evaluateEvidence(refs, { isCommitOnMain, getPrMergeCommit, mentionsIssu
   // that repo's main (compare API), and its title/body must name the issue. Any API
   // error, open/closed-unmerged PR or unreadable text stays unknown or refused.
   const siblingPrs = (refs && refs.siblingPrs) || [];
-  if (typeof siblingPull === 'function' && typeof siblingCommit === 'function') {
+  // No issue id means attribution cannot be checked: a sibling PR is then never accepted (fail closed).
+  if (typeof siblingPull === 'function' && typeof siblingCommit === 'function' && issueIdentifier) {
     for (const { repo, n } of siblingPrs) {
       const ref = `${repo}#${n}`;
       const pr = siblingPull(repo, n);

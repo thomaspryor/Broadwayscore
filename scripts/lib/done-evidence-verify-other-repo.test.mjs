@@ -92,3 +92,8 @@ test('pull(n) on the origin repo and pullIn(sibling, n) never share a cache entr
   assert.equal(remote.pull(5).merged, false);
   assert.equal(remote.pullIn(REPO, 5).merged, true);
 });
+
+test('without an issue id a sibling PR is never accepted', () => {
+  const { result } = run(merged, onMain, { issue: null });
+  assert.notEqual(result.verified, true);
+});
