@@ -147,6 +147,10 @@ async function installBackend(page: Page, be: Backend) {
   });
 }
 
+// supabaseRestInsert retries a seen_unrated XX000 once, so one failed pick needs two failed POSTs.
+// A single injected failure is absorbed by the retry and no error ever shows (BRO-9872).
+const SEEN_UNRATED_FAILS_ONE_PICK = 2;
+
 async function signInAs(page: Page) {
   await page.addInitScript(({ token, user }) => {
     try {
@@ -343,7 +347,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
   test('a failed save keeps the sheet open with an error, and the retry succeeds', async ({ page }) => {
     const be = newBackend();
-    be.failNext.seen_unrated = 1;
+    be.failNext.seen_unrated = SEEN_UNRATED_FAILS_ONE_PICK;
     await installBackend(page, be);
     await signInAs(page);
     const sheet = await openSheet(page);
@@ -402,7 +406,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
   test('a partly failed save is shown, keeps only the failed pick, and the counts add up after the retry', async ({ page }) => {
     const be = newBackend();
-    be.failNext.seen_unrated = 1; // the first of two inserts fails, the second goes through
+    be.failNext.seen_unrated = SEEN_UNRATED_FAILS_ONE_PICK; // the first of two picks fails, the second goes through
     await installBackend(page, be);
     await signInAs(page);
     const sheet = await openSheet(page);
@@ -431,7 +435,7 @@ test.describe('Welcome setup (signed-in new account, mocked Supabase)', () => {
 
   test('a failed close-time save does not make the second screen throw its bookmarks away', async ({ page }) => {
     const be = newBackend();
-    be.failNext.seen_unrated = 1;
+    be.failNext.seen_unrated = SEEN_UNRATED_FAILS_ONE_PICK;
     await installBackend(page, be);
     await signInAs(page);
     const sheet = await openSheet(page);
