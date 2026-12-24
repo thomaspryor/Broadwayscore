@@ -145,5 +145,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-24T01:52:06.802Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9844-baseline-drift",
+    "title": "Landing blocked: e2e-local red on land/bro-9844-baseline-drift",
+    "description": "land.yml did not land land/bro-9844-baseline-drift: the e2e-local gate went red at f630b29a68. The branch ref was left in place and nothing was pushed to main. First failure: land/bro-9844-baseline-drift was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: failure; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-51484927576). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51484927576",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9844-baseline-drift"
+      },
+      {
+        "name": "gate",
+        "value": "e2e-local"
+      },
+      {
+        "name": "tip",
+        "value": "f630b29a689797f234effd4b6ef0523ebd111fb6"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51484927576"
+      }
+    ],
+    "queuedAt": "2026-12-24T02:12:40.160Z"
   }
 ]
