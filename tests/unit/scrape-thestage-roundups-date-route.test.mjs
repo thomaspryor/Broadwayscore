@@ -19,6 +19,7 @@ process.env.THESTAGE_ARCHIVE_DIR = ARCHIVE;
 process.env.THESTAGE_RATE_LIMIT_MS = '0';
 
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
 const { scrapeRoundups, targetsTitle } = require('../../scripts/scrape-thestage-roundups.js');
 const { resolveProductionByPageDate, canonicalUrlFromHtml, sameRoundupUrl } = require('../../scripts/lib/aggregator-page-production.js');
 const { buildSiblingCategoriesFromShows } = require('../../scripts/lib/show-matching.js');
@@ -30,6 +31,7 @@ const ADO_2025 = { id: 'much-ado-about-nothing-west-end-2025', title: 'Much Ado 
 const ADO_2026 = { id: 'much-ado-about-nothing-globe-off-west-end-2026', title: 'Much Ado About Nothing', category: 'off-west-end',
   status: 'open', venue: "Shakespeare's Globe", previewsStartDate: '2026-05-01', openingDate: '2026-05-08', closingDate: '2026-08-30' };
 const SHOWS = [ADO_2025, ADO_2026];
+process.on('exit', useShowsFixture(SHOWS));
 const SIBLINGS = buildSiblingCategoriesFromShows(SHOWS);
 
 const URL_2025 = 'https://www.thestage.co.uk/review-round-ups/much-ado-about-nothing-starring-tom-hiddleston-review-round-up';
