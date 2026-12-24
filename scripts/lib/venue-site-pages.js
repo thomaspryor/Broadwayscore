@@ -14,7 +14,7 @@
  * on the site's home or what's-on page NOW and carries the show's title.
  */
 
-const { foldTitle, scoreVenuePage } = require('./ticket-link-discovery');
+const { foldTitle } = require('./ticket-link-discovery');
 const { isBlockedOfficialUrl } = require('./official-url-discovery');
 const { isFirstPartyVenueUrl } = require('./first-party-venue-url');
 
@@ -23,8 +23,8 @@ const MARKET_CITY = { london: 'London', nyc: 'New York' };
 const TLDS = { london: ['co.uk', 'com', 'org'], other: ['org', 'com'] };
 // A shorter compact name ("signature", "lyric") is somebody else's domain.
 const MIN_GUESS_LENGTH = 12;
-// Here the search already tied the site to this show and city, so ten will do.
-const MIN_HOST_LENGTH = 10;
+// A search for the show already led to the host, so ten will do.
+const MIN_SEARCHED_LENGTH = 10;
 
 const bareHost = (url) => {
   try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; }
@@ -75,31 +75,26 @@ function guessedVenueSites(show) {
 }
 
 /**
- * BRO-9840: search results that look like this show's page on its theatre's own
- * site. A search for "Alice, Formerly of Wonderland" at TheatreWorks Silicon
- * Valley answered with theatreworks.org/mainstage/alice-formerly-of-wonderland,
- * and the search step threw it away every day because no list names that host.
+ * BRO-9840: theatre websites a ticket search turned up. A search for "Alice,
+ * Formerly of Wonderland" at TheatreWorks Silicon Valley answered with
+ * theatreworks.org every day, and the step threw it away because no list names
+ * that host and the whole name spells another one.
  *
- * The host must be spelled by the theatre's name from its first word on, in whole
- * words; the path must spell the show. The caller still checks the page itself
- * for the title, and for the theatre's name or city.
+ * The search supplies the host only. It must be spelled by the theatre's name
+ * from its first word on, in whole words, and it stays a guess: the caller sees
+ * the theatre and city named on its front page and the show linked from it now.
  */
-function theatreSiteResults(results, show) {
+function searchedVenueSites(results, show) {
   const { name, city } = splitVenue(show && show.venue);
-  const mustNameCity = city || MARKET_CITY[MARKET_PREFIX[show && show.category]] || null;
-  const words = venueKey(name).split(' ').filter(Boolean);
+  const market = MARKET_PREFIX[show && show.category] || null;
+  const mustNameCity = city || MARKET_CITY[market] || null;
   if (!mustNameCity || !Array.isArray(results)) return [];
-  const spellings = words.map((_, i) => words.slice(0, i + 1).join('')).filter((s) => s.length >= MIN_HOST_LENGTH);
-  const out = [];
-  for (const r of results) {
-    const url = String((r && (r.url || r.link)) || '').replace(/^http:/i, 'https:');
-    const host = bareHost(url);
-    if (!host || host.split('.').length > (/\.(co|org)\.uk$/.test(host) ? 3 : 2)) continue;
-    if (!spellings.includes(host.split('.')[0].replace(/-/g, '')) || isBlockedOfficialUrl(url)) continue;
-    if (!scoreVenuePage(url, show)) continue;
-    out.push({ url, host, mustNameCity });
-  }
-  return out;
+  const words = venueKey(name).split(' ').filter(Boolean);
+  const hosts = new Set(words.map((_, i) => words.slice(0, i + 1).join('')).filter((h) => h.length >= MIN_SEARCHED_LENGTH)
+    .flatMap((h) => (TLDS[market] || TLDS.other).map((tld) => `${h}.${tld}`)));
+  const found = [...new Set(results.map((r) => bareHost(r && (r.url || r.link))).filter((h) => h && hosts.has(h.replace(/-/g, ''))))];
+  return found.map((host) => ({ host, website: `https://${host}/`, mustNameCity, mustNameVenue: name, known: false }))
+    .filter((s) => !isBlockedOfficialUrl(s.website));
 }
 
 /** Visible page text, folded and space-padded so names match on whole words. */
@@ -173,5 +168,5 @@ function serpTurnOrder(targets, limit, day) {
 }
 
 module.exports = {
-  venueInfoSite, guessedVenueSites, venueSitesForShow, theatreSiteResults, pageNames, isSiteRoot, serpTurnOrder, splitVenue,
+  venueInfoSite, guessedVenueSites, venueSitesForShow, searchedVenueSites, pageNames, isSiteRoot, serpTurnOrder, splitVenue,
 };

@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  venueInfoSite, guessedVenueSites, venueSitesForShow, pageNames, isSiteRoot, serpTurnOrder, theatreSiteResults,
+  venueInfoSite, guessedVenueSites, venueSitesForShow, pageNames, isSiteRoot, serpTurnOrder, searchedVenueSites,
 } = require('./venue-site-pages.js');
-const { discoverVenueWebsitePage, linksNamingShow, theatreSitePageFromSearch } = require('../enrich-fallback-ticket-links.js');
+const { discoverVenueWebsitePage, linksNamingShow } = require('../enrich-fallback-ticket-links.js');
 
 const venueInfo = { venues: {
   'london/london-palladium': { name: 'London Palladium', fields: { website: 'https://lwtheatres.co.uk/theatres/the-london-palladium/' } },
@@ -144,23 +145,25 @@ test('BRO-7976: paid searches go to no-button shows first and one slot in ten to
 const alice = { id: 'alice-formerly-of-wonderland-regional-2026', title: 'Alice, Formerly of Wonderland', venue: 'TheatreWorks Silicon Valley, Palo Alto, CA', category: 'regional', openingDate: '2026-12-06' };
 const ALICE_URL = 'https://theatreworks.org/mainstage/alice-formerly-of-wonderland/';
 
-test('BRO-9840: a search result on the theatre\'s own site is kept, other sites are not', () => {
-  assert.deepEqual(theatreSiteResults([{ url: ALICE_URL }], alice).map((r) => r.url), [ALICE_URL]);
-  for (const url of [
-    'https://theatreworks.org/mainstage/', // not the show
-    'https://theatre.org/mainstage/alice-formerly-of-wonderland/', // too short a spelling
-    'https://theatreworksusa.org/shows/alice-formerly-of-wonderland/', // another company
-    'https://theatreworks.eventbrite.com/e/alice-formerly-of-wonderland', // not its own site
-    'https://theatreworks.org/news/alice-formerly-of-wonderland/',
-  ]) assert.deepEqual(theatreSiteResults([{ url }], alice), [], url);
-  assert.deepEqual(theatreSiteResults([{ url: ALICE_URL }], { ...alice, venue: 'TheatreWorks' }), [], 'no city to check the page against');
+test('BRO-9840: a search supplies the theatre\'s own host, never another organisation\'s', () => {
+  assert.deepEqual(searchedVenueSites([{ url: ALICE_URL }, { link: ALICE_URL }], alice).map((s) => [s.host, s.known]), [['theatreworks.org', false]]);
+  for (const url of ['https://theatre.org/x', 'https://theatreworksusa.org/x', 'https://theatreworks.eventbrite.com/x', 'https://theatreworks.tickets/x', null]) {
+    assert.deepEqual(searchedVenueSites([{ url }], alice), [], String(url));
+  }
+  assert.deepEqual(searchedVenueSites([{ url: ALICE_URL }], { ...alice, venue: 'TheatreWorks' }), [], 'no city to check the site against');
 });
 
-test('BRO-9840: the page itself must name the show and the city, and be free', async () => {
-  const at = (html, shows = []) => theatreSitePageFromSearch([{ url: ALICE_URL }], alice, shows, site({ [ALICE_URL]: html }));
-  const good = '<h1>Alice, Formerly of Wonderland</h1><p>Lucie Stern Theatre, Palo Alto</p>';
-  assert.deepEqual(await at(good), { url: ALICE_URL, host: 'theatreworks.org' });
-  assert.equal(await at('<h1>Alice, Formerly of Wonderland</h1><p>Colorado Springs</p>'), null);
-  assert.equal(await at('<h1>Our season</h1><p>Palo Alto</p>'), null);
-  assert.equal(await at(good, [{ id: 'alice-2019', officialUrl: ALICE_URL }]), null);
+test('BRO-9840: a searched site must name theatre and city and link the show now', async () => {
+  const link = `<a href="${ALICE_URL}">Alice, Formerly of Wonderland</a>`;
+  const at = (home) => discoverVenueWebsitePage(alice, searchedVenueSites([{ url: ALICE_URL }], alice), site({ 'https://theatreworks.org/': home, [ALICE_URL]: '<h1>Alice</h1>' }));
+  assert.deepEqual(await at(`<p>TheatreWorks Silicon Valley, Palo Alto</p>${link}`), { url: ALICE_URL, host: 'theatreworks.org' });
+  assert.equal(await at(`<p>TheatreWorks, Colorado Springs</p>${link}`), null, 'another theatre');
+  assert.equal(await at('<p>TheatreWorks Silicon Valley, Palo Alto</p>'), null, 'an old page the site no longer links');
+});
+
+test('BRO-9840: the ticket search asks for Google\'s opaque links to be resolved', () => {
+  const src = fs.readFileSync(new URL('../enrich-fallback-ticket-links.js', import.meta.url), 'utf8');
+  assert.match(src, /serpQuery\(query, \{[^}]*resolveOpaque: true/);
+  const chain = fs.readFileSync(new URL('./url-discovery.js', import.meta.url), 'utf8');
+  assert.match(chain.slice(chain.indexOf('async function serpQuery(')), /resolveOpaque: options\.resolveOpaque === true/);
 });
