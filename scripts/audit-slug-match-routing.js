@@ -107,6 +107,7 @@ function main() {
 
   const trueMisroutes = [];
   let scanned = 0;
+  const matched = new Map();
 
   for (const showId of showDirs) {
     const files = fs.readdirSync(path.join(REVIEW_TEXTS_DIR, showId)).filter(f => f.endsWith('.json'));
@@ -135,7 +136,11 @@ function main() {
       // publishDate). Without this the committed audit would diverge from
       // what the live scrapers actually do.
       const articleYear = extractArticleYear(slug, source, r);
-      const m = matcher(slug, shows, articleYear ? { year: articleYear } : {});
+      // One round-up article is cited by every review it lists: match it once (BRO-9840; matching per
+      // review outran the weekly job's time limit on every run from November 2026).
+      const key = `${source}|${articleYear || ''}|${slug}`;
+      if (!matched.has(key)) matched.set(key, matcher(slug, shows, articleYear ? { year: articleYear } : {}));
+      const m = matched.get(key);
       if (!m || m.show.id === showId) continue;
 
       // Filter to TRUE misroutes — FROM's distinctive tokens are NOT all in

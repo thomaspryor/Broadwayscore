@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const {
   isScheduledWorkflow, parseExemptList, findUncoveredScheduled, findStaleExempt,
   parseExemptEntries, findUnjustifiedExempt, findFalseDigestClaims, findDigestDrift,
-  worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict, consecutiveFailureVerdict, recoveredSince, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
+  worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict, consecutiveFailureVerdict, recoveredSince, neverFinishesVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
 } = require('./cron-coverage.js');
 const { DIGEST_CRONS, DIGEST_ONLY } = require('./health-digest-crons.js');
 const fs = require('node:fs');
@@ -229,6 +229,21 @@ test('recoveredSince: a green re-run after the last scheduled failure clears it,
   assert.equal(recoveredSince(() => { throw new Error('HTTP 403'); }, '2026-12-22T14:44:42Z'), false);
   assert.equal(recoveredSince(() => 'rate limited', '2026-12-22T14:44:42Z'), false);
   assert.equal(recoveredSince(() => '', '2026-12-22T14:44:42Z'), false);
+});
+
+test('neverFinishesVerdict: a job cut off on every run is reported (BRO-9840)', () => {
+  const runs = (...c) => c.map((conclusion, i) => ({ conclusion, createdAt: `2026-12-${String(20 - i).padStart(2, '0')}T14:00:00Z` }));
+  // audit-cross-production-weekly.yml and detect-revivals-ibdb.yml as they stood on Dec 24.
+  const cross = runs('cancelled', 'cancelled', 'cancelled', 'cancelled', 'cancelled');
+  assert.equal(consecutiveFailureVerdict(cross, 2).failing, false, 'the older check cannot see it');
+  assert.deepEqual(neverFinishesVerdict(cross), { failing: true, streak: 5, lastFailureAt: '2026-12-20T14:00:00Z' });
+  assert.equal(neverFinishesVerdict(runs('failure', 'cancelled', 'cancelled')).failing, true);
+  // One success, too few runs, a kill switch, and plain failures (the older check's job) are not this.
+  assert.equal(neverFinishesVerdict(runs('cancelled', 'cancelled', 'success', 'cancelled')).failing, false);
+  assert.equal(neverFinishesVerdict(runs('cancelled', 'cancelled')).failing, false);
+  assert.equal(neverFinishesVerdict(runs('skipped', 'skipped', 'skipped', 'skipped')).failing, false);
+  assert.equal(neverFinishesVerdict(runs('failure', 'failure', 'failure')).failing, false);
+  assert.equal(neverFinishesVerdict([]).failing, false);
 });
 
 test('failureStreakThreshold: weekly crons go dead after 2 red runs, daily after 3 (BRO-8269)', () => {

@@ -307,6 +307,26 @@ function consecutiveFailureVerdict(runs, n = 3, minSpanHours = 0) {
 }
 
 /**
+ * BRO-9840: does a scheduled workflow never get to the end? A job that runs out of time is recorded
+ * as `cancelled`, which consecutiveFailureVerdict skips (one superseded run is no failure), so three
+ * weekly jobs timed out on every run for a month with nothing reporting them. True when the newest
+ * `n` completed scheduled runs hold no success and at least one was cut off. Skipped runs (a kill
+ * switch) do not count.
+ * @param {{conclusion?:string, created_at?:string, createdAt?:string}[]} runs any order
+ * @returns {{failing:boolean, streak:number, lastFailureAt:string|null}} same shape as consecutiveFailureVerdict
+ */
+function neverFinishesVerdict(runs, n = 3) {
+  const at = r => Date.parse(r.created_at || r.createdAt) || 0;
+  const done = (runs || [])
+    .filter(r => r && r.conclusion && !['skipped', 'startup_failure'].includes(r.conclusion))
+    .sort((a, b) => at(b) - at(a));
+  let streak = 0;
+  while (streak < done.length && ['cancelled', 'failure', 'timed_out'].includes(done[streak].conclusion)) streak++;
+  const failing = streak >= n && done.slice(0, streak).some(r => r.conclusion !== 'failure');
+  return { failing, streak, lastFailureAt: streak ? (done[0].created_at || done[0].createdAt || null) : null };
+}
+
+/**
  * BRO-9840: has a workflow gone green since its last scheduled failure? A repaired weekly job was
  * reported as "failing on every run" for up to a week after its fix, because only scheduled runs
  * were read. The newest finished dispatched run decides: a success started after that failure
@@ -382,6 +402,7 @@ module.exports = {
   findJobLevelKillSwitches,
   consecutiveFailureVerdict,
   recoveredSince,
+  neverFinishesVerdict,
   failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
   isScheduledWorkflow, parseExemptList, findUncoveredScheduled, findStaleExempt,
   parseExemptEntries, findUnjustifiedExempt, findFalseDigestClaims, findDigestDrift,

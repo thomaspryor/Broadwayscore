@@ -2817,7 +2817,7 @@ function checkExemptCronLiveness() {
  * (check-seo-health.yml: 9 Sundays). One aggregated row for every non-paged scheduled
  * workflow whose last 3 finished scheduled runs all failed. Reuses the liveness sweep's
  * cached run lookups. CI only. Advisory (warn, not paged). A job that times out every
- * run reads as cancelled and forms no streak here; liveness catches it once it goes stale.
+ * run reads as cancelled; neverFinishesVerdict counts those (BRO-9840).
  */
 function checkScheduledFailureStreak() {
   const NAME = 'Cron: failing every scheduled run';
@@ -2828,7 +2828,7 @@ function checkScheduledFailureStreak() {
     return [{ name: NAME, status: 'warn', message: 'Skipped: GitHub API headroom low' }];
   }
   return [runCheck(NAME, () => {
-    const { isScheduledWorkflow, parseExemptEntries, classifyAlertPaths, consecutiveFailureVerdict, recoveredSince, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, extractCrons, partitionDisabledWorkflows } = require('./lib/cron-coverage');
+    const { isScheduledWorkflow, parseExemptEntries, classifyAlertPaths, consecutiveFailureVerdict, neverFinishesVerdict, recoveredSince, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, extractCrons, partitionDisabledWorkflows } = require('./lib/cron-coverage');
     const wfDir = path.join(__dirname, '..', '.github', 'workflows');
     const exemptFile = path.join(__dirname, '..', '.cron-health-exempt.txt');
     const paging = new Set([...fs.readFileSync(path.join(wfDir, 'check-cron-health.yml'), 'utf8')
@@ -2850,7 +2850,11 @@ function checkScheduledFailureStreak() {
         const raw = cachedShell(runCacheKey(`liveness:${wf}`), ghRunsQuery(wf, { limit: 5, event: 'schedule' }));
         // BRO-8269: weekly crons go dead after 2 red runs, not 3 weeks of them.
         const n = failureStreakThreshold(extractCrons(fs.readFileSync(path.join(wfDir, wf), 'utf8')));
-        const v = consecutiveFailureVerdict(raw ? JSON.parse(raw) : [], n, n === 2 ? WEEKLY_MIN_SPAN_HOURS : 0);
+        const runs = raw ? JSON.parse(raw) : [];
+        let v = consecutiveFailureVerdict(runs, n, n === 2 ? WEEKLY_MIN_SPAN_HOURS : 0);
+        // BRO-9840: a job that runs out of time every time reads as cancelled, not failed.
+        const cutOff = !v.failing && neverFinishesVerdict(runs).failing;
+        if (cutOff) v = neverFinishesVerdict(runs);
         checked++;
         if (v.failing) {
           // BRO-8432: a workflow switched off on purpose stops producing runs, so its old red streak never clears.
@@ -2862,7 +2866,7 @@ function checkScheduledFailureStreak() {
           const dispatched = () => cachedShell(runCacheKey(`dispatched:${wf}`), ghRunsQuery(wf, { limit: 5, branch: 'main', event: 'workflow_dispatch' }));
           if (recoveredSince(dispatched, v.lastFailureAt)) { repaired.push(wf); continue; }
         }
-        if (v.failing) failing.push(`${wf} (${v.streak}+ in a row, last ${v.lastFailureAt ? v.lastFailureAt.slice(0, 10) : '?'})`);
+        if (v.failing) failing.push(`${wf} (${v.streak}+ in a row${cutOff ? ' without finishing' : ''}, last ${v.lastFailureAt ? v.lastFailureAt.slice(0, 10) : '?'})`);
       } catch (err) {
         errors.push(`${wf}: ${String(err.message).substring(0, 60)}`);
       }
