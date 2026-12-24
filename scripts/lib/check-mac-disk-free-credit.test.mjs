@@ -29,8 +29,9 @@ test('a real shortfall still fails with the credit', () => {
 test('outside an acceptance checkout the variable is ignored', () => {
   assert.equal(run(38.3, { BSC_CHECKOUT_FOOTPRINT_GIB: '3.87' }, { inCheckout: false }), 1);
   assert.equal(checkoutCreditGb({ BSC_CHECKOUT_FOOTPRINT_GIB: '3' }, false), 0);
-  // This repo checkout is not an acceptance checkout.
-  assert.equal(inAcceptanceCheckout(), false);
+  // BRO-9786: no assertion about the repo this test runs from: the Done gate and the
+  // nightly recheck run it inside an acceptance checkout, where that is true. Only
+  // explicit roots below, so the test gives the same answer wherever it runs.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'disk-credit-'));
   try {
     fs.mkdirSync(path.join(dir, 'main'));
