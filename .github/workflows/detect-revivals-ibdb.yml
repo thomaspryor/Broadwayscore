@@ -74,6 +74,9 @@ jobs:
           SCRAPER_USE_SCRAPINGDOG: '1'
           BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INPUT_SHOW: ${{ inputs.show }}
         run: |
           FLAGS="--apply"
@@ -88,18 +91,13 @@ jobs:
 
           echo "Running: node scripts/detect-revivals-ibdb.js $FLAGS"
           node scripts/detect-revivals-ibdb.js $FLAGS
-          # --force not passed: a >5-change run exits 1 on purpose (safety gate,
-          # see scripts/detect-revivals-ibdb.js) and should surface as a failed
-          # run for manual review, not silently apply a large batch unattended.
+          # BRO-9851: findings settle automatically (no >5 gate, no --force); the loop stops at its own
+          # 35-minute budget so progress is always saved inside timeout-minutes.
 
       - name: Push core data to private repo
-        # On success, or when the >5-change safety gate tripped (gated=true).
-        # A gate trip saves only the ibdbRevivalChecked marks of shows with no
-        # finding; revival edits are applied only after the gate passes, so
-        # nothing unreviewed is published while the run stays red for review
-        # (BRO-5975: discarding the marks re-queried 123 shows weekly). Never
-        # always(): a crash mid-loop must not publish anything (#982).
-        if: success() || steps.detect.outputs.gated == 'true'
+        # On success. Findings settle inside the script (BRO-9851), so there is no gated state.
+        # Never always(): a crash mid-loop must not publish anything (#982).
+        if: success()
         uses: ./.github/actions/push-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
@@ -107,8 +105,7 @@ jobs:
 
       # ibdb-dates.js's SERP fallback writes attribution rows to
       # data/audit/scraper-spend-ledger.jsonl (task #752/#784) — a root-repo
-      # file, safe to commit on always() regardless of the safety-gate
-      # exit-1 above. Never staged before this weekly cron (Sprint 3, card
+      # file, safe to commit on always(). Never staged before this weekly cron (Sprint 3, card
       # 3b1637c5).
       - name: Commit scraper-spend ledger
         if: always()

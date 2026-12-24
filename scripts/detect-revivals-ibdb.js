@@ -11,7 +11,8 @@
  * Options:
  *   --dry-run       Show what would change without modifying files (DEFAULT)
  *   --apply         Actually write changes to shows.json
- *   --force         Allow >5 shows to change (required with --apply when many changes)
+ *   --force         Accepted and ignored (BRO-9851: findings settle automatically, no >5 gate)
+ *   --time-budget-min=N  Stop checking after N minutes and save progress (default 35)
  *   --show=SLUG     Only process a specific show by slug/id
  *   --category=CAT  Filter by category (default: off-broadway)
  */
@@ -23,6 +24,7 @@ const showsWriteGuard = require('./lib/shows-write-guard');
 const { syncRevivalTags } = require('./lib/revival-tags');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 const { shouldAcceptIbdbRevival } = require('./lib/revival-cross-reference');
+const { settleFinding, parseVerdict } = require('./lib/detect-revivals-settle');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -40,7 +42,9 @@ const CHECKPOINT_INTERVAL = 10;
 // Parse arguments
 const args = process.argv.slice(2);
 const apply = args.includes('--apply');
-const force = args.includes('--force');
+const budgetArg = args.find(a => a.startsWith('--time-budget-min='));
+const TIME_BUDGET_MS = (budgetArg ? Number(budgetArg.split('=')[1]) : 35) * 60 * 1000;
+const startedAt = Date.now();
 const dryRun = !apply; // dry-run is the default
 
 const showArg = args.find(a => a.startsWith('--show='));
@@ -124,6 +128,10 @@ async function main() {
   const checked = [];
 
   for (let i = 0; i < shows.length; i++) {
+    if (Date.now() - startedAt > TIME_BUDGET_MS) {
+      console.log(`\n⏱️  Time budget reached after ${checked.length} shows; saving progress, the rest wait for the next run`);
+      break;
+    }
     const show = shows[i];
     console.log(`\n📌 [${i + 1}/${shows.length}] Checking "${show.title}" (${show.id})...`);
 
@@ -189,22 +197,33 @@ async function main() {
     console.log('');
   }
 
-  // Safety gate: require --force if >5 shows change
-  if (apply && changes.length > 5 && !force) {
-    console.log(`⚠️  ${changes.length} shows would change. Use --force to confirm this many changes.`);
-    console.log('   Review the list above first.');
-    // Keep the shows that had no finding, so the next run re-checks only the
-    // ones a human still has to review. The workflow pushes on gated=true.
-    markChecked(data, checked, changes);
-    saveShows(data);
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'gated=true\n');
-    console.log(`   Saved ${checked.length - changes.length} no-finding show(s) as checked; the ${changes.length} above stay pending.`);
-    process.exit(1);
+  // BRO-9851: settle every finding automatically (no >5 gate that waits for a person).
+  const rejected = [];
+  const pending = [];
+  if (changes.length > 0) {
+    const getIbdbPageDates = require('./lib/ibdb-dates').extractDatesFromIBDBPage;
+    let vote = null;
+    try {
+      const { buildVoters, castVote } = require('./lib/model-vote');
+      const { voters } = buildVoters({ maxUsd: 1 });
+      if (voters.length >= 2) vote = (prompt) => castVote(voters, prompt, parseVerdict);
+    } catch (e) { console.log(`  ⚠️  No voters: ${e.message}`); }
+    for (const c of [...changes]) {
+      const show = data.shows.find(s => s.id === c.id);
+      const r = show ? await settleFinding(c, show, { getDates: getIbdbPageDates, vote }) : { decision: 'pending', reason: 'show missing' };
+      console.log(`  ⚖️  ${c.title} (${c.id}): ${r.decision} — ${r.reason}`);
+      if (r.decision === 'reject') { rejected.push({ ...c, reason: r.reason }); changes.splice(changes.indexOf(c), 1); }
+      else if (r.decision === 'pending') { pending.push(c); changes.splice(changes.indexOf(c), 1); }
+    }
   }
 
   // Apply changes
   if (apply) {
-    markChecked(data, checked, []);
+    markChecked(data, checked, pending);
+    for (const r of rejected) {
+      const rec = data.shows.find(s => s.id === r.id);
+      if (rec) rec.ibdbRevivalNote = `IBDB revival finding rejected ${new Date().toISOString().slice(0, 10)}: ${r.reason} (BRO-9851)`;
+    }
     for (const c of changes) {
       const showRecord = data.shows.find(s => s.id === c.id);
       if (showRecord) {
@@ -227,9 +246,6 @@ async function main() {
     }
   } else {
     console.log(`ℹ️  Dry run complete. Use --apply to write changes.`);
-    if (changes.length > 5) {
-      console.log(`   ⚠️  ${changes.length} changes detected — will require --apply --force`);
-    }
   }
 }
 
