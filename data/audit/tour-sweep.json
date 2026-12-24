@@ -1,12 +1,17 @@
 {
-  "generatedAt": "2026-12-24T21:23:45.737Z",
-  "moved": 0,
+  "generatedAt": "2026-12-24T22:04:52.511Z",
+  "moved": 3,
   "held": [],
   "repaired": 0,
   "integrity": {
-    "flagged": 0,
+    "flagged": 1,
     "held": false,
-    "rows": []
+    "rows": [
+      {
+        "file": "oh-mary-2024/boston-globe--min-jin-lee.json",
+        "kind": "tour-on-broadway"
+      }
+    ]
   },
   "tours": [
     {
@@ -229,6 +234,7 @@
       ],
       "held": false,
       "counts": {
+        "tour-review": 2,
         "uk-production": 1,
         "duplicate-on-tour": 1
       }
@@ -399,7 +405,8 @@
         "tryout": 1,
         "ambiguous-tour": 1,
         "duplicate": 3,
-        "no-tour-evidence": 2
+        "no-tour-evidence": 2,
+        "tour-review": 1
       }
     },
     {
