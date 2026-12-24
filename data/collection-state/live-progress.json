@@ -1,21 +1,32 @@
 {
-  "updatedAt": "2026-12-24T16:20:17.683Z",
-  "processed": 298,
-  "failed": 134,
-  "successRate": "69.0%",
+  "updatedAt": "2026-12-24T16:32:37.163Z",
+  "processed": 424,
+  "failed": 225,
+  "successRate": "65.3%",
   "tierBreakdown": {
-    "playwright": 214,
-    "amp": 0,
-    "browserbase": 4,
-    "directCookies": 4,
-    "scrapingdog": 42,
+    "playwright": 273,
+    "amp": 2,
+    "browserbase": 10,
+    "directCookies": 5,
+    "scrapingdog": 47,
     "scrapingbee": 0,
-    "brightdata": 17,
-    "archiveToday": 0,
-    "archive": 47
+    "brightdata": 31,
+    "archiveToday": 23,
+    "archive": 73
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 0,
   "recentActivity": [
+    {
+      "t": "2026-12-24T12:56:53.585Z",
+      "event": "bb-session",
+      "session": "97f5516c",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-24T12:56:53.861Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
     {
       "t": "2026-12-24T12:57:09.726Z",
       "event": "bb-session",
@@ -116,18 +127,6 @@
       "t": "2026-12-24T14:45:12.219Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-24T16:16:25.912Z",
-      "event": "bb-session",
-      "session": "3984cc94",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-24T16:19:49.677Z",
-      "event": "bb-session",
-      "session": "e51a7488",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
