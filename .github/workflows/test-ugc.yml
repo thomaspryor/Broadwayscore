@@ -178,3 +178,87 @@ jobs:
         with:
           title: 'UGC Tests Failed'
           discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+
+  # BRO-9803: the signed-in save specs need NEXT_PUBLIC_SUPABASE_URL in the build
+  # (a dummy value: tests/e2e/helpers/fake-supabase.ts answers every request to it).
+  # Setting it in the job above would change the build under seven blocking specs, so
+  # this is its own job. Advisory first (CLAUDE.md rule 19): continue-on-error until it
+  # has run green on main for a while, then drop it. The class guard
+  # tests/unit/ugc-specs-registered.test.mjs fails when a UGC-only spec is named nowhere here.
+  ugc-signed-in-tests:
+    name: UGC Signed-in Save Tests (advisory)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Checkout core data
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Checkout review-texts (private repo)
+        uses: ./.github/actions/checkout-review-texts
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Playwright
+        uses: ./.github/actions/setup-playwright
+
+      - name: Build with userAccounts flag and a dummy Supabase URL
+        run: npm run build
+        env:
+          NEXT_PUBLIC_FEATURES: "criticPages,castPages,westEnd,offBroadway,tonyPeople,tonyPredictions,userAccounts"
+          SKIP_HEAVY_PREBUILD: "true"
+          NODE_OPTIONS: "--max-old-space-size=10240"
+          NEXT_PUBLIC_SANITY_DATASET: "production"
+          NEXT_PUBLIC_SANITY_PROJECT_ID: "fp1ft8k8"
+          NEXT_PUBLIC_SUPABASE_URL: "https://fake-supabase.invalid"
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "fake-anon-key"
+
+      - name: Start server
+        run: |
+          npx next start -p 3456 &
+          for i in $(seq 1 30); do
+            if curl -s http://localhost:3456 > /dev/null 2>&1; then
+              echo "Server ready"
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run signed-in save tests
+        run: |
+          npx playwright test \
+            --project=chromium \
+            tests/e2e/edge-case-explorer.spec.ts \
+            tests/e2e/welcome-setup.spec.ts \
+            tests/e2e/oauth-return.spec.ts \
+            tests/e2e/scroll-row-arrow.spec.ts \
+            tests/e2e/lazy-panel-guard.spec.ts \
+            tests/e2e/google-one-tap.spec.ts
+        env:
+          TEST_BASE_URL: http://localhost:3456
+          RUN_UGC_TESTS: "1"
+          NEXT_PUBLIC_SUPABASE_URL: "https://fake-supabase.invalid"
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "fake-anon-key"
+
+      - name: Upload test results
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        if: always()
+        with:
+          name: ugc-signed-in-test-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
