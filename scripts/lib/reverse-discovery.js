@@ -433,7 +433,7 @@ function extractOpeningsFromNytheaterPost(post) {
  * handled by normalizeTitle, but "Cohen's" vs the catalogued "Cohen:" needs
  * the apostrophe-s REMOVED, not folded). Both variants are tried by callers.
  */
-function titleCandidates(title) {
+function titleCandidates(title, opts = {}) {
   const out = [title];
   const noTail = stripNowPlayingTail(title);
   if (noTail !== title) out.push(noTail);
@@ -446,7 +446,8 @@ function titleCandidates(title) {
   if (flat !== title && !out.includes(flat)) out.push(flat);
   const tail = capsTitleTail(noTail);
   if (tail && !out.includes(tail)) out.push(tail);
-  const run = capsTitleRun(title);
+  // BWW typography only (opts.capsRun): other sources' caps words ("ABBA Voyage review") are not titles.
+  const run = opts.capsRun ? capsTitleRun(title) : null;
   if (run && !out.includes(run)) out.push(run);
   return out;
 }
@@ -465,12 +466,15 @@ function titleCandidates(title) {
  *  - the headline has lowercase words outside the run (an all-caps title is
  *    already its own candidate; "MIDNIGHT AT THE NEVER GET" is never split);
  *  - at most 8 words before the run (4 for a one-word run);
- *  - not followed by a lowercase "at" (venue tail: venueTailShowId decides);
+ *  - not followed by "at" (venue tail: venueTailShowId decides), a role word
+ *    ("HAMILTON Alum Leads New Play") or a "(Play)" qualifier;
+ *  - BWW callers only (titleCandidates opts.capsRun).
  *  - no ":" inside or right after the run ("DRACULA: A Comedy of
  *    Terrors" is its own show, not "Dracula").
  * A false match still needs an exact catalogued title under the caller's
  * normal rules (non-closed for BWW), like every other candidate.
  */
+const CAPS_RUN_ROLE_RE = /^(?:alum(?:s|ni|na|nus)?|stars?|creators?|composers?|writers?|directors?|producers?|vets?|veterans?|cast|team|actors?|actress(?:es)?|favorites?|originals?|breakout|scribe|playwright|songwriters?|lyricists?|choreographers?)\b/i;
 function capsTitleRun(title) {
   const tokens = decodeDiscoveryText(String(title || '')).trim().split(/\s+/).filter(Boolean);
   if (tokens.length < 2) return null;
@@ -486,13 +490,18 @@ function capsTitleRun(title) {
   }
   const qualifying = runs.filter((r) => (tokens.slice(r.start, r.end).join(' ').match(/[A-Z]/g) || []).length >= 4);
   if (qualifying.length !== 1) return null;
-  const { start, end } = qualifying[0];
+  const { start } = qualifying[0];
+  let { end } = qualifying[0];
+  while (end - start > 1 && /^[A-Z]$/.test(tokens[end - 1])) end--; // "HAMILTON A Musical": the "A" opens the subtitle
   if (start === 0 && end === tokens.length) return null;
   // A one-word run is the riskier guess: same 4-word lead limit as capsTitleTail.
   if (start > (end - start === 1 ? 4 : 8)) return null;
   // "SHOW at Venue": only the venue can prove where the title ends ("MIDNIGHT at the Never Get" is
   // not the show Midnight), so leave it to venueTailShowId's venue proof (row-only, BRO-8149).
-  if (tokens[end] === 'at') return null;
+  if (/^(?:at|@)$/i.test(tokens[end] || '')) return null;
+  // The run names a person's credit, not the reviewed show ("HAMILTON Alum Leads New Play"), or carries a
+  // qualifier the catalogue keeps apart ("REDWOOD (Play)").
+  if (tokens[end] && (CAPS_RUN_ROLE_RE.test(tokens[end]) || /^\(/.test(tokens[end]))) return null;
   // A colon inside or right after the run marks a subtitle the caps run only half-covers.
   if (tokens.slice(start, end).some((t) => /:$/.test(t)) || (tokens[end] && /^:/.test(tokens[end]))) return null;
   const run = tokens.slice(start, end).join(' ').replace(/[,;]$/, '').trim();
@@ -575,7 +584,7 @@ function venueTailShowId(title, index) {
     const tail = normalizeTitle(t.slice(m.index + m[0].length).replace(/^the\s+/i, ''));
     if (!tail || tail.length < 5) continue;
     // BRO-9707: the head may carry a lead ("Grace McLean Stars in PENELOPE"); its caps title counts too.
-    const heads = new Set(titleCandidates(rawHead).map((c) => normalizeTitle(c)).filter(Boolean));
+    const heads = new Set(titleCandidates(rawHead, { capsRun: true }).map((c) => normalizeTitle(c)).filter(Boolean));
     for (const e of [...heads].flatMap((h) => (index.statusByVariant && index.statusByVariant.get(h)) || [])) {
       if (!e.full || !e.id || !e.status || e.status === 'closed' || !e.venue) continue;
       if (e.closingDate && e.closingDate < new Date().toISOString().slice(0, 10)) continue; // stale 'open' past its closing date
@@ -597,9 +606,20 @@ function venueTailShowId(title, index) {
  * to an old run), or matches MORE than one non-closed production (ambiguous —
  * same-title twins; wrong attachment is worse than no evidence).
  */
-function resolveMatchedShowId(title, index) {
+function resolveMatchedShowId(title, index, opts = {}) {
+  const ids = matchedIds(titleCandidates(title), index);
+  // BWW caps run only as a fallback: it must never turn an unambiguous match into an ambiguous null.
+  if (ids.size === 0 && opts.capsRun) {
+    const run = capsTitleRun(title);
+    if (run) for (const id of matchedIds([run], index)) ids.add(id);
+  }
+  if (ids.size === 0) return possessiveLeadShowId(title, index);
+  return ids.size === 1 ? [...ids][0] : null;
+}
+
+function matchedIds(cands, index) {
   const ids = new Set();
-  for (const cand of titleCandidates(title)) {
+  for (const cand of cands) {
     const n = normalizeTitle(cand);
     if (!n) continue;
     for (const v of titleVariants(n)) {
@@ -609,8 +629,7 @@ function resolveMatchedShowId(title, index) {
       }
     }
   }
-  if (ids.size === 0) return possessiveLeadShowId(title, index);
-  return ids.size === 1 ? [...ids][0] : null;
+  return ids;
 }
 
 /**
@@ -855,6 +874,8 @@ function buildShowTitleIndex(shows, market = null) {
 const HEADLINE_WORD_THRESHOLD = 6;
 
 /**
+ * opts.capsRun: BWW headline; also try its single caps title run (capsTitleRun, BRO-9707).
+ *
  * opts.allowClosedRevival: when true, a title that matches ONLY closed
  * productions under every matching variant does NOT count as a match — it
  * surfaces as a missing-show candidate (a same-title revival, e.g. a 2026
@@ -868,7 +889,7 @@ function titleMatchesIndex(title, index, opts = {}) {
   // Possessive lead-ins ("Cat Cohen's Broad Strokes" for "Cat Cohen: Broad
   // Strokes") only differ by an 's — try the stripped variant too, so a
   // Playbill-style headline can't false-positive as a missing show.
-  return titleCandidates(title).some((c) => titleMatchesIndexSingle(c, index, opts)) ||
+  return titleCandidates(title, opts).some((c) => titleMatchesIndexSingle(c, index, opts)) ||
     possessiveLeadShowId(title, index) !== null;
 }
 
@@ -947,7 +968,7 @@ function bwwRoundupCataloguedElsewhere(title, shows, roundupDate) {
     return d >= -3 * DAY && d <= 21 * DAY;
   });
   if (near.length === 0) return false;
-  return titleMatchesIndex(title, buildShowTitleIndex(near), { allowClosedRevival: true });
+  return titleMatchesIndex(title, buildShowTitleIndex(near), { allowClosedRevival: true, capsRun: true });
 }
 
 function candidateKey(c) {
@@ -973,7 +994,7 @@ function isCandidateStillMissing(c, ctx, opts = {}) {
   const index = c.market === 'west-end' ? weIndex : nycIndex;
   const bww = c.source === 'bww-roundup' && c.market !== 'west-end';
   if (c.source === 'bww-roundup' && resolveBwwRoundupUrlShowId(c, shows)) return false;
-  if (titleMatchesIndex(c.title, index, bww ? { allowClosedRevival: true } : {})) return false;
+  if (titleMatchesIndex(c.title, index, bww ? { allowClosedRevival: true, capsRun: true } : {})) return false;
   // BWW files West End / tour roundups as 'nyc' (see bwwRoundupCataloguedElsewhere).
   if (c.source === 'bww-roundup' && bwwRoundupCataloguedElsewhere(c.title, shows, c.date)) return false;
   if (opts.rowOnly) {

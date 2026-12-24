@@ -36,6 +36,8 @@ const shows = [
   S('midnight', 'Midnight', 'off-broadway', 'open', { venue: 'Some Other Theatre' }),
   S('dracula', 'Dracula'),
   S('godspell', 'Godspell'),
+  S('redwood', 'Redwood', 'broadway'),
+  S('abba', 'ABBA'),
   S('waitress-2016', 'Waitress', 'broadway', 'closed'),
 ];
 const ctx = {
@@ -86,6 +88,10 @@ const STILL_MISSING = [
   'HAMILTON Alum Stars in NEW SHOW', // two caps runs: ambiguous, must not hide NEW SHOW
   'MIDNIGHT AT THE NEVER GET', // all caps: never split at AT
   'MIDNIGHT at the Never Get', // part caps: only a venue may prove the split
+  'MIDNIGHT At the Never Get',
+  'HAMILTON Alum Leads New Play', // a credit, not the reviewed show
+  'HAMILTON Creator Debuts New Musical',
+  'REDWOOD (Play)', // qualifier the catalogue keeps apart
   'DRACULA: A Comedy of Terrors', // subtitle: not the catalogued Dracula
   'YOU HAD TO BE THERE Explores Toronto GODSPELL That Launched Comedy Legends',
   'WAITRESS Returns to Broadway', // only closed productions catalogued: a revival
@@ -114,4 +120,13 @@ test('capsTitleRun limits', () => {
   assert.equal(rd.capsTitleRun('DRACULA: A Comedy of Terrors'), null);
   assert.equal(rd.capsTitleRun('MCC Presents RSC Work'), null, 'under 4 capitals');
   assert.equal(rd.capsTitleRun('One Two Three Four Five Six Seven Eight Nine LATE TITLE'), null, 'lead over 8 words');
+});
+
+test('caps run is BWW-only and never makes an evidence match ambiguous', () => {
+  // Not a BWW headline: a caps word in a Guardian/WET title is not the show title.
+  assert.equal(rd.titleMatchesIndex('ABBA Voyage review – dazzling and strange', ctx.nycIndex), false);
+  assert.equal(rd.titleMatchesIndex('ABBA Voyage review – dazzling and strange', ctx.nycIndex, { capsRun: true }), true);
+  assert.equal(rd.resolveMatchedShowId('Donna Vivino-Led KILGALLEN is Now Playing', ctx.nycIndex, { capsRun: true }), 'kilgallen');
+  assert.equal(rd.resolveMatchedShowId('Critics Weigh In on KILGALLEN Extends', ctx.nycIndex), null, 'no capsRun opt, no run');
+  assert.equal(rd.resolveMatchedShowId('HAMILTON Alum Leads New Play', ctx.nycIndex, { capsRun: true }), null);
 });

@@ -381,7 +381,7 @@ async function main(argv = process.argv.slice(2)) {
     // openings, so only they record evidence (BRO-4432 ship-check).
     if (it.source === 'guardian-review') continue;
     const index = it.market === 'west-end' ? weIndex : nycIndex;
-    const showId = resolveBwwRoundupUrlShowId(it, shows) || resolveMatchedShowId(it.title, index);
+    const showId = resolveBwwRoundupUrlShowId(it, shows) || resolveMatchedShowId(it.title, index, { capsRun: it.source === 'bww-roundup' });
     if (showId) evidenceItems.push({ showId, source: it.source, url: it.url, date: it.date.split('T')[0] });
   }
   console.log(`\nEvidence: ${evidenceItems.length} roundup item(s) matched to catalogued shows`);
