@@ -16,10 +16,15 @@ const { foldDiacritics } = require('./title-match');
 // venue-write-guard-ok: copies a venue already sanitized in shows.json into a read-only search row
 const SITE = 'https://broadwayscorecard.com';
 
-/** Same title at the same venue: the key the web merge uses to treat two rows as one production. */
+/**
+ * Same title at the same venue: the key the web merge uses to treat two rows as one production.
+ * The venue half mirrors venueKey in src/lib/run-choice.ts, so "The Bridge Theatre" and
+ * "Bridge Theatre" are one building (BRO-9879: Guys and Dolls was listed twice in search).
+ */
 function titleVenueKey(show) {
-  const n = v => foldDiacritics(String(v || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  return n(show.title) + '|' + n(show.venue);
+  const n = v => foldDiacritics(String(v || '')).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+  const venue = n(String(show.venue || '').replace(/\btheat(re|er)\b/gi, ' ').replace(/^\s*the\s+/i, ''));
+  return n(show.title) + '|' + (venue || n(show.venue));
 }
 
 const DAY = 86400000;
