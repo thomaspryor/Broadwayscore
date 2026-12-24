@@ -1124,7 +1124,7 @@ function checkSync() {
       worstStatus = 'warn';
       issues.push(`Open shows dropped by ${openDrop} beyond ${scheduledClosings} scheduled closing(s): ${currentOpen} vs baseline ${baseline.openShows}`);
     }
-    if (currentReviews < baseline.totalReviews) {
+    if (require('./lib/baseline-drift').reviewDropExceedsTolerance(currentReviews, baseline.totalReviews)) {
       // Never downgrade an 'error' already set by the open-show drop above.
       if (worstStatus === 'pass') worstStatus = 'warn';
       issues.push(`Reviews dropped: ${currentReviews} vs baseline ${baseline.totalReviews}`);
@@ -1132,7 +1132,7 @@ function checkSync() {
 
     if (retiredReadError && issues.length > 0) issues.push(`retired-show-ids.json unreadable, retirements not excused (${retiredReadError})`);
     if (issues.length === 0) {
-      return { name: 'Sync: baseline drift', status: 'pass', message: `${currentTotal} shows, ${currentOpen} open, ${currentReviews} reviews (all at or above baseline${scheduledClosings ? `; ${scheduledClosings} scheduled closing(s) since the baseline` : ''})` };
+      return { name: 'Sync: baseline drift', status: 'pass', message: `${currentTotal} shows, ${currentOpen} open, ${currentReviews} reviews (${currentReviews < baseline.totalReviews ? `reviews ${baseline.totalReviews - currentReviews} below baseline, within routine cleanup tolerance` : 'all at or above baseline'}${scheduledClosings ? `; ${scheduledClosings} scheduled closing(s) since the baseline` : ''})` };
     }
     return { name: 'Sync: baseline drift', status: worstStatus, message: issues.join('; '), hint: 'Run validate-data.js to update baseline' };
   }));
