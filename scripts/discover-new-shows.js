@@ -877,14 +877,14 @@ async function fetchTodayTixShowRecord(id) {
   return res.ok ? (await res.json()).data || null : null;
 }
 
-async function fetchShowsFromTodayTixLondon() {
+async function fetchShowsFromTodayTixLondon({ readPage = fetchTodayTixLondonPage, readShow = fetchTodayTixShowRecord, verdicts = todayTixLondonVerdicts } = {}) {
   console.log('Fetching West End shows from TodayTix London API...');
   const allShows = [];
   let offset = 0;
   const limit = 100;
 
   while (true) {
-    const response = await fetchTodayTixLondonPage(offset, limit);
+    const response = await readPage(offset, limit);
     if (!response.data || response.data.length === 0) break;
     allShows.push(...response.data);
     if (allShows.length >= (response.pagination?.total || 0)) break;
@@ -929,13 +929,15 @@ async function fetchShowsFromTodayTixLondon() {
     return !isNonTheaterContent(s, { market: 'london' }) && !isOneNightShow(s);
   });
   // BRO-9840: the London feed also sells UK tour stops; only the show's own record has the address.
-  const { outside, unread } = await showsOutsideLondon(londonFeedShows, fetchTodayTixShowRecord);
+  // Asked for every theatre-like row, so the LondonTheatre.co.uk copy of a dropped row goes too.
+  const { outside, unread } = await showsOutsideLondon(allShows.filter(s => s?.id != null && !LT_NON_THEATRE_TT_CATEGORIES.has(s.category?.name)), readShow);
   const westEndShows = londonFeedShows.filter(s => !outside.has(s.id));
-  console.log(`  Filtered ${outside.size} show(s) at a theatre outside London${outside.size ? `: ${londonFeedShows.filter(s => outside.has(s.id)).map(s => s.displayName || s.name).join(', ')}` : ''}${unread ? ` (${unread} address(es) unread, kept)` : ''}`);
+  console.log(`  Filtered ${outside.size} show(s) at a theatre outside London${outside.size ? `: ${allShows.filter(s => outside.has(s.id)).map(s => s.displayName || s.name).join(', ')}` : ''}`);
+  if (unread) console.warn(`  ⚠ TodayTix London: ${unread} theatre address(es) could not be read; those shows were kept`);
   const accepted = new Set(westEndShows.map(s => s.id));
-  todayTixLondonVerdicts.clear();
+  verdicts.clear();
   for (const s of allShows) {
-    if (s && s.id != null) todayTixLondonVerdicts.set(String(s.id), { accepted: accepted.has(s.id), category: s.category?.name || null, outsideLondon: outside.has(s.id) });
+    if (s && s.id != null) verdicts.set(String(s.id), { accepted: accepted.has(s.id), category: s.category?.name || null, outsideLondon: outside.has(s.id) });
   }
 
   const seen = new Set();

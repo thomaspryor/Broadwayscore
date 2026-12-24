@@ -106,17 +106,21 @@ const LONDON_POSTCODE_AREAS = new Set(['E', 'EC', 'N', 'NW', 'SE', 'SW', 'W', 'W
 /**
  * BRO-9840: is this TodayTix theatre outside London? TodayTix's London feed also sells UK tour
  * stops (The Mousetrap at Royal & Derngate, Northampton, NN1 1DP), and the feed itself names only
- * the house. The show's own record carries the address. No readable postcode is never a yes.
+ * the house. The show's own record carries the address. Both the city and the postcode must say so:
+ * TodayTix mistypes postcodes (Lightroom, King's Cross, is "NC1 4DY"), and no address is never a yes.
  *
- * @param {{address?: {zip?: string|null}}|null|undefined} theater `theater` of /api/v2/shows/<id>
+ * @param {{address?: {city?: string|null, zip?: string|null}}|null|undefined} theater `theater` of /api/v2/shows/<id>
  */
 function theaterOutsideLondon(theater) {
-  const m = String((theater && theater.address && theater.address.zip) || '').trim().toUpperCase().match(/^([A-Z]{1,2})\d/);
+  const { city, zip } = (theater && theater.address) || {};
+  if (!city || /\blondon\b/i.test(city)) return false;
+  const m = String(zip || '').trim().toUpperCase().match(/^([A-Z]{1,2})\d/);
   return !!m && !LONDON_POSTCODE_AREAS.has(m[1]);
 }
 
 /**
- * Ids of the shows whose theatre is outside London. A record that cannot be read keeps its show.
+ * Ids of the shows whose theatre is outside London. A record is asked for twice; one that still
+ * cannot be read, or has no theatre, keeps its show and is counted in `unread`.
  *
  * @param {Array<{id: number|string}>} shows
  * @param {(id: number|string) => Promise<object|null>} fetchShow the show's record (`data`), or null
@@ -126,8 +130,9 @@ async function showsOutsideLondon(shows, fetchShow, { parallel = 6 } = {}) {
   let unread = 0;
   for (let i = 0; i < shows.length; i += parallel) {
     await Promise.all(shows.slice(i, i + parallel).map(async (s) => {
-      const record = await Promise.resolve().then(() => fetchShow(s.id)).catch(() => null);
-      if (!record) unread++;
+      const ask = () => Promise.resolve().then(() => fetchShow(s.id)).catch(() => null);
+      const record = await ask() || await ask();
+      if (!record || !record.theater) unread++;
       else if (theaterOutsideLondon(record.theater)) outside.add(s.id);
     }));
   }

@@ -86,15 +86,18 @@ describe('extractTodaytixShowLink is market-exclusive', () => {
 // BRO-9840: The Mousetrap's Northampton tour stop was published as a London show on Dec 24. The
 // address shapes are the ones TodayTix returned for all 166 London plays, musicals and cabaret.
 describe('theatre outside London', () => {
-  const at = (zip) => theaterOutsideLondon({ address: { zip } });
+  const at = (zip, city = 'Elsewhere') => theaterOutsideLondon({ address: { city, zip } });
   test('a tour stop is outside; every London postcode shape and a missing one are not', () => {
     for (const zip of ['NN1 1DP', 'M2 3NQ', 'B5 4DS', 'TN1 2LU', 'WD17 1JZ', 'nn1 1dp']) assert.equal(at(zip), true, zip);
     for (const zip of ['WC2H 9NZ', 'W1D 6AS', 'E8 1EJ', 'EC1R', 'WC2B 5LA.', 'SW19 1QG', 'HA9 0SP', 'KT1 1HL', 'TW9 1QJ', null, '', 'London']) assert.equal(at(zip), false, String(zip));
+    assert.equal(at('NC1 4DY', 'London'), false, 'Lightroom, King\'s Cross: a mistyped postcode');
+    assert.equal(at('NN1 1DP', null), false);
     assert.equal(theaterOutsideLondon(null), false);
   });
   test('a record that cannot be read keeps its show and is counted', async () => {
-    const records = { 1: { theater: { address: { zip: 'NN1 1DP' } } }, 2: { theater: { address: { zip: 'W1D 6AS' } } }, 3: null };
-    const fetchShow = async (id) => { if (id === 4) throw new Error('timeout'); return records[id]; };
+    const records = { 1: { theater: { address: { city: 'Northampton', zip: 'NN1 1DP' } } }, 2: { theater: { address: { city: 'London', zip: 'W1D 6AS' } } }, 3: null };
+    let slow = 0;
+    const fetchShow = async (id) => { if (id === 4 || (id === 1 && !slow++)) throw new Error('timeout'); return records[id]; };
     const r = await showsOutsideLondon([1, 2, 3, 4].map((id) => ({ id })), fetchShow, { parallel: 3 });
     assert.deepEqual([[...r.outside], r.unread], [[1], 2]);
   });
