@@ -157,7 +157,15 @@ function venueForms(show) {
   for (const f of require('./title-match').spokenVenueForms(raw)) if (f && !out.includes(f)) out.push(f);
   // A comma means "House, City, ST": the city is what tells two houses of one name apart, and
   // cutting at a bracket or dash first would drop it again. Such a venue matches whole or not at all.
-  if (raw.includes(',')) return out;
+  if (raw.includes(',')) {
+    // BRO-8610: unless the house's own name already carries that city ("Chichester Festival Theatre, Chichester"):
+    // then the house alone still names the city, and a page that writes only the house is house proof.
+    const [houseRaw, ...rest] = raw.split(',');
+    const house = hyphenSpaced(houseRaw);
+    const city = hyphenSpaced(rest[0] || '');
+    if (city && house.split(/\s+/).length >= 2 && house !== city && ` ${house} `.includes(` ${city} `) && !out.includes(house)) out.push(house);
+    return out;
+  }
   const [houseRaw, ...stages] = raw.split('/');
   // The house: the text before the stage separator, cut at a " - Main Theatre" suffix or a bracket.
   // NOT cut at a comma: "Paramount Theatre, Aurora, IL" keeps its city, since a page about
@@ -1935,6 +1943,7 @@ module.exports = {
   REVIEW_WORD_RE, // BRO-9215
   headlineLooksLikeNews,
   pageConfirmsShow,
+  hyphenSpaced, // BRO-8610: the compound-venue class guard normalizes a venue's city the same way
   confirmLogicFingerprint,
   pageNamesTitle,
   pageText,

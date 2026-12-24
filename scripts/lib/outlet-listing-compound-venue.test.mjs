@@ -132,7 +132,9 @@ test('class: no show venue in shows.json yields a generic or city-less extra for
     // unique house name, not a form derived by cutting the city off, so it is the one allowed extra.
     const curated = new Set(require('./title-match').spokenVenueForms(v));
     const forms = helpers.venueForms({ venue: v });
-    const derived = forms.slice(1).filter((f) => !curated.has(f));
+    // BRO-8610: and a house whose own name carries the city ("leeds playhouse" from "Leeds Playhouse, Leeds") is not city-less.
+    const city = helpers.hyphenSpaced(v.split(',')[1] || '');
+    const derived = forms.slice(1).filter((f) => !curated.has(f) && !(city && ` ${f} `.includes(` ${city} `)));
     if (v.includes(',') && derived.length) bad.push(`comma venue with extra forms: ${v}`);
     for (const f of forms.slice(1)) {
       const words = f.split(/\s+/);

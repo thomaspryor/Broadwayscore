@@ -78,3 +78,15 @@ test('BRO-8610: two running RST shows: the page must name the right title', () =
   const OTHER = { ...MIDDLEMARCH, id: 'hamlet-rsc-regional-2026', title: 'Hamlet' };
   assert.equal(pageConfirmsShow(RG_PAGE, OTHER, { nowMs: Date.parse('2026-12-04'), otherShows: [MIDDLEMARCH] }), false);
 });
+
+// BRO-8610 cousin: 45 running credit-less regional shows had a "House, City" venue that only the whole string could
+// confirm. When the house's own name carries the city, the house alone still names the city.
+test('BRO-8610: a comma venue whose house carries the city gains the house form; a city-less house does not', () => {
+  assert.ok(venueForms({ title: 'X', venue: 'Chichester Festival Theatre, Chichester' }).includes('chichester festival theatre'));
+  assert.ok(venueForms({ title: 'X', venue: 'Leeds Playhouse, Leeds' }).includes('leeds playhouse'));
+  assert.deepEqual(venueForms({ title: 'X', venue: 'Paramount Theatre, Aurora, IL' }), ['paramount theatre aurora il']);
+  assert.deepEqual(venueForms({ title: 'X', venue: 'Citizens Theatre, Glasgow' }), ['citizens theatre glasgow']);
+  const ANTIGONE = { id: 'antigone-exits-chichester-regional-2026', title: 'Antigone Exits', venue: 'Chichester Festival Theatre, Chichester', status: 'open', market: 'regional', openingDate: '2026-11-01' };
+  const page = 'Antigone Exits review: a bold new staging in the Minerva at Chichester Festival Theatre.';
+  assert.equal(pageConfirmsShow(page, ANTIGONE, { nowMs: Date.parse('2026-11-05'), otherShows: [] }), true);
+});
