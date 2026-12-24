@@ -123,8 +123,9 @@ function isCorroboratedTemporalOverride(data, show) {
  *   and queued for the 6-hourly live wrong-production vote, or excluded by the rebuild's own
  *   promotion gate on its next run (awaitingSettlement). Past the window it alarms again.
  *
- * Only the lifetime sweep sets these aside (context.setAsideHandled); the
- * opening-night checklist's ±2-day run still reports every one for a human.
+ * The lifetime sweep sets all of these aside (context.setAsideHandled). The
+ * opening-night checklist's ±2-day run sets aside only the two that leave nothing to decide
+ * (settledForChecklist, BRO-9768) and still reports every other class.
  */
 /**
  * BRO-9511: a current live-vote verdict (bound to this url + body, before its recheck date) where every model that
@@ -138,6 +139,16 @@ function unanimousLiveKeep(data) {
   const votes = s.votes && typeof s.votes === 'object' ? s.votes : {};
   const keys = Object.keys(votes).filter((k) => Number(votes[k]) > 0);
   return keys.length === 1 && keys[0] === s.verdict && Number(votes[s.verdict]) >= 2;
+}
+
+/**
+ * BRO-9768: a hit the opening-night checklist must not raise either. The models already ruled unanimously that this
+ * is a review of this production, or the file is excluded and the live row is another file's. All 4 checklist alerts
+ * open on 2026-12-24 were only these two, each asking a person about a question the vote had answered hours before.
+ */
+function settledForChecklist(data, show, filePath, opts = {}) {
+  if (unanimousLiveKeep(data)) return 'live-vote-kept';
+  return handledReason(data, show, filePath, opts) === 'not-shipped' ? 'not-shipped' : null;
 }
 
 function handledReason(data, show, filePath, opts = {}) {
@@ -295,16 +306,14 @@ function run(show, context) {
   // shipped by that file, even when its critic name differs (a byline re-credit
   // pending): the outlet+critic fallback must not pin it on this flagged file.
   const siblingUrls = new Set();
-  if (context.setAsideHandled) {
-    for (const f of files) {
-      try {
-        const d = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8'));
-        if (d.wrongProduction !== true) {
-          siblingKeys.add(`${d.url}::${d.outletId}::${d.criticName}`);
-          if (d.url) siblingUrls.add(`${d.url}::${d.outletId}`);
-        }
-      } catch { /* unreadable file: cannot vouch for a row */ }
-    }
+  for (const f of files) {
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8'));
+      if (d.wrongProduction !== true) {
+        siblingKeys.add(`${d.url}::${d.outletId}::${d.criticName}`);
+        if (d.url) siblingUrls.add(`${d.url}::${d.outletId}`);
+      }
+    } catch { /* unreadable file: cannot vouch for a row */ }
   }
   for (const filename of files) {
     let data;
@@ -341,9 +350,8 @@ function run(show, context) {
       warnings.push({ filename, url: data.url || '(no url on file)', outletId: data.outletId, criticName: data.criticName, cvConfidence: cv.confidence });
       continue;
     }
-    const handled = context.setAsideHandled
-      ? handledReason(data, show, path.join(showDir, filename), { exactShipped, now: context.now })
-      : null;
+    const handled = (context.setAsideHandled ? handledReason : settledForChecklist)(
+      data, show, path.join(showDir, filename), { exactShipped, now: context.now == null ? undefined : Number(context.now) });
     if (handled) {
       handledCounts[handled] = (handledCounts[handled] || 0) + 1;
       continue;
@@ -412,4 +420,4 @@ function run(show, context) {
   };
 }
 
-module.exports = { name, description, run, handledReason, awaitingSettlement, awaitingLiveVote, AWAITING_VOTE_GRACE_HOURS, isCorroboratedTemporalOverride, unanimousLiveKeep, CLEAR_FLAGS };
+module.exports = { name, description, run, handledReason, settledForChecklist, awaitingSettlement, awaitingLiveVote, AWAITING_VOTE_GRACE_HOURS, isCorroboratedTemporalOverride, unanimousLiveKeep, CLEAR_FLAGS };

@@ -77,10 +77,27 @@ const REPLAYABLE_OPENING_NIGHT_CHECKS = [
   // BRO-9400: the short-text warning keys on `…:short:<showId>` and the checklist only runs near opening night, so a
   // landed fix (BRO-9189) left its card open on a ledger row nothing re-ran. Firing = this check still has a short
   // warning (its error variant can carry them too, under the other key).
-  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:short:', needsReviewTexts: true,
+  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:short:', needsReviewTexts: true, skipIsUnknown: true,
     firing: (r) => !r.ok && !!(r.details && Array.isArray(r.details.shortWarnings) && r.details.shortWarnings.length),
     load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
+  // BRO-9768: the rest of the alert-raising checks. Fixed reviews kept their cards open for the 168h quiet sweep.
+  // skipIsUnknown: these checks answer ok with a "skipping" / "could not read" message when they looked at nothing, which is not a fix.
+  // The `:short:` / `:missing:` entries must stay above their bare-prefix sibling (first match wins).
+  { name: 'cv-wrongproduction-unhandled', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/cv-wrongproduction-unhandled.check.js') },
+  { name: 'fulltext-mentions-show', keyPrefix: 'opening-night-fulltext-mentions-show:', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/fulltext-mentions-show.check.js') },
+  { name: 'publish-date-pre-opening', keyPrefix: 'opening-night-publish-date-pre-opening:missing:', needsReviewTexts: true, skipIsUnknown: true,
+    firing: (r) => !r.ok && !!(r.details && Array.isArray(r.details.missingDateWarnings) && r.details.missingDateWarnings.length),
+    load: () => require('./lib/opening-night-checks/publish-date-pre-opening.check.js') },
+  { name: 'publish-date-pre-opening', keyPrefix: 'opening-night-publish-date-pre-opening:', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/publish-date-pre-opening.check.js') },
+  { name: 'roundup-url-mismatch', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/roundup-url-mismatch.check.js') },
+  { name: 'slug-mismatch', needsReviewTexts: true, skipIsUnknown: true, load: () => require('./lib/opening-night-checks/slug-mismatch.check.js') },
 ];
+
+// Alert-raising checks that cannot be replayed, with why (tests/unit/check-alert-condition-absent.test.mjs
+// fails when a check raises an alert and is in neither list).
+const NOT_REPLAYABLE = {
+  'unexplained-score-jump': 'compares two daily score snapshots; today\'s data alone cannot answer it',
+};
 
 // Remediation keys of the form `<remediationKey>:<showId>` (opening-night-remediation.js escalates with
 // `opening-night-remediation-exhausted-<remediationKey>:<showId>`). `name` is the REMEDIATION key, which can
@@ -152,10 +169,11 @@ function replayOpeningNightCheck(key, env = process.env) {
   let reviewsDoc;
   try {
     // Old core data proves nothing about today (same bound as the ledger).
-    if ((Date.now() - fs.statSync(showsPath).mtimeMs) / 36e5 > LEDGER_MAX_AGE_H) return null;
+    const reviewsPath = env.ALERT_REPLAY_REVIEWS_PATH || path.join(dataDir, 'reviews.json');
+    if ([showsPath, reviewsPath].some(p => (Date.now() - fs.statSync(p).mtimeMs) / 36e5 > LEDGER_MAX_AGE_H)) return null;
     const doc = readJson(showsPath);
     shows = Array.isArray(doc) ? doc : doc.shows;
-    const reviews = readJson(env.ALERT_REPLAY_REVIEWS_PATH || path.join(dataDir, 'reviews.json'));
+    const reviews = readJson(reviewsPath);
     const flat = Array.isArray(reviews) ? reviews : reviews && reviews.reviews;
     if (!Array.isArray(flat) || flat.length === 0) return null;
     reviewsDoc = groupReviewsByShow(flat);
@@ -190,6 +208,7 @@ function replayOpeningNightCheck(key, env = process.env) {
     return null;
   }
   if (!result || typeof result.then === 'function' || typeof result.ok !== 'boolean') return null;
+  if (target.skipIsUnknown && result.ok && /\bskipping\b|could not read/i.test(String(result.message || ''))) return null;
   const emitted = result.details && result.details.remediation && result.details.remediation.conditionKey;
   if (target.firing ? target.firing(result) : (!result.ok && (!emitted || emitted === key))) {
     return { code: 1, message: `FAIL: "${key}" still firing — re-ran the ${target.name} check on ${show.id}: ${result.message}` };
@@ -342,4 +361,4 @@ if (require.main === module) {
     process.exit(3);
   }
 }
-module.exports = { main, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };
+module.exports = { main, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, NOT_REPLAYABLE, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };

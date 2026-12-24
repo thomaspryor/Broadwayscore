@@ -267,7 +267,11 @@ test('replay: a short-text warning answers from the real check, not the stale le
 test('replay: only exact opening-night-<check>-<show> keys of listed checks are replayed', () => {
   const { replayTarget } = require('../../scripts/check-alert-condition-absent.js');
   assert.deepEqual(replayTarget(REVIVAL_KEY) && replayTarget(REVIVAL_KEY).showId, 'ugly-2026');
-  assert.equal(replayTarget('opening-night-fulltext-mentions-show:ugly-2026'), null);
+  assert.equal(replayTarget('opening-night-lane-summary:ugly-2026:2026-12-16'), null);
+  // The state-segment key resolves to its own entry, never to the bare prefix with "short:<id>" as the show.
+  assert.equal(replayTarget('opening-night-fulltext-mentions-show:ugly-2026').showId, 'ugly-2026');
+  assert.equal(replayTarget('opening-night-fulltext-mentions-show:short:ugly-2026').showId, 'ugly-2026');
+  assert.equal(replayTarget('opening-night-publish-date-pre-opening:missing:ugly-2026').showId, 'ugly-2026');
   assert.equal(replayTarget('opening-night-remediation-exhausted-revival-unverified:ugly-2026'), null, 'only listed exhausted checks');
   assert.equal(replayTarget('opening-night-remediation-exhausted-empty-cast:ugly-2026').showId, 'ugly-2026');
   assert.equal(replayTarget('opening-night-revival-unverified-'), null);
@@ -346,5 +350,47 @@ test('replay: every exhausted replay name is a remediation key its check declare
     const mod = c.load();
     const src = fs.readFileSync(path.join(checksDir, `${mod.name}.check.js`), 'utf8');
     assert.ok(src.includes('key: `' + c.name + ':${show.id}`'), `${mod.name} declares remediation key ${c.name}:\${show.id}`);
+  }
+});
+
+// BRO-9768 class guard: a check that raises an alert nothing can re-run leaves its card open for 168h after the fix.
+// Every conditionKey an alert-raising check emits must resolve to a replay of that same check, or be excused by name.
+test('replay: every alert-raising opening-night check is replayable or listed with a reason', () => {
+  const { replayTarget, NOT_REPLAYABLE } = require('../../scripts/check-alert-condition-absent.js');
+  const checksDir = path.join(path.dirname(SCRIPT), 'lib', 'opening-night-checks');
+  let alerting = 0;
+  for (const f of fs.readdirSync(checksDir).filter((n) => n.endsWith('.check.js'))) {
+    const src = fs.readFileSync(path.join(checksDir, f), 'utf8');
+    if (!/kind:\s*'alert'/.test(src)) continue;
+    alerting++;
+    const name = f.replace(/\.check\.js$/, '');
+    if (NOT_REPLAYABLE[name]) continue;
+    const keys = [...src.matchAll(/conditionKey:\s*`([^`]*)`/g)].map((m) => m[1]);
+    assert.ok(keys.length > 0, `${name} raises an alert with a conditionKey`);
+    for (const k of keys) {
+      const t = replayTarget(k.replace('${show.id}', 'ugly-2026'));
+      assert.ok(t && t.name === name && t.showId === 'ugly-2026', `${name}: alert key ${k} has no replay; add it to REPLAYABLE_OPENING_NIGHT_CHECKS or NOT_REPLAYABLE`);
+    }
+  }
+  assert.ok(alerting >= 10, 'found the alert-raising checks');
+});
+
+test('replay: a check that skipped (nothing to look at) is not a pass; the open ledger row decides', () => {
+  const key = 'opening-night-slug-mismatch-ugly-2026';
+  const l = writeLedger('skip-ledger.json', { ...FRESH, [key]: { status: 'open', lastSeen: iso(6) } });
+  const r = runReplay(l, key, [ugly()]);
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.doesNotMatch(r.stdout + r.stderr, /re-ran the/);
+});
+
+test('replay: every ok a replayed check returns without looking is worded so the replay reads it as unknown', () => {
+  const { REPLAYABLE_OPENING_NIGHT_CHECKS } = require('../../scripts/check-alert-condition-absent.js');
+  const checksDir = path.join(path.dirname(SCRIPT), 'lib', 'opening-night-checks');
+  for (const { name } of REPLAYABLE_OPENING_NIGHT_CHECKS.filter((c) => c.skipIsUnknown)) {
+    const src = fs.readFileSync(path.join(checksDir, `${name}.check.js`), 'utf8');
+    // Early exits are one-line `return { ok: true, ... message }`; a completed check returns a multi-line object.
+    for (const m of src.matchAll(/return \{ ok: true,[^\n]*message: ([^\n]*)/g)) {
+      assert.match(m[1], /\bskipping\b|could not read/i, `${name}: early exit ${m[1]}`);
+    }
   }
 });

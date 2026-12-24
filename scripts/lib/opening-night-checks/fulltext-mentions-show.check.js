@@ -6,6 +6,7 @@ const path = require('path');
 const { buildMentionRegex } = require('./slug-mismatch.check.js');
 const { classifyUnmatchedReview } = require('./fulltext-mention-triage.js');
 const { shippedByAnotherFile } = require('../sweep-shipped-source.js');
+const { explainExclusion, textsConfirmedDifferent } = require('../review-guards');
 const { settledAsThisShow } = require('../unnamed-show-settlement');
 
 const name = 'fulltext-mentions-show';
@@ -114,7 +115,12 @@ function run(show, context) {
 
     // BRO-9409: a cross-model vote (scripts/settle-unnamed-show-reviews.js) already ruled this body covers this show
     // (or kept it live as the safe default). The check no longer asks a person about it.
-    if (settledAsThisShow(data)
+    // BRO-9768: a duplicateOf copy of the settled file, same article URL, asks nothing new (its scrape can differ by a
+    // few characters, so the vote's body binding never matches it).
+    const original = typeof data.duplicateOf === 'string'
+      && saved.find((s) => s.filename === data.duplicateOf && s.filename !== filename && s.data.url === data.url
+        && !textsConfirmedDifferent(s.data.fullText, data.fullText) && explainExclusion(s.data, show, s.filePath) === null);
+    if ((settledAsThisShow(data) || (original && settledAsThisShow(original.data)))
         && data.wrongShow !== true && data.wrongProduction !== true
         && data.isRoundupArticle !== true
         && cv.wrongShow !== true && cv.wrongProduction !== true
