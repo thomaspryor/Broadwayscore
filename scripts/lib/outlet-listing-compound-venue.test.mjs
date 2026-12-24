@@ -11,6 +11,9 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const helpers = require('./outlet-listing-helpers.js');
+// BRO-8610: the cache test requires the poller, which loads shows.json; point it at an empty fixture (live-data lane).
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const NOW = Date.parse('2026-11-10T12:00:00Z');
 
 const ripple = {
