@@ -45,3 +45,36 @@ test('a headline naming another show at Shakespeare’s Globe does not match the
   assert.deepEqual(findMatchingShows(hl, '', [PINOCCHIO], '', { nowMs: Date.parse('2026-12-07'), publishDate: '2026-12-07' }), []);
   assert.equal(headlineIsTitleAtVenue('The Winter Plot – Shakespeare’s Globe', PINOCCHIO), false);
 });
+
+// BRO-8610: ReviewsGate's Middlemarch review (2026-12-04) heads the page "... adapted Nina Raine, RSC, RST"; the show is
+// stored as "Royal Shakespeare Theatre, Stratford-upon-Avon" (comma form: city required verbatim) with no cast or
+// creative team, so the first pass fetched the page and called it "not confirmed". Fields copied from shows.json.
+const MIDDLEMARCH = { id: 'middlemarch-rsc-regional-2026', title: 'Middlemarch', venue: 'Royal Shakespeare Theatre, Stratford-upon-Avon', city: 'stratford-upon-avon-uk', openingDate: '2026-10-29', closingDate: null, status: 'open', market: 'regional', category: 'regional', provisional: true };
+// The page's visible header as fetched 2026-12-24 (title line, byline and run line; no review body).
+const RG_HEADLINE = 'Middlemarch, George Elliot, adapted Nina Raine, RSC, RSTRuns: Part I 2hrs 33 mins, Part II 2hrs 35 mins plus a 20 min interval | Until Saturday 16th Jan 2027 ⭐️⭐️⭐️⭐️⭐️  Review by Roderick Dungate';
+const RG_PAGE = `${RG_HEADLINE} — ReviewsGate Skip to Content ReviewsGate Open Menu ${RG_HEADLINE} Theatre Plays Midlands 4 Dec Written by Rod Dungate Photo credit: Johan Persson Middlemarch George Elliot, adapted Nina Raine RSC, RST Runs: Part I 2hrs 33 mins plus a 20 min interval, Part II 2hrs 35 mins plus a 20 min interval. Till Saturday 16th Jan 2027 Review by Roderick Dungate Performances: Friday 04 December 2026.`;
+
+test('BRO-8610: the Royal Shakespeare Theatre answers to its bare name and to "RSC, RST"', () => {
+  const f = venueForms(MIDDLEMARCH);
+  assert.ok(f.includes('royal shakespeare theatre') && f.includes('rsc rst'), f.join('|'));
+  assert.deepEqual(spokenVenueForms('Royal Shakespeare Theatre'), ['royal shakespeare theatre', 'rsc rst']);
+});
+
+test('BRO-8610: ReviewsGate\'s Middlemarch page confirms the credit-less RSC show', () => {
+  assert.equal(pageConfirmsShow(RG_PAGE, MIDDLEMARCH, { nowMs: Date.parse('2026-12-04'), otherShows: [], headline: RG_HEADLINE }), true);
+});
+
+test('BRO-8610: the RSC forms stay narrow (Swan, the London RSC run, and dedup keys are untouched)', () => {
+  assert.deepEqual(spokenVenueForms('Swan Theatre, Stratford-upon-Avon'), []);
+  assert.deepEqual(spokenVenueForms('Barbican Theatre'), []);
+  const { canonicalVenue } = require('./title-match');
+  assert.equal(canonicalVenue('Royal Shakespeare Theatre, Stratford-upon-Avon'), 'royal', 'matches: [] keeps the dedup key');
+  // A page naming only "RSC" (a Barbican transfer review) is not house proof for the Stratford run.
+  const london = 'Middlemarch review: the RSC brings Nina Raine\'s adaptation to the Barbican Theatre, London.';
+  assert.equal(pageConfirmsShow(london, MIDDLEMARCH, { nowMs: Date.parse('2026-12-04'), otherShows: [] }), false);
+});
+
+test('BRO-8610: two running RST shows: the page must name the right title', () => {
+  const OTHER = { ...MIDDLEMARCH, id: 'hamlet-rsc-regional-2026', title: 'Hamlet' };
+  assert.equal(pageConfirmsShow(RG_PAGE, OTHER, { nowMs: Date.parse('2026-12-04'), otherShows: [MIDDLEMARCH] }), false);
+});

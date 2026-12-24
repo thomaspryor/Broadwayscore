@@ -128,8 +128,12 @@ test('class: no show venue in shows.json yields a generic or city-less extra for
   const shows = Array.isArray(j) ? j : j.shows;
   const bad = [];
   for (const v of new Set(shows.map((x) => String(x.venue || '')).filter(Boolean))) {
+    // BRO-8610: a curated spoken name (title-match VENUE_ALIASES `spoken`, e.g. "rsc rst") is a hand-checked
+    // unique house name, not a form derived by cutting the city off, so it is the one allowed extra.
+    const curated = new Set(require('./title-match').spokenVenueForms(v));
     const forms = helpers.venueForms({ venue: v });
-    if (v.includes(',') && forms.length > 1) bad.push(`comma venue with extra forms: ${v}`);
+    const derived = forms.slice(1).filter((f) => !curated.has(f));
+    if (v.includes(',') && derived.length) bad.push(`comma venue with extra forms: ${v}`);
     for (const f of forms.slice(1)) {
       const words = f.split(/\s+/);
       if (words.length < 2 || /[()]/.test(f) || words.every((w) => w.length < 2 || ['new', 'york', 'london', 'theatres', 'theaters', 'theatre', 'theater', 'stage', 'main'].includes(w))) bad.push(`${v} -> ${f}`);

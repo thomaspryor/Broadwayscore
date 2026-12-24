@@ -346,6 +346,16 @@ const VENUE_ALIASES = [
     spoken: ['shakespeares globe'],
     spokenFor: /^\s*globe\s*theat(?:re|er)\s*$/i,
   },
+  // BRO-8610: ReviewsGate's Middlemarch review (2026-12-04) heads the page "Middlemarch ... RSC, RST"; shows.json stores
+  // "Royal Shakespeare Theatre, Stratford-upon-Avon" and the provisional show has no cast or creative team, so the venue
+  // was the only proof and the comma form needs the city verbatim. The first pass fetched the page and called it "not
+  // confirmed". Spoken forms only (matches: [] leaves canonicalVenue/aliasCanonical dedup keys exactly as before).
+  {
+    canonical: 'royal shakespeare theatre',
+    matches: [],
+    spoken: ['royal shakespeare theatre', 'rsc rst'],
+    spokenFor: /^\s*royal\s+shakespeare\s+theat(?:re|er)\s*(?:,\s*stratford[\s-]+upon[\s-]+avon\s*)?$/i,
+  },
 ];
 
 /**
