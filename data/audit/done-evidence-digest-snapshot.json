@@ -1,31 +1,16 @@
 {
-  "generatedAt": "2026-12-24T00:32:17.750Z",
-  "bannerText": "104/115 Done(14d) verified on main · 1 FAILED · 0 vacuous · 21 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9732, BRO-9586)",
+  "generatedAt": "2026-12-24T04:52:39.978Z",
+  "bannerText": "110/120 Done(14d) verified on main · 0 FAILED · 0 vacuous · 16 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9732, BRO-9586)",
   "items": [
-    {
-      "title": "FAILED BRO-9668 — BSC Daily: Data: reviewed shows missing from shows.json",
-      "detail": "[check-health-row-absent] FAIL: \"Data: reviewed shows missing from shows.json\" still listed in the 2026-12-24T00:21:20.544Z health snapshot",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9668/bsc-daily-data-reviewed-shows-missing-from-showsjson"
-    },
     {
       "title": "STUCK BRO-9737 — land-local-check skips the unit-tests-e2e gate that land.yml blocks on",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9737/land-local-check-skips-the-unit-tests-e2e-gate-that-landyml-blocks-on"
     },
     {
-      "title": "STUCK BRO-9711 — abandoned-review-rescue showEvidence only matches the full show title (short-titled shows never retried)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9711/abandoned-review-rescue-showevidence-only-matches-the-full-show-title"
-    },
-    {
       "title": "STUCK BRO-9698 — Owner deferral hold: never expires and a supplied sweep question can re-ask despite it",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9698/owner-deferral-hold-never-expires-and-a-supplied-sweep-question-can-re"
-    },
-    {
-      "title": "STUCK BRO-9687 — add-show lets a retired show back in under a new id (Cirque Alice)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9687/add-show-lets-a-retired-show-back-in-under-a-new-id-cirque-alice"
     },
     {
       "title": "STUCK BRO-9661 — App simulator tests blocked on the Mac Studio for an hour",
@@ -41,7 +26,22 @@
       "title": "STUCK BRO-9570 — Visual gate: follow-up tweaks the owner asks for right after approving should not need a second yes",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9570/visual-gate-follow-up-tweaks-the-owner-asks-for-right-after-approving"
+    },
+    {
+      "title": "STUCK BRO-9484 — Re-extract Theatre Record texts for rejected run-on files after the BRO-9443 parser fix",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9484/re-extract-theatre-record-texts-for-rejected-run-on-files-after-the"
+    },
+    {
+      "title": "STUCK BRO-9464 — Promote synopsis fact checks in validate-data.js from warn() to error() (BRO-4856 follow-up)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9464/promote-synopsis-fact-checks-in-validate-datajs-from-warn-to-error-bro"
+    },
+    {
+      "title": "STUCK BRO-9418 — Strip leaked image markup (srcset/data-*) from 283 stored review bodies across ~20 outlets",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9418/strip-leaked-image-markup-srcsetdata-from-283-stored-review-bodies"
     }
   ],
-  "moreCount": 14
+  "moreCount": 8
 }
