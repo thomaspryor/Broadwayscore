@@ -2853,8 +2853,10 @@ function checkScheduledFailureStreak() {
         const runs = raw ? JSON.parse(raw) : [];
         let v = consecutiveFailureVerdict(runs, n, n === 2 ? WEEKLY_MIN_SPAN_HOURS : 0);
         // BRO-9840: a job that runs out of time every time reads as cancelled, not failed.
-        const cutOff = !v.failing && neverFinishesVerdict(runs).failing;
-        if (cutOff) v = neverFinishesVerdict(runs);
+        // A busy queue also cancels waiting runs, so a frequent job needs all 5 fetched runs unfinished.
+        const unfinished = neverFinishesVerdict(runs, n === 2 ? 3 : 5);
+        const cutOff = !v.failing && unfinished.failing;
+        if (cutOff) v = unfinished;
         checked++;
         if (v.failing) {
           // BRO-8432: a workflow switched off on purpose stops producing runs, so its old red streak never clears.

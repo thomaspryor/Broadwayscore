@@ -244,6 +244,9 @@ test('neverFinishesVerdict: a job cut off on every run is reported (BRO-9840)', 
   assert.equal(neverFinishesVerdict(runs('skipped', 'skipped', 'skipped', 'skipped')).failing, false);
   assert.equal(neverFinishesVerdict(runs('failure', 'failure', 'failure')).failing, false);
   assert.equal(neverFinishesVerdict([]).failing, false);
+  // A run still going is not a result; a frequent job (n = 5) with one success in the window is healthy.
+  assert.equal(neverFinishesVerdict([{ conclusion: null, createdAt: '2026-12-21T14:00:00Z' }, ...runs('cancelled', 'timed_out', 'cancelled')]).failing, true);
+  assert.equal(neverFinishesVerdict(runs('cancelled', 'cancelled', 'cancelled', 'cancelled', 'success'), 5).failing, false);
 });
 
 test('failureStreakThreshold: weekly crons go dead after 2 red runs, daily after 3 (BRO-8269)', () => {
@@ -297,5 +300,6 @@ test('checkScheduledFailureStreak (BRO-8432): state lookup is lazy (only for red
   assert.ok(lookup > fn.indexOf('if (v.failing) {'), 'state lookup must sit inside the failing branch, not run for every workflow');
   assert.ok(!fn.includes('[...paths.keys()]'), 'no up-front sweep over every scheduled workflow');
   assert.match(fn, /disabled on purpose, skipped/);
+  assert.ok(fn.indexOf('v = unfinished') > 0 && fn.indexOf('v = unfinished') < fn.indexOf('if (v.failing) {'), 'a job that never finishes goes through the same listing (BRO-9840)');
   assert.ok(fn.indexOf('recoveredSince(dispatched') > lookup && fn.indexOf('recoveredSince(dispatched') < fn.indexOf('failing.push('), 'a repaired job is cleared before it is listed (BRO-9840)');
 });
