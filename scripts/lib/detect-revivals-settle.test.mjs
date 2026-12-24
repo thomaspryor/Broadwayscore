@@ -54,7 +54,7 @@ test('more than 5 findings settle in one pass: Hamlet accepted, Merry Me rejecte
   const shows = { hamlet: { id: 'hamlet', title: 'Hamlet', openingDate: '2024-03-19' }, merry: { id: 'merry', title: 'Merry Me', openingDate: '2023-10-31' } };
   const map = { h: { openingDate: '1964-04-09', closingDate: '1964-08-01' }, m: { openingDate: '2023-10-31' } };
   const findings = [{ id: 'hamlet', urls: ['h'] }, { id: 'merry', urls: ['m'] }];
-  for (let i = 0; i < 6; i++) { shows['s' + i] = { id: 's' + i, title: 'S', openingDate: '2024-01-01' }; findings.push({ id: 's' + i, urls: ['m'] }); }
+  for (let i = 0; i < 6; i++) { shows['s' + i] = { id: 's' + i, title: 'S', openingDate: '2023-10-31' }; findings.push({ id: 's' + i, urls: ['m'] }); }
   const out = await settleAll(findings, (id) => shows[id], dates(map));
   assert.equal(findings.length, 8);
   assert.deepEqual(out.accepted.map((f) => f.id), ['hamlet']);
