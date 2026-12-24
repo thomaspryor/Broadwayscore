@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T08:01:21.430Z",
+  "generatedAt": "2026-12-24T08:50:58.756Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -984,18 +984,18 @@
   "missesFresh": true,
   "share": {
     "thisWeek": {
-      "total": 306,
+      "total": 303,
       "root-cause": 70,
-      "system": 144,
-      "instance": 92,
-      "share": 69.9
+      "system": 143,
+      "instance": 90,
+      "share": 70.3
     },
     "lastWeek": {
-      "total": 282,
-      "root-cause": 47,
-      "system": 164,
-      "instance": 71,
-      "share": 74.8
+      "total": 284,
+      "root-cause": 45,
+      "system": 166,
+      "instance": 73,
+      "share": 74.3
     }
   },
   "recurringCount": 79,
@@ -5618,6 +5618,16 @@
     }
   },
   "lastSeenByKey": {
+    "scripts tests verify edits cloud session gates test": "2026-12-24T08:46:07.917Z",
+    "scripts tests reap stale tmp checkout test mjs": "2026-12-24T08:46:05.987Z",
+    "scripts tests finished worktree inputs test mjs shallow": "2026-12-24T08:46:04.928Z",
+    "scripts tests finished worktree inputs test mjs worktrees": "2026-12-24T08:46:03.902Z",
+    "scripts tests finished worktree inputs test mjs detached": "2026-12-24T08:46:03.004Z",
+    "scripts job memory cap test mjs bro pass": "2026-12-24T08:46:01.095Z",
+    "scripts job memory cap test mjs bro lock": "2026-12-24T08:45:59.834Z",
+    "scripts merged worktrees test mjs under disk pressure": "2026-12-24T08:45:58.937Z",
+    "scripts auto show data test mjs daily targets": "2026-12-24T08:45:57.544Z",
+    "app crash version": "2026-12-24T08:27:19.191Z",
     "off broadway revivals found none applied": "2026-12-24T06:54:27.144Z",
     "gaps unregistered outlets warn once need hand registration": "2026-12-24T03:23:03.282Z",
     "reviews will score paywall truncated text": "2026-12-24T02:54:29.874Z",
@@ -6810,8 +6820,6 @@
     "stop vercel creating cancelled git deployment every main": "2026-11-24T11:00:07.774Z",
     "land push skip commit message starts yml wait": "2026-11-24T09:06:17.221Z",
     "opening night jobs mark every deploy urgent bypassing": "2026-11-24T08:53:45.077Z",
-    "move job level vars disabled kill switches step": "2026-11-24T08:49:39.736Z",
-    "replay push rescue stale 98h deploy frequency 24h": "2026-11-24T08:47:05.075Z",
     "census reads wrong production show score archives": "2026-11-25T11:55:19.617Z",
     "treat remounts only older year aggregator reviews applicable": "2026-11-25T11:55:19.617Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
@@ -7274,7 +7282,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2026-12-24T08:01:21.430Z"
+    "at": "2026-12-24T08:50:58.756Z"
   },
   "fixOutcomesHistory": [
     {
