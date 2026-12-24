@@ -16,7 +16,7 @@ const yaml = require('js-yaml');
 
 // Standalone step only: a run block that does anything else (tee, `|| RC=$?`,
 // if/else) is handling the exit code itself on purpose.
-const VALIDATE_RE = /^\s*node\s+scripts\/(?:validate-data\.js(?:\s+--\S+)*|validate-core-push\.js)\s*$/;
+const VALIDATE_RE = /^\s*node\s+scripts\/(?:validate-data\.js(?:\s+--\S+)*|validate-core-push\.js(?:\s+--owns=\S+)?)\s*$/;
 // `# validate-blocking-ok: <reason>` in the YAML, within 600 chars before the
 // step's `name:`, marks a step that is deliberately blocking.
 const MARKER = 'validate-blocking-ok';

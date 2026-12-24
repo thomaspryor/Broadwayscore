@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const yaml = require('js-yaml');
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
-const { decideCorePush } = require('./core-push-gate.js');
+const { decideCorePush, changedRowKeys, OWNABLE_FILES } = require('./core-push-gate.js');
 const { invokesValidate } = require('./always-commit-after-validate.js');
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -112,13 +112,65 @@ test('CLI: no baseline, or a refusal already in place, keeps the push refused', 
   assert.equal(fs.existsSync(fixable.marker), true);
 });
 
+// BRO-9823: 7 money-job runs from Dec 13 to 22 threw their work away over shows
+// they never touched, because the gate refused any job that edits commercial.json.
+const money = (o = {}, rows = ['ragtime']) => ask({ changedShowIds: [], otherCoreFilesChanged: ['commercial.json'], ownedRowsChanged: { 'commercial.json': rows }, ...o });
+
+test('BRO-9823: a job that owns commercial.json ships past an old error it did not cause', () => {
+  assert.equal(money().action, 'push');
+  assert.equal(ask({ otherCoreFilesChanged: ['commercial.json'] }).action, 'refuse', 'changed without being declared');
+  const oldRow = 'commercial.json: "hamilton" has recouped=true but missing recoupedDate';
+  assert.equal(money({ baseline: { exitCode: 1, output: out(oldRow) }, postOutput: out(oldRow) }).action, 'push', 'an old error on a row it did not change');
+});
+
+test('BRO-9823: an owned file never ships a problem the job may have caused', () => {
+  const bad = 'commercial.json: "ragtime" has recouped=true but missing recoupedDate';
+  assert.equal(money({ postOutput: out(OLD, bad) }).action, 'refuse', 'new error');
+  assert.equal(money({ baseline: { exitCode: 1, output: out(bad) }, postOutput: out(bad) }).action, 'refuse', 'old words on a row it changed');
+  assert.equal(money({ postOutput: out(OLD, 'commercial.json parse error: x') }).action, 'refuse', 'file-level error');
+  const meta = 'commercial.json missing _meta.designations object';
+  assert.equal(money({ baseline: { exitCode: 1, output: out(meta) }, postOutput: out(meta) }).action, 'refuse', 'an old error about the whole file');
+  assert.equal(money({}, null).action, 'refuse', 'rows unreadable');
+  assert.equal(money({ otherCoreFilesChanged: ['commercial.json', 'reviews.json'], ownedRowsChanged: { 'commercial.json': ['ragtime'], 'reviews.json': [] } }).action, 'refuse', 'reviews.json can never be owned');
+  assert.ok(!OWNABLE_FILES.includes('reviews.json'));
+});
+
+test('changedRowKeys names added, removed and edited rows', () => {
+  assert.deepEqual(changedRowKeys({ shows: { a: 1, b: { x: 1 }, c: 1 } }, { shows: { a: 1, b: { x: 2 }, d: 1 } }), ['b', 'c', 'd']);
+  assert.equal(changedRowKeys({ shows: {} }, {}), null);
+});
+
+test('CLI --owns: commercial.json ships past an old bad show; undeclared or extra files are refused', (t) => {
+  const rows = [show('a-2026', { bad: 1 })];
+  const make = (files) => {
+    const s = sandbox(t, rows);
+    const dir = path.dirname(path.dirname(s.marker));
+    for (const [f, before] of files) for (const d of ['snap', 'data']) fs.writeFileSync(path.join(dir, d, f), before);
+    s.run('--baseline');
+    for (const [f, , after] of files) fs.writeFileSync(path.join(dir, 'data', f), after);
+    return s;
+  };
+  const commercial = ['commercial.json', '{"shows":{"r":{"c":1}}}', '{"shows":{"r":{"c":2}}}'];
+  const ok = make([commercial]);
+  const r = ok.run('--owns=commercial.json');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(fs.existsSync(ok.marker), false);
+  for (const [files, args, why] of [
+    [[commercial], [], 'not declared'],
+    [[commercial, ['reviews.json', '[]', '[1]']], ['--owns=commercial.json'], 'reviews.json changed too'],
+    [[commercial], ['--owns=commercial.json,reviews.json'], 'reviews.json declared'],
+    [[[commercial[0], commercial[1], '{"shows":']], ['--owns=commercial.json'], 'unreadable file'],
+  ]) {
+    const s = make(files);
+    assert.equal(s.run(...args).status, 1, why);
+    assert.equal(fs.existsSync(s.marker), true, why);
+  }
+});
+
 // Class guard. A scheduled job that pushes core data after a raw
 // validate-data.js run loses its whole day to any unrelated bad row.
 const EXEMPT = {
   'audit-reverse-discovery.yml': 'runs every 6 hours, so a refused backfill is retried the same day, and it alerts',
-  'commercial-stale-closures.yml': 'edits commercial.json, which the gate cannot undo per show',
-  'commercial-weekly.yml': 'edits commercial.json',
-  'deep-research-commercial.yml': 'edits commercial.json',
   'weekly-grosses.yml': 'edits grosses.json',
   'scrape-new-aggregators.yml': 'adds reviews',
   'discover-opera-shows.yml': 'adds new shows: its own errors are the point of the check',
@@ -148,7 +200,7 @@ test('class guard: scheduled core-data jobs compare errors before and after, or 
   const { raw, gated } = scheduledRawValidators();
   assert.deepEqual(raw.filter((f) => !EXEMPT[f]), [], 'use scripts/validate-core-push.js (--baseline first), or add a reason to EXEMPT');
   assert.deepEqual(Object.keys(EXEMPT).filter((f) => !raw.includes(f)), [], 'stale exemption');
-  assert.ok(gated.length >= 6);
+  assert.ok(gated.length >= 9);
   for (const { f, base, steps } of gated) {
     assert.ok(base >= 0, `${f}: no --baseline step, so every failure is refused`);
     const early = steps.slice(0, base).filter((s) => /node scripts\/(?!validate-core-push)/.test(s.run));

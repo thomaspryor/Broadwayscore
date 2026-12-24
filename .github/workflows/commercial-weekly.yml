@@ -302,6 +302,12 @@ jobs:
         with:
           configure-git: 'true'
 
+      # BRO-9823: what was already wrong before this job touched anything, so one
+      # bad row elsewhere cannot throw away the day's money data (validate-core-push.js).
+      - name: Record data errors that were there before this run
+        if: inputs.dry_run != true
+        run: node scripts/validate-core-push.js --baseline
+
       - name: Run deep research
         id: deep_research_mutator
         env:
@@ -375,7 +381,7 @@ jobs:
         # classifier kept reporting "deep-research never ran" for researched
         # shows. Same guard + push as commercial-stale-closures.yml.
         if: always() && inputs.dry_run != true
-        run: node scripts/validate-data.js
+        run: node scripts/validate-core-push.js --owns=commercial.json
 
       - name: Deletion guard for commercial.json
         id: guard_core
