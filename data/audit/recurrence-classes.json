@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T04:36:50.737Z",
+  "generatedAt": "2026-12-24T05:58:25.308Z",
   "complete": true,
   "windowDays": 30,
   "quietDays": 21,
@@ -991,11 +991,11 @@
       "share": 69.8
     },
     "lastWeek": {
-      "total": 288,
+      "total": 284,
       "root-cause": 48,
-      "system": 167,
-      "instance": 73,
-      "share": 74.7
+      "system": 166,
+      "instance": 70,
+      "share": 75.4
     }
   },
   "recurringCount": 79,
@@ -4591,10 +4591,10 @@
       "firstSeen": "2026-11-23T12:59:31.162Z",
       "lastSeen": "2026-12-23T22:34:52.710Z",
       "rootCause": "BRO-9707",
-      "rootCauseState": "started",
+      "rootCauseState": "backlog",
       "rootCauseStartedNow": true,
       "rootCauseCreatedAt": "2026-12-21T08:52:42.779Z",
-      "rootCauseStartedAt": "2026-12-24T04:23:51.936Z",
+      "rootCauseStartedAt": null,
       "extraRootCauses": [],
       "subtypes": {},
       "example": "BSC Daily: Data: reviewed shows missing from shows.json",
@@ -6813,7 +6813,6 @@
     "move job level vars disabled kill switches step": "2026-11-24T08:49:39.736Z",
     "replay push rescue stale 98h deploy frequency 24h": "2026-11-24T08:47:05.075Z",
     "cron redispatch coverage publish show refresh prove rebuild": "2026-11-24T06:37:34.276Z",
-    "vulture reviews review word refused like": "2026-11-24T05:36:17.052Z",
     "missed-at-first-pass:*:all-that-dazzles-uk": "2026-12-06T22:00:00.000Z",
     "missed-at-first-pass:west-end:artsdesk": "2026-12-16T21:00:00.000Z",
     "missed-at-first-pass:*:artsdesk": "2026-12-16T21:00:00.000Z",
@@ -7243,7 +7242,7 @@
     "cameBack": 28,
     "cameBackEarly": 23,
     "untested": 0,
-    "tooEarly": 102,
+    "tooEarly": 103,
     "superseded": 23,
     "noFix": 0,
     "cameBackIds": [
@@ -7274,7 +7273,7 @@
       "BRO-7117",
       "BRO-7116"
     ],
-    "at": "2026-12-24T04:36:50.737Z"
+    "at": "2026-12-24T05:58:25.308Z"
   },
   "fixOutcomesHistory": [
     {

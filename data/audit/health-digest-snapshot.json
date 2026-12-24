@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-24T04:43:21.082Z",
-  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 167)",
+  "generatedAt": "2026-12-24T06:03:44.354Z",
+  "subject": "BSC Daily: 2 internal issues, no visitor-facing errors (day 168)",
   "bannerText": "2 errors, 15 warnings",
-  "consecutiveErrorDays": 167,
+  "consecutiveErrorDays": 168,
   "errors": [
     {
       "name": "Backlog forecast: missing review texts",
-      "message": "FAIL: 3169 left, about 2015 days at the current pace, over the 14-day limit (nightly row 21h old)",
+      "message": "FAIL: 3169 left, about 2015 days at the current pace, over the 14-day limit (nightly row 22h old)",
       "firstSeen": "2026-12-08T13:18:55.621Z"
     },
     {
@@ -17,23 +17,28 @@
   ],
   "warns": [
     {
+      "name": "Freshness: audit/same-title-confusion.json",
+      "message": "12d old (warn threshold: 8d)",
+      "firstSeen": "2026-12-21T08:57:25.599Z"
+    },
+    {
       "name": "Revenue: affiliate health",
       "message": "1 anomaly: Bot click divergence",
       "firstSeen": "2026-12-21T08:57:25.599Z"
     },
     {
       "name": "Cron: failing every scheduled run",
-      "message": "3 of 139 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): check-corpus-drift.yml (4+ in a row, last 2026-12-23); scrape-thestage-roundups.yml (2+ in a row, last 2026-12-22); scrape-wp-blogs.yml (2+ in a row, last 2026-12-20).",
+      "message": "1 of 139 scheduled workflow(s) failed their last scheduled runs (3 in a row, 2 for weekly crons): check-corpus-drift.yml (4+ in a row, last 2026-12-23). 2 passed when re-run since the last scheduled failure: scrape-thestage-roundups.yml, scrape-wp-blogs.yml.",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
       "name": "Main: green rate",
-      "message": "rate 76.3% (green 355 / red 110, 465 runs), 7d trend from 87.8%, day 0 of 14 at ≥80% → FAIL",
+      "message": "rate 76.4% (green 357 / red 110, 467 runs), 7d trend from 87.8%, day 0 of 14 at ≥80% → FAIL",
       "firstSeen": "2026-12-22T09:05:48.490Z"
     },
     {
       "name": "Data freshness: shows missing poster/synopsis/tickets",
-      "message": "13 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.",
+      "message": "5 open show(s) missing critical data — auto-fill from the standard image/synopsis/ticket pipelines.",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     },
     {
@@ -48,7 +53,7 @@
     },
     {
       "name": "Data: review coverage holes",
-      "message": "Unexplained: 3 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 8 with a blocked URL (0 published on the site), across 889 current shows",
+      "message": "Unexplained: 3 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 8 with a blocked URL (0 published on the site), across 887 current shows",
       "firstSeen": "1970-01-01T00:00:00.000Z"
     }
   ],
@@ -234,7 +239,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ]
     },
@@ -591,7 +596,7 @@
         ],
         [
           "2026-12-22T09:05:54.649Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ],
       "returnedAt": "2026-12-22T09:05:54.649Z"
@@ -637,7 +642,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ]
     },
@@ -678,7 +683,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ]
     },
@@ -687,7 +692,7 @@
       "ep": [
         [
           "2026-10-21T07:40:13.196Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ]
     },
@@ -1009,7 +1014,7 @@
         ],
         [
           "2026-12-21T08:57:31.451Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ],
       "returnedAt": "2026-12-24T00:21:15.668Z"
@@ -1257,7 +1262,7 @@
         ],
         [
           "2026-12-23T08:53:43.426Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ],
       "returnedAt": "2026-12-23T08:53:43.426Z"
@@ -2032,7 +2037,7 @@
         ],
         [
           "2026-12-17T08:30:33.653Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ],
       "returnedAt": "2026-12-17T08:30:33.653Z"
@@ -2136,7 +2141,7 @@
       "ep": [
         [
           "2026-12-11T04:38:09.321Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ]
     },
@@ -2220,7 +2225,7 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ]
     },
@@ -2229,7 +2234,7 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ]
     },
@@ -2238,153 +2243,13 @@
       "ep": [
         [
           "2026-12-24T00:21:15.668Z",
-          "2026-12-24T04:43:18.874Z"
+          "2026-12-24T06:03:42.102Z"
         ]
       ]
     }
   },
-  "queued": [
-    {
-      "conditionKey": "404-watch:null-slug",
-      "title": "Visitors may be landing on missing pages from broken links",
-      "description": "Missing-page requests were seen for addresses with \"null\" or \"undefined\" in them (likely a link built from a missing value, though a bot can request these directly). Pages affected: /show/[slug].\n\n/show/undefined (2 hits)",
-      "severity": "warning",
-      "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51476378466",
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "queuedAt": "2026-12-24T00:51:46.399Z"
-    },
-    {
-      "conditionKey": "ugc:signup-source-drop:show_rating_save",
-      "title": "Sign-ups from \"Saving a rating\" fell by more than half",
-      "description": "6 people finished signing up from \"Saving a rating\" in the last 7 days, against an average of 14.8 a week over the 4 weeks before. Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).",
-      "severity": "error",
-      "url": "https://broadwayscorecard.com/admin/accounts",
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "queuedAt": "2026-12-24T01:32:02.295Z"
-    },
-    {
-      "conditionKey": "ugc:signup-source-drop:money_scorecard_email",
-      "title": "Sign-ups from \"Profitability Scorecard sign-ups\" fell by more than half",
-      "description": "7 people finished signing up from \"Profitability Scorecard sign-ups\" in the last 7 days, against an average of 15.3 a week over the 4 weeks before. Check what changed there recently (a moved or removed sign-in prompt, a new condition before it shows).",
-      "severity": "error",
-      "url": "https://broadwayscorecard.com/admin/accounts",
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "queuedAt": "2026-12-24T01:32:02.403Z"
-    },
-    {
-      "conditionKey": "corpus-drift:outlet-identity-hygiene",
-      "title": "Corpus drift: live reviews on look-alike/blocked hosts, look-alike registry aliases, or undecided provisional outlets (still open — BRO-5823)",
-      "description": "Still firing after 64 notifications since it was filed. Tracked at BRO-5823.\n\ncheck-corpus-drift.js audit \"outlet-identity-hygiene\" (node scripts/audit-outlet-identity-hygiene.js --strict) has been drifting. Latest output:\n\nlive reviews scanned: 57954\nlive reviews on look-alike/blocked host: 0\nregistry aliases naming a look-alike host: 0\nlive reviews with unregistered outlet: 1 outlet(s)\ncorpus files scanned: 91897; provisional outlets without a decision: 1\n  foxcitiespac (1) e.g. maybe-happy-ending-tour-2026/foxcitiespac--kristin-schroeder.json\nPROBLEMS: 2",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-5823",
-      "fields": [],
-      "queuedAt": "2026-12-24T01:52:06.682Z"
-    },
-    {
-      "conditionKey": "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d",
-      "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
-      "description": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9571. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51493173668",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [
-        {
-          "name": "gate",
-          "value": "unit-tests-node"
-        },
-        {
-          "name": "test",
-          "value": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source [testCodeFailure]"
-        },
-        {
-          "name": "run",
-          "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51493173668"
-        }
-      ],
-      "queuedAt": "2026-12-24T03:14:24.782Z"
-    },
-    {
-      "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
-      "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
-      "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each current or upcoming off-West-End venue has its own source\" in tests/unit/london-venue-source-coverage.test.mjs is red against the live corpus.\n\nMissing venue sources: Royal & Derngate Northampton\n+ actual - expected\n\n+ [\n+   'Royal & Derngate Northampton'\n+ ]\n- []\n",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "queuedAt": "2026-12-24T03:38:10.077Z"
-    },
-    {
-      "conditionKey": "opening-night-remediation-exhausted-empty-cast:the-nutcracker-and-the-mouse-king-off-west-end-2026",
-      "title": "Auto-remediation gave up on the-nutcracker-and-the-mouse-king-off-west-end-2026",
-      "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"the-nutcracker-and-the-mouse-king-off-west-end-2026\",\"force\":\"true\"}",
-      "severity": "warning",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "queuedAt": "2026-12-24T03:24:11.843Z"
-    },
-    {
-      "conditionKey": "corpus-drift:sibling-title-misroute",
-      "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff) (still open — BRO-9345)",
-      "description": "Still firing after 73 notifications since it was filed. Tracked at BRO-9345.\n\ncheck-corpus-drift.js audit \"sibling-title-misroute\" (node scripts/audit-sibling-title-misroute.js --strict) has been drifting. Latest output:\n\n    the-cherry-orchard-west-end-2026  nydailynews--unknown.json  (cross-market: US-only outlet \"nydailynews\" reviewing WE show)\n    the-cherry-orchard-west-end-2026  thewrap--unknown.json  (cross-market: US-only outlet \"thewrap\" reviewing WE show)\n    the-cherry-orchard-west-end-2026  timeout--unknown.json  (cross-market: Broadway URL pattern: /\\/newyork\\//i)\n    the-great-gatsby-tour-2026  newjerseystage--adam-f-cohen.json  (tour-review: review date is outside every tour of this title)\n    the-great-gatsby-tour-2026  theater-pizzazz--adam-cohen.json  (tour-review: review date is outside every tour of this title)\n    the-great-gatsby-tour-2026  theatermania--david-gordon.json  (tour-review: review date is outside every tour of this title)\n    the-jungle-book-west-end-2026  chicagotribune--unknown.json  (cross-market: US-only outlet \"chicagotribune\" reviewing WE show)\n    the-lion-king-tour-2021  nytimes--michael-paulson.json  (tour-review: review date is outside every tour of this title)\n    the-lion-king-tour-2021  theatermania--linda-buchwald.json  (tour-review: review date is outside every tour of this title)\n    the-misanthrope-west-end-2026  theatermania--david-finkle.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-mousetrap-west-end-2021  variety--unknown.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-notebook-tour-2025  observer--david-cote.json  (tour-review: review date is outside every tour of this title)\n    the-phantom-of-the-opera-tour-2025  nytimes--juan-a-ramirez.json  (tour-review: review date is outside every tour of this title)\n    the-phantom-of-the-opera-tour-2025  nytimes--unknown.json  (tour-review: review date is outside every tour of this title)\n    the-phantom-of-the-opera-west-end-1986  variety--unknown.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-play-that-goes-wrong-west-end-2021  chicagotribune--chris-jones.json  (cross-market: US-only outlet \"chicagotribune\" reviewing WE show)\n    the-play-that-goes-wrong-west-end-2021  variety--frank-rizzo.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-producers-west-end-2025  deadline--unknown.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    the-sound-of-music-tour-2025  timeout--kris-vire.json  (tour-review: review date is outside every tour of this title)\n    the-whos-tommy-tour-2026  deadline--greg-evans.json  (tour-review: review date is outside every tour of this title)\n    the-wiz-tour-2026  around-the-town-chicago--julia-w-rath.json  (tour-review: review date is outside every tour of this title)\n    the-wiz-tour-2026  around-the-town-chicago--unknown.json  (tour-review: review date is outside every tour of this title)\n    titanique-west-end-2024  cititour--brian-scott-lipton.json  (cross-market: US-only outlet \"cititour\" reviewing WE show)\n    titanique-west-end-2024  thewrap--robert-hofler.json  (cross-market: US-only outlet \"thewrap\" reviewing WE show)\n    titanique-west-end-2024  wsj--charles-isherwood.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    to-kill-a-mockingbird-west-end-2026  dailybeast--tim-teeman.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    to-kill-a-mockingbird-west-end-2026  latimes--charles-mcnulty.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  newsday--elisabeth-vincentelli.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  newsday--elysa-gardner.json  (cross-market: Broadway URL pattern: /broadway-review/i)\n    to-kill-a-mockingbird-west-end-2026  nydailynews--chris-jones.json  (cross-market: US-only outlet \"nydailynews\" reviewing WE show)\n    to-kill-a-mockingbird-west-end-2026  thewrap--thom-geier.json  (cross-market: US-only outlet \"thewrap\" reviewing WE show)\n    two-strangers-carry-a-cake-across-new-york-west-end-2024  daily-mail--patrick-marmion.json  (cross-market: Broadway URL pattern: /-broadway[\\.\\-\\/]/i)\n    water-for-elephants-tour-2025  observer--david-cote.json  (tour-review: review date is outside every tour of this title)\n    white-christmas-west-end-2014  usatoday--charles-isherwood.json  (cross-market: US-only outlet \"usatoday\" reviewing WE show)\n    wicked-west-end-2021  timeout--david-cote.json  (cross-market: Broadway URL pattern: /newyork\\.timeout\\.com/i)\n\n✗ STRICT: 2 sibling-title misroute(s) NOT in baseline (/home/runner/work/Broadwayscore/Broadwayscore/data/audit/sibling-title-misroute-baseline.json):\n    [reroute] kinky-boots-off-broadway-2026 -> kinky-boots-2013  backstage--unknown.json  (sibling opening 0d from publishDate vs current 3430d)\n    [reroute] kinky-boots-off-broadway-2026 -> kinky-boots-2013  hollywood-reporter--unknown.json  (sibling opening 0d from publishDate vs current 3430d)\n  Verify by hand, then either fix the file or run --update-baseline once it's a confirmed, deliberately-unfixed FP.",
-      "severity": "error",
-      "url": null,
-      "decision": false,
-      "info": false,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": "BRO-9345",
-      "fields": [],
-      "queuedAt": "2026-12-24T03:56:06.269Z"
-    },
-    {
-      "conditionKey": "corpus-drift:monitor-only",
-      "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-24.",
-      "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-      "severity": "info",
-      "url": null,
-      "decision": false,
-      "info": true,
-      "decisionPrompt": null,
-      "model": null,
-      "tracked": null,
-      "fields": [],
-      "queuedAt": "2026-12-24T03:56:06.542Z"
-    }
-  ],
-  "autoFixedCount": 2,
+  "queued": [],
+  "autoFixedCount": 1,
   "passedCount": 142,
   "totalCount": 164
 }
