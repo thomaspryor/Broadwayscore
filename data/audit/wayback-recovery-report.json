@@ -1,24 +1,38 @@
 {
-  "totalCandidates": 12,
-  "cdxFound": 8,
-  "cdxNotFound": 1,
-  "recovered": 8,
+  "totalCandidates": 76,
+  "cdxFound": 23,
+  "cdxNotFound": 7,
+  "recovered": 21,
   "recoveredByTier": {
-    "1": 0,
-    "2": 0,
-    "3": 8
+    "1": 6,
+    "2": 3,
+    "3": 12
   },
   "recoveredByDomain": {
+    "hollywoodreporter.com": 2,
+    "washingtonpost.com": 1,
+    "latimes.com": 1,
+    "vulture.com": 1,
+    "variety.com": 1,
+    "backstage.com": 1,
+    "huffpost.com": 2,
+    "sfgate.com": 1,
+    "slantmagazine.com": 1,
+    "thetimes.com": 1,
+    "musicaltheatrereview.com": 1,
     "playstosee.com": 3,
-    "theglobeandmail.com": 4,
-    "dctheatrescene.com": 1
+    "theglobeandmail.com": 1,
+    "nystagereview.com": 1,
+    "forbes.com": 1,
+    "culturalweekly.com": 1,
+    "theaterlife.com": 1
   },
-  "tooShort": 0,
+  "tooShort": 5,
   "garbage": 0,
   "wrongShow": 0,
-  "archiveTodayRecovered": 0,
-  "errors": 3,
-  "notInArchive": 1,
+  "archiveTodayRecovered": 1,
+  "errors": 46,
+  "notInArchive": 6,
   "domainSkipped": 0,
   "circuitBrokenDomains": []
 }
