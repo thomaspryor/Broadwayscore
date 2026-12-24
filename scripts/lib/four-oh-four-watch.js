@@ -122,9 +122,10 @@ function analyze(rows, opts = {}) {
       // A path is scanner traffic only when EVERY hit on it was a home-page-referer hit in a burst hour.
       const scanner = new Set([...e.scanPaths].filter(([p, hks]) => hks.length === e.pathHits.get(p) && hks.every(isBurstHour)).map(([p]) => p));
       const unreferred = [...e.paths].filter((p) => !scanner.has(p) && !e.referredPaths.has(p));
-      if (GUESSED_SLUG_ROUTES.has(e.route) && unreferred.length >= UNREFERRED_GUESS_MIN) for (const p of unreferred) scanner.add(p);
+      const guessed = GUESSED_SLUG_ROUTES.has(e.route) && unreferred.length >= UNREFERRED_GUESS_MIN ? unreferred : [];
+      for (const p of guessed) scanner.add(p);
       const real = [...e.paths].filter((p) => !scanner.has(p));
-      return { route: e.route, hits: e.hits, crawlerHits: e.crawlerHits, otherHits: e.otherHits, distinct: real.length, scannerDistinct: scanner.size, samples: real.slice(0, 5).map(safe) };
+      return { route: e.route, hits: e.hits, crawlerHits: e.crawlerHits, otherHits: e.otherHits, distinct: real.length, scannerDistinct: scanner.size, guessedDistinct: guessed.length, samples: real.slice(0, 5).map(safe) };
     })
     .sort((a, b) => b.distinct - a.distinct || b.hits - a.hits);
   const nullPaths = [...nullSlug.values()].sort((a, b) => b.hits - a.hits).map((n) => ({ path: safe(n.path), route: n.route, hits: n.hits }));

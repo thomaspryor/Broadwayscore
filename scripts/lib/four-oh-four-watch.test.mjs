@@ -79,14 +79,22 @@ test('a trickle of unreferred guesses from non-crawlers does not fire route-floo
   assert.equal(r.routes[0].scannerDistinct, ROUTE_FLOOD_ALERT + 5);
 });
 
-test('real dead links still fire: crawler hits and referred clicks count', () => {
+const mixed = (real) => {
   const rows = [];
   for (let i = 0; i < 40; i++) rows.push(hit(`/critics/dead-${i}`, 'Mozilla/5.0 (compatible; Googlebot/2.1)', ''));
-  for (let i = 40; i < ROUTE_FLOOD_ALERT + 5; i++) rows.push(hit(`/critics/dead-${i}`, MAC, 'https://www.google.com/'));
+  for (let i = 40; i < real; i++) rows.push(hit(`/critics/dead-${i}`, MAC, 'https://www.google.com/'));
   for (let i = 0; i < UNREFERRED_GUESS_MIN; i++) rows.push(hit(`/critics/guess-${i}`, MAC, ''));
-  const r = analyze(rows);
-  assert.equal(r.alerts.filter((a) => a.kind === 'route-flood').length, 1);
-  assert.equal(r.routes[0].distinct, ROUTE_FLOOD_ALERT + 5);
+  return analyze(rows);
+};
+
+test('real dead links still count: crawler hits and referred clicks stay, only the guesses go (isolates the guard)', () => {
+  const below = mixed(ROUTE_FLOOD_ALERT - 1); // 59 real + 25 guesses: 84 would alert, 59 must not
+  assert.equal(below.routes[0].distinct, ROUTE_FLOOD_ALERT - 1);
+  assert.equal(below.routes[0].guessedDistinct, UNREFERRED_GUESS_MIN);
+  assert.equal(below.alerts.filter((a) => a.kind === 'route-flood').length, 0);
+  const at = mixed(ROUTE_FLOOD_ALERT); // 60 real: alerts, with the guesses still set aside
+  assert.equal(at.alerts.filter((a) => a.kind === 'route-flood').length, 1);
+  assert.equal(at.routes[0].distinct, ROUTE_FLOOD_ALERT);
 });
 
 test('fewer than the minimum unreferred paths stay visible', () => {
