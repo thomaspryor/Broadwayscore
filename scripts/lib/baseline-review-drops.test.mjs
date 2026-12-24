@@ -32,3 +32,15 @@ test('a loss spread thin across many shows is caught by the total', () => {
 test('a baseline without per-show counts keeps the strict total', () => {
   assert.deepEqual(reviewLosses(shows('a'), rows({ a: 9 }), { totalReviews: 10 }).total, { was: 10, now: 9 });
 });
+
+test('the per-show limits, each side of the line', () => {
+  const fires = (was, now) => reviewLosses(shows('x'), rows({ x: now, other: 9000 }), base({ x: was, other: 9000 })).shows.length === 1;
+  for (const [was, now] of [[10, 5], [3, 0], [200, 180]]) assert.equal(fires(was, now), true, `${was} to ${now}`);
+  for (const [was, now] of [[8, 4], [11, 6], [2, 0], [200, 181]]) assert.equal(fires(was, now), false, `${was} to ${now}`);
+});
+
+test('the total limit is a quarter of one percent', () => {
+  const total = (now) => reviewLosses([], rows({ x: now }), base({ x: 10000 })).total;
+  assert.equal(total(9975), null);
+  assert.deepEqual(total(9974), { was: 10000, now: 9974 });
+});

@@ -13,6 +13,8 @@
  */
 const MIN_LOST = 5;
 const MAX_KEPT = 0.5;
+const MIN_WIPED = 3; // a show left with none: its score is gone from the page
+const MIN_LOST_ANY = 20; // a big show can lose this many and still keep most
 const MAX_TOTAL_LOSS = 0.0025; // 145 reviews at 58,000
 
 /**
@@ -37,9 +39,10 @@ function reviewLosses(shows, reviews, baseline) {
     if (!s || !Object.hasOwn(perShow, s.id)) continue;
     const before = perShow[s.id];
     const after = count.get(s.id) || 0;
-    if (before - after >= MIN_LOST && after <= before * MAX_KEPT) lost.push({ id: s.id, was: before, now: after });
+    const gone = before - after;
+    if ((gone >= MIN_LOST && after <= before * MAX_KEPT) || (after === 0 && gone >= MIN_WIPED) || gone >= MIN_LOST_ANY) lost.push({ id: s.id, was: before, now: after });
   }
   return { shows: lost.sort((a, b) => (b.was - b.now) - (a.was - a.now)), total };
 }
 
-module.exports = { reviewLosses, MIN_LOST, MAX_KEPT, MAX_TOTAL_LOSS };
+module.exports = { reviewLosses };

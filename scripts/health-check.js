@@ -346,7 +346,7 @@ const AUTO_FIX_PLAYBOOK = [
     workerInstruction: "Find which open shows are missing reviews or grosses data and collect reviews for them." },
   { match: /^Sync: baseline drift$/, urgency: 'this-week',
     ownerText: "The overall data counts have moved away from the last known good snapshot. Nothing is needed from you.",
-    workerInstruction: "Run `node scripts/validate-data.js`, confirm the drift is legitimate, and update the validation baseline. For a show that lost most of its reviews, find what removed them (data/audit/rebuild-regression.json) and restore any that were real." },
+    workerInstruction: "Run `node scripts/validate-data.js`, confirm the drift is legitimate, and update the validation baseline. For a show that lost many of its reviews, find what removed them (data/audit/rebuild-regression.json) and restore any that were real." },
 
   // Pipeline — warn-only, no auto-fix needed (they run on schedule)
   { match: /^Pipeline:/, urgency: 'low',
@@ -1131,7 +1131,7 @@ function checkSync() {
     if ((losses.shows.length || losses.total) && worstStatus === 'pass') worstStatus = 'warn';
     if (losses.total) issues.push(`Reviews dropped: ${losses.total.now} vs baseline ${losses.total.was}`);
     if (losses.shows.length) {
-      issues.push(`${losses.shows.length} show(s) lost most of their reviews: ${losses.shows.slice(0, 5).map(s => `${s.id} ${s.was} to ${s.now}`).join(', ')}`);
+      issues.push(`${losses.shows.length} show(s) lost many of their reviews: ${losses.shows.slice(0, 5).map(s => `${s.id} ${s.was} to ${s.now}`).join(', ')}${losses.shows.length > 5 ? ` and ${losses.shows.length - 5} more` : ''}`);
     }
 
     if (retiredReadError && issues.length > 0) issues.push(`retired-show-ids.json unreadable, retirements not excused (${retiredReadError})`);
