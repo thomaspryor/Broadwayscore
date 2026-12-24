@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T00:52:18.171Z",
+  "generatedAt": "2026-12-24T02:00:46.946Z",
   "windowDays": 1095,
   "targets": 20,
   "auditedThisRun": 20,
@@ -8,7 +8,7 @@
   "retentionDays": 395,
   "counts": {
     "withGap": 715,
-    "missingCurrentRun": 1853,
+    "missingCurrentRun": 1854,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 891,
     "totalRecoverable": 42,
@@ -16,7 +16,7 @@
     "humanExcluded": 60,
     "automatedExcluded": 928,
     "automatedExcludedListed": 728,
-    "priorProductionCitations": 9875
+    "priorProductionCitations": 9878
   },
   "results": [
     {
@@ -12841,14 +12841,17 @@
         "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
         "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
         "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
-        "https://www.onthereels.com/after-46-years-a-christmas-carol",
+        "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
+        "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/",
+        "https://thirdcoastreview.com/stages/2026/11/27/review-a-christmas-carol-goodman-theatre",
         "https://stageraw.com/stage-raw-review-a-christmas-carol-6-2",
+        "https://www.onthereels.com/after-46-years-a-christmas-carol",
         "https://www.onthereels.com/p/after-46-years-a-christmas-carol",
         "https://laexcites.com/a-christmas-carol-south-coast-repertory-costa-mesa",
-        "https://laexcites.com/2026/11/16/a-christmas-carol-south-coast-repertory-costa-mesa/",
-        "https://www.theatrebythelake.com/2026/11/18/bah-humbug-a-christmas-carol-review-by-keith-richardson/"
+        "https://www.theatrebythelake.com/2026/11/18/bah-humbug-a-christmas-carol-review-by-keith-richardson/",
+        "https://laexcites.com/2026/11/16/a-christmas-carol-south-coast-repertory-costa-mesa/"
       ],
-      "dirFiles": 8,
+      "dirFiles": 9,
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
@@ -12970,6 +12973,46 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
+          "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "sibling-held:a-christmas-carol-off-broadway-2026",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/",
+          "host": "aroundthetownchicago.com",
+          "knownOutletId": "around-the-town-chicago",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://thirdcoastreview.com/stages/2026/11/27/review-a-christmas-carol-goodman-theatre",
+          "host": "thirdcoastreview.com",
+          "knownOutletId": "third-coast-review",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "sibling-held:a-christmas-carol-regional-2026-goodman-theatre",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://laexcites.com/a-christmas-carol-south-coast-repertory-costa-mesa",
           "host": "laexcites.com",
           "knownOutletId": "la-excites",
@@ -13029,19 +13072,79 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Christmas Carol\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Christmas Carol\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Christmas Carol\" review coast",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 452,
+        "count": 465,
         "byReason": {
-          "non-review-host": 46,
           "not-http-url": 75,
           "production-database-listing": 10,
           "aggregator-section-root": 8,
-          "aggregator-internal-nav": 261,
+          "aggregator-internal-nav": 262,
+          "non-review-host": 52,
           "non-stage-review": 2,
-          "roundup-page": 50
+          "roundup-page": 50,
+          "no-review-evidence": 3,
+          "census-junk-host": 1,
+          "bare-host": 2
         }
       },
       "dedupedVariants": [],
@@ -13122,6 +13225,20 @@
           "censusGateOn": true
         },
         {
+          "url": "https://nystagereview.com/2026/12/03/a-christmas-carol-not-entirely-faithful-but-festive-entertainment-for-family-audiences/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://thirdcoastreview.com/stages/2026/11/27/review-a-christmas-carol-goodman-theatre",
+          "host": "thirdcoastreview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.theatrebythelake.com/2026/11/18/bah-humbug-a-christmas-carol-review-by-keith-richardson/",
           "host": "theatrebythelake.com",
           "priorRun": false,
@@ -13130,6 +13247,21 @@
         }
       ],
       "ingestResults": [
+        {
+          "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/",
+          "host": "aroundthetownchicago.com",
+          "outletId": "around-the-town-chicago",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-christmas-carol-regional-2026-south-coast-repertory: https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/ has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+        },
         {
           "url": "https://laexcites.com/a-christmas-carol-south-coast-repertory-costa-mesa",
           "host": "laexcites.com",
@@ -13143,13 +13275,20 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "around-the-town-chicago",
+            "outlet": "around-the-town-chicago",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/"
+          },
           {
             "outletId": "la-excites",
             "outlet": "la-excites",
@@ -13175,22 +13314,29 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.onthereels.com/after-46-years-a-christmas-carol",
-            "outletId": "onthereels.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-20T21:05:29.283Z"
-          },
-          {
             "url": "https://stageraw.com/stage-raw-review-a-christmas-carol-6-2",
             "outletId": "stageraw.com",
             "state": "live",
             "firstSeenAt": "2026-12-21T23:01:25.823Z"
           },
           {
+            "url": "https://www.onthereels.com/after-46-years-a-christmas-carol",
+            "outletId": "onthereels.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T21:05:29.283Z"
+          },
+          {
             "url": "https://www.onthereels.com/p/after-46-years-a-christmas-carol",
             "outletId": "onthereels.com",
             "state": "live",
             "firstSeenAt": "2026-12-21T23:01:25.823Z"
+          },
+          {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/a-christmas-carol-the-musical-reviewed-by-frank-meccia/",
+            "outletId": "around-the-town-chicago",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T02:00:46.946Z"
           },
           {
             "url": "https://laexcites.com/a-christmas-carol-south-coast-repertory-costa-mesa",
@@ -13217,9 +13363,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 2,
-        "candidateCount": 4
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "a-christmas-carol-the-musical-off-broadway-2026",
@@ -16259,10 +16405,10 @@
       "candidatesRejected": {
         "count": 584,
         "byReason": {
-          "non-review-host": 50,
           "not-http-url": 99,
           "aggregator-section-root": 8,
           "aggregator-internal-nav": 426,
+          "non-review-host": 50,
           "unparseable-url": 1
         }
       },
@@ -16507,7 +16653,7 @@
         "liveCount": 0,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "a-christmas-story-the-musical-tour-2026",
@@ -20229,15 +20375,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 399,
+        "count": 393,
         "byReason": {
-          "non-review-host": 50,
-          "not-http-url": 79,
+          "not-http-url": 77,
           "production-database-listing": 6,
           "aggregator-section-root": 9,
-          "aggregator-internal-nav": 247,
+          "aggregator-internal-nav": 248,
+          "non-review-host": 48,
           "non-stage-review": 2,
-          "roundup-page": 5,
+          "roundup-page": 2,
           "bare-host": 1
         }
       },
@@ -20449,7 +20595,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "a-knock-on-the-roof-off-broadway-2025",
@@ -131297,10 +131443,10 @@
       "candidatesRejected": {
         "count": 286,
         "byReason": {
-          "non-review-host": 25,
           "not-http-url": 48,
           "aggregator-section-root": 4,
           "aggregator-internal-nav": 208,
+          "non-review-host": 25,
           "bare-host": 1
         }
       },
@@ -131462,7 +131608,7 @@
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "curse-of-the-starving-class-off-broadway-2025",
@@ -162965,7 +163111,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -163120,7 +163267,7 @@
         "liveCount": 9,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "echo-and-narcissus-royal-bath-regional-2024",
@@ -182537,7 +182684,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -182714,7 +182862,7 @@
         "liveCount": 13,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-regional-2026",
@@ -254627,9 +254775,9 @@
         "https://www.newyorker.com/goings-on-about-town/movies/imitation-of-life",
         "https://www.timeout.com/movies/imitation-of-life"
       ],
-      "dirFiles": 22,
-      "dirClean": 16,
-      "inReviewsJson": 16,
+      "dirFiles": 23,
+      "dirClean": 17,
+      "inReviewsJson": 17,
       "missing": [
         {
           "url": "https://pagesix.com/2026/12/03/entertainment/john-legend-absent-as-imitation-of-life-musical-struggles-against-delays-sources/",
@@ -254702,6 +254850,10 @@
           "count": 1
         },
         {
+          "host": "newyorknotebook.substack.com",
+          "count": 1
+        },
+        {
           "host": "nysun.com",
           "count": 1
         },
@@ -254718,80 +254870,20 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Imitation of Life\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Imitation of Life\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Imitation of Life\" review shed",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Imitation of Life The Shed review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Imitation of Life The Shed review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Imitation of Life The Shed review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 425,
+        "count": 426,
         "byReason": {
-          "write-path-blocked": 1,
-          "non-review-host": 51,
-          "not-http-url": 103,
+          "not-http-url": 106,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
           "aggregator-internal-nav": 245,
+          "non-review-host": 48,
           "non-stage-review": 2,
-          "roundup-page": 2,
-          "ticketing-reseller": 1,
-          "show-listing-page": 1,
-          "review-hub-page": 1
+          "roundup-page": 5,
+          "podcast-episode": 2
         }
       },
       "dedupedVariants": [],
@@ -255036,7 +255128,7 @@
         "liveCount": 10,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "imitations-off-west-end-2026",
@@ -260427,9 +260519,9 @@
         "https://www.the44north.ca/post/theatre-review-inter-alia-among-other-things",
         "https://fringereview.co.uk/review/brighton-year-round/inter-alia"
       ],
-      "dirFiles": 41,
-      "dirClean": 34,
-      "inReviewsJson": 34,
+      "dirFiles": 43,
+      "dirClean": 35,
+      "inReviewsJson": 35,
       "missing": [
         {
           "url": "https://mildconcern.substack.com/theatre-reviews-inter-alia-the-constant",
@@ -260530,6 +260622,10 @@
           "count": 1
         },
         {
+          "host": "totaltheater1.wordpress.com",
+          "count": 1
+        },
+        {
           "host": "wsj.com",
           "count": 1
         }
@@ -260615,15 +260711,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 400,
+        "count": 391,
         "byReason": {
-          "non-review-host": 47,
-          "not-http-url": 83,
+          "not-http-url": 76,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
-          "aggregator-internal-nav": 244,
+          "aggregator-internal-nav": 247,
+          "non-review-host": 45,
           "non-stage-review": 2,
-          "roundup-page": 5,
+          "roundup-page": 2,
           "bare-host": 1
         }
       },
@@ -260668,7 +260764,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://medium.com/love-a-good-play/inter-alia-2385b4b1eea7",
@@ -260963,7 +261059,7 @@
         "liveCount": 23,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "inter-alia-west-end-2025",
@@ -265858,7 +265954,7 @@
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "its-a-wonderful-life-off-west-end-2026",
@@ -281205,7 +281301,7 @@
         "liveCount": 24,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "jungle-book-aviva-studios-regional-2024",
@@ -341687,79 +341783,19 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Mexodus\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Mexodus\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Mexodus\" review american",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Mexodus American Repertory Theater, Cambridge, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 407,
+        "count": 398,
         "byReason": {
-          "non-review-host": 51,
           "not-http-url": 56,
           "production-database-listing": 11,
           "aggregator-section-root": 8,
           "aggregator-internal-nav": 275,
+          "non-review-host": 45,
           "non-stage-review": 2,
-          "census-junk-host": 1,
-          "ticketing-reseller": 1,
-          "show-listing-page": 1,
-          "stored-date-before-production": 1
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
@@ -341889,7 +341925,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=berkshirefinearts.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://blackstarreviews.com/review-mexodus",
@@ -342126,7 +342162,7 @@
         "liveCount": 3,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "mexodus-tour-2026",
@@ -426273,7 +426309,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -426466,7 +426503,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "robin-hood-west-end-2024",
@@ -429437,7 +429474,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "roost-oran-mor-regional-2024",
@@ -435093,7 +435130,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T00:52:18.171Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -479551,62 +479588,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 6,
-          "aggregator-internal-nav": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -479625,7 +479612,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -479661,7 +479648,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -501436,8 +501423,8 @@
         "https://www.noproscenium.com/a-gentle-reawakening-of-christmas-past-in-the-dead-1904-review/"
       ],
       "dirFiles": 20,
-      "dirClean": 6,
-      "inReviewsJson": 6,
+      "dirClean": 5,
+      "inReviewsJson": 5,
       "missing": [
         {
           "url": "http://www.nytimes.com/2016/12/08/theater/the-dead-1904-review.html",
@@ -502021,6 +502008,36 @@
           "reverify": false
         },
         {
+          "url": "https://www.irishcentral.com/news/irishvoice/james-joyce-the-dead-nyc-irish-rep",
+          "host": "irishcentral.com",
+          "knownOutletId": "irish-central",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "irish-central--cahir-odoherty.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.irishcentral.com/news/irishvoice/james-joyce-the-dead-nyc-irish-rep"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:December 4th, 2017",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-dead-1904"
+            }
+          ],
+          "reverify": false
+        },
+        {
           "url": "http://www.villagevoice.com/arts/better-off-read-immersive-theater-and-joyce-make-for-odd-bedfellows-9453852",
           "host": "villagevoice.com",
           "knownOutletId": "village-voice",
@@ -502060,10 +502077,10 @@
       "candidatesRejected": {
         "count": 289,
         "byReason": {
-          "non-review-host": 25,
           "not-http-url": 48,
           "aggregator-section-root": 4,
-          "aggregator-internal-nav": 212
+          "aggregator-internal-nav": 212,
+          "non-review-host": 25
         }
       },
       "dedupedVariants": [],
@@ -502149,106 +502166,106 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
-          "host": "newyorker.com",
-          "outletId": "newyorker",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json (3635d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json"
-        },
-        {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-3",
-          "host": "newyorker.com",
-          "outletId": "newyorker",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--unknown.json (3299d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--unknown--u4cfe3dea.json"
-        },
-        {
-          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
-          "host": "airmail.news",
-          "outletId": "airmail",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "the-dead-1904-off-broadway-2026: https://airmail.news/arts-intel/events/the-dead-1904 has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
-          "host": "newyorker.com",
-          "outletId": "newyorker",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 52 cookies for newyorker.com from bundle\n[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/newyorker--david-kortava.json → quarantined to _pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json (2900d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/newyorker--david-kortava.json"
-        },
-        {
-          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
-          "host": "didtheylikeit.com",
-          "outletId": "dtli",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/dtli--unknown.json → quarantined to _pending/the-dead-1904-off-broadway-2026/dtli--unknown.json (3634d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/dtli--unknown.json"
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://www.hollywoodreporter.com/lifestyle-news/dead-1904-954670",
           "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter"
+          "outletId": "hollywood-reporter",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep",
           "host": "culturesauce.com",
-          "outletId": "culturesauce"
-        },
-        {
-          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
-          "host": "exeuntnyc.com",
-          "outletId": "exeunt-magazine"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
-          "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter"
+          "outletId": "culturesauce",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
         },
         {
           "url": "https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/",
           "host": "culturesauce.com",
-          "outletId": "culturesauce"
+          "outletId": "culturesauce",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "❌ Refusing to ingest — collision with culturesauce--thom-geier.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://culturesauce.com/2024/11/26/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2024-11-26\",\n  \"incomingUrl\": \"https://culturesauce.com/the-dead-1904-joyce-off-broadway-review-irish-rep/\",\n  \"incomingPublishDate\": \"2024-11-26\"\n}\n\nManual remediation required: rename or clear the existing file."
+        },
+        {
+          "url": "https://exeuntnyc.com/reviews/review-dead-1904-irish-rep/",
+          "host": "exeuntnyc.com",
+          "outletId": "exeunt-magazine",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "[review-write-guard] date-implausible: the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json → quarantined to _pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json (2871d before earliest date, not within priorRuns)\n\n❌ Write-guard refused the write — nothing changed on disk (date_implausible)\n   quarantined to: /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/_pending/the-dead-1904-off-broadway-2026/exeunt-magazine--cameron-kelsall.json"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/",
+          "host": "hollywoodreporter.com",
+          "outletId": "hollywood-reporter",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n\n❌ Refusing to ingest — collision with hollywood-reporter--frank-scheck.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"http://www.hollywoodreporter.com/review/dead-1904-954670\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": \"2016-12-09\",\n  \"incomingUrl\": \"https://www.hollywoodreporter.com/lifestyle/lifestyle-news/dead-1904-954670/\",\n  \"incomingPublishDate\": \"2016-12-09\"\n}\n\nManual remediation required: r"
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-2",
+          "host": "newyorker.com",
+          "outletId": "newyorker"
+        },
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-3",
+          "host": "newyorker.com",
+          "outletId": "newyorker"
+        },
+        {
+          "url": "https://airmail.news/arts-intel/events/the-dead-1904",
+          "host": "airmail.news",
+          "outletId": "airmail"
+        },
+        {
+          "url": "https://www.newyorker.com/goings-on-about-town/theatre/the-dead-1904-5",
+          "host": "newyorker.com",
+          "outletId": "newyorker"
+        },
+        {
+          "url": "https://didtheylikeit.com/shows/review-39/the-dead-1904-brings-existential-unease-to-the-party/",
+          "host": "didtheylikeit.com",
+          "outletId": "dtli"
         }
       ],
       "censusVerdict": {
@@ -502346,12 +502363,6 @@
             "outletId": "pagesonstages.com",
             "state": "live",
             "firstSeenAt": "2026-12-02T12:48:43.523Z"
-          },
-          {
-            "url": "https://www.irishcentral.com/news/irishvoice/james-joyce-the-dead-nyc-irish-rep",
-            "outletId": "irishcentral.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T00:04:59.127Z"
           },
           {
             "url": "https://thefrontrowcenter.com/2026/12/the-dead-1904",
@@ -502469,10 +502480,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 6,
-        "candidateCount": 13
+        "liveCount": 5,
+        "candidateCount": 12
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "the-death-of-meyerhold-regional-2026",
@@ -549133,7 +549144,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-24T00:52:18.171Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -549264,7 +549275,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-24T00:52:18.171Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -565487,7 +565498,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -565530,81 +565542,13 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Rise and Fall of Little Voice\" review dorfman",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Rise and Fall of Little Voice\" Hastie review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
+        "count": 1,
         "byReason": {
-          "write-path-blocked": 1,
-          "non-review-host": 5
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
@@ -565640,7 +565584,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -565890,7 +565834,7 @@
         "liveCount": 19,
         "candidateCount": 25
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "the-roaring-girl-regional-2026",
@@ -604863,7 +604807,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-23T13:00:41.770Z"
+      "computedAt": "2026-12-24T02:00:46.946Z"
     },
     {
       "showId": "tristan-and-yseult-off-broadway-2026",
@@ -640547,23 +640491,23 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-24T00:52:18.171Z",
+    "at": "2026-12-24T02:00:46.946Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-choir-of-man-marble-arch-off-west-end-2026",
-      "monument-west-end-2026",
-      "liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026",
-      "sacrilegious-off-west-end-2026"
+      "the-rise-and-fall-of-little-voice-west-end-2026",
+      "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+      "trilogies-triathlon-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "wilderness-generation-regional-2026"
+      "robin-hood-and-the-merry-mandem-off-west-end-2026",
+      "inter-alia-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026",
-      "computedAt": "2026-12-23T04:06:16.029Z",
-      "ageHours": 20.6
+      "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+      "computedAt": "2026-12-23T13:00:41.770Z",
+      "ageHours": 12.8
     },
     "oldestDueRowAfterRun": null
   }
