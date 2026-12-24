@@ -27,7 +27,7 @@ test('a famous byline earns top weight only at a publication we know', () => {
 });
 
 test('a made-up site with a famous byline cannot move a score like a top outlet', () => {
-  const reg = JSON.parse(read('data/outlet-registry.json')).outlets;
+  const reg = { vulture: { tier: 1 }, variety: { tier: 1 }, nytimes: { tier: 1 }, deadline: { tier: 2 }, nypost: { tier: 2 } };
   const r = (outletId, criticName, assignedScore) => ({ outletId, criticName, assignedScore });
   const base = [r('vulture', 'A', 80), r('variety', 'B', 80), r('nytimes', 'C', 80), r('deadline', 'D', 80), r('nypost', 'E', 80)];
   const fake = computeCriticScore([...base, r('made-up-site', 'Helen Shaw', 10)], reg, 'broadway');
