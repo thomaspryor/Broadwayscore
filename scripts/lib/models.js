@@ -41,8 +41,10 @@ module.exports = {
   // Headless `claude` CLI dispatch (autonomous-budget.js, bsc-next-model.js):
   // the CLI owns thinking and sampling, so the current generation is safe here
   // and 2-2.5x cheaper per token than the 4.x pair above.
-  DISPATCH_SONNET: 'claude-sonnet-5-5',
-  DISPATCH_OPUS: 'claude-opus-5-5',
+  // BRO-9792 (2026-12-24): moved from the 5.5 pair, same list prices. Needs claude CLI >= 2.1.354.
+  // Rollback: docs/cloud-model-default-runbook.md.
+  DISPATCH_SONNET: 'claude-sonnet-5-6',
+  DISPATCH_OPUS: 'claude-opus-5-6',
   // Caller-group pins (BRO-4497). claude-sonnet-4-5 shuts down 2026-11-30 and
   // claude-3-5-sonnet is already retired (BRO-7527), so these moved to 4.6 with the
   // same request shape (temperature accepted, no default

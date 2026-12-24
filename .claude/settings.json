@@ -4,8 +4,8 @@
     "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "440000",
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "92"
   },
-  "model": "claude-sonnet-5-5",
-  "_comment_model": "BRO-8289 (owner decision 2026-11-25, BRO-8278 option A): routine sessions default to Sonnet 5.5. Opus stays for P0, architecture/plan-review-tier work, CLAUDE.md section 18 shared infrastructure and scoring logic (see .claude/CLOUD.md Model default). Quality guard: node scripts/model-quality-scorecard.js. Rollback = delete this key and the line above it, and set .claude/agents/review-panelist.md back to claude-opus-5-5.",
+  "model": "claude-sonnet-5-6",
+  "_comment_model": "BRO-8289 (owner decision 2026-11-25, BRO-8278 option A): routine sessions default to Sonnet (5.6 since 2026-12-24, BRO-9792; needs claude CLI 2.1.354 or later). Opus stays for P0, architecture/plan-review-tier work, CLAUDE.md section 18 shared infrastructure and scoring logic (see .claude/CLOUD.md Model default). Quality guard: node scripts/model-quality-scorecard.js. Rollback steps for both switches: docs/cloud-model-default-runbook.md.",
   "effortLevel": "medium",
   "_comment_claudeMdExcludes": "BRO-9352 (2026-12-14): Claude Code auto-loads a nested CLAUDE.md into context whenever a session reads a file in that folder, and again after every compaction and for each worktree copy. .github/workflows/CLAUDE.md is ~127KB (~32K tokens), so one workflow read cost ~32-64K tokens; the BRO-9351 worker died in an autocompact loop that way. Big reference files are excluded and read on demand (grep the section you need). tests/unit/claude-md-autoload-size.test.mjs fails if a nested CLAUDE.md over 40K chars is not listed here. Patterns name the Broadwayscore folder (and its worktrees, spelled out because ** may skip dot folders) so the home-level copy never hides another repo's files. Multi-repo sessions get this list through scripts/install-home-claude-config.js; to roll back, run that installer's --uninstall before reverting, or the home copy keeps the old patterns.",
   "claudeMdExcludes": [

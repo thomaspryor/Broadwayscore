@@ -26,7 +26,7 @@ const { readLedger } = require('./lib/claude-session-cost.js');
 const { exitFlushed } = require('./lib/exit-flushed');
 
 const REPO = path.resolve(__dirname, '..');
-const DEFAULT_SWITCH = '2026-11-25';
+const DEFAULT_SWITCH = '2026-11-25'; // Opus to Sonnet default. The 5.5 to 5.6 watch (BRO-9792): --switch=2026-12-24
 const USAGE = 'Usage: node scripts/model-quality-scorecard.js [--switch=YYYY-MM-DD] [--json] [--no-linear]\nRead-only quality scorecard: baseline (28 days before the switch) vs after. Exit 1 on WORSE.';
 
 function readJsonl(file) {
@@ -104,7 +104,7 @@ async function main() {
   if (opts.json) console.log(JSON.stringify(sc, null, 2));
   else console.log(formatScorecard(sc, { siteHealth: siteHealthLines() }));
   if (sc.verdict === 'WORSE') {
-    note('ROLLBACK (one line): in .claude/settings.json delete the "model" key and its "_comment_model" line, set model: claude-opus-5-5 in .claude/agents/review-panelist.md and in EXPECTED in tests/unit/claude-agent-models.test.mjs, then land it. Keep this scorecard.');
+    note('ROLLBACK: follow the steps in docs/cloud-model-default-runbook.md for the switch date you ran, then land it. Keep this scorecard.');
     return 1;
   }
   if (sc.verdict === 'INSUFFICIENT DATA') {

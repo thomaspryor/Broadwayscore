@@ -102,8 +102,8 @@ const FORBIDDEN_MODEL_RE = /fable|mythos/i;
 // which carry the older (4.x / sonnet-5 / opus-4-8) list prices.
 // claude CLI calls don't need this: they report total_cost_usd directly.
 const MODEL_PRICES = Object.freeze([
-  Object.freeze({ re: /opus-5-5/i, inUSD: 4, outUSD: 20 }),
-  Object.freeze({ re: /sonnet-5-5/i, inUSD: 2, outUSD: 10 }),
+  Object.freeze({ re: /opus-5-[56]/i, inUSD: 4, outUSD: 20 }),
+  Object.freeze({ re: /sonnet-5-[56]/i, inUSD: 2, outUSD: 10 }),
   Object.freeze({ re: /opus/i, inUSD: 5, outUSD: 25 }),
   Object.freeze({ re: /sonnet/i, inUSD: 3, outUSD: 15 }),
   // BRO-7527: Haiku 5.5 list price (prompts up to 100K tokens; ours are a few K).

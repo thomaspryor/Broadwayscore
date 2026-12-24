@@ -62,6 +62,14 @@ test('BRO-7537: legacy callers (temperature null) keep 4.6 requests unchanged an
   assert.deepEqual(claudeSamplingParams('claude-sonnet-5-5', null), { thinking: { type: 'between_tools' } });
 });
 
+test('BRO-9792: 5.6 gets no thinking or sampling param (between_tools, disabled and temperature all return 400)', () => {
+  const { claudeSamplingParams } = require('../../scripts/lib/llm-batch.js');
+  for (const id of ['claude-sonnet-5-6', 'claude-opus-5-6']) {
+    assert.deepEqual(claudeSamplingParams(id), {}, id);
+    assert.deepEqual(claudeSamplingParams(id, null), {}, id);
+  }
+});
+
 test('combined two-leg A/B: shadowBoth swaps BOTH legs into one ensemble (owner 2026-11-21)', () => {
   // Stubbed legs, no API: control Positive majority; each single swap tips to a Mixed majority;
   // both swaps together make it unanimous Mixed. shadowBoth must carry both shadow scores.
