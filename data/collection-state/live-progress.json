@@ -1,44 +1,21 @@
 {
-  "updatedAt": "2026-12-24T01:46:28.825Z",
-  "processed": 234,
-  "failed": 142,
-  "successRate": "62.2%",
+  "updatedAt": "2026-12-24T02:18:44.441Z",
+  "processed": 308,
+  "failed": 158,
+  "successRate": "66.1%",
   "tierBreakdown": {
-    "playwright": 145,
+    "playwright": 188,
     "amp": 2,
-    "browserbase": 9,
+    "browserbase": 10,
     "directCookies": 4,
-    "scrapingdog": 24,
+    "scrapingdog": 30,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 13,
-    "archive": 59
+    "brightdata": 10,
+    "archiveToday": 15,
+    "archive": 80
   },
-  "browserbaseSessions": 7,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-24T00:18:05.872Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
-    {
-      "t": "2026-12-24T00:20:08.032Z",
-      "event": "bb-session",
-      "session": "02c6c74d",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
-    {
-      "t": "2026-12-24T00:20:38.820Z",
-      "event": "bb-session",
-      "session": "42de05fb",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-24T00:20:56.309Z",
-      "event": "bb-session",
-      "session": "bdb6088c",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
     {
       "t": "2026-12-24T00:23:14.953Z",
       "event": "bb-session",
@@ -128,6 +105,29 @@
       "t": "2026-12-24T01:30:58.552Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-24T02:08:29.868Z",
+      "event": "bb-session",
+      "session": "46b90ed2",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-24T02:11:14.098Z",
+      "event": "bb-session",
+      "session": "35e14cb3",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-24T02:18:03.103Z",
+      "event": "bb-session",
+      "session": "925fe9ab",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-24T02:18:03.410Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
