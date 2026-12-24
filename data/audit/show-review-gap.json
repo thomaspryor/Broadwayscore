@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-24T04:55:36.731Z",
+  "generatedAt": "2026-12-24T06:20:23.024Z",
   "windowDays": 1095,
-  "targets": 8,
-  "auditedThisRun": 8,
-  "carriedForward": 3243,
+  "targets": 11,
+  "auditedThisRun": 11,
+  "carriedForward": 3240,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 716,
-    "missingCurrentRun": 1853,
+    "missingCurrentRun": 1856,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 889,
     "totalRecoverable": 42,
@@ -30902,6 +30902,7 @@
         "https://www.thewrap.com/creative-content/theater/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino/",
         "https://theaterscene.com/reviews/a-view-from-the-bridge-2/",
         "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
+        "https://www.mypaperonline.com/a-view-from-the-bridge-review",
         "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
         "https://theaterscene.com/reviews/a-view-from-the-bridge-2",
         "https://acsntn.substack.com/theater-a-view-from-the-bridge-at",
@@ -30912,9 +30913,9 @@
         "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
         "https://www.researchgate.net/publication/340731827_A_VIEW_FROM_THE_BRIDGE_PERFORMANCE_REVIEW_NEW_WORLD_REPERTORY_THEATRE_RED_HOOK_NYC"
       ],
-      "dirFiles": 34,
-      "dirClean": 24,
-      "inReviewsJson": 24,
+      "dirFiles": 36,
+      "dirClean": 25,
+      "inReviewsJson": 25,
       "missing": [
         {
           "url": "http://www.nytimes.com/2015/11/13/theater/review-a-view-from-the-bridge-bears-witness-to-the-pain-of-fate.html",
@@ -31112,6 +31113,18 @@
           ]
         },
         {
+          "url": "https://www.mypaperonline.com/a-view-from-the-bridge-review",
+          "host": "mypaperonline.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://www.hollywoodreporter.com/movies/view-bridge-theater-review-29176",
           "host": "hollywoodreporter.com",
           "knownOutletId": "hollywood-reporter",
@@ -31194,6 +31207,10 @@
           "count": 1
         },
         {
+          "host": "offoffonline.com",
+          "count": 1
+        },
+        {
           "host": "1minutecritic.com",
           "count": 1
         },
@@ -31218,20 +31235,89 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A View from the Bridge\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A View from the Bridge\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A View from the Bridge\" review mama",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"A View from the Bridge\" Miller review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A View from the Bridge La MaMa Experimental Theatre Club review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 692,
+        "count": 706,
         "byReason": {
-          "not-http-url": 144,
-          "aggregator-internal-nav": 451,
+          "not-http-url": 143,
+          "aggregator-internal-nav": 461,
           "aggregator-section-root": 13,
-          "non-review-host": 70,
+          "non-review-host": 73,
+          "roundup-page": 2,
           "production-database-listing": 8,
           "non-stage-review": 2,
           "bare-host": 2,
-          "roundup-page": 2
+          "ticketing-listing": 1,
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [],
@@ -31350,6 +31436,13 @@
           "censusGateOn": true
         },
         {
+          "url": "https://www.mypaperonline.com/a-view-from-the-bridge-review",
+          "host": "mypaperonline.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.researchgate.net/publication/340731827_A_VIEW_FROM_THE_BRIDGE_PERFORMANCE_REVIEW_NEW_WORLD_REPERTORY_THEATRE_RED_HOOK_NYC",
           "host": "researchgate.net",
           "priorRun": false,
@@ -31438,6 +31531,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "mypaperonline.com",
+            "outlet": "mypaperonline.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.mypaperonline.com/a-view-from-the-bridge-review"
+          },
           {
             "outletId": "hollywood-reporter",
             "outlet": "hollywood-reporter",
@@ -31586,6 +31686,13 @@
             "firstSeenAt": "2026-12-13T01:13:03.564Z"
           },
           {
+            "url": "https://www.mypaperonline.com/a-view-from-the-bridge-review",
+            "outletId": "mypaperonline.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T06:20:23.024Z"
+          },
+          {
             "url": "https://www.hollywoodreporter.com/movies/view-bridge-theater-review-29176",
             "outletId": "hollywood-reporter",
             "state": "GAP",
@@ -31631,9 +31738,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 13,
-        "candidateCount": 19
+        "candidateCount": 20
       },
-      "computedAt": "2026-12-23T16:51:18.838Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "a-view-from-the-bridge-regional-2026",
@@ -86400,7 +86507,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=list.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=list.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://list.co.uk/news/bigfoot-ripped-my-dog-in-half-i-saw-it-theatre-review-conspiracies-and-corruption-48798",
@@ -86415,7 +86522,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -86571,7 +86678,7 @@
         "liveCount": 6,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-23T16:51:18.838Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "bill-bailey-vaudevillean-off-west-end-2026",
@@ -108239,12 +108346,75 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" review commonwealth",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "non-review-host": 10,
+          "bare-host": 1,
+          "static-asset": 1,
+          "show-hub": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -108258,7 +108428,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T10:18:30.271Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "charlie-and-the-chocolate-factory-moonlight-regional-2026",
@@ -167458,8 +167628,9 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://stagescenela.com/2026/12/elfton/",
         "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209",
+        "https://www.artsbeatla.com/2026/12/the-troubies-elfton/",
+        "https://stagescenela.com/2026/12/elfton/",
         "https://www.artsbeatla.com/2026/12/the-troubies-elfton"
       ],
       "dirFiles": 4,
@@ -167471,12 +167642,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Elfton\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Elfton\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Elfton\" review colony",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Elfton Colony Theater, Burbank, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Elfton Colony Theater, Burbank, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Elfton Colony Theater, Burbank, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "aggregator-internal-nav": 2,
+          "non-review-host": 4,
+          "no-review-evidence": 4,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -167487,16 +167720,22 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://stagescenela.com/2026/12/elfton/",
-            "outletId": "stagescenela.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-13T02:56:15.201Z"
-          },
-          {
             "url": "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209",
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-12T06:43:09.243Z"
+          },
+          {
+            "url": "https://www.artsbeatla.com/2026/12/the-troubies-elfton/",
+            "outletId": "artsbeatla.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T06:20:23.024Z"
+          },
+          {
+            "url": "https://stagescenela.com/2026/12/elfton/",
+            "outletId": "stagescenela.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-13T02:56:15.201Z"
           },
           {
             "url": "https://www.artsbeatla.com/2026/12/the-troubies-elfton",
@@ -167510,7 +167749,7 @@
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-23T10:18:30.271Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "elvis-presley-was-a-black-man-named-joe-regional-2025",
@@ -431998,73 +432237,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Sankai Juku: TOTEM—Void and Height\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Sankai Juku: TOTEM—Void and Height\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Sankai Juku: TOTEM—Void and Height\" review skirball",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Sankai Juku: TOTEM—Void and Height NYU Skirball review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Sankai Juku: TOTEM—Void and Height NYU Skirball review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Sankai Juku: TOTEM—Void and Height NYU Skirball review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 14,
-        "byReason": {
-          "non-review-host": 9,
-          "ticketing-reseller": 1,
-          "no-review-evidence": 4
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -432078,7 +432256,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-24T05:16:14.882Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "santas-first-christmas-off-west-end-2026",
@@ -434722,7 +434900,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T04:55:36.731Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -548986,7 +549164,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-24T04:55:36.731Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -549117,7 +549295,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-24T04:55:36.731Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -597408,26 +597586,40 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
+        "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
+        "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
+        "https://www.chicagotribune.com/2026/12/03",
+        "https://www.chicagotribune.com/2026/12/14",
+        "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
+        "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
         "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
         "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
         "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
-        "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
         "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
-        "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
-        "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
         "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html",
-        "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
-        "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
-        "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/"
+        "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html"
       ],
       "dirFiles": 12,
       "dirClean": 7,
       "inReviewsJson": 7,
       "missing": [
         {
-          "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
-          "host": "buzznews.net",
-          "knownOutletId": "buzznews",
+          "url": "https://www.chicagotribune.com/2026/12/03",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.chicagotribune.com/2026/12/14",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
           "serpCensus": true,
           "sources": [
             {
@@ -597440,6 +597632,18 @@
           "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
           "host": "thirdcoastreview.com",
           "knownOutletId": "third-coast-review",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
+          "host": "buzznews.net",
+          "knownOutletId": "buzznews",
           "serpCensus": true,
           "sources": [
             {
@@ -597489,21 +597693,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tituba\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tituba\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tituba\" review rockefeller",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 7,
+          "bare-host": 1,
+          "static-asset": 1,
+          "review-hub-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
         {
-          "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
-          "host": "buzznews.net",
-          "outletId": "buzznews",
+          "url": "https://www.chicagotribune.com/2026/12/03",
+          "host": "chicagotribune.com",
+          "outletId": "chicagotribune",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -597513,7 +597779,22 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Cross-market reroute: tituba-regional-2026 → tituba-regional-2026-court-theatre (same-title-sibling: publish-date, venue-substring)\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/tituba-regional-2026-court-theatre/buzznews--wesley-david.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
+        {
+          "url": "https://www.chicagotribune.com/2026/12/14",
+          "host": "chicagotribune.com",
+          "outletId": "chicagotribune",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
@@ -597529,6 +597810,21 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "⚠️  Cross-market reroute: tituba-regional-2026 → tituba-regional-2026-court-theatre (same-title-sibling: url-year, publish-date, venue-substring)\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/tituba-regional-2026-court-theatre/third-coast-review--karin-mckie.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+        },
+        {
+          "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
+          "host": "buzznews.net",
+          "outletId": "buzznews",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Cross-market reroute: tituba-regional-2026 → tituba-regional-2026-court-theatre (same-title-sibling: publish-date, venue-substring)\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/tituba-regional-2026-court-theatre/buzznews--wesley-david.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
         }
       ],
       "ingestSkippedByCap": [],
@@ -597536,11 +597832,18 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "buzznews",
-            "outlet": "buzznews",
+            "outletId": "chicagotribune",
+            "outlet": "chicagotribune",
             "critic": "Unknown",
             "stars": null,
-            "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html"
+            "url": "https://www.chicagotribune.com/2026/12/03"
+          },
+          {
+            "outletId": "chicagotribune",
+            "outlet": "chicagotribune",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.chicagotribune.com/2026/12/14"
           },
           {
             "outletId": "third-coast-review",
@@ -597548,6 +597851,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba"
+          },
+          {
+            "outletId": "buzznews",
+            "outlet": "buzznews",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html"
           },
           {
             "outletId": "chicagotribune",
@@ -597559,6 +597869,24 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
+            "outletId": "chicago.suntimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T12:04:08.083Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T12:04:08.083Z"
+          },
+          {
+            "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
+            "outletId": "chicagoreader.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T07:55:34.655Z"
+          },
           {
             "url": "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
             "outletId": "chicagoreader.com",
@@ -597578,25 +597906,7 @@
             "firstSeenAt": "2026-12-18T12:55:53.379Z"
           },
           {
-            "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
-            "outletId": "chicagoreader.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-16T07:55:34.655Z"
-          },
-          {
             "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
-            "outletId": "chicago.suntimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T12:04:08.083Z"
-          },
-          {
-            "url": "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T12:04:08.083Z"
-          },
-          {
-            "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
             "outletId": "chicago.suntimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
@@ -597608,11 +597918,18 @@
             "firstSeenAt": "2026-12-16T20:31:51.862Z"
           },
           {
-            "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
-            "outletId": "buzznews",
+            "url": "https://www.chicagotribune.com/2026/12/03",
+            "outletId": "chicagotribune",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-22T11:10:50.633Z"
+            "firstSeenAt": "2026-12-24T06:20:23.024Z"
+          },
+          {
+            "url": "https://www.chicagotribune.com/2026/12/14",
+            "outletId": "chicagotribune",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T06:20:23.024Z"
           },
           {
             "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
@@ -597620,6 +597937,13 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-16T20:31:51.862Z"
+          },
+          {
+            "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
+            "outletId": "buzznews",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-22T11:10:50.633Z"
           },
           {
             "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
@@ -597634,7 +597958,7 @@
         "liveCount": 6,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-23T10:18:30.271Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",
@@ -608366,73 +608690,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Turn. Turning. TURNT.\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Turn. Turning. TURNT.\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Turn. Turning. TURNT.\" review fisher",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Turn. Turning. TURNT. BAM Fisher (Fishman Space) review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Turn. Turning. TURNT. BAM Fisher (Fishman Space) review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Turn. Turning. TURNT. BAM Fisher (Fishman Space) review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 15,
-        "byReason": {
-          "non-review-host": 11,
-          "ticketing-listing": 2,
-          "non-review-path": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -608446,7 +608709,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-11-24T05:16:14.882Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "turret-regional-2024",
@@ -626362,7 +626625,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T10:18:30.271Z"
+      "computedAt": "2026-12-24T06:20:23.024Z"
     },
     {
       "showId": "west-side-story-regional-2026",
@@ -640594,19 +640857,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-24T04:55:36.731Z",
+    "at": "2026-12-24T06:20:23.024Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-view-from-the-bridge-regional-2026",
-      "galileo-2026"
+      "a-view-from-the-bridge-off-broadway-2026",
+      "turn-turning-turnt-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "a-view-from-the-bridge-regional-2026",
-      "computedAt": "2026-12-23T16:51:18.838Z",
-      "ageHours": 12
+      "showId": "turn-turning-turnt-off-broadway-2026",
+      "computedAt": "2026-11-24T05:16:14.882Z",
+      "ageHours": 721
     },
     "oldestDueRowAfterRun": null
   }
