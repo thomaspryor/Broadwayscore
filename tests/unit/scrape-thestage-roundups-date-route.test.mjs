@@ -143,3 +143,24 @@ test('a related article\'s earlier datePublished (first in @graph) never reroute
   const stay = resolveProductionByPageDate({ html, show: ADO_2026, rematch: () => { throw new Error('must not rematch: own date is inside the 2026 run'); } });
   assert.equal(stay.rerouted, false);
 });
+
+// BRO-9840: the saved login being sent to an account page stops the run at the third page in a
+// row; one or two (a removed round-up redirected to the home page) must not.
+test('three account pages in a row stop the run as a dead login, two then a good page do not', async () => {
+  const accountPage = () => { throw Object.assign(new Error('account page'), { accountPage: true }); };
+  const runWith = async (n) => {
+    let calls = 0;
+    const fetchHtml = async (u) => { calls++; return calls <= n ? accountPage() : PAGES[u]; };
+    const { log, warn, error } = console;
+    Object.assign(console, { log: () => {}, warn: () => {}, error: () => {} });
+    try { return { matched: await scrapeRoundups(fetchHtml, [URL_2025, URL_2026, URL_2025, URL_2026], SHOWS, { siblings: SIBLINGS }), calls }; }
+    catch (err) { return { err, calls }; }
+    finally { Object.assign(console, { log, warn, error }); }
+  };
+  const dead = await runWith(3);
+  assert.equal(dead.err?.loginExpired, true);
+  assert.equal(dead.calls, 3);
+  const alive = await runWith(2);
+  assert.equal(alive.err, undefined);
+  assert.equal(alive.matched.length, 2);
+});

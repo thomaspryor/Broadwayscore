@@ -129,18 +129,18 @@ function tagAttr(html, tag, marker, attr) {
  * The gate and challenge pages pass through: the caller reports those. The served title is
  * never in the message: it can be a person's name and the log is public.
  */
-function roundupPageOrThrow(html, finalUrl = '') {
+function roundupPageOrThrow(html, { viaLogin = false, finalUrl = '' } = {}) {
   const title = (html.match(TITLE_RE) || [])[1] || '';
   if (ROUNDUP_NAME_RE.test(title)) return html;
   const og = tagAttr(html, 'meta', /property\s*=\s*["']og:title["']/i, 'content');
   if (ROUNDUP_NAME_RE.test(og) && TITLE_RE.test(html)) return html.replace(TITLE_RE, () => `<title>${og}</title>`);
   const rows = require('./thestage-extract').extractReviews(html, '').length;
-  if (rows === 0 && COOKIE_PROBES.thestage.accountMarker.test(html)) {
-    // Every later page would be the same: stop the run, like a dead login.
-    throw Object.assign(new Error(`THE STAGE LOGIN IS SENT TO AN ACCOUNT PAGE instead of the round-ups: ${describeAccountPage(html, finalUrl)}`), { loginExpired: true });
-  }
   const kind = classifyRoundupPage(html, rows);
   if (kind === 'gated' || kind === 'challenge') return html;
+  if (viaLogin && rows === 0 && COOKIE_PROBES.thestage.accountMarker.test(html)) {
+    // One such page can be a removed round-up sent to the home page; the scraper stops at three in a row.
+    throw Object.assign(new Error(`THE STAGE LOGIN IS SENT TO AN ACCOUNT PAGE instead of the round-ups: ${describeAccountPage(html, finalUrl)}`), { accountPage: true });
+  }
   const canonical = tagAttr(html, 'link', /rel\s*=\s*["']canonical["']/i, 'href').split(/[?#]/)[0] || 'none';
   throw new Error(`the page served is not titled as a round-up (${html.length} bytes, ${rows} rows, canonical ${canonical}, og:title ${og ? 'present' : 'missing'})`);
 }
@@ -156,7 +156,7 @@ function roundupPageOrThrow(html, finalUrl = '') {
  */
 async function fetchRoundupHtml(url, { plain, paid }) {
   const res = await plain(url);
-  if (res && typeof res.content === 'string') return roundupPageOrThrow(res.content, res.finalUrl);
+  if (res && typeof res.content === 'string') return roundupPageOrThrow(res.content, { viaLogin: true, finalUrl: res.finalUrl });
   const alt = await paid(url);
   const html = alt && alt.format === 'html' && typeof alt.content === 'string' ? alt.content : null;
   if (!html) throw new Error('plain fetch failed; the paid route returned no html');

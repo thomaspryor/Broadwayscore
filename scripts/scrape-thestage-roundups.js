@@ -219,6 +219,7 @@ const MIN_REMAINING_MS_TO_START = 150_000;
 const MAX_PAID_GATES = 3;
 
 async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null, budget = null } = {}) {
+  let accountPagesInARow = 0;
   const matched = [];
   let paidGates = 0;
   const siblingIndex = () => siblings || siblingCategoriesByShowId();
@@ -290,11 +291,13 @@ async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null, budge
       try {
         html = await fetchHtml(url);
       } catch (fetchErr) {
-        if (fetchErr.loginExpired) throw fetchErr;
+        accountPagesInARow = fetchErr.accountPage ? accountPagesInARow + 1 : 0;
+        if (accountPagesInARow >= 3) throw Object.assign(fetchErr, { loginExpired: true });
         stats.fetchErrors++;
         if (RATE_LIMIT_MS > 0) await new Promise(r => setTimeout(r, RATE_LIMIT_MS));
         throw fetchErr;
       }
+      accountPagesInARow = 0;
       // Pace every fetched page, including the ones skipped below.
       if (RATE_LIMIT_MS > 0) await new Promise(r => setTimeout(r, RATE_LIMIT_MS));
       // Dead login first: the registration gate has its own page title, so the

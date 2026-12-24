@@ -118,12 +118,20 @@ test('an account page served in place of a round-up is a failed fetch, and the l
   await assert.rejects(fetchOne('u', served(html)), (e) => /not titled as a round-up/.test(e.message) && /my-account, og/.test(e.message) && !/Jane|u=9/.test(e.message));
 });
 
-test('the saved login being sent to an account page stops the run, says what the page asks, and hides who the reader is', async () => {
-  const html = '<title>Jane Reader</title><link href="https://www.thestage.co.uk" rel="canonical"><h2>Hello Jane</h2><h2>Your devices (3)</h2><label>jane@x.org</label><button>Sign out all</button>';
-  const err = await fetchOne('u', { plain: async () => ({ content: html, finalUrl: 'https://www.thestage.co.uk/my-account/123?u=jane' }), paid: neverPaid }).catch((e) => e);
-  assert.equal(err.loginExpired, true);
-  assert.match(err.message, /path \/my-account\/\*; page says: Hello \| Your devices \| Sign out all$/);
-  assert.doesNotMatch(err.message, /jane|reader|123/i);
+// Built for BRO-9840: what The Stage serves for every article while the saved login is not honoured.
+const ACCOUNT_PAGE = '<title>My account</title><link href="https://www.thestage.co.uk" rel="canonical"><h1>Jane Reader</h1><h2>Jane Reader\u2019s devices (3)</h2><label>jane&#64;x.org</label><button>Sign out all</button>';
+
+test('the saved login being sent to an account page says what the page asks, and hides who the reader is', async () => {
+  const err = await fetchOne('u', { plain: async () => ({ content: ACCOUNT_PAGE, finalUrl: 'https://www.thestage.co.uk/my-account/jane-reader?u=jane' }), paid: neverPaid }).catch((e) => e);
+  assert.equal(err.accountPage, true);
+  assert.match(err.message, /path \/account\/\*; page mentions: devices \| sign out$/);
+  assert.doesNotMatch(err.message, /jane|reader|x\.org/i);
+});
+
+test('the paid route carries no login, so its home page is only a failed fetch', async () => {
+  const err = await fetchOne('u', { plain: async () => null, paid: async () => ({ format: 'html', content: ACCOUNT_PAGE }) }).catch((e) => e);
+  assert.equal(err.accountPage, undefined);
+  assert.match(err.message, /not titled as a round-up/);
 });
 
 test('gate, challenge and ordinary round-up pages are returned unchanged', async () => {

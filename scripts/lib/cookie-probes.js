@@ -179,24 +179,22 @@ function classifyWalledProbe({ withCookies, withoutCookies, minBody, wallMarker,
   return recognisedGate(withCookies) ? 'logged-out' : 'error';
 }
 
-/**
- * What an account page asks for, safe for a public log: headings, buttons and field labels only,
- * with the reader's name (the page's own <title>), addresses and numbers removed.
- */
+// The only words describeAccountPage may repeat. A list of allowed words, because no filter can be
+// sure to catch every form of a reader's name (BRO-9840 review).
+const ACCOUNT_WORDS = /\b(?:devices?|sessions?|limit|maximum|too many|sign out|log ?out|sign in|log ?in|remove|verify|confirm|update|complete|expired?|cancell?ed|renew|subscriptions?|subscribe|payment|billing|card|password|reset|terms|consent|preferences|newsletters?|registration|register|account|profile|details|email|address|postcode|occupation|job title|continue|save|error|captcha)\b/gi;
+
+/** What an account page asks for, safe for a public log: only words on ACCOUNT_WORDS, never other page text. */
 function describeAccountPage(html, finalUrl = '') {
   const s = String(html || '').replace(/<(script|style|noscript)\b[\s\S]*?<\/\1>/gi, ' ');
-  const plain = (x) => x.replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
-  const names = plain((s.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').toLowerCase().split(/[^\p{L}'-]+/u).filter((w) => w.length > 1);
-  const safe = (x) => x.split(' ').filter((w) => !/[@\d]/.test(w) && !names.includes(w.toLowerCase().replace(/[^\p{L}'-]/gu, ''))).join(' ');
-  const seen = [];
+  const listed = (x) => [...new Set((x.match(ACCOUNT_WORDS) || []).map((w) => w.toLowerCase()))].join(' ');
+  const seen = new Set();
   for (const m of s.matchAll(/<(h[1-4]|button|label|legend)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
-    // A greeting is dropped to its first word, in case the title is not the reader's name.
-    const t = safe(plain(m[2])).replace(/\b(hello|hi|hey|dear|welcome(?: back)?|logged in as|signed in as)\b.*$/i, '$1').slice(0, 80);
-    if (t && !seen.includes(t)) seen.push(t);
+    const t = listed(m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
+    if (t) seen.add(t);
   }
   let where = 'unknown';
-  try { where = new URL(finalUrl).pathname.replace(/[\d@][^/]*/g, '*'); } catch { /* no final address */ }
-  return `path ${where}; page says: ${seen.slice(0, 14).join(' | ') || 'nothing readable'}`;
+  try { where = new URL(finalUrl).pathname.split('/').map((p) => p && (listed(p.replace(/[-_]/g, ' ')) || '*')).join('/'); } catch { /* no final address */ }
+  return `path ${where}; page mentions: ${[...seen].slice(0, 14).join(' | ') || 'nothing recognised'}`;
 }
 
 // Anti-bot interstitials (DataDome, Cloudflare, The Times' "Verifying
