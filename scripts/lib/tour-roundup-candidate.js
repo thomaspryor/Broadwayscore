@@ -406,12 +406,16 @@ const TOUR_CANDIDATE_ROUTING = 'fix-row-2026-10-30';
  * runs. A later result replaces it, including early exits without an outcome.
  * Returns whether the candidate ledger needs saving. Mutates rows.
  */
+const STANDALONE_CAP_SKIP = 'standalone write cap reached this run';
 function applyTourCreationResults(rows, results) {
   const byKey = new Map(results.map(r => [r.candidate, r]));
   let changed = false;
   for (const c of rows) {
     const result = byKey.get(candidateKey(c));
     if (!result) continue;
+    // BRO-9382: a row that waited on the per-run write cap was never decided; stamping it 'suggest' would sort it
+    // behind undecided rows and resolve its alert with a verdict nobody reached.
+    if (!result.outcome && result.skip === STANDALONE_CAP_SKIP) continue;
     const outcome = result.outcome || 'suggest';
     const reason = result.skip || '';
     if (c.createOutcome === outcome && c.createReason === reason) continue;
@@ -459,7 +463,11 @@ function isLimitedRunVerdict(c) {
  */
 function sortForCreate(candidates) {
   const rank = c => (candidateParentId(c) ? 0 : c.needsClassification ? 2 : 1);
-  return [...candidates].sort((a, b) => rank(a) - rank(b));
+  // BRO-9382: a candidate with no decision yet goes before every decided one. The run is time-budgeted and 75 parented
+  // rows are re-decided daily, so rank-only order left the 27 undecided standalone pages (Potted Potter) behind them
+  // for weeks, and their alerts never got the verdict that resolves them. Rank still orders each group (BRO-4931).
+  const undecided = c => (c.createOutcome ? 1 : 0);
+  return [...candidates].sort((a, b) => undecided(a) - undecided(b) || rank(a) - rank(b));
 }
 
-module.exports = { supersededByPageOverride, candidateKey, candidateBaseKey, tourCandidateAlertKey, hasAmbiguousTourWork, sortForCreate, isNationalTourRoundupSlug, roundupMatchPool, isTourParentCategory, roundupDateFromSlug, roundupOnlyCandidate, hasOpenTour, candidateParentId, tourCandidateFor, recordTourCandidates, openTourCandidates, retiredTourCandidateId, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING };
+module.exports = { STANDALONE_CAP_SKIP, supersededByPageOverride, candidateKey, candidateBaseKey, tourCandidateAlertKey, hasAmbiguousTourWork, sortForCreate, isNationalTourRoundupSlug, roundupMatchPool, isTourParentCategory, roundupDateFromSlug, roundupOnlyCandidate, hasOpenTour, candidateParentId, tourCandidateFor, recordTourCandidates, openTourCandidates, retiredTourCandidateId, resolveRetiredTourCandidates, resolveStaleTourCandidateConditions, tourCandidateTitle, applyTourCreationResults, shouldRouteTourCandidate, TOUR_CANDIDATE_ROUTING };
