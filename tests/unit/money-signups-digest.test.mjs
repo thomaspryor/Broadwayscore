@@ -4,6 +4,8 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
+// The digest's board line reads a bot-written ledger; keep this test off it.
+process.env.BOARD_TARGETS_LEDGER_PATH = '/nonexistent/board-targets.jsonl';
 const { collectMoneySignups, renderMoneySignups, renderNewSignups } = require('../../scripts/lib/money-signups-digest.js');
 const { buildHtml } = require('../../scripts/send-morning-digest.js');
 const now = new Date('2026-10-27T12:00:00Z');
