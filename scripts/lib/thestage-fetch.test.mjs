@@ -99,6 +99,7 @@ test('zeroDataFailure flags a run where every fetch failed even with cached arch
   assert.match(zeroDataFailure({ pagesChecked: 0, cached: 35, reviewsExtracted: 0, fetchErrors: 12 }), /Every Stage page fetch failed/);
   assert.equal(zeroDataFailure({ pagesChecked: 3, cached: 35, reviewsExtracted: 0, fetchErrors: 12 }), null);
   assert.equal(zeroDataFailure({ pagesChecked: 0, cached: 35, reviewsExtracted: 0, fetchErrors: 0 }), null);
+  assert.match(zeroDataFailure({ pagesChecked: 1, cached: 35, reviewsExtracted: 9, fetchErrors: 57 }), /Nearly every/);
 });
 
 // BRO-9840: with the saved login every page came back with the reader's name in <title>.
@@ -118,7 +119,7 @@ test('a page whose <title> is the reader\'s name gets its own title back from og
 
 test('an account page served in place of a round-up is a failed fetch, and the log never holds its title', async () => {
   const html = '<html><head><title>Jane Reader</title><link rel="canonical" href="https://www.thestage.co.uk/my-account?u=9"></head><body>Your details</body></html>';
-  await assert.rejects(fetchOne('u', served(html)), (e) => /not a round-up/.test(e.message) && /my-account,/.test(e.message) && !/Jane|u=9/.test(e.message));
+  await assert.rejects(fetchOne('u', served(html)), (e) => /not titled as a round-up/.test(e.message) && /my-account, og/.test(e.message) && !/Jane|u=9/.test(e.message));
 });
 
 test('gate, challenge and ordinary round-up pages are returned unchanged', async () => {
@@ -127,4 +128,10 @@ test('gate, challenge and ordinary round-up pages are returned unchanged', async
     '<title>Just a moment...</title>',
     '<title>Vanya starring Andrew Scott - review round-up</title><meta property="og:title" content="Other - review round-up">',
   ]) assert.equal(await fetchOne('u', served(html)), html);
+});
+
+test('the paid route gets the same title repair, and attribute order does not matter', async () => {
+  const html = "<title>Jane Reader</title><meta content='Vanya - review round-up' property='og:title'>";
+  const out = await fetchOne('u', { plain: async () => null, paid: async () => ({ format: 'html', content: html }) });
+  assert.match(out, /<title>Vanya - review round-up<\/title>/);
 });

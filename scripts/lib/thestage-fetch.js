@@ -109,10 +109,12 @@ async function discoverRoundupUrlsPlain({ fetchImpl = fetch, log = console.log }
 
 const TITLE_RE = /<title[^>]*>([^<]*)<\/title>/i;
 const ROUNDUP_NAME_RE = /round[\s\u2010-\u2015-]*up/i;
-const metaContent = (html, prop) => {
-  const m = html.match(new RegExp(`<meta[^>]+property="${prop}"[^>]*content="([^"]*)"`, 'i'));
-  return m ? m[1] : '';
-};
+/** One attribute of the first <tag> that also carries `marker`, whatever the attribute order or quotes. */
+function tagAttr(html, tag, marker, attr) {
+  const t = (html.match(new RegExp(`<${tag}\\b[^>]*>`, 'gi')) || []).find((x) => marker.test(x));
+  const m = t && t.match(new RegExp(`\\b${attr}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, 'i'));
+  return m ? (m[1] ?? m[2]) : '';
+}
 
 /**
  * On 2026-12-24 every page fetched with the saved login had the READER's name in
@@ -120,21 +122,21 @@ const metaContent = (html, prop) => {
  * Two cases, told apart by the page itself:
  *   og:title still names the round-up -> only <title> is wrong; put the real one back,
  *     because the title guard and later reads of the archive both use it.
- *   no round-up title and no reviews  -> an account page was served in its place: a failed
- *     fetch, so a run that only gets these fails (zeroDataFailure).
+ *   no round-up title anywhere -> an account page, or one the title guard would drop unseen:
+ *     a failed fetch, so a run that mostly gets these fails (zeroDataFailure).
  * The gate and challenge pages pass through: the caller reports those. The served title is
  * never in the message: it can be a person's name and the log is public.
  */
 function roundupPageOrThrow(html) {
   const title = (html.match(TITLE_RE) || [])[1] || '';
   if (ROUNDUP_NAME_RE.test(title)) return html;
-  const og = metaContent(html, 'og:title');
-  if (ROUNDUP_NAME_RE.test(og)) return html.replace(TITLE_RE, () => `<title>${og}</title>`);
+  const og = tagAttr(html, 'meta', /property\s*=\s*["']og:title["']/i, 'content');
+  if (ROUNDUP_NAME_RE.test(og) && TITLE_RE.test(html)) return html.replace(TITLE_RE, () => `<title>${og}</title>`);
   const rows = require('./thestage-extract').extractReviews(html, '').length;
   const kind = classifyRoundupPage(html, rows);
-  if (kind !== 'empty') return html;
-  const canonical = (html.match(/<link[^>]+rel="canonical"[^>]*href="([^"?#]*)/i) || [])[1] || 'none';
-  throw new Error(`the saved login was served a page that is not a round-up (${html.length} bytes, canonical ${canonical}, og:title ${og ? 'present' : 'missing'})`);
+  if (kind === 'gated' || kind === 'challenge') return html;
+  const canonical = tagAttr(html, 'link', /rel\s*=\s*["']canonical["']/i, 'href').split(/[?#]/)[0] || 'none';
+  throw new Error(`the page served is not titled as a round-up (${html.length} bytes, ${rows} rows, canonical ${canonical}, og:title ${og ? 'present' : 'missing'})`);
 }
 
 /**
@@ -156,7 +158,7 @@ async function fetchRoundupHtml(url, { plain, paid }) {
   if (kind === 'gated' || kind === 'challenge') {
     throw Object.assign(new Error(`plain fetch failed; the paid route was served a ${kind} page`), { paidGated: true });
   }
-  return html;
+  return roundupPageOrThrow(html);
 }
 
 module.exports = {

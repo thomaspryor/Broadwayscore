@@ -578,6 +578,10 @@ function zeroDataFailure({ pagesChecked, cached, reviewsExtracted, targetShows, 
   if (!extractOnly && fetchErrors > 0 && pagesChecked === 0) {
     return `Every Stage page fetch failed (${fetchErrors} errors, 0 pages fetched): blocked or challenged.`;
   }
+  // One lucky page must not hide a run where nearly all the others failed (BRO-9840).
+  if (!extractOnly && fetchErrors >= 10 && fetchErrors > 4 * pagesChecked) {
+    return `Nearly every Stage page fetch failed (${fetchErrors} errors, ${pagesChecked} pages read).`;
+  }
   if (extractOnly) {
     return reviewsExtracted === 0 ? 'ZERO reviews extracted from the archived roundups (archive missing or template drift).' : null;
   }
