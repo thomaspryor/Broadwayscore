@@ -255,6 +255,10 @@ const VENUE_DOMAINS = new Set([
   // URLs are on this host. Venue SHOW discovery (venue-listing-discover.js)
   // does not read this list, so St. Ann's listings are still crawled.
   'stannswarehouse.org',
+  // BRO-5823: Fox Cities Performing Arts Center's own site. Its "Opening Night
+  // Patron Review: Maybe Happy Ending" is a guest write-up on the presenter's
+  // marketing pages, not criticism; it sat as an undecided provisional outlet.
+  'foxcitiespac.com',
 ]);
 
 // Theatre PR firms AND institutional press offices — announcements, not

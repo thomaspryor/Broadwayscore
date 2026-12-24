@@ -80,6 +80,11 @@ test('the St. Ann\'s Warehouse venue show page is a non-review on both the write
   assert.equal(classifyReviewUrl('https://stannswarehouse.org/show/kramer-fauci/').ok, false);
 });
 
+test('the Fox Cities PAC patron write-up is a blocked venue page (BRO-5823)', () => {
+  const { isBlockedReviewUrl } = createRequire(import.meta.url)('./domain-filters.js');
+  assert.equal(isBlockedReviewUrl('https://foxcitiespac.com/2026-27-season/opening-night-patron-review-maybe-happy-ending/'), true);
+});
+
 // BRO-7901: re-seeded stub beside a same-URL file that was already fetched/judged.
 test('a stub whose URL a sibling already fetched (even if judged wrong-production) is not stranded', () => {
   const judged = { url: URL, fullText: '', incompleteReason: 'wrong_content', wrongProduction: true, textFetchedAt: '2026-10-14T00:00:00Z' };
