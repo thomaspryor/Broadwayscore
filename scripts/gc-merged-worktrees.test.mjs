@@ -385,3 +385,46 @@ test('gc-merged-worktrees.sh: under disk pressure an idle unpinned kept worktree
     assert.ok(fs.existsSync(path.join(wt, '.next/blob')), 'fresh worktree keeps .next');
   } finally { if (sleeper) sleeper.kill(); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
+
+test('gc-merged-worktrees.sh (BRO-9646): a landed worktree kept for local inputs still loses .next under disk pressure; a possible live lease or a non-job detached HEAD keeps it', () => {
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-kept-inputs-')));
+  try {
+    const { repo, g } = fixtureRepo(tmp);
+    fs.writeFileSync(path.join(repo, '.gitignore'), '.next/\nnode_modules/\ndata/private/\n');
+    fs.mkdirSync(path.join(repo, 'data')); fs.writeFileSync(path.join(repo, 'data/tracked.json'), '{}'); // so git names data/private/, not data/
+    g('add', '-A'); g('commit', '-qm', 'ignore'); g('update-ref', 'refs/remotes/origin/main', 'HEAD');
+    const names = ['job-kept-inputs', 'job-kept-detached', 'mine-detached'];
+    const wts = Object.fromEntries(names.map((n) => [n, path.join(repo, '.claude/worktrees', n)]));
+    const old = new Date(Date.now() - 5 * 3600e3);
+    for (const n of names) {
+      if (n.endsWith('detached')) g('worktree', 'add', '-q', '--detach', wts[n], 'main');
+      else g('worktree', 'add', '-q', '-b', `job/${n}`, wts[n], 'main');
+      for (const d of ['.next', 'node_modules', 'data/private']) {
+        fs.mkdirSync(path.join(wts[n], d), { recursive: true });
+        fs.writeFileSync(path.join(wts[n], d, 'blob'), Buffer.alloc(64 * 1024));
+      }
+      const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name === '.git') continue; const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else fs.utimesSync(f, old, old); } };
+      walk(wts[n]);
+    }
+    const has = (n, d) => fs.existsSync(path.join(wts[n], d, 'blob'));
+    const leases = path.join(tmp, 'leases'); fs.mkdirSync(leases);
+    const env = { ...process.env, WORKTREE_GC_LOG: path.join(tmp, 'gc.log'), WORKTREE_GC_LOCK_DIR: path.join(tmp, 'gc.lock'),
+      WORKTREE_GC_REPOS_JSON: JSON.stringify([{ name: 'fx', path: repo, worktreeDir: '.claude/worktrees', buildArtifactDirs: [] }]),
+      WORKTREE_GC_DISK_FLOOR_GB: '0', WORKTREE_GC_HEADROOM_FLOOR_GB: '40', WORKTREE_GC_HEADROOM_FREE_GB: '10', BSC_JOB_LEASE_ROOT: leases };
+    const script = fileURLToPath(new URL('./gc-merged-worktrees.sh', import.meta.url));
+    const run = (args = []) => execFileSync('bash', [script, ...args], { env, encoding: 'utf8', timeout: 180000 });
+    const dry = run(['--dry-run']);
+    assert.match(dry, /KEEP .*job-kept-inputs — local inputs \(keeps: data\/private\/\)/);
+    for (const n of names.slice(0, 2)) { assert.match(dry, new RegExp(`WOULD-STRIP  ${n}/\\.next`)); assert.ok(has(n, '.next'), 'dry run deletes nothing'); }
+    // A half-written lease could be anyone's: it reads as live, nothing is stripped.
+    const lease = path.join(leases, 'x', 'lease.json');
+    fs.mkdirSync(path.dirname(lease)); fs.writeFileSync(lease, '{');
+    run();
+    for (const n of names) assert.ok(has(n, '.next'), `${n} keeps .next while a lease may be live`);
+    fs.rmSync(path.dirname(lease), { recursive: true });
+    const out = run();
+    for (const n of names.slice(0, 2)) { assert.match(out, new RegExp(`STRIP  ${n}/\\.next — freed .*disk pressure`)); assert.ok(!has(n, '.next')); }
+    assert.ok(has('mine-detached', '.next'), 'a detached worktree that is not a job is left alone');
+    for (const n of names) for (const d of ['node_modules', 'data/private']) assert.ok(has(n, d), `${n}/${d} kept`);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+});

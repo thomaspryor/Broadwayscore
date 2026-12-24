@@ -443,6 +443,41 @@ test('parity (BRO-9111): every gitignored public/data/ entry is a registered pre
   }
 });
 
+// What next.config.js's own modules write on every build, by module. A new
+// module there that writes files fails the test below until its output is
+// listed here and the GC knows it (BRO-9646: data/runtime/ was missed).
+const NEXT_CONFIG_WRITERS = {
+  'site-image-versions': ['data/site-image-versions.json'],
+  'runtime-json': ['data/runtime/'],
+};
+
+test('parity (BRO-9646): everything next.config.js writes during a build is disposable to the GC', () => {
+  const config = fs.readFileSync(path.join(REPO_ROOT_FOR_PARITY, 'next.config.js'), 'utf8');
+  const mods = [...new Set([...config.matchAll(/require\('\.\/scripts\/lib\/([^']+)'\)/g)].map((m) => m[1]))];
+  const lib = path.join(REPO_ROOT_FOR_PARITY, 'scripts/lib');
+  const writers = mods.filter((m) => /\b(writeFile|appendFile|copyFile|cp|rename|createWriteStream)(Sync)?\(/.test(fs.readFileSync(require.resolve(path.join(lib, m)), 'utf8')));
+  assert.deepEqual(writers.sort(), Object.keys(NEXT_CONFIG_WRITERS).sort(), 'a next.config.js module that writes files must list its output in NEXT_CONFIG_WRITERS');
+  for (const out of Object.values(NEXT_CONFIG_WRITERS).flat()) {
+    assert.equal(classifyIgnoredEntry(out, {}), 'disposable', `${out} would keep every worktree that ran a build`);
+  }
+  const { runtimeCopyFor } = require('../lib/runtime-json');
+  assert.ok(runtimeCopyFor('data/reviews.json').startsWith('data/runtime/'), 'the copies still land in data/runtime/');
+});
+
+test('gatherIgnoredInputs (BRO-9646): ignored files beside a tracked visual-qa screenshot are disposable', () => {
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-visual-qa-')));
+  FIXTURE_ROOTS.push(tmp);
+  git(tmp, 'init', '-q');
+  writeUnder(tmp, '.gitignore', '.claude/visual-qa/*\n');
+  fs.mkdirSync(path.join(tmp, '.claude/visual-qa/shots'), { recursive: true });
+  writeUnder(tmp, '.claude/visual-qa/shots/a.png', 'x');
+  git(tmp, 'add', '-f', '.claude/visual-qa/shots/a.png');
+  writeUnder(tmp, '.claude/visual-qa/last-satisfied', '{}');
+  const items = gatherIgnoredInputs(tmp, null);
+  assert.deepEqual(items.map((i) => i.entry), ['.claude/visual-qa/last-satisfied'], 'git lists the file, not the folder');
+  assert.equal(decideIgnoredInputs(items).safe, true);
+});
+
 test('parity: every file setup-local-data.sh copies into data/ is a known setup copy', () => {
   const src = fs.readFileSync(SETUP_SCRIPT, 'utf8');
   for (const arr of ['COPY_FILES', 'GENERATED_FILES']) {

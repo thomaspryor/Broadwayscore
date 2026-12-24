@@ -67,11 +67,16 @@ const DISPOSABLE_PATTERNS = [
   /^\.expo\/$/,
   /^dist\/$/,
   /^(test-results|playwright-report)\/$/,
-  /^\.claude\/visual-qa\/$/,
+  // Prefix, not the bare folder: once a screenshot in it is tracked, git lists
+  // the ignored files there one by one (last-satisfied pinned BRO-9137, BRO-9646).
+  /^\.claude\/visual-qa\//,
   /(^|\/)\.cache\/$/,
   /(^|\/)__pycache__\/$/,
   /^(tsconfig\.tsbuildinfo|next-env\.d\.ts|expo-env\.d\.ts)$/,
   /^data\/site-image-versions\.json$/, // rewritten by next.config.js on every build/dev start
+  // BRO-9646: minified copies runtime-json/index.js rewrites on every build;
+  // they pinned the landed BRO-9872 worktree (6 GB) on 2026-12-24.
+  /^data\/runtime\/$/,
   /^data\/audit\/[^/].*[^/]$/, // ignored audit ledgers/logs (same class is_safe_dirty allows)
   // BRO-9156: Linear API usage diagnostics. linear-usage-ledger.js now writes
   // only to the MAIN checkout; worktree copies are pre-anchoring leftovers.

@@ -523,6 +523,16 @@ maybe_strip() {
   return 0
 }
 
+# BRO-9646: a landed worktree kept only because an ignored file might be real
+# still loses its build output, by maybe_strip's rules. Without this, each new
+# unrecognised ignored path pinned a whole .next (3.8GB, four recurrences). The
+# lease is re-checked here because the inputs probe before it can take a minute;
+# the empty pin makes maybe_strip probe a fresh one.
+strip_kept_landed() {
+  lease_still_clear "$1" && maybe_strip "$1" ""
+  return 0
+}
+
 # BRO-9654: swap a kept worktree's tracked public/ + data/ files for APFS
 # clones of the main checkout's byte-identical copies (~1.5 GiB per full
 # worktree). Contents never change, so nothing can be lost; the helper itself
@@ -1000,6 +1010,7 @@ flush() {
       path="" branch=""; return
     fi
     log "SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — detached HEAD, leaving alone"
+    case "$(basename "$path")" in job-*) [ "$is_locked" = "1" ] || strip_kept_landed "$path" ;; esac
     skipped=$((skipped+1)); path="" branch=""; return
   fi
   # Leave worktrees owned by notion-action-poll.js alone. It creates
@@ -1229,6 +1240,7 @@ flush() {
   fi
   if ! worktree_inputs_safe "$path"; then
     log "KEEP  [$CURRENT_REPO_NAME] $(basename "$path") — local inputs ${LAST_INPUTS_REASON:-or probe unavailable}"
+    strip_kept_landed "$path"
     kept=$((kept+1)); path="" branch=""; return
   fi
   if [ "$DRY_RUN" = "1" ]; then
