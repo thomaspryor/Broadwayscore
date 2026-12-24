@@ -22,9 +22,23 @@ function titleVenueKey(show) {
   return n(show.title) + '|' + n(show.venue);
 }
 
+const DAY = 86400000;
+/**
+ * Same title and venue, but is it the same run? A return years later is its own
+ * production (BRO-9879). Unknown dates count as the same run. Mirrors isSameRun
+ * in src/lib/run-choice.ts, which the website and app apply to the result.
+ */
+function sameRunDates(show, diaryRow) {
+  const from = Date.parse(show.openingDate || '');
+  const opened = Date.parse(diaryRow.openingDate || '');
+  if (Number.isNaN(from) || Number.isNaN(opened)) return true;
+  const closed = Date.parse(show.closingDate || '');
+  return opened >= from - 120 * DAY && (Number.isNaN(closed) || opened <= closed + 30 * DAY);
+}
+
 /**
  * Productions in shows.json whose id is not in the mobile feed and that no diary
- * row already covers (by id, or by title + venue: Mezzanine rows carry their own
+ * row already covers (by id, or by title + venue + run dates: Mezzanine rows carry their own
  * ids, so id alone listed e.g. Waitress at the Barrymore twice).
  * `diaryShows` is the diary row objects (id, title, venue).
  */
@@ -32,8 +46,13 @@ function catalogueGapShows(shows, feedIds, diaryShows) {
   const feed = feedIds instanceof Set ? feedIds : new Set(feedIds);
   const diary = diaryShows || [];
   const diaryIds = new Set(diary.map(d => d.id));
-  const diaryKeys = new Set(diary.map(titleVenueKey).filter(k => k !== '|'));
-  return shows.filter(s => s && s.id && !feed.has(s.id) && !diaryIds.has(s.id) && !diaryKeys.has(titleVenueKey(s)));
+  const byKey = new Map();
+  for (const d of diary) {
+    const key = titleVenueKey(d);
+    if (key !== '|') byKey.set(key, [...(byKey.get(key) || []), d]);
+  }
+  const covered = s => (byKey.get(titleVenueKey(s)) || []).some(d => sameRunDates(s, d));
+  return shows.filter(s => s && s.id && !feed.has(s.id) && !diaryIds.has(s.id) && !covered(s));
 }
 
 function posterOf(show) {
@@ -53,6 +72,8 @@ function toSearchEntry(show) {
   const venue = cleanDiaryVenue(show.venue);
   if (venue) entry.venue = venue;
   if (show.openingDate) entry.od = show.openingDate;
+  // Import matching needs the end of the run too (BRO-9879).
+  if (show.closingDate) entry.cd = show.closingDate;
   if (show.category && show.category !== 'broadway') entry.category = show.category;
   return entry;
 }

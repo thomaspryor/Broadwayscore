@@ -14,6 +14,12 @@ test('catalogueGapShows keeps only shows missing from feed and diary', () => {
   assert.deepEqual(catalogueGapShows(shows, ['a'], diary).map(s => s.id), ['c']);
 });
 
+test('a return to the same theater years later is not covered by the earlier diary row (BRO-9879)', () => {
+  const at = { title: 'Heathers', venue: 'The Other Palace' };
+  const shows = [{ id: 'h-2018', ...at, openingDate: '2018-06-19', closingDate: '2018-08-04' }, { id: 'h-2021', ...at, openingDate: '2021-11-25', closingDate: '2023-09-03' }];
+  assert.deepEqual(catalogueGapShows(shows, [], [{ id: 'mz', ...at, openingDate: '2018-06-09' }]).map(s => s.id), ['h-2021']);
+});
+
 test('rows carry the fields the picker and diary page read', () => {
   const show = { id: 'x-2025', title: 'X', slug: 'x-2025', venue: 'Palace Theatre', status: 'closed',
     category: 'west-end', openingDate: '2025-01-02', images: { poster: '/images/shows/x-2025/poster.webp' } };

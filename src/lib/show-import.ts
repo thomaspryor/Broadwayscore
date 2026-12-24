@@ -8,6 +8,7 @@
  * input step in the modal; the pipeline doesn't change.
  */
 import { getSupabaseClient } from '@/lib/supabase';
+import { latestPossibleDates, type ImportMarket } from '@/lib/run-choice';
 import { sanitizeRating } from '@/lib/rating';
 import { isIsoCalendarDate, localToday } from '@/lib/date-utils';
 
@@ -20,6 +21,10 @@ export interface RawImportEntry {
   /** Original source-scale score for preview display (Show Score 0–100). */
   sourceScore: number | null;
   date: string | null; // YYYY-MM-DD
+  /** Hints for telling same-title productions apart (run-choice.ts). */
+  notAfter?: string | null;
+  market?: ImportMarket | null;
+  productionYear?: number | null;
   reviewText: string | null;
   kind: 'diary' | 'watchlist';
   listName?: string;
@@ -67,6 +72,8 @@ interface ShowScoreProxyResponse {
     sourceScore: number | null;
     reviewText: string | null;
     dateSeen: string | null;
+    market?: ImportMarket | null;
+    productionYear?: number | null;
   }>;
   unparsed?: number;
   truncated?: boolean;
@@ -110,7 +117,10 @@ export async function acquireFromShowScore(profileInput: string): Promise<Import
 
   // Rows with an unreadable score are excluded here — the `unparsed` notice
   // tells the user how many were skipped (never silently guess a rating).
+  // Show Score lists newest first, so an undated row still has a latest possible date.
+  const latest = latestPossibleDates((data.reviews || []).map((r) => ({ date: r.dateSeen })));
   const entries: RawImportEntry[] = (data.reviews || [])
+    .map((r, i) => ({ ...r, notAfter: latest[i] }))
     .filter((r) => r.rating !== null)
     .map((r) => ({
       title: r.title,
@@ -120,6 +130,9 @@ export async function acquireFromShowScore(profileInput: string): Promise<Import
       rating: sanitizeRating(r.rating as number) || null,
       sourceScore: r.sourceScore,
       date: r.dateSeen,
+      notAfter: r.notAfter,
+      market: r.market ?? null,
+      productionYear: r.productionYear ?? null,
       reviewText: r.reviewText,
       kind: 'diary',
     }));
