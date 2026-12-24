@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-we-unlisted",
   "planId": "dbeee077-fbcb-4dcb-909a-5a4776c7d052",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T22:05:00.000Z",
   "submitter": {
     "name": null,
@@ -353,5 +353,74 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-24T23:10:11.453Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-the-musical-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-the-musical-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added everybodys-talking-about-jamie-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-lightning-thief-the-percy-jackson-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cruel-intentions-the-90s-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added babies-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added company-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sister-act-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-chorus-line-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-spongebob-musical-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added shrek-the-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bring-it-on-the-musical-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added chicago-west-end-2018"
+    }
+  ],
+  "executedIn": "ci"
 }
