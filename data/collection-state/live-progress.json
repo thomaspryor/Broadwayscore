@@ -1,45 +1,21 @@
 {
-  "updatedAt": "2026-12-24T01:33:01.432Z",
-  "processed": 207,
-  "failed": 122,
-  "successRate": "62.9%",
+  "updatedAt": "2026-12-24T01:46:28.825Z",
+  "processed": 234,
+  "failed": 142,
+  "successRate": "62.2%",
   "tierBreakdown": {
-    "playwright": 126,
+    "playwright": 145,
     "amp": 2,
     "browserbase": 9,
     "directCookies": 4,
-    "scrapingdog": 21,
+    "scrapingdog": 24,
     "scrapingbee": 0,
     "brightdata": 5,
-    "archiveToday": 9,
-    "archive": 52
+    "archiveToday": 13,
+    "archive": 59
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 7,
   "recentActivity": [
-    {
-      "t": "2026-12-23T23:32:33.926Z",
-      "event": "bb-session",
-      "session": "e2142cb3",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-23T23:38:15.317Z",
-      "event": "bb-session",
-      "session": "5e3444c4",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-23T23:53:53.486Z",
-      "event": "bb-session",
-      "session": "6f5f1bcf",
-      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
-    },
-    {
-      "t": "2026-12-24T00:18:05.593Z",
-      "event": "bb-session",
-      "session": "44974460",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
     {
       "t": "2026-12-24T00:18:05.872Z",
       "event": "bb-cookie-inject",
@@ -92,10 +68,66 @@
       "domain": "northjersey.com"
     },
     {
-      "t": "2026-12-24T01:32:39.489Z",
+      "t": "2026-12-24T01:25:38.461Z",
       "event": "bb-session",
-      "session": "ff407c38",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+      "session": "6a46957c",
+      "url": "https://www.ft.com/content/793deb01-35f9-40f5-9ac4-36bcd4354dfa?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-24T01:25:38.758Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    },
+    {
+      "t": "2026-12-24T01:27:33.110Z",
+      "event": "bb-session",
+      "session": "9f04a140",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-24T01:28:22.963Z",
+      "event": "bb-session",
+      "session": "10db1cee",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-24T01:28:40.818Z",
+      "event": "bb-session",
+      "session": "9a899c7b",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-24T01:28:41.081Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-24T01:29:38.771Z",
+      "event": "bb-session",
+      "session": "3b3bf03b",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-24T01:30:42.072Z",
+      "event": "bb-session",
+      "session": "2ee65e94",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-24T01:30:42.360Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-24T01:30:58.317Z",
+      "event": "bb-session",
+      "session": "8a8413f9",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-24T01:30:58.552Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
