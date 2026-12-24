@@ -461,6 +461,8 @@ function flaggedSlotSupersededBy(existing, incoming, show) {
   // dated LATER than it (both dates required), so two non-review pieces by one critic can never swap each
   // other back and forth on re-ingest (BRO-8830). Human-held slots never move.
   if (nonReviewPiece) {
+    // Only the same NAMED critic's review: an unresolved byline proves nothing about who wrote it (BRO-3182).
+    if (incoming.criticNamed !== true) return false;
     if (nonReviewSlotHumanHeld(existing)) return false;
     const { toDateMs } = require('./date-utils');
     const inMs = incoming.publishDate ? toDateMs(incoming.publishDate) : NaN;

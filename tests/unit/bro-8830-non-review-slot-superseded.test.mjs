@@ -141,3 +141,8 @@ test('writer: re-ingesting the old preview url after the supersede leaves the re
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('an unresolved incoming byline never retires a non-review slot (BRO-3182)', () => {
+  assert.equal(flaggedSlotSupersededBy(PREVIEW, { url: REVIEW_URL, publishDate: '2026-11-07', criticNamed: false }, SHOW), false);
+  assert.equal(flaggedSlotSupersededBy(PREVIEW, { url: REVIEW_URL, publishDate: '2026-11-07' }, SHOW), false, 'criticNamed missing = not named');
+});
