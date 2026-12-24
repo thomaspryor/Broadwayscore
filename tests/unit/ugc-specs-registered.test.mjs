@@ -21,14 +21,24 @@ export function ugcIgnoredSpecs(src) {
   assert.ok(start >= 0, 'playwright.config.ts no longer has a RUN_UGC_TESTS testIgnore block; update this guard');
   const end = src.indexOf(']),', start);
   assert.ok(end > start, 'could not find the end of the UGC testIgnore block');
-  return [...src.slice(start, end).matchAll(/'\*\*\/([a-z0-9-]+)\*'/g)].map((m) => m[1]);
+  const block = src.slice(start, end);
+  const literals = [...block.matchAll(/(['"`])([^'"`\n]*)\1/g)].map((m) => m[2]).filter((l) => l.includes('*') || l.includes('/'));
+  const names = [];
+  for (const l of literals) {
+    const m = /^\*\*\/([a-z0-9-]+)\*$/.exec(l);
+    assert.ok(m, `unrecognised testIgnore entry '${l}': use the form '**/name*' so this guard can read it`);
+    names.push(m[1]);
+  }
+  return names;
 }
 
 export function missingFromWorkflow(names, yml, specFiles) {
   return names.filter((n) => {
     const files = specFiles.filter((f) => f.startsWith(n) && f.endsWith('.spec.ts'));
     if (files.length === 0) return false; // stale ignore entry, nothing to register
-    return !files.every((f) => yml.includes(`tests/e2e/${f}`));
+    // Registered = the path is an argument line of a playwright command, not any mention.
+    const argLine = (f) => yml.split('\n').some((l) => new RegExp(`^\\s*(npx playwright test\\b.*)?tests/e2e/${f.replace(/\./g, '\\.')}(\\s|\\\\|$)`).test(l));
+    return !files.every(argLine);
   });
 }
 
@@ -48,5 +58,9 @@ test('the guard catches an unregistered spec (red-then-green)', () => {
   const yml = 'npx playwright test tests/e2e/my-shows-mock.spec.ts';
   const files = ['edge-case-explorer.spec.ts', 'my-shows-mock.spec.ts'];
   assert.deepEqual(missingFromWorkflow(names, yml, files), ['edge-case-explorer']);
-  assert.deepEqual(missingFromWorkflow(names, yml + ' tests/e2e/edge-case-explorer.spec.ts', files), []);
+  assert.deepEqual(missingFromWorkflow(names, yml + ' \\\n            tests/e2e/edge-case-explorer.spec.ts \\', files), []);
+});
+
+test('an echo or name mentioning a spec path does not count as registered', () => {
+  assert.deepEqual(missingFromWorkflow(['a-spec'], '  run: echo tests/e2e/a-spec.spec.ts', ['a-spec.spec.ts']), ['a-spec']);
 });

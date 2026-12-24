@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'tests/e2e/**'
       - 'playwright.config.ts'
+      - '.github/workflows/test-ugc.yml'
   workflow_dispatch:
     inputs:
       update_snapshots:
@@ -233,10 +234,11 @@ jobs:
           for i in $(seq 1 30); do
             if curl -s http://localhost:3456 > /dev/null 2>&1; then
               echo "Server ready"
-              break
+              exit 0
             fi
             sleep 2
           done
+          echo "Server did not start in 60s"; exit 1
 
       - name: Run signed-in save tests
         run: |
