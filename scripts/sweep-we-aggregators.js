@@ -26,7 +26,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { titleMatchWords, textHasWord } = require('./lib/title-word-match');
 const cheerio = require('cheerio');
-const { matchTitleToShow, loadShows } = require('./lib/show-matching');
+const { matchTitleToShow, loadShows, buildSiblingCategoriesFromShows } = require('./lib/show-matching');
 const { normalizeOutlet, normalizeCritic, findExistingReviewFile } = require('./lib/review-normalization');
 const { resolveUrlEditionOutletId } = require('./lib/outlet-canonicalize');
 const { isAggregatorPageUrl } = require('./lib/review-slot-guards');
@@ -43,7 +43,7 @@ const { extractReviews: extractStageReviews } = require('./scrape-thestage-round
 // SERP for per-show aggregator discovery
 const { discoverCorrectUrl } = require('./lib/url-discovery');
 const { preflightCredits } = require('./lib/credit-preflight');
-const { verifyAggregatorUrl } = require('./lib/show-match-verifier');
+const { sweepPageVerdict } = require('./lib/sweep-page-verdict');
 const { fetchPage } = require('./lib/scraper');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -317,7 +317,15 @@ function bumpUrlGuessTier(aggregator, tier, showId) {
   }
 }
 
-// Run verifyAggregatorUrl against a fetched aggregator URL + html. Reject
+// Memoized same-title sibling index for the archive guard inside sweepPageVerdict().
+let _siblingCategoriesCache = null;
+function siblingCategoriesByShowId() {
+  if (!_siblingCategoriesCache) _siblingCategoriesCache = buildSiblingCategoriesFromShows(loadShows());
+  return _siblingCategoriesCache;
+}
+
+// Run sweepPageVerdict (verifyAggregatorUrl, plus the archive audit's own
+// guard) against a fetched aggregator URL + html. Reject
 // rows that don't match the show — Stage Cuckoo's-Nest trap is the canary.
 // Returns true if the page is accepted, false otherwise (and logs the
 // rejection reason + bumps the rejectedByVerifier counter).
@@ -329,23 +337,18 @@ function verifyPage(aggregator, url, html, show) {
     bumpUrlGuessTier(aggregator, 'rejectedByVerifier', show.id);
     return false;
   }
-  const result = verifyAggregatorUrl({
-    url,
-    html,
-    show: {
-      id: show.id,
-      title: show.title,
-      venue: show.venue,
-      openingDate: show.openingDate,
-      category: show.category,
-    },
+  const verdict = sweepPageVerdict({
+    aggregator, url, html, show, siblingCategories: siblingCategoriesByShowId()[show.id],
   });
-  if (!result.isValid) {
-    console.log(`  [${aggregator}] verifier rejected ${url} — ${result.rejectReason}`);
+  if (!verdict.ok) {
+    console.log(`  [${aggregator}] ${verdict.by} rejected ${url} — ${verdict.reason}`);
     bumpUrlGuessTier(aggregator, 'rejectedByVerifier', show.id);
-    appendNeedsHumanReview({
-      aggregator, showId: show.id, url, rejectReason: result.rejectReason, signals: result.signals,
-    });
+    // The archive guard is the audit's own deterministic check: nothing to review by hand.
+    if (verdict.by === 'verifier') {
+      appendNeedsHumanReview({
+        aggregator, showId: show.id, url, rejectReason: verdict.reason, signals: verdict.signals,
+      });
+    }
     return false;
   }
   return true;
@@ -1404,4 +1407,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { writeReview, writePageRows, CAN_RENDER, RENDER_TIERS };
+module.exports = { writeReview, writePageRows, verifyPage, CAN_RENDER, RENDER_TIERS };
