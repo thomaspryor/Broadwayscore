@@ -5,6 +5,8 @@
  * into every page's first-load JS cost /show/[slug] about 7kB gzip.
  * show-import.ts re-exports them for the import flow.
  */
+import { isSameRun } from '@/lib/run-choice';
+
 // ---------------------------------------------------------------------------
 // Diary catalog merge (shared by ImportShows matching + the My Shows Add-show
 // search dropdown — one merge implementation, two consumers).
@@ -20,6 +22,8 @@ export interface DiarySearchEntry {
   venue?: string;
   city?: string;
   od?: string;
+  /** Closing date: only on rows that come from shows.json (catalogue-search-gap.js). */
+  cd?: string;
   category?: string;
   /** Multi-production groups (same title, distinct venues) — expanded into
    *  individual entries below rather than kept as one ambiguous row. */
@@ -30,6 +34,8 @@ interface MergeableShow {
   id: string;
   title: string;
   venue?: string;
+  od?: string;
+  cd?: string;
 }
 
 /**
@@ -48,28 +54,32 @@ export function mergeDiaryShows<T extends MergeableShow>(baseShows: T[], diarySh
   // catalog from search (ship-check finding, 2026-07-14). Each diary entry
   // already has a unique Mezzanine id, so diary-vs-diary "duplicates" are
   // left in — collapsing them isn't this function's job.
-  const baseVenues = new Map<string, Set<string>>();
+  const byTitle = new Map<string, T[]>();
   for (const s of baseShows) {
     const key = s.title.toLowerCase();
-    if (!baseVenues.has(key)) baseVenues.set(key, new Set());
-    if (s.venue) baseVenues.get(key)!.add(s.venue.toLowerCase());
+    const bucket = byTitle.get(key);
+    if (bucket) bucket.push(s);
+    else byTitle.set(key, [s]);
   }
+  // BRO-9879: compare the building, not the spelling ("The Bridge Theatre"), and
+  // keep a different run at the same theater (Heathers at The Other Palace, 2018 and 2021).
+  const covered = (sameTitle: T[] | undefined, venue: string, od?: string) =>
+    !!sameTitle?.some(b => isSameRun({ venue: b.venue, openingDate: b.od, closingDate: b.cd }, { venue, openingDate: od }));
   for (const s of diaryShows) {
-    const titleLower = s.title.toLowerCase();
-    const baseSet = baseVenues.get(titleLower);
+    const sameTitle = byTitle.get(s.title.toLowerCase());
     if (s.prods) {
       for (const p of s.prods) {
         const venue = p.v || '';
-        if (venue && !baseSet?.has(venue.toLowerCase())) {
+        if (venue && !covered(sameTitle, venue)) {
           merged.push({ id: p.id, title: s.title, slug: p.id, status: s.status || 'closed', venue, category: p.cat, city: p.ci, dy: true } as unknown as T);
         }
       }
       continue;
     }
     // Skip if no venue to differentiate, and title already exists in the base catalog
-    if (!s.venue && baseSet) continue;
+    if (!s.venue && sameTitle) continue;
     // Skip if same venue already covered by a scored base-catalog show
-    if (s.venue && baseSet?.has(s.venue.toLowerCase())) continue;
+    if (s.venue && covered(sameTitle, s.venue, s.od)) continue;
     merged.push(s as unknown as T);
   }
   return merged;

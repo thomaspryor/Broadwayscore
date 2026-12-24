@@ -21,7 +21,7 @@
  * a human approval can (no closing date yet, no review signal found).
  */
 
-const { normalizeTitle } = require('./title-match');
+const { normalizeTitle, foldDiacritics } = require('./title-match');
 const { titlesMatch } = require('./title-normalization');
 const { venuesMatch } = require('./deduplication');
 const { isWestEndVenue, isOffWestEndProducingHouse, normalizeVenueName } = require('./venue-classification');
@@ -154,6 +154,43 @@ function signalMatchesListing(signal, listing) {
   return true;
 }
 
+/** Words two catalogues add or drop when naming one London theatre. */
+const VENUE_FILLER = new Set(['the', 'at', 'of', 'london', 'theatre', 'theater', 'centre', 'center', 'regents', 'park', 'marble', 'arch']);
+const venueCore = v => foldDiacritics(v).toLowerCase().replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(w => w && !VENUE_FILLER.has(w)).join(' ');
+
+/**
+ * The diary catalogue's spelling of a listing's venue: "Barbican Theatre" is the
+ * listings' "Barbican Centre", "Regent's Park Open Air Theatre" their "Open Air
+ * Theatre", "The Arts at Marble Arch" their "Arts Theatre" (BRO-9879). Only
+ * safe next to a title and start-date match, so it stays out of venuesMatch.
+ */
+function diaryVenueAgrees(diaryVenue, listingVenue) {
+  if (signalVenueAgrees(diaryVenue, listingVenue)) return true;
+  const core = venueCore(diaryVenue || '');
+  return core !== '' && core === venueCore(listingVenue || '');
+}
+
+/** Theatregoer ratings in the diary catalogue that prove a London run was a major one (BRO-9879). */
+const MIN_AUDIENCE_RATINGS = 50;
+
+/**
+ * 'audience-<ratings>' when the diary catalogue (diary-shows.json) holds this London run with enough
+ * ratings, else null. WOS review titles and Olivier nominations miss runs hundreds of people logged
+ * (Grease 2023, Kiss Me, Kate 2024, Jesus Christ Superstar 2019), so readers could log them but found no page.
+ */
+function audienceSignal(listing, diaryShows) {
+  const start = Date.parse(listing.previewsStartDate || listing.openingDate || '');
+  if (Number.isNaN(start)) return null;
+  let best = 0;
+  for (const d of diaryShows || []) {
+    if (d.city !== 'London' || !(d.audienceRatingsCount >= MIN_AUDIENCE_RATINGS) || d.audienceRatingsCount <= best) continue;
+    const opened = Date.parse(d.openingDate || '');
+    if (Number.isNaN(opened) || Math.abs(opened - start) > 45 * 86400000) continue;
+    if (titlesMatch(d.title, listing.title) && diaryVenueAgrees(d.venue, listing.venue)) best = d.audienceRatingsCount;
+  }
+  return best ? `audience-${best}` : null;
+}
+
 /**
  * @param {{title: string, venue: string|null, previewsStartDate?: string|null, openingDate?: string|null,
  *          closingDate?: string|null, genres?: string[], signals?: string[], season: string}} candidate
@@ -180,7 +217,7 @@ function decideWeHistoricalPromotion(candidate, opts = {}) {
   const runStart = candidate.previewsStartDate || start;
   const runDays = (Date.parse(candidate.closingDate) - Date.parse(runStart)) / 86400000;
   if (!(runDays >= MIN_RUN_DAYS)) return no(`run of ${Math.round(runDays)} days < ${MIN_RUN_DAYS}`, true);
-  if (!(candidate.signals || []).length) return no('no review signal (WOS review, Olivier nomination)', false);
+  if (!(candidate.signals || []).length) return no('no review signal (WOS review, Olivier nomination, diary ratings)', false);
   return { promotable: true, persistent: true, reason: `signals: ${candidate.signals.join(', ')}` };
 }
 
@@ -194,5 +231,6 @@ module.exports = {
   venueFamily,
   recordsAgree,
   signalMatchesListing,
+  audienceSignal,
   decideWeHistoricalPromotion,
 };
