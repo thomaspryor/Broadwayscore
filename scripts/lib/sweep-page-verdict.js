@@ -27,17 +27,7 @@ const ARCHIVE_SOURCE = { thestage: 'thestage-roundups' };
  * @returns {{ok:boolean, by:('verifier'|'archive-guard'|null), reason:(string|null), signals?:object}}
  */
 function sweepPageVerdict({ aggregator, url, html, show, siblingCategories }) {
-  const v = verifyAggregatorUrl({
-    url,
-    html,
-    show: {
-      id: show.id,
-      title: show.title,
-      venue: show.venue,
-      openingDate: show.openingDate,
-      category: show.category,
-    },
-  });
+  const v = verifyAggregatorUrl({ url, html, show });
   if (!v.isValid) return { ok: false, by: 'verifier', reason: v.rejectReason, signals: v.signals };
   if (SOURCES.includes(ARCHIVE_SOURCE[aggregator] || aggregator)) {
     const c = checkArchiveCategory(html, show, siblingCategories);
