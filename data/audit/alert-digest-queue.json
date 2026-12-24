@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "conditionKey": "404-watch:null-slug",
+    "title": "Visitors may be landing on missing pages from broken links",
+    "description": "Missing-page requests were seen for addresses with \"null\" or \"undefined\" in them (likely a link built from a missing value, though a bot can request these directly). Pages affected: /show/[slug].\n\n/show/undefined (2 hits)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51476378466",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-24T00:51:46.399Z"
+  }
+]
