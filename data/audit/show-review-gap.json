@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-24T19:43:21.162Z",
+  "generatedAt": "2026-12-24T20:47:21.803Z",
   "windowDays": 1095,
-  "targets": 35,
-  "auditedThisRun": 35,
-  "carriedForward": 3216,
+  "targets": 15,
+  "auditedThisRun": 15,
+  "carriedForward": 3239,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 717,
-    "missingCurrentRun": 1854,
+    "missingCurrentRun": 1871,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 896,
+    "totalFlaggedMisses": 895,
     "totalRecoverable": 42,
     "totalRecovered": 124,
     "humanExcluded": 61,
-    "automatedExcluded": 933,
+    "automatedExcluded": 932,
     "automatedExcludedListed": 732,
-    "priorProductionCitations": 9817
+    "priorProductionCitations": 9889
   },
   "results": [
     {
@@ -90396,179 +90396,36 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [
-        "https://stageraw.com/bobs-holiday-office-party-6/",
-        "https://www.theatreinla.com/bobs-holiday-office-party",
-        "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
-        "https://stageraw.com/bobs-holiday-office-party-turns-26"
-      ],
-      "dirFiles": 1,
-      "dirClean": 1,
-      "inReviewsJson": 1,
-      "missing": [
-        {
-          "url": "https://www.theatreinla.com/bobs-holiday-office-party",
-          "host": "theatreinla.com",
-          "knownOutletId": "theatreinla",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Bob's Holiday Office Party\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Bob's Holiday Office Party\" review zephyr",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Bob's Holiday Office Party Zephyr Theatre, Hollywood, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 3,
-          "aggregator-internal-nav": 1,
-          "tag-index-page": 1,
-          "roundup-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
-          "host": "lajournal.co",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2022-12-07"
-        }
-      ],
-      "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.theatreinla.com/bobs-holiday-office-party",
-          "host": "theatreinla.com",
-          "outletId": "theatreinla",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theatreinla.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "theatreinla",
-            "outlet": "theatreinla",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.theatreinla.com/bobs-holiday-office-party"
-          }
-        ],
+        "verdict": "no-census-yet",
+        "missing": [],
         "suppressedMissing": [],
-        "candidates": [
-          {
-            "url": "https://stageraw.com/bobs-holiday-office-party-6/",
-            "outletId": "stageraw.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T23:47:38.742Z"
-          },
-          {
-            "url": "https://stageraw.com/bobs-holiday-office-party-turns-26",
-            "outletId": "stageraw.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T23:47:38.742Z"
-          },
-          {
-            "url": "https://www.theatreinla.com/bobs-holiday-office-party",
-            "outletId": "theatreinla",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-23T23:47:38.742Z"
-          }
-        ],
+        "candidates": [],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://lajournal.co/l-a-play-review-bobs-holiday-office-party",
-            "host": "lajournal.co",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 1,
-        "candidateCount": 2
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "body-count-off-broadway-2026",
@@ -217544,6 +217401,724 @@
       "computedAt": "2026-11-09T02:40:42.723Z"
     },
     {
+      "showId": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+      "title": "Hairspray",
+      "openingDate": "2026-12-21",
+      "status": "open",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray",
+        "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+      ],
+      "aggregatorListedUrls": [
+        "https://theartsdesk.com/film/hairspray-london-coliseum-review-brighter-and-more-welcome-ever",
+        "https://www.britishtheatreguide.info/reviews/hairspray-rev",
+        "https://www.dailymail.co.uk/tvshowbiz/article-9747023/Patrick-Marmion-Hairspray-Michael-Ball-wow-crowd-Coliseum-London.html",
+        "https://www.standard.co.uk/culture/theatre/hairspray-london-coliseum-review-michael-ball-marisha-wallace-drag-b943347.html",
+        "https://inews.co.uk/culture/hairspray-london-coliseum-review-michael-ball-ednas-high-heels-1081514",
+        "https://www.londontheatre.co.uk/reviews/review-hairspray-starring-michael-ball-at-the-london-coliseum",
+        "https://www.thestage.co.uk/long-reviews/hairspray-2021",
+        "https://www.telegraph.co.uk/theatre/what-to-see/hairspray-london-coliseum-review-dodgy-racial-politics-les-dennis/",
+        "https://www.thetimes.co.uk/article/hairspray-review-enormous-fun-with-michael-ball-and-les-dennis-leading-the-way-jjk0lwrt0",
+        "https://theatreweekly.com/review-hairspray-the-musical-at-the-london-coliseum/",
+        "https://www.theupcoming.co.uk/2021/06/30/hairspray-at-london-coliseum-theatre-review/",
+        "http://www.latimes.com/entertainment/tv/la-et-st-hairspray-live-review-20161208-story.html",
+        "http://nypost.com/2016/12/08/hairspray-was-the-best-tv-musical-so-far/",
+        "http://www.usatoday.com/story/life/tv/2016/12/07/review-hairspray-live-nbc-robert-bianco/95104776/",
+        "http://www.stltoday.com/news/national/review-hairspray-live-pushes-the-boundaries-and-wins-big/article_2bc54b6a-8879-5996-bde6-b4de95c6f725.html",
+        "http://deadline.com/2016/12/hairspray-live-review-1201866323/",
+        "https://www.avclub.com/tvclub/exuberant-hairspray-live-offers-light-darkness-247101",
+        "http://www.nytimes.com/2016/12/08/arts/television/review-hairspray-live.html",
+        "http://www.hollywoodreporter.com/review/hairspray-live-953980",
+        "http://variety.com/2016/tv/reviews/tv-review-hairspray-live-jennifer-hudson-ariana-grande-1201936567/",
+        "http://variety.com/t/hairspray-live/",
+        "http://variety.com/t/nbc/",
+        "http://www.newsday.com/entertainment/tv/hairspray-live-review-despite-much-primping-tv-musical-falls-flat-1.12719759",
+        "http://time.com/4594716/review-hairspray-live-nbc/",
+        "http://hollywoodlife.com/2016/12/07/hairspray-live-review-ariana-grande-derek-hough/",
+        "https://thirdcoastreview.com/stages/2026/12/21/review-music-theater-works-hairspray",
+        "https://evanstonroundtable.com/2026/12/20/theater-review-hairspray-music-theater-works/",
+        "https://aroundthetownchicago.com/theatre-reviews/hairspray-3",
+        "https://chicagoreader.com/performing-arts/hairspray-music-theater-works",
+        "https://aroundthetownchicago.com/theatre-reviews/hairspray-2/"
+      ],
+      "dirFiles": 12,
+      "dirClean": 12,
+      "inReviewsJson": 12,
+      "missing": [
+        {
+          "url": "https://theartsdesk.com/film/hairspray-london-coliseum-review-brighter-and-more-welcome-ever",
+          "host": "theartsdesk.com",
+          "knownOutletId": "artsdesk",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.britishtheatreguide.info/reviews/hairspray-rev",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dailymail.co.uk/tvshowbiz/article-9747023/Patrick-Marmion-Hairspray-Michael-Ball-wow-crowd-Coliseum-London.html",
+          "host": "dailymail.co.uk",
+          "knownOutletId": "mail-on-sunday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/hairspray-london-coliseum-review-michael-ball-marisha-wallace-drag-b943347.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://inews.co.uk/culture/hairspray-london-coliseum-review-michael-ball-ednas-high-heels-1081514",
+          "host": "inews.co.uk",
+          "knownOutletId": "i-paper",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/review-hairspray-starring-michael-ball-at-the-london-coliseum",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestage.co.uk/long-reviews/hairspray-2021",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/hairspray-london-coliseum-review-dodgy-racial-politics-les-dennis/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/hairspray-review-enormous-fun-with-michael-ball-and-les-dennis-leading-the-way-jjk0lwrt0",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://theatreweekly.com/review-hairspray-the-musical-at-the-london-coliseum/",
+          "host": "theatreweekly.com",
+          "knownOutletId": "theatre-weekly",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theupcoming.co.uk/2021/06/30/hairspray-at-london-coliseum-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "knownOutletId": "theupcoming",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.latimes.com/entertainment/tv/la-et-st-hairspray-live-review-20161208-story.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://nypost.com/2016/12/08/hairspray-was-the-best-tv-musical-so-far/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/tv/2016/12/07/review-hairspray-live-nbc-robert-bianco/95104776/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.stltoday.com/news/national/review-hairspray-live-pushes-the-boundaries-and-wins-big/article_2bc54b6a-8879-5996-bde6-b4de95c6f725.html",
+          "host": "stltoday.com",
+          "knownOutletId": "st-louis-post-dispatch",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://deadline.com/2016/12/hairspray-live-review-1201866323/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.avclub.com/tvclub/exuberant-hairspray-live-offers-light-darkness-247101",
+          "host": "avclub.com",
+          "knownOutletId": "av-club",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nytimes.com/2016/12/08/arts/television/review-hairspray-live.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/hairspray-live-953980",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2016/tv/reviews/tv-review-hairspray-live-jennifer-hudson-ariana-grande-1201936567/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/t/hairspray-live/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/t/nbc/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/tv/hairspray-live-review-despite-much-primping-tv-musical-falls-flat-1.12719759",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://time.com/4594716/review-hairspray-live-nbc/",
+          "host": "time.com",
+          "knownOutletId": "time",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://hollywoodlife.com/2016/12/07/hairspray-live-review-ariana-grande-derek-hough/",
+          "host": "hollywoodlife.com",
+          "knownOutletId": "hollywood-life",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "buzznews.net",
+          "count": 1
+        },
+        {
+          "host": "chicagotheatrereview.com",
+          "count": 1
+        },
+        {
+          "host": "chicagostageandscreen.com",
+          "count": 1
+        },
+        {
+          "host": "paullisnek.com",
+          "count": 1
+        },
+        {
+          "host": "entertainingchicago.com",
+          "count": 1
+        },
+        {
+          "host": "peopleandplacesnewspaper.com",
+          "count": 1
+        },
+        {
+          "host": "splashmags.com",
+          "count": 1
+        },
+        {
+          "host": "thefourthwalsh.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": true,
+        "complete": true,
+        "query": "\"Hairspray\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Hairspray\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Hairspray\" review shore",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
+      },
+      "candidatesRejected": {
+        "count": 390,
+        "byReason": {
+          "not-http-url": 37,
+          "production-database-listing": 11,
+          "aggregator-section-root": 8,
+          "aggregator-internal-nav": 278,
+          "non-review-host": 49,
+          "non-stage-review": 2,
+          "no-review-evidence": 4,
+          "census-junk-host": 1
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray",
+          "publishDate": "2021-07-02"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Run-Tell-That-Critics-Weigh-In-On-NBCs-HAIRSPRAY-LIVE-20161208",
+          "publishDate": "2016-12-08"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://theartsdesk.com/film/hairspray-london-coliseum-review-brighter-and-more-welcome-ever",
+          "host": "theartsdesk.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.britishtheatreguide.info/reviews/hairspray-rev",
+          "host": "britishtheatreguide.info",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dailymail.co.uk/tvshowbiz/article-9747023/Patrick-Marmion-Hairspray-Michael-Ball-wow-crowd-Coliseum-London.html",
+          "host": "dailymail.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/hairspray-london-coliseum-review-michael-ball-marisha-wallace-drag-b943347.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://inews.co.uk/culture/hairspray-london-coliseum-review-michael-ball-ednas-high-heels-1081514",
+          "host": "inews.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/review-hairspray-starring-michael-ball-at-the-london-coliseum",
+          "host": "londontheatre.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/long-reviews/hairspray-2021",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/hairspray-london-coliseum-review-dodgy-racial-politics-les-dennis/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/hairspray-review-enormous-fun-with-michael-ball-and-les-dennis-leading-the-way-jjk0lwrt0",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theatreweekly.com/review-hairspray-the-musical-at-the-london-coliseum/",
+          "host": "theatreweekly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theupcoming.co.uk/2021/06/30/hairspray-at-london-coliseum-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.latimes.com/entertainment/tv/la-et-st-hairspray-live-review-20161208-story.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://nypost.com/2016/12/08/hairspray-was-the-best-tv-musical-so-far/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/tv/2016/12/07/review-hairspray-live-nbc-robert-bianco/95104776/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.stltoday.com/news/national/review-hairspray-live-pushes-the-boundaries-and-wins-big/article_2bc54b6a-8879-5996-bde6-b4de95c6f725.html",
+          "host": "stltoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2016/12/hairspray-live-review-1201866323/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.avclub.com/tvclub/exuberant-hairspray-live-offers-light-darkness-247101",
+          "host": "avclub.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nytimes.com/2016/12/08/arts/television/review-hairspray-live.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/hairspray-live-953980",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2016/tv/reviews/tv-review-hairspray-live-jennifer-hudson-ariana-grande-1201936567/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/t/hairspray-live/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/t/nbc/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/tv/hairspray-live-review-despite-much-primping-tv-musical-falls-flat-1.12719759",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://time.com/4594716/review-hairspray-live-nbc/",
+          "host": "time.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://hollywoodlife.com/2016/12/07/hairspray-live-review-ariana-grande-derek-hough/",
+          "host": "hollywoodlife.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "censusVerdict": {
+        "verdict": "complete",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://thirdcoastreview.com/stages/2026/12/21/review-music-theater-works-hairspray",
+            "outletId": "thirdcoastreview.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://evanstonroundtable.com/2026/12/20/theater-review-hairspray-music-theater-works/",
+            "outletId": "evanstonroundtable.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-3",
+            "outletId": "aroundthetownchicago.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://chicagoreader.com/performing-arts/hairspray-music-theater-works",
+            "outletId": "chicagoreader.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-2/",
+            "outletId": "aroundthetownchicago.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 4,
+        "candidateCount": 4
+      },
+      "computedAt": "2026-12-24T20:47:21.803Z"
+    },
+    {
       "showId": "hairspray-san-regional-2026",
       "title": "Hairspray",
       "openingDate": "2026-07-17",
@@ -252717,7 +253292,9 @@
       "category": "off-broadway",
       "previewsStartDate": "2024-03-02",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+        "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory",
+        "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426",
+        "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307"
       ],
       "aggregatorListedUrls": [
         "https://www.vulture.com/article/theater-review-sufjan-stevens-illinoise-armory.html",
@@ -252728,15 +253305,23 @@
         "https://www.slantmagazine.com/theater/illinoise-review-sufjan-stevens-justin-peck/",
         "https://www.theatermania.com/news/review-illinoise-is-a-folk-ballet-for-the-emotionally-wounded_1732498/",
         "https://www.washingtonpost.com/entertainment/theater/2024/03/07/illinoise-park-avenue-armory/",
+        "https://www.thewrap.com/sufjan-stevens-illinoise-broadway-review/",
+        "https://www.chicagotribune.com/2024/04/26/review-illinoise-puts-movement-to-the-music-of-sufjan-stevens-its-not-the-usual-broadway-show/",
+        "https://www.hollywoodreporter.com/lifestyle/arts/illinoise-review-sufjan-stevens-justin-peck-broadway-theater-1235882171/",
+        "https://variety.com/2024/legit/reviews/illinoise-review-broadway-sufjan-stevens-1235983600/",
+        "https://newyorktheater.me/2024/04/24/illinoise-opens-on-broadway/",
+        "https://nystagereview.com/2024/04/26/illinoise-good-noise-to-dance-to/",
+        "https://nystagereview.com/2024/04/26/illinoise-stevens-sung-and-danced/",
+        "https://www.theatrely.com/post/a-marvelous-illinoise-now-on-broadway-review",
+        "https://www.nytimes.com/2024/03/13/arts/dance/illinoise-dance-justin-peck.html",
         "https://culturesauce.com/2024/04/26/illinoise-sufjan-stevens-ethan-peck-broadway-review/",
         "https://pagesonstages.wordpress.com/2024/04/25/illinoise/",
         "http://www.theaterscene.net/plays/offbway-plays/illinoise/victor-gluck/",
         "https://culturesauce.com/2024/03/08/illinoise-sufjan-stevens-off-broadway-review/",
-        "http://theaterscene.com/Illinoise-DD.html",
-        "https://www.nytimes.com/2024/03/13/arts/dance/illinoise-dance-justin-peck.html"
+        "http://theaterscene.com/Illinoise-DD.html"
       ],
       "dirFiles": 11,
-      "dirClean": 8,
+      "dirClean": 9,
       "inReviewsJson": 9,
       "missing": [
         {
@@ -252768,6 +253353,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Justin-Peck-Brings-Sufjan-Stevens-ILLINOISE-to-Life-at-Park-Avenue-Armory-20240307"
             },
             {
               "source": "show-score",
@@ -252818,6 +253407,110 @@
           "listingSource": "show-score"
         },
         {
+          "url": "https://www.thewrap.com/sufjan-stevens-illinoise-broadway-review/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.chicagotribune.com/2024/04/26/review-illinoise-puts-movement-to-the-music-of-sufjan-stevens-its-not-the-usual-broadway-show/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/arts/illinoise-review-sufjan-stevens-justin-peck-broadway-theater-1235882171/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2024/legit/reviews/illinoise-review-broadway-sufjan-stevens-1235983600/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://newyorktheater.me/2024/04/24/illinoise-opens-on-broadway/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/26/illinoise-good-noise-to-dance-to/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/26/illinoise-stevens-sung-and-danced/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatrely.com/post/a-marvelous-illinoise-now-on-broadway-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
           "url": "https://pagesonstages.wordpress.com/2024/04/25/illinoise/",
           "host": "pagesonstages.wordpress.com",
           "knownOutletId": "pages-on-stages",
@@ -252839,49 +253532,9 @@
         {
           "host": "broadwayworld.com",
           "count": 1
-        },
-        {
-          "host": "theatrely.com",
-          "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://newyorktheater.me/2024/03/07/illinoise-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nyt-theater--jonathan-mandell.json",
-              "flag": "clean",
-              "urlInDir": "https://newyorktheater.me/2024/03/07/illinoise-review/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "contentTierInvalid"
-          ],
-          "liveInReviews": true,
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/reviews-read-what-critics-are-saying-about-sufjan-stevens-musical-illinoise-at-park-avenue-armory"
-            },
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/illinoise"
-            }
-          ],
-          "listingDate": "2024-03-07",
-          "listingSource": "show-score",
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -252889,14 +253542,14 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 110,
+        "count": 686,
         "byReason": {
-          "not-http-url": 6,
-          "non-review-host": 21,
-          "aggregator-internal-nav": 67,
-          "aggregator-section-root": 4,
+          "not-http-url": 105,
           "production-database-listing": 11,
-          "non-stage-review": 1
+          "aggregator-section-root": 12,
+          "aggregator-internal-nav": 485,
+          "non-review-host": 71,
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [
@@ -252908,8 +253561,72 @@
           "reason": "same outlet \"theater-scene\" already held at theaterscene.net; theaterscene.com is a registered alias of it"
         }
       ],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-ILLINOISE-Arrives-on-Broadway-20240426",
+          "publishDate": "2024-04-26"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.thewrap.com/sufjan-stevens-illinoise-broadway-review/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/2024/04/26/review-illinoise-puts-movement-to-the-music-of-sufjan-stevens-its-not-the-usual-broadway-show/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/arts/illinoise-review-sufjan-stevens-justin-peck-broadway-theater-1235882171/",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2024/legit/reviews/illinoise-review-broadway-sufjan-stevens-1235983600/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2024/04/24/illinoise-opens-on-broadway/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/26/illinoise-good-noise-to-dance-to/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/26/illinoise-stevens-sung-and-danced/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/a-marvelous-illinoise-now-on-broadway-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://www.vulture.com/article/theater-review-sufjan-stevens-illinoise-armory.html",
@@ -252932,14 +253649,14 @@
           "outletId": "nytimes",
           "provisional": false,
           "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
           "expected": false,
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 18 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "illinoise-off-broadway-2024: https://www.nytimes.com/2024/03/07/theater/illinoise-review-sufjan-stevens-justin-pick.html is already owned by illinoise-2024 — one of the two is contaminated. Inspect data/review-texts/illinoise-2024/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://www.slantmagazine.com/theater/illinoise-review-sufjan-stevens-justin-peck/",
@@ -253042,8 +253759,20 @@
             "firstSeenAt": "2026-11-01T15:28:43.633Z"
           },
           {
+            "url": "https://newyorktheater.me/2024/03/07/illinoise-review/",
+            "outletId": "newyorktheater.me",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
             "url": "https://www.theatermania.com/news/review-illinoise-is-a-folk-ballet-for-the-emotionally-wounded_1732498/",
             "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-12T18:11:37.728Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2024/03/13/arts/dance/illinoise-dance-justin-peck.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-11-12T18:11:37.728Z"
           },
@@ -253070,12 +253799,6 @@
             "outletId": "theaterscene.com",
             "state": "live",
             "firstSeenAt": "2026-11-01T15:28:43.633Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2024/03/13/arts/dance/illinoise-dance-justin-peck.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-12T18:11:37.728Z"
           },
           {
             "url": "https://www.vulture.com/article/theater-review-sufjan-stevens-illinoise-armory.html",
@@ -253114,17 +253837,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://newyorktheater.me/2024/03/07/illinoise-review/",
-            "host": "newyorktheater.me",
-            "reason": "live-in-reviews"
-          }
-        ],
-        "liveCount": 7,
-        "candidateCount": 12
+        "excluded": [],
+        "liveCount": 8,
+        "candidateCount": 13
       },
-      "computedAt": "2026-12-10T20:13:00.901Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "iluminate-off-broadway-2023",
@@ -267542,73 +268259,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Jacob Mosley: One Night\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Jacob Mosley: One Night\" review reverie",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Jacob Mosley: One Night Reverie Room review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 8,
-          "aggregator-internal-nav": 1,
-          "show-hub": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -267622,7 +268278,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "jagged-little-pill-regional-2026",
@@ -376371,8 +377027,8 @@
       "candidatesRejected": {
         "count": 13,
         "byReason": {
-          "non-review-host": 6,
           "aggregator-internal-nav": 3,
+          "non-review-host": 6,
           "bare-host": 1,
           "venue-production-page": 1,
           "news-roundup-site": 1,
@@ -376406,7 +377062,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "old-friends-west-end-2023",
@@ -413753,7 +414409,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-10T20:13:00.901Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "purlie-victorious-2023",
@@ -434094,8 +434750,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -434199,7 +434854,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T19:43:21.162Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -459314,6 +459969,1582 @@
       "automatedExcludedListed": 0
     },
     {
+      "showId": "stereophonic-tour-2025",
+      "title": "Stereophonic",
+      "openingDate": "2025-10-07",
+      "status": "closed",
+      "category": "tour",
+      "venue": "North American Tour",
+      "market": "tour",
+      "aggregatorArticles": [
+        "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end",
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway",
+        "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway",
+        "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419",
+        "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+      ],
+      "aggregatorListedUrls": [
+        "https://theartsdesk.com/theatre/stereophonic-duke-yorks-theatre-review-rich-slice-creative-life-delivered-1970s-rock-band",
+        "https://www.theguardian.com/stage/2025/jun/16/stereophonic-review-70s-band-saga-is-an-extraordinary-electrifying-odyssey",
+        "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/stereophonic-review-musical-b2769634.html",
+        "https://www.londontheatredirect.com/news/stereophonic-review-2025",
+        "https://musicaltheatrereview.com/stereophonic-duke-of-yorks-theatre/",
+        "https://www.thestage.co.uk/long-reviews/stereophonic-review-duke-of-yorks-theatre-london-david-adjmi-daniel-aukin",
+        "https://www.standard.co.uk/culture/theatre/stereophonic-at-duke-of-york-s-review-b1233105.html",
+        "https://www.telegraph.co.uk/theatre/what-to-see/stereophonic-duke-of-yorks-review/",
+        "https://theatreandtonic.co.uk/blog/stereophonic-duke-of-yorks-theatre-review",
+        "https://theatreweekly.com/review-stereophonic-at-duke-of-yorks-theatre-london/",
+        "https://www.thetimes.com/culture/theatre-dance/article/stereophonic-review-duke-of-york-2mnw2nhm8",
+        "https://www.timeout.com/london/theatre/stereophonic-review",
+        "https://www.whatsonstage.com/news/stereophonic-west-end-review-a-music-studio-masterpiece_1682965/",
+        "https://www.timeout.com/newyork/theater/stereophonic-broadway-play-review-david-adjmi-will-butler",
+        "https://nystagereview.com/2024/04/19/stereophonic-birthing-a-rock-album-with-playfulness-and-passion/",
+        "https://apnews.com/article/stereophonic-theater-broadway-review-2fd8ebbf2888c3ae649dc29b75fdb799",
+        "https://www.chicagotribune.com/2024/04/19/review-stereophonic-about-the-end-of-a-band-is-a-broadway-show-not-to-be-missed/",
+        "https://www.thedailybeast.com/review-stereophonic-makes-some-very-sweet-music-indeed",
+        "https://ew.com/stereophonic-review-broadway-8635241",
+        "https://www.theguardian.com/stage/2024/apr/19/stereophonic-play-review-broadway",
+        "https://www.hollywoodreporter.com/lifestyle/arts/stereophonic-review-theater-david-adjmi-broadway-1235877998/",
+        "https://www.nydailynews.com/2024/04/19/broadway-review-stereophonic-best-show-in-years/",
+        "https://nypost.com/2024/04/20/entertainment/stereophonic-review-broadway-play-goes-behind-the-music/",
+        "https://nystagereview.com/2024/04/19/stereophonic-were-with-the-band/",
+        "https://www.nysun.com/article/regardless-of-whether-stereophonic-is-based-on-fleetwood-mac-and-the-making-of-rumours-the-play-is-riveting",
+        "https://www.newyorktheatreguide.com/reviews/stereophonic-broadway-review",
+        "https://www.nytimes.com/2024/04/19/theater/stereophonic-review.html",
+        "https://www.thestage.co.uk/reviews/stereophonic-review-at-john-golden-theatre-new-york-city-from-david-adjmi",
+        "https://www.theatrely.com/post/an-exceptional-stereophonic-on-broadway-review",
+        "https://variety.com/2024/legit/reviews/stereophonic-review-broadway-1235976418/",
+        "https://www.vulture.com/article/theater-review-stereophonic-broadway.html",
+        "https://www.thewrap.com/stereophonic-broadway-review/",
+        "https://cititour.com/NYC_Broadway/Stereophonic/1176",
+        "https://www.newyorktheatreguide.com/reviews/stereophonic-off-broadway-review",
+        "https://newyorktheater.me/2023/10/29/stereophonic-review/",
+        "https://observer.com/2023/10/review-stereophonic-has-the-vinyl-word-on-70s-rock-drama/",
+        "https://www.theatrely.com/post/stereophonic-hits-all-the-right-notes-on-every-channel-review",
+        "https://www.thewrap.com/stereophonic-off-broadway-review/",
+        "https://newyorktheater.me/2024/04/19/stereophonic-opens-on-broadway/",
+        "https://www.seattletimes.com/entertainment/theater/stereophonic-is-an-alluring-drug-fueled-rocket-ship/",
+        "https://piedmontexedra.com/2025/11/review-stereophonic-goes-behind-the-scenes-with-1970s-rockers-at-work-and-at-odds",
+        "https://www.sfchronicle.com/entertainment/article/broadwaysf-stereophonic-curran-review-21073947.php",
+        "https://tahoeonstage.com/showtime/tony-stereophonic-for-fans-of-70s-music/",
+        "https://www.latimes.com/entertainment-arts/story/2025-12-12/stereophonic-pantages-review-la-premiere-will-butler",
+        "https://weliveentertainment.com/we-live-entertainment/theater-review-stereophonic-tour-offers-sharp-music-uneven-storytelling/",
+        "https://socalthrills.com/review-stereophonic-at-hollywood-pantages-theatre/",
+        "https://www.news-herald.com/2026/01/09/stereophonic-at-playhouse-square-review-the-rumours-are-true/",
+        "https://www.clevescene.com/arts/stereophonic-at-playhouse-square-an-example-of-right-play-wrong-place/",
+        "https://www.cleveland.com/entertainment/2026/01/stereophonic-review-fleetwood-macadjacent-play-arrives-at-playhouse-square.html",
+        "https://www.newcitystage.com/2026/02/02/the-triumphs-of-music-and-tribulations-of-fame-in-stereophonic/",
+        "https://chicago.suntimes.com/theater/2026/01/30/stereophonic-review-chicago-cibc-theatre-will-butler-arcade-fire",
+        "https://mdtheatreguide.com/2026/02/theatre-review-stereophonic-at-the-national-theatre/",
+        "https://www.boston.com/culture/arts/2026/03/11/theater-review-stereophonic-at-emerson-colonial-boston/",
+        "https://mediamikes.com/2026/04/kansas-city-theater-review-stereophonic/",
+        "https://www.thecharlotteledger.com/p/stereophonic-finds-gold-in-a-drawn-out-studio-grind",
+        "https://www.broadwayworld.com/kansas-city/article/Review-STEREOPHONIC-at-Kauffman-Center-20260409",
+        "https://www.broadwayworld.com/raleigh/article/Review-STEREOPHONIC-at-DPAC-20260318"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://theartsdesk.com/theatre/stereophonic-duke-yorks-theatre-review-rich-slice-creative-life-delivered-1970s-rock-band",
+          "host": "theartsdesk.com",
+          "knownOutletId": "artsdesk",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2025/jun/16/stereophonic-review-70s-band-saga-is-an-extraordinary-electrifying-odyssey",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/stereophonic-review-musical-b2769634.html",
+          "host": "the-independent.com",
+          "knownOutletId": "independent",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.londontheatredirect.com/news/stereophonic-review-2025",
+          "host": "londontheatredirect.com",
+          "knownOutletId": "londontheatredirect",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://musicaltheatrereview.com/stereophonic-duke-of-yorks-theatre/",
+          "host": "musicaltheatrereview.com",
+          "knownOutletId": "musical-theatre-review",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestage.co.uk/long-reviews/stereophonic-review-duke-of-yorks-theatre-london-david-adjmi-daniel-aukin",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/stereophonic-at-duke-of-york-s-review-b1233105.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/stereophonic-duke-of-yorks-review/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://theatreandtonic.co.uk/blog/stereophonic-duke-of-yorks-theatre-review",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://theatreweekly.com/review-stereophonic-at-duke-of-yorks-theatre-london/",
+          "host": "theatreweekly.com",
+          "knownOutletId": "theatre-weekly",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/stereophonic-review-duke-of-york-2mnw2nhm8",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/stereophonic-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://www.whatsonstage.com/news/stereophonic-west-end-review-a-music-studio-masterpiece_1682965/",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/stereophonic-broadway-play-review-david-adjmi-will-butler",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/19/stereophonic-birthing-a-rock-album-with-playfulness-and-passion/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://apnews.com/article/stereophonic-theater-broadway-review-2fd8ebbf2888c3ae649dc29b75fdb799",
+          "host": "apnews.com",
+          "knownOutletId": "ap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.chicagotribune.com/2024/04/19/review-stereophonic-about-the-end-of-a-band-is-a-broadway-show-not-to-be-missed/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-stereophonic-makes-some-very-sweet-music-indeed",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://ew.com/stereophonic-review-broadway-8635241",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2024/apr/19/stereophonic-play-review-broadway",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/arts/stereophonic-review-theater-david-adjmi-broadway-1235877998/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nydailynews.com/2024/04/19/broadway-review-stereophonic-best-show-in-years/",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://nypost.com/2024/04/20/entertainment/stereophonic-review-broadway-play-goes-behind-the-music/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/19/stereophonic-were-with-the-band/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nysun.com/article/regardless-of-whether-stereophonic-is-based-on-fleetwood-mac-and-the-making-of-rumours-the-play-is-riveting",
+          "host": "nysun.com",
+          "knownOutletId": "new-york-sun",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/stereophonic-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nytimes.com/2024/04/19/theater/stereophonic-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/stereophonic-review-at-john-golden-theatre-new-york-city-from-david-adjmi",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatrely.com/post/an-exceptional-stereophonic-on-broadway-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2024/legit/reviews/stereophonic-review-broadway-1235976418/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/article/theater-review-stereophonic-broadway.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/stereophonic-broadway-review/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://cititour.com/NYC_Broadway/Stereophonic/1176",
+          "host": "cititour.com",
+          "knownOutletId": "cititour",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/stereophonic-off-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2023/10/29/stereophonic-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://observer.com/2023/10/review-stereophonic-has-the-vinyl-word-on-70s-rock-drama/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatrely.com/post/stereophonic-hits-all-the-right-notes-on-every-channel-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/stereophonic-off-broadway-review/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2024/04/19/stereophonic-opens-on-broadway/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419"
+            }
+          ]
+        },
+        {
+          "url": "https://www.seattletimes.com/entertainment/theater/stereophonic-is-an-alluring-drug-fueled-rocket-ship/",
+          "host": "seattletimes.com",
+          "knownOutletId": "seattle-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://piedmontexedra.com/2025/11/review-stereophonic-goes-behind-the-scenes-with-1970s-rockers-at-work-and-at-odds",
+          "host": "piedmontexedra.com",
+          "knownOutletId": "piedmontexedra",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.sfchronicle.com/entertainment/article/broadwaysf-stereophonic-curran-review-21073947.php",
+          "host": "sfchronicle.com",
+          "knownOutletId": "san-francisco-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://tahoeonstage.com/showtime/tony-stereophonic-for-fans-of-70s-music/",
+          "host": "tahoeonstage.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/story/2025-12-12/stereophonic-pantages-review-la-premiere-will-butler",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://weliveentertainment.com/we-live-entertainment/theater-review-stereophonic-tour-offers-sharp-music-uneven-storytelling/",
+          "host": "weliveentertainment.com",
+          "knownOutletId": "weliveentertainment",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://socalthrills.com/review-stereophonic-at-hollywood-pantages-theatre/",
+          "host": "socalthrills.com",
+          "knownOutletId": "socal-thrills",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.news-herald.com/2026/01/09/stereophonic-at-playhouse-square-review-the-rumours-are-true/",
+          "host": "news-herald.com",
+          "knownOutletId": "the-news-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.clevescene.com/arts/stereophonic-at-playhouse-square-an-example-of-right-play-wrong-place/",
+          "host": "clevescene.com",
+          "knownOutletId": "clevescene",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.cleveland.com/entertainment/2026/01/stereophonic-review-fleetwood-macadjacent-play-arrives-at-playhouse-square.html",
+          "host": "cleveland.com",
+          "knownOutletId": "cleveland-plain-dealer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.newcitystage.com/2026/02/02/the-triumphs-of-music-and-tribulations-of-fame-in-stereophonic/",
+          "host": "newcitystage.com",
+          "knownOutletId": "new-city-stage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://chicago.suntimes.com/theater/2026/01/30/stereophonic-review-chicago-cibc-theatre-will-butler-arcade-fire",
+          "host": "suntimes.com",
+          "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://mdtheatreguide.com/2026/02/theatre-review-stereophonic-at-the-national-theatre/",
+          "host": "mdtheatreguide.com",
+          "knownOutletId": "maryland-theatre-guide",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.boston.com/culture/arts/2026/03/11/theater-review-stereophonic-at-emerson-colonial-boston/",
+          "host": "boston.com",
+          "knownOutletId": "boston-com",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://mediamikes.com/2026/04/kansas-city-theater-review-stereophonic/",
+          "host": "mediamikes.com",
+          "knownOutletId": "media-mikes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thecharlotteledger.com/p/stereophonic-finds-gold-in-a-drawn-out-studio-grind",
+          "host": "thecharlotteledger.com",
+          "knownOutletId": "the-charlotte-ledger",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.broadwayworld.com/kansas-city/article/Review-STEREOPHONIC-at-Kauffman-Center-20260409",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        },
+        {
+          "url": "https://www.broadwayworld.com/raleigh/article/Review-STEREOPHONIC-at-DPAC-20260318",
+          "host": "broadwayworld.com",
+          "knownOutletId": "broadwayworld",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-STEREOPHONIC-National-Tour-is-Now-Underway-20251105"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 926,
+        "byReason": {
+          "not-http-url": 148,
+          "production-database-listing": 32,
+          "aggregator-section-root": 20,
+          "aggregator-internal-nav": 601,
+          "non-review-host": 115,
+          "non-stage-review": 8,
+          "bare-host": 2
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/what-do-the-reviews-say-about-stereophonic-in-londons-west-end",
+          "publishDate": "2025-06-16"
+        },
+        {
+          "url": "https://playbill.com/article/reviews-what-do-the-critics-think-of-stereophonic-on-broadway",
+          "publishDate": "2024-04-20"
+        },
+        {
+          "url": "https://playbill.com/article/reviews-what-are-critics-saying-about-stereophonic-off-broadway",
+          "publishDate": "2023-10-30"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Rock-N-Roll-Drama-STEREOPHONIC-Opens-On-Broadway-20240419",
+          "publishDate": "2024-04-19"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://theartsdesk.com/theatre/stereophonic-duke-yorks-theatre-review-rich-slice-creative-life-delivered-1970s-rock-band",
+          "host": "theartsdesk.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2025/jun/16/stereophonic-review-70s-band-saga-is-an-extraordinary-electrifying-odyssey",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.the-independent.com/arts-entertainment/theatre-dance/reviews/stereophonic-review-musical-b2769634.html",
+          "host": "the-independent.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.londontheatredirect.com/news/stereophonic-review-2025",
+          "host": "londontheatredirect.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://musicaltheatrereview.com/stereophonic-duke-of-yorks-theatre/",
+          "host": "musicaltheatrereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/long-reviews/stereophonic-review-duke-of-yorks-theatre-london-david-adjmi-daniel-aukin",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/stereophonic-at-duke-of-york-s-review-b1233105.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/stereophonic-duke-of-yorks-review/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theatreandtonic.co.uk/blog/stereophonic-duke-of-yorks-theatre-review",
+          "host": "theatreandtonic.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theatreweekly.com/review-stereophonic-at-duke-of-yorks-theatre-london/",
+          "host": "theatreweekly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/stereophonic-review-duke-of-york-2mnw2nhm8",
+          "host": "thetimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/stereophonic-review",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.whatsonstage.com/news/stereophonic-west-end-review-a-music-studio-masterpiece_1682965/",
+          "host": "whatsonstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/stereophonic-broadway-play-review-david-adjmi-will-butler",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/19/stereophonic-birthing-a-rock-album-with-playfulness-and-passion/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://apnews.com/article/stereophonic-theater-broadway-review-2fd8ebbf2888c3ae649dc29b75fdb799",
+          "host": "apnews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/2024/04/19/review-stereophonic-about-the-end-of-a-band-is-a-broadway-show-not-to-be-missed/",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-stereophonic-makes-some-very-sweet-music-indeed",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/stereophonic-review-broadway-8635241",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2024/apr/19/stereophonic-play-review-broadway",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/lifestyle/arts/stereophonic-review-theater-david-adjmi-broadway-1235877998/",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nydailynews.com/2024/04/19/broadway-review-stereophonic-best-show-in-years/",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2024/04/20/entertainment/stereophonic-review-broadway-play-goes-behind-the-music/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2024/04/19/stereophonic-were-with-the-band/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nysun.com/article/regardless-of-whether-stereophonic-is-based-on-fleetwood-mac-and-the-making-of-rumours-the-play-is-riveting",
+          "host": "nysun.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/stereophonic-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2024/04/19/theater/stereophonic-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/stereophonic-review-at-john-golden-theatre-new-york-city-from-david-adjmi",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/an-exceptional-stereophonic-on-broadway-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2024/legit/reviews/stereophonic-review-broadway-1235976418/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/article/theater-review-stereophonic-broadway.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/stereophonic-broadway-review/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://cititour.com/NYC_Broadway/Stereophonic/1176",
+          "host": "cititour.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/stereophonic-off-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2023/10/29/stereophonic-review/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2023/10/review-stereophonic-has-the-vinyl-word-on-70s-rock-drama/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/stereophonic-hits-all-the-right-notes-on-every-channel-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/stereophonic-off-broadway-review/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2024/04/19/stereophonic-opens-on-broadway/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://tahoeonstage.com/showtime/tony-stereophonic-for-fans-of-70s-music/",
+          "host": "tahoeonstage.com",
+          "priorRun": false,
+          "reason": "unregistered-host",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [
+        {
+          "url": "https://www.seattletimes.com/entertainment/theater/stereophonic-is-an-alluring-drug-fueled-rocket-ship/",
+          "host": "seattletimes.com",
+          "outletId": "seattle-times",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://piedmontexedra.com/2025/11/review-stereophonic-goes-behind-the-scenes-with-1970s-rockers-at-work-and-at-odds",
+          "host": "piedmontexedra.com",
+          "outletId": "piedmontexedra",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://www.sfchronicle.com/entertainment/article/broadwaysf-stereophonic-curran-review-21073947.php",
+          "host": "sfchronicle.com",
+          "outletId": "san-francisco-chronicle",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=web.archive.org): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=web.archive.org): Scrapingdog request timeout"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/story/2025-12-12/stereophonic-pantages-review-la-premiere-will-butler",
+          "host": "latimes.com",
+          "outletId": "latimes",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://weliveentertainment.com/we-live-entertainment/theater-review-stereophonic-tour-offers-sharp-music-uneven-storytelling/",
+          "host": "weliveentertainment.com",
+          "outletId": "weliveentertainment",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://socalthrills.com/review-stereophonic-at-hollywood-pantages-theatre/",
+          "host": "socalthrills.com",
+          "outletId": "socal-thrills"
+        },
+        {
+          "url": "https://www.news-herald.com/2026/01/09/stereophonic-at-playhouse-square-review-the-rumours-are-true/",
+          "host": "news-herald.com",
+          "outletId": "the-news-herald"
+        },
+        {
+          "url": "https://www.clevescene.com/arts/stereophonic-at-playhouse-square-an-example-of-right-play-wrong-place/",
+          "host": "clevescene.com",
+          "outletId": "clevescene"
+        },
+        {
+          "url": "https://www.cleveland.com/entertainment/2026/01/stereophonic-review-fleetwood-macadjacent-play-arrives-at-playhouse-square.html",
+          "host": "cleveland.com",
+          "outletId": "cleveland-plain-dealer"
+        },
+        {
+          "url": "https://www.newcitystage.com/2026/02/02/the-triumphs-of-music-and-tribulations-of-fame-in-stereophonic/",
+          "host": "newcitystage.com",
+          "outletId": "new-city-stage"
+        },
+        {
+          "url": "https://chicago.suntimes.com/theater/2026/01/30/stereophonic-review-chicago-cibc-theatre-will-butler-arcade-fire",
+          "host": "suntimes.com",
+          "outletId": "chicago-sun-times"
+        },
+        {
+          "url": "https://mdtheatreguide.com/2026/02/theatre-review-stereophonic-at-the-national-theatre/",
+          "host": "mdtheatreguide.com",
+          "outletId": "maryland-theatre-guide"
+        },
+        {
+          "url": "https://www.boston.com/culture/arts/2026/03/11/theater-review-stereophonic-at-emerson-colonial-boston/",
+          "host": "boston.com",
+          "outletId": "boston-com"
+        },
+        {
+          "url": "https://mediamikes.com/2026/04/kansas-city-theater-review-stereophonic/",
+          "host": "mediamikes.com",
+          "outletId": "media-mikes"
+        },
+        {
+          "url": "https://www.thecharlotteledger.com/p/stereophonic-finds-gold-in-a-drawn-out-studio-grind",
+          "host": "thecharlotteledger.com",
+          "outletId": "the-charlotte-ledger"
+        },
+        {
+          "url": "https://www.broadwayworld.com/kansas-city/article/Review-STEREOPHONIC-at-Kauffman-Center-20260409",
+          "host": "broadwayworld.com",
+          "outletId": "broadwayworld"
+        },
+        {
+          "url": "https://www.broadwayworld.com/raleigh/article/Review-STEREOPHONIC-at-DPAC-20260318",
+          "host": "broadwayworld.com",
+          "outletId": "broadwayworld"
+        }
+      ],
+      "censusVerdict": {
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "seattle-times",
+            "outlet": "seattle-times",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.seattletimes.com/entertainment/theater/stereophonic-is-an-alluring-drug-fueled-rocket-ship/"
+          },
+          {
+            "outletId": "piedmontexedra",
+            "outlet": "piedmontexedra",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://piedmontexedra.com/2025/11/review-stereophonic-goes-behind-the-scenes-with-1970s-rockers-at-work-and-at-odds"
+          },
+          {
+            "outletId": "san-francisco-chronicle",
+            "outlet": "san-francisco-chronicle",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.sfchronicle.com/entertainment/article/broadwaysf-stereophonic-curran-review-21073947.php"
+          },
+          {
+            "outletId": "tahoeonstage.com",
+            "outlet": "tahoeonstage.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://tahoeonstage.com/showtime/tony-stereophonic-for-fans-of-70s-music/"
+          },
+          {
+            "outletId": "latimes",
+            "outlet": "latimes",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.latimes.com/entertainment-arts/story/2025-12-12/stereophonic-pantages-review-la-premiere-will-butler"
+          },
+          {
+            "outletId": "weliveentertainment",
+            "outlet": "weliveentertainment",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://weliveentertainment.com/we-live-entertainment/theater-review-stereophonic-tour-offers-sharp-music-uneven-storytelling/"
+          },
+          {
+            "outletId": "socal-thrills",
+            "outlet": "socal-thrills",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://socalthrills.com/review-stereophonic-at-hollywood-pantages-theatre/"
+          },
+          {
+            "outletId": "the-news-herald",
+            "outlet": "the-news-herald",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.news-herald.com/2026/01/09/stereophonic-at-playhouse-square-review-the-rumours-are-true/"
+          },
+          {
+            "outletId": "clevescene",
+            "outlet": "clevescene",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.clevescene.com/arts/stereophonic-at-playhouse-square-an-example-of-right-play-wrong-place/"
+          },
+          {
+            "outletId": "cleveland-plain-dealer",
+            "outlet": "cleveland-plain-dealer",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.cleveland.com/entertainment/2026/01/stereophonic-review-fleetwood-macadjacent-play-arrives-at-playhouse-square.html"
+          },
+          {
+            "outletId": "new-city-stage",
+            "outlet": "new-city-stage",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.newcitystage.com/2026/02/02/the-triumphs-of-music-and-tribulations-of-fame-in-stereophonic/"
+          },
+          {
+            "outletId": "chicago-sun-times",
+            "outlet": "chicago-sun-times",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://chicago.suntimes.com/theater/2026/01/30/stereophonic-review-chicago-cibc-theatre-will-butler-arcade-fire"
+          },
+          {
+            "outletId": "maryland-theatre-guide",
+            "outlet": "maryland-theatre-guide",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://mdtheatreguide.com/2026/02/theatre-review-stereophonic-at-the-national-theatre/"
+          },
+          {
+            "outletId": "boston-com",
+            "outlet": "boston-com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.boston.com/culture/arts/2026/03/11/theater-review-stereophonic-at-emerson-colonial-boston/"
+          },
+          {
+            "outletId": "media-mikes",
+            "outlet": "media-mikes",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://mediamikes.com/2026/04/kansas-city-theater-review-stereophonic/"
+          },
+          {
+            "outletId": "the-charlotte-ledger",
+            "outlet": "the-charlotte-ledger",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thecharlotteledger.com/p/stereophonic-finds-gold-in-a-drawn-out-studio-grind"
+          },
+          {
+            "outletId": "broadwayworld",
+            "outlet": "broadwayworld",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.broadwayworld.com/kansas-city/article/Review-STEREOPHONIC-at-Kauffman-Center-20260409"
+          },
+          {
+            "outletId": "broadwayworld",
+            "outlet": "broadwayworld",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.broadwayworld.com/raleigh/article/Review-STEREOPHONIC-at-DPAC-20260318"
+          }
+        ],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://www.seattletimes.com/entertainment/theater/stereophonic-is-an-alluring-drug-fueled-rocket-ship/",
+            "outletId": "seattle-times",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://piedmontexedra.com/2025/11/review-stereophonic-goes-behind-the-scenes-with-1970s-rockers-at-work-and-at-odds",
+            "outletId": "piedmontexedra",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.sfchronicle.com/entertainment/article/broadwaysf-stereophonic-curran-review-21073947.php",
+            "outletId": "san-francisco-chronicle",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://tahoeonstage.com/showtime/tony-stereophonic-for-fans-of-70s-music/",
+            "outletId": "tahoeonstage.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.latimes.com/entertainment-arts/story/2025-12-12/stereophonic-pantages-review-la-premiere-will-butler",
+            "outletId": "latimes",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://weliveentertainment.com/we-live-entertainment/theater-review-stereophonic-tour-offers-sharp-music-uneven-storytelling/",
+            "outletId": "weliveentertainment",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://socalthrills.com/review-stereophonic-at-hollywood-pantages-theatre/",
+            "outletId": "socal-thrills",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.news-herald.com/2026/01/09/stereophonic-at-playhouse-square-review-the-rumours-are-true/",
+            "outletId": "the-news-herald",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.clevescene.com/arts/stereophonic-at-playhouse-square-an-example-of-right-play-wrong-place/",
+            "outletId": "clevescene",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.cleveland.com/entertainment/2026/01/stereophonic-review-fleetwood-macadjacent-play-arrives-at-playhouse-square.html",
+            "outletId": "cleveland-plain-dealer",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.newcitystage.com/2026/02/02/the-triumphs-of-music-and-tribulations-of-fame-in-stereophonic/",
+            "outletId": "new-city-stage",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://chicago.suntimes.com/theater/2026/01/30/stereophonic-review-chicago-cibc-theatre-will-butler-arcade-fire",
+            "outletId": "chicago-sun-times",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://mdtheatreguide.com/2026/02/theatre-review-stereophonic-at-the-national-theatre/",
+            "outletId": "maryland-theatre-guide",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.boston.com/culture/arts/2026/03/11/theater-review-stereophonic-at-emerson-colonial-boston/",
+            "outletId": "boston-com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://mediamikes.com/2026/04/kansas-city-theater-review-stereophonic/",
+            "outletId": "media-mikes",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.thecharlotteledger.com/p/stereophonic-finds-gold-in-a-drawn-out-studio-grind",
+            "outletId": "the-charlotte-ledger",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/kansas-city/article/Review-STEREOPHONIC-at-Kauffman-Center-20260409",
+            "outletId": "broadwayworld",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/raleigh/article/Review-STEREOPHONIC-at-DPAC-20260318",
+            "outletId": "broadwayworld",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T20:47:21.803Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 17
+      },
+      "computedAt": "2026-12-24T20:47:21.803Z"
+    },
+    {
       "showId": "stereophonic-west-end-2025",
       "title": "Stereophonic",
       "openingDate": "2025-06-12",
@@ -459498,12 +461729,8 @@
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
         "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
-        "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
-        "https://minitravellers.co.uk/stick-man-live-on-stage",
         "https://www.londonbornandbred.co.uk/post/stick-man-the-review",
-        "https://jupiterhadley.com/stick-man-play-review",
         "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
         "https://mumsclub.co.uk/stick-man-theatre-review",
         "https://hpmcq.com/stick-man",
@@ -459511,6 +461738,7 @@
         "https://mumsclub.co.uk/stick-man-theatre-review/",
         "https://www.wandermum.co.uk/stick-man-theatre-review/",
         "https://www.acrossthearts.co.uk/news/artsblog/theatre-review-stick-man--live-on-stage-/",
+        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
         "https://www.timeout.com/london/theatre/stick-man-review",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/"
@@ -459727,8 +461955,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -459758,113 +461985,16 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Stick Man\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Stick Man\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Stick Man\" review bloomsbury",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Stick Man\" Donaldson review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 12,
+        "count": 1,
         "byReason": {
-          "non-review-host": 7,
-          "no-review-evidence": 1,
-          "write-path-blocked": 2,
-          "bare-host": 1,
-          "stored-date-before-production": 1
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
-          "host": "hodgepodgedays.co.uk",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2015-05-26"
-        },
-        {
-          "url": "https://minitravellers.co.uk/stick-man-live-on-stage",
-          "host": "minitravellers.co.uk",
-          "knownOutletId": "mini-travellers",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2018-12-03"
-        },
-        {
-          "url": "https://jupiterhadley.com/stick-man-play-review",
-          "host": "jupiterhadley.com",
-          "knownOutletId": "jupiterhadley",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2023-10-23"
-        }
-      ],
       "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
@@ -460088,27 +462218,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://hodgepodgedays.co.uk/theatre-entertainment/stick-man",
-            "host": "hodgepodgedays.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://minitravellers.co.uk/stick-man-live-on-stage",
-            "host": "minitravellers.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://jupiterhadley.com/stick-man-play-review",
-            "host": "jupiterhadley.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "still-off-broadway-2024",
@@ -479734,6 +481848,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-12-01T08:36:22.311Z"
+    },
+    {
+      "showId": "the-addams-family-tour-2025",
+      "title": "The Addams Family",
+      "openingDate": "2025-01-17",
+      "status": "closed",
+      "category": "tour",
+      "venue": "North American Tour",
+      "market": "tour",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "the-adding-machine-off-broadway-2026",
@@ -547427,7 +549581,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-24T19:43:21.162Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -547600,7 +549754,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T19:43:21.162Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -570845,12 +572999,77 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Smartest Giant in Town\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Smartest Giant in Town\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Smartest Giant in Town\" review martin",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Smartest Giant in Town St. Martin's Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 2,
+          "no-review-evidence": 1,
+          "census-junk-host": 3,
+          "ticketing-listing": 1,
+          "show-hub": 1,
+          "non-review-path": 1,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 3,
@@ -570941,7 +573160,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -575407,12 +577626,73 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Tall Girls\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Tall Girls\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Tall Girls\" review tysons",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Tall Girls 1st Stage Theatre, Tysons, VA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 2,
+          "no-review-evidence": 1,
+          "census-junk-host": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -575490,7 +577770,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-23T23:47:38.742Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "the-taming-of-the-shrew-off-broadway-2026",
@@ -583084,7 +585364,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=bostonglobe.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=bostonglobe.com): Scrapingdog request timeout\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=bostonglobe.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=bostonglobe.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fe"
         },
         {
           "url": "https://www.bostonglobe.com/2026/10/21/arts/the-wash-front-porch-arts-collective/",
@@ -583193,7 +585473,7 @@
         "liveCount": 4,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-10T20:13:00.901Z"
+      "computedAt": "2026-12-24T20:47:21.803Z"
     },
     {
       "showId": "the-waterfall-off-broadway-2026",
@@ -638716,27 +640996,22 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-24T19:43:21.161Z",
+    "at": "2026-12-24T20:47:21.802Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-view-from-the-bridge-off-broadway-2026",
-      "to-the-playground-off-broadway-2026",
-      "a-kidman-carol-a-gay-dementia-on-australian-dames-regional-2026",
-      "a-christmas-carol-the-musical-off-broadway-2026",
-      "the-death-of-meyerhold-regional-2026",
-      "lear-off-west-end-2026"
+      "puppet-up-off-broadway-2026",
+      "the-wash-regional-2026",
+      "illinoise-off-broadway-2024"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "jack-and-the-beanstalk-off-west-end-2026",
-      "mrs-doubtfire-regional-2026",
-      "dick-whittington-and-his-cat-off-west-end-2026"
+      "stereophonic-tour-2025"
     ],
-    "neverAuditedDueAtStart": 0,
+    "neverAuditedDueAtStart": 3,
     "oldestDueRowAtStart": {
-      "showId": "maria-stuarda-off-broadway-2026",
-      "computedAt": "2026-12-23T22:47:07.807Z",
-      "ageHours": 20.5
+      "showId": "puppet-up-off-broadway-2026",
+      "computedAt": "2026-12-10T20:13:00.901Z",
+      "ageHours": 336.3
     },
     "oldestDueRowAfterRun": null
   }

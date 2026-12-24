@@ -1,38 +1,30 @@
 {
-  "generatedAt": "2026-12-24T19:48:43.143Z",
+  "generatedAt": "2026-12-24T20:49:11.106Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 361,
-  "clean": 360,
+  "checked": 362,
+  "clean": 361,
   "defective": 1,
   "byType": {
-    "missing-from-prod": 1,
     "score-drift": 1
   },
   "shows": [
     {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-12-17",
+      "showId": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+      "title": "Hairspray",
+      "openingDate": "2026-12-21",
       "ok": false,
       "defects": [
         {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: a-youngish-perspective, plays-international"
-        },
-        {
           "type": "score-drift",
-          "detail": "deployed cs 75.21 vs local 76.88 (Δ1.67)"
+          "detail": "deployed cs 87.88 vs local 87.62 (Δ0.26)"
         }
       ],
-      "missingFromProd": [
-        "a-youngish-perspective",
-        "plays-international"
-      ],
-      "localCount": 10,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-24T19:48:34.919Z"
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-24T20:49:07.902Z"
     }
   ],
   "persistentDefective": 0,
