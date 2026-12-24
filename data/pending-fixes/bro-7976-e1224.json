@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7976-e1224",
   "planId": "fcb68f76-b1ab-466f-80be-dd7a2c8f0eda",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T14:59:10.783Z",
   "submitter": {
     "name": null,
@@ -74,5 +74,39 @@
         "description": "shows.json: a-christmas-story-the-musical-tour-2026.closingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-24T15:12:35.920Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for dolly-partons-smoky-mountain-christmas-carol-tour-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for dolly-partons-smoky-mountain-christmas-carol-tour-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for dolly-partons-smoky-mountain-christmas-carol-tour-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for a-christmas-story-the-musical-tour-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for a-christmas-story-the-musical-tour-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for a-christmas-story-the-musical-tour-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
