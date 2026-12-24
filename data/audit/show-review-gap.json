@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-24T06:20:23.024Z",
+  "generatedAt": "2026-12-24T08:11:35.600Z",
   "windowDays": 1095,
-  "targets": 11,
-  "auditedThisRun": 11,
-  "carriedForward": 3240,
+  "targets": 10,
+  "auditedThisRun": 10,
+  "carriedForward": 3241,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 716,
-    "missingCurrentRun": 1856,
+    "missingCurrentRun": 1854,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 889,
     "totalRecoverable": 42,
     "totalRecovered": 121,
     "humanExcluded": 58,
-    "automatedExcluded": 929,
+    "automatedExcluded": 930,
     "automatedExcludedListed": 728,
-    "priorProductionCitations": 9881
+    "priorProductionCitations": 9879
   },
   "results": [
     {
@@ -111487,8 +111487,8 @@
         "https://www.whatsonstage.com/news/christmas-carol-goes-wrong-review-an-eber-knees-up-in-the-west-end_1706553/",
         "https://www.telegraph.co.uk/theatre/what-to-see/christmas-carol-goes-wrong-mischief-review/"
       ],
-      "dirFiles": 29,
-      "dirClean": 6,
+      "dirFiles": 31,
+      "dirClean": 8,
       "inReviewsJson": 17,
       "missing": [
         {
@@ -111506,33 +111506,11 @@
           ]
         },
         {
-          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
-          "sources": [
-            {
-              "source": "cross-show-url-drop",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://ew.com/theater/theater-reviews/peter-pan-goes-wrong-review/",
           "host": "ew.com",
           "knownOutletId": "ew",
           "priorRun": true,
           "priorRunSource": "pending-file-date:2023-08-21",
-          "sources": [
-            {
-              "source": "cross-show-url-drop",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
           "sources": [
             {
               "source": "cross-show-url-drop",
@@ -112135,56 +112113,11 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
-          "host": "thestage.co.uk",
-          "outletId": "thestage",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
-          "host": "thestage.co.uk",
-          "outletId": "thestage",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "thestage",
-            "outlet": "thestage",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north"
-          },
-          {
-            "outletId": "thestage",
-            "outlet": "thestage",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre"
-          },
           {
             "outletId": "thesecretbookreview.co.uk",
             "outlet": "thesecretbookreview.co.uk",
@@ -112272,24 +112205,22 @@
             "firstSeenAt": "2026-12-23T02:40:35.844Z"
           },
           {
-            "url": "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
+            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
             "outletId": "thestage.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-18T11:24:03.405Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
-            "outletId": "thestage",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
             "firstSeenAt": "2026-12-23T02:40:35.844Z"
           },
           {
             "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
-            "outletId": "thestage",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "outletId": "thestage.co.uk",
+            "state": "live",
             "firstSeenAt": "2026-12-23T14:20:40.415Z"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T11:24:03.405Z"
           },
           {
             "url": "https://www.thesecretbookreview.co.uk/christmas-carol-goes-wrong",
@@ -112372,9 +112303,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 10
+        "candidateCount": 9
       },
-      "computedAt": "2026-12-24T04:55:36.731Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -154460,18 +154391,17 @@
       "previewsStartDate": "2026-12-15",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.hackneygazette.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
         "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
-        "https://stagetalkmagazine.com/p/38122",
         "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review",
         "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre",
         "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
         "https://www.allthatdazzles.co.uk/post/review-a-dickens-of-a-christmas-park-theatre",
         "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/",
+        "https://www.hackneygazette.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
         "https://www.london-now.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
         "https://www.theatrebythelake.com/2026/11/24/what-the-dickens-a-christmas-carol-review-by-sue-allan/"
       ],
-      "dirFiles": 7,
+      "dirFiles": 8,
       "dirClean": 6,
       "inReviewsJson": 6,
       "missing": [
@@ -154546,8 +154476,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -154582,76 +154511,14 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Dickens of a Christmas\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Dickens of a Christmas\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Dickens of a Christmas Park Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-path": 1,
-          "non-review-host": 2,
-          "bare-host": 2,
-          "show-hub": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://stagetalkmagazine.com/p/38122",
-          "host": "stagetalkmagazine.com",
-          "knownOutletId": "stage-talk-magazine",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-12-08"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
@@ -154774,17 +154641,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://stagetalkmagazine.com/p/38122",
-            "host": "stagetalkmagazine.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 5,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-24T04:03:19.206Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -189340,9 +189201,6 @@
         "http://stagebuddy.com/reviews/review-fly-fools",
         "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
         "http://offoffonline.com/?p=20992",
-        "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
-        "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
-        "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
         "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review",
         "https://www.theatrelandadventures.com/post/review-fly-you-fools",
         "https://broadwaybaby.com/shows/fly-you-fools/826409",
@@ -189365,34 +189223,6 @@
             {
               "source": "show-score",
               "sourceUrl": "https://www.show-score.com/off-broadway-shows/fly-you-fools"
-            }
-          ]
-        },
-        {
-          "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
-          "host": "beyondthecurtain.co.uk",
-          "knownOutletId": "beyondthecurtain",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
-          "host": "closeupculture.com",
-          "knownOutletId": "closeupculture",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ]
         },
@@ -189535,114 +189365,22 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Fly, You Fools!\" review soho",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Fly, You Fools!\" Parker review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 10,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Fly, You Fools! SoHo Playhouse review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
+        "count": 1,
         "byReason": {
-          "non-review-host": 6,
-          "other-place": 4
+          "non-review-host": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-          "host": "mixuptheatre.com",
-          "knownOutletId": "mixuptheatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-08-10"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
         {
           "url": "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
           "host": "onstageblog.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review.html",
-          "host": "beyondthecurtain.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
-          "host": "closeupculture.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -189817,17 +189555,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.mixuptheatre.com/post/fringe-review-fly-you-fools",
-            "host": "mixuptheatre.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 0,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-24T04:03:19.206Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -349348,10 +349080,10 @@
         "count": 287,
         "byReason": {
           "non-review-host": 27,
-          "roundup-page": 5,
           "not-http-url": 52,
           "aggregator-internal-nav": 199,
-          "aggregator-section-root": 4
+          "aggregator-section-root": 4,
+          "roundup-page": 5
         }
       },
       "dedupedVariants": [],
@@ -349525,7 +349257,7 @@
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-24T04:03:19.206Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -410699,7 +410431,7 @@
         "liveCount": 27,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-24T04:03:19.206Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "private-lives-2025",
@@ -434795,8 +434527,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -434900,7 +434631,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T06:20:23.024Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -482199,7 +481930,7 @@
         "liveCount": 18,
         "candidateCount": 21
       },
-      "computedAt": "2026-12-24T04:03:19.206Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "the-antiquities-off-broadway-2025",
@@ -549164,7 +548895,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-24T06:20:23.024Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -549295,7 +549026,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-24T06:20:23.024Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -593636,6 +593367,7 @@
       "aggregatorListedUrls": [
         "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
         "https://thefrontrowcenter.com/2026/12/tim-and-scrooge",
+        "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
         "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
         "https://theaterscene.com/reviews/tim-and-scrooge",
         "https://theaterpizzazz.com/tim-and-scrooge-a-lovely-holiday-bonbon-not-too-too-sweet/",
@@ -593682,16 +593414,113 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
+          "host": "nitelifeexchange.com",
+          "knownOutletId": "nitelifeexchange-com",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nitelifeexchange-com--nitelife-exchange.json",
+              "flag": "clean",
+              "urlInDir": "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tim and Scrooge\" review 59e59",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 8,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 5,
+          "aggregator-internal-nav": 2,
+          "news-roundup-site": 2,
+          "show-listing-page": 1,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [
         {
@@ -593801,11 +593630,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
+            "host": "nitelifeexchange.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-24T04:03:19.206Z"
+      "computedAt": "2026-12-24T08:11:35.600Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -640857,21 +640692,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-24T06:20:23.024Z",
+    "at": "2026-12-24T08:11:35.600Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-view-from-the-bridge-off-broadway-2026",
-      "turn-turning-turnt-off-broadway-2026"
+      "dickens-christmas-off-west-end-2026",
+      "tim-and-scrooge-off-broadway-2026",
+      "the-nutcracker-and-the-mouse-king-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "turn-turning-turnt-off-broadway-2026",
-      "computedAt": "2026-11-24T05:16:14.882Z",
-      "ageHours": 721
+      "showId": "private-jones-off-west-end-2026",
+      "computedAt": "2026-12-24T04:03:19.206Z",
+      "ageHours": 4
     },
     "oldestDueRowAfterRun": null
   }
