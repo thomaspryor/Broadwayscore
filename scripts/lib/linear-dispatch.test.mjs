@@ -937,6 +937,14 @@ test('BRO-9881: another job or card ending does not close this one, and a newer 
   assert.equal(blockedRetryRefusal({ state: { type: 'unstarted' } }, 'linear:BRO-8', respawned), null);
 });
 
+test('BRO-9881: the answer the email page and record-owner-answer.js really write lifts the block', async () => {
+  const { buildAnswerComment } = (await import('../../src/lib/owner-decision-link.js')).default;
+  const write = (voided) => buildAnswerComment({ choiceLabel: 'Option A', text: 'yes\nDECISION NEEDED: quoted', ref: 'ODEabc', voided });
+  const issue = (body) => ({ state: { type: 'unstarted' }, comments: { nodes: [{ body, createdAt: '2026-12-05T20:43:00.000Z' }] } });
+  assert.equal(blockedRetryRefusal(issue(write(false)), 'linear:BRO-8', jobRows('job-blocked')), null);
+  assert.match(blockedRetryRefusal(issue(write(true)), 'linear:BRO-8', jobRows('job-blocked')), /ended BLOCKED/, 'closed without a tap is no answer');
+});
+
 test('BRO-9881: a blocked card is refused until it is back in Todo with a real answer', () => {
   const at = '2026-12-05T20:43:00.000Z';
   const card = (type, ...bodies) => ({ state: { type }, comments: { nodes: bodies.map((body) => ({ body, createdAt: at })) } });
@@ -949,11 +957,17 @@ test('BRO-9881: a blocked card is refused until it is back in Todo with a real a
     'RECLAIMED-ABANDONED: 2026-12-06 (BRO-7183 stalled-session sweep)',
     'landed-acked by 55162343 (2026-12-08T00:35:37.539Z): d07e is on origin/main',
     '**DECISION NEEDED:** may I log in to the existing account?',
+    "Listed in the owner's decisions email with answer buttons.",
+    'OWNER-CLEARED: settled elsewhere',
+    'Failed again: run 123',
+    'Still waiting for access.',
+    'BLOCKER-CLEARED:',
   ]) assert.match(refusal(card('unstarted', body)) || '', /ended BLOCKED.*owner decision pending.*nothing on the card answers/s, body);
   assert.match(refusal(card('unstarted')), /nothing on the card answers/);
   const answer = '**Owner decision** (answered by the owner through the email link)\n\nChose: Option A';
   assert.equal(refusal(card('unstarted', answer)), null);
-  assert.equal(refusal(card('unstarted', 'Dec 24 daily sweep: the owner answered; restarted.')), null);
+  assert.equal(refusal(card('unstarted', 'Owner answered: approved\n\n> DECISION NEEDED: may I?')), null, 'an answer may quote the question');
+  assert.equal(refusal(card('unstarted', 'BLOCKER-CLEARED: the key is in .env now')), null);
   assert.match(refusal(card('backlog', answer)), /not in Todo/);
   const older = card('unstarted', answer); older.comments.nodes[0].createdAt = '2026-12-05T17:00:00.000Z';
   assert.match(refusal(older), /nothing on the card answers/, 'an answer from before the block does not count');

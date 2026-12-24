@@ -1037,7 +1037,7 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     } else if (commentVerdict.demotedBy === 'headless-completion') {
       console.error(`[linear-next] NOTE: the "Dispatched ..." comment on ${identifier} (${rawComment.createdAt}) is a HEADLESS dispatch comment, which is only posted after that job finished — not treating it as live.`);
     }
-    const blockedRefusal = liveLedger ? null : ld.blockedRetryRefusal(issue, taskId, entries0);
+    const blockedRefusal = liveLedger || priorComment ? null : ld.blockedRetryRefusal(issue, taskId, entries0);
     if (blockedRefusal) {
       console.error(`[linear-next] REFUSING to dispatch ${identifier}: ${blockedRefusal}`);
       process.exit(1);

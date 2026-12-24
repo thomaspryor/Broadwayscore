@@ -313,7 +313,7 @@ function findChildLaunchRow(rows, { linearId, sinceMs }) {
 const HEADLESS_OUTCOME_LABELS = Object.freeze({
   'done': { label: 'DONE', success: true, detail: 'job-done ledger row written' },
   'stranded': { label: 'STRANDED', success: false, detail: 'the session declared itself finished but its work never landed on origin/main (job-stranded ledger row) — inspect the log, then land it or re-dispatch with --force' },
-  'blocked': { label: 'BLOCKED', success: false, detail: 'the session reported a blocker it could not clear (job-blocked ledger row) — resolve it, comment on the card and move it to Todo (or re-dispatch with --force)' },
+  'blocked': { label: 'BLOCKED', success: false, detail: 'the session reported a blocker it could not clear (job-blocked ledger row) — resolve it, comment "BLOCKER-CLEARED: <what changed>" and move the card to Todo (or re-dispatch with --force)' },
   'stopped-short': { label: 'STOPPED SHORT', success: false, detail: 'the session ended without a THIS SESSION verdict (job-stopped-short ledger row) — inspect the log, then re-dispatch with --force (the issue is now In Progress, so a bare re-dispatch trips startedStateGuard)' },
 });
 
@@ -544,12 +544,16 @@ function terminalBreadcrumbForTask(taskId, entries) {
 }
 
 // BRO-9881: a card whose last job ended BLOCKED must not be retried until
-// someone answers it. "Answered" = the card is back in Todo AND carries a
-// comment newer than the block that is a recorded owner answer or was written
-// by a person or a working session (machine notes and session reports, which
-// only restate the block, do not count). Before this, the refusal was an
-// accident of hasLiveLedgerEntry misreading the job as still running, so it
-// never lifted. Returns the refusal text, or null. --force skips the caller.
+// someone answers it. "Answered" = the card is back in Todo AND carries, after
+// the block, a recorded owner answer or a `BLOCKER-CLEARED: <what changed>`
+// line. An allow-list on purpose: a dozen bots comment on cards in their own
+// wording, and any deny-list would let one of them restart a waiting card.
+// Before this, the refusal was an accident of hasLiveLedgerEntry misreading the
+// job as still running, so it never lifted. Returns the refusal text, or null.
+const BLOCKER_CLEARED_RE = /^[*\s]*BLOCKER-CLEARED:[*\s]*\S/m;
+function answersBlock(body) {
+  return BLOCKER_CLEARED_RE.test(String(body || '')) || require('./decision-restate.js').isOwnerAnswerBody(body);
+}
 function blockedRetryRefusal(issue, taskId, entries) {
   const list = entries || [];
   const end = dispatchLedger.endOfSpawnedJob(dispatchLedger.latestAttemptForTask(taskId, list), list);
@@ -561,7 +565,7 @@ function blockedRetryRefusal(issue, taskId, entries) {
   if (inTodo && answered) return null;
   return `its last job (${end.jobId}) ended BLOCKED at ${end.ts}${end.reason ? `: ${String(end.reason).slice(0, 200)}` : ''}. `
     + `It is not running, but ${answered ? 'the card is not in Todo' : 'nothing on the card answers the block yet'}. `
-    + 'Once it is resolved, comment on the card and move it to Todo, or re-run with --force.';
+    + 'Once it is resolved, add a "BLOCKER-CLEARED: <what changed>" comment and move the card to Todo, or re-run with --force.';
 }
 
 // "Dispatched <correlationId> to <ref> at <ts>" — buildDispatchComment's own
@@ -949,16 +953,6 @@ const STRANDED_NOTE_RE = /^\s*Headless worker ended without its own session repo
 const STRANDED_EXTRA_MACHINE_RE = /^\s*(?:<!-- digest-dispatch-freshness|LAND-STRANDED:|<!-- recheck-handoff -->)/i;
 function isStrandedNeutral(body) {
   return require('./cloud-worker-pick.js').isMachineComment(body) || STRANDED_EXTRA_MACHINE_RE.test(String(body || ''));
-}
-
-// BRO-9881: does this comment answer a blocked job? See blockedRetryRefusal. Not
-// machine notes, not a session report (it restates the block), not a new question.
-const BLOCK_NEUTRAL_RE = /^\s*(?:Emailed the owner this decision|landed-acked by|landed-before-dispatch)/i;
-const ASKS_OWNER_RE = /^[\s*>_-]*DECISION NEEDED\b(?!\W*(?:none|n\/a)\b)/im;
-function answersBlock(body) {
-  const text = String(body || '').trim();
-  return Boolean(text) && parseSessionReportStatus(text) == null
-    && !BLOCK_NEUTRAL_RE.test(text) && !ASKS_OWNER_RE.test(text) && !isStrandedNeutral(text);
 }
 
 function strandedRepeatCount(issue) {

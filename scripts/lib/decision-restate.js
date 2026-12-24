@@ -52,6 +52,11 @@ function isAnswer(c) {
   const t = plain(c.body);
   return !/DECISION NEEDED/.test(t) && ANSWER_RES.some((re) => re.test(t));
 }
+/** A recorded owner answer, even one that quotes the question it answers. */
+function isOwnerAnswerBody(body) {
+  const t = plain(body);
+  return ANSWER_RES.some((re) => re.test(t));
+}
 function isQuestion(c) {
   const t = plain(c.body);
   return QUESTION_RES.some((re) => re.test(t));
@@ -178,4 +183,4 @@ if (require.main === module && process.argv.includes('--stop-hook')) {
   main().then((c) => { process.exitCode = c; }, (e) => { console.error(`[decision-restate] ${e.message}`); process.exitCode = 0; });
 }
 
-module.exports = { isIssueAnswered, stopHook, answerState, dropAnswered, decisionCards, decisionCardsFromTranscript, checkCards, isAnswer, isQuestion, main };
+module.exports = { isOwnerAnswerBody, isIssueAnswered, stopHook, answerState, dropAnswered, decisionCards, decisionCardsFromTranscript, checkCards, isAnswer, isQuestion, main };

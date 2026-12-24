@@ -650,7 +650,7 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
         await cmdReport({
           issue: linearMatch[1],
           status: 'blocked',
-          summary: `${core.WATCHDOG_SAFETY_NET_PREFIX} headless job ${item.jobId} ended THIS SESSION: CLOSE ME|IDLE — BLOCKED: ${item.reason || 'no reason given'}. Not retried automatically — resolve the blocker, then re-dispatch (node scripts/linear-next.js --id ${linearMatch[1]} --force once fixed).`,
+          summary: `${core.WATCHDOG_SAFETY_NET_PREFIX} headless job ${item.jobId} ended THIS SESSION: CLOSE ME|IDLE — BLOCKED: ${item.reason || 'no reason given'}. Not retried automatically. Once resolved, comment "BLOCKER-CLEARED: <what changed>" and move the card to Todo (or run node scripts/linear-next.js --id ${linearMatch[1]} --force).`,
         }, { skipOwnerQuestionGuard: true }); // BRO-6402: process.exit(6) here would kill the sweep
       } catch (e) {
         console.error(`[watchdog] failed to post BLOCKED reason to Linear ${item.taskId}: ${e.message}`);
