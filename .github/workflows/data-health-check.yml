@@ -560,6 +560,127 @@ jobs:
         timeout-minutes: 1
         run: node scripts/audit-early-unmarked-publish-dates.js --counts=data/audit/early-publish-dates.json
 
+      # cv-wrongproduction-unhandled lifetime sweep (task #1731). The check
+      # module (scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js)
+      # only ever runs via opening-night-checklist.js, gated to shows within
+      # ±2 days of openingDate — a show past that window is never re-checked
+      # for the juan-a-ramirez bypass class again. Task #1712's corpus audit
+      # found 3 live instances reintroduced weeks post-opening via an
+      # unrelated bug, outside that window. This step runs the SAME check
+      # against the full corpus. SHADOW MODE (matches the pattern immediately
+      # above): a real run against production data found 800+ hits, the large
+      # majority shaped like intentional priorRuns coverage (pre-Broadway
+      # tryouts, prior runs) the check has no way to recognize — a hard CI
+      # gate here would redden main on legitimate data, not a regression,
+      # exactly the reasoning that keeps the cross-outlet check above
+      # non-blocking too. The digest check in health-check.js surfaces the
+      # count; the script's own exit code (1 on any hit) is for manual/local
+      # triage runs, not this cron.
+      - name: cv-wrongproduction lifetime sweep (shadow mode)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 5
+        run: node scripts/audit-cv-wrongproduction-lifetime.js
+
+      # 4 more lifetime corpus sweeps (task #1746), extending #1731's pattern
+      # above to the other opening-night-checks plugins with the exact same
+      # structural risk: wrong/mismatched content shipped into reviews.json,
+      # only ever checked within opening-night-checklist.js's ±2-day window,
+      # never re-checked once a show ages out of that window. Same reasoning
+      # as the cv-wrongproduction step: SHADOW MODE, non-blocking — these are
+      # measurements of an unknown-precision population (temporal-override
+      # near-opening reasoning, intentional priorRuns cross-links, and similar
+      # legitimate-but-check-can't-tell cases), not a regression gate. The
+      # digest checks in health-check.js key off each snapshot's
+      # newSinceLastRun, not totalViolations, for the same alert-fatigue
+      # reason documented on the cv-wrongproduction digest check below.
+      #
+      # timeout-minutes: 2, not 5 like cv-wrongproduction's step — ship-check
+      # (Codex adversarial review) flagged that the job's existing per-step
+      # timeout-minutes already summed well past the 20-min job ceiling
+      # (steps stay fast in practice; the ceilings are worst-case circuit
+      # breakers, not a real budget). These 4 scripts are pure local-file
+      # reads with zero network I/O (unlike most other steps in this job),
+      # measured at <1s each against the real 2005-show/43K-file corpus — a
+      # tight ceiling caps worst-case exposure without risking a real run.
+      - name: fulltext-mentions-show lifetime sweep (shadow mode)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/audit-fulltext-mentions-show-lifetime.js
+
+      - name: slug-mismatch lifetime sweep (shadow mode)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/audit-slug-mismatch-lifetime.js
+
+      - name: roundup-url-mismatch lifetime sweep (shadow mode)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/audit-roundup-url-mismatch-lifetime.js
+
+      - name: revival-unverified lifetime sweep (shadow mode)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 2
+        run: node scripts/audit-revival-unverified-lifetime.js
+
+      # BRO-9783: the 5 sweeps and this commit now run BEFORE "Run health check", so the
+      # lifetime digest rows read the same run's snapshot, not the previous run's (the rows
+      # lagged a day behind their fixes). The commit stays directly after the sweeps and
+      # before any other push-with-retry.sh call (BRO-472, below). wrong-article-adjudicated.json
+      # and cross-outlet-attribution-drift.json are written later and ride the bulk
+      # "Commit health check audit snapshots (apiFallbackSafe)" step. Guard: tests/unit/lifetime-sweep-before-health-check.test.mjs.
+      # Commit the 5 lifetime-sweep snapshots (BRO-472) IMMEDIATELY after the
+      # 5 sweep steps above write them, in their own isolated step — same
+      # "isolate to shrink blast radius" reasoning as "Commit digest snapshot"
+      # below, one incident later. Root cause: these 5 files used to sit
+      # UNCOMMITTED in the working tree from here until the much-later "Commit
+      # health check audit snapshots (apiFallbackSafe)" step, with several
+      # OTHER push-with-retry.sh invocations (e.g. "Commit digest snapshot")
+      # running in between. push-with-retry.sh's Git Data API fallback path
+      # does `git reset --hard "$RESTORE_BASE_HEAD"` to get a clean diff when
+      # ITS push needs the fallback — a hard reset clears the WHOLE working
+      # tree, not just commits, so it silently wiped these 5 files' fresh,
+      # not-yet-staged content every time it fired. Confirmed live: sweep
+      # step logs "16 new since last run" (fresh content written), but the
+      # later bulk step then logs "No health check audit snapshot changes"
+      # (nothing left to commit) — these 5 files hadn't actually updated on
+      # main since 2026-09-05, a 9-day silent gap, until this fix. Committing
+      # here, before any other push-with-retry.sh call in this job can run,
+      # closes the window entirely — no other step's `git add` for these 5
+      # paths remains needed, so they're removed from the later bulk step.
+      # Same apiFallbackSafe env as "Commit health check audit snapshots"
+      # below — all 5 files are independently verified single-writer there.
+      - name: Commit lifetime sweep snapshots (apiFallbackSafe)
+        if: always()
+        env:
+          PUSH_DEADLINE_SEC: '900'
+          PUSH_API_FALLBACK_AFTER_ATTEMPTS: '3'
+          # BRO-471 consistency fix: PUSH_API_FALLBACK_AFTER_ATTEMPTS=3 means
+          # the local loop still makes 3 real `git push` attempts before
+          # falling back to REST (see "Commit health check audit snapshots
+          # (apiFallbackSafe)"'s comment for the full correction) — this gets
+          # those 3 attempts through their fail-fast cycle sooner.
+          GIT_NET_TIMEOUT_SEC: '30'
+          PUSH_API_REST_REF_UPDATE: '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/audit/cv-wrongproduction-lifetime.json 2>/dev/null || true
+          git add data/audit/fulltext-mentions-show-lifetime.json 2>/dev/null || true
+          git add data/audit/slug-mismatch-lifetime.json 2>/dev/null || true
+          git add data/audit/roundup-url-mismatch-lifetime.json 2>/dev/null || true
+          git add data/audit/revival-unverified-lifetime.json 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No lifetime sweep snapshot changes"
+          else
+            git commit -m "data: Update lifetime sweep snapshots [skip ci]"
+            bash scripts/lib/push-with-retry.sh 25 main
+          fi
+
       - name: Run health check
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1550,28 +1671,6 @@ jobs:
         timeout-minutes: 3
         run: node scripts/check-cross-outlet-attribution-drift.js
 
-      # cv-wrongproduction-unhandled lifetime sweep (task #1731). The check
-      # module (scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js)
-      # only ever runs via opening-night-checklist.js, gated to shows within
-      # ±2 days of openingDate — a show past that window is never re-checked
-      # for the juan-a-ramirez bypass class again. Task #1712's corpus audit
-      # found 3 live instances reintroduced weeks post-opening via an
-      # unrelated bug, outside that window. This step runs the SAME check
-      # against the full corpus. SHADOW MODE (matches the pattern immediately
-      # above): a real run against production data found 800+ hits, the large
-      # majority shaped like intentional priorRuns coverage (pre-Broadway
-      # tryouts, prior runs) the check has no way to recognize — a hard CI
-      # gate here would redden main on legitimate data, not a regression,
-      # exactly the reasoning that keeps the cross-outlet check above
-      # non-blocking too. The digest check in health-check.js surfaces the
-      # count; the script's own exit code (1 on any hit) is for manual/local
-      # triage runs, not this cron.
-      - name: cv-wrongproduction lifetime sweep (shadow mode)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 5
-        run: node scripts/audit-cv-wrongproduction-lifetime.js
-
       # BRO-5561: roundup / Playbill Verdict review links we hold nowhere (BRO-5557
       # audit). Advisory first (CLAUDE.md §19): no --strict and continue-on-error,
       # so a wrong-production archive page shows in the log without reddening the cron.
@@ -1647,38 +1746,11 @@ jobs:
         continue-on-error: true
         run: bash scripts/lib/park-triage.sh park
 
-      # 4 more lifetime corpus sweeps (task #1746), extending #1731's pattern
-      # above to the other opening-night-checks plugins with the exact same
-      # structural risk: wrong/mismatched content shipped into reviews.json,
-      # only ever checked within opening-night-checklist.js's ±2-day window,
-      # never re-checked once a show ages out of that window. Same reasoning
-      # as the cv-wrongproduction step: SHADOW MODE, non-blocking — these are
-      # measurements of an unknown-precision population (temporal-override
-      # near-opening reasoning, intentional priorRuns cross-links, and similar
-      # legitimate-but-check-can't-tell cases), not a regression gate. The
-      # digest checks in health-check.js key off each snapshot's
-      # newSinceLastRun, not totalViolations, for the same alert-fatigue
-      # reason documented on the cv-wrongproduction digest check below.
-      #
-      # timeout-minutes: 2, not 5 like cv-wrongproduction's step — ship-check
-      # (Codex adversarial review) flagged that the job's existing per-step
-      # timeout-minutes already summed well past the 20-min job ceiling
-      # (steps stay fast in practice; the ceilings are worst-case circuit
-      # breakers, not a real budget). These 4 scripts are pure local-file
-      # reads with zero network I/O (unlike most other steps in this job),
-      # measured at <1s each against the real 2005-show/43K-file corpus — a
-      # tight ceiling caps worst-case exposure without risking a real run.
-      - name: fulltext-mentions-show lifetime sweep (shadow mode)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 2
-        run: node scripts/audit-fulltext-mentions-show-lifetime.js
-
       # BRO-4603: the daily LLM pass the gate below (and review-write-guard.js)
       # always assumed existed. Asks Opus, through content-verifier's own
       # prompt, about each unverified suspect and writes
-      # data/audit/wrong-article-adjudicated.json (committed by "Commit lifetime
-      # sweep snapshots"). A 'same-show' verdict clears that exact text; a
+      # data/audit/wrong-article-adjudicated.json (committed by "Commit health check
+      # audit snapshots (apiFallbackSafe)"). A 'same-show' verdict clears that exact text; a
       # 'wrong-article' verdict keeps the gate red as CONFIRMED. Never edits
       # review data. Capped at 20 suspects/run, 40s per call (13.3 min worst
       # case, under this step's 15-min cap; verdicts are written after each
@@ -1715,77 +1787,6 @@ jobs:
           rc=0; node scripts/audit-wrong-article.js || rc=$?
           [ "$rc" -eq 2 ] && echo "::error title=wrong-article audit crashed::scripts/audit-wrong-article.js exited 2"
           exit "$rc"
-
-      - name: slug-mismatch lifetime sweep (shadow mode)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 2
-        run: node scripts/audit-slug-mismatch-lifetime.js
-
-      - name: roundup-url-mismatch lifetime sweep (shadow mode)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 2
-        run: node scripts/audit-roundup-url-mismatch-lifetime.js
-
-      - name: revival-unverified lifetime sweep (shadow mode)
-        if: always()
-        continue-on-error: true
-        timeout-minutes: 2
-        run: node scripts/audit-revival-unverified-lifetime.js
-
-      # Commit the 5 lifetime-sweep snapshots (BRO-472) IMMEDIATELY after the
-      # 5 sweep steps above write them, in their own isolated step — same
-      # "isolate to shrink blast radius" reasoning as "Commit digest snapshot"
-      # below, one incident later. Root cause: these 5 files used to sit
-      # UNCOMMITTED in the working tree from here until the much-later "Commit
-      # health check audit snapshots (apiFallbackSafe)" step, with several
-      # OTHER push-with-retry.sh invocations (e.g. "Commit digest snapshot")
-      # running in between. push-with-retry.sh's Git Data API fallback path
-      # does `git reset --hard "$RESTORE_BASE_HEAD"` to get a clean diff when
-      # ITS push needs the fallback — a hard reset clears the WHOLE working
-      # tree, not just commits, so it silently wiped these 5 files' fresh,
-      # not-yet-staged content every time it fired. Confirmed live: sweep
-      # step logs "16 new since last run" (fresh content written), but the
-      # later bulk step then logs "No health check audit snapshot changes"
-      # (nothing left to commit) — these 5 files hadn't actually updated on
-      # main since 2026-09-05, a 9-day silent gap, until this fix. Committing
-      # here, before any other push-with-retry.sh call in this job can run,
-      # closes the window entirely — no other step's `git add` for these 5
-      # paths remains needed, so they're removed from the later bulk step.
-      # Same apiFallbackSafe env as "Commit health check audit snapshots"
-      # below — all 5 files are independently verified single-writer there.
-      - name: Commit lifetime sweep snapshots (apiFallbackSafe)
-        if: always()
-        env:
-          PUSH_DEADLINE_SEC: '900'
-          PUSH_API_FALLBACK_AFTER_ATTEMPTS: '3'
-          # BRO-471 consistency fix: PUSH_API_FALLBACK_AFTER_ATTEMPTS=3 means
-          # the local loop still makes 3 real `git push` attempts before
-          # falling back to REST (see "Commit health check audit snapshots
-          # (apiFallbackSafe)"'s comment for the full correction) — this gets
-          # those 3 attempts through their fail-fast cycle sooner.
-          GIT_NET_TIMEOUT_SEC: '30'
-          PUSH_API_REST_REF_UPDATE: '1'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/audit/cv-wrongproduction-lifetime.json 2>/dev/null || true
-          git add data/audit/fulltext-mentions-show-lifetime.json 2>/dev/null || true
-          git add data/audit/slug-mismatch-lifetime.json 2>/dev/null || true
-          git add data/audit/roundup-url-mismatch-lifetime.json 2>/dev/null || true
-          git add data/audit/revival-unverified-lifetime.json 2>/dev/null || true
-          git add data/audit/wrong-article-adjudicated.json 2>/dev/null || true
-          # BRO-4521: written by the drift check step above; it used to stay
-          # dirty until the bulk audit-snapshots step and made this push's
-          # rebase refuse. Same apiFallbackSafe class as that bulk step.
-          git add data/audit/cross-outlet-attribution-drift.json 2>/dev/null || true
-          if git diff --staged --quiet; then
-            echo "No lifetime sweep snapshot changes"
-          else
-            git commit -m "data: Update lifetime sweep snapshots [skip ci]"
-            bash scripts/lib/push-with-retry.sh 25 main
-          fi
 
       # Stale announced-shows audit (BRO-2620, BRO-93). audit-stale-announced-
       # shows.js catches a show still marked status='announced' after it has
@@ -2103,6 +2104,9 @@ jobs:
           # registry.js's comment at this file's old registry slot.
           git add data/audit/linear-archive-done.jsonl 2>/dev/null || true
           git add data/audit/trunk-status-snapshot.json 2>/dev/null || true
+          # BRO-9783: written after the lifetime-sweep commit moved ahead of Run health check
+          # (was staged by that commit); same later-bulk-commit class as the drift file above.
+          git add data/audit/wrong-article-adjudicated.json 2>/dev/null || true
           git add data/audit/cross-outlet-attribution-drift.json 2>/dev/null || true
           # cv-wrongproduction-lifetime.json, fulltext-mentions-show-lifetime.json,
           # slug-mismatch-lifetime.json, roundup-url-mismatch-lifetime.json,
