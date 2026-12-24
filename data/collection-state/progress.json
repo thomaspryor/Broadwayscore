@@ -474,7 +474,8 @@
       "data/review-texts/downstate-2026/deadline--unknown.json",
       "downstate-2026/deadline--unknown.json",
       "data/review-texts/the-great-gatsby-2024/deadline--greg-evans.json",
-      "the-great-gatsby-2024/deadline--greg-evans.json"
+      "the-great-gatsby-2024/deadline--greg-evans.json",
+      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
     ],
     "directCookies": [
       "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json",
@@ -580,7 +581,7 @@
     ]
   },
   "startTime": "2026-12-23T22:54:46.027Z",
-  "lastProcessed": "the-nutcracker-and-the-mouse-king-off-west-end-2026/timeout-london--unknown.json",
+  "lastProcessed": "one-day-the-musical-west-end-2026/london-box-office--stuart-king.json",
   "log": [
     {
       "t": "2026-12-23T23:32:33.926Z",
@@ -656,6 +657,12 @@
       "t": "2026-12-24T00:28:20.046Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-24T01:32:39.489Z",
+      "event": "bb-session",
+      "session": "ff407c38",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
