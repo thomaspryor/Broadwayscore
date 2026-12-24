@@ -38237,12 +38237,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T02:09:36.472Z",
+      "lastSeen": "2026-12-24T02:57:44.503Z",
       "lastNotifiedAt": "2026-12-24T02:09:36.472Z",
       "lastSurfacedAt": "2026-12-23T01:50:03.487Z",
       "notifyCount": 31,
       "cardId": null,
-      "linearIdentifier": "BRO-9034"
+      "linearIdentifier": "BRO-9034",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47203,12 +47204,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T02:09:36.288Z",
+      "lastSeen": "2026-12-24T02:57:44.267Z",
       "lastNotifiedAt": "2026-12-24T02:09:36.288Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-9551"
+      "linearIdentifier": "BRO-9551",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -64864,16 +64866,16 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T02:09:36.603Z",
+      "lastSeen": "2026-12-24T02:57:44.631Z",
       "lastNotifiedAt": "2026-12-23T07:35:52.206Z",
       "lastSurfacedAt": "2026-12-23T07:35:52.206Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: scripts/lib/synopsis-gate-armed.test.mjs (scripts/lib/synopsis-gate-armed.test.mjs)",
       "firstSeen": "2026-12-23T08:19:16.295Z",
@@ -64885,7 +64887,9 @@
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-24T02:57:44.661Z",
+      "resolveReason": "live-data test green"
     },
     "review-gap:opening-window:christmas-carol-goes-wrong-west-end-2026": {
       "status": "open",
