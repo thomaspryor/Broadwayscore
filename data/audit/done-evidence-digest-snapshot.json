@@ -1,17 +1,7 @@
 {
-  "generatedAt": "2026-12-24T06:13:57.094Z",
-  "bannerText": "105/115 Done(14d) verified on main · 0 FAILED · 0 vacuous · 16 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9732, BRO-9586)",
+  "generatedAt": "2026-12-24T08:19:29.798Z",
+  "bannerText": "106/117 Done(14d) verified on main · 0 FAILED · 0 vacuous · 14 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9732, BRO-9586)",
   "items": [
-    {
-      "title": "STUCK BRO-9776 — Codex land check: live-data-lane cannot see review-texts reads",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9776/codex-land-check-live-data-lane-cannot-see-review-texts-reads"
-    },
-    {
-      "title": "STUCK BRO-9774 — Resolve land alerts whose work already reached main through another ref",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9774/resolve-land-alerts-whose-work-already-reached-main-through-another"
-    },
     {
       "title": "STUCK BRO-9737 — land-local-check skips the unit-tests-e2e gate that land.yml blocks on",
       "detail": "its own evidence holds on main — looks finished",
@@ -41,7 +31,17 @@
       "title": "STUCK BRO-9484 — Re-extract Theatre Record texts for rejected run-on files after the BRO-9443 parser fix",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9484/re-extract-theatre-record-texts-for-rejected-run-on-files-after-the"
+    },
+    {
+      "title": "STUCK BRO-9464 — Promote synopsis fact checks in validate-data.js from warn() to error() (BRO-4856 follow-up)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9464/promote-synopsis-fact-checks-in-validate-datajs-from-warn-to-error-bro"
+    },
+    {
+      "title": "STUCK BRO-9418 — Strip leaked image markup (srcset/data-*) from 283 stored review bodies across ~20 outlets",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9418/strip-leaked-image-markup-srcsetdata-from-283-stored-review-bodies"
     }
   ],
-  "moreCount": 8
+  "moreCount": 6
 }
