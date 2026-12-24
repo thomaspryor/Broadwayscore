@@ -43,7 +43,7 @@ const { extractReviews: extractStageReviews } = require('./scrape-thestage-round
 // SERP for per-show aggregator discovery
 const { discoverCorrectUrl } = require('./lib/url-discovery');
 const { preflightCredits } = require('./lib/credit-preflight');
-const { sweepPageVerdict } = require('./lib/sweep-page-verdict');
+const { sweepPageVerdict, quarantineArchive } = require('./lib/sweep-page-verdict');
 const { fetchPage } = require('./lib/scraper');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -328,8 +328,9 @@ function siblingCategoriesByShowId() {
 // guard) against a fetched aggregator URL + html. Reject
 // rows that don't match the show — Stage Cuckoo's-Nest trap is the canary.
 // Returns true if the page is accepted, false otherwise (and logs the
-// rejection reason + bumps the rejectedByVerifier counter).
-function verifyPage(aggregator, url, html, show) {
+// rejection reason + bumps the rejectedByVerifier counter). `cachedPath` names
+// the archive file the html was read from: the audit's guard refusing it moves it aside.
+function verifyPage(aggregator, url, html, show, { cachedPath = null } = {}) {
   // S3-T5 mock-via-env: set FORCE_VERIFIER_REJECT=1 to assert no save path
   // bypasses the gate. Used by the audit acceptance test.
   if (process.env.FORCE_VERIFIER_REJECT === '1') {
@@ -348,6 +349,8 @@ function verifyPage(aggregator, url, html, show) {
       appendNeedsHumanReview({
         aggregator, showId: show.id, url, rejectReason: verdict.reason, signals: verdict.signals,
       });
+    } else if (cachedPath && !DRY_RUN) {
+      quarantineArchive(cachedPath);
     }
     return false;
   }
@@ -769,7 +772,7 @@ async function sweepTheatreReviews(show) {
   // page from before the gate was wired in.
   if (!FORCE && fs.existsSync(archivePath)) {
     const html = fs.readFileSync(archivePath, 'utf8');
-    if (verifyPage('theatre-reviews', archivePath, html, show)) {
+    if (verifyPage('theatre-reviews', archivePath, html, show, { cachedPath: archivePath })) {
       const reviews = extractTheatreReviews(html, show.id);
       if (reviews.length > 0) {
         bumpUrlGuessTier('theatre-reviews', 'tier1', show.id);
@@ -1142,7 +1145,7 @@ async function sweepTheStage(show) {
   // that landed before the gate was wired in (S1-T4 / S3-T4).
   if (!FORCE && fs.existsSync(archivePath)) {
     const html = fs.readFileSync(archivePath, 'utf8');
-    if (verifyPage('thestage', archivePath, html, show)) {
+    if (verifyPage('thestage', archivePath, html, show, { cachedPath: archivePath })) {
       const reviews = extractStageReviews(html, show.id);
       if (reviews.length > 0) {
         bumpUrlGuessTier('thestage', 'tier1', show.id);

@@ -8,10 +8,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require_ = createRequire(import.meta.url);
-const { sweepPageVerdict } = require_('./sweep-page-verdict.js');
+const { sweepPageVerdict, quarantineArchive } = require_('./sweep-page-verdict.js');
 const { verifyAggregatorUrl } = require_('./show-match-verifier.js');
 
 const PANTO = {
@@ -44,11 +46,22 @@ test('a source the audit does not scan keeps the verifier verdict', () => {
   assert.equal(sweepPageVerdict({ aggregator: 'westendtheatre', url, html: page('2021-08-20'), show: PANTO }).ok, true);
 });
 
+test('a poisoned cached page is moved out of the audited .html set', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sweep-verdict-'));
+  const file = path.join(dir, 'cinderella-west-end-2026.html');
+  fs.writeFileSync(file, 'x');
+  assert.equal(quarantineArchive(file), true);
+  assert.deepEqual(fs.readdirSync(dir), ['cinderella-west-end-2026.html.mismatch']);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('sweep-we-aggregators.js gates its pages through sweepPageVerdict', () => {
   const src = fs.readFileSync(new URL('../sweep-we-aggregators.js', import.meta.url), 'utf8')
     .replace(/^\s*\/\/.*$/gm, '');
   const fn = src.slice(src.indexOf('function verifyPage('), src.indexOf('function appendNeedsHumanReview('));
   assert.match(fn, /sweepPageVerdict\(\{[\s\S]*siblingCategoriesByShowId\(\)\[show\.id\][\s\S]*if \(!verdict\.ok\)[\s\S]*return false/);
+  assert.match(fn, /cachedPath && !DRY_RUN\) \{\s*quarantineArchive\(cachedPath\)/);
+  assert.equal((src.match(/cachedPath: archivePath/g) || []).length, 2, 'both cache reads must name the cached file');
   // Every archive write in the two HTML sweeps sits after a verifyPage call.
   for (const name of ['sweepTheatreReviews', 'sweepTheStage']) {
     const start = src.indexOf(`async function ${name}(`);

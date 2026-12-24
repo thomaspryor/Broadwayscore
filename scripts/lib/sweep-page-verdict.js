@@ -13,6 +13,7 @@
  * audit's own predicate, so the sweep can never write a page the audit rejects.
  */
 
+const fs = require('fs');
 const { verifyAggregatorUrl } = require('./show-match-verifier');
 const { checkArchiveCategory } = require('./archive-cache-guard');
 const { SOURCES } = require('./aggregator-archive-scan');
@@ -45,4 +46,15 @@ function sweepPageVerdict({ aggregator, url, html, show, siblingCategories }) {
   return { ok: true, by: null, reason: null };
 }
 
-module.exports = { sweepPageVerdict };
+/** Move a poisoned archive aside as `<file>.mismatch`, as the other archive readers do. */
+function quarantineArchive(archivePath) {
+  try {
+    fs.renameSync(archivePath, `${archivePath}.mismatch`);
+    return true;
+  } catch (e) {
+    console.error(`  [archive] could not quarantine ${archivePath}: ${e.message}`);
+    return false;
+  }
+}
+
+module.exports = { sweepPageVerdict, quarantineArchive };
