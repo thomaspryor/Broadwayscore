@@ -66,3 +66,29 @@ test('the issue named only in the merge commit message (PR text silent) passes',
   const { result } = run({ ...merged, title: 'Clear alerts', body: '' }, { status: 'behind', merge_base_commit: { commit: { message: 'Clear alerts (BRO-9820) (#106)' } } });
   assert.equal(result.verified, true, result.reason);
 });
+
+test('makeVerifyEvidence wires siblingPull end to end (mixed-case URL, deduped, API error fails closed)', () => {
+  const urls = [];
+  const http = (u) => {
+    urls.push(u);
+    if (/\/pulls\/106$/.test(u)) return merged;
+    if (/\/compare\//.test(u)) return onMain;
+    return null;
+  };
+  const verify = V.makeVerifyEvidence({ issueIdentifier: 'BRO-9820', httpGetJson: http });
+  const ok = verify({ body: `https://github.com/Thomaspryor/Tech-Scorecard/pull/106 and ${PR_URL}` });
+  assert.equal(ok.verified, true, ok.reason);
+  assert.equal(urls.filter((u) => /\/pulls\/106$/.test(u)).length, 1, 'one PR lookup despite two citations');
+  const bad = V.makeVerifyEvidence({ issueIdentifier: 'BRO-9820', httpGetJson: () => null })({ body: PR_URL });
+  assert.notEqual(bad.verified, true);
+});
+
+test('pull(n) on the origin repo and pullIn(sibling, n) never share a cache entry', () => {
+  const answers = { 'thomaspryor/broadwayscore': { merged: false, state: 'open' }, [REPO]: merged };
+  const remote = V.makeRemoteLookup({
+    originRepo: 'thomaspryor/broadwayscore',
+    httpGetJson: (u) => answers[u.match(/repos\/([^/]+\/[^/]+)\//)[1]],
+  });
+  assert.equal(remote.pull(5).merged, false);
+  assert.equal(remote.pullIn(REPO, 5).merged, true);
+});
