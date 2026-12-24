@@ -331,3 +331,8 @@ test('a previous event from the same session as the launch is not a crash (BRO-9
   const got = L.findCrashRestarts([same, real]);
   assert.deepEqual(got.map((c) => c.id), [real.id]);
 });
+
+test('same session but a long gap is still a crash (BRO-9867 review)', () => {
+  const r = open('sign_in_started', '2026-12-24T06:00:00Z', '2026-12-24T06:00:20Z', { build: '123', sessionId: 's', prevSessionId: 's' });
+  assert.equal(L.findCrashRestarts([r]).length, 1);
+});

@@ -41,6 +41,7 @@ const RESTART_MAX_GAP_MS = 24 * 3600 * 1000;
 // One crash email per this window unless the restarts pile up.
 const CRASH_EMAIL_COOLDOWN_MS = 3 * 3600 * 1000;
 const CRASH_BURST = 3;
+const SAME_LAUNCH_MAX_GAP_MS = 2000;
 // A source unreadable this many runs in a row turns the run red (blips don't).
 const FAIL_RED_AFTER = 3;
 // ...and this many (about 6 hours) tells Tom the watcher is blind, once a day.
@@ -68,8 +69,11 @@ function findCrashRestarts(rows) {
     // BRO-9867: the same session id means the previous event came from THIS launch
     // (a link or notification opened straight onto a show and its events sorted
     // just before Application Opened), so it says nothing about how a run ended.
-    if (r.sessionId && r.sessionId === r.prevSessionId) continue;
+    // Only within a second or two: a crash plus relaunch cannot be that fast, and the
+    // SDK may reuse a session id across a real restart (30 days: 197 of 200 odd
+    // restarts had a new id, the other 3 are the launch case).
     const gap = Date.parse(r.ts) - Date.parse(r.prevTs);
+    if (r.sessionId && r.sessionId === r.prevSessionId && gap >= 0 && gap < SAME_LAUNCH_MAX_GAP_MS) continue;
     if (!Number.isFinite(gap) || gap < 0 || gap > RESTART_MAX_GAP_MS) continue;
     out.push({ ...r, gapMs: gap });
   }

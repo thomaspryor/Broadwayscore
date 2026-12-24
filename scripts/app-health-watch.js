@@ -68,7 +68,7 @@ async function posthogCrashes() {
     ORDER BY ts LIMIT 10000`); // PostHog returns only 100 rows unless told otherwise
   return (rows || []).map(([id, person, ts, build, version, prevEvent, prevTs, sessionId, prevSessionId]) => ({
     id, person, ts: toIso(ts), build, version, prevEvent: prevEvent || '', prevTs: toIso(prevTs),
-    sessionId: sessionId || '', prevSessionId: prevSessionId || '',
+    sessionId: sessionId && sessionId !== 'null' ? sessionId : '', prevSessionId: prevSessionId && prevSessionId !== 'null' ? prevSessionId : '',
   }));
 }
 
