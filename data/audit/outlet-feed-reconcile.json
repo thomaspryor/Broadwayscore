@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T13:19:44.881Z",
+  "generatedAt": "2026-12-24T14:50:58.079Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -58,16 +58,8 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "viewfromthegods",
-      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
     },
     {
       "outletId": "theartsdispatch",
@@ -86,7 +78,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1304,
+  "itemsScanned": 1312,
   "matchedGaps": 2,
   "possibleGaps": 1,
   "gaps": [

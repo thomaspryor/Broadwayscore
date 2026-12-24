@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T13:19:22.623Z",
+  "generatedAt": "2026-12-24T14:50:43.230Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -11,20 +11,20 @@
   },
   "shows": [
     {
-      "showId": "the-lion-king-1997",
-      "title": "The Lion King",
-      "openingDate": "1997-11-13",
+      "showId": "mexodus-regional-2026",
+      "title": "Mexodus",
+      "openingDate": "2026-12-10",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 85.8 vs local 85.72 (Δ0.08)"
+          "detail": "deployed cs 86.92 vs local 85.32 (Δ1.6)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 24,
-      "deployedCount": 24,
-      "firstDefectAt": "2026-12-24T13:19:17.605Z"
+      "localCount": 5,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-24T14:50:38.306Z"
     }
   ],
   "persistentDefective": 0,
