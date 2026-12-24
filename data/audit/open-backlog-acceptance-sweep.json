@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-24T06:13:28.593Z",
+  "generatedAt": "2026-12-24T08:19:21.453Z",
   "shadow": true,
-  "checkoutSha": "6cfcf0b9dbdb8b1760081b0a35cf07d5b4be6f83",
-  "totalCandidates": 319,
+  "checkoutSha": "e9561093438f888338f082fa9d3a499c71da9b62",
+  "totalCandidates": 314,
   "eligibleCandidates": 174,
   "checked": 30,
   "truncated": true,
@@ -11,17 +11,10 @@
     "pass": 7,
     "fail": 7,
     "unverifiable": 16,
-    "generic": 1,
+    "generic": 0,
     "prepassed": 5
   },
-  "genericVerify": [
-    {
-      "id": "BRO-9636",
-      "name": "App parity (BRO-9579): bring \"feat: day and month headings on upcoming lists, clearer follow promise (BRO-9579\" to the iPhone app",
-      "verifyCmd": "npx tsc --noEmit",
-      "status": "pass"
-    }
-  ],
+  "genericVerify": [],
   "prepassed": [
     {
       "id": "BRO-9848",
@@ -57,6 +50,12 @@
       "detail": null
     },
     {
+      "id": "BRO-9839",
+      "name": "West End 2015-16 leftovers: 2 shows not on the site, People Places and Things thin on reviews",
+      "verifyCmd": "node --test tests/unit/we-2015-16-leftovers.test.mjs",
+      "detail": null
+    },
+    {
       "id": "BRO-9808",
       "name": "Recheck BRO-9801 Bright Data cut on Talkin' Broadway, theatre.reviews, StubHub",
       "verifyCmd": "node scripts/spend-effect-check.js --since=2026-12-23T07:21:45Z --hosts=talkinbroadway.com,theatre.reviews,stubhub.com --vendor=brightdata --window-hours=72",
@@ -85,12 +84,6 @@
       "name": "Cut parallel-shard bookkeeping writers: per-shard ledger + one finalize push (LLM Ensemble)",
       "verifyCmd": "node --test scripts/lib/push-stagger.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-9636",
-      "name": "App parity (BRO-9579): bring \"feat: day and month headings on upcoming lists, clearer follow promise (BRO-9579\" to the iPhone app",
-      "verifyCmd": "npx tsc --noEmit",
-      "detail": null
     }
   ],
   "failing": [
@@ -104,7 +97,7 @@
       "id": "BRO-9830",
       "name": "Recheck 2026-12-23: 2 done claims no longer hold on main",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 c2NyYXBlci1jb3N0LXJlcG9ydDp3b3JrZmxvdy1mYWlsdXJlcw",
-      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-21T21:57:47.174Z (56.2h ago, within 168h)"
+      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-21T21:57:47.174Z (58.4h ago, within 168h)"
     },
     {
       "id": "BRO-9810",
@@ -169,6 +162,12 @@
       "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
     },
     {
+      "id": "BRO-9803",
+      "name": "Run the signed-in save tests (edge cases, welcome setup) in CI",
+      "verifyCmd": "node --test tests/unit/ugc-specs-registered.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/ugc-specs-registered.test.mjs"
+    },
+    {
       "id": "BRO-9789",
       "name": "Catch owner asks buried in outside jobs' final messages (daily check into project chat)",
       "verifyCmd": "node --test scripts/catch-owner-asks.test.mjs",
@@ -214,7 +213,7 @@
       "id": "BRO-9690",
       "name": "Owner step from BRO-9331: Dispatch paused: the Mac keeps refusing new workers",
       "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 ZGlzcGF0Y2gtbGF1bmNoLXJlZnVzYWxz",
-      "detail": "check exited 3 (cannot verify — evidence unavailable): [check-alert-condition-absent] CANNOT TELL: \"dispatch-launch-refusals\" is in no alert ledger (/tmp/open-backlog-sweep-oAvJfG/main/data/audit/alert-ledger.json) — never a vacuous pass\n"
+      "detail": "check exited 3 (cannot verify — evidence unavailable): [check-alert-condition-absent] CANNOT TELL: \"dispatch-launch-refusals\" is in no alert ledger (/tmp/open-backlog-sweep-6FHWvy/main/data/audit/alert-ledger.json) — never a vacuous pass\n"
     },
     {
       "id": "BRO-9675",
@@ -227,15 +226,16 @@
       "name": "App parity (BRO-9584): bring \"feat: pick-a-date page, /browse/whats-playing (BRO-9584)\" to the iPhone app",
       "verifyCmd": "node --test tests/unit/app-parity-pick-a-date.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/app-parity-pick-a-date.test.mjs"
-    },
-    {
-      "id": "BRO-9635",
-      "name": "Recheck 8 held off-off-Broadway leads for reviews (from BRO-9589)",
-      "verifyCmd": "test -f docs/specs/bro-9589-lead-recheck-2027-01.md",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: docs/specs/bro-9589-lead-recheck-2027-01.md"
     }
   ],
   "landedButOpen": [
+    {
+      "id": "BRO-9839",
+      "name": "West End 2015-16 leftovers: 2 shows not on the site, People Places and Things thin on reviews",
+      "branch": "land/codex-bro-9839",
+      "sha": "f800d83fe225e0a41f05938ed78f373a99932c4e",
+      "landedAt": "2026-12-24T06:12:29.752Z"
+    },
     {
       "id": "BRO-9754",
       "name": "Root cause: \"App parity: bring to the iPhone app\" keeps coming back (4 cards in 30 days)",
