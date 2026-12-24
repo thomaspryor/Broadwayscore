@@ -79,6 +79,7 @@ on:
 
 concurrency:
   group: commercial-data-write
+  # shows-json-writer-exempt: validate-core-push.js only puts a show back to its checkout copy, which push-core-data then skips as unchanged (BRO-9823)
   # concurrency-queue-ok: the group is shared by every commercial-data writer and must stay
   # static. An evicted opened-show dispatch from update-show-status.yml is covered by
   # commercial-weekly.yml's Saturday --all-tbd deep-research pass, which sorts recent openings first (BRO-4870).

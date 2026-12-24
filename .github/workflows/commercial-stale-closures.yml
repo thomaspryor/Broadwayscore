@@ -50,6 +50,7 @@ on:
 
 concurrency:
   group: commercial-data-write
+  # shows-json-writer-exempt: validate-core-push.js only puts a show back to its checkout copy, which push-core-data then skips as unchanged (BRO-9823)
   cancel-in-progress: false
 
 permissions:
