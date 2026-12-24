@@ -332,7 +332,7 @@ jobs:
             # (input + redispatch-after-hours in the workflow; a redispatch is the tick, never the roundup).
             # 13h = 1/3h gap + 12h cushion; no TIGHT_BY_DESIGN entry needed.
             "owner-decision-emails.yml|13|Owner Decision Emails"
-            # BRO-9481: one owner email per Profitability Scorecard sign-up (cron 7,22,37,52; the sign-up wake routes
+            # BRO-9481/9871: owner email about a burst of Profitability Scorecard sign-ups (cron 7,22,37,52; the sign-up wake routes
             # dispatch it at once). GitHub fired the cron twice on 2026-12-16 and notices arrived in clumps; a gap over
             # 20h drops rows (stateless window). cron-redispatch replaces a missing run after 1h (input +
             # redispatch-after-hours in the workflow). 13h = 1h gap + 12h cushion.

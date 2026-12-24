@@ -82,7 +82,7 @@ const EXTRA_GENERATORS = [
   { key: 'owner-decision-email', label: 'Decision emails', script: 'scripts/send-owner-decision-emails.js', pattern: /^(?:Decision needed:|\d+ decisions? (?:are|is) (?:still )?waiting on you)/i },
   { key: 'traffic-report', label: 'Weekly traffic email', script: 'scripts/email-traffic-report.js', pattern: /^Your traffic, week of/i },
   { key: 'money-monthly', label: 'Money Scorecard monthly email', script: 'scripts/money-monthly/lib.js', pattern: /Money Scorecard,/i },
-  { key: 'money-signup', label: 'Money sign-up notice', script: 'scripts/lib/money-signup-notify.js', pattern: /^New Profitability Scorecard sign-up/i },
+  { key: 'money-signup', label: 'Money sign-up notice', script: 'scripts/lib/money-signup-notify.js', pattern: /^(?:New|\d+ new) Profitability Scorecard sign-up/i },
   { key: 'reader-feedback-status', label: 'Reader feedback status emails', script: 'scripts/lib/owner-email-thread.js', pattern: /^Reader feedback:/i },
   { key: 'reader-reply-notice', label: 'Old "Draft reply" emails', script: 'scripts/lib/feedback-reply-drafts.js', pattern: /^Draft reply:/i },
   { key: 'opening-broadcast-draft', label: 'Opening-night newsletter drafts', script: 'scripts/send-opening-night-broadcast.js', pattern: /opening-night (?:draft|email)|\[DRAFT\]|\[PREVIEW/i },

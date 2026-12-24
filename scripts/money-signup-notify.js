@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 'use strict';
-// BRO-6763: email the owner (only) about each new Profitability Scorecard
-// sign-up. Logic in lib/money-signup-notify.js. Never prints addresses.
+// Email the owner (only) when Profitability Scorecard sign-ups arrive in a burst (more than 10 within
+// an hour, likely abuse). Ordinary sign-ups are one line in the morning digest (BRO-9871, owner ask
+// 2026-12-24; was one email each, BRO-6763). Logic in lib/money-signup-notify.js. Never prints addresses.
 // Flags: --dry-run (print counts, send nothing), --test-email (send one sample to the owner).
-const { planNotifications, buildSignupEmail, buildDigestEmail } = require('./lib/money-signup-notify');
+const { planNotifications, buildDigestEmail } = require('./lib/money-signup-notify');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 if (hasHelpFlag(process.argv.slice(2))) {
-  console.log('Usage: node scripts/money-signup-notify.js [--dry-run | --test-email]\nEmails the owner (only) about new Profitability Scorecard sign-ups. --dry-run sends nothing; --test-email sends one sample.');
+  console.log('Usage: node scripts/money-signup-notify.js [--dry-run | --test-email]\nEmails the owner (only) when Profitability Scorecard sign-ups arrive in a burst; the morning digest counts the rest. --dry-run sends nothing; --test-email sends one sample.');
   process.exit(0);
 }
 const DRY = process.argv.includes('--dry-run');
@@ -38,24 +39,20 @@ async function main() {
   if (!DRY && (!process.env.RESEND_API_KEY || !process.env.OWNER_EMAIL)) throw new Error('RESEND_API_KEY / OWNER_EMAIL not set');
   const rows = await readAll(url, key);
   const plan = planNotifications(rows, { secret: key });
-  console.log(`rows=${rows.length} real=${plan.total} to_send=${plan.send.length} digest=${plan.digest ? plan.digest.items.length : 0}`);
-  const { sendEmailAlert } = require('./lib/discord-notify');
-  const out = [];
-  if (TEST) {
-    out.push({ row: { email: 'sample-signup@example.com', role: 'fan', first_page: 'biz-season:/biz/season/2026-2027', signup_count: 1, created_at: new Date().toISOString() }, ordinal: plan.total + 1, key: `money-signup-test:${Date.now()}`, test: true });
-  } else out.push(...plan.send);
+  const burst = TEST
+    ? { items: [{ row: { email: 'sample-signup@example.com', role: 'fan', created_at: new Date().toISOString() }, ordinal: plan.total + 1 }], key: `money-signup-test:${Date.now()}` }
+    : plan.digest;
+  console.log(`rows=${rows.length} real=${plan.total} left_to_the_morning_digest=${plan.single.length} burst=${plan.digest ? plan.digest.items.length : 0}`);
   let failed = 0;
-  for (const item of out) {
-    const { subject, html } = buildSignupEmail(item);
-    if (DRY) { console.log(`[dry-run] would send: ${subject}`); continue; }
-    // severity 'error' is the policy's emailable level; subjectLabel '' keeps the subject clean.
-    const ok = await sendEmailAlert({ title: item.test ? `[TEST] ${subject}` : subject, description: '', severity: 'error', subjectLabel: '', html, idempotencyKey: item.key });
-    if (!ok) { failed++; console.error(`send failed for ordinal ${item.ordinal}`); } else console.log(`sent: ${subject}`);
-  }
-  if (plan.digest && !DRY && !TEST) {
-    const { subject, html } = buildDigestEmail(plan.digest, plan.total);
-    const ok = await sendEmailAlert({ title: subject, description: '', severity: 'error', subjectLabel: '', html, idempotencyKey: plan.digest.key });
-    if (!ok) failed++; else console.log(`sent digest of ${plan.digest.items.length}`);
+  if (burst) {
+    const { subject, html } = buildDigestEmail(burst, plan.total);
+    if (DRY) console.log(`[dry-run] would send: ${subject}`);
+    else {
+      const { sendEmailAlert } = require('./lib/discord-notify');
+      // severity 'error' is the policy's emailable level; subjectLabel '' keeps the subject clean.
+      const ok = await sendEmailAlert({ title: TEST ? `[TEST] ${subject}` : subject, description: '', severity: 'error', subjectLabel: '', html, idempotencyKey: burst.key });
+      if (!ok) failed++; else console.log(`sent a burst email about ${burst.items.length} sign-ups`);
+    }
   }
   // false from sendEmailAlert also means missing RESEND_API_KEY / OWNER_EMAIL: fail loudly.
   if (failed) process.exit(1);

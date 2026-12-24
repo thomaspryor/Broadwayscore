@@ -95,7 +95,7 @@ const { doneRatePerDay, fetchUnarmedUrgentHighCount, formatDrainThroughputLine, 
 const { readBoardGateFailopen } = require('./lib/summarize-board-gate-failopen.js');
 const { collectCmuxTriage, renderCmuxTriageLine } = require('./lib/cmux-triage-digest.js');
 const { codexLineFromStatus } = require('./lib/codex-status-line.js');
-const { collectMoneySignups, renderMoneySignups } = require('./lib/money-signups-digest.js');
+const { collectMoneySignups, renderMoneySignups, renderNewSignups } = require('./lib/money-signups-digest.js');
 const { readConflictDigest } = require('./lib/cloud-memory-conflicts.js');
 
 // Task #1220/BRO-230: data/audit/digest-autofix-ledger.jsonl is git-tracked,
@@ -731,6 +731,8 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   } catch (err) {
     console.error(`[digest] WARN app alerts block failed: ${String(err.message).slice(0, 120)}`);
   }
+  // BRO-9871 (Tom, Dec 24): one line instead of an email per sign-up. The daily openings email stays as it is (his call).
+  head.push(renderNewSignups(sections.moneySignups));
   // New tour / pre-Broadway / UK regional shows with suggested Reddit posts
   // (BRO-6542). Quiet days render nothing; a stale snapshot is flagged by the
   // freshness banner like every other digest snapshot.
