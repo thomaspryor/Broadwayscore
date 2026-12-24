@@ -76,10 +76,15 @@ async function fetchAppWatch({ linear, sentRows = async () => [], state = null, 
   const closed = alerts.filter((a) => !a.open).map((a) => a.id);
   const comments = closed.length ? await linear.listIssueComments(closed) : new Map();
   for (const a of alerts) a.answer = a.open ? '' : resolutionText(comments.get(a.id));
+  const news = ((state && state.news) || []).filter((n) => n && Date.parse(n.at) > sinceMs);
   return {
     alerts,
-    unfiled: ((state && state.unfiled) || []).map((u) => ({ what: (u.card && u.card.what) || 'an app alert' })),
-    news: ((state && state.news) || []).filter((n) => n && Date.parse(n.at) > sinceMs),
+    // Alerts nobody is on: the card could not be filed, or investigations are switched off.
+    unfiled: [
+      ...((state && state.unfiled) || []).map((u) => ({ what: (u.card && u.card.what) || 'an app alert' })),
+      ...news.filter((n) => n.uninvestigated).map((n) => ({ what: n.uninvestigated, off: true })),
+    ],
+    news: news.filter((n) => (n.reviews || []).length || n.rating),
   };
 }
 
@@ -110,8 +115,8 @@ function summaryLine(alerts, unfiled, now) {
   const how = handled === total ? `${all}already handled`
     : open === 0 ? `${all}closed`
       : open === total ? (total === 1 ? 'still being worked on' : `${all}still being worked on`)
-        : `${total - open} closed, ${open} still being worked on`;
-  return `${total} alert${total === 1 ? '' : 's'}, ${how}. Nothing for you to do.`;
+        : `${handled ? `${handled} already handled` : `${total - open} closed`}, ${open} still being worked on`;
+  return `${total} alert${total === 1 ? '' : 's'}, ${how}${unfiled.some((u) => u.off) ? '.' : '. Nothing for you to do.'}`;
 }
 
 /**
@@ -134,20 +139,17 @@ function renderAppWatchBlock(data, { esc, now = new Date(), readFailed = false, 
       const color = s.word === 'Handled' ? '#15803d' : '#92400e';
       return `<b>${esc(upper(a.what))}</b> <span style="color:#666;">${esc(etWhen(a.at))} ET</span><br>`
         + `<span style="color:${color};font-weight:600;">${s.word === 'Handled' ? '&#10003; ' : ''}${esc(s.word)}.</span>`
-        + `${a.answer ? ` ${esc(clean(dropOwnerAsks(a.answer), 420))}` : ''} <a href="${esc(LINEAR_ISSUE_URL + a.id)}" style="color:#1d4ed8;">Details</a>`;
+        + `${a.answer ? ` ${esc(clean(dropOwnerAsks(a.answer), 300))}` : ''} <a href="${esc(LINEAR_ISSUE_URL + a.id)}" style="color:#1d4ed8;">Details</a>`;
     });
-    items.push(...unfiled.map((u) => `<b>${esc(upper(u.what))}</b><br><span style="color:#92400e;font-weight:600;">Claude couldn't start on this yet; it tries again every hour.</span>`));
-    const reviews = news.flatMap((n) => n.reviews || []);
-    for (const n of news) {
-      if (n.uninvestigated) items.push(`<b>${esc(upper(n.uninvestigated))}</b> <span style="color:#666;">${esc(etWhen(n.at))} ET</span><br><span style="color:#92400e;font-weight:600;">Not looked into: automatic investigations are switched off.</span>`);
-    }
-    for (const r of reviews.slice(0, MAX_REVIEWS)) {
-      const k = Math.max(0, Math.min(5, Number(r.rating) || 0));
-      items.push(`<b>New App Store review</b> <span style="color:#b8860b;">${'★'.repeat(k)}${'☆'.repeat(5 - k)}</span><br><b>${esc(clean(r.title, 100))}</b> ${esc(clean(r.body, 280))} <span style="color:#666;">(${esc(String(r.country || '').toUpperCase())} store)</span>`);
-    }
-    if (reviews.length > MAX_REVIEWS) items.push(`And ${reviews.length - MAX_REVIEWS} more new App Store reviews.`);
+    items.push(...unfiled.map((u) => `<b>${esc(upper(u.what))}</b><br><span style="color:#92400e;font-weight:600;">${u.off ? 'Not looked into: automatic investigations are switched off.' : 'Claude couldn\'t start on this yet; it tries again every hour.'}</span>`));
     if (items.length) rows.push(`<ul style="font-size:14px;margin:0 0 10px;padding-left:18px;">${items.map((i) => `<li style="margin:0 0 10px;">${i}</li>`).join('')}</ul>`);
     if (alerts.length > MAX_SHOWN) rows.push(P(esc(`And ${alerts.length - MAX_SHOWN} older alerts.`), 'color:#444;'));
+    const reviews = news.flatMap((n) => n.reviews || []);
+    for (const r of reviews.slice(0, MAX_REVIEWS)) {
+      const k = Math.max(0, Math.min(5, Number(r.rating) || 0));
+      rows.push(P(`<b>New App Store review</b> <span style="color:#b8860b;">${'★'.repeat(k)}${'☆'.repeat(5 - k)}</span><br><b>${esc(clean(r.title, 100))}</b> ${esc(clean(r.body, 280))} <span style="color:#666;">(${esc(String(r.country || '').toUpperCase())} store)</span>`));
+    }
+    if (reviews.length > MAX_REVIEWS) rows.push(P(`And ${reviews.length - MAX_REVIEWS} more new App Store reviews.`));
   }
   // Several changes since the last digest read as one: first count to latest count.
   const ratings = news.map((n) => n.rating).filter(Boolean);

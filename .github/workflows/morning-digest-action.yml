@@ -186,7 +186,8 @@ jobs:
           restore-keys: digest-board-snapshot-
 
       # hygiene-cache-runid-ok: read-only restore of app-health-watch.yml's rolling state file; that workflow is its only writer
-      # BRO-9871: new App Store reviews and star counts for the digest's "iPhone app" section. A miss only leaves those out.
+      # BRO-9871: new App Store reviews and star counts for the digest's "iPhone app" section. A miss leaves those
+      # out, plus any alert still waiting for a card (the watcher's own run goes red after 3 tries).
       - name: Restore the app watcher's memory
         if: (github.event_name == 'schedule' && steps.gate.outputs.go == 'true') || (github.event_name == 'workflow_run' && steps.precheck.outputs.go == 'true') || (github.event_name == 'workflow_dispatch' && inputs.send)
         continue-on-error: true

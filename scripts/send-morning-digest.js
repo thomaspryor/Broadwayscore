@@ -2074,7 +2074,7 @@ async function main() {
   // No kill switch on purpose: the watcher no longer emails these, so hiding this would hide them.
   try {
     let state = null;
-    try { state = JSON.parse(fs.readFileSync(path.join(REPO, 'app-watch-state.json'), 'utf8')); } catch { /* no watcher memory here: reviews and star counts are left out */ }
+    try { state = JSON.parse(fs.readFileSync(path.join(REPO, 'app-watch-state.json'), 'utf8')); } catch { console.log('[digest] no app watcher memory here: app reviews, star counts and alerts still waiting for a card are left out'); }
     const recipient = process.env.OWNER_EMAIL;
     const sentRows = async () => (process.env.RESEND_API_KEY && recipient
       ? require('./lib/resend-owner-emails.js').fetchOwnerEmailsSince({ apiKey: process.env.RESEND_API_KEY, ownerEmail: recipient, sinceMs: now.getTime() - 4 * 86400e3 }) : []);

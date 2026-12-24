@@ -37,7 +37,7 @@ test('open alerts and those closed since the last digest show; older ones and pr
   ], { comments: { 'BRO-1': 'False <alarm>. Nobody was affected.' } });
   assert.deepEqual(data.alerts.map((a) => a.id), ['BRO-1', 'BRO-3']);
   const text = htmlToLines(D.renderAppWatchBlock(data, { esc, now }));
-  assert.match(text, /2 alerts, 1 closed, 1 still being worked on\. Nothing for you to do/);
+  assert.match(text, /2 alerts, 1 already handled, 1 still being worked on\. Nothing for you to do/);
   assert.match(text, /1 possible crash Thu 4:59 AM ET/i);
   assert.match(text, /Handled\. False <alarm>\. Nobody was affected\./);
   assert.match(text, /looking into it now\. It is taking longer than it should/);
@@ -81,6 +81,9 @@ test('quiet days say nothing, a failed read says so, an unfiled alert is not hid
   const html = D.renderAppWatchBlock(await fetchWith([], { state: { unfiled: [{ key: 'k', card: { what: '1 crash' } }] } }), { esc, now });
   assert.match(html, /1 alert, still being worked on/);
   assert.match(html, /couldn't start on this yet/);
+  const off = D.renderAppWatchBlock(await fetchWith([], { state: { news: [{ at: '2026-12-24T09:00:00Z', reviews: [], rating: null, uninvestigated: '3 crashes' }] } }), { esc, now });
+  assert.match(off, /3 crashes.*switched off/s);
+  assert.doesNotMatch(off, /Nothing for you to do/);
 });
 
 test('reviews and star counts since the last digest show, escaped; old ones do not', async () => {
