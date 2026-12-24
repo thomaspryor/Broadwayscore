@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-24T10:17:58.867Z",
-  "processed": 15,
-  "failed": 3,
-  "successRate": "83.3%",
+  "updatedAt": "2026-12-24T12:27:00.807Z",
+  "processed": 86,
+  "failed": 42,
+  "successRate": "67.2%",
   "tierBreakdown": {
-    "playwright": 5,
+    "playwright": 59,
     "amp": 0,
-    "browserbase": 5,
-    "directCookies": 0,
-    "scrapingdog": 5,
+    "browserbase": 7,
+    "directCookies": 1,
+    "scrapingdog": 9,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 3
+    "brightdata": 3,
+    "archiveToday": 1,
+    "archive": 14
   },
   "browserbaseSessions": 1,
   "recentActivity": [
@@ -33,6 +33,12 @@
       "event": "bb-session",
       "session": "6747dab6",
       "url": "https://deadline.com/2026/12/kevin-feige-avengers-secret-wars-end-multiverse-sag"
+    },
+    {
+      "t": "2026-12-24T12:17:17.270Z",
+      "event": "bb-session",
+      "session": "751359d1",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
     }
   ]
 }
