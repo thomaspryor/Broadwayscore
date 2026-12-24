@@ -154,6 +154,27 @@ function signalMatchesListing(signal, listing) {
   return true;
 }
 
+/** Theatregoer ratings in the diary catalogue that prove a London run was a major one (BRO-9879). */
+const MIN_AUDIENCE_RATINGS = 50;
+
+/**
+ * 'audience-<ratings>' when the diary catalogue (diary-shows.json) holds this London run with enough
+ * ratings, else null. WOS review titles and Olivier nominations miss runs hundreds of people logged
+ * (Grease 2023, Kiss Me, Kate 2024, Jesus Christ Superstar 2019), so readers could log them but found no page.
+ */
+function audienceSignal(listing, diaryShows) {
+  const start = Date.parse(listing.previewsStartDate || listing.openingDate || '');
+  if (Number.isNaN(start)) return null;
+  let best = 0;
+  for (const d of diaryShows || []) {
+    if (d.city !== 'London' || !(d.audienceRatingsCount >= MIN_AUDIENCE_RATINGS) || d.audienceRatingsCount <= best) continue;
+    const opened = Date.parse(d.openingDate || '');
+    if (Number.isNaN(opened) || Math.abs(opened - start) > 45 * 86400000) continue;
+    if (titlesMatch(d.title, listing.title) && signalVenueAgrees(d.venue, listing.venue)) best = d.audienceRatingsCount;
+  }
+  return best ? `audience-${best}` : null;
+}
+
 /**
  * @param {{title: string, venue: string|null, previewsStartDate?: string|null, openingDate?: string|null,
  *          closingDate?: string|null, genres?: string[], signals?: string[], season: string}} candidate
@@ -180,7 +201,7 @@ function decideWeHistoricalPromotion(candidate, opts = {}) {
   const runStart = candidate.previewsStartDate || start;
   const runDays = (Date.parse(candidate.closingDate) - Date.parse(runStart)) / 86400000;
   if (!(runDays >= MIN_RUN_DAYS)) return no(`run of ${Math.round(runDays)} days < ${MIN_RUN_DAYS}`, true);
-  if (!(candidate.signals || []).length) return no('no review signal (WOS review, Olivier nomination)', false);
+  if (!(candidate.signals || []).length) return no('no review signal (WOS review, Olivier nomination, diary ratings)', false);
   return { promotable: true, persistent: true, reason: `signals: ${candidate.signals.join(', ')}` };
 }
 
@@ -194,5 +215,6 @@ module.exports = {
   venueFamily,
   recordsAgree,
   signalMatchesListing,
+  audienceSignal,
   decideWeHistoricalPromotion,
 };
