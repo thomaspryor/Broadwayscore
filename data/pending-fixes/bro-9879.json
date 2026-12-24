@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879",
   "planId": "da2debe3-380a-4d6c-b6c8-58ab54cf35d7",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T21:15:00.000Z",
   "submitter": {
     "name": null,
@@ -161,5 +161,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-24T21:48:16.096Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added guys-and-dolls-off-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
