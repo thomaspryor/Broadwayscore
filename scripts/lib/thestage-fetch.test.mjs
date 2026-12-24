@@ -100,3 +100,31 @@ test('zeroDataFailure flags a run where every fetch failed even with cached arch
   assert.equal(zeroDataFailure({ pagesChecked: 3, cached: 35, reviewsExtracted: 0, fetchErrors: 12 }), null);
   assert.equal(zeroDataFailure({ pagesChecked: 0, cached: 35, reviewsExtracted: 0, fetchErrors: 0 }), null);
 });
+
+// BRO-9840: with the saved login every page came back with the reader's name in <title>.
+const { fetchRoundupHtml: fetchOne } = require('./thestage-fetch.js');
+const { checkArchiveCategory } = require('./archive-cache-guard.js');
+const neverPaid = async () => { throw new Error('paid route used'); };
+const served = (html) => ({ plain: async () => ({ content: html }), paid: neverPaid });
+
+test('a page whose <title> is the reader\'s name gets its own title back from og:title', async () => {
+  const html = '<html><head><title>Jane Reader</title><meta property="og:title" content="Hedda $& Gabler – review round-up"></head></html>';
+  const show = { id: 'hedda-gabler-west-end-2026', title: 'Hedda Gabler', category: 'west-end' };
+  assert.equal(checkArchiveCategory(html, show, []).ok, false);
+  const out = await fetchOne('u', served(html));
+  assert.match(out, /<title>Hedda \$& Gabler – review round-up<\/title>/);
+  assert.equal(checkArchiveCategory(out, show, []).ok, true);
+});
+
+test('an account page served in place of a round-up is a failed fetch, and the log never holds its title', async () => {
+  const html = '<html><head><title>Jane Reader</title><link rel="canonical" href="https://www.thestage.co.uk/my-account?u=9"></head><body>Your details</body></html>';
+  await assert.rejects(fetchOne('u', served(html)), (e) => /not a round-up/.test(e.message) && /my-account,/.test(e.message) && !/Jane|u=9/.test(e.message));
+});
+
+test('gate, challenge and ordinary round-up pages are returned unchanged', async () => {
+  for (const html of [
+    '<title>Subscribe</title><a href="?utm_source=Reggate">x</a>',
+    '<title>Just a moment...</title>',
+    '<title>Vanya starring Andrew Scott - review round-up</title><meta property="og:title" content="Other - review round-up">',
+  ]) assert.equal(await fetchOne('u', served(html)), html);
+});

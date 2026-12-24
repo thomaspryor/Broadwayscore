@@ -107,6 +107,36 @@ async function discoverRoundupUrlsPlain({ fetchImpl = fetch, log = console.log }
   return urls;
 }
 
+const TITLE_RE = /<title[^>]*>([^<]*)<\/title>/i;
+const ROUNDUP_NAME_RE = /round[\s\u2010-\u2015-]*up/i;
+const metaContent = (html, prop) => {
+  const m = html.match(new RegExp(`<meta[^>]+property="${prop}"[^>]*content="([^"]*)"`, 'i'));
+  return m ? m[1] : '';
+};
+
+/**
+ * On 2026-12-24 every page fetched with the saved login had the READER's name in
+ * <title>, so the title guard skipped all 58 while the job stayed green (BRO-9840).
+ * Two cases, told apart by the page itself:
+ *   og:title still names the round-up -> only <title> is wrong; put the real one back,
+ *     because the title guard and later reads of the archive both use it.
+ *   no round-up title and no reviews  -> an account page was served in its place: a failed
+ *     fetch, so a run that only gets these fails (zeroDataFailure).
+ * The gate and challenge pages pass through: the caller reports those. The served title is
+ * never in the message: it can be a person's name and the log is public.
+ */
+function roundupPageOrThrow(html) {
+  const title = (html.match(TITLE_RE) || [])[1] || '';
+  if (ROUNDUP_NAME_RE.test(title)) return html;
+  const og = metaContent(html, 'og:title');
+  if (ROUNDUP_NAME_RE.test(og)) return html.replace(TITLE_RE, () => `<title>${og}</title>`);
+  const rows = require('./thestage-extract').extractReviews(html, '').length;
+  const kind = classifyRoundupPage(html, rows);
+  if (kind !== 'empty') return html;
+  const canonical = (html.match(/<link[^>]+rel="canonical"[^>]*href="([^"?#]*)/i) || [])[1] || 'none';
+  throw new Error(`the saved login was served a page that is not a round-up (${html.length} bytes, canonical ${canonical}, og:title ${og ? 'present' : 'missing'})`);
+}
+
 /**
  * One roundup page: saved cookies over plain HTTPS, then the shared paid chain.
  * The Stage answers GitHub's servers with HTTP 429 from the first request, and
@@ -118,7 +148,7 @@ async function discoverRoundupUrlsPlain({ fetchImpl = fetch, log = console.log }
  */
 async function fetchRoundupHtml(url, { plain, paid }) {
   const res = await plain(url);
-  if (res && typeof res.content === 'string') return res.content;
+  if (res && typeof res.content === 'string') return roundupPageOrThrow(res.content);
   const alt = await paid(url);
   const html = alt && alt.format === 'html' && typeof alt.content === 'string' ? alt.content : null;
   if (!html) throw new Error('plain fetch failed; the paid route returned no html');
@@ -131,6 +161,7 @@ async function fetchRoundupHtml(url, { plain, paid }) {
 
 module.exports = {
   fetchRoundupHtml,
+  roundupPageOrThrow,
   SITE,
   SITEMAP_INDEX,
   LISTING_URL,
