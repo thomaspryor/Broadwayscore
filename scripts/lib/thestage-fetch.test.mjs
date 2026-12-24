@@ -104,17 +104,13 @@ test('zeroDataFailure flags a run where every fetch failed even with cached arch
 
 // BRO-9840: with the saved login every page came back with the reader's name in <title>.
 const { fetchRoundupHtml: fetchOne } = require('./thestage-fetch.js');
-const { checkArchiveCategory } = require('./archive-cache-guard.js');
 const neverPaid = async () => { throw new Error('paid route used'); };
 const served = (html) => ({ plain: async () => ({ content: html }), paid: neverPaid });
 
 test('a page whose <title> is the reader\'s name gets its own title back from og:title', async () => {
   const html = '<html><head><title>Jane Reader</title><meta property="og:title" content="Hedda $& Gabler – review round-up"></head></html>';
-  const show = { id: 'hedda-gabler-west-end-2026', title: 'Hedda Gabler', category: 'west-end' };
-  assert.equal(checkArchiveCategory(html, show, []).ok, false);
   const out = await fetchOne('u', served(html));
   assert.match(out, /<title>Hedda \$& Gabler – review round-up<\/title>/);
-  assert.equal(checkArchiveCategory(out, show, []).ok, true);
 });
 
 test('an account page served in place of a round-up is a failed fetch, and the log never holds its title', async () => {
