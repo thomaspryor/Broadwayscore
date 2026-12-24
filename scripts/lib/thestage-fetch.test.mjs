@@ -118,6 +118,14 @@ test('an account page served in place of a round-up is a failed fetch, and the l
   await assert.rejects(fetchOne('u', served(html)), (e) => /not titled as a round-up/.test(e.message) && /my-account, og/.test(e.message) && !/Jane|u=9/.test(e.message));
 });
 
+test('the saved login being sent to an account page stops the run, says what the page asks, and hides who the reader is', async () => {
+  const html = '<title>Jane Reader</title><link href="https://www.thestage.co.uk" rel="canonical"><h2>Hello Jane</h2><h2>Your devices (3)</h2><label>jane@x.org</label><button>Sign out all</button>';
+  const err = await fetchOne('u', { plain: async () => ({ content: html, finalUrl: 'https://www.thestage.co.uk/my-account/123?u=jane' }), paid: neverPaid }).catch((e) => e);
+  assert.equal(err.loginExpired, true);
+  assert.match(err.message, /path \/my-account\/\*; page says: Hello \| Your devices \| Sign out all$/);
+  assert.doesNotMatch(err.message, /jane|reader|123/i);
+});
+
 test('gate, challenge and ordinary round-up pages are returned unchanged', async () => {
   for (const html of [
     '<title>Subscribe</title><a href="?utm_source=Reggate">x</a>',

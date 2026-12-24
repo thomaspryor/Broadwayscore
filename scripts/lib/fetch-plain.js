@@ -77,6 +77,7 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null } = {}) {
       content,
       format: 'html',
       source: 'cookies-plain',
+      finalUrl: resp.url,
     };
   } catch (error) {
     clearTimeout(timeout);

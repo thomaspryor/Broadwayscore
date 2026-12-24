@@ -69,6 +69,24 @@ test('unrecognised page (challenge from a CI IP) warns, never fails', async () =
   assert.equal(r.status, 'warn', r.message);
 });
 
+// BRO-9840: from about Dec 22 every article request with the saved login got this page; as an
+// "unrecognised page" it only warned, so no renewal and no alert followed.
+const account = '<html><head><title>My account</title><link href="https://www.thestage.co.uk" rel="canonical"></head><body><h1>Welcome back Jane Reader</h1><button>Confirm your details</button></body></html>';
+
+test('saved login sent to an account page fails, says what the page asks, hides the reader', async () => {
+  stubFetch(account, gate);
+  const r = await health.checkLiveAccessWalledPlain(stage.testUrl, { ...stage, minBodyChars: 200 });
+  assert.equal(r.status, 'fail', r.message);
+  assert.match(r.message, /account page.*Welcome back \| Confirm your details/);
+  assert.doesNotMatch(r.message, /jane|reader\b/i);
+});
+
+test('home-page canonical without the gate on the control is not a login verdict', async () => {
+  stubFetch(account, account);
+  const r = await health.checkLiveAccessWalledPlain(stage.testUrl, { ...stage, minBodyChars: 200 });
+  assert.equal(r.status, 'warn', r.message);
+});
+
 test('probe URL readable without cookies warns as vacuous', async () => {
   stubFetch(article, article);
   const r = await health.checkLiveAccessWalledPlain(stage.testUrl, { ...stage, minBodyChars: 200 });

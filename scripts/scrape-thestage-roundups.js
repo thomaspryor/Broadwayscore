@@ -290,6 +290,7 @@ async function scrapeRoundups(fetchHtml, urls, weShows, { siblings = null, budge
       try {
         html = await fetchHtml(url);
       } catch (fetchErr) {
+        if (fetchErr.loginExpired) throw fetchErr;
         stats.fetchErrors++;
         if (RATE_LIMIT_MS > 0) await new Promise(r => setTimeout(r, RATE_LIMIT_MS));
         throw fetchErr;

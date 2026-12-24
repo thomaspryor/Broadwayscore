@@ -26,7 +26,7 @@ const { buildCookieHeaderForUrl } = require('./lib/cookie-loader');
 const { extractArticleTextFromUrl } = require('./lib/article-extractor');
 const { checkWsjOtpFreshness } = require('./lib/wsj-otp-freshness');
 const { routeCookieAlerts } = require('./lib/cookie-expiry-alert');
-const { COOKIE_PROBES, classifyWalledProbe } = require('./lib/cookie-probes');
+const { COOKIE_PROBES, classifyWalledProbe, describeAccountPage } = require('./lib/cookie-probes');
 const { RENEW_OUTLETS, renewConfirmedUnix, loadState: loadRenewState } = require('./lib/cookie-renew');
 const { recordSbCall, recordBdCall, sbBilledCredits } = require('./lib/provider-telemetry');
 
@@ -141,6 +141,7 @@ const CRITICAL_OUTLETS = {
     minBodyChars: COOKIE_PROBES.thestage.minBody,
     wallMarker: COOKIE_PROBES.thestage.wallMarker,
     gateMarker: COOKIE_PROBES.thestage.gateMarker,
+    accountMarker: COOKIE_PROBES.thestage.accountMarker,
     vacuousControl: true,
     liveRoute: 'cookie-plain',
   },
@@ -633,6 +634,12 @@ async function checkLiveAccessWalledPlain(testUrl, config) {
   // the gate link; verified 2026-10-17).
   if (gateMarker && gateMarker.test(withHtml)) {
     return walledVerdictToResult('logged-out', withCookies.body.length, withoutLen, minBodyChars);
+  }
+  // BRO-9840: the login works but the site sends it to an account page, not the article. Certain
+  // only when the same address shows the registration gate without cookies (the article exists).
+  if (config.accountMarker && config.accountMarker.test(withHtml) && withCookies.body.length < minBodyChars
+    && gateMarker && withoutCookies && gateMarker.test(withoutCookies.html)) {
+    return { status: 'fail', message: `Saved login is sent to an account page instead of the article (${describeAccountPage(withHtml, withRes.value.finalUrl)})` };
   }
   // Cookie verdict first, from the with-cookies page alone.
   const cfg = { ...config, testUrl };
