@@ -405,6 +405,18 @@ function isNonReviewPieceSlot(existing) {
 }
 
 /**
+ * A non-review slot a person has touched (scored, pinned, cleared, protected)
+ * is never moved: same protections as priorRunSlotSupersededBy, plus the
+ * manual clears manual-review-fields.js sets.
+ */
+function nonReviewSlotHumanHeld(existing) {
+  return existing.urlVerified === true || existing.humanReviewScore != null || !!existing.manualContentTier
+    || existing.source === 'manual-entry' || (Array.isArray(existing.protectedFields) && existing.protectedFields.length > 0)
+    || !!existing.nonReviewManualClear || !!existing.wrongArticleManualClear
+    || !!require('./human-cleared-rejection').humanClearOverridingRejection(existing, existing.rejectionReason);
+}
+
+/**
  * True when an incoming review should take over an outlet+critic slot held by
  * a flagged record about another show or production (BRO-4956).
  *
@@ -445,10 +457,20 @@ function flaggedSlotSupersededBy(existing, incoming, show) {
   if (existing.url && (_sameUrl(existing.url, inUrl) || _articleKey(existing.url) === _articleKey(inUrl))) return false;
   // Same date as the flagged record: likely the same (re-dated) article, not a second review.
   if (incoming.publishDate && existing.publishDate && String(incoming.publishDate).slice(0, 10) === String(existing.publishDate).slice(0, 10)) return false;
-  // A preview or interview comes before the review: a non-review piece is only replaced by a LATER article,
-  // so two non-review pieces by one critic can never swap each other back and forth on re-ingest (BRO-8830).
-  if (nonReviewPiece && incoming.publishDate && existing.publishDate
-      && String(incoming.publishDate).slice(0, 10) < String(existing.publishDate).slice(0, 10)) return false;
+  // A preview or interview comes before the review: a non-review piece is only replaced by an article
+  // dated LATER than it (both dates required), so two non-review pieces by one critic can never swap each
+  // other back and forth on re-ingest (BRO-8830). Human-held slots never move.
+  if (nonReviewPiece) {
+    if (nonReviewSlotHumanHeld(existing)) return false;
+    const { toDateMs } = require('./date-utils');
+    const inMs = incoming.publishDate ? toDateMs(incoming.publishDate) : NaN;
+    const exMs = existing.publishDate ? toDateMs(existing.publishDate) : NaN;
+    if (!Number.isFinite(inMs) || !Number.isFinite(exMs) || inMs <= exMs) return false;
+    // The replacement must say it is a review in its own url, as the interview-slot guard requires
+    // (a later feature or interview by the same critic never retires the slot).
+    const inPath = _pathOf(incoming.url);
+    if (!inPath || !REVIEW_SLUG.test(inPath)) return false;
+  }
   if (_classify(inUrl).ok !== true || isAggregatorPageUrl(inUrl)) return false;
   // A flagged non-review page keeps its own in-place url swap (BRO-4430/4431).
   if (isStaleNonReviewSlot(existing, inUrl)) return false;

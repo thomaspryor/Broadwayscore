@@ -103,3 +103,41 @@ test('writer: a garbage_text slot at a different url is left alone (no supersede
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+// Ship-check findings (Claude, Codex, Gemini reviewers).
+test('both dates are required and parsed (legacy "October 26, 2026" format works)', () => {
+  const inc = { url: REVIEW_URL, publishDate: '2026-11-07', criticNamed: true };
+  assert.equal(flaggedSlotSupersededBy({ ...PREVIEW, publishDate: undefined }, inc, SHOW), false, 'dateless slot: no chronology, no supersede');
+  assert.equal(flaggedSlotSupersededBy(PREVIEW, { ...inc, publishDate: undefined }, SHOW), false, 'dateless incoming: no supersede');
+  assert.equal(flaggedSlotSupersededBy({ ...PREVIEW, publishDate: 'October 26, 2026' }, inc, SHOW), true, 'legacy date earlier than the review');
+  assert.equal(flaggedSlotSupersededBy({ ...PREVIEW, publishDate: 'November 20, 2026' }, inc, SHOW), false, 'legacy date later than the incoming');
+});
+
+test('a human-held non-review slot never moves', () => {
+  const inc = { url: REVIEW_URL, publishDate: '2026-11-07', criticNamed: true };
+  for (const patch of [{ nonReviewManualClear: true }, { urlVerified: true }, { humanReviewScore: 70 }, { manualContentTier: 'complete' },
+    { source: 'manual-entry' }, { protectedFields: ['url'] }, { wrongArticleManualClear: true }]) {
+    assert.equal(flaggedSlotSupersededBy({ ...PREVIEW, ...patch }, inc, SHOW), false, JSON.stringify(patch));
+  }
+});
+
+test('the replacement url must say review: a later feature or interview never retires the slot', () => {
+  const feature = 'https://loureviews.blog/2026/11/20/meet-the-band-behind-pulman-and-stilgoe-hooray-for-hollywood/';
+  assert.equal(flaggedSlotSupersededBy(PREVIEW, { url: feature, publishDate: '2026-11-20', criticNamed: true }, SHOW), false);
+});
+
+test('writer: re-ingesting the old preview url after the supersede leaves the review in place', () => {
+  const { root, showDir } = seed({ [SLOT]: PREVIEW });
+  try {
+    ingestReview(root);
+    createOrMergeReviewFile(SHOW.id, {
+      outletId: 'loureviews', outlet: 'LouReviews', criticName: 'Louise Penn', url: PREVIEW.url, source: 'ingest-urls',
+      fields: { publishDate: '2026-10-26', fullText: PREVIEW.fullText },
+    }, { reviewTextsDir: root, show: SHOW });
+    const live = JSON.parse(fs.readFileSync(path.join(showDir, SLOT), 'utf8'));
+    assert.equal(live.url, REVIEW_URL, 'the preview must not take the slot back');
+    assert.match(live.fullText, /were a delight/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

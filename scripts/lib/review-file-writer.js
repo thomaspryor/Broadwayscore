@@ -1898,7 +1898,9 @@ function _retireSupersededSlot(reviewTextsDir, showId, target, byUrl, why) {
 
 /** Undo _retireSupersededSlot when the replacing write was refused. */
 function _restoreSupersededSlot(graveyardPath, target) {
-  if (!fs.existsSync(target.path)) fs.writeFileSync(target.path, JSON.stringify(target.data, null, 2) + '\n');
+  // Another writer recreated the path meanwhile: keep the graveyard copy, it is the only one left (BRO-8830 ship-check).
+  if (fs.existsSync(target.path)) { console.warn(`  ↩ Replacing write refused and ${path.basename(target.path)} was recreated meanwhile; the retired copy stays at ${graveyardPath}`); return; }
+  fs.writeFileSync(target.path, JSON.stringify(target.data, null, 2) + '\n');
   try { fs.unlinkSync(graveyardPath); } catch { /* already gone */ }
   console.warn(`  ↩ Replacing write refused; restored ${path.basename(target.path)}`);
 }
