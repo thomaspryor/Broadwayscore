@@ -1,19 +1,133 @@
 {
-  "updatedAt": "2026-12-24T16:10:45.781Z",
-  "processed": 383,
-  "failed": 206,
-  "successRate": "65.0%",
+  "updatedAt": "2026-12-24T16:20:17.683Z",
+  "processed": 298,
+  "failed": 134,
+  "successRate": "69.0%",
   "tierBreakdown": {
-    "playwright": 254,
-    "amp": 2,
-    "browserbase": 10,
+    "playwright": 214,
+    "amp": 0,
+    "browserbase": 4,
     "directCookies": 4,
-    "scrapingdog": 43,
+    "scrapingdog": 42,
     "scrapingbee": 0,
-    "brightdata": 28,
-    "archiveToday": 22,
-    "archive": 54
+    "brightdata": 17,
+    "archiveToday": 0,
+    "archive": 47
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-24T12:57:09.726Z",
+      "event": "bb-session",
+      "session": "2388012a",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-24T12:57:09.939Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-24T13:54:26.479Z",
+      "event": "bb-session",
+      "session": "4c519e85",
+      "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-jos"
+    },
+    {
+      "t": "2026-12-24T13:54:27.358Z",
+      "event": "bb-cookie-inject",
+      "domain": "newspaper.dailymail.com"
+    },
+    {
+      "t": "2026-12-24T13:55:12.302Z",
+      "event": "bb-session",
+      "session": "4e01095c",
+      "url": "https://www.nytimes.com/2026/08/22/theater/rocky-horror-show-in-one-image.html"
+    },
+    {
+      "t": "2026-12-24T13:55:13.145Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-24T13:57:53.732Z",
+      "event": "bb-session",
+      "session": "95f8b615",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-24T13:58:03.105Z",
+      "event": "bb-session",
+      "session": "bf272707",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-24T13:58:03.862Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-24T13:58:38.087Z",
+      "event": "bb-session",
+      "session": "d1185a0f",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-24T14:00:13.883Z",
+      "event": "bb-session",
+      "session": "c27b76e7",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-24T14:01:51.821Z",
+      "event": "bb-session",
+      "session": "f93d787e",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-24T14:01:52.592Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-24T14:23:57.982Z",
+      "event": "bb-session",
+      "session": "26ce31b5",
+      "url": "https://www.nytimes.com/2026/10/12/theater/joey-arias-basil-twist-arias-with-a-t"
+    },
+    {
+      "t": "2026-12-24T14:23:58.859Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-24T14:40:44.332Z",
+      "event": "bb-session",
+      "session": "8dcd593e",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-24T14:45:11.286Z",
+      "event": "bb-session",
+      "session": "27904ae1",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-24T14:45:12.219Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-24T16:16:25.912Z",
+      "event": "bb-session",
+      "session": "3984cc94",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-24T16:19:49.677Z",
+      "event": "bb-session",
+      "session": "e51a7488",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }
