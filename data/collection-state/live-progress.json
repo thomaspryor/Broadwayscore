@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-24T21:45:33.747Z",
-  "processed": 87,
-  "failed": 35,
-  "successRate": "71.3%",
+  "updatedAt": "2026-12-24T21:52:55.111Z",
+  "processed": 141,
+  "failed": 75,
+  "successRate": "65.3%",
   "tierBreakdown": {
-    "playwright": 61,
+    "playwright": 90,
     "amp": 0,
-    "browserbase": 10,
-    "directCookies": 1,
-    "scrapingdog": 4,
+    "browserbase": 12,
+    "directCookies": 2,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 2,
-    "archive": 15
+    "brightdata": 6,
+    "archiveToday": 7,
+    "archive": 33
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 8,
   "recentActivity": [
     {
       "t": "2026-12-24T18:57:13.216Z",
@@ -66,6 +66,41 @@
       "event": "bb-session",
       "session": "57f75ce4",
       "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    },
+    {
+      "t": "2026-12-24T21:47:34.787Z",
+      "event": "bb-session",
+      "session": "553a6a7f",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-24T21:47:35.548Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-24T21:48:45.768Z",
+      "event": "bb-session",
+      "session": "2e82c65e",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-24T21:49:14.004Z",
+      "event": "bb-session",
+      "session": "eb67e7f9",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-24T21:49:51.311Z",
+      "event": "bb-session",
+      "session": "de95853c",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-24T21:52:21.185Z",
+      "event": "bb-session",
+      "session": "98cebfbd",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
     }
   ]
 }
