@@ -1,5 +1,5 @@
 // BRO-9582: iOS app watcher decisions (crash restarts, quiet analytics,
-// Sentry app issues, App Store reviews, the alert email).
+// Sentry app issues, App Store reviews, the emergency email).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -153,33 +153,6 @@ test('source failures: streaks reset on success; Tom hears after 6h, once a day'
   assert.deepEqual(L.blindSources({ posthog: 11 }, null, now).keys, []);
 });
 
-test('email: nothing found means no email; review text is escaped and leads the subject', () => {
-  assert.equal(L.buildAlertEmail({}), null);
-  const reviews = L.parseRssReviews(feed, 'us');
-  const crashes = L.findCrashRestarts([open('sign_in_started', '2026-12-19T02:55:09.829Z', '2026-12-19T02:55:11.384Z')]);
-  const e = L.buildAlertEmail({ reviews, crashes });
-  const nl = L.buildAlertEmail({ reviews: [{ ...reviews[0], title: 'Line one\nLine two' }] });
-  assert.doesNotMatch(nl.subject, /\n/); // a line break in a header breaks the send
-  assert.match(e.subject, /^App watch: New App Store review ★★☆☆☆ "Crashes on sign in"; app probably crashed 1x \(1 person\)$/);
-  assert.match(e.html, /Every time I sign in &lt;it&gt; closes\./);
-  assert.doesNotMatch(e.html, /<it>/);
-  assert.match(e.html, /while starting sign-in\. It reopened 2s later/);
-  assert.doesNotMatch(e.html, /p1/); // no person ids in the email
-  assert.deepEqual(e.ids, ['us:13000000001', crashes[0].id]);
-});
-
-test('email names quiet analytics and Sentry errors in plain words', () => {
-  const e = L.buildAlertEmail({
-    quiet: { quietHours: 24, median: 43, activeDays: 6 },
-    blind: ['app analytics (crash detection)'],
-    sentryFresh: [{ id: 'a', title: 'TypeError: x is undefined', permalink: 'javascript:alert(1)', count: 4, userCount: 2 }],
-  });
-  assert.match(e.subject, /1 app error reported; no app analytics for 24h; the app watcher is partly blind$/);
-  assert.doesNotMatch(e.html, /javascript:/); // only https links
-  assert.match(e.html, /A normal day last week had about 43 events/);
-  assert.match(e.html, /new, 4 so far \(2 people\)/);
-});
-
 // ---- BRO-9837: a crash is checked with the crash reporter, and every problem gets investigated ----
 const PICK = require('./cloud-worker-pick.js');
 const INBOX = require('./inbox-review.js');
@@ -216,19 +189,53 @@ test('three restarts closed by hand in a day are reported as a possible stuck sc
   const two = [hand('a', '2026-12-23T01:00:00Z'), hand('b', '2026-12-23T10:00:00Z')];
   assert.equal(L.sortJudged([hand('c', '2026-12-23T20:00:00Z')], two, now).frozen.length, 3);
   assert.equal(L.sortJudged([hand('c', '2026-12-23T20:00:00Z')], [hand('old', '2026-12-21T01:00:00Z'), two[0]], now).frozen.length, 0);
-  const mail = L.buildAlertEmail({ frozen: [...two, hand('c', '2026-12-23T20:00:00Z')], investigation: 'started' });
-  assert.match(mail.html, /closed and reopened 3 times/);
-  assert.doesNotMatch(mail.html, /probably crashed/);
+  assert.equal(L.problemWords(L.problemsIn({ frozen: [...two, hand('c', '2026-12-23T20:00:00Z')] })), 'the app closed and reopened 3 times in a day');
 });
 
-test('the email says how sure it is, and only claims an investigation that exists', () => {
-  const sure = L.buildAlertEmail({ crashes: [{ ...dec23, verdict: 'confirmed' }], investigation: 'started' });
-  assert.match(sure.subject, /App crashed 1x/);
-  assert.match(sure.html, /starting on this now/);
-  const unsure = L.buildAlertEmail({ crashes: [{ ...dec23, verdict: 'unknown' }], investigation: 'failed' });
-  assert.match(unsure.subject, /probably crashed/);
-  assert.doesNotMatch(unsure.html, /starting on this|will look into/);
-  assert.doesNotMatch(L.buildAlertEmail({ rating: { from: 1, to: 2, average: 5 } }).html, /look into this/);
+test('the words say how sure it is', () => {
+  assert.equal(L.problemWords(L.problemsIn({ crashes: [{ ...dec23, verdict: 'confirmed' }] })), '1 crash');
+  assert.equal(L.problemWords(L.problemsIn({ crashes: [{ ...dec23, verdict: 'unknown' }] })), '1 possible crash');
+});
+
+// ---- BRO-9871: only several people crashing on one day still emails at once ----
+test('emergency: 3 different people within 24h, counted across runs, at most once a day', () => {
+  const now = T('2026-12-23T22:00:00Z');
+  const c = (person, ts, verdict = 'unknown') => ({ person, ts, verdict });
+  let seen = L.recentCrashers(null, [c('a', '2026-12-23T01:00:00Z'), c('a', '2026-12-23T02:00:00Z', 'confirmed'), c('b', '2026-12-23T03:00:00Z')], now);
+  assert.equal(seen.length, 2); // one person crashing twice is one person
+  assert.equal(L.isEmergency(seen, null, now), false);
+  // Closed by hand and not judged yet are not crashes; yesterday's have aged out.
+  seen = L.recentCrashers(seen, [c('d', '2026-12-23T20:00:00Z', 'closed-by-hand'), c('e', '2026-12-23T21:00:00Z', 'wait'), c('f', '2026-12-22T21:00:00Z')], now);
+  assert.equal(seen.length, 2);
+  seen = L.recentCrashers(seen, [c('person-3', '2026-12-23T21:30:00Z')], now); // a later run
+  assert.equal(L.isEmergency(seen, null, now), true);
+  assert.equal(L.isEmergency(seen, '2026-12-23T10:00:00Z', now), false);
+  assert.equal(L.isEmergency(seen, '2026-12-22T21:00:00Z', now), true);
+  assert.doesNotMatch(JSON.stringify(seen), /person-3/); // no raw person ids kept
+});
+
+test('the emergency email says how many people, that nothing is needed, and only claims work that started', () => {
+  const m = L.buildEmergencyEmail({ people: 3, status: 'started' });
+  assert.match(m.subject, /3 people had crashes/);
+  assert.match(m.html, /Nothing for you to do\. Claude is already working on it/);
+  assert.doesNotMatch(L.buildEmergencyEmail({ people: 3, status: 'failed' }).html, /already working/);
+  assert.doesNotMatch(L.buildEmergencyEmail({ people: 3, status: 'off' }).html, /already working|keeps trying|Nothing for you/);
+  assert.equal(require('./page-worthy-alerts.js').isPageWorthy('app:crashing-now'), true);
+});
+
+test('problem ids keep their exact format: their hash names the card', () => {
+  assert.deepEqual(L.problemIds({ ...everything, frozen: [{ ...dec23, id: 'z' }], sentrySpikes: [{ id: '2', count: 9 }] }),
+    ['us:2', dec23.id, 'hand:z', 's:1', 's:2:9', 'quiet:90', 'blind:the app error reports']);
+});
+
+test('news for the digest: reviews and star counts, a week, without the reviewer name', () => {
+  const now = '2026-12-24T00:00:00.000Z';
+  const old = { at: '2026-12-10T00:00:00.000Z', reviews: [], rating: { from: 1, to: 2 } };
+  assert.deepEqual(L.addNews([old], {}, now), []);
+  const [n] = L.addNews([], { reviews: [review(5)], rating: null }, now);
+  assert.equal(n.reviews[0].title, 'SECRETTITLE');
+  assert.doesNotMatch(JSON.stringify(n), /SECRETNAME/);
+  assert.equal(L.addNews([], { uninvestigated: '1 crash' }, now)[0].uninvestigated, '1 crash');
 });
 
 const review = (rating) => ({ id: `us:${rating}`, country: 'us', rating, title: 'SECRETTITLE', body: 'SECRETBODY', author: 'SECRETNAME', version: '1.1.3', updated: '2026-12-23T00:00:00Z' });
@@ -265,23 +272,16 @@ test('the investigation card is taken by a worker at once, with the app repo, an
   assert.equal(INBOX.isIssueCard({ description: 'inbox-review-key: inbox-review:issue:scraper-cost' }), true);
 });
 
-test('open investigations: answered ones are emailed, untouched ones wake a worker again, old ones are flagged once', () => {
+test('open investigations: closed ones are dropped, untouched ones wake a worker again', () => {
   const now = T('2026-12-26T00:00:00Z');
   const inv = (id, extra = {}) => ({ id, what: '1 possible crash', filedAt: '2026-12-25T20:00:00Z', wokenAt: '2026-12-25T20:00:00Z', wakes: 1, ...extra });
-  const list = [inv('BRO-1'), inv('BRO-2'), inv('BRO-3'), inv('BRO-4', { filedAt: '2026-12-23T00:00:00Z' }), inv('BRO-5', { filedAt: '2026-12-23T00:00:00Z', lateTold: 'x', wakes: 12 }), inv('BRO-6', { wokenAt: null, wakes: 0 }), inv('BRO-7', { wokenAt: '2026-12-25T23:00:00Z' })];
+  const list = [inv('BRO-1'), inv('BRO-2'), inv('BRO-3'), inv('BRO-4', { filedAt: '2026-12-23T00:00:00Z' }), inv('BRO-5', { wakes: 12 }), inv('BRO-6', { wokenAt: null, wakes: 0 }), inv('BRO-7', { wokenAt: '2026-12-25T23:00:00Z' })];
   const u = { stateType: 'unstarted' };
-  const act = L.investigationActions(list, { 'BRO-1': { stateType: 'completed', resolution: 'Fixed.' }, 'BRO-2': u, 'BRO-4': { stateType: 'started' }, 'BRO-5': u, 'BRO-6': u, 'BRO-7': u }, now);
-  assert.deepEqual(act.answered.map((i) => i.id), ['BRO-1']);
+  const act = L.investigationActions(list, { 'BRO-1': { stateType: 'completed' }, 'BRO-2': u, 'BRO-4': { stateType: 'started' }, 'BRO-5': u, 'BRO-6': u, 'BRO-7': u }, now);
+  assert.deepEqual(act.closed.map((i) => i.id), ['BRO-1']);
   assert.deepEqual(act.rewake.map((i) => i.id), ['BRO-2', 'BRO-6']);
-  assert.deepEqual(act.late.map((i) => i.id), ['BRO-4']);
   assert.equal(act.open.length, 6); // an unreadable card (BRO-3) is kept, not forgotten
-  // A card merged into another one is over too, and says so.
-  assert.match(L.investigationActions([inv('BRO-8')], { 'BRO-8': { stateType: 'duplicate' } }, now).answered[0].resolution, /repeat of a problem/);
-  assert.equal(L.buildAnswerEmail({}), null);
-  const mail = L.buildAnswerEmail({ answered: [{ ...list[0], resolution: 'A <b>photo</b> bug. Fixed.' }] });
-  assert.match(mail.html, /A &lt;b&gt;photo&lt;\/b&gt; bug\. Fixed\./);
-  assert.doesNotMatch(mail.subject + mail.html, /BRO-/);
-  assert.match(L.buildAnswerEmail({ answered: [{ ...list[0], drill: true, resolution: 'ok' }] }).subject, /^\[Test\]/);
+  assert.equal(L.investigationActions([inv('BRO-8')], { 'BRO-8': { stateType: 'duplicate' } }, now).closed.length, 1);
 });
 
 test('the newest written answer is used, whatever order the comments arrive in', () => {

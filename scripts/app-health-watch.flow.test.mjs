@@ -1,5 +1,6 @@
 // BRO-9837: the watcher's runs end to end with a fake network: one alert files
-// one card and one wake even when the email fails, and the answer is emailed once.
+// one card and one wake through failures and no email (BRO-9871: the morning digest
+// tells Tom); only 3+ people crashing within a day emails him, once.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -39,53 +40,61 @@ const run = (env = {}) => spawnSync(process.execPath, ['--require', fake, script
   env: { ...process.env, POSTHOG_PERSONAL_API_KEY: 'x', SENTRY_AUTH_TOKEN: 'x', LINEAR_API_KEY: 'x', OWNER_EMAIL: 'o@example.com', APP_WATCH_INVESTIGATE: '', ...env },
 });
 
-test('one crash: one card, one wake, one alert, one answer, through failures', () => {
-  const t = Date.now() - 3600e3;
-  const iso = (ms) => new Date(ms).toISOString();
-  set({ restarts: [['e1', 'person-1', iso(t), '123', '1.1.3', 'tab_viewed', iso(t - 3000)]], linearDown: true });
+const crash = (id, person, ms) => [id, person, new Date(ms).toISOString(), '123', '1.1.3', 'tab_viewed', new Date(ms - 3000).toISOString()];
+const state = () => JSON.parse(readFileSync(statePath, 'utf8'));
 
+test('crashes: one card and one wake each, no email, through a Linear outage', () => {
+  const t = Date.now() - 3600e3;
+  set({ restarts: [crash('e1', 'person-1', t)], linearDown: true });
   let r = run();
   assert.equal(r.status, 0, r.stderr);
-  assert.match(read().emails[0], /App crashed 1x/);
-  assert.match(read().emails[0], /could not be started/); // honest when filing failed
+  assert.equal(state().unfiled.length, 1); // the digest can say it has not started
   assert.doesNotMatch(r.stdout, /person-1/);
+  run();
+  r = run();
+  assert.notEqual(r.status, 0); // three runs without a card turn the run red
+  assert.equal(state().unfiled.length, 1);
 
   set({ linearDown: false });
   assert.equal(run().status, 0); // files the one it owed
   assert.equal(read().cards.length, 1);
   assert.equal(read().wakes, 1);
-  assert.equal(read().emails.length, 1);
+  assert.equal(state().unfiled.length, 0);
 
-  // A second crash while the email service is down: filed once, emailed on the retry.
-  set({ emailDown: true, restarts: [...read().restarts, ...[2, 3, 4].map((n) => [`e${n}`, 'person-2', iso(t + n * 60e3), '123', '1.1.3', 'tab_viewed', iso(t + n * 60e3 - 3000)])] });
-  r = run();
-  assert.notEqual(r.status, 0);
-  assert.equal(read().cards.length, 2);
-  set({ emailDown: false });
+  set({ restarts: [...read().restarts, ...[2, 3, 4].map((n) => crash(`e${n}`, 'person-2', t + n * 60e3))] });
   assert.equal(run().status, 0);
   assert.equal(read().cards.length, 2);
   assert.equal(read().wakes, 2);
-  assert.equal(read().emails.length, 2);
-  assert.match(read().emails[1], /starting on this now/);
-
-  assert.equal(run().status, 0); // nothing new, nobody answered yet
-  assert.equal(read().emails.length, 2);
 
   set({ cardState: 'completed' });
   assert.equal(run().status, 0);
-  assert.equal(read().emails.length, 3);
-  assert.match(read().emails[2], /what we found.*A photo screen crashed/s);
-  assert.equal(run().status, 0);
-  assert.equal(read().emails.length, 3);
-  assert.equal(read().wakes, 2);
+  assert.equal(state().investigations.length, 0);
+  assert.deepEqual(read().emails, []); // 2 people, 4 crashes: digest only
 });
 
-test('the off switch files nothing and wakes nobody', () => {
-  const t = Date.now() - 1800e3;
+test('a third person within the day: one emergency email, retried when sending fails, never repeated', () => {
+  const cards = read().cards.length;
+  set({ cardState: 'started', emailDown: true, restarts: [...read().restarts, crash('e8', 'person-3', Date.now() - 1200e3)] });
+  let r = run();
+  assert.notEqual(r.status, 0);
+  assert.equal(read().cards.length, cards + 1); // filed at once, not held by the 3h wait
+  set({ emailDown: false });
+  r = run();
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(read().cards.length, cards + 1);
+  assert.equal(read().emails.length, 1);
+  assert.match(read().emails[0], /3 people had crashes.*already working on it/s);
+  assert.doesNotMatch(read().emails[0] + r.stdout, /person-/);
+  assert.equal(run().status, 0);
+  assert.equal(read().emails.length, 1);
+});
+
+test('the off switch files nothing and wakes nobody, and the digest still hears of the alert', () => {
+  const t = Date.now() - 1000e3;
   const before = read();
-  set({ cardState: 'unstarted', restarts: [5, 6, 7].map((n) => [`e${n}`, 'p', new Date(t + n).toISOString(), '123', '1.1.3', 'tab_viewed', new Date(t).toISOString()]) });
+  set({ cardState: 'unstarted', restarts: [5, 6, 7].map((n) => crash(`e${n}`, 'p', t + n)) });
   assert.equal(run({ APP_WATCH_INVESTIGATE: 'false' }).status, 0);
   assert.equal(read().cards.length, before.cards.length);
   assert.equal(read().wakes, before.wakes);
-  assert.equal(read().emails.length, before.emails.length + 1);
+  assert.equal(state().news.at(-1).uninvestigated, '3 crashes');
 });

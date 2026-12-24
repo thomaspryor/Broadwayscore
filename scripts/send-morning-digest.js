@@ -718,6 +718,19 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   } catch (err) {
     console.error(`[digest] WARN inbox check block failed: ${String(err.message).slice(0, 120)}`);
   }
+  // BRO-9871 (Tom, Dec 24): iPhone app alerts show here once a day with what was done about each,
+  // instead of one email per alert. sections.appWatch undefined = not fetched: renders nothing.
+  let appWatchHtml = '';
+  let appWatchCompactHtml = '';
+  try {
+    const { renderAppWatchBlock } = require('./lib/app-watch-digest.js');
+    const opts = { esc, now, readFailed: !!sections.appWatchReadFailed };
+    appWatchHtml = renderAppWatchBlock(sections.appWatch, opts);
+    appWatchCompactHtml = renderAppWatchBlock(sections.appWatch, { ...opts, compact: true });
+    head.push(appWatchHtml);
+  } catch (err) {
+    console.error(`[digest] WARN app alerts block failed: ${String(err.message).slice(0, 120)}`);
+  }
   // New tour / pre-Broadway / UK regional shows with suggested Reddit posts
   // (BRO-6542). Quiet days render nothing; a stale snapshot is flagged by the
   // freshness banner like every other digest snapshot.
@@ -1008,6 +1021,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   const fitted = fitDigestBody(body, [
     { html: healthHtml, compactHtml: healthHtml ? require('./lib/board-health-summary.js').renderOwnerHtml({ ...boardHealth, sentences: boardHealth.sentences.slice(0, boardHealth.cancelShrink ? 3 : 2) }, esc) + pointer : '', alreadyInReport: true },
     { html: newShowsHtml, compactHtml: newShowsHtml ? renderNewShowTypesBlock({ ...sections.newShowTypes, items: sections.newShowTypes.items.map(({ reddit, ...item }) => item) }, { esc, now }) + pointer : '' },
+    { html: appWatchHtml, compactHtml: appWatchCompactHtml ? appWatchCompactHtml + pointer : '' },
     { html: decisionBlocksHtml, compactHtml: renderDecisionBlocks(0) + pointer },
   ]);
   const fittedReport = [reportInner, ...fitted.reportBlocks].filter(Boolean).join('\n');
@@ -2055,6 +2069,20 @@ async function main() {
     } catch (err) {
       console.error(`[digest] WARN inbox card state read failed: ${String(err.message).slice(0, 120)}`);
     }
+  }
+  // BRO-9871: iPhone app alerts, read from their cards. Fail-soft: a failed read is one plain line.
+  // No kill switch on purpose: the watcher no longer emails these, so hiding this would hide them.
+  try {
+    let state = null;
+    try { state = JSON.parse(fs.readFileSync(path.join(REPO, 'app-watch-state.json'), 'utf8')); } catch { console.log('[digest] no app watcher memory here: app reviews, star counts and alerts still waiting for a card are left out'); }
+    const recipient = process.env.OWNER_EMAIL;
+    const sentRows = async () => (process.env.RESEND_API_KEY && recipient
+      ? require('./lib/resend-owner-emails.js').fetchOwnerEmailsSince({ apiKey: process.env.RESEND_API_KEY, ownerEmail: recipient, sinceMs: now.getTime() - 4 * 86400e3 }) : []);
+    sections.appWatch = await withTimeout(require('./lib/app-watch-digest.js').fetchAppWatch({ linear: require('./lib/linear-client.js'), sentRows, state, now }), 90_000, { message: 'timed out after 90000ms' });
+  } catch (err) {
+    sections.appWatch = null;
+    sections.appWatchReadFailed = true;
+    console.error(`[digest] WARN app alerts read failed: ${String(err.message).slice(0, 120)}`);
   }
   // BRO-8964: the shared health summary, fail-soft (a failed read drops the block, never the digest).
   let boardHealth = null;
