@@ -1,5 +1,3 @@
-{"ts":"2026-11-24T00:26:46.744Z","conditionKey":"prod-data-parity:mismatch","title":"Production show pages disagree with deployed critic data","ok":true,"error":null}
-{"ts":"2026-11-24T01:38:24.640Z","conditionKey":"test-yml:data-validation-red:run-data-validation","title":"Data audit failing: Run data validation","ok":true,"error":null}
 {"ts":"2026-11-24T12:34:10.111Z","conditionKey":"health-check:Quality: star-vs-score mismatch","title":"BSC Daily: Quality: star-vs-score mismatch","ok":true,"error":null}
 {"ts":"2026-11-24T12:34:14.788Z","conditionKey":"health-check:Commercial model: stored vs fresh run","title":"BSC Daily: Commercial model: stored vs fresh run","ok":true,"error":null}
 {"ts":"2026-11-24T12:35:01.777Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-11-24T12:34:59.639Z","ok":true,"error":null}
@@ -268,3 +266,4 @@
 {"ts":"2026-12-23T17:15:38.767Z","conditionKey":"health-check:Sync: baseline drift","title":"BSC Daily: Sync: baseline drift","ok":true,"error":null}
 {"ts":"2026-12-23T19:13:24.565Z","conditionKey":"cron-cancelled:scrape-new-aggregators.yml","title":"scrape-new-aggregators.yml: 5 of its 16 runs were cancelled","ok":true,"error":null}
 {"ts":"2026-12-24T00:21:20.041Z","conditionKey":"health-check:Revenue: affiliate health","title":"BSC Daily: Revenue: affiliate health","ok":true,"error":null}
+{"ts":"2026-12-24T02:54:30.227Z","conditionKey":"cookie-health:live-access-failed:thestage","title":"thestage login cookies fail the live access check: reviews will score on paywall-truncated text","ok":true,"error":null}
