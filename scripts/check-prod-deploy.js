@@ -171,7 +171,7 @@ async function latestProdDeploy({ json, wait } = {}) {
 function ensureLocalCommit(sha, { exec = execFileSync, cwd = process.cwd() } = {}) {
   const has = () => {
     try {
-      exec('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, stdio: 'ignore' });
+      exec('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, stdio: 'ignore', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
       return true;
     } catch {
       return false;

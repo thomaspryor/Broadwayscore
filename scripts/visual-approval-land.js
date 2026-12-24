@@ -259,7 +259,7 @@ function approvedTipMatches(issue, v, holdRef) {
     const sha = va.evidenceSha(issue.description);
     if (!sha) return false;
     try { va.git(['fetch', '--quiet', 'origin', `+refs/heads/${va.evidenceBranch(issue.identifier)}:refs/remotes/origin/${va.evidenceBranch(issue.identifier)}`]); } catch { /* try the sha */ }
-    try { va.git(['cat-file', '-e', `${sha}^{commit}`]); } catch { va.git(['fetch', '--quiet', 'origin', sha]); }
+    try { va.git(['cat-file', '-e', `${sha}^{commit}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }); } catch { va.git(['fetch', '--quiet', 'origin', sha]); }
     const tip = va.git(['rev-parse', '--verify', '--quiet', `${sha}^1`]);
     if (!/^[0-9a-f]{40}$/.test(tip)) return false;
     const ok = carryOverOk({ signedPatch: v.patch, approvedTipPatch: va.patchId('origin/main', tip), approvedSig: va.changeSignature('origin/main', tip), currentSig: va.changeSignature('origin/main', holdRef) });
@@ -329,7 +329,7 @@ async function main(argv = process.argv.slice(2)) {
         if (sha) {
           // A failed fetch is transient (counted as a failure, no card comment); a commit without a readable verdict.json is a real "unverified".
           try { va.git(['fetch', '--quiet', 'origin', `+refs/heads/${va.evidenceBranch(issue.identifier)}:refs/remotes/origin/${va.evidenceBranch(issue.identifier)}`]); } catch { /* branch gone: try the sha itself */ }
-          try { va.git(['cat-file', '-e', `${sha}^{commit}`]); } catch { try { va.git(['fetch', '--quiet', 'origin', sha]); } catch (e) { throw new Error(`could not fetch evidence commit ${sha}: ${e.message}`); } }
+          try { va.git(['cat-file', '-e', `${sha}^{commit}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }); } catch { try { va.git(['fetch', '--quiet', 'origin', sha]); } catch (e) { throw new Error(`could not fetch evidence commit ${sha}: ${e.message}`); } }
           try { rawVerdict = va.git(['show', `${sha}:verdict.json`]); } catch { rawVerdict = ''; }
         }
         const verdictCheck = sha ? va.checkVerdict(rawVerdict, v.verdict) : { ok: false, why: 'the card names no evidence commit' };

@@ -861,7 +861,9 @@ function landBranch(o) {
 
   const git = (args, cwd = repoDir, extra = {}) =>
     execGit('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: GIT_NET_TIMEOUT_MS, ...extra }).trim();
-  const gitOrNull = (args, cwd) => { try { return git(args, cwd); } catch { return null; } };
+  const gitOrNull = (args, cwd, extra) => { try { return git(args, cwd, extra); } catch { return null; } };
+  // BRO-9847: tip-existence probes must not lazy-fetch history in blob:none clones.
+  const NO_LAZY = { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } };
   // Network git (fetch) with bounded retry on a timeout only; real failures throw at once.
   const gitNet = (args, cwd = repoDir) => {
     for (let n = 0; ; n++) {
@@ -894,10 +896,10 @@ function landBranch(o) {
     const line = gitOrNull(['ls-remote', '--exit-code', remote, `refs/heads/${branch}`]);
     const remoteSha = line ? line.split(/\s+/)[0] : null;
     if (!remoteSha || !/^[0-9a-f]{40}$/.test(remoteSha)) return done({ failedCheck: 'resolve', reason: `branch "${branch}" is neither a local branch nor on ${remote}` });
-    if (gitOrNull(['cat-file', '-e', `${remoteSha}^{commit}`]) === null && gitOrNull(['fetch', remote, remoteSha]) === null) {
+    if (gitOrNull(['cat-file', '-e', `${remoteSha}^{commit}`], undefined, NO_LAZY) === null && gitOrNull(['fetch', remote, remoteSha]) === null) {
       return done({ failedCheck: 'resolve', reason: `could not fetch ${remoteSha.slice(0, 10)} (${remote}/${branch}) from ${remote}` });
     }
-    if (gitOrNull(['cat-file', '-e', `${remoteSha}^{commit}`]) === null) return done({ failedCheck: 'resolve', reason: `${remoteSha.slice(0, 10)} (${remote}/${branch}) is not present after fetch` });
+    if (gitOrNull(['cat-file', '-e', `${remoteSha}^{commit}`], undefined, NO_LAZY) === null) return done({ failedCheck: 'resolve', reason: `${remoteSha.slice(0, 10)} (${remote}/${branch}) is not present after fetch` });
     sha = remoteSha;
     from = `${remote}/${branch}`;
   }
@@ -1060,8 +1062,8 @@ function landBranch(o) {
       for (const r of list) {
         const drop = (reason) => { trainDropped.push({ branch: r.branch, reason }); log(`[land] train: ${r.branch} not taken — ${reason}`); };
         if (!r || !/^[0-9a-f]{40}$/.test(String(r.tip || '')) || !isPlausibleBranchName(r.branch)) { drop('malformed rider'); continue; }
-        if (gitOrNull(['cat-file', '-e', `${r.tip}^{commit}`], workdir) === null) { try { gitNet(['fetch', remote, r.tip], workdir); } catch { /* dropped below as could-not-fetch */ } }
-        if (gitOrNull(['cat-file', '-e', `${r.tip}^{commit}`], workdir) === null) { drop(`could not fetch ${r.tip.slice(0, 10)}`); continue; }
+        if (gitOrNull(['cat-file', '-e', `${r.tip}^{commit}`], workdir, NO_LAZY) === null) { try { gitNet(['fetch', remote, r.tip], workdir); } catch { /* dropped below as could-not-fetch */ } }
+        if (gitOrNull(['cat-file', '-e', `${r.tip}^{commit}`], workdir, NO_LAZY) === null) { drop(`could not fetch ${r.tip.slice(0, 10)}`); continue; }
         const prev = git(['rev-parse', 'HEAD'], workdir);
         const mb = gitOrNull(['merge-base', r.tip, baseSha], workdir);
         if (!mb) { drop('no merge-base with main'); continue; }

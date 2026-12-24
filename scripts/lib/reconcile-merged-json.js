@@ -259,7 +259,7 @@ function envBase() {
   const sha = (process.env.PUSH_RECONCILE_BASE || '').trim();
   if (!/^[0-9a-f]{7,64}$/i.test(sha)) return null;
   try {
-    execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
+    execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
     return sha;
   } catch {
     return null;

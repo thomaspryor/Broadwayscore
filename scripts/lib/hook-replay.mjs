@@ -479,7 +479,7 @@ export function prepareTree(root, name, rev, { withDirtyFrom = null, isolated = 
     if (c.status !== 0) throw new Error(`git clone ${dir} failed: ${c.stderr.trim()}`);
     // A shallow source drops --shared and copies only refs/heads, so a remote-tracking sha
     // (origin/main) is missing from the clone: fetch it explicitly before checking out.
-    if (git(dir, ['cat-file', '-e', `${rev}^{commit}`]).status !== 0) {
+    if (git(dir, ['cat-file', '-e', `${rev}^{commit}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }).status !== 0) {
       const f = git(dir, ['fetch', '-q', '--no-tags', root, rev]);
       if (f.status !== 0) throw new Error(`could not fetch ${rev} into ${dir}: ${f.stderr.trim()}`);
     }

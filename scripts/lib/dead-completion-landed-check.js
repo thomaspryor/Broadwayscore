@@ -227,8 +227,8 @@ function safeCall(fn) {
  * fetches. Results are memoized per probe (one CLI run builds one probe).
  */
 function makeGitProbe({ ref = DEFAULT_REF, cwd = REPO_ROOT, run } = {}) {
-  const exec = run || ((args) => {
-    const r = gitGuard.runGit('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 30_000 });
+  const exec = run || ((args, extra = {}) => {
+    const r = gitGuard.runGit('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: 30_000, ...extra });
     return { status: r.status, stdout: r.stdout || '' };
   });
   const cache = new Map();
@@ -240,7 +240,7 @@ function makeGitProbe({ ref = DEFAULT_REF, cwd = REPO_ROOT, run } = {}) {
     isAncestor(sha) {
       if (!SHA_RE.test(String(sha || ''))) return false;
       return memo(`a:${sha}`, () => {
-        if (exec(['cat-file', '-e', `${sha}^{commit}`]).status !== 0) return false;
+        if (exec(['cat-file', '-e', `${sha}^{commit}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }).status !== 0) return false;
         return exec(['merge-base', '--is-ancestor', sha, ref]).status === 0;
       });
     },

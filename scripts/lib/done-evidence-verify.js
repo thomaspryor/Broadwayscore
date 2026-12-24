@@ -425,7 +425,7 @@ function makeIsCommitOnMain({ cwd = process.cwd(), log = () => {}, remote = null
 function makeLocalIsCommitOnMain({ cwd = process.cwd(), log = () => {} } = {}) {
   const { isAncestor, isShallowRepo } = require('./landing-verify.js');
   const { fetchOriginMain } = require('./card-premises-auditor.js');
-  const git = (args, timeout = 15000) => gitGuard.runGitOrThrow(args, { cwd, encoding: 'utf8', stdio: 'pipe', timeout }).trim();
+  const git = (args, timeout = 15000, extra = {}) => gitGuard.runGitOrThrow(args, { cwd, encoding: 'utf8', stdio: 'pipe', timeout, ...extra }).trim();
   // Decided ONCE per factory: a shallow clone can neither confirm nor deny
   // ancestry (merge-base is fooled by the graft — landing-verify.js header),
   // and unshallowing is a multi-GB fetch that has no place inside a CLI gate.
@@ -453,7 +453,7 @@ function makeLocalIsCommitOnMain({ cwd = process.cwd(), log = () => {} } = {}) {
     // A SHA git cannot resolve (never fetched, or an AMBIGUOUS short prefix)
     // is unknown, never an accusation — the object may simply live in a
     // branch this clone never fetched.
-    try { git(['cat-file', '-e', `${sha}^{commit}`]); } catch { return null; }
+    try { git(['cat-file', '-e', `${sha}^{commit}`], 15000, { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }); } catch { return null; }
     if (landed === null) return null;
     // The commit exists and is definitively not an ancestor. Rebased? For a
     // NON-merge commit, ask git cherry whether that one patch is already

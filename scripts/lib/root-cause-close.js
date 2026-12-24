@@ -254,7 +254,7 @@ function rootCauseCloseSummary(identifier, result, blocking) {
  * { commits: string[], run } or null when git could not be read.
  */
 function ownCommitsForCard(identifier, { cwd = process.cwd(), landingsText = null, exec = null, allowFetch = true, timeoutMs = 60000 } = {}) {
-  const run = exec || ((args) => gitGuard.runGitOrThrow(args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 }));
+  const run = exec || ((args, extra = {}) => gitGuard.runGitOrThrow(args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024, ...extra }));
   const sc = require('./stuck-card-closer.js');
   let text = landingsText;
   if (text === null) {
@@ -270,7 +270,7 @@ function ownCommitsForCard(identifier, { cwd = process.cwd(), landingsText = nul
   let shallow = false;
   if (allowFetch) { try { shallow = run(['rev-parse', '--is-shallow-repository']).trim() === 'true'; } catch { shallow = false; } }
   for (const sha of shas) {
-    try { run(['cat-file', '-e', `${sha}^{commit}`]); } catch {
+    try { run(['cat-file', '-e', `${sha}^{commit}`], { env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } }); } catch {
       if (shallow) { try { run(['fetch', '-q', '--depth=30', 'origin', sha]); } catch { /* unreachable sha: skip */ } }
     }
   }
