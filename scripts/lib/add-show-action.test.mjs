@@ -333,3 +333,14 @@ test('unretireOf must name the matched id; a different venue room is not folded 
   const other = [{ id: 'x-old', title: 'Cirque Alice', venue: 'Theatre Royal, Drury Lane' }];
   assert.doesNotMatch(applyAddShow([], { show: { ...cirqueRow(), venue: 'Theatre Royal, Haymarket' } }, { retiredEntries: other }).reason || '', /matches retired show/);
 });
+
+test('a London dance run is labelled dance at intake, a play is not (BRO-9843)', () => {
+  const we = (title) => {
+    const shows = [];
+    const r = applyAddShow(shows, { show: { ...base(), id: 'z-off-west-end-2018', slug: 'z-off-west-end-2018', title, venue: 'Peacock Theatre', category: 'off-west-end', market: 'west-end' } }, { isRetired: () => false, retiredEntries: [] });
+    assert.equal(r.ok, true, r.reason);
+    return shows[0].genre;
+  };
+  assert.equal(we('Tango After Dark'), 'dance');
+  assert.equal(we('The Woman in Black'), undefined);
+});

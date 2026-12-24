@@ -99,6 +99,7 @@ function marketShapeProblem(shows, show) {
 
 const { findTitleFragmentDupes, findSharedTicketIdentityDupes, findSameRunLeadingTitleDupes } = require('./show-duplicate-detection');
 const { findDuplicateShows, rowsSharingKey } = require('./shows-duplicate-rule');
+const { settledLondonGenre } = require('./genre-classification');
 
 const titleWords = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length >= 3);
 
@@ -231,6 +232,10 @@ function applyAddShow(shows, action, { isRetired, root, synopsisSource, retiredE
     else if (action.inheritReviews === true && isCrossCountryShowPair(added, prior)) run.inheritReviews = true;
     added.priorRuns = [run];
   }
+  // BRO-9843: label a London dance/circus/magic run at intake. Until the next validate-data pass wrote it,
+  // the 2018 and 2022 Tango After Dark pages went live badged "Play".
+  const genre = settledLondonGenre(added);
+  if (genre) added.genre = genre;
   shows.push(added);
   if (from) {
     from.priorRuns = from.priorRuns || [];

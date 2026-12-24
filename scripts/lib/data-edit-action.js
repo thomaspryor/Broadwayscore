@@ -41,6 +41,9 @@ EDITABLE_DATA_FIELDS['shows.json'] = [...EDITABLE_DATA_FIELDS['shows.json'], 'no
   // BRO-6400: transfer links (a regional tryout, or a Broadway <-> West End
   // transfer). A plan sets both ends; validate-data checks they reciprocate.
   'transferOf', 'transferredTo',
+  // BRO-9843: performance type (dance, magic, ...), so a mislabelled page can be fixed without waiting for the next
+  // validate-data pass. Plan-only, value-checked below.
+  'genre',
   // BRO-9171: announced as a limited engagement (and played one, under a year). Set by plans from a
   // two-model web check; the money email's show groups and the site's Limited badge read it.
   'limitedRun',
@@ -320,6 +323,14 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
 
     if (field === 'humanCorrectedOpeningDate' && newValue !== null) {
       return { ok: false, reason: 'humanCorrectedOpeningDate: plans may only clear it (null); set openingDate to pin a date' };
+    }
+
+    if (field === 'genre') {
+      const { NON_THEATRICAL_GENRES, settledLondonGenre } = require('./genre-classification.js');
+      if (newValue !== null && !NON_THEATRICAL_GENRES.includes(newValue)) return { ok: false, reason: `genre: must be one of ${NON_THEATRICAL_GENRES.join(', ')} or null, got ${JSON.stringify(newValue)}` };
+      // validate-data tags an untagged London dance title straight back, so refuse a clear that would not stick.
+      const retag = newValue === null ? settledLondonGenre({ ...shows[idx], genre: null }) : null;
+      if (retag) return { ok: false, reason: `genre: clearing ${showId} would not stick, validate-data tags it "${retag}" again; fix scripts/lib/genre-classification.js instead` };
     }
 
     if (field === 'noReliableArt') {
