@@ -10005,13 +10005,13 @@
       "title": "Overdue P0/P1 queue: 6 P0 older than 24h, 26 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-24T00:23:44.761Z",
+      "lastSeen": "2026-12-24T04:45:26.060Z",
       "lastNotifiedAt": "2026-12-23T08:56:10.703Z",
       "lastSurfacedAt": "2026-12-17T08:33:07.898Z",
       "notifyCount": 79,
       "cardId": null,
       "linearIdentifier": "BRO-5613",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-remediation-exhausted-t1-missing:hay-fever-west-end-2026": {
       "status": "resolved",
@@ -17879,13 +17879,13 @@
       "title": "Spend guard bd-circuit-breaker-web_unlocker2: cap drift",
       "firstSeen": "2026-10-14T02:46:56.661Z",
       "incidentOpenedAt": "2026-12-16T13:41:56.080Z",
-      "lastSeen": "2026-12-24T00:26:58.645Z",
+      "lastSeen": "2026-12-24T04:50:08.047Z",
       "lastNotifiedAt": "2026-12-23T17:26:11.899Z",
       "lastSurfacedAt": "2026-12-23T17:26:11.899Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-8305",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-5261-s5-retro-fixes": {
       "status": "resolved",
@@ -22085,7 +22085,7 @@
       "resolveReason": "job-green"
     },
     "land:land/bro-5673-session-budget": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-5673-session-budget",
       "firstSeen": "2026-10-19T20:37:06.064Z",
@@ -22095,7 +22095,9 @@
       "lastSurfacedAt": "2026-10-19T20:37:06.064Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-24T04:47:12.120Z",
+      "resolveReason": "card BRO-5673 is completed; the branch was left behind (BRO-9066)"
     },
     "time-bomb-tests:unit:tests/unit/broadway-fantasy-league.test.mjs::draftable show catalog (data/fantasy-league.json)": {
       "status": "resolved",
@@ -40515,13 +40517,13 @@
       "title": "Same-critic outlet pairs: 23 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-24T00:24:09.781Z",
+      "lastSeen": "2026-12-24T04:45:48.542Z",
       "lastNotifiedAt": "2026-12-23T08:56:35.004Z",
       "lastSurfacedAt": null,
       "notifyCount": 41,
       "cardId": null,
       "linearIdentifier": "BRO-9183",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "default-critic-diversity:unflagged": {
       "status": "open",
@@ -40529,13 +40531,13 @@
       "title": "Default-critic diversity: 1 outlet credit blank bylines to one of several critics",
       "firstSeen": "2026-11-09T09:57:49.316Z",
       "incidentOpenedAt": "2026-12-23T08:57:30.580Z",
-      "lastSeen": "2026-12-24T00:24:57.748Z",
+      "lastSeen": "2026-12-24T04:46:43.670Z",
       "lastNotifiedAt": "2026-12-23T08:57:30.580Z",
       "lastSurfacedAt": null,
       "notifyCount": 25,
       "cardId": null,
       "linearIdentifier": "BRO-9142",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "approved-fix-drift:unexplained": {
       "status": "resolved",
@@ -53769,7 +53771,7 @@
       "resolveReason": "audit-tour-pages: no longer reported"
     },
     "land-preexisting:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has it#886b9cdd9d": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: each current or upcoming off-West-End venue has its own source [testCodeFailure]",
       "firstSeen": "2026-11-30T22:04:21.311Z",
@@ -53780,7 +53782,9 @@
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-24T04:47:11.195Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/job/linear-BRO-8574-mx3tfuef": {
       "status": "resolved",

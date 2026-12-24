@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T00:26:58.298Z",
+  "generatedAt": "2026-12-24T04:50:07.743Z",
   "window": {
     "since": "2026-12-18",
     "until": "2026-12-24"
@@ -12,7 +12,7 @@
     },
     {
       "title": "bd-circuit-breaker-web_unlocker2",
-      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 2034"
+      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 1994"
     },
     {
       "title": "sb-circuit-breaker",
@@ -53,7 +53,7 @@
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 50,
+        "median14d": 44,
         "drift": false,
         "note": null
       }
@@ -80,7 +80,7 @@
         "source": "opening-window-reserve",
         "from": "trip-row",
         "currentZero": false,
-        "median14d": 2034,
+        "median14d": 1994,
         "drift": true,
         "note": null
       }
@@ -157,11 +157,11 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 427157,
+        "ceiling": 460051,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 84559,
+        "median14d": 84243,
         "drift": false,
         "note": null
       }
