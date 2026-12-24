@@ -253,3 +253,16 @@ test('BRO-9840: a throttled search still names the sites its hidden results are 
   assert.deepEqual(rows || [], []);
   assert.deepEqual(hiddenSites, ['https://theatreworks.org/']);
 });
+
+test('BRO-9840: the 24h cache gives the hidden sites back with the answer', async () => {
+  googleMode = '200';
+  sdOrganic = [
+    { title: 'Readable', displayed_link: 'https://a.example', snippet: 'x', link: 'https://a.example/leopoldstadt' },
+    { title: 'Home', displayed_link: 'https://theatreworks.org › about', snippet: 'unrelated', link: tok(2) },
+  ];
+  const ask = async () => { const hiddenSites = []; const rows = await ud.serpQuery('"Leopoldstadt" tickets again', { resolveOpaque: true, hiddenSites, log: () => {} }); return [rows.length, hiddenSites]; };
+  const asked = sdQueries.length;
+  assert.deepEqual(await ask(), [1, ['https://theatreworks.org/']]);
+  assert.deepEqual(await ask(), [1, ['https://theatreworks.org/']]);
+  assert.equal(sdQueries.length, asked + 1, 'the second answer came from the cache');
+});

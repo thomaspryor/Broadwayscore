@@ -464,7 +464,7 @@ function scrapingdogSerpFailureDetail(error, q, geo, page, dated) {
 // BRO-9840: from GitHub's servers Google answers the click tokens with its JavaScript page, so
 // most results are dropped there. The site each one is on is still readable in its breadcrumb. A
 // caller that can read a site itself passes `hiddenSites: []` and gets those front pages added.
-// Only a live Scrapingdog answer fills it; one from the 24h cache adds nothing.
+// The 24h cache keeps them with the answer.
 function noteHiddenSite(list, displayedLink) {
   const m = list && String(displayedLink || '').match(/^(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?=$|[\s/›])/i);
   if (m) list.push(`https://${m[1].toLowerCase()}/`);
@@ -1130,6 +1130,7 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
   const _cachedOffDomainStale = !!cached && _offDomainOnly(cached.results);
   if (cached && !_cachedEmptyStale && !_cachedAllOpaque && !_cachedOffDomainStale) {
     log(`    📦 SERP cache hit: "${query.slice(0, 60)}..."`);
+    if (chainOpts && chainOpts.hiddenSites) chainOpts.hiddenSites.push(...(cached.hiddenSites || []));
     return { results: _cachedClean ? _cachedClean.results : cached.results, provider: `${cached.provider}-cached` };
   }
 
@@ -1221,7 +1222,7 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
     _unresolvedWorth += sdAttempt.unresolvedWorth || 0;
     if (sdResults && sdResults.length > 0) {
       if (!_offDomainOnly(sdResults)) {
-        if (!(sdAttempt.unresolvedWorth > 0)) _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog' });
+        if (!(sdAttempt.unresolvedWorth > 0)) _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog', ...(_hiddenSites && _hiddenSites.length ? { hiddenSites: _hiddenSites } : {}) });
         return { results: sdResults, provider: 'scrapingdog' };
       }
       if (!shouldEscalateOffDomainAnswer(true, emptyAuthoritative, secondOpinion)) {
