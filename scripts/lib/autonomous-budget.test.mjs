@@ -245,6 +245,9 @@ test('estimateUSD prices by model family and never crashes on junk', () => {
   // current generation: Sonnet 5.5 $2/$10, Opus 5.5 $4/$20 (rows above the family fallbacks)
   assert.equal(estimateUSD('claude-sonnet-5-5', 1_000_000, 1_000_000), 12);
   assert.equal(estimateUSD('claude-opus-5-5', 1_000_000, 1_000_000), 24);
+  // BRO-9792: 5.6 lists at the 5.5 prices, never the family fallback
+  assert.equal(estimateUSD('claude-sonnet-5-6', 1_000_000, 1_000_000), 12);
+  assert.equal(estimateUSD('claude-opus-5-6', 1_000_000, 1_000_000), 24);
   assert.equal(estimateUSD('claude-sonnet-4-6', 1_000_000, 1_000_000), 18);
   assert.equal(estimateUSD('claude-opus-4-7', 1_000_000, 1_000_000), 30);
   // BRO-7527: Haiku 5.5 $0.10/$0.50, a tenth of Haiku 4.5 (row above /haiku/)

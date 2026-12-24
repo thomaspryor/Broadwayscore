@@ -531,8 +531,9 @@ function addUsage(total, usage) {
 // sees ~$2 instead of $0 for a killed session (Codex plan-review finding),
 // not billing-grade accuracy. Unknown models estimate as sonnet.
 const APPROX_MODEL_RATES_PER_MTOK = Object.freeze({
-  // Match the current dispatch pin before the historical family fallback.
-  [DISPATCH_OPUS]: { in: 4, out: 20 },
+  // First match wins: generation rows sit above the historical family fallback.
+  'opus-5-6': { in: 4, out: 20 },
+  'opus-5-5': { in: 4, out: 20 },
   opus: { in: 15, out: 75 },
   sonnet: { in: 3, out: 15 },
   haiku: { in: 1, out: 5 },
