@@ -46,12 +46,16 @@ Reply with one JSON object only: {"verdict":"revival"|"not","why":"<one line>"}`
 async function settleFinding(finding, show, { getDates, vote }) {
   const showYear = yearOf(show.openingDate) || yearOf(show.previewsStartDate);
   const prior = [];
+  let unknownDates = 0;
   for (const url of finding.urls || []) {
     let d = {};
     try { d = (await getDates(url)) || {}; } catch { d = {}; }
     const y = yearOf(d.openingDate);
-    if (y === null) continue;
+    if (y === null) { unknownDates++; continue; }
     if (showYear === null || y < showYear) prior.push({ url, openingDate: d.openingDate, closingDate: d.closingDate || null });
+  }
+  if (prior.length === 0 && unknownDates > 0) {
+    return { decision: 'pending', reason: `${unknownDates} IBDB page(s) gave no opening date; retry next run` };
   }
   if (prior.length === 0) {
     return { decision: 'reject', reason: `no IBDB production opened before ${showYear || 'the show'} (same run or later)` };
@@ -63,7 +67,9 @@ async function settleFinding(finding, show, { getDates, vote }) {
   });
   if (clear) return { decision: 'accept', reason: `IBDB production opened ${clear.openingDate}, closed ${clear.closingDate} (${clear.url})` };
   if (!vote) return { decision: 'pending', reason: 'close call and no voters available' };
-  const q = quorum(await vote(buildPrompt(show, prior)));
+  let votes;
+  try { votes = await vote(buildPrompt(show, prior)); } catch (e) { return { decision: 'pending', reason: `vote failed: ${String(e.message || e).slice(0, 80)}` }; }
+  const q = quorum(votes);
   if (q.outcome === 'decided') {
     return q.verdict === 'revival'
       ? { decision: 'accept', reason: `model vote agreed revival (${prior[0].url})` }
@@ -72,4 +78,26 @@ async function settleFinding(finding, show, { getDates, vote }) {
   return { decision: 'pending', reason: `close call, vote ${q.outcome}` };
 }
 
-module.exports = { settleFinding, quorum, parseVerdict, MIN_GAP_YEARS };
+/**
+ * Settle every finding. Never throws, never waits for a person; stops early at `deadline` (ms epoch) and leaves
+ * the rest pending. Returns { accepted:[finding], rejected:[finding+reason], pending:[finding] }.
+ */
+async function settleAll(findings, showsById, deps, { deadline = Infinity, log = () => {} } = {}) {
+  const out = { accepted: [], rejected: [], pending: [] };
+  for (const c of findings) {
+    const show = showsById(c.id);
+    let r;
+    if (!show) r = { decision: 'pending', reason: 'show missing' };
+    else if (Date.now() > deadline) r = { decision: 'pending', reason: 'time budget reached' };
+    else {
+      try { r = await settleFinding(c, show, deps); } catch (e) { r = { decision: 'pending', reason: `error: ${String(e.message || e).slice(0, 80)}` }; }
+    }
+    log(c, r);
+    if (r.decision === 'accept') out.accepted.push(c);
+    else if (r.decision === 'reject') out.rejected.push({ ...c, reason: r.reason });
+    else out.pending.push(c);
+  }
+  return out;
+}
+
+module.exports = { settleAll, settleFinding, quorum, parseVerdict, MIN_GAP_YEARS };

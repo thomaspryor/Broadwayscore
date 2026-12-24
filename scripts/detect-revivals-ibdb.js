@@ -24,7 +24,7 @@ const showsWriteGuard = require('./lib/shows-write-guard');
 const { syncRevivalTags } = require('./lib/revival-tags');
 const { isBroadwayCategory } = require('./lib/venue-classification');
 const { shouldAcceptIbdbRevival } = require('./lib/revival-cross-reference');
-const { settleFinding, parseVerdict } = require('./lib/detect-revivals-settle');
+const { settleAll, parseVerdict } = require('./lib/detect-revivals-settle');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -43,7 +43,9 @@ const CHECKPOINT_INTERVAL = 10;
 const args = process.argv.slice(2);
 const apply = args.includes('--apply');
 const budgetArg = args.find(a => a.startsWith('--time-budget-min='));
-const TIME_BUDGET_MS = (budgetArg ? Number(budgetArg.split('=')[1]) : 35) * 60 * 1000;
+const budgetMin = budgetArg ? Number(budgetArg.split('=')[1]) : 35;
+const TIME_BUDGET_MS = (Number.isFinite(budgetMin) && budgetMin > 0 ? budgetMin : 35) * 60 * 1000;
+const SETTLE_BUDGET_MS = TIME_BUDGET_MS + 7 * 60 * 1000; // settling stops 7 min after the loop budget, inside the 45 min job limit
 const startedAt = Date.now();
 const dryRun = !apply; // dry-run is the default
 
@@ -198,9 +200,9 @@ async function main() {
   }
 
   // BRO-9851: settle every finding automatically (no >5 gate that waits for a person).
-  const rejected = [];
-  const pending = [];
-  if (changes.length > 0) {
+  let rejected = [];
+  let pending = [];
+  if (apply && changes.length > 0) {
     const getIbdbPageDates = require('./lib/ibdb-dates').extractDatesFromIBDBPage;
     let vote = null;
     try {
@@ -208,13 +210,11 @@ async function main() {
       const { voters } = buildVoters({ maxUsd: 1 });
       if (voters.length >= 2) vote = (prompt) => castVote(voters, prompt, parseVerdict);
     } catch (e) { console.log(`  ⚠️  No voters: ${e.message}`); }
-    for (const c of [...changes]) {
-      const show = data.shows.find(s => s.id === c.id);
-      const r = show ? await settleFinding(c, show, { getDates: getIbdbPageDates, vote }) : { decision: 'pending', reason: 'show missing' };
-      console.log(`  ⚖️  ${c.title} (${c.id}): ${r.decision} — ${r.reason}`);
-      if (r.decision === 'reject') { rejected.push({ ...c, reason: r.reason }); changes.splice(changes.indexOf(c), 1); }
-      else if (r.decision === 'pending') { pending.push(c); changes.splice(changes.indexOf(c), 1); }
-    }
+    const res = await settleAll(changes, id => data.shows.find(s => s.id === id), { getDates: getIbdbPageDates, vote },
+      { deadline: startedAt + SETTLE_BUDGET_MS, log: (c, r) => console.log(`  ⚖️  ${c.title} (${c.id}): ${r.decision} — ${r.reason}`) });
+    rejected = res.rejected;
+    pending = res.pending;
+    changes.splice(0, changes.length, ...res.accepted);
   }
 
   // Apply changes

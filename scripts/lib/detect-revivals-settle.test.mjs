@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
-const { settleFinding, quorum, parseVerdict } = require('./detect-revivals-settle.js');
+const { settleAll, settleFinding, quorum, parseVerdict } = require('./detect-revivals-settle.js');
 
 const dates = (map) => ({ getDates: async (u) => map[u] || {} });
 
@@ -37,8 +37,37 @@ test('quorum and parseVerdict', () => {
   assert.equal(parseVerdict('nope'), null);
 });
 
-test('detector no longer gates on --force or exits 1 for >5 findings', () => {
+test('pages with no readable date stay pending, never rejected (flaky scrape)', async () => {
+  const r = await settleFinding({ urls: ['u'] }, { title: 'X', openingDate: '2024-01-01' }, dates({}));
+  assert.equal(r.decision, 'pending');
+  const t = await settleFinding({ urls: ['u'] }, { title: 'X', openingDate: '2024-01-01' }, { getDates: async () => { throw new Error('503'); } });
+  assert.equal(t.decision, 'pending');
+});
+
+test('a throwing vote leaves the finding pending', async () => {
+  const d = dates({ a: { openingDate: '2022-01-01', closingDate: '2022-03-01' } });
+  const r = await settleFinding({ urls: ['a'] }, { title: 'X', openingDate: '2024-01-01' }, { ...d, vote: async () => { throw new Error('boom'); } });
+  assert.equal(r.decision, 'pending');
+});
+
+test('more than 5 findings settle in one pass: Hamlet accepted, Merry Me rejected, nothing waits for --force', async () => {
+  const shows = { hamlet: { id: 'hamlet', title: 'Hamlet', openingDate: '2024-03-19' }, merry: { id: 'merry', title: 'Merry Me', openingDate: '2023-10-31' } };
+  const map = { h: { openingDate: '1964-04-09', closingDate: '1964-08-01' }, m: { openingDate: '2023-10-31' } };
+  const findings = [{ id: 'hamlet', urls: ['h'] }, { id: 'merry', urls: ['m'] }];
+  for (let i = 0; i < 6; i++) { shows['s' + i] = { id: 's' + i, title: 'S', openingDate: '2024-01-01' }; findings.push({ id: 's' + i, urls: ['m'] }); }
+  const out = await settleAll(findings, (id) => shows[id], dates(map));
+  assert.equal(findings.length, 8);
+  assert.deepEqual(out.accepted.map((f) => f.id), ['hamlet']);
+  assert.equal(out.rejected.length, 7);
+  assert.equal(out.pending.length, 0);
+});
+
+test('settleAll stops at its deadline and leaves the rest pending', async () => {
+  const out = await settleAll([{ id: 'a', urls: [] }], () => ({ title: 'a', openingDate: '2024-01-01' }), dates({}), { deadline: Date.now() - 1 });
+  assert.equal(out.pending.length, 1);
+});
+
+test('detector wires settleAll and keeps no >5 gate', () => {
   const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'detect-revivals-ibdb.js'), 'utf8');
-  assert.ok(!/changes\.length\s*>\s*5/.test(src), 'a >5 gate is back');
-  assert.ok(src.includes('settleFinding'));
+  assert.ok(!/changes\.length\s*>\s*5/.test(src) && src.includes('settleAll'));
 });
