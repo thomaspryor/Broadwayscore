@@ -1,21 +1,7 @@
 {
-  "generatedAt": "2026-12-23T20:46:35.249Z",
-  "promoted": [
-    {
-      "id": "cruising-off-west-end-2027",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": "https://riversidestudios.co.uk/whats-on/"
-    }
-  ],
+  "generatedAt": "2026-12-24T20:43:04.280Z",
+  "promoted": [],
   "rejected": [
-    {
-      "title": "Desire Under the Elms",
-      "venue": "Almeida Theatre",
-      "source": "venue-page:almeida-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as desire-under-the-elms-off-west-end-2026 (normalized-equal)"
-    },
     {
       "title": "Three and a Bit",
       "venue": "Almeida Theatre",
@@ -689,14 +675,6 @@
       "reason": "already in shows.json as the-weddings-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "ATTENTION",
-      "venue": "Bush Theatre",
-      "source": "venue-page:bush-theatre",
-      "sourceUrl": null,
-      "kind": "skip-duplicate",
-      "reason": "already in shows.json as attention-off-west-end-2026 (normalized-equal)"
-    },
-    {
       "title": "Global Majority",
       "venue": "Bush Theatre",
       "source": "venue-page:bush-theatre",
@@ -1233,6 +1211,14 @@
       "reason": "already in shows.json as concrete-off-west-end-2027 (normalized-equal)"
     },
     {
+      "title": "Cruising",
+      "venue": "Riverside Studios",
+      "source": "venue-page:riverside-studios",
+      "sourceUrl": null,
+      "kind": "skip-duplicate",
+      "reason": "already in shows.json as cruising-off-west-end-2027 (normalized-equal)"
+    },
+    {
       "title": "Happy Families (Rehearsed Reading)",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
@@ -1297,7 +1283,7 @@
       "reason": "already in shows.json as mrs-macbeth-off-west-end-2027 (normalized-equal)"
     },
     {
-      "title": "Rebel Jam: A Gothic Cabaret",
+      "title": "Rebel Jam: A Cowboy Cabaret",
       "venue": "Riverside Studios",
       "source": "venue-page:riverside-studios",
       "sourceUrl": null,
@@ -1599,14 +1585,6 @@
       "sourceUrl": null,
       "kind": "skip-duplicate",
       "reason": "already in shows.json as now-you-see-me-live-off-west-end-2027 (normalized-equal)"
-    },
-    {
-      "title": "Rebel Jam: A Cowboy Cabaret",
-      "venue": "Riverside Studios",
-      "source": "venue-page:riverside-studios",
-      "sourceUrl": null,
-      "kind": "skip-unconfirmed",
-      "reason": "venue's dated listing does not confirm a run: not a production (one-night event (2027-02-20))"
     }
   ]
 }
