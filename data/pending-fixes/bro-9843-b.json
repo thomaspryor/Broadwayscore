@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9843-b",
   "planId": "e4ae9a57-5f20-4b65-bdc5-be49067b443f",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-24T00:53:35.497Z",
   "submitter": {
     "name": null,
@@ -174,5 +174,99 @@
         "description": "BRO-9843: star rating shown on the review page (4/5)"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-24T01:06:06.717Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted tango-after-dark-off-west-end-2018/sunday-times--donald-hutera.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "Review file not found: tango-after-dark-off-west-end-2018/thereviewshub--unknown.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2018/thestage--anna-winter.json humanReviewScore: null -> 60"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2018/thestage--anna-winter.json originalScore: null -> \"3/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/thestage--nicola-rayner.json humanReviewScore: null -> 80"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/thestage--nicola-rayner.json originalScore: null -> \"4/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2018/dancetabs--graham-watts.json originalScore: null -> \"5/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2018/london-theatre-reviews--ltr.json originalScore: null -> \"5/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2018/londontheatre1--chris-omaweng.json originalScore: null -> \"4/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2018/musicalmanda--musical-manda.json originalScore: null -> \"5/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/broadwayworld--franco-milazzo.json originalScore: null -> \"4/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/london-theatre-reviews--ltr.json originalScore: null -> \"5/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/londonlivinglarge--unknown.json originalScore: null -> \"3/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/lost-in-theatreland--jenny-skuse.json originalScore: null -> \"5/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/north-west-end--anisha-pucadyil.json originalScore: null -> \"5/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/plays-to-see--tim-hochstrasser.json originalScore: null -> \"5/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/reviewsgate--william-russell.json originalScore: null -> \"4/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tango-after-dark-off-west-end-2022/timeandleisure--dominika-fleszar.json originalScore: null -> \"4/5\" (retracted originalScoreNormalized, originalScoreSource, scoreSource)"
+    }
+  ],
+  "executedIn": "ci"
 }
