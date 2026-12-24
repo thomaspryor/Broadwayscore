@@ -37,7 +37,7 @@ test('open alerts and those closed since the last digest show; older ones and pr
   ], { comments: { 'BRO-1': 'False <alarm>. Nobody was affected.' } });
   assert.deepEqual(data.alerts.map((a) => a.id), ['BRO-1', 'BRO-3']);
   const text = htmlToLines(D.renderAppWatchBlock(data, { esc, now }));
-  assert.match(text, /2 alerts, 1 already handled\. Nothing for you to do/);
+  assert.match(text, /2 alerts, 1 closed, 1 still being worked on\. Nothing for you to do/);
   assert.match(text, /1 possible crash Thu 4:59 AM ET/i);
   assert.match(text, /Handled\. False <alarm>\. Nobody was affected\./);
   assert.match(text, /looking into it now\. It is taking longer than it should/);
@@ -51,6 +51,23 @@ test('a digest that never went out loses nothing; test sends do not count; no an
   assert.equal((await fetchWith(cards, { rows: null })).alerts.length, 0);
 });
 
+test('an alert closed or a review found while the last digest was being put together is not lost', async () => {
+  const close = '2026-12-23T12:40:00Z'; // 12 minutes before that digest went out
+  const data = await fetchWith([card('BRO-1', '1 crash', '2026-12-23T10:00:00Z', 'completed', close)], { state: { news: [{ at: close, reviews: [], rating: { from: 1, to: 2 } }] } });
+  assert.equal(data.alerts.length, 1);
+  assert.equal(data.news.length, 1);
+  // A re-send of today's digest looks back to yesterday's, not to itself.
+  assert.equal(D.lastDigestMs([{ subject: 'Morning digest: a', created_at: '2026-12-24 12:50:00+00' }, { subject: 'Morning digest: b', created_at: digestAt }], now.getTime()), Date.parse('2026-12-23T12:52:00Z'));
+});
+
+test('the summary line agrees with the rows', async () => {
+  const line = async (cards, comments) => htmlToLines(D.renderAppWatchBlock(await fetchWith(cards, { comments }), { esc, now })).split('\n').find((l) => /alert/.test(l));
+  const c = (id, type) => card(id, '1 crash', '2026-12-24T09:00:00Z', type, '2026-12-24T10:00:00Z');
+  assert.match(await line([c('BRO-1', 'completed')], { 'BRO-1': 'Fixed.' }), /^1 alert, already handled\./);
+  assert.match(await line([c('BRO-1', 'canceled')]), /^1 alert, closed\./);
+  assert.match(await line([c('BRO-1', 'started'), c('BRO-2', 'unstarted')]), /^2 alerts, both still being worked on\./);
+});
+
 test('only says handled when a card closed with a written answer', () => {
   const s = (state, extra) => D.statusOf({ state, open: !['completed', 'canceled', 'duplicate'].includes(state), at: '2026-12-24T10:00:00Z', ...extra }, now).word;
   assert.equal(s('completed', { answer: 'x' }), 'Handled');
@@ -62,7 +79,7 @@ test('quiet days say nothing, a failed read says so, an unfiled alert is not hid
   assert.equal(D.renderAppWatchBlock(await fetchWith([]), { esc, now }), '');
   assert.match(D.renderAppWatchBlock(null, { esc, now, readFailed: true }), /couldn't load the app alerts/);
   const html = D.renderAppWatchBlock(await fetchWith([], { state: { unfiled: [{ key: 'k', card: { what: '1 crash' } }] } }), { esc, now });
-  assert.match(html, /1 alert, not finished yet/);
+  assert.match(html, /1 alert, still being worked on/);
   assert.match(html, /couldn't start on this yet/);
 });
 

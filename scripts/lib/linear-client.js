@@ -391,7 +391,7 @@ async function listIssuesByProvenance({ since, titlePrefixes = [], descriptionMa
   if (!or.length) return [];
   const query = `query($teamKey: String!, $since: DateTimeOrDuration!, $or: [IssueFilter!], $after: String) {
     issues(first: 100, after: $after, includeArchived: true, filter: { team: { key: { eq: $teamKey } }, updatedAt: { gte: $since }, or: $or }) {
-      nodes { id identifier url title description createdAt startedAt completedAt canceledAt state { name type } }
+      nodes { id identifier url title description createdAt updatedAt startedAt completedAt canceledAt state { name type } }
       pageInfo { hasNextPage endCursor }
     }
   }`;

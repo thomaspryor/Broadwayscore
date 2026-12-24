@@ -219,6 +219,7 @@ test('the emergency email says how many people, that nothing is needed, and only
   assert.match(m.subject, /3 people had crashes/);
   assert.match(m.html, /Nothing for you to do\. Claude is already working on it/);
   assert.doesNotMatch(L.buildEmergencyEmail({ people: 3, status: 'failed' }).html, /already working/);
+  assert.doesNotMatch(L.buildEmergencyEmail({ people: 3, status: 'off' }).html, /already working|keeps trying|Nothing for you/);
   assert.equal(require('./page-worthy-alerts.js').isPageWorthy('app:crashing-now'), true);
 });
 

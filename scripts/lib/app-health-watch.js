@@ -329,14 +329,15 @@ function recentCrashers(prev, judged, nowMs) {
 }
 const isEmergency = (crashers, lastAt, nowMs) => crashers.length >= EMERGENCY_PEOPLE && !(lastAt && nowMs - Date.parse(lastAt) < DAY_MS);
 
-/** The emergency email. status: started | queued | failed (did a worker start?). PURE. */
+/** The emergency email. status: started | queued | failed | off (did a worker start?). PURE. */
 function buildEmergencyEmail({ people, status }) {
-  const doing = status === 'started' ? 'Claude is already working on it.' : status === 'queued' ? 'Claude starts on it within the hour.' : 'Claude could not start on it yet and keeps trying every hour.';
+  const doing = status === 'started' ? 'Claude is already working on it.' : status === 'queued' ? 'Claude starts on it within the hour.'
+    : status === 'off' ? 'Automatic investigations are switched off, so nobody is looking into it yet.' : 'Claude could not start on it yet and keeps trying every hour.';
   return {
     subject: `iPhone app: ${people} people had crashes in the last day`,
     html: `<div style="font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.45;color:#111;max-width:600px">
 <p style="margin:0 0 12px"><b>${people} different people had the iPhone app crash, or probably crash, in the last 24 hours.</b></p>
-<p style="margin:0 0 12px">Nothing for you to do. ${doing}</p>
+<p style="margin:0 0 12px">${status === 'off' ? '' : 'Nothing for you to do. '}${doing}</p>
 <p style="margin:0;color:#555">The next morning digest will say what it was and what was fixed. You get this kind of email at most once a day.</p></div>`,
   };
 }

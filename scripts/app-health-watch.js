@@ -332,7 +332,7 @@ async function main() {
 
   const problem = L.hasProblem(L.problemsIn(found));
   // Overwritten below when this run files something; a retried emergency email reads what is open.
-  let status = !INVESTIGATE ? 'failed' : (state.investigations || []).some((i) => i.wokenAt) ? 'started' : 'queued';
+  let status = !INVESTIGATE ? 'off' : (state.investigations || []).some((i) => i.wokenAt) ? 'started' : 'queued';
   if (DRY) {
     log(`DRY RUN: ${problem ? `would start an investigation (${L.problemIds(found).length} findings)` : 'no problems'}; ${found.reviews.length} reviews${found.rating ? ' and a star count change' : ''} for the digest; ${emergency ? `would email Tom now (${emergency} people)` : 'no emergency email'}`);
     if (flag('print-card') && problem) console.log(L.buildInvestigationCard({ found, key: 'app-watch-preview', nowIso }));

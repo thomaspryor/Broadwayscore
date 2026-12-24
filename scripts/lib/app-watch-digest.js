@@ -23,6 +23,10 @@ const LINEAR_ISSUE_URL = 'https://linear.app/broadway-scorecard/issue/';
 const LATE_AFTER_MS = 48 * 3600e3;
 const FALLBACK_WINDOW_MS = 26 * 3600e3;
 const MAX_SHOWN = 6;
+const MAX_REVIEWS = 3;
+// A digest reads the alerts a few minutes before it goes out, and the watcher may be mid-run then.
+// Looking back this much further means those are shown (now and then twice), never lost.
+const OVERLAP_MS = 30 * 60e3;
 
 // inbox-review.js reads the digest the next day; it cuts this section out so handled app alerts
 // are never filed again as new problems. The text cut covers a copy that lost the comments.
@@ -36,10 +40,13 @@ function stripOwnText(text) {
   return String(text || '').replace(new RegExp(`(^|\\n)${HEADING}\\n(?:[^\\n]*\\n){0,80}?${footer}`, 'g'), '$1');
 }
 
-/** When the newest real morning digest went out (ms), or null. rows: Resend's sent list. PURE. */
-function lastDigestMs(rows) {
+/**
+ * When the previous morning digest went out (ms), or null. rows: Resend's sent list. One sent in
+ * the last 6 hours is today's own (a re-send), so it does not count. PURE.
+ */
+function lastDigestMs(rows, nowMs) {
   const times = (rows || []).filter((e) => /^Morning digest/.test(String(e && e.subject)))
-    .map((e) => Date.parse(String(e.created_at).trim().replace(' ', 'T').replace(/\+00$/, 'Z'))).filter(Number.isFinite);
+    .map((e) => Date.parse(String(e.created_at).trim().replace(' ', 'T').replace(/\+00$/, 'Z'))).filter((t) => nowMs - t > 6 * 3600e3);
   return times.length ? Math.max(...times) : null;
 }
 
@@ -47,7 +54,7 @@ function lastDigestMs(rows) {
 function alertsToShow(cards, { sinceMs }) {
   return (cards || []).filter((c) => !String(c.description || '').includes(DRILL_MARKER)).map((c) => {
     const type = c.state && c.state.type;
-    const closedAt = c.completedAt || c.canceledAt || c.createdAt; // Linear sets neither on a duplicate
+    const closedAt = c.completedAt || c.canceledAt || c.updatedAt || c.createdAt; // Linear sets neither of the first two on a duplicate
     return {
       id: c.identifier,
       what: (/iOS app watch: (.+?)(?: \(\d{4}-\d\d-\d\d \d\d:\d\d UTC\))?$/.exec(String(c.title || '')) || [])[1] || 'an app alert',
@@ -63,8 +70,8 @@ function alertsToShow(cards, { sinceMs }) {
  */
 async function fetchAppWatch({ linear, sentRows = async () => [], state = null, now = new Date() }) {
   let last = null;
-  try { last = lastDigestMs(await sentRows()); } catch { /* fallback window below */ }
-  const sinceMs = last || now.getTime() - FALLBACK_WINDOW_MS;
+  try { last = lastDigestMs(await sentRows(), now.getTime()); } catch { /* fallback window below */ }
+  const sinceMs = last ? last - OVERLAP_MS : now.getTime() - FALLBACK_WINDOW_MS;
   const alerts = alertsToShow(await linear.listIssuesByProvenance({ since: '-P30D', descriptionMarkers: [CARD_MARKER] }), { sinceMs });
   const closed = alerts.filter((a) => !a.open).map((a) => a.id);
   const comments = closed.length ? await linear.listIssueComments(closed) : new Map();
@@ -79,7 +86,7 @@ async function fetchAppWatch({ linear, sentRows = async () => [], state = null, 
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const etWhen = (d) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(d));
 const clean = (s, max) => {
-  const t = dropOwnerAsks(s).replace(/\s*\bBRO-\d+\b/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  const t = String(s || '').replace(/\s*\bBRO-\d+\b/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim();
   return t.length > max ? `${t.slice(0, max - 3).replace(/\s+\S*$/, '')}...` : t;
 };
 
@@ -96,9 +103,14 @@ function statusOf(a, now) {
 
 function summaryLine(alerts, unfiled, now) {
   const total = alerts.length + unfiled.length;
-  const done = alerts.filter((a) => statusOf(a, now).word === 'Handled').length;
-  const how = done === total ? (total === 1 ? 'already handled' : total === 2 ? 'both already handled' : 'all already handled')
-    : done === 0 ? (total === 1 ? 'not finished yet' : 'none finished yet') : `${done} already handled`;
+  const states = alerts.map((a) => statusOf(a, now));
+  const handled = states.filter((s) => s.word === 'Handled').length;
+  const open = states.filter((s) => !s.done).length + unfiled.length;
+  const all = total === 1 ? '' : total === 2 ? 'both ' : 'all ';
+  const how = handled === total ? `${all}already handled`
+    : open === 0 ? `${all}closed`
+      : open === total ? (total === 1 ? 'still being worked on' : `${all}still being worked on`)
+        : `${total - open} closed, ${open} still being worked on`;
   return `${total} alert${total === 1 ? '' : 's'}, ${how}. Nothing for you to do.`;
 }
 
@@ -122,16 +134,18 @@ function renderAppWatchBlock(data, { esc, now = new Date(), readFailed = false, 
       const color = s.word === 'Handled' ? '#15803d' : '#92400e';
       return `<b>${esc(upper(a.what))}</b> <span style="color:#666;">${esc(etWhen(a.at))} ET</span><br>`
         + `<span style="color:${color};font-weight:600;">${s.word === 'Handled' ? '&#10003; ' : ''}${esc(s.word)}.</span>`
-        + `${a.answer ? ` ${esc(clean(a.answer, 420))}` : ''} <a href="${esc(LINEAR_ISSUE_URL + a.id)}" style="color:#1d4ed8;">Details</a>`;
+        + `${a.answer ? ` ${esc(clean(dropOwnerAsks(a.answer), 420))}` : ''} <a href="${esc(LINEAR_ISSUE_URL + a.id)}" style="color:#1d4ed8;">Details</a>`;
     });
     items.push(...unfiled.map((u) => `<b>${esc(upper(u.what))}</b><br><span style="color:#92400e;font-weight:600;">Claude couldn't start on this yet; it tries again every hour.</span>`));
+    const reviews = news.flatMap((n) => n.reviews || []);
     for (const n of news) {
       if (n.uninvestigated) items.push(`<b>${esc(upper(n.uninvestigated))}</b> <span style="color:#666;">${esc(etWhen(n.at))} ET</span><br><span style="color:#92400e;font-weight:600;">Not looked into: automatic investigations are switched off.</span>`);
-      for (const r of n.reviews || []) {
-        const k = Math.max(0, Math.min(5, Number(r.rating) || 0));
-        items.push(`<b>New App Store review</b> <span style="color:#b8860b;">${'★'.repeat(k)}${'☆'.repeat(5 - k)}</span><br><b>${esc(clean(r.title, 100))}</b> ${esc(String(r.body || '').replace(/\s+/g, ' ').trim().slice(0, 400))} <span style="color:#666;">(${esc(String(r.country || '').toUpperCase())} store)</span>`);
-      }
     }
+    for (const r of reviews.slice(0, MAX_REVIEWS)) {
+      const k = Math.max(0, Math.min(5, Number(r.rating) || 0));
+      items.push(`<b>New App Store review</b> <span style="color:#b8860b;">${'★'.repeat(k)}${'☆'.repeat(5 - k)}</span><br><b>${esc(clean(r.title, 100))}</b> ${esc(clean(r.body, 280))} <span style="color:#666;">(${esc(String(r.country || '').toUpperCase())} store)</span>`);
+    }
+    if (reviews.length > MAX_REVIEWS) items.push(`And ${reviews.length - MAX_REVIEWS} more new App Store reviews.`);
     if (items.length) rows.push(`<ul style="font-size:14px;margin:0 0 10px;padding-left:18px;">${items.map((i) => `<li style="margin:0 0 10px;">${i}</li>`).join('')}</ul>`);
     if (alerts.length > MAX_SHOWN) rows.push(P(esc(`And ${alerts.length - MAX_SHOWN} older alerts.`), 'color:#444;'));
   }
