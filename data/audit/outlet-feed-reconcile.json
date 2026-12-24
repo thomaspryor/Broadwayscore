@@ -1,13 +1,8 @@
 {
-  "generatedAt": "2026-12-23T23:53:15.319Z",
+  "generatedAt": "2026-12-24T00:54:09.133Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
-    {
-      "id": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-12-17"
-    },
     {
       "id": "the-animals-come-to-the-table-globe-off-west-end-2026",
       "title": "The Animals Come to the Table",
@@ -27,11 +22,6 @@
       "id": "fly-you-fools-off-broadway-2026",
       "title": "Fly, You Fools!",
       "openingDate": "2026-12-19"
-    },
-    {
-      "id": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "openingDate": "2026-12-17"
     },
     {
       "id": "tim-and-scrooge-off-broadway-2026",
@@ -54,16 +44,6 @@
       "openingDate": "2026-12-18"
     },
     {
-      "id": "jacob-mosley-one-night-off-broadway-2026",
-      "title": "Jacob Mosley: One Night",
-      "openingDate": "2026-12-17"
-    },
-    {
-      "id": "standing-on-the-corner-off-broadway-2026",
-      "title": "Standing On the Corner",
-      "openingDate": "2026-12-17"
-    },
-    {
       "id": "west-end-does-christmas-2026-off-west-end-2026",
       "title": "West End Does: Christmas 2026",
       "openingDate": "2026-12-20"
@@ -78,97 +58,74 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "thereviewshub",
+      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
     },
     {
-      "outletId": "cote-notices",
-      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+      "outletId": "front-row-center",
+      "error": "HTTP 202 for https://thefrontrowcenter.com/feed"
     },
     {
-      "outletId": "theartsdispatch",
-      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
     },
     {
-      "outletId": "rolandcat",
-      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+      "outletId": "london-theatre-reviews",
+      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
     },
     {
-      "outletId": "matineemouse",
-      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+      "outletId": "seeing-dance",
+      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
+    },
+    {
+      "outletId": "sierz-co-uk",
+      "error": "HTTP 202 for https://sierz.co.uk/reviews/feed/"
+    },
+    {
+      "outletId": "musical-theatre-review",
+      "error": "HTTP 401 for https://musicaltheatrereview.com/feed/"
+    },
+    {
+      "outletId": "south-london",
+      "error": "Timeout fetching https://southlondon.co.uk/feed/"
+    },
+    {
+      "outletId": "theatre-vibe",
+      "error": "Timeout fetching https://theatrevibe.co.uk/feed/"
     },
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "HTTP 403 for https://fringereview.co.uk/review/feed/"
+    },
+    {
+      "outletId": "times-square-chronicles",
+      "error": "fetchPage returned an unexpected page for https://t2conline.com/wp-json/wp/v2/posts?categories=504,298,283&per_page=100&"
+    },
+    {
+      "outletId": "londontheatre1",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "everything-theatre",
+      "error": "All scraping methods failed"
+    },
+    {
+      "outletId": "theatre-weekly",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1336,
-  "matchedGaps": 11,
-  "possibleGaps": 5,
+  "itemsScanned": 1078,
+  "matchedGaps": 1,
+  "possibleGaps": 1,
   "gaps": [
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "a-youngish-perspective",
-      "url": "https://ayoungishperspective.co.uk/2026/12/23/review-cinderella-6/",
-      "headline": "REVIEW: Cinderella",
-      "publishDate": "2026-12-23"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "musicaltheatremusings",
-      "url": "https://musicaltheatremusings.co.uk/cinderella-orchard-theatre-2/",
-      "headline": "Cinderella at The Orchard Theatre",
-      "publishDate": "2026-12-17"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "plays-international",
-      "url": "https://playsinternational.org.uk/cinderella-citizens-theatre-glasgow/",
-      "headline": "“Cinderella”, Citizens Theatre, Glasgow",
-      "publishDate": "2026-12-23"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "readaboutstuff",
-      "url": "https://readaboutstuff.com/2026/12/19/review-cinderella-orchard-theatre-dartford/",
-      "headline": "Review: Cinderella – Orchard Theatre, Dartford",
-      "publishDate": "2026-12-19"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "rhombus-rota",
-      "url": "https://rhombusrota.co.uk/2026/12/21/cinderella-at-the-cut-arts-centre-halesworth-review/?utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=cinderella-at-the-cut-arts-centre-halesworth-review",
-      "headline": "Cinderella at The Cut Arts Centre Halesworth Review",
-      "publishDate": "2026-12-21"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "theatreandtonic",
-      "url": "https://theatreandtonic.co.uk/blog/cinderella-at-orchard-theatre-dartford-review",
-      "headline": "Cinderella at Orchard Theatre, Dartford Review",
-      "publishDate": "2026-12-18"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "matched",
-      "outletId": "british-theatre",
-      "url": "https://www.britishtheatreguide.info/reviews/cinderella-the-broadway-th-26336",
-      "headline": "Cinderella",
-      "publishDate": "2026-12-22"
-    },
     {
       "showId": "fly-you-fools-off-broadway-2026",
       "title": "Fly, You Fools!",
@@ -177,69 +134,6 @@
       "url": "https://www.pinkprincetheatre.com/post/review-fly-you-fools-southwark-playhouse-borough",
       "headline": "REVIEW: FLY, YOU FOOLS! @ SOUTHWARK PLAYHOUSE BOROUGH",
       "publishDate": "2026-12-22"
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "matched",
-      "outletId": "seeing-dance",
-      "url": "https://www.seeingdance.com/bayerisches-staatsballett-the-nutcracker-261222/",
-      "headline": "Bayerisches Staatsballett in John Neumeier’s The Nutcracker",
-      "publishDate": "2026-12-22"
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "matched",
-      "outletId": "seeing-dance",
-      "url": "https://www.seeingdance.com/clara-the-nutcracker-261221/",
-      "headline": "Clara & The Nutcracker: An Immersive Experience",
-      "publishDate": "2026-12-21"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
-      "outletId": "musical-theatre-review",
-      "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
-      "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
-      "publishDate": "2026-12-17"
-    },
-    {
-      "showId": "cinderella-west-end-2026",
-      "title": "Cinderella",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/tinderella-two-big-balls-one-happy-ending-riverside-studios-london/",
-      "headline": "Tinderella: Two Big Balls, One Happy Ending! – Riverside Studios, London",
-      "publishDate": "2026-12-16"
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "possible",
-      "outletId": "everything-theatre",
-      "url": "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/",
-      "headline": "Review: The Nutcracker and the Mouse King, Soho Theatre",
-      "publishDate": "2026-12-23"
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "possible",
-      "outletId": "artsdesk",
-      "url": "https://theartsdesk.com/dance/nutcracker-royal-ballet-review-still-cracking-production-more-40-years",
-      "headline": "The Nutcracker, Royal Ballet review - still a cracking production, more than 40 years on",
-      "publishDate": null
-    },
-    {
-      "showId": "nutcracker-west-end-2026",
-      "title": "Nutcracker",
-      "level": "possible",
-      "outletId": "thereviewshub",
-      "url": "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/",
-      "headline": "The Nutcracker and the Mouse King – Soho Theatre Walthamstow, London",
-      "publishDate": "2026-12-23"
     },
     {
       "showId": "odyssey-regional-2026",
