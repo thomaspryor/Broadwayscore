@@ -29,6 +29,7 @@ below names the function that applies it.
 | Festival, panel, screening, Q&A, prize-night, comedy-preview, work-in-progress and "NT Live" titles | `NON_THEATRE_TITLE_RE` in `scripts/discover-new-shows.js`, alongside the older `NON_THEATER_PATTERNS` substrings (galas, benefits, readings, orchestras…) |
 | One-night bookings (`startDate === endDate`), and listings with no run dates at all (TodayTix's literal `"null"`) **when the venue is a non-theatre venue** — a Carnegie Hall listing with no dates is one concert, not an unannounced run | `isOneNightShow()`; the `"null"` case fires only at a `NON_THEATRE_VENUE_RE` venue so card #1446's fix (real productions listed before they go on sale) stands |
 | UK tour stops at Greater London receiving houses (Hackney Empire, New Wimbledon Theatre, Richmond Theatre, Churchill Theatre Bromley, Fairfield Halls, New Victoria Theatre Woking) in the London categories | `LONDON_RECEIVING_HOUSE_RE` / `isLondonReceivingHouse()`; `isNonTheaterContent()` gate 3b and the OLT / LondonTheatre.co.uk paths |
+| Tour stops at theatres outside London that TodayTix sells in its London feed (The Mousetrap at Royal & Derngate, Northampton) | `showsOutsideLondon()` reads each show's own TodayTix address (`scripts/lib/todaytix-market.js`, BRO-9840); the LondonTheatre.co.uk path drops the same ids |
 | Theatres outside New York that TodayTix lists in its NYC feed | `NON_NYC_VENUE_RE` (BRO-3211, pre-existing) |
 
 ## The safety valve

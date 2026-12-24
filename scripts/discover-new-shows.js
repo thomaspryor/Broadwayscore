@@ -47,6 +47,7 @@ const { slugify, checkForDuplicate, findSameTitleTwinIfNoOpeningDate } = require
 const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit, unreadableCandidateDates, planBreakerRelease, releasedByBreakerLast24h } = require('./lib/discovery-reconcile');
 const { validateChangeStability } = require('./lib/change-stability-guard');
 const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear } = require('./lib/todaytix-dates');
+const { showsOutsideLondon } = require('./lib/todaytix-market');
 const { batchLookupIBDBDates, checkIBDBForPriorProductions } = require('./lib/ibdb-dates');
 const { ibdbYearMismatch, ibdbWrongProduction, expectedShowYear } = require('./lib/ibdb-year-guard');
 const { registryAddressFor } = require('./lib/venue-addresses');
@@ -864,10 +865,16 @@ function dropTodayTixNonTheatreLtRows(ltShows, verdicts) {
   return (ltShows || []).filter(s => {
     const v = s && s.ltTodayTixId != null ? verdicts.get(String(s.ltTodayTixId)) : null;
     if (!v || v.accepted) return true;
-    if (!LT_NON_THEATRE_TT_CATEGORIES.has(v.category)) return true;
-    if (verbose) console.log(`  [FILTERED] "${s.title}" — LT row is TodayTix ${s.ltTodayTixId}, a "${v.category}" listing TodayTix discovery rejects`);
+    if (!v.outsideLondon && !LT_NON_THEATRE_TT_CATEGORIES.has(v.category)) return true;
+    if (verbose) console.log(`  [FILTERED] "${s.title}" — LT row is TodayTix ${s.ltTodayTixId}, ${v.outsideLondon ? 'at a theatre outside London' : `a "${v.category}" listing TodayTix discovery rejects`}`);
     return false;
   });
+}
+
+/** One show's own TodayTix record (it has the theatre's address), or null. */
+async function fetchTodayTixShowRecord(id) {
+  const res = await fetch(`https://api.todaytix.com/api/v2/shows/${id}`, { signal: AbortSignal.timeout(10000) });
+  return res.ok ? (await res.json()).data || null : null;
 }
 
 async function fetchShowsFromTodayTixLondon() {
@@ -893,7 +900,7 @@ async function fetchShowsFromTodayTixLondon() {
   //      — catches Witness for the Prosecution which TodayTix miscategorizes as immersive
   const WE_THEATER_CATEGORIES = new Set(['Plays', 'Musicals', 'Cabaret']);
   const WE_THEATER_SUBCATEGORIES = new Set(['Drama', 'Classic', 'Comedy']);
-  const westEndShows = allShows.filter(s => {
+  const londonFeedShows = allShows.filter(s => {
     const subcatNames = (s.subcategories || []).map(sc => sc.name);
     const isWestEnd = subcatNames.includes('West End') || subcatNames.includes('Broadway');
     const isOffWestEnd = subcatNames.includes('Off West End') && !isWestEnd;
@@ -921,10 +928,14 @@ async function fetchShowsFromTodayTixLondon() {
     // override (docs/show-inclusion-policy.md).
     return !isNonTheaterContent(s, { market: 'london' }) && !isOneNightShow(s);
   });
+  // BRO-9840: the London feed also sells UK tour stops; only the show's own record has the address.
+  const { outside, unread } = await showsOutsideLondon(londonFeedShows, fetchTodayTixShowRecord);
+  const westEndShows = londonFeedShows.filter(s => !outside.has(s.id));
+  console.log(`  Filtered ${outside.size} show(s) at a theatre outside London${outside.size ? `: ${londonFeedShows.filter(s => outside.has(s.id)).map(s => s.displayName || s.name).join(', ')}` : ''}${unread ? ` (${unread} address(es) unread, kept)` : ''}`);
   const accepted = new Set(westEndShows.map(s => s.id));
   todayTixLondonVerdicts.clear();
   for (const s of allShows) {
-    if (s && s.id != null) todayTixLondonVerdicts.set(String(s.id), { accepted: accepted.has(s.id), category: s.category?.name || null });
+    if (s && s.id != null) todayTixLondonVerdicts.set(String(s.id), { accepted: accepted.has(s.id), category: s.category?.name || null, outsideLondon: outside.has(s.id) });
   }
 
   const seen = new Set();
@@ -3820,6 +3831,7 @@ module.exports = {
   bwayFallbackFlags,
   isBroadwayHouse,
   resolveTodayTixVenue,
+  fetchShowsFromTodayTixLondon,
   EXCLUDED_TITLES,
   NON_THEATER_PATTERNS,
   NON_THEATRE_TITLE_RE,

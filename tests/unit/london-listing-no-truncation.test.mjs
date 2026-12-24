@@ -97,12 +97,14 @@ test('LT rows TodayTix files as concerts/exhibitions/days out are dropped; theat
     ['48786', { accepted: false, category: 'Concerts' }],        // The Delicate Sound of Pink Floyd
     ['48459', { accepted: true, category: 'Plays' }],            // Roleplay
     ['50000', { accepted: false, category: 'Plays' }],           // rejected by TT subcategory rules only
+    ['48881', { accepted: false, category: 'Plays', outsideLondon: true }], // The Mousetrap - Northampton (BRO-9840)
   ]);
   const rows = [
     { title: 'Disney On Ice - Glasgow', ltTodayTixId: '48839' },
     { title: 'The Delicate Sound of Pink Floyd', ltTodayTixId: '48786' },
     { title: 'Roleplay', ltTodayTixId: '48459' },
     { title: 'A Fringe Play', ltTodayTixId: '50000' },
+    { title: 'The Mousetrap - Northampton', ltTodayTixId: '48881' },
     { title: 'Not On TodayTix', ltTodayTixId: null },
   ];
   assert.deepEqual(d.dropTodayTixNonTheatreLtRows(rows, verdicts).map(r => r.title), ['Roleplay', 'A Fringe Play', 'Not On TodayTix']);
