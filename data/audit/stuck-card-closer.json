@@ -1,20 +1,19 @@
 {
-  "generatedAt": "2026-12-24T08:23:46.368Z",
+  "generatedAt": "2026-12-24T09:10:08.641Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-24T08:19:29.798Z",
+  "auditGeneratedAt": "2026-12-24T09:06:13.511Z",
   "counts": {
     "skip:no-verify-command": 1,
     "bounce:no-auto-worker": 3,
     "bounce:recheck-after-pending": 4,
     "gate-refused": 3,
-    "recent-activity": 3,
+    "recent-activity": 4,
     "no-commit-naming-card-touched-test": 3,
     "refusal-breaker": 4,
     "sweep:eligible": 1,
     "sweep:refused-recently": 1,
     "backlog:skip:not-a-single-test-file": 3,
-    "backlog:recent-activity": 3,
-    "backlog:state-Paused": 1
+    "backlog:recent-activity": 3
   },
   "rows": [
     {
@@ -90,6 +89,12 @@
       "reason": "no-commit-naming-card-touched-test"
     },
     {
+      "id": "BRO-9345",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
       "id": "BRO-9274",
       "state": "In Review",
       "action": "leave",
@@ -136,13 +141,7 @@
       "state": "Todo",
       "action": "backlog-leave",
       "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9641",
-      "state": "Paused",
-      "action": "backlog-leave",
-      "reason": "state-Paused"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-24T08:19:21.453Z"
+  "backlogSweepGeneratedAt": "2026-12-24T09:06:04.787Z"
 }
