@@ -354,7 +354,7 @@ const VENUE_ALIASES = [
     canonical: 'royal shakespeare theatre',
     matches: [],
     spoken: ['royal shakespeare theatre', 'rsc rst'],
-    spokenFor: /^\s*royal\s+shakespeare\s+theat(?:re|er)\s*(?:,\s*stratford[\s-]+upon[\s-]+avon\s*)?$/i,
+    spokenFor: /^\s*royal\s+shakespeare\s+theat(?:re|er)\s*(?:,\s*stratford[\s\-‐-―]+upon[\s\-‐-―]+avon\s*)?$/i, // any dash (ship-check)
   },
 ];
 

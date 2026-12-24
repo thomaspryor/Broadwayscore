@@ -58,6 +58,8 @@ test('BRO-8610: the Royal Shakespeare Theatre answers to its bare name and to "R
   const f = venueForms(MIDDLEMARCH);
   assert.ok(f.includes('royal shakespeare theatre') && f.includes('rsc rst'), f.join('|'));
   assert.deepEqual(spokenVenueForms('Royal Shakespeare Theatre'), ['royal shakespeare theatre', 'rsc rst']);
+  // ship-check: an en-dash spelling gets the same forms, or the two strings' shows escape each other's rival veto.
+  assert.deepEqual(spokenVenueForms('Royal Shakespeare Theatre, Stratford–upon–Avon'), ['royal shakespeare theatre', 'rsc rst']);
 });
 
 test('BRO-8610: ReviewsGate\'s Middlemarch page confirms the credit-less RSC show', () => {
@@ -75,6 +77,9 @@ test('BRO-8610: the RSC forms stay narrow (Swan, the London RSC run, and dedup k
 });
 
 test('BRO-8610: two running RST shows: the page must name the right title', () => {
+  const HAMLET_DASH = { ...MIDDLEMARCH, id: 'hamlet-rsc-regional-2026', title: 'Hamlet', venue: 'Royal Shakespeare Theatre, Stratford–upon–Avon' };
+  const hamletPage = 'Hamlet review: RSC, RST. Middlemarch is next in the season.';
+  assert.equal(pageConfirmsShow(hamletPage, MIDDLEMARCH, { nowMs: Date.parse('2026-12-04'), otherShows: [HAMLET_DASH] }), false, 'a named RST rival voids rsc rst');
   const OTHER = { ...MIDDLEMARCH, id: 'hamlet-rsc-regional-2026', title: 'Hamlet' };
   assert.equal(pageConfirmsShow(RG_PAGE, OTHER, { nowMs: Date.parse('2026-12-04'), otherShows: [MIDDLEMARCH] }), false);
 });
@@ -83,7 +88,11 @@ test('BRO-8610: two running RST shows: the page must name the right title', () =
 // confirm. When the house's own name carries the city, the house alone still names the city.
 test('BRO-8610: a comma venue whose house carries the city gains the house form; a city-less house does not', () => {
   assert.ok(venueForms({ title: 'X', venue: 'Chichester Festival Theatre, Chichester' }).includes('chichester festival theatre'));
-  assert.ok(venueForms({ title: 'X', venue: 'Leeds Playhouse, Leeds' }).includes('leeds playhouse'));
+  assert.ok(venueForms({ title: 'X', venue: 'Bristol Old Vic, Bristol' }).includes('bristol old vic'));
+  // ship-check: a house of only city + generic words is prose ("Chicago theatre review"), so it stays whole-string.
+  assert.deepEqual(venueForms({ title: 'X', venue: 'Chicago Theatre, Chicago' }), ['chicago theatre chicago']);
+  assert.deepEqual(venueForms({ title: 'X', venue: 'Leeds Playhouse, Leeds' }), ['leeds playhouse leeds']);
+  assert.deepEqual(venueForms({ title: 'X', venue: 'La Jolla Playhouse, La Jolla, CA' }), ['la jolla playhouse la jolla ca']);
   assert.deepEqual(venueForms({ title: 'X', venue: 'Paramount Theatre, Aurora, IL' }), ['paramount theatre aurora il']);
   assert.deepEqual(venueForms({ title: 'X', venue: 'Citizens Theatre, Glasgow' }), ['citizens theatre glasgow']);
   const ANTIGONE = { id: 'antigone-exits-chichester-regional-2026', title: 'Antigone Exits', venue: 'Chichester Festival Theatre, Chichester', status: 'open', market: 'regional', openingDate: '2026-11-01' };

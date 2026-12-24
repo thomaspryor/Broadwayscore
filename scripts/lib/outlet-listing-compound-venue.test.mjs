@@ -127,14 +127,16 @@ test('class: no show venue in shows.json yields a generic or city-less extra for
   const j = JSON.parse(fs.readFileSync(file, 'utf8'));
   const shows = Array.isArray(j) ? j : j.shows;
   const bad = [];
-  for (const v of new Set(shows.map((x) => String(x.venue || '')).filter(Boolean))) {
+  for (const v of new Set([...shows.map((x) => String(x.venue || '')).filter(Boolean), 'Chicago Theatre, Chicago', 'London Theatre, London'])) {
     // BRO-8610: a curated spoken name (title-match VENUE_ALIASES `spoken`, e.g. "rsc rst") is a hand-checked
     // unique house name, not a form derived by cutting the city off, so it is the one allowed extra.
     const curated = new Set(require('./title-match').spokenVenueForms(v));
     const forms = helpers.venueForms({ venue: v });
     // BRO-8610: and a house whose own name carries the city ("leeds playhouse" from "Leeds Playhouse, Leeds") is not city-less.
     const city = helpers.hyphenSpaced(v.split(',')[1] || '');
-    const derived = forms.slice(1).filter((f) => !curated.has(f) && !(city && ` ${f} `.includes(` ${city} `)));
+    // ...as long as it keeps a word that is neither the city nor a generic venue word ("chicago theatre" is prose).
+    const generic = new Set(['theatre', 'theater', 'theatres', 'theaters', 'stage', 'hall', 'house', 'playhouse', 'the', 'of', ...city.split(/\s+/)]);
+    const derived = forms.slice(1).filter((f) => !curated.has(f) && !(city && ` ${f} `.includes(` ${city} `) && f.split(/\s+/).some((w) => !generic.has(w))));
     if (v.includes(',') && derived.length) bad.push(`comma venue with extra forms: ${v}`);
     for (const f of forms.slice(1)) {
       const words = f.split(/\s+/);

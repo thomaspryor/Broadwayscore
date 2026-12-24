@@ -163,7 +163,14 @@ function venueForms(show) {
     const [houseRaw, ...rest] = raw.split(',');
     const house = hyphenSpaced(houseRaw);
     const city = hyphenSpaced(rest[0] || '');
-    if (city && house.split(/\s+/).length >= 2 && house !== city && ` ${house} `.includes(` ${city} `) && !out.includes(house)) out.push(house);
+    // The same generic/place filter as the House/Stage path, with the city's own words counted as place words: the form
+    // needs a word that names the house ("festival", "old vic", "rep"), so "Chicago Theatre, Chicago" yields no
+    // "chicago theatre" (generic prose), and "Leeds Playhouse, Leeds" stays whole-string only (ship-check, BRO-8610).
+    const cityWords = new Set(city.split(/\s+/));
+    const words = house.split(/\s+/);
+    const distinctive = words.some((w) => w.length >= 2 && !GENERIC_VENUE_WORDS.has(w) && !PLACE_WORDS.has(w) && !cityWords.has(w));
+    if (city && words.length >= 2 && house !== city && !GENERIC_VENUES.has(house) && distinctive
+      && ` ${house} `.includes(` ${city} `) && !out.includes(house)) out.push(house);
     return out;
   }
   const [houseRaw, ...stages] = raw.split('/');
