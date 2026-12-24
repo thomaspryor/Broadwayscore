@@ -322,3 +322,12 @@ test('a line inside a code block is not the answer, and a good review does not m
   assert.notDeepEqual(L.problemIds(crashOnly), L.problemIds({ ...crashOnly, reviews: [review(1)] }));
   assert.deepEqual(L.problemIds({ reviews: [review(5)] }), []);
 });
+
+// BRO-9867: a launch that opens straight onto a show logs show_detail_viewed in the
+// SAME session just before Application Opened. That is not a crashed previous run.
+test('a previous event from the same session as the launch is not a crash (BRO-9867)', () => {
+  const same = open('show_detail_viewed', '2026-12-24T07:00:49.158Z', '2026-12-24T07:00:49.279Z', { build: '123', sessionId: 's-new', prevSessionId: 's-new' });
+  const real = open('show_detail_viewed', '2026-12-24T06:00:00Z', '2026-12-24T06:00:02Z', { build: '123', sessionId: 's-new', prevSessionId: 's-old' });
+  const got = L.findCrashRestarts([same, real]);
+  assert.deepEqual(got.map((c) => c.id), [real.id]);
+});

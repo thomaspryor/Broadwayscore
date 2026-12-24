@@ -65,6 +65,10 @@ function findCrashRestarts(rows) {
     if (NORMAL_BEFORE_OPEN.has(r.prevEvent)) continue;
     if (r.prevEvent.startsWith('$')) continue; // SDK bookkeeping ($identify...), not a user action
     if (!isPhoneBuild(r.build)) continue;
+    // BRO-9867: the same session id means the previous event came from THIS launch
+    // (a link or notification opened straight onto a show and its events sorted
+    // just before Application Opened), so it says nothing about how a run ended.
+    if (r.sessionId && r.sessionId === r.prevSessionId) continue;
     const gap = Date.parse(r.ts) - Date.parse(r.prevTs);
     if (!Number.isFinite(gap) || gap < 0 || gap > RESTART_MAX_GAP_MS) continue;
     out.push({ ...r, gapMs: gap });
