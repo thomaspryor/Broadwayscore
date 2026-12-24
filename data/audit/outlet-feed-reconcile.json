@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T03:29:01.347Z",
+  "generatedAt": "2026-12-24T04:05:41.140Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -58,8 +58,8 @@
   "feedsChecked": 106,
   "feedsFailed": [
     {
-      "outletId": "british-theatre",
-      "error": "Timeout fetching https://www.britishtheatreguide.info/reviews/"
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
     },
     {
       "outletId": "cote-notices",
@@ -82,7 +82,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1317,
+  "itemsScanned": 1329,
   "matchedGaps": 2,
   "possibleGaps": 1,
   "gaps": [
