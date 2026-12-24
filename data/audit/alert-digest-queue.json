@@ -114,5 +114,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-24T13:12:00.264Z"
+  },
+  {
+    "conditionKey": "land:land/job/linear-BRO-9872-my1lowjo",
+    "title": "Landing blocked: rebase red on land/job/linear-BRO-9872-my1lowjo",
+    "description": "land.yml did not land land/job/linear-BRO-9872-my1lowjo: the rebase gate went red at 7c00a44295. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/job/linear-BRO-9872-my1lowjo @ 7c00a44295 (origin/land/job/linear-BRO-9872-my1lowjo) → origin/main @ 0080a2b537 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 0080a2b537: Rebasing (1/1) error: could not apply 7c00a442957... fix(BRO-9872): welcome-setup specs inject 2 failures to outlast the insert retry; register spec in test-ugc.yml (advisory) hint: Resolve all co Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51597104721",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/job/linear-BRO-9872-my1lowjo"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "7c00a442957560566f3f257e9081fa36dcd2ab71"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51597104721"
+      }
+    ],
+    "queuedAt": "2026-12-24T14:09:44.457Z"
   }
 ]
