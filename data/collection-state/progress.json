@@ -537,7 +537,9 @@
     "death-of-a-salesman-2026/nytimes--maya-phillips.json",
     "death-of-a-salesman-2026/dailybeast--tim-teeman.json",
     "inter-alia-west-end-2026/telegraph--unknown.json",
-    "the-nutcracker-and-the-mouse-king-off-west-end-2026/timeout-london--unknown.json"
+    "the-nutcracker-and-the-mouse-king-off-west-end-2026/timeout-london--unknown.json",
+    "a-view-from-the-bridge-off-broadway-2026/daily-mail--jamie-boys.json",
+    "kevin-off-broadway-2026/deadline--glenn-garner.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -768,7 +770,8 @@
       "data/review-texts/the-great-gatsby-2024/deadline--greg-evans.json",
       "the-great-gatsby-2024/deadline--greg-evans.json",
       "data/review-texts/rent-west-end-2026/financialtimes--sarah-hemming.json",
-      "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json"
+      "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--glenn-garner.json"
     ],
     "directCookies": [
       "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json",
@@ -939,7 +942,7 @@
     ]
   },
   "startTime": "2026-12-23T22:54:46.027Z",
-  "lastProcessed": "the-nutcracker-and-the-mouse-king-off-west-end-2026/timeout-london--unknown.json",
+  "lastProcessed": "kevin-off-broadway-2026/deadline--glenn-garner.json",
   "log": [
     {
       "t": "2026-12-23T23:32:33.926Z",
@@ -1100,6 +1103,12 @@
       "t": "2026-12-24T02:18:03.410Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-24T03:06:14.304Z",
+      "event": "bb-session",
+      "session": "e6d81577",
+      "url": "https://deadline.com/2026/12/kevin-feige-avengers-secret-wars-end-multiverse-sag"
     }
   ],
   "recoveredAfterFailure": [

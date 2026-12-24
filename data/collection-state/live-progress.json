@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-24T02:41:33.017Z",
+  "updatedAt": "2026-12-24T03:06:22.277Z",
   "processed": 341,
-  "failed": 195,
-  "successRate": "63.6%",
+  "failed": 197,
+  "successRate": "63.4%",
   "tierBreakdown": {
     "playwright": 211,
     "amp": 2,
-    "browserbase": 10,
+    "browserbase": 11,
     "directCookies": 4,
     "scrapingdog": 35,
     "scrapingbee": 0,
@@ -14,14 +14,8 @@
     "archiveToday": 20,
     "archive": 85
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-24T00:23:14.953Z",
-      "event": "bb-session",
-      "session": "7bcaee57",
-      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
-    },
     {
       "t": "2026-12-24T00:28:03.580Z",
       "event": "bb-session",
@@ -128,6 +122,12 @@
       "t": "2026-12-24T02:18:03.410Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-24T03:06:14.304Z",
+      "event": "bb-session",
+      "session": "e6d81577",
+      "url": "https://deadline.com/2026/12/kevin-feige-avengers-secret-wars-end-multiverse-sag"
     }
   ]
 }
