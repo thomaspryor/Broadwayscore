@@ -1,7 +1,7 @@
 {
   "_meta": {
     "issue": "BRO-7050",
-    "count": 44
+    "count": 45
   },
   "holds": [
     {
@@ -298,6 +298,19 @@
       "file": "hollywood-reporter--david-rooney.json",
       "outletId": "hollywood-reporter",
       "kind": "wrongProduction",
+      "classifiers": [
+        "cv"
+      ],
+      "listedBy": [
+        "bwwExcerpt"
+      ],
+      "scored": false
+    },
+    {
+      "showId": "oslo-2017",
+      "file": "variety--marilyn-stasio.json",
+      "outletId": "variety",
+      "kind": "nonReview",
       "classifiers": [
         "cv"
       ],
