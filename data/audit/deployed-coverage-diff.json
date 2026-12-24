@@ -1,55 +1,13 @@
 {
-  "generatedAt": "2026-12-24T21:52:02.718Z",
+  "generatedAt": "2026-12-24T23:09:34.249Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 362,
-  "clean": 360,
-  "defective": 2,
-  "byType": {
-    "missing-from-prod": 1,
-    "score-drift": 2
-  },
-  "shows": [
-    {
-      "showId": "a-midsummer-nights-dream-harman-regional-2026",
-      "title": "A Midsummer Night's Dream",
-      "openingDate": "2026-12-12",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: stageandcinema"
-        },
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 85.9 vs local 86.46 (Δ0.56)"
-        }
-      ],
-      "missingFromProd": [
-        "stageandcinema"
-      ],
-      "localCount": 8,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-24T21:51:54.995Z"
-    },
-    {
-      "showId": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
-      "title": "Hairspray",
-      "openingDate": "2026-12-21",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 87.88 vs local 87.79 (Δ0.09)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 12,
-      "deployedCount": 12,
-      "firstDefectAt": "2026-12-24T20:49:07.902Z"
-    }
-  ],
+  "clean": 362,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

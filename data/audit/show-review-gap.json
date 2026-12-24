@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-24T21:50:32.465Z",
+  "generatedAt": "2026-12-24T23:06:58.589Z",
   "windowDays": 1095,
-  "targets": 20,
-  "auditedThisRun": 20,
-  "carriedForward": 3234,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3248,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 717,
+    "withGap": 718,
     "missingCurrentRun": 1869,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 895,
+    "totalFlaggedMisses": 896,
     "totalRecoverable": 42,
     "totalRecovered": 123,
-    "humanExcluded": 61,
+    "humanExcluded": 62,
     "automatedExcluded": 932,
     "automatedExcludedListed": 732,
     "priorProductionCitations": 9899
@@ -169560,7 +169560,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-17T22:54:08.228Z"
+      "computedAt": "2026-12-24T23:06:58.589Z"
     },
     {
       "showId": "english-2025",
@@ -180963,7 +180963,7 @@
           "host": "muddystilettos.co.uk",
           "outletId": "muddystilettos",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -180971,7 +180971,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  operator input \"muddystilettos\" resolved to registered outlet \"muddystilettos\" but URL host \"devon.muddystilettos.co.uk\" doesn't match that outlet's registered domain — refusing to borrow its identity. Using host-derived provisional \"muddystilettos\" instead.\n\n❌ Write-guard refused the write — nothing changed on disk (domain-mismatch: URL domain devon.muddystilettos.co.uk doesn't match outlet muddystilettos (expected london.muddystilettos.co.uk))"
+          "reason": null
         }
       ],
       "ingestSkippedByCap": [],
@@ -181071,7 +181071,7 @@
         "liveCount": 0,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-17T22:54:08.228Z"
+      "computedAt": "2026-12-24T23:06:58.589Z"
     },
     {
       "showId": "father-time-off-broadway-2026",
@@ -434976,7 +434976,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-24T23:06:58.589Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -453190,7 +453190,7 @@
         "liveCount": 10,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-17T22:54:08.228Z"
+      "computedAt": "2026-12-24T23:06:58.589Z"
     },
     {
       "showId": "sorry-for-your-loss-off-broadway-2023",
@@ -549682,7 +549682,7 @@
         "https://www.timeout.com/london/the-nutcracker-and-the-mouse-king-review"
       ],
       "dirFiles": 3,
-      "dirClean": 3,
+      "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [],
       "dirOnly": [
@@ -549695,7 +549695,37 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.timeout.com/london/the-nutcracker-and-the-mouse-king-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "timeout-london--unknown.json",
+              "flag": "nonReview",
+              "urlInDir": "https://www.timeout.com/london/the-nutcracker-and-the-mouse-king-review"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 0,
@@ -549753,23 +549783,22 @@
       "automatedExcludedListed": 0,
       "unextractable": [],
       "censusVerdict": {
-        "verdict": "complete",
+        "verdict": "no-census-yet",
         "missing": [],
         "suppressedMissing": [],
-        "candidates": [
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [
           {
             "url": "https://www.timeout.com/london/the-nutcracker-and-the-mouse-king-review",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-22T13:22:01.044Z"
+            "host": "timeout.com",
+            "reason": "collected-and-excluded"
           }
         ],
-        "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 1,
-        "candidateCount": 1
+        "liveCount": 0,
+        "candidateCount": 0
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-24T23:06:58.589Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -549942,7 +549971,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-24T23:06:58.589Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -641245,23 +641274,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-24T21:50:32.465Z",
+    "at": "2026-12-24T23:06:58.589Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "kevin-off-broadway-2026",
-      "nutcracker-west-end-2026",
-      "cinderella-west-end-2026"
+      "sophies-surprise-christmas-party-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "and-juliet-tour-2024",
-      "a-christmas-carol-off-broadway-2026"
+      "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "and-juliet-tour-2024",
-      "computedAt": "2026-12-10T21:52:33.491Z",
-      "ageHours": 335.8
+      "showId": "sophies-surprise-christmas-party-off-west-end-2026",
+      "computedAt": "2026-12-17T22:54:08.228Z",
+      "ageHours": 168.2
     },
     "oldestDueRowAfterRun": null
   }
