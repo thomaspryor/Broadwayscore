@@ -25,15 +25,18 @@ test('NO_LAZY in land-branch.js really sets GIT_NO_LAZY_FETCH=1', () => {
   assert.match(s, /const NO_LAZY = \{ env: \{ \.\.\.process\.env, GIT_NO_LAZY_FETCH: '1' \} \}/);
 });
 
-test('no other scripts/*.js probe uses an unguarded cat-file -e <x>^{commit}', () => {
-  const dirs = ['scripts', 'scripts/lib'];
+test('no scripts/** (js/mjs/cjs/ts) cat-file commit probe is unguarded', () => {
   const bad = [];
-  for (const d of dirs) for (const f of fs.readdirSync(path.join(ROOT, d))) {
-    if (!/\.(js|mjs)$/.test(f) || /\.test\./.test(f)) continue;
-    const rel = `${d}/${f}`;
-    fs.readFileSync(path.join(ROOT, rel), 'utf8').split('\n').forEach((l, i) => {
-      if (/'cat-file',\s*'-e'/.test(l) && /\^\{commit\}/.test(l) && !guarded(l)) bad.push(`${rel}:${i + 1}`);
-    });
-  }
+  const walk = (rel) => {
+    for (const ent of fs.readdirSync(path.join(ROOT, rel), { withFileTypes: true })) {
+      const r = `${rel}/${ent.name}`;
+      if (ent.isDirectory()) { if (ent.name !== 'node_modules') walk(r); continue; }
+      if (!/\.(js|mjs|cjs|ts)$/.test(ent.name) || /\.test\./.test(ent.name)) continue;
+      fs.readFileSync(path.join(ROOT, r), 'utf8').split('\n').forEach((l, i) => {
+        if (/cat-file/.test(l) && /-e\b/.test(l) && /\^\{commit\}/.test(l) && !/^\s*(\*|\/\/)/.test(l) && !guarded(l)) bad.push(`${r}:${i + 1}`);
+      });
+    }
+  };
+  walk('scripts');
   assert.deepEqual(bad, []);
 });
