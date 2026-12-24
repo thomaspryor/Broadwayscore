@@ -1,6 +1,6 @@
 {
   "_comment": "Outlets seen on included reviews that the rebuild REFUSED to auto-register (BRO-4370): no resolvable domain, a critic name, or a domain collision. Resolve by adding the outlet to data/outlet-registry.json with a domain, merging it into the right outlet, or fixing the review files; the rebuild prunes resolved rows on its next run.",
-  "updatedAt": "2026-12-24T16:09:39.226Z",
+  "updatedAt": "2026-12-24T21:52:34.586Z",
   "staged": [
     {
       "outletId": "foxcitiespac",
@@ -10,15 +10,6 @@
       "exampleShowId": "maybe-happy-ending-tour-2026",
       "firstSeenAt": "2026-12-21T01:41:32.293Z",
       "lastSeenAt": "2026-12-23T01:26:11.199Z"
-    },
-    {
-      "outletId": "time-out-chicago",
-      "reason": "domain-collision",
-      "domainHint": "timeout.com",
-      "reviewCount": 1,
-      "exampleShowId": "airline-highway-2015",
-      "firstSeenAt": "2026-12-24T15:49:59.250Z",
-      "lastSeenAt": "2026-12-24T16:09:39.226Z"
     }
   ]
 }
