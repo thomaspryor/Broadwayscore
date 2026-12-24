@@ -460,8 +460,19 @@ test('parity (BRO-9646): everything next.config.js writes during a build is disp
   for (const out of Object.values(NEXT_CONFIG_WRITERS).flat()) {
     assert.equal(classifyIgnoredEntry(out, {}), 'disposable', `${out} would keep every worktree that ran a build`);
   }
-  const { runtimeCopyFor } = require('../lib/runtime-json');
-  assert.ok(runtimeCopyFor('data/reviews.json').startsWith('data/runtime/'), 'the copies still land in data/runtime/');
+  // Run the real writer: whatever it leaves behind must be disposable.
+  const { writeRuntimeCopies } = require('../lib/runtime-json');
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-runtime-json-')));
+  FIXTURE_ROOTS.push(tmp);
+  git(tmp, 'init', '-q');
+  fs.copyFileSync(path.join(REPO_ROOT_FOR_PARITY, '.gitignore'), path.join(tmp, '.gitignore'));
+  fs.mkdirSync(path.join(tmp, 'data'));
+  writeUnder(tmp, 'data/tracked.json', '[]');
+  git(tmp, 'add', 'data/tracked.json');
+  writeRuntimeCopies(['data/tracked.json'], tmp);
+  const left = gatherIgnoredInputs(tmp, null);
+  assert.deepEqual(left.map((i) => i.entry), ['data/runtime/']);
+  assert.equal(decideIgnoredInputs(left).safe, true);
 });
 
 test('gatherIgnoredInputs (BRO-9646): ignored files beside a tracked visual-qa screenshot are disposable', () => {

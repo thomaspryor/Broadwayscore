@@ -423,8 +423,8 @@ test('gc-merged-worktrees.sh (BRO-9646): a landed worktree kept for local inputs
     run();
     for (const n of names) assert.ok(has(n, '.next'), `${n} keeps .next while a lease may be live`);
     fs.rmSync(path.dirname(lease), { recursive: true });
-    // A session sitting in the detached one, no file touched for 9 days: the
-    // 3-day rule would take node_modules too, so a live process must stop it.
+    // A session sitting in the detached one, no file touched for 9 days:
+    // the 3-day rule applies, and a live process must stop it.
     const aged = new Date(Date.now() - 9 * 86400e3);
     const ageAll = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name === '.git') continue; const f = path.join(d, e.name); if (e.isDirectory()) ageAll(f); else fs.utimesSync(f, aged, aged); } };
     ageAll(wts['mine-detached']);
@@ -437,6 +437,10 @@ test('gc-merged-worktrees.sh (BRO-9646): a landed worktree kept for local inputs
     for (const d of ['.next', 'node_modules']) assert.ok(has('job-kept-detached', d), `a live process keeps ${d}`);
     await new Promise((r) => { sleeper.once('exit', r); sleeper.kill(); }); sleeper = null;
     await waitPin(false);
+    // Same age, nobody there: the 3-day rule takes .next but never the install.
+    assert.match(run(), /STRIP  job-kept-detached\/\.next — freed .*untouched >/);
+    assert.ok(has('job-kept-detached', 'node_modules'), 'installs stay under the 3-day rule too');
+    fs.mkdirSync(path.join(wts['job-kept-detached'], '.next')); fs.writeFileSync(path.join(wts['job-kept-detached'], '.next/blob'), 'x');
     for (const d of ['.next', 'node_modules', 'data/private']) fs.utimesSync(path.join(wts['job-kept-detached'], d, 'blob'), old, old);
     fs.utimesSync(path.join(wts['job-kept-detached'], 'a.js'), old, old);
     fs.mkdirSync(path.join(wts['job-kept-inputs'], '.next'), { recursive: true }); fs.writeFileSync(path.join(wts['job-kept-inputs'], '.next/blob'), 'x'); fs.utimesSync(path.join(wts['job-kept-inputs'], '.next/blob'), old, old);

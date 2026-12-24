@@ -29,7 +29,8 @@
 # Build-artifact stripping (untouched >STALE_DAYS) never touches worktrees
 # with recent file activity, and never touches action-* worktrees or detached
 # ones that are not job-* — same owner-managed exclusions as the merge-removal
-# path. A landed job kept for local inputs is stripped too (BRO-9646). Each repo declares
+# path. A landed worktree kept for local inputs loses build output only, never
+# its installs (BRO-9646). Each repo declares
 # its own reclaimable dirs (web: node_modules/.next; iOS: ios/build,
 # ios/Pods) — re-running `npm install` / `pod install` / an Xcode build in a
 # stripped worktree is the recovery path.
@@ -528,10 +529,12 @@ maybe_strip() {
 # still loses its build output, by maybe_strip's rules. Without this, each new
 # unrecognised ignored path pinned a whole .next (3.8GB, four recurrences). The
 # lease and cwd pin are checked fresh here: the inputs probe before it can take a
-# minute, the detached arm never probed a pin, and maybe_strip's stale rule
-# would take node_modules without looking at one.
+# minute, and the detached arm never probed a pin. Installs (node_modules, Pods)
+# always stay, whichever rule applies: if a job resumes in the seconds between
+# these checks and the delete, it loses only output the next build rewrites.
 strip_kept_landed() {
   local pin
+  local STRIP_KEEP_NODE_MODULES=1 # dynamic scope, read by strip_build_artifacts
   idle_lease_clear "$1" || return 0
   pin=$(gc_pin "$1") || return 0
   [ "$pin" = "none" ] && maybe_strip "$1" "$pin"
@@ -1015,7 +1018,7 @@ flush() {
       path="" branch=""; return
     fi
     log "SKIP  [$CURRENT_REPO_NAME] $(basename "$path") — detached HEAD, leaving alone"
-    case "$(basename "$path")" in job-*) [ "$is_locked" = "1" ] || strip_kept_landed "$path" ;; esac
+    case "$(basename "$path")" in job-*) [ "$is_locked" = "1" ] || [ "${WORKTREE_GC_DETACHED_JOBS:-1}" = "0" ] || strip_kept_landed "$path" ;; esac
     skipped=$((skipped+1)); path="" branch=""; return
   fi
   # Leave worktrees owned by notion-action-poll.js alone. It creates
