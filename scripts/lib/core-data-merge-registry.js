@@ -726,7 +726,7 @@ const CORE_DATA_MERGE_REGISTRY = [
     status: 'single-writer',
     apiFallbackSafe: true,
     concurrencyGroup: 'data-health-check',
-    verifiedBy: '2026-10-04: new file, written only by data-health-check.yml "wrong-article LLM adjudication" step, committed by its "Commit lifetime sweep snapshots" step, group data-health-check.',
+    verifiedBy: '2026-10-04: new file, written only by data-health-check.yml "wrong-article LLM adjudication" step, committed by its "Commit health check audit snapshots" step (BRO-9783: moved from the lifetime-sweep commit), group data-health-check.',
   },
   {
     file: 'audit/missed-broadcasts.json',
