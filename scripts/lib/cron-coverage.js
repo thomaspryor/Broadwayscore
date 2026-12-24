@@ -312,12 +312,15 @@ function consecutiveFailureVerdict(runs, n = 3, minSpanHours = 0) {
  * were read. The newest finished dispatched run decides: a success started after that failure
  * clears it, and the next scheduled failure is newer again and brings the row straight back.
  * Runs started by another workflow do not count: they can cover less than the scheduled one.
- * @param {{conclusion?:string, created_at?:string, createdAt?:string}[]} runs workflow_dispatch runs on main, any order
+ * @param {() => string} readRuns returns the JSON list of workflow_dispatch runs on main; a failed or
+ *   unreadable lookup is never a recovery, so the job stays listed
  * @param {string|null} lastFailureAt from consecutiveFailureVerdict
  */
-function recoveredSince(runs, lastFailureAt) {
+function recoveredSince(readRuns, lastFailureAt) {
   const failedAt = Date.parse(lastFailureAt || '');
   if (!failedAt) return false;
+  let runs;
+  try { runs = JSON.parse(readRuns() || '[]'); } catch { return false; }
   const at = r => Date.parse(r.created_at || r.createdAt) || 0;
   const newest = (runs || [])
     .filter(r => r && r.conclusion && !['cancelled', 'skipped', 'startup_failure'].includes(r.conclusion))

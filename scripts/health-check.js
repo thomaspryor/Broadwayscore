@@ -2858,9 +2858,9 @@ function checkScheduledFailureStreak() {
           const { disabled } = partitionDisabledWorkflows([wf], (w) => cachedShell(
             runCacheKey(`wfstate:${w}`), `gh api "repos/${GH_REPO_PLACEHOLDER}/actions/workflows/${w}" --jq .state`));
           if (disabled.length) { suppressed.push(wf); continue; }
-          // BRO-9840: fixed and re-run since its last scheduled failure. An empty answer keeps it failing.
-          const dispatched = cachedShell(runCacheKey(`dispatched:${wf}`), ghRunsQuery(wf, { limit: 5, branch: 'main', event: 'workflow_dispatch' }));
-          if (recoveredSince(dispatched ? JSON.parse(dispatched) : [], v.lastFailureAt)) { repaired.push(wf); continue; }
+          // BRO-9840: fixed and re-run since its last scheduled failure (a failed lookup keeps it listed).
+          const dispatched = () => cachedShell(runCacheKey(`dispatched:${wf}`), ghRunsQuery(wf, { limit: 5, branch: 'main', event: 'workflow_dispatch' }));
+          if (recoveredSince(dispatched, v.lastFailureAt)) { repaired.push(wf); continue; }
         }
         if (v.failing) failing.push(`${wf} (${v.streak}+ in a row, last ${v.lastFailureAt ? v.lastFailureAt.slice(0, 10) : '?'})`);
       } catch (err) {
