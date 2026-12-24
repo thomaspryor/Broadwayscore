@@ -4,9 +4,9 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const {
-  venueInfoSite, guessedVenueSites, venueSitesForShow, pageNames, isSiteRoot, serpTurnOrder,
+  venueInfoSite, guessedVenueSites, venueSitesForShow, pageNames, isSiteRoot, serpTurnOrder, theatreSiteResults,
 } = require('./venue-site-pages.js');
-const { discoverVenueWebsitePage, linksNamingShow } = require('../enrich-fallback-ticket-links.js');
+const { discoverVenueWebsitePage, linksNamingShow, theatreSitePageFromSearch } = require('../enrich-fallback-ticket-links.js');
 
 const venueInfo = { venues: {
   'london/london-palladium': { name: 'London Palladium', fields: { website: 'https://lwtheatres.co.uk/theatres/the-london-palladium/' } },
@@ -139,4 +139,28 @@ test('BRO-7976: paid searches go to no-button shows first and one slot in ten to
   assert.equal([...seen].filter((i) => i[0] === 't').length, 39, 'every tour gets a turn');
   assert.equal(serpTurnOrder(mk(5, 't', { category: 'tour' }), 10, 3).length, 5);
   assert.equal(serpTurnOrder(targets, 0, 3).length, 0);
+});
+
+const alice = { id: 'alice-formerly-of-wonderland-regional-2026', title: 'Alice, Formerly of Wonderland', venue: 'TheatreWorks Silicon Valley, Palo Alto, CA', category: 'regional', openingDate: '2026-12-06' };
+const ALICE_URL = 'https://theatreworks.org/mainstage/alice-formerly-of-wonderland/';
+
+test('BRO-9840: a search result on the theatre\'s own site is kept, other sites are not', () => {
+  assert.deepEqual(theatreSiteResults([{ url: ALICE_URL }], alice).map((r) => r.url), [ALICE_URL]);
+  for (const url of [
+    'https://theatreworks.org/mainstage/', // not the show
+    'https://theatre.org/mainstage/alice-formerly-of-wonderland/', // too short a spelling
+    'https://theatreworksusa.org/shows/alice-formerly-of-wonderland/', // another company
+    'https://theatreworks.eventbrite.com/e/alice-formerly-of-wonderland', // not its own site
+    'https://theatreworks.org/news/alice-formerly-of-wonderland/',
+  ]) assert.deepEqual(theatreSiteResults([{ url }], alice), [], url);
+  assert.deepEqual(theatreSiteResults([{ url: ALICE_URL }], { ...alice, venue: 'TheatreWorks' }), [], 'no city to check the page against');
+});
+
+test('BRO-9840: the page itself must name the show and the city, and be free', async () => {
+  const at = (html, shows = []) => theatreSitePageFromSearch([{ url: ALICE_URL }], alice, shows, site({ [ALICE_URL]: html }));
+  const good = '<h1>Alice, Formerly of Wonderland</h1><p>Lucie Stern Theatre, Palo Alto</p>';
+  assert.deepEqual(await at(good), { url: ALICE_URL, host: 'theatreworks.org' });
+  assert.equal(await at('<h1>Alice, Formerly of Wonderland</h1><p>Colorado Springs</p>'), null);
+  assert.equal(await at('<h1>Our season</h1><p>Palo Alto</p>'), null);
+  assert.equal(await at(good, [{ id: 'alice-2019', officialUrl: ALICE_URL }]), null);
 });

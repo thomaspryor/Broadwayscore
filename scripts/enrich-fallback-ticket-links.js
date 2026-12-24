@@ -55,7 +55,7 @@ const {
   needsListingConfirmation, foldTitle,
 } = require('./lib/ticket-link-discovery');
 const { parseSitemapLocs } = require('./lib/gap-url-find');
-const { venueSitesForShow, pageNames, serpTurnOrder } = require('./lib/venue-site-pages');
+const { venueSitesForShow, theatreSiteResults, pageNames, serpTurnOrder } = require('./lib/venue-site-pages');
 const { isFirstPartyVenueUrl, pickFirstPartyVenueUrl } = require('./lib/first-party-venue-url');
 const { parseSitemapLines } = require('./lib/sitemap-urls');
 const { findTicketUrlHolder } = require('./lib/show-duplicate-detection');
@@ -80,7 +80,8 @@ const timeBudget = createRunBudget(parseTimeBudgetMin(process.argv.slice(2)));
 // fetchPage() chain (~2.5 min, run-budget.js header) plus probeUrl() (up to 4
 // hops x 15s = 1 min), ~3.5 min, so an item started with under 1.5 min left
 // (3.5 minus the 2 min slack) can carry the step past its timeout.
-const MIN_REMAINING_MS_TO_START = 90_000;
+// BRO-9840: plus up to three paced link resolves and one page read, so 2 min.
+const MIN_REMAINING_MS_TO_START = 120_000;
 // The venue phase runs first and must leave the SERP phase its time. The SERP
 // phase (10 shows) took 23-61s on the 12 successful update-show-status runs of
 // 2026-11-08..18, and its own worst single item is ~3.5 min (see above), so it
@@ -741,6 +742,17 @@ function loadVenueInfo() {
   }
 }
 
+/** The first search result that is live, and is this show's page on its theatre's own site (BRO-9840). */
+async function theatreSitePageFromSearch(results, show, shows, { fetchText = fetchVenueText, fetchStatusFn = fetchStatus } = {}) {
+  for (const r of theatreSiteResults(results, show).slice(0, 2)) {
+    if (officialUrlHolder(shows, show, r.url)) continue;
+    const html = await Promise.resolve(fetchText(r.url)).catch(() => null);
+    if (!html || !pageNames(html, listingTitle(show)) || !pageNames(html, r.mustNameCity)) continue;
+    const url = await probeCompanyPage(r.url, 15000, fetchStatusFn);
+    if (url) return { url, host: r.host };
+  }
+  return null;
+}
 /** Another row already uses this officialUrl (another run of the title at the company): not evidence for this one. */
 function officialUrlHolder(shows, show, url) {
   return (shows || []).find((o) => o && o !== show && o.id !== show.id && o.officialUrl && pageKey(o.officialUrl) === pageKey(url)) || null;
@@ -899,7 +911,9 @@ async function main() {
     console.log(`\n${show.id}: SERP "${query}"`);
     let results = null;
     try {
-      results = await serpQuery(query, { nbResults: 10 });
+      // Most Google links arrive as opaque tokens (72% on 2026-12-03); without this they
+      // are dropped, the theatre's own page among them.
+      results = await serpQuery(query, { nbResults: 10, resolveOpaque: true });
     } catch (err) {
       console.log(`  ⚠ SERP error: ${err.message}`);
     }
@@ -910,6 +924,15 @@ async function main() {
     }
     const pick = pickTicketUrl(results, show);
     if (!pick) {
+      const page = show.officialUrl ? null : await theatreSitePageFromSearch(results, show, shows);
+      if (page) {
+        console.log(`  ✓ ${show.id}: officialUrl ${page.url} (the theatre's own page, from the search)`);
+        show.officialUrl = page.url;
+        // venue-site: so the free phase re-checks it and corrects it if it dies.
+        show.officialUrlSource = `venue-site:${page.host}`;
+        officialAdded++;
+        continue;
+      }
       console.log('  ✗ no allowlisted, title-matched result');
       misses++;
       continue;
@@ -956,7 +979,7 @@ module.exports = {
   needsOfficialPage, hubDetailUrl, parseHubWebsite, probeFirstPartyUrl, discoverOfficialPage,
   parseHubTicketsUrl, hubTicketsUrlMatchesTitle, probeSameSiteUrl,
   companySitePages, companySiteHosts, companySiteLinks, pickCompanySitePage, probeCompanyPage,
-  discoverCompanySitePage, officialUrlHolder, discoverVenueWebsitePage, linksNamingShow, pageText, seasonPageNamingShow, OFFICIAL_PHASE_SERP_RESERVE_MS, SERP_PHASE_RESERVE_MS, officialItemWorstMs,
+  discoverCompanySitePage, officialUrlHolder, discoverVenueWebsitePage, theatreSitePageFromSearch, linksNamingShow, pageText, seasonPageNamingShow, OFFICIAL_PHASE_SERP_RESERVE_MS, SERP_PHASE_RESERVE_MS, officialItemWorstMs,
 };
 
 if (require.main === module) {

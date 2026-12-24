@@ -14,7 +14,7 @@
  * on the site's home or what's-on page NOW and carries the show's title.
  */
 
-const { foldTitle } = require('./ticket-link-discovery');
+const { foldTitle, scoreVenuePage } = require('./ticket-link-discovery');
 const { isBlockedOfficialUrl } = require('./official-url-discovery');
 const { isFirstPartyVenueUrl } = require('./first-party-venue-url');
 
@@ -23,6 +23,8 @@ const MARKET_CITY = { london: 'London', nyc: 'New York' };
 const TLDS = { london: ['co.uk', 'com', 'org'], other: ['org', 'com'] };
 // A shorter compact name ("signature", "lyric") is somebody else's domain.
 const MIN_GUESS_LENGTH = 12;
+// Here the search already tied the site to this show and city, so ten will do.
+const MIN_HOST_LENGTH = 10;
 
 const bareHost = (url) => {
   try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; }
@@ -70,6 +72,34 @@ function guessedVenueSites(show) {
   return (TLDS[market] || TLDS.other)
     .map((tld) => ({ host: `${compact}.${tld}`, website: `https://${compact}.${tld}/`, mustNameCity, mustNameVenue: name, known: false }))
     .filter((s) => !isBlockedOfficialUrl(s.website));
+}
+
+/**
+ * BRO-9840: search results that look like this show's page on its theatre's own
+ * site. A search for "Alice, Formerly of Wonderland" at TheatreWorks Silicon
+ * Valley answered with theatreworks.org/mainstage/alice-formerly-of-wonderland,
+ * and the search step threw it away every day because no list names that host.
+ *
+ * The host must be spelled by the theatre's name from its first word on, in whole
+ * words; the path must spell the show. The caller still checks the page itself
+ * for the title, and for the theatre's name or city.
+ */
+function theatreSiteResults(results, show) {
+  const { name, city } = splitVenue(show && show.venue);
+  const mustNameCity = city || MARKET_CITY[MARKET_PREFIX[show && show.category]] || null;
+  const words = venueKey(name).split(' ').filter(Boolean);
+  if (!mustNameCity || !Array.isArray(results)) return [];
+  const spellings = words.map((_, i) => words.slice(0, i + 1).join('')).filter((s) => s.length >= MIN_HOST_LENGTH);
+  const out = [];
+  for (const r of results) {
+    const url = String((r && (r.url || r.link)) || '').replace(/^http:/i, 'https:');
+    const host = bareHost(url);
+    if (!host || host.split('.').length > (/\.(co|org)\.uk$/.test(host) ? 3 : 2)) continue;
+    if (!spellings.includes(host.split('.')[0].replace(/-/g, '')) || isBlockedOfficialUrl(url)) continue;
+    if (!scoreVenuePage(url, show)) continue;
+    out.push({ url, host, mustNameCity });
+  }
+  return out;
 }
 
 /** Visible page text, folded and space-padded so names match on whole words. */
@@ -143,5 +173,5 @@ function serpTurnOrder(targets, limit, day) {
 }
 
 module.exports = {
-  venueInfoSite, guessedVenueSites, venueSitesForShow, pageNames, isSiteRoot, serpTurnOrder, splitVenue,
+  venueInfoSite, guessedVenueSites, venueSitesForShow, theatreSiteResults, pageNames, isSiteRoot, serpTurnOrder, splitVenue,
 };
