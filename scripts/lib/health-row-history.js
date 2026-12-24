@@ -4,7 +4,7 @@
  * "BSC Daily: <row>" fix cards close on check-health-row-absent.js. It used to pass as soon as ONE
  * daily check did not list the row. Rows flap, so cards closed with nothing fixed: of 159 visitor-row
  * cards closed 2026-10-21..12-23, 98 came back or had never cleared. A visitor-facing row now has to
- * stay gone QUIET_DAYS before that check passes (replayed on those cards: 85 of the 98 stopped).
+ * stay gone QUIET_DAYS before that check passes (replayed on those cards: 82 of the 98 stopped).
  *
  * This module is the pure bookkeeping, shared by:
  *   health-check.js              updates it once per CI run (health-check-history.json, copied to the snapshot)

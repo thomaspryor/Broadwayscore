@@ -346,7 +346,7 @@ const AUTO_FIX_PLAYBOOK = [
     workerInstruction: "Find which open shows are missing reviews or grosses data and collect reviews for them." },
   { match: /^Sync: baseline drift$/, urgency: 'this-week',
     ownerText: "The overall data counts have moved away from the last known good snapshot. Nothing is needed from you.",
-    workerInstruction: "Run `node scripts/validate-data.js`, confirm the drift is legitimate, and update the validation baseline." },
+    workerInstruction: "Run `node scripts/validate-data.js`, confirm the drift is legitimate, and update the validation baseline. For a show that lost most of its reviews, find what removed them (data/audit/rebuild-regression.json) and restore any that were real." },
 
   // Pipeline — warn-only, no auto-fix needed (they run on schedule)
   { match: /^Pipeline:/, urgency: 'low',
@@ -1124,15 +1124,19 @@ function checkSync() {
       worstStatus = 'warn';
       issues.push(`Open shows dropped by ${openDrop} beyond ${scheduledClosings} scheduled closing(s): ${currentOpen} vs baseline ${baseline.openShows}`);
     }
-    if (currentReviews < baseline.totalReviews) {
-      // Never downgrade an 'error' already set by the open-show drop above.
-      if (worstStatus === 'pass') worstStatus = 'warn';
-      issues.push(`Reviews dropped: ${currentReviews} vs baseline ${baseline.totalReviews}`);
+    // BRO-9840: per show, not the bare total (a few merged reviews a day are normal; a show that lost half is not).
+    const { reviewLosses } = require('./lib/baseline-review-drops');
+    const losses = reviewLosses(showList, reviews.reviews, baseline);
+    // Never downgrade an 'error' already set by the open-show drop above.
+    if ((losses.shows.length || losses.total) && worstStatus === 'pass') worstStatus = 'warn';
+    if (losses.total) issues.push(`Reviews dropped: ${losses.total.now} vs baseline ${losses.total.was}`);
+    if (losses.shows.length) {
+      issues.push(`${losses.shows.length} show(s) lost most of their reviews: ${losses.shows.slice(0, 5).map(s => `${s.id} ${s.was} to ${s.now}`).join(', ')}`);
     }
 
     if (retiredReadError && issues.length > 0) issues.push(`retired-show-ids.json unreadable, retirements not excused (${retiredReadError})`);
     if (issues.length === 0) {
-      return { name: 'Sync: baseline drift', status: 'pass', message: `${currentTotal} shows, ${currentOpen} open, ${currentReviews} reviews (all at or above baseline${scheduledClosings ? `; ${scheduledClosings} scheduled closing(s) since the baseline` : ''})` };
+      return { name: 'Sync: baseline drift', status: 'pass', message: `${currentTotal} shows, ${currentOpen} open, ${currentReviews} reviews (no loss against the baseline${scheduledClosings ? `; ${scheduledClosings} scheduled closing(s) since the baseline` : ''})` };
     }
     return { name: 'Sync: baseline drift', status: worstStatus, message: issues.join('; '), hint: 'Run validate-data.js to update baseline' };
   }));
