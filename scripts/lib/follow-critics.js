@@ -58,11 +58,12 @@ function buildRecentReviews({ critics, feedShows, now = Date.now() }) {
       const at = dayOf(date);
       // No app page (a tour stop, a dropped show): an alert would have nothing to open.
       const show = shows.get(showId);
-      if (!show || seen.has(showId) || !(at >= now - LIST_DAYS * DAY_MS) || at > now + DAY_MS) continue;
+      if (!show || seen.has(showId) || !(at >= now - LIST_DAYS * DAY_MS) || at > now) continue;
       seen.add(showId);
       const opened = dayOf(show.od || show.ps);
-      const isNew = Number.isNaN(opened) ? PRE_OPENING.has(show.st) : at - opened <= SHOW_DAYS * DAY_MS;
-      out.push([slug, String(c.n), showId, String(show.t || showId), date, typeof score === 'number' ? score : null, isNew ? 1 : 0]);
+      // Not open yet is always new: a long preview run must not count against it.
+      const isNew = PRE_OPENING.has(show.st) || at - opened <= SHOW_DAYS * DAY_MS;
+      out.push([slug, String(c.n), showId, String(show.t || showId), date, Number.isFinite(score) ? Math.round(score) : null, isNew ? 1 : 0]);
     }
   }
   return out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[2] < b[2] ? -1 : 1));

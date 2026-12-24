@@ -55,6 +55,16 @@ function readOutletTiers() {
   return Object.fromEntries((readJson(file).o || []).map(r => [r[0], r[2]]));
 }
 
+/** Every app critic profile by slug; {} when unreadable, so a bad shard costs only the critics. */
+function readCritics() {
+  try {
+    return Object.assign({}, ...loadDir(path.join(ROOT, 'critics'), /^c-[0-9a-f]{3}\.json$/).map(shard => shard.critics));
+  } catch (e) {
+    console.log(`::warning::[follow-membership] critic files unreadable: ${e.message}`);
+    return {};
+  }
+}
+
 function main() {
   const feed = readJson(path.join(ROOT, 'mobile-shows.json'));
   const theaters = loadDir(path.join(ROOT, 'theaters'), /^(b|ob)-.+\.json$/);
@@ -64,8 +74,7 @@ function main() {
   if (Object.keys(people).length === 0) return warn('no cast person files found');
 
   const membership = buildFollowMembership({ feedShows: feed.shows || [], theaters, people });
-  const critics = {};
-  for (const shard of loadDir(path.join(ROOT, 'critics'), /^c-[0-9a-f]{3}\.json$/)) Object.assign(critics, shard.critics);
+  const critics = readCritics();
   membership.reviews = buildRecentReviews({ critics, feedShows: feed.shows || [] });
   if (membership.reviews.length === 0) console.log('::warning::[follow-membership] no recent critic reviews found; critic follows get nothing new from this build');
   const pairs = membershipPairs(membership).length;
@@ -86,7 +95,9 @@ function main() {
   fs.writeFileSync(path.join(peopleDir, 'index.json'), JSON.stringify({ v: 1, rows: performers.suggested, critics: followCritics.suggested }));
   fs.writeFileSync(path.join(peopleDir, 'all.json'), JSON.stringify({ v: 1, rows: performers.all }));
   // Not written when the critic step failed: the app then says critics could not load.
-  if (followCritics.all.length > 0) fs.writeFileSync(path.join(peopleDir, 'critics.json'), JSON.stringify({ v: 1, rows: followCritics.all }));
+  const criticsFile = path.join(peopleDir, 'critics.json');
+  fs.rmSync(criticsFile, { force: true });
+  if (followCritics.all.length > 0) fs.writeFileSync(criticsFile, JSON.stringify({ v: 1, rows: followCritics.all }));
   const keys = Object.keys(membership.members);
   const count = p => keys.filter(k => k.startsWith(p)).length;
   console.log(`[follow-membership] v${membership.v}: ${pairs} pairs, ${count('theater:')} theaters, ${count('person:')} people, ${membership.members['tag:nyt-pick'].length} NYT picks, ${membership.members['tag:critical-gold'].length} Critical Gold, ${membership.members['tag:new-broadway'].length} Broadway shows, ${performers.suggested.length} suggested performers, ${membership.reviews.length} recent reviews (${(json.length / 1024).toFixed(0)}KB)`);

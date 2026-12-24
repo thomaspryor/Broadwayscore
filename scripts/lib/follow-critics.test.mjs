@@ -100,3 +100,18 @@ test('the Follow page lists active critics under the outlet they write for now',
   assert.equal(out.all[0][2], 'WSJ');
   assert.deepEqual(out.suggested, [['moved', 'Moved On', 'WSJ']], 'one per outlet, New York reviewers only');
 });
+
+test('a review dated tomorrow is not listed until its day comes', () => {
+  const critics = { 'a-b': { n: 'A B', r: [['x-2026', 'X', 80, '2026-12-25', 'o']] } };
+  const feedShows = [{ id: 'x-2026', t: 'X', st: 'open', od: '2026-12-20' }];
+  assert.equal(buildRecentReviews({ critics, feedShows, now: Date.parse('2026-12-24T20:00:00Z') }).length, 0);
+  assert.equal(buildRecentReviews({ critics, feedShows, now: Date.parse('2026-12-25T01:00:00Z') }).length, 1);
+});
+
+test('a show still in a long preview run is new; a fractional score is rounded for the integer column', () => {
+  const critics = { 'a-b': { n: 'A B', r: [['x-2026', 'X', 78.5, '2026-12-23', 'o']] } };
+  const now = Date.parse('2026-12-24T20:00:00Z');
+  const row = st => buildRecentReviews({ critics, now, feedShows: [{ id: 'x-2026', t: 'X', st, ps: '2026-10-01' }] })[0];
+  assert.deepEqual(row('previews').slice(5), [79, 1]);
+  assert.equal(row('open')[6], 0);
+});
