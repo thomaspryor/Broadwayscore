@@ -59,6 +59,21 @@
     "queuedAt": "2026-12-24T01:07:31.279Z"
   },
   {
+    "conditionKey": "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs",
+    "title": "Live-data test failing: scripts/lib/synopsis-gate-armed.test.mjs (scripts/lib/synopsis-gate-armed.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"scripts/lib/synopsis-gate-armed.test.mjs\" in scripts/lib/synopsis-gate-armed.test.mjs is red against the live corpus.\n\ntest timed out after 300000ms",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs",
+    "fields": [],
+    "queuedAt": "2026-12-24T01:33:45.552Z"
+  },
+  {
     "conditionKey": "land:land/bro-9823-money-jobs-gate",
     "title": "Landing blocked: unit-tests-node red on land/bro-9823-money-jobs-gate",
     "description": "land.yml did not land land/bro-9823-money-jobs-gate: the unit-tests-node gate went red at 49c3c6d8b0. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51478303855",

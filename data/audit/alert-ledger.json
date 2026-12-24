@@ -38238,13 +38238,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T16:18:07.341Z",
+      "lastSeen": "2026-12-24T01:33:45.840Z",
       "lastNotifiedAt": "2026-12-23T01:50:03.487Z",
       "lastSurfacedAt": "2026-12-23T01:50:03.487Z",
       "notifyCount": 30,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39504,7 +39504,7 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
@@ -39517,7 +39517,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639"
+      "sweptTracker": "BRO-8639",
+      "resolvedAt": "2026-12-24T01:33:46.013Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -47203,13 +47205,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T16:18:07.095Z",
+      "lastSeen": "2026-12-24T01:33:45.589Z",
       "lastNotifiedAt": "2026-12-23T01:50:03.156Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 15,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -64867,30 +64869,27 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T16:18:07.451Z",
+      "lastSeen": "2026-12-24T01:33:45.981Z",
       "lastNotifiedAt": "2026-12-23T07:35:52.206Z",
       "lastSurfacedAt": "2026-12-23T07:35:52.206Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: scripts/lib/synopsis-gate-armed.test.mjs (scripts/lib/synopsis-gate-armed.test.mjs)",
       "firstSeen": "2026-12-23T08:19:16.295Z",
-      "incidentOpenedAt": "2026-12-23T14:00:08.566Z",
+      "incidentOpenedAt": "2026-12-24T01:33:45.551Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T14:39:58.944Z",
-      "lastNotifiedAt": "2026-12-23T14:00:08.566Z",
-      "lastSurfacedAt": "2026-12-23T14:00:08.566Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-24T01:33:45.551Z",
+      "lastNotifiedAt": "2026-12-24T01:33:45.551Z",
+      "lastSurfacedAt": "2026-12-24T01:33:45.551Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-23T16:18:07.469Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "review-gap:opening-window:christmas-carol-goes-wrong-west-end-2026": {
       "status": "open",
