@@ -183,12 +183,14 @@ jobs:
   # BRO-9803: the signed-in save specs need NEXT_PUBLIC_SUPABASE_URL in the build
   # (a dummy value: tests/e2e/helpers/fake-supabase.ts answers every request to it).
   # Setting it in the job above would change the build under seven blocking specs, so
-  # this is its own job. Armed (BRO-9872): all 43 specs green locally, advisory phase over. The class guard
+  # this is its own job. Advisory first (CLAUDE.md rule 19): continue-on-error until it
+  # has run green on main for a while, then drop it. The class guard
   # tests/unit/ugc-specs-registered.test.mjs fails when a UGC-only spec is named nowhere here.
   ugc-signed-in-tests:
-    name: UGC Signed-in Save Tests
+    name: UGC Signed-in Save Tests (advisory)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    continue-on-error: true
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
