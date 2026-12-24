@@ -340,10 +340,12 @@ test('same session but a long gap is still a crash (BRO-9867 review)', () => {
 test('BRO-9878: Backgrounded then Became Active within a second, then hours idle, is not a crash', () => {
   const flap = open('Application Became Active', '2026-12-24T11:50:28.303Z', '2026-12-24T17:10:47.936Z',
     { prev2Event: 'Application Backgrounded', prev2Ts: '2026-12-24T11:50:27.991Z' });
-  // Same last event but the app was foregrounded for a minute first: still a possible crash.
+  // Same last event but backgrounded for minutes before returning: still a possible crash.
   const realUse = open('Application Became Active', '2026-12-24T11:50:28.303Z', '2026-12-24T11:52:00Z',
     { prev2Event: 'Application Backgrounded', prev2Ts: '2026-12-24T11:46:00Z' });
-  const got = L.findCrashRestarts([flap, realUse]);
-  assert.equal(got.length, 1);
-  assert.equal(got[0].ts, '2026-12-24T11:52:00Z');
+  // A flap, then a restart 5s later: could be a real crash on resume, stays flagged.
+  const quick = open('Application Became Active', '2026-12-24T12:00:00.300Z', '2026-12-24T12:00:05Z',
+    { prev2Event: 'Application Backgrounded', prev2Ts: '2026-12-24T12:00:00.000Z' });
+  const got = L.findCrashRestarts([flap, realUse, quick]);
+  assert.deepEqual(got.map((g) => g.ts), ['2026-12-24T11:52:00Z', '2026-12-24T12:00:05Z']);
 });

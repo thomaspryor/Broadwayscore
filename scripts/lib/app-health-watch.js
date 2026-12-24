@@ -46,6 +46,9 @@ const SAME_LAUNCH_MAX_GAP_MS = 2000;
 // app is flicked past (switcher, Control Center). The phone then idles and iOS
 // closes the app quietly; the last event looks like use but nobody was using it.
 const BACKGROUND_FLAP_MAX_GAP_MS = 2000;
+// ...and only when the phone then sat unused this long; a restart soon after a
+// flap may be a real crash right after coming back, so it stays flagged.
+const FLAP_IDLE_MIN_GAP_MS = 30 * 60 * 1000;
 // A source unreadable this many runs in a row turns the run red (blips don't).
 const FAIL_RED_AFTER = 3;
 // ...and this many (about 6 hours) tells Tom the watcher is blind, once a day.
@@ -81,7 +84,7 @@ function findCrashRestarts(rows) {
     if (!Number.isFinite(gap) || gap < 0 || gap > RESTART_MAX_GAP_MS) continue;
     if (r.prevEvent === 'Application Became Active' && r.prev2Event === 'Application Backgrounded') {
       const flap = Date.parse(r.prevTs) - Date.parse(r.prev2Ts);
-      if (flap >= 0 && flap < BACKGROUND_FLAP_MAX_GAP_MS) continue;
+      if (flap >= 0 && flap < BACKGROUND_FLAP_MAX_GAP_MS && gap >= FLAP_IDLE_MIN_GAP_MS) continue;
     }
     out.push({ ...r, gapMs: gap });
   }
