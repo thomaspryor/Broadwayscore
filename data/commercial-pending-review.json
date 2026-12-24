@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T12:43:55.638Z",
+  "generatedAt": "2026-12-24T02:57:42.133Z",
   "shows": {
     "downstate": {
       "designation": "TBD",
@@ -67,6 +67,46 @@
         "reason": "grosses through the recoup month are 0.00x capitalization, under 1.5x",
         "round": 1
       }
+    },
+    "other-desert-cities": {
+      "capitalization": 6500000,
+      "capitalizationSource": "SEC Form D (Oct 9, 2026): \"Total Offering Amount $6,500,000.\" https://www.sec.gov/Archives/edgar/data/2159436/000215943626000001/xslFormDX01/primary_doc.xml",
+      "weeklyRunningCost": null,
+      "weeklyRunningCostSource": null,
+      "costMethodology": "sec-filing",
+      "recouped": true,
+      "recoupedDate": "2026-12",
+      "recoupedSource": "OFFSCRIPT Theatricals co-producer portfolio: \"Recouped its Broadway capitalization, December 2026.\" https://offscripttheatricals.com/portfolio/other-desert-cities",
+      "estimatedRecoupmentPct": null,
+      "designation": "Easy Winner",
+      "notes": "Terribly Kind People LLC's $6.5 million Form D is linked to this production by its Equity audition notice. The star-driven limited revival recouped during its scheduled run; no reliable weekly cost was located.",
+      "confidence": "medium",
+      "sources": [
+        {
+          "type": "sec",
+          "url": "https://www.sec.gov/Archives/edgar/data/2159436/000215943626000001/xslFormDX01/primary_doc.xml",
+          "date": "2026-10-09"
+        },
+        {
+          "type": "manual",
+          "url": "https://www.broadwayworld.com/equity-audition/OTHER-DESERT-CITIES-Terribly-Kind-PeopleLLC-2026-51177",
+          "date": "2026-06-04"
+        },
+        {
+          "type": "manual",
+          "url": "https://offscripttheatricals.com/portfolio/other-desert-cities",
+          "date": null
+        }
+      ],
+      "_recoupedClaim": true,
+      "_recoupedNote": "AI claimed recouped — requires human verification with citation before applying",
+      "title": "Other Desert Cities",
+      "slug": "other-desert-cities",
+      "openingDate": "2026-10-18",
+      "status": "open",
+      "researchedAt": "2026-12-24T02:57:42.129Z",
+      "model": "gpt-5.6-sol",
+      "researchTrigger": "backlog"
     }
   },
   "lastUpdated": "2026-12-21T16:08:20.724Z"
