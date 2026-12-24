@@ -168,7 +168,9 @@ function venueForms(show) {
     // "chicago theatre" (generic prose), and "Leeds Playhouse, Leeds" stays whole-string only (ship-check, BRO-8610).
     const cityWords = new Set(city.split(/\s+/));
     const words = house.split(/\s+/);
-    const distinctive = words.some((w) => w.length >= 2 && !GENERIC_VENUE_WORDS.has(w) && !PLACE_WORDS.has(w) && !cityWords.has(w));
+    // Filler that names no house ("Theatre in Leeds", "Teatro de Madrid", "Leeds Theatre Company") is not distinctive either.
+    const FILLER = new Set(['in', 'on', 'de', 'la', 'le', 'du', 'des', 'del', 'el', 'for', 'centre', 'center', 'company', 'co', 'group', 'arts', 'art', 'performing', 'teatro', 'theatre', 'théâtre']);
+    const distinctive = words.some((w) => w.length >= 2 && !GENERIC_VENUE_WORDS.has(w) && !PLACE_WORDS.has(w) && !cityWords.has(w) && !FILLER.has(w));
     if (city && words.length >= 2 && house !== city && !GENERIC_VENUES.has(house) && distinctive
       && ` ${house} `.includes(` ${city} `) && !out.includes(house)) out.push(house);
     return out;

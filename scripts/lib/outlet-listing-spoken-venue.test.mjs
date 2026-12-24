@@ -92,6 +92,11 @@ test('BRO-8610: a comma venue whose house carries the city gains the house form;
   // ship-check: a house of only city + generic words is prose ("Chicago theatre review"), so it stays whole-string.
   assert.deepEqual(venueForms({ title: 'X', venue: 'Chicago Theatre, Chicago' }), ['chicago theatre chicago']);
   assert.deepEqual(venueForms({ title: 'X', venue: 'Leeds Playhouse, Leeds' }), ['leeds playhouse leeds']);
+  // ship-check round 2: filler words name no house.
+  for (const v of ['Theatre in Leeds, Leeds', 'Teatro de Madrid, Madrid', 'Theatre Centre Leeds, Leeds', 'Leeds Theatre Company, Leeds', 'Atlanta Theater Co, Atlanta']) {
+    assert.equal(venueForms({ title: 'X', venue: v }).length, 1, v);
+  }
+  assert.deepEqual(spokenVenueForms('Royal Shakespeare Theatre, Stratford-upon-Avon, UK'), ['royal shakespeare theatre', 'rsc rst']);
   assert.deepEqual(venueForms({ title: 'X', venue: 'La Jolla Playhouse, La Jolla, CA' }), ['la jolla playhouse la jolla ca']);
   assert.deepEqual(venueForms({ title: 'X', venue: 'Paramount Theatre, Aurora, IL' }), ['paramount theatre aurora il']);
   assert.deepEqual(venueForms({ title: 'X', venue: 'Citizens Theatre, Glasgow' }), ['citizens theatre glasgow']);
