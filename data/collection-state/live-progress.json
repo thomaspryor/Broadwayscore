@@ -1,19 +1,32 @@
 {
-  "updatedAt": "2026-12-24T16:43:37.215Z",
-  "processed": 100,
-  "failed": 50,
-  "successRate": "66.7%",
+  "updatedAt": "2026-12-24T17:02:32.349Z",
+  "processed": 112,
+  "failed": 1,
+  "successRate": "99.1%",
   "tierBreakdown": {
-    "playwright": 71,
+    "playwright": 74,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 3,
-    "scrapingdog": 4,
+    "scrapingdog": 9,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 0,
-    "archive": 20
+    "archive": 23
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-24T16:56:42.875Z",
+      "event": "bb-session",
+      "session": "de3d8178",
+      "url": "https://www.dailymail.com/news/royals/article-16391521/Andrew-Mountbatten-Windso"
+    },
+    {
+      "t": "2026-12-24T16:59:30.426Z",
+      "event": "bb-session",
+      "session": "4caef962",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    }
+  ]
 }
