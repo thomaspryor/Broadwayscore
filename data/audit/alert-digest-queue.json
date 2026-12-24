@@ -256,5 +256,36 @@
       }
     ],
     "queuedAt": "2026-12-24T22:15:24.228Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9871-signups-digest",
+    "title": "Landing blocked: lint-workflows red on land/bro-9871-signups-digest",
+    "description": "land.yml did not land land/bro-9871-signups-digest: the lint-workflows gate went red at f7305a0365. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51676352408",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9871-signups-digest"
+      },
+      {
+        "name": "gate",
+        "value": "lint-workflows"
+      },
+      {
+        "name": "tip",
+        "value": "f7305a0365de60ae6f314b95871d8c7ff9218d05"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51676352408"
+      }
+    ],
+    "queuedAt": "2026-12-24T22:41:55.184Z"
   }
 ]
