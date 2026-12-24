@@ -353,7 +353,7 @@ test('buildHtml: internal-only failures (the 2026-09-24 shape) read calm at the 
   const top = html.slice(0, html.indexOf('Technical details'));
   assert.match(top, /The site is working normally for visitors/);
   assert.match(top, /Nothing needs your attention this morning/);
-  assert.match(top, /1 problem was fixed automatically overnight/);
+  assert.match(top, /1 problem was repaired automatically overnight/);
   // The tail depends on this machine's real autofix ledger (buildHtml reads
   // it via localLoopDeadMessage). A 'dispatched' row is an unconfirmed
   // launch, never counted as in progress (codex P1-1).

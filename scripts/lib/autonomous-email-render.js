@@ -1084,7 +1084,8 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
   // "Overnight: N new shows added" sentence); escape it here.
   const did = [];
   if (overnightLine) did.push(String(overnightLine));
-  if (view.autoFixed) did.push(`${view.autoFixed} problem${view.autoFixed === 1 ? ' was' : 's were'} fixed automatically overnight.`);
+  // BRO-9840: "repaired", because "fixed" in this email means 21 days without coming back.
+  if (view.autoFixed) did.push(`${view.autoFixed} problem${view.autoFixed === 1 ? ' was' : 's were'} repaired automatically overnight.`);
   if (did.length) parts.push(`<p style="font-size:12px;color:#444;margin:0 0 8px;">${esc(did.join(' '))}</p>`);
 
   return parts.join('\n');
