@@ -39,7 +39,7 @@ const laneBypasses = (...args) => require('./opening-night-lane/trust-model').la
 const { findSiblingUrlOwner, currentUrlOfMovedReview } = require('./review-url-collision');
 const { siblingUrlHolder } = require('./sibling-same-url');
 const { findMergedDuplicateOwner } = require('./merged-duplicate-urls');
-const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy } = require('./review-slot-guards');
+const { isStaleNonReviewSlot, isAggregatorPageUrl, flaggedSlotSupersededBy, priorRunSlotSupersededBy, isNonReviewPieceSlot } = require('./review-slot-guards');
 const { isSameArticleBodyUpgrade } = require('./stale-merge-check');
 const { isShowDirHiddenBySparseCheckout } = require('./sparse-checkout-guard');
 const { validateUrlDomain } = require('./url-discovery');
@@ -1527,8 +1527,11 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
         && (flaggedSlotSupersededBy(_target.data, _incoming, _supShow) || priorRunSlotSupersededBy(_target.data, _incoming, _supShow))) {
       if (dryRun) return { action: 'would-supersede', filepath: _target.path, supersededUrl: _target.data.url || null };
       const grave = _retireSupersededSlot(reviewTextsDir, showId, _target, input.url,
-        flaggedSlotSupersededBy(_target.data, _incoming, _supShow) ? undefined
-          : 'prior-run-slot-superseded: unflagged review of an earlier run (url dated long before previews) held the outlet+critic slot of this run\'s review (BRO-8504)');
+        !flaggedSlotSupersededBy(_target.data, _incoming, _supShow)
+          ? 'prior-run-slot-superseded: unflagged review of an earlier run (url dated long before previews) held the outlet+critic slot of this run\'s review (BRO-8504)'
+          : (isNonReviewPieceSlot(_target.data)
+            ? 'non-review-slot-superseded: an earlier piece rejected as not_a_review (preview, interview) held the outlet+critic slot of the same critic\'s review at a different url (BRO-8830)'
+            : undefined));
       let res;
       try {
         res = createOrMergeReviewFile(showId, input, { ...options, _supersedeRetired: true });
