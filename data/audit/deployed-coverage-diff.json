@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-24T08:12:57.494Z",
+  "generatedAt": "2026-12-24T09:28:17.481Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 362,
-  "clean": 362,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 361,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "cinderella-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-12-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 76.08 vs local 75.21 (Δ0.87)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 8,
+      "deployedCount": 8,
+      "firstDefectAt": "2026-12-24T09:28:12.012Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
