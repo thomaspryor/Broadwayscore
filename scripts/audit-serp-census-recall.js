@@ -66,7 +66,7 @@
 const fs = require('fs');
 const path = require('path');
 const { serpQuery, calculateDateWindow, getShowInfo } = require('./lib/url-discovery');
-const { buildCensusQueries, buildCensusPlan, buildNaiveCensusQuery, censusGeoFor, DEFAULT_NAIVE_PAGES } = require('./lib/serp-review-census');
+const { buildCensusQueries, buildCensusPlan, buildNaiveCensusQuery, censusGeoFor, censusSerpOptions, DEFAULT_NAIVE_PAGES } = require('./lib/serp-review-census');
 const { acceptSerpCensusResult, normalizeReviewUrl } = require('./audit-show-review-gap.js');
 // On-disk files are indexed by the base URL rule, not the gap-candidate gate
 // (BRO-4190): a stored Show Score star stub still identifies a covered URL.
@@ -218,7 +218,8 @@ function pickShows(shows, opts = {}) {
 async function runArm(show, showInfo, { query, dateRange, page, geo }) {
   const urls = new Set();
   try {
-    const results = await serpQuery(query, { dateRange, preferSpeed: false, page, geo });
+    // BRO-8829: censusSerpOptions resolves Google's opaque click tokens; without it ~8 in 10 results were dropped.
+    const results = await serpQuery(query, censusSerpOptions({ dateRange, page, geo }));
     // BRO-7162 F14: null = every provider unavailable, not an honest empty page. Counting it ok:true
     // made an outage read as zero recall.
     if (results === null) return { urls, raw: 0, ok: false, error: 'serp-provider-unavailable' };
@@ -560,4 +561,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { appendTrendEntry, onDiskUrls, pickShows, USAGE };
+module.exports = { appendTrendEntry, onDiskUrls, pickShows, runArm, USAGE };

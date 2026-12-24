@@ -53,7 +53,7 @@
 const fs = require('fs');
 const path = require('path');
 const { serpQuery, calculateDateWindow, getShowInfo } = require('./lib/url-discovery');
-const { buildNaiveCensusQuery, censusGeoFor } = require('./lib/serp-review-census');
+const { buildNaiveCensusQuery, censusGeoFor, censusSerpOptions } = require('./lib/serp-review-census');
 const { acceptSerpCensusResult, normalizeReviewUrl } = require('./audit-show-review-gap.js');
 // On-disk files are indexed by the base URL rule, not the gap-candidate gate
 // (BRO-4190): a stored Show Score star stub still identifies a covered URL.
@@ -194,7 +194,7 @@ async function probeOneShow(show, { pages, now, settlingHours }) {
   for (let page = 0; page < pages; page++) {
     let results = [];
     let ok = true;
-    try { results = await serpQuery(naiveQuery, { dateRange: null, preferSpeed: false, page, geo }) || []; }
+    try { results = await serpQuery(naiveQuery, censusSerpOptions({ dateRange: null, page, geo })) || []; }
     catch { results = []; ok = false; }
     row.queries.push({ ok, raw: results.length });
     for (const sr of results) {
