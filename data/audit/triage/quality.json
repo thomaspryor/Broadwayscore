@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "pass",
-  "lastChecked": "2026-12-24T06:03:42.108Z",
+  "lastChecked": "2026-12-24T08:07:36.925Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -19,12 +19,12 @@
     {
       "name": "Quality: extractor vs hand-corrected ratings",
       "status": "pass",
-      "message": "Extractor never contradicts the 340 hand-corrected ratings (302 abstain, 0 unreadable)"
+      "message": "Extractor never contradicts the 342 hand-corrected ratings (304 abstain, 0 unreadable)"
     },
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.1% scored (57971/58520)"
+      "message": "99.1% scored (57803/58350)"
     },
     {
       "name": "Quality: corpus drift",
@@ -44,7 +44,7 @@
     {
       "name": "Quality: outlet domain moves",
       "status": "pass",
-      "message": "No probable domain moves in 564 unregistered host(s)"
+      "message": "No probable domain moves in 565 unregistered host(s)"
     },
     {
       "name": "Quality: Show Score gap",
@@ -84,7 +84,7 @@
     {
       "name": "Quality: outlet-heartbeat red flags",
       "status": "pass",
-      "message": "154 outlet×market rows checked, none NEW silent 2+ consecutive weeks (5 known/baselined, 32 dormant 1y+, 12 selective-coverage, 2d ago)"
+      "message": "154 outlet×market rows checked, none NEW silent 2+ consecutive weeks (5 known/baselined, 32 dormant 1y+, 12 selective-coverage, 3d ago)"
     },
     {
       "name": "Quality: outlet feed staleness",
