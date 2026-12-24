@@ -50,6 +50,11 @@ test('the printed year narrows revivals', () => {
   assert.deepEqual(narrowByHints(pool, { market: 'broadway', year: 2022 }).map(c => c.id), ['2022']);
 });
 
+test('a printed year matches a run that is still open', () => {
+  const pool = [diary('regional-staging', 'broadway', '2024-05-01'), run('wicked', '2003-10-30', null)];
+  assert.ok(narrowByHints(pool, { year: 2024 }).some(c => c.id === 'wicked'));
+});
+
 test('no date and no place in a history keeps catalog order, real pages first', () => {
   assert.equal(chooseRun([diary('d', 'west-end', '2020-01-01', 999), ...GUYS], {}, '2026-12-24').id, 'guys-2009');
 });
@@ -78,6 +83,6 @@ test('isSameRun: one building under two spellings, but not an earlier staging th
 // The website and the app each keep a copy. A copy that drifts gives two answers for one import.
 test('this copy matches the one in the other repo', () => {
   const sha = createHash('sha256').update(readFileSync(new URL('../../src/lib/run-choice.ts', import.meta.url))).digest('hex');
-  assert.equal(sha, '956fa03334e7938d0a88117dad7bf58a390361603be0690fce6de72f17075a4f',
+  assert.equal(sha, '3b82f70cd319b409e784fcc26e4593dcd1678c7dec299bd5b11f35d43f1b6edb',
     'run-choice.ts changed: copy it to the other repo (website src/lib, app lib) and update this hash in both tests');
 });

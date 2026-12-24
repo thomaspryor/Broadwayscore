@@ -97,7 +97,8 @@ export function narrowByHints<T extends RunCandidate>(candidates: T[], hints: Ru
     const hit = out.filter(c => {
       const from = yearOf(c.openingDate);
       if (from === null) return false;
-      const to = yearOf(c.closingDate) ?? from;
+      // Still running (Wicked, "Broadway 2024"); a diary row's missing closing date says nothing.
+      const to = yearOf(c.closingDate) ?? (c.diaryOnly ? from : Number.POSITIVE_INFINITY);
       return year >= from && year <= to;
     });
     if (hit.length > 0) out = hit;
