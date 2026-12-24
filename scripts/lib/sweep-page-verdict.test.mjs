@@ -13,9 +13,6 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require_ = createRequire(import.meta.url);
-const { sweepPageVerdict, quarantineArchive } = require_('./sweep-page-verdict.js');
-const { verifyAggregatorUrl } = require_('./show-match-verifier.js');
-
 const PANTO = {
   id: 'cinderella-west-end-2026', title: 'Cinderella', category: 'west-end',
   venue: 'London Palladium', previewsStartDate: '2026-12-05', openingDate: '2026-12-17',
@@ -24,6 +21,12 @@ const ALW_2021 = {
   id: 'cinderella-west-end-2021', title: 'Cinderella', category: 'west-end',
   venue: 'Gillian Lynne Theatre', openingDate: '2021-08-18', closingDate: '2022-06-12',
 };
+// The archive guard's containing-title check reads shows.json: fix it to these two.
+const { useShowsFixture } = require_('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([PANTO, ALW_2021]));
+const { sweepPageVerdict, quarantineArchive } = require_('./sweep-page-verdict.js');
+const { verifyAggregatorUrl } = require_('./show-match-verifier.js');
+
 const url = 'https://www.thestage.co.uk/review-round-ups/andrew-lloyd-webbers-cinderella-starring-carrie-hope-fletcher--review-round-up';
 const page = (date) => `<html><head>
 <title>Andrew Lloyd Webber’s Cinderella starring Carrie Hope Fletcher – review round-up | The Stage</title>
