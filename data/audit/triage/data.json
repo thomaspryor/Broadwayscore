@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-24T00:21:15.675Z",
+  "lastChecked": "2026-12-24T04:43:18.878Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -94,22 +94,22 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 2 review(s) with no usable text, 0 rejected although verified as a review, 1 never scored; 8 with a blocked URL (0 published on the site), across 890 current shows"
+      "message": "Unexplained: 3 review(s) with no usable text, 0 rejected although verified as a review, 0 never scored; 8 with a blocked URL (0 published on the site), across 889 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (55714 checked)"
+      "message": "No published review score contradicts the critic's rating (55752 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
       "status": "pass",
-      "message": "0 early publish date(s) awaiting recheck (limit 40); 280 already attempted and not yet confirmed"
+      "message": "2 early publish date(s) awaiting recheck (limit 40); 279 already attempted and not yet confirmed"
     },
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 7680 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 7694 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -123,8 +123,8 @@
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
-      "status": "warn",
-      "message": "1 aggregator-reviewed show(s) not in the catalogue. Oldest: \"WAITRESS\" (bww-roundup — missing 0d)"
+      "status": "pass",
+      "message": "No aggregator-reviewed show is missing from the catalogue"
     }
   ]
 }
