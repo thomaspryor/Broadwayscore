@@ -27,8 +27,9 @@
 # Installed via launchd: ~/Library/LaunchAgents/com.broadwayscore.worktree-gc.plist
 #
 # Build-artifact stripping (untouched >STALE_DAYS) never touches worktrees
-# with recent file activity, and never touches action-*/detached worktrees —
-# same owner-managed exclusions as the merge-removal path. Each repo declares
+# with recent file activity, and never touches action-* worktrees or detached
+# ones that are not job-* — same owner-managed exclusions as the merge-removal
+# path. A landed job kept for local inputs is stripped too (BRO-9646). Each repo declares
 # its own reclaimable dirs (web: node_modules/.next; iOS: ios/build,
 # ios/Pods) — re-running `npm install` / `pod install` / an Xcode build in a
 # stripped worktree is the recovery path.
@@ -526,10 +527,14 @@ maybe_strip() {
 # BRO-9646: a landed worktree kept only because an ignored file might be real
 # still loses its build output, by maybe_strip's rules. Without this, each new
 # unrecognised ignored path pinned a whole .next (3.8GB, four recurrences). The
-# lease is re-checked here because the inputs probe before it can take a minute;
-# the empty pin makes maybe_strip probe a fresh one.
+# lease and cwd pin are checked fresh here: the inputs probe before it can take a
+# minute, the detached arm never probed a pin, and maybe_strip's stale rule
+# would take node_modules without looking at one.
 strip_kept_landed() {
-  lease_still_clear "$1" && maybe_strip "$1" ""
+  local pin
+  idle_lease_clear "$1" || return 0
+  pin=$(gc_pin "$1") || return 0
+  [ "$pin" = "none" ] && maybe_strip "$1" "$pin"
   return 0
 }
 

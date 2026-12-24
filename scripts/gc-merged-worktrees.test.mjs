@@ -386,7 +386,8 @@ test('gc-merged-worktrees.sh: under disk pressure an idle unpinned kept worktree
   } finally { if (sleeper) sleeper.kill(); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
-test('gc-merged-worktrees.sh (BRO-9646): a landed worktree kept for local inputs still loses .next under disk pressure; a possible live lease or a non-job detached HEAD keeps it', () => {
+test('gc-merged-worktrees.sh (BRO-9646): a landed worktree kept for local inputs still loses .next under disk pressure; a possible live lease or a non-job detached HEAD keeps it', async () => {
+  let sleeper;
   const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'gc-kept-inputs-')));
   try {
     const { repo, g } = fixtureRepo(tmp);
@@ -422,9 +423,26 @@ test('gc-merged-worktrees.sh (BRO-9646): a landed worktree kept for local inputs
     run();
     for (const n of names) assert.ok(has(n, '.next'), `${n} keeps .next while a lease may be live`);
     fs.rmSync(path.dirname(lease), { recursive: true });
+    // A session sitting in the detached one, no file touched for 9 days: the
+    // 3-day rule would take node_modules too, so a live process must stop it.
+    const aged = new Date(Date.now() - 9 * 86400e3);
+    const ageAll = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name === '.git') continue; const f = path.join(d, e.name); if (e.isDirectory()) ageAll(f); else fs.utimesSync(f, aged, aged); } };
+    ageAll(wts['mine-detached']);
+    const { cwdPinStatus } = require('./lib/gc-worktree-liveness.js');
+    sleeper = spawn('sleep', ['60'], { cwd: wts['job-kept-detached'], stdio: 'ignore' });
+    const waitPin = async (pinned) => { for (let i = 0; i < 50; i++) { if ((cwdPinStatus(wts['job-kept-detached']).pin !== 'none') === pinned) return; await new Promise((r) => setTimeout(r, 100)); } assert.fail(`pinned never became ${pinned}`); };
+    await waitPin(true);
+    ageAll(wts['job-kept-detached']);
+    run();
+    for (const d of ['.next', 'node_modules']) assert.ok(has('job-kept-detached', d), `a live process keeps ${d}`);
+    await new Promise((r) => { sleeper.once('exit', r); sleeper.kill(); }); sleeper = null;
+    await waitPin(false);
+    for (const d of ['.next', 'node_modules', 'data/private']) fs.utimesSync(path.join(wts['job-kept-detached'], d, 'blob'), old, old);
+    fs.utimesSync(path.join(wts['job-kept-detached'], 'a.js'), old, old);
+    fs.mkdirSync(path.join(wts['job-kept-inputs'], '.next'), { recursive: true }); fs.writeFileSync(path.join(wts['job-kept-inputs'], '.next/blob'), 'x'); fs.utimesSync(path.join(wts['job-kept-inputs'], '.next/blob'), old, old);
     const out = run();
     for (const n of names.slice(0, 2)) { assert.match(out, new RegExp(`STRIP  ${n}/\\.next — freed .*disk pressure`)); assert.ok(!has(n, '.next')); }
     assert.ok(has('mine-detached', '.next'), 'a detached worktree that is not a job is left alone');
     for (const n of names) for (const d of ['node_modules', 'data/private']) assert.ok(has(n, d), `${n}/${d} kept`);
-  } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
+  } finally { if (sleeper) sleeper.kill(); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
