@@ -38,7 +38,7 @@ for (const f of GUARDED) {
   // Strip comments so a mention in prose cannot satisfy the check.
   const src = fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   check(/checkArchive(Category|PageIdentity)\(/.test(src), `${f} calls the shared guard`);
-  check(/siblingCategoriesByShowId\(\)\[/.test(src), `${f} passes sibling categories`);
+  check(/(siblingCategoriesByShowId|siblingIndex)\(\)\[/.test(src), `${f} passes sibling categories`);
   check(!/validateRoundupPageTitle\(/.test(src), `${f} has no bare validateRoundupPageTitle call`);
 }
 // gather-reviews.js writes through archiveAggregatorPage(), which used to archive
@@ -53,6 +53,14 @@ for (const f of GUARDED) {
     'gather-reviews.js archiveAggregatorPage runs the guard before its write');
   const calls = src.match(/(?<!function )archiveAggregatorPage\([^;]*\);/g) || [];
   check(calls.length >= 3 && calls.every(c => /, show\);$/.test(c)), `all ${calls.length} archiveAggregatorPage calls pass the show`);
+}
+// BRO-9865: gather-reviews.js's live Stage fetch writes thestage-roundups/<id>.html
+// itself (not via archiveAggregatorPage); the guard must run before that write.
+{
+  const src = fs.readFileSync(path.join(__dirname, 'gather-reviews.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const w = src.indexOf("fs.writeFileSync(path.join(tsArchDir, `${showId}.html`)");
+  const g = src.lastIndexOf('checkArchiveCategory(tsHtml, show, siblingCategoriesByShowId()[showId])', w);
+  check(w > -1 && g > -1 && w - g < 4000, 'gather-reviews.js live Stage fetch runs checkArchiveCategory before writing thestage-roundups');
 }
 // A new archive-writing scraper must be added to GUARDED or EXEMPT.
 for (const f of fs.readdirSync(__dirname).filter(n => /^scrape-.*\.js$/.test(n))) {

@@ -5380,8 +5380,17 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
               // (tr-roundup-discover.js): slug, page title and year.
               const { verifyAggregatorUrl: _tsVerify } = require('./lib/show-match-verifier');
               const tsCheck = tsHtml ? _tsVerify({ url: tsUrl, html: tsHtml, show, openingDate: show.openingDate }) : null;
+              // BRO-9865: the same page guard the archive read (above) and
+              // scrape-thestage-roundups.js apply, INCLUDING the Stage page-date vs run
+              // window check. Without it a live fetch of an earlier production's round-up
+              // (2021 Lloyd Webber Cinderella for the 2026 Palladium panto) fed its outlets
+              // in as found reviews and was written to the archive, tripping
+              // corpus-drift:aggregator-archive-integrity.
+              const tsLiveVal = tsHtml ? checkArchiveCategory(tsHtml, show, siblingCategoriesByShowId()[showId]) : { ok: true };
               if (tsCheck && !tsCheck.isValid) {
                 console.log(`    ✗ TS ${tsUrl} rejected: ${tsCheck.rejectReason} (cross-show guard)`);
+              } else if (!tsLiveVal.ok) {
+                console.log(`    ✗ TS live page rejected (${tsLiveVal.reason}) — not using, not archiving`);
               } else if (tsHtml && tsHtml.length > 5000) {
                 const { extractReviews: extractTS } = require('./scrape-thestage-roundups');
                 const tsReviews = extractTS(tsHtml, showId);
