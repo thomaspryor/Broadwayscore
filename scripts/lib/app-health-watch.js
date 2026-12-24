@@ -42,6 +42,10 @@ const RESTART_MAX_GAP_MS = 24 * 3600 * 1000;
 const CRASH_EMAIL_COOLDOWN_MS = 3 * 3600 * 1000;
 const CRASH_BURST = 3;
 const SAME_LAUNCH_MAX_GAP_MS = 2000;
+// BRO-9878: iOS fires Backgrounded then Became Active within a second when the
+// app is flicked past (switcher, Control Center). The phone then idles and iOS
+// closes the app quietly; the last event looks like use but nobody was using it.
+const BACKGROUND_FLAP_MAX_GAP_MS = 2000;
 // A source unreadable this many runs in a row turns the run red (blips don't).
 const FAIL_RED_AFTER = 3;
 // ...and this many (about 6 hours) tells Tom the watcher is blind, once a day.
@@ -75,6 +79,10 @@ function findCrashRestarts(rows) {
     const gap = Date.parse(r.ts) - Date.parse(r.prevTs);
     if (r.sessionId && r.sessionId === r.prevSessionId && gap >= 0 && gap < SAME_LAUNCH_MAX_GAP_MS) continue;
     if (!Number.isFinite(gap) || gap < 0 || gap > RESTART_MAX_GAP_MS) continue;
+    if (r.prevEvent === 'Application Became Active' && r.prev2Event === 'Application Backgrounded') {
+      const flap = Date.parse(r.prevTs) - Date.parse(r.prev2Ts);
+      if (flap >= 0 && flap < BACKGROUND_FLAP_MAX_GAP_MS) continue;
+    }
     out.push({ ...r, gapMs: gap });
   }
   return out.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
