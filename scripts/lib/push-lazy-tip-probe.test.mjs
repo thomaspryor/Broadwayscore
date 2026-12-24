@@ -61,7 +61,7 @@ test('the API fallback lands on a moved main without re-downloading history', ()
     assert.match(files, /data\/theirs\.json/);
     const extra = packedCommits(f.runner) - HISTORY;
     assert.ok(extra <= 2, `fetched ${extra} commits for a 1-commit gap`);
-  } finally { fs.rmSync(f.tmp, { recursive: true, force: true }); }
+  } finally { fs.rmSync(f.tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('push-with-retry.sh first-attempt tip check transfers nothing for an unknown tip', () => {
@@ -79,7 +79,7 @@ test('push-with-retry.sh first-attempt tip check transfers nothing for an unknow
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.stdout, '', 'an unknown tip is a no-op');
     assert.equal(packedCommits(f.runner), HISTORY);
-  } finally { fs.rmSync(f.tmp, { recursive: true, force: true }); }
+  } finally { fs.rmSync(f.tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('no commit probe in the push and land paths may lazy-fetch', () => {
