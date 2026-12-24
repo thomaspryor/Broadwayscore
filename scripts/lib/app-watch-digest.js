@@ -116,9 +116,9 @@ function summaryLine(alerts, unfiled, now) {
   const open = states.filter((s) => !s.done).length + unfiled.length;
   const all = total === 1 ? '' : total === 2 ? 'both ' : 'all ';
   const how = handled === total ? `${all}already handled`
-    : open === 0 ? `${all}closed`
+    : open === 0 && !handled ? `${all}closed`
       : open === total ? (total === 1 ? 'still being worked on' : `${all}still being worked on`)
-        : `${handled ? `${handled} already handled` : `${total - open} closed`}, ${open} still being worked on`;
+        : [handled && `${handled} already handled`, total - open - handled && `${total - open - handled} closed`, open && `${open} still being worked on`].filter(Boolean).join(', ');
   return `${total} alert${total === 1 ? '' : 's'}, ${how}${unfiled.some((u) => u.off) ? '.' : '. Nothing for you to do.'}`;
 }
 

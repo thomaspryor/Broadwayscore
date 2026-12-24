@@ -329,9 +329,10 @@ function recentCrashers(prev, judged, nowMs) {
 }
 const isEmergency = (crashers, lastAt, nowMs) => crashers.length >= EMERGENCY_PEOPLE && !(lastAt && nowMs - Date.parse(lastAt) < DAY_MS);
 
-/** The emergency email. status: started | queued | failed | off (did a worker start?). PURE. */
+/** The emergency email. status: started | queued | failed | off | done (did a worker start?). PURE. */
 function buildEmergencyEmail({ people, status }) {
   const doing = status === 'started' ? 'Claude is already working on it.' : status === 'queued' ? 'Claude starts on it within the hour.'
+    : status === 'done' ? 'Claude has already looked into it.'
     : status === 'off' ? 'Automatic investigations are switched off, so nobody is looking into it yet.' : 'Claude could not start on it yet and keeps trying every hour.';
   return {
     subject: `iPhone app: ${people} people had crashes in the last day`,

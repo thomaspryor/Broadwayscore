@@ -71,6 +71,7 @@ test('the summary line agrees with the rows', async () => {
   const line = async (cards, comments) => htmlToLines(D.renderAppWatchBlock(await fetchWith(cards, { comments }), { esc, now })).split('\n').find((l) => /alert/.test(l));
   const c = (id, type) => card(id, '1 crash', '2026-12-24T09:00:00Z', type, '2026-12-24T10:00:00Z');
   assert.match(await line([c('BRO-1', 'completed')], { 'BRO-1': 'Fixed.' }), /^1 alert, already handled\./);
+  assert.match(await line([c('BRO-1', 'completed'), c('BRO-2', 'canceled'), c('BRO-3', 'started')], { 'BRO-1': 'Fixed.' }), /^3 alerts, 1 already handled, 1 closed, 1 still being worked on\./);
   assert.match(await line([c('BRO-1', 'canceled')]), /^1 alert, closed\./);
   assert.match(await line([c('BRO-1', 'started'), c('BRO-2', 'unstarted')]), /^2 alerts, both still being worked on\./);
 });
