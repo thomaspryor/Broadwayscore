@@ -1,24 +1,29 @@
 {
-  "generatedAt": "2026-12-23T17:32:45.691Z",
+  "generatedAt": "2026-12-24T00:36:48.032Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-23T17:30:09.184Z",
+  "auditGeneratedAt": "2026-12-24T00:32:17.750Z",
   "counts": {
     "skip:no-verify-command": 1,
     "bounce:no-auto-worker": 3,
     "bounce:recheck-after-pending": 4,
-    "bounced": 1,
+    "gate-refused": 3,
+    "closed": 2,
     "recent-activity": 10,
     "no-commit-naming-card-touched-test": 2,
-    "gate-refused": 3,
-    "closed": 1,
-    "refusal-breaker": 4,
+    "refusal-breaker": 3,
     "sweep:eligible": 1,
     "sweep:refused-recently": 1,
-    "backlog:skip:not-a-single-test-file": 2,
-    "backlog:recent-activity": 2,
+    "backlog:skip:not-a-single-test-file": 3,
+    "backlog:recent-activity": 1,
     "backlog:state-Paused": 1
   },
   "rows": [
+    {
+      "id": "BRO-9620",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "no-auto-worker"
+    },
     {
       "id": "BRO-9356",
       "state": "In Review",
@@ -30,11 +35,6 @@
       "state": "In Review",
       "action": "leave",
       "reason": "recheck-after-pending"
-    },
-    {
-      "id": "BRO-8968",
-      "state": "In Review",
-      "action": "bounced"
     },
     {
       "id": "BRO-8349",
@@ -61,10 +61,34 @@
       "reason": "no-auto-worker"
     },
     {
-      "id": "BRO-9620",
+      "id": "BRO-9737",
       "state": "In Review",
-      "action": "leave",
-      "reason": "no-auto-worker"
+      "action": "gate-refused",
+      "reason": "❌ REFUSED (root-cause-missing) — BRO-9737 not moved to Done BRO-9737 looks like a fix card but its close does not show the root cause was fixed. Missing: ROOT-CAUSE, EFFECT."
+    },
+    {
+      "id": "BRO-9711",
+      "state": "In Review",
+      "action": "closed",
+      "sha": "80c35d7d7cc32ab6776c7309dd551de88b1b4e33"
+    },
+    {
+      "id": "BRO-9698",
+      "state": "In Review",
+      "action": "gate-refused",
+      "reason": "❌ REFUSED (root-cause-missing) — BRO-9698 not moved to Done BRO-9698 looks like a fix card but its close does not show the root cause was fixed. Missing: ROOT-CAUSE, RED-THEN-GREEN, EFFECT."
+    },
+    {
+      "id": "BRO-9687",
+      "state": "In Review",
+      "action": "closed",
+      "sha": "45cdadfb7f7517824a769994b3f66b2a791296e8"
+    },
+    {
+      "id": "BRO-9616",
+      "state": "In Review",
+      "action": "gate-refused",
+      "reason": "❌ REFUSED (root-cause-missing) — BRO-9616 not moved to Done BRO-9616 looks like a fix card but its close does not show the root cause was fixed. Missing: ROOT-CAUSE, CLASS-GUARD, RED-THEN-GREEN, COUSINS, EFFECT."
     },
     {
       "id": "BRO-9570",
@@ -85,28 +109,22 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9418",
-      "state": "In Review",
-      "action": "gate-refused",
-      "reason": "❌ REFUSED (data-effect-unmeasured) — BRO-9418 not moved to Done BRO-9418 is about a data count (\"283 stored review\"), and a passing test does not show that count moved. Done needs an EFFECT line on the close comment, measured just now, e.g."
-    },
-    {
       "id": "BRO-9274",
       "state": "In Review",
       "action": "leave",
       "reason": "no-commit-naming-card-touched-test"
     },
     {
-      "id": "BRO-8924",
+      "id": "BRO-8949",
       "state": "In Review",
-      "action": "closed",
-      "sha": "01dbf51c2f3fd7ed65923ff75b921730a5e4fd29"
+      "action": "leave",
+      "reason": "recent-activity"
     },
     {
-      "id": "BRO-8632",
-      "state": "In Review",
-      "action": "gate-refused",
-      "reason": "❌ REFUSED (data-effect-unmeasured) — BRO-8632 not moved to Done BRO-8632 is about a data count (\"22 recovered review\"), and a passing test does not show that count moved. Done needs an EFFECT line on the close comment, measured just now, e.g."
+      "id": "BRO-8610",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-8398",
@@ -115,10 +133,10 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-4053",
-      "state": "In Review",
-      "action": "gate-refused",
-      "reason": "❌ REFUSED (data-effect-unmeasured) — BRO-4053 not moved to Done BRO-4053 is about a data count (\"119 shows currently missing\"), and a passing test does not show that count moved. Done needs an EFFECT line on the close comment, measured just now, e.g."
+      "id": "BRO-9840",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-9827",
@@ -127,14 +145,8 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9822",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9802",
-      "state": "In Progress",
+      "id": "BRO-9818",
+      "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
     },
@@ -146,18 +158,6 @@
     },
     {
       "id": "BRO-9774",
-      "state": "In Review",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9691",
-      "state": "In Progress",
-      "action": "leave",
-      "reason": "recent-activity"
-    },
-    {
-      "id": "BRO-9616",
       "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
@@ -175,17 +175,11 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9758",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "recent-activity"
-    },
-    {
       "id": "BRO-9641",
       "state": "Paused",
       "action": "backlog-leave",
       "reason": "state-Paused"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-23T17:29:54.210Z"
+  "backlogSweepGeneratedAt": "2026-12-24T00:31:30.680Z"
 }
