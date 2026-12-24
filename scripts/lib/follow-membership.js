@@ -7,6 +7,7 @@
  *   tag:new-broadway      every Broadway show (news only while it has not opened)
  *   theater:<b-|ob-slug>  every show the app's theater screen lists for that house
  *   person:<cast-slug>    every show a performer has a credit on (the app's /cast slugs)
+ *   critic:<slug>         a critic's newly published reviews (scripts/lib/follow-critics.js)
  *   site                  every New York show in the feed: not followable, it only
  *                         answers "has the site seen this show before?"
  *
@@ -19,9 +20,9 @@
  */
 
 const SCHEMA_VERSION = 1;
-const FOLLOW_KEY_RE = /^(tag|theater|person):[a-z0-9-]{1,120}$/;
+const FOLLOW_KEY_RE = /^(tag|theater|person|critic):[a-z0-9-]{1,120}$/;
 
-/** A key a person can follow (the user_follows CHECK in supabase/migrations/20261220_follows.sql). */
+/** A key a person can follow (the user_follows CHECK in supabase/migrations/20261224_follow_critics.sql). */
 function isFollowKey(k) {
   return typeof k === 'string' && FOLLOW_KEY_RE.test(k);
 }

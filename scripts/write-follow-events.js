@@ -3,7 +3,7 @@
  * write-follow-events.js (BRO-9678)
  *
  * Records newly seen memberships of followable things (NYT Critic's Pick, Critical
- * Gold, new Broadway shows, a New York theater, a performer) as follow_events rows, which the iOS app's
+ * Gold, new Broadway shows, a New York theater, a performer, a critic's new review) as follow_events rows, which the iOS app's
  * "followed" alert reads. The pure decision is planFollowEvents in
  * scripts/lib/follow-membership.js; the table's unique key (key, show_id) is the
  * diff, so there is no baseline file to go stale (the show_events pattern,
@@ -21,6 +21,7 @@
 require('./lib/cli-help').exitOnHelp(module);
 const fs = require('fs');
 const { planFollowEvents, validateMembership, SCHEMA_VERSION, BASELINE_SHOW, isMarkerShow } = require('./lib/follow-membership');
+const { planCriticEvents } = require('./lib/follow-critics');
 
 const PAGE = 1000;
 const INSERT_BATCH = 1000;
@@ -115,6 +116,12 @@ async function main() {
   const invalid = validateMembership(membership, { existingSiteShows });
   if (invalid) throw new Error(`follow-membership.json looks incomplete: ${invalid}; not recording events`);
   const plan = planFollowEvents({ existingPairs: existing, membership });
+  // Critics are planned apart, so a brake on one never silences the other.
+  const critic = planCriticEvents({ existingPairs: existing, reviews: membership.reviews });
+  // PostgREST needs the same columns on every row of a batch.
+  plan.rows = [...plan.rows.map(r => ({ ...r, score: null })), ...critic.rows];
+  plan.alerting += critic.alerting;
+  plan.warnings.push(...critic.warnings);
 
   // Followable rows first, then the site rows, then the baseline marker: a run that dies
   // midway never marks a show "seen" before its followable rows are written, and a first
@@ -122,7 +129,7 @@ async function main() {
   const isSite = r => r.key === 'site';
   const isMarker = r => isSite(r) && isMarkerShow(r.show_id);
   const rows = [...plan.rows.filter(r => !isSite(r)), ...plan.rows.filter(r => isSite(r) && !isMarker(r)), ...plan.rows.filter(isMarker)];
-  const kinds = ['tag:', 'theater:', 'person:'].map(p => `${p.slice(0, -1)} ${plan.rows.filter(r => !r.seeded && r.key.startsWith(p)).length}`);
+  const kinds = ['tag:', 'theater:', 'person:', 'critic:'].map(p => `${p.slice(0, -1)} ${plan.rows.filter(r => !r.seeded && r.key.startsWith(p)).length}`);
   const line = `follow_events: ${existing.size} on file, ${rows.length} new, ${plan.alerting} alerting (${kinds.join(', ')})` +
     `${plan.firstRun ? ', first run: all seeded (no alerts)' : ''}${dryRun ? ' [dry run, nothing written]' : ''}`;
   console.log(line);
