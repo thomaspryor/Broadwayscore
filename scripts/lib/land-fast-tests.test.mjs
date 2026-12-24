@@ -199,6 +199,14 @@ test('a .github change selects tests that scan .github through fs without naming
   assert.deepEqual(pick(['scripts/lib/widget-maker.js']), [], 'a non-.github change does not pull it in');
 });
 
+test('BRO-9823: a workflow change selects every real test that loads the workflows through loadWorkflows()', () => {
+  const file = 'tests/unit/shows-json-writer-concurrency.test.mjs';
+  const text = fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  const u = { nodeSet: new Set([file]), tsxSet: new Set(), libFiles: [] };
+  const picked = F.selectFastTests({ changed: ['.github/workflows/deep-research-commercial.yml'], universe: u, readText: () => text, invariants: [], slow: new Set() }).files;
+  assert.deepEqual(picked.map((f) => [f.file, f.why]), [[file, 'reads .github/ through fs']], 'the uncapped tier, not the capped directory match');
+});
+
 test('BRO-7150: depsChangedFiles names a package.json/lock change on base...tip (the CLI then skips)', () => {
   let seen;
   const stub = (out, code = 0) => (cwd, args) => { seen = args; return { code, stdout: out, stderr: '' }; };

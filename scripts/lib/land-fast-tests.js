@@ -162,8 +162,9 @@ function matchTier(changedFile, testFile, text) {
   if (text.includes(changedFile)) return { tier: 1, why: `names ${changedFile}` };
   // Tests that read .github through fs never name the changed workflow: they build the path on one line
   // (path.join(root, '.github', 'workflows')) and readdir/walk it on another. The quoted-dir rule below sees
-  // only the exact dir string (BRO-7814 cousins), and tier 2-3 would cap such a test at MAX_TARGETED.
-  if (changedFile.startsWith('.github/') && /['"`]\.github['"`/]/.test(text) && /\b(?:readdir(?:Sync)?|walk|glob(?:Sync)?)\(/.test(text)) return { tier: 1, why: 'reads .github/ through fs' };
+  // only the exact dir string (BRO-7814 cousins). loadWorkflows() (workflow-dependency-graph.js) does the
+  // readdir for its caller; missing it cost BRO-9823 a refused land after a CLEAN local check. Tier 1, because tier 2-3 would cap such a test at MAX_TARGETED.
+  if (changedFile.startsWith('.github/') && /['"`]\.github['"`/]/.test(text) && /\b(?:readdir(?:Sync)?|walk|glob(?:Sync)?|loadWorkflows)\(/.test(text)) return { tier: 1, why: 'reads .github/ through fs' };
   const bn = path.basename(changedFile);
   if (bn.length >= 6 && text.includes(bn)) return { tier: 2, why: `names ${bn}` };
   const stem = bn.replace(/\.[^.]+$/, '').replace(/\.test$/, '');
