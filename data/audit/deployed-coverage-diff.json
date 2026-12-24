@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-24T14:50:43.230Z",
+  "generatedAt": "2026-12-24T18:38:31.762Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 362,
+  "checked": 361,
   "clean": 361,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "mexodus-regional-2026",
-      "title": "Mexodus",
-      "openingDate": "2026-12-10",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 86.92 vs local 85.32 (Δ1.6)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 5,
-      "deployedCount": 6,
-      "firstDefectAt": "2026-12-24T14:50:38.306Z"
-    }
-  ],
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
