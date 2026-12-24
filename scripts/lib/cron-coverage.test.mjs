@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const {
   isScheduledWorkflow, parseExemptList, findUncoveredScheduled, findStaleExempt,
   parseExemptEntries, findUnjustifiedExempt, findFalseDigestClaims, findDigestDrift,
-  worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict, consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
+  worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict, consecutiveFailureVerdict, recoveredSince, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
 } = require('./cron-coverage.js');
 const { DIGEST_CRONS, DIGEST_ONLY } = require('./health-digest-crons.js');
 const fs = require('node:fs');
@@ -211,6 +211,19 @@ test('consecutiveFailureVerdict: 3 finished scheduled failures in a row is dead 
   // Too little history is not a streak.
   assert.equal(consecutiveFailureVerdict([r('failure', '11'), r('failure', '18')]).failing, false);
   assert.equal(consecutiveFailureVerdict([]).failing, false);
+});
+
+test('recoveredSince: a green re-run after the last scheduled failure clears it, until the next one (BRO-9840)', () => {
+  const r = (conclusion, at) => ({ conclusion, createdAt: at });
+  // The Stage round-ups: scheduled failure Dec 22, two red re-runs, then green on Dec 24.
+  const runs = [r('success', '2026-12-24T03:15:34Z'), r('failure', '2026-12-24T02:52:47Z'), r('failure', '2026-12-24T01:59:33Z')];
+  assert.equal(recoveredSince(runs, '2026-12-22T14:44:42Z'), true);
+  assert.equal(recoveredSince(runs, '2026-12-29T07:00:00Z'), false, 'a newer scheduled failure counts again');
+  assert.equal(recoveredSince(runs.slice(1), '2026-12-22T14:44:42Z'), false);
+  assert.equal(recoveredSince([r('failure', '2026-12-24T04:00:00Z'), ...runs], '2026-12-22T14:44:42Z'), false, 'the newest re-run decides');
+  assert.equal(recoveredSince([r('cancelled', '2026-12-24T05:00:00Z'), r(null, '2026-12-24T06:00:00Z'), ...runs], '2026-12-22T14:44:42Z'), true);
+  assert.equal(recoveredSince([], '2026-12-22T14:44:42Z'), false);
+  assert.equal(recoveredSince(runs, null), false);
 });
 
 test('failureStreakThreshold: weekly crons go dead after 2 red runs, daily after 3 (BRO-8269)', () => {

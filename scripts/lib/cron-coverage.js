@@ -307,6 +307,25 @@ function consecutiveFailureVerdict(runs, n = 3, minSpanHours = 0) {
 }
 
 /**
+ * BRO-9840: has a workflow gone green since its last scheduled failure? A repaired weekly job was
+ * reported as "failing on every run" for up to a week after its fix, because only scheduled runs
+ * were read. The newest finished dispatched run decides: a success started after that failure
+ * clears it, and the next scheduled failure is newer again and brings the row straight back.
+ * Runs started by another workflow do not count: they can cover less than the scheduled one.
+ * @param {{conclusion?:string, created_at?:string, createdAt?:string}[]} runs workflow_dispatch runs on main, any order
+ * @param {string|null} lastFailureAt from consecutiveFailureVerdict
+ */
+function recoveredSince(runs, lastFailureAt) {
+  const failedAt = Date.parse(lastFailureAt || '');
+  if (!failedAt) return false;
+  const at = r => Date.parse(r.created_at || r.createdAt) || 0;
+  const newest = (runs || [])
+    .filter(r => r && r.conclusion && !['cancelled', 'skipped', 'startup_failure'].includes(r.conclusion))
+    .sort((a, b) => at(b) - at(a))[0];
+  return !!newest && newest.conclusion === 'success' && at(newest) > failedAt;
+}
+
+/**
  * BRO-8269: how many red scheduled runs in a row make a workflow "dead". Three is
  * right for a daily job (3 days), but a weekly job needs 3 weeks to reach it: the
  * Broadway Journal sweep failed 2026-11-09/16/23 and stayed quiet for the full
@@ -358,7 +377,9 @@ function partitionDisabledWorkflows(workflows, stateOf) {
 
 module.exports = {
   findJobLevelKillSwitches,
-  consecutiveFailureVerdict, failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
+  consecutiveFailureVerdict,
+  recoveredSince,
+  failureStreakThreshold, WEEKLY_MIN_SPAN_HOURS, partitionDisabledWorkflows,
   isScheduledWorkflow, parseExemptList, findUncoveredScheduled, findStaleExempt,
   parseExemptEntries, findUnjustifiedExempt, findFalseDigestClaims, findDigestDrift,
   parseField, worstGapHours, extractCrons, classifyAlertPaths, livenessVerdict,
