@@ -1570,6 +1570,16 @@ LAUNCH_FINISHED_JOB_EVENTS = new Set([
   JOB_EVENTS.BLOCKED, JOB_EVENTS.STOPPED_SHORT, JOB_EVENTS.STRANDED,
 ]);
 
+// BRO-9881: the row in which the job behind this 'job-spawned' row journaled its
+// own end, or null. Exact jobId and taskId match, so no clock is needed. Same
+// narrow set as terminalJobEventForLaunch: RETRIED (a successor may be running)
+// and ABANDONED prove nothing here.
+function endOfSpawnedJob(spawned, entries) {
+  if (!spawned || spawned.event !== JOB_EVENTS.SPAWNED || !spawned.jobId) return null;
+  return (entries || []).filter((e) => e && e.jobId === spawned.jobId
+    && String(e.taskId) === String(spawned.taskId) && LAUNCH_FINISHED_JOB_EVENTS.has(e.event)).pop() || null;
+}
+
 // ── Orphan-detection debounce (BRO-3052) ────────────────────────────────────
 // bsc-reconcile.js's orphan sweep used to treat a SINGLE liveness glance
 // (lease pid vs `ps`) as proof of death, immediately writing job-orphaned AND
@@ -1747,7 +1757,7 @@ module.exports = {
   classifyDeadAttemptsForTask, substantiveDeadAttemptsForTask, dispatchCapDecision,
   isDeadlikeEvent, isAttemptEvent, isDeadShapedAttempt, latestAttemptForTask, isLatestDispatchDead, resolveDeadAttempt,
   landedAckOverridesDeath, followRetryChain, newestRowForTask,
-  terminalForLaunch, terminalJobEventForLaunch,
+  terminalForLaunch, terminalJobEventForLaunch, endOfSpawnedJob, LAUNCH_FINISHED_JOB_EVENTS,
   isWorkspaceRef, vanishEpoch, vanishEpochEntry, vanishedBreadcrumbs,
   pruneClosedEntry, isLedgerAutoDispatched, findLedgerAutoDispatchLaunch, parkedTasks, unparkEntry, selectParkedCardsForDigest,
   titleMatchesSubject, findRenumberedWorkspace, openWorkspaceLaunchCount, countRecentLaunches,

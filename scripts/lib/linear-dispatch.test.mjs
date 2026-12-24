@@ -26,11 +26,13 @@ import {
   REPORTED_WORK_BYPASS_MIN_REASON,
   findUnresolvedDispatchComment,
   hasLiveLedgerEntry,
+  blockedRetryRefusal,
   terminalBreadcrumbForTask,
   dispatchCommentIsOurFinishedLaunch,
 } from './linear-dispatch.js';
 import { buildOutcomeCommentBody, VALID_STATUSES, SESSION_REPORT_PREFIX, parseSessionReportStatus } from './linear-session-reporting.js';
 import { TERMINAL_STATE_TYPES, isTerminalStateType } from './linear-state-types.js';
+import dispatchLedgerModule from './dispatch-ledger.js';
 
 test('TERMINAL_STATE_TYPES includes duplicate alongside completed/canceled', () => {
   assert.deepEqual([...TERMINAL_STATE_TYPES].sort(), ['canceled', 'completed', 'duplicate']);
@@ -905,6 +907,57 @@ test('BRO-4075: a landed-acked row after job-stopped-short does not make hasLive
     { event: 'landed-acked', taskId: 'linear:BRO-4065', jobId: 'j4065', sha: 'ff10e4de1a6', ts: '2026-09-23T06:15:41.000Z' },
   ];
   assert.equal(hasLiveLedgerEntry('linear:BRO-4065', entries), false, 'a landed-acked, verified-finished task must never read as live');
+});
+
+// ── BRO-9881: a finished job is never "still running" ───────────────────────
+const jobRows = (end, extra = {}) => [
+  { event: 'launch', taskId: 'linear:BRO-8', workspaceRef: 'headless:linear:BRO-8', ts: '2026-12-05T17:14:00.000Z' },
+  { event: 'job-spawned', taskId: 'linear:BRO-8', jobId: 'j8', ts: '2026-12-05T17:14:02.136Z' },
+  { event: end, taskId: 'linear:BRO-8', jobId: 'j8', ts: '2026-12-05T17:51:29.000Z', ...extra },
+];
+
+test('BRO-9881 class guard: EVERY terminal job event except job-retried ends the job', () => {
+  const { TERMINAL_JOB_EVENTS, JOB_EVENTS } = dispatchLedgerModule;
+  assert.ok(TERMINAL_JOB_EVENTS.size >= 8);
+  for (const event of TERMINAL_JOB_EVENTS) {
+    // job-retried is superseded by a new job that may be running, so it stays live.
+    assert.equal(hasLiveLedgerEntry('linear:BRO-8', jobRows(event)), event === JOB_EVENTS.RETRIED, event);
+  }
+});
+
+test('BRO-9881: job-blocked is named as the ending, so linear-next prints why it stopped refusing', () => {
+  assert.equal(terminalBreadcrumbForTask('linear:BRO-8', jobRows('job-blocked')).event, 'job-blocked');
+});
+
+test('BRO-9881: another job or card ending does not close this one, and a newer spawn stays live', () => {
+  assert.equal(hasLiveLedgerEntry('linear:BRO-8', jobRows('job-blocked', { jobId: 'other' })), true);
+  assert.equal(hasLiveLedgerEntry('linear:BRO-8', jobRows('job-blocked', { taskId: 'linear:BRO-9' })), true);
+  const respawned = [...jobRows('job-blocked'), { event: 'job-spawned', taskId: 'linear:BRO-8', jobId: 'j9', ts: '2026-12-24T20:00:00.000Z' }];
+  assert.equal(hasLiveLedgerEntry('linear:BRO-8', respawned), true);
+  assert.equal(blockedRetryRefusal({ state: { type: 'unstarted' } }, 'linear:BRO-8', respawned), null);
+});
+
+test('BRO-9881: a blocked card is refused until it is back in Todo with a real answer', () => {
+  const at = '2026-12-05T20:43:00.000Z';
+  const card = (type, ...bodies) => ({ state: { type }, comments: { nodes: bodies.map((body) => ({ body, createdAt: at })) } });
+  const refusal = (issue) => blockedRetryRefusal(issue, 'linear:BRO-8', jobRows('job-blocked', { reason: 'owner decision pending' }));
+  for (const body of [
+    '**Session report (blocked)** Watchdog safety net: headless job j8 ended BLOCKED',
+    'Emailed the owner this decision with answer buttons. Decision email ref ODEabc',
+    'Dispatched fc1bcb7a to linear:BRO-8-x at 2026-12-05T17:51:29.307Z (headless)',
+    'Claimed by local session 1 on Mac at 2026-12-05T17:14:09.689Z',
+    'RECLAIMED-ABANDONED: 2026-12-06 (BRO-7183 stalled-session sweep)',
+    'landed-acked by 55162343 (2026-12-08T00:35:37.539Z): d07e is on origin/main',
+    '**DECISION NEEDED:** may I log in to the existing account?',
+  ]) assert.match(refusal(card('unstarted', body)) || '', /ended BLOCKED.*owner decision pending.*nothing on the card answers/s, body);
+  assert.match(refusal(card('unstarted')), /nothing on the card answers/);
+  const answer = '**Owner decision** (answered by the owner through the email link)\n\nChose: Option A';
+  assert.equal(refusal(card('unstarted', answer)), null);
+  assert.equal(refusal(card('unstarted', 'Dec 24 daily sweep: the owner answered; restarted.')), null);
+  assert.match(refusal(card('backlog', answer)), /not in Todo/);
+  const older = card('unstarted', answer); older.comments.nodes[0].createdAt = '2026-12-05T17:00:00.000Z';
+  assert.match(refusal(older), /nothing on the card answers/, 'an answer from before the block does not count');
+  for (const end of ['job-done', 'job-failed']) assert.equal(blockedRetryRefusal(card('unstarted'), 'linear:BRO-8', jobRows(end)), null);
 });
 
 // ── the comment half, which is load-bearing ──────────────────────────────────
