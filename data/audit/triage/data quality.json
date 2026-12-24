@@ -1,7 +1,7 @@
 {
   "system": "data quality",
   "status": "pass",
-  "lastChecked": "2026-12-24T08:07:36.926Z",
+  "lastChecked": "2026-12-24T08:57:03.190Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,12 +9,12 @@
     {
       "name": "Data quality: provider spend ledger",
       "status": "pass",
-      "message": "Newest entry (day=2026-12-23) 8h past its end-of-day"
+      "message": "Newest entry (day=2026-12-23) 9h past its end-of-day"
     },
     {
       "name": "Data quality: cross-outlet attribution drift",
       "status": "pass",
-      "message": "No unreviewed suspects (2h ago)"
+      "message": "No unreviewed suspects (0h ago)"
     },
     {
       "name": "Data quality: cv-wrongproduction lifetime sweep",
@@ -44,12 +44,12 @@
     {
       "name": "Data quality: missed opening-night broadcasts",
       "status": "pass",
-      "message": "No qualifying show was missed (5 reached subscribers via a weekly round-up rather than their own email; 2 more past the two-day alert window were not sent on their own, per owner policy (the Sunday round-up carries them), 2h ago)"
+      "message": "No qualifying show was missed (5 reached subscribers via a weekly round-up rather than their own email; 2 more past the two-day alert window were not sent on their own, per owner policy (the Sunday round-up carries them), 0h ago)"
     },
     {
       "name": "Data quality: stale announced shows",
       "status": "pass",
-      "message": "No stale 'announced' shows (6 silenced by contamination, 2h ago)"
+      "message": "No stale 'announced' shows (6 silenced by contamination, 0h ago)"
     }
   ]
 }
