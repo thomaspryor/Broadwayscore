@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7560-nra2",
   "planId": "c18d7bca-e00b-4691-b014-45a869226600",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T11:00:37.067Z",
   "submitter": {
     "name": null,
@@ -42,5 +42,19 @@
         "description": "shows.json: how-to-put-down-the-weight-of-your-past-off-broadway-2026.noReliableArt"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-24T11:43:14.911Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: noReliableArt updated for people-places-and-things-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: noReliableArt updated for how-to-put-down-the-weight-of-your-past-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
