@@ -121,7 +121,12 @@ test('poster tiles: a crop fills a 2:3 box; anything else keeps its shape; never
   assert.match(tile, /height:auto/);
 });
 
-test('a crop is tied to the poster it was cut from', async () => {
+// Mac job worktrees are sparse and leave the show images out; without the skip
+// this one test refused every landing from them (BRO-9646). CI has the images,
+// so there a missing folder still fails.
+const NO_SHOW_IMAGES = !process.env.CI && !fs.existsSync(path.join(ROOT, 'public/images/shows'))
+  && 'sparse checkout without public/images/shows';
+test('a crop is tied to the poster it was cut from', { skip: NO_SHOW_IMAGES }, async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   const os = await import('node:os');
