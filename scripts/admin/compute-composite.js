@@ -40,7 +40,7 @@ const SHOWS_JSON = path.join(ROOT, 'data', 'shows.json');
 const REVIEWS_JSON = path.join(ROOT, 'data', 'reviews.json');
 const OUTLET_REGISTRY_JSON = path.join(ROOT, 'data', 'outlet-registry.json');
 
-const { computeCriticScore, TOP_CRITICS } = require('../lib/compute-critic-score');
+const { computeCriticScore, isTopCriticReview } = require('../lib/compute-critic-score');
 const { isIncludableForRebuild } = require('../lib/review-guards');
 
 // ─── CLI args ────────────────────────────────────────────────────────────────
@@ -227,8 +227,7 @@ function getExclusionReason(data, filePath) {
 }
 
 function getTier(review, tiers) {
-  const isTop = !!(review.criticName && TOP_CRITICS.has(review.criticName));
-  if (isTop) return 1;
+  if (isTopCriticReview(review, outletRegistry)) return 1;
   const id = (review.outletId || '').toLowerCase().trim();
   return tiers[id]?.tier || outletRegistry[id]?.tier || 3;
 }

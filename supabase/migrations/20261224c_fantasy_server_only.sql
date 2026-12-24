@@ -6,8 +6,10 @@
 -- Do not grant any of this back to anon or authenticated: the public key is in
 -- every page. tests/unit/fantasy-server-only.test.mjs fails if a later
 -- migration does.
--- Rollback: GRANT SELECT, INSERT on the two tables and the view, and EXECUTE on
--- the two functions, to anon and authenticated; re-create the two INSERT
+-- Rollback: roll the site code back only after this. GRANT INSERT on the two
+-- tables, SELECT on fantasy_entries_public, SELECT (id, code, name, created_at)
+-- on fantasy_leagues (never the whole table: created_by is an email address)
+-- and EXECUTE on the two functions, to anon and authenticated; re-create the two INSERT
 -- policies (20261016_fantasy_entries_insert_hardening.sql,
 -- 20260422_security_advisor_fixes.sql) and "Anon can read leagues".
 

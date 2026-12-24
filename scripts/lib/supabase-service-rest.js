@@ -34,6 +34,21 @@ async function selectRows(table, params) {
   return res.json();
 }
 
+/**
+ * SELECT every row, a page at a time (PostgREST returns at most 1000). `params`
+ * needs a stable order and no limit. Stops at maxRows and says so.
+ */
+async function selectAllRows(table, params, { pageSize = 1000, maxRows = 100000, select = selectRows } = {}) {
+  const out = [];
+  while (out.length < maxRows) {
+    const page = await select(table, `${params}&limit=${pageSize}&offset=${out.length}`);
+    out.push(...page);
+    if (page.length < pageSize) return out;
+  }
+  console.warn(`selectAllRows ${table}: stopped at ${out.length} rows, there may be more`);
+  return out;
+}
+
 /** UPDATE rows matching `filters` (query-string form) with `patch`. */
 async function updateRows(table, filters, patch) {
   const res = await fetch(`${baseUrl()}/rest/v1/${table}?${filters}`, {
@@ -83,4 +98,4 @@ async function rpc(fn, args) {
   return res.json();
 }
 
-module.exports = { selectRows, updateRows, deleteRows, insertIgnoreDuplicates, rpc };
+module.exports = { selectRows, selectAllRows, updateRows, deleteRows, insertIgnoreDuplicates, rpc };

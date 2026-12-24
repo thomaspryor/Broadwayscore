@@ -8186,7 +8186,7 @@ if (stats.suspectedLateReviews && stats.suspectedLateReviews.length > 0) {
         domain: hintDomain,
       });
       // BRO-5732: never store the slug-derived name; decideOutletAutoRegistration stages it below.
-      const candidateEntry = { displayName, tier: require('./lib/regular-poster').newOutletTier(hintDomain), aliases: [outletId] };
+      const candidateEntry = { displayName, tier: require('./lib/regular-poster').newOutletTier(hintDomain), aliases: [outletId], autoRegistered: true };
       // A new outlet whose id/displayName (raw or "the "-stripped) lands on
       // an already-registered outlet's identity is a silent semantic
       // duplicate (the-la-times/latimes, task #1838/#1843) — it would

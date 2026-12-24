@@ -1,6 +1,7 @@
 -- Limits on the tables and functions a visitor can write to (BRO-9799 follow-up).
 -- Safe before or after the code that goes with it.
--- Rollback: drop the triggers and functions named here; re-run
+-- Rollback: first redeploy the previous theatr-screenshot-import function (the
+-- new one calls the reserve function below), then drop the triggers and functions named here; re-run
 -- 20261026b_money_signup_reject_junk.sql for money_scorecard_signup.
 
 BEGIN;

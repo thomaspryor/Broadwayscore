@@ -18,6 +18,10 @@ test('a famous byline earns top weight only at a publication we know', () => {
   assert.equal(isTopCriticReview({ criticName: 'Helen Shaw', outletId: 'constructor' }, reg), false);
   assert.equal(isTopCriticReview({ criticName: 'Helen Shaw' }, reg), false);
   assert.equal(isTopCriticReview({ criticName: 'Nobody Known', outletId: 'vulture' }, reg), false);
+  // The rebuild registers a new site by itself: that is not our say-so.
+  assert.equal(isTopCriticReview({ criticName: 'Helen Shaw', outletId: 'new-site' }, { ...reg, 'new-site': { tier: 3, autoRegistered: true } }), false);
+  assert.match(read('scripts/rebuild-all-reviews.js'), /const candidateEntry = \{[^}]*autoRegistered: true/);
+  assert.match(read('scripts/generate-mobile-show-details.js'), /isTopCriticReview\(r, outletRegistry\)/);
   // No registry loaded: nothing to check against, the byline decides as before.
   assert.equal(isTopCriticReview({ criticName: 'Helen Shaw', outletId: 'made-up-site' }, {}), true);
 });
@@ -60,6 +64,19 @@ test('one account cannot fill the nightly batch', () => {
   assert.deepEqual(got.filter((r) => r.u === 'a').map((r) => r.i), [0, 1, 2]);
   assert.equal(takeFairly(rows, 'u', 500).length, rows.length);
   assert.deepEqual(takeFairly([], 'u', 5), []);
+});
+
+test('the whole queue is read, page by page', async () => {
+  const { selectAllRows } = require('../../scripts/lib/supabase-service-rest.js');
+  const all = Array.from({ length: 25 }, (_, i) => i);
+  const asked = [];
+  const select = async (_t, q) => {
+    asked.push(q);
+    const n = Object.fromEntries(new URLSearchParams(q));
+    return all.slice(+n.offset, +n.offset + +n.limit);
+  };
+  assert.deepEqual(await selectAllRows('x', 'order=id.asc', { pageSize: 10, select }), all);
+  assert.equal(asked.length, 3);
 });
 
 test('the public route that started workflow runs is gone, and so is the call to it', () => {

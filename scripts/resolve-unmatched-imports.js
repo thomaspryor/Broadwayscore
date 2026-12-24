@@ -25,7 +25,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { selectRows, updateRows, deleteRows } = require('./lib/supabase-service-rest.js');
+const { selectAllRows, updateRows, deleteRows } = require('./lib/supabase-service-rest.js');
 const { findProductionsForShow, findShowsByTitle, getObject, queryParse, sleep } = require('./lib/mezzanine-parse-client.js');
 const { productionToDiaryEntry, buildDiarySlug } = require('./lib/mezzanine-classify.js');
 const { normalizeTitle } = require('./lib/title-match.js');
@@ -200,10 +200,11 @@ async function main() {
   const usedSlugs = new Set([...existingIds, ...existingSlugs, ...diaryShows.map((s) => s.slug)]);
   const ctx = { diaryShows, existingMezzIds, usedSlugs };
 
-  // Read a wide page, then share the batch between accounts (takeFairly).
-  const rows = takeFairly(await selectRows(
+  // Read the whole queue, then share the batch between accounts (takeFairly):
+  // one page would only ever show the accounts that got there first.
+  const rows = takeFairly(await selectAllRows(
     'unmatched_imports',
-    `select=*&resolved_at=is.null&attempt_count=lt.${MAX_ATTEMPTS}&order=created_at.asc&limit=1000`,
+    `select=*&resolved_at=is.null&attempt_count=lt.${MAX_ATTEMPTS}&order=created_at.asc,id.asc`,
   ), 'user_id', LIMIT);
   console.log(`Fetched ${rows.length} pending unmatched_imports row(s)\n`);
 
@@ -261,7 +262,9 @@ async function main() {
   // run, same recovery story as unmatched_imports' resolved_at pattern.
   const stubIdsToDelete = [];
   if (!authFailed) {
-    const stubs = takeFairly(await selectRows('user_show_stubs', 'select=*&order=created_at.asc&limit=1000'), 'created_by', 200);
+    // Newest first: a row that never resolves stays, and must not hold up an
+    // account's later ones.
+    const stubs = takeFairly(await selectAllRows('user_show_stubs', 'select=*&order=created_at.desc,id.asc'), 'created_by', 200);
     console.log(`\nFetched ${stubs.length} pending user_show_stubs row(s)\n`);
     for (const row of stubs) {
       try {

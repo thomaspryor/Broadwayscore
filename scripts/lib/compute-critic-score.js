@@ -83,15 +83,18 @@ const TOP_CRITICS = new Set([
 /**
  * True when a review earns Tier 1 weight from its critic's name. The byline
  * alone is not enough: it comes from the page, so the outlet must be one we
- * know. An outlet made up from a new web address (provisional) is in neither
- * list. With no registry loaded there is nothing to check against, so the
- * byline decides, as before.
+ * know. An outlet made up from a new web address is in neither list, and one
+ * the rebuild registered by itself carries autoRegistered. Take that flag off
+ * the registry entry once the publication is confirmed. With no registry
+ * loaded there is nothing to check against, so the byline decides, as before.
  */
 function isTopCriticReview(review, outletRegistry = {}) {
   if (!review.criticName || !TOP_CRITICS.has(review.criticName)) return false;
   for (const _ in outletRegistry) {
     const id = review.outletId?.toLowerCase()?.trim();
-    return !!id && (Object.hasOwn(outletRegistry, id) || Object.hasOwn(OUTLET_TIER_OVERRIDES, id));
+    if (!id) return false;
+    if (Object.hasOwn(OUTLET_TIER_OVERRIDES, id)) return true;
+    return Object.hasOwn(outletRegistry, id) && !outletRegistry[id].autoRegistered;
   }
   return true;
 }
