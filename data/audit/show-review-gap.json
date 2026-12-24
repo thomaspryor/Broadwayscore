@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-24T04:03:19.206Z",
+  "generatedAt": "2026-12-24T04:55:36.731Z",
   "windowDays": 1095,
-  "targets": 27,
-  "auditedThisRun": 27,
-  "carriedForward": 3224,
+  "targets": 8,
+  "auditedThisRun": 8,
+  "carriedForward": 3243,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 716,
-    "missingCurrentRun": 1855,
+    "missingCurrentRun": 1853,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 889,
     "totalRecoverable": 42,
     "totalRecovered": 121,
     "humanExcluded": 58,
-    "automatedExcluded": 927,
+    "automatedExcluded": 929,
     "automatedExcludedListed": 728,
-    "priorProductionCitations": 9880
+    "priorProductionCitations": 9881
   },
   "results": [
     {
@@ -31645,17 +31645,14 @@
         "https://www.broadwayworld.com/article/Review-Roundup-A-VIEW-FROM-THE-BRIDGE-Opens-on-Broadway-Updating-LIVE-20151112"
       ],
       "aggregatorListedUrls": [
-        "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
-        "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
-        "https://perform.ink/review-view-bridge-goodman-theatre",
-        "https://www.timeout.com/chicago/theater/a-view-from-the-bridge-1",
-        "https://www.hollywoodreporter.com/movies/view-bridge-theater-review-29176",
-        "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
-        "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
         "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-reviewed-by-julia-w-rath/",
         "https://entertainingchicago.com/two-edges-a-view-from-the-bridge-is-a-slow-burning-drama-that-builds-to-explosion/",
         "https://aroundthetownchicago.com/theatre-reviews/a-view-from-the-bridge-review-by-carol-moore/",
         "https://chicagoreader.com/performing-arts/theater/theater-review/view-from-the-bridge-two-edge-theater-gwydion-theatre/",
+        "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
+        "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
+        "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
+        "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
         "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
         "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
         "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
@@ -31809,75 +31806,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A View from the Bridge\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A View from the Bridge\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A View from the Bridge\" review chopin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A View from the Bridge Chopin Theatre, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A View from the Bridge Chopin Theatre, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A View from the Bridge Chopin Theatre, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 288,
+        "count": 283,
         "byReason": {
+          "non-review-host": 26,
           "not-http-url": 47,
           "aggregator-internal-nav": 206,
-          "aggregator-section-root": 4,
-          "non-review-host": 29,
-          "census-junk-host": 1,
-          "show-listing-page": 1
+          "aggregator-section-root": 4
         }
       },
       "dedupedVariants": [],
@@ -31890,39 +31828,13 @@
           "reason": "same-title-new-york-run"
         }
       ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://perform.ink/review-view-bridge-goodman-theatre",
-          "host": "perform.ink",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2017-09-23"
-        },
-        {
-          "url": "https://www.timeout.com/chicago/theater/a-view-from-the-bridge-1",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-sydney",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2017-10-02"
-        },
-        {
-          "url": "https://www.hollywoodreporter.com/movies/view-bridge-theater-review-29176",
-          "host": "hollywoodreporter.com",
-          "knownOutletId": "hollywood-reporter",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2010-10-14"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
         {
-          "url": "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
-          "host": "variety.com",
-          "outletId": "variety",
+          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
+          "host": "onstageblog.com",
+          "outletId": "onstage-blog",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -31932,12 +31844,12 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=onstageblog.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
-          "url": "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
-          "host": "singleticket.substack.com",
-          "outletId": "singleticket",
+          "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
+          "host": "nytimes.com",
+          "outletId": "nytimes",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -31947,37 +31859,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
-          "host": "vulture.com",
-          "outletId": "vulture",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        },
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
-          "host": "newyorktheatreguide.com",
-          "outletId": "nytg",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-view-from-the-bridge-regional-2026: https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         },
         {
           "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/",
@@ -31993,28 +31875,58 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "a-view-from-the-bridge-regional-2026: https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama/ is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
-          "url": "https://www.onstageblog.com/reviews/broadway-review-a-view-from-the-bridge",
-          "host": "onstageblog.com",
-          "outletId": "onstage-blog"
-        },
-        {
-          "url": "https://www.nytimes.com/2026/12/14/theater/view-from-the-bridge-review-sam-rockwell.html",
-          "host": "nytimes.com",
-          "outletId": "nytimes"
         },
         {
           "url": "https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama",
           "host": "newyorktheater.me",
-          "outletId": "nyt-theater"
+          "outletId": "nyt-theater",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://newyorktheater.me/2026/12/13/a-view-of-the-bridge-review-at-la-mama is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
         },
         {
           "url": "https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge",
           "host": "singleticket.substack.com",
+          "outletId": "singleticket",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": true,
+          "conflictReason": "cross-show-url-owned",
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-view-from-the-bridge-regional-2026: https://singleticket.substack.com/p/theater-review-a-view-from-the-bridge is already owned by a-view-from-the-bridge-off-broadway-2026 — one of the two is contaminated. Inspect data/review-texts/a-view-from-the-bridge-off-broadway-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
+        }
+      ],
+      "ingestSkippedByCap": [
+        {
+          "url": "https://singleticket.substack.com/theater-review-a-view-from-the-bridge",
+          "host": "singleticket.substack.com",
           "outletId": "singleticket"
+        },
+        {
+          "url": "https://variety.com/legit/reviews/a-view-from-the-bridge-4-1200459977",
+          "host": "variety.com",
+          "outletId": "variety"
+        },
+        {
+          "url": "https://www.vulture.com/article/review-a-view-from-the-bridge-can-still-knock-you-cold.html",
+          "host": "vulture.com",
+          "outletId": "vulture"
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/a-view-from-the-bridge-off-broadway-review-sam-rockwell-alfred-molina-carla-gugino",
+          "host": "newyorktheatreguide.com",
+          "outletId": "nytg"
         }
       ],
       "censusVerdict": {
@@ -32175,27 +32087,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://perform.ink/review-view-bridge-goodman-theatre",
-            "host": "perform.ink",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.timeout.com/chicago/theater/a-view-from-the-bridge-1",
-            "host": "timeout.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.hollywoodreporter.com/movies/view-bridge-theater-review-29176",
-            "host": "hollywoodreporter.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-23T16:51:18.838Z"
+      "computedAt": "2026-12-24T04:55:36.731Z"
     },
     {
       "showId": "a-view-from-the-bridge-tron-regional-2025",
@@ -111382,7 +111278,7 @@
       "showId": "christmas-carol-goes-wrong-west-end-2026",
       "title": "Christmas Carol Goes Wrong",
       "openingDate": null,
-      "status": "previews",
+      "status": "open",
       "category": "west-end",
       "previewsStartDate": "2026-12-18",
       "priorRuns": [
@@ -111422,7 +111318,7 @@
         "https://www.telegraph.co.uk/theatre/what-to-see/christmas-carol-goes-wrong-mischief-review/"
       ],
       "dirFiles": 29,
-      "dirClean": 5,
+      "dirClean": 6,
       "inReviewsJson": 17,
       "missing": [
         {
@@ -111432,17 +111328,6 @@
           "publishDate": "2025-12-04",
           "priorRun": true,
           "priorRunSource": "pending-file-date:2025-12-04",
-          "sources": [
-            {
-              "source": "cross-show-url-drop",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
-          "host": "thestage.co.uk",
-          "knownOutletId": "thestage",
           "sources": [
             {
               "source": "cross-show-url-drop",
@@ -112082,7 +111967,7 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
+          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
           "host": "thestage.co.uk",
           "outletId": "thestage",
           "provisional": false,
@@ -112097,26 +111982,11 @@
           "reason": null
         },
         {
-          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
-          "host": "thestage.co.uk",
-          "outletId": "thestage",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 6 cookies for thestage.co.uk from bundle\n⚠️  Cookie-plain fetch failed: HTTP 429\nScore-only fallback refused: show title \"Christmas Carol Goes Wrong\" not found in page HTML — cannot verify this is the right show without body text."
-        },
-        {
           "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
           "host": "thestage.co.uk",
           "outletId": "thestage",
           "provisional": false,
-          "ok": false,
+          "ok": true,
           "noop": false,
           "conflict": false,
           "conflictReason": null,
@@ -112124,20 +111994,13 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 6 cookies for thestage.co.uk from bundle\n⚠️  Cookie-plain fetch failed: HTTP 429\nScore-only fallback refused: show title \"Christmas Carol Goes Wrong\" not found in page HTML — cannot verify this is the right show without body text."
+          "reason": null
         }
       ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "thestage",
-            "outlet": "thestage",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull"
-          },
           {
             "outletId": "thestage",
             "outlet": "thestage",
@@ -112233,17 +112096,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T02:40:35.844Z"
+          },
+          {
             "url": "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
             "outletId": "thestage.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-18T11:24:03.405Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
-            "outletId": "thestage",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-23T02:40:35.844Z"
           },
           {
             "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
@@ -112342,7 +112204,7 @@
         "liveCount": 1,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-24T00:52:18.171Z"
+      "computedAt": "2026-12-24T04:55:36.731Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -198903,22 +198765,23 @@
         "https://www.theaterscene.net/musicals/broadway/galileo-2/samuel-l-leiter/",
         "https://pagesonstages.com/2026/12/19/galileo/",
         "https://www.interestedbystander.com/2026/12/new-musicals-recap-galileo-proves-earth.html",
+        "https://www.nytimes.com/2026/12/03/theater/raul-esparza-galileo-broadway.html",
+        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review",
         "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza",
+        "https://variety.com/reviews/galileo-musical-review-berkeley-rep-1236007154",
+        "https://1minutecritic.com/galileo-broadway-raul-esparza-review",
         "https://1minutecritic.substack.com/p/galileo-broadway-massive-flop-one-star",
         "https://www.vulture.com/article/theater-review-galileo-musical-esparza",
         "https://theaterscene.com/reviews/galileo/",
-        "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review",
         "https://www.wsj.com/articles/galileo-review-astronomically-flawed-aad8acce",
-        "https://1minutecritic.com/galileo-broadway-raul-esparza-review",
         "https://1minutecritic.substack.com/galileo-broadway-massive-flop-one-star",
         "https://www.yahoo.com/entertainment/tv/reviews/articles/galileo-review-one-worst-broadway-043101630.html",
         "https://us.headtopics.com/news/galileo-broadway-review-ra-l-esparza-led-rock-musical-90512494",
-        "https://variety.com/reviews/galileo-musical-review-berkeley-rep-1236007154",
         "https://www.cnn.com/2026/11/10/science/galileo-broadway-musical"
       ],
-      "dirFiles": 47,
-      "dirClean": 36,
-      "inReviewsJson": 34,
+      "dirFiles": 49,
+      "dirClean": 37,
+      "inReviewsJson": 35,
       "missing": [
         {
           "url": "https://variety.com/reviews/galileo-musical-review-berkeley-rep-1236007154",
@@ -198983,27 +198846,133 @@
           "count": 1
         },
         {
+          "host": "theverdictnyc.wixsite.com",
+          "count": 1
+        },
+        {
           "host": "t2conline.com",
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.nytimes.com/2026/12/03/theater/raul-esparza-galileo-broadway.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nytimes--erik-piepenburg.json",
+              "flag": "wrongShow",
+              "urlInDir": "https://www.nytimes.com/2026/12/03/theater/raul-esparza-galileo-broadway.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongShow"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Galileo\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Galileo\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Galileo\" review shubert",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Galileo\" Strong review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Galileo Shubert Theatre review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Galileo Shubert Theatre review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Galileo Shubert Theatre review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 409,
+        "count": 419,
         "byReason": {
+          "non-review-host": 54,
           "not-http-url": 94,
           "aggregator-internal-nav": 249,
           "aggregator-section-root": 9,
-          "non-review-host": 45,
           "production-database-listing": 9,
           "non-stage-review": 2,
-          "bare-host": 1
+          "bare-host": 1,
+          "show-listing-page": 1
         }
       },
       "dedupedVariants": [
@@ -199217,10 +199186,22 @@
             "firstSeenAt": "2026-12-23T16:51:18.838Z"
           },
           {
+            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T07:38:18.873Z"
+          },
+          {
             "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza",
             "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-12-22T02:17:58.270Z"
+          },
+          {
+            "url": "https://1minutecritic.com/galileo-broadway-raul-esparza-review",
+            "outletId": "1minutecritic.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-08T16:37:21.345Z"
           },
           {
             "url": "https://1minutecritic.substack.com/p/galileo-broadway-massive-flop-one-star",
@@ -199241,22 +199222,10 @@
             "firstSeenAt": "2026-12-06T16:05:06.476Z"
           },
           {
-            "url": "https://culturesauce.com/galileo-musical-raul-esparza-broadway-review",
-            "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T07:38:18.873Z"
-          },
-          {
             "url": "https://www.wsj.com/articles/galileo-review-astronomically-flawed-aad8acce",
             "outletId": "wsj.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T19:47:42.691Z"
-          },
-          {
-            "url": "https://1minutecritic.com/galileo-broadway-raul-esparza-review",
-            "outletId": "1minutecritic.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-08T16:37:21.345Z"
           },
           {
             "url": "https://1minutecritic.substack.com/galileo-broadway-massive-flop-one-star",
@@ -199292,11 +199261,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.nytimes.com/2026/12/03/theater/raul-esparza-galileo-broadway.html",
+            "host": "nytimes.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 26,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-23T16:51:18.838Z"
+      "computedAt": "2026-12-24T04:55:36.731Z"
     },
     {
       "showId": "galileo-berkeley-rep-regional-2024",
@@ -430013,7 +429988,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-24T00:52:18.171Z"
+      "computedAt": "2026-12-24T04:55:36.731Z"
     },
     {
       "showId": "russian-troll-farm-a-workplace-comedy-off-broadway-2024",
@@ -434574,27 +434549,13 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
-        "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
-        "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
         "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
-        "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/"
+        "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review"
       ],
       "dirFiles": 3,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
-        {
-          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
-          "host": "number9reviews.blogspot.com",
-          "knownOutletId": "number9reviews",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
           "host": "timeout.com",
@@ -434687,104 +434648,17 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Scrooge: Cirque Extravaganza\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Scrooge: Cirque Extravaganza\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Scrooge: Cirque Extravaganza\" review excel",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Scrooge: Cirque Extravaganza Excel London review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 6,
-          "ticket-seller-product-page": 1,
-          "no-review-evidence": 2,
-          "show-hub": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
-          "host": "theatrevillage.co.uk",
-          "knownOutletId": "theatre-village",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-10-08"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
-          "host": "number9reviews.blogspot.com",
-          "outletId": "number9reviews",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=number9reviews.blogspot.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
           "host": "timeout.com",
@@ -434805,13 +434679,6 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "number9reviews",
-            "outlet": "number9reviews",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque"
-          },
           {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
@@ -434836,13 +434703,6 @@
             "firstSeenAt": "2026-12-23T07:18:20.710Z"
           },
           {
-            "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
-            "outletId": "number9reviews",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
-            "firstSeenAt": "2026-12-24T03:26:36.818Z"
-          },
-          {
             "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
             "outletId": "timeout-london",
             "state": "IN_FLIGHT",
@@ -434858,17 +434718,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.theatrevillage.co.uk/scrooge-cirque-extravaganza-a-christmas-carol-with-a-circus-twist/",
-            "host": "theatrevillage.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
-        "candidateCount": 4
+        "candidateCount": 3
       },
-      "computedAt": "2026-12-24T03:26:36.818Z"
+      "computedAt": "2026-12-24T04:55:36.731Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -456318,12 +456172,14 @@
         "https://www.theatermania.com/news/review-danya-taymors-very-nice-college-production-of-spring-awakening_1862001/",
         "https://www.theatrely.com/post/an-astonishing-new-spring-awakening-for-today",
         "https://www.talkinbroadway.com/page/ob/12_14_26b.html",
-        "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review",
         "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review",
-        "https://www.vulture.com/review-spring-awakening-revived-theater-studio-seaview",
         "https://www.theguardian.com/stage/dec/spring-awakening-review",
-        "https://www.theguardian.com/stage/2026/dec/spring-awakening-review",
         "https://stageraw.com/spring-awakening-3",
+        "https://www.vogue.com/article/spring-awakening-studio-seaview",
+        "https://stagebuddy.com/theater/theater-review/review-spring-awakening",
+        "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review",
+        "https://www.vulture.com/review-spring-awakening-revived-theater-studio-seaview",
+        "https://www.theguardian.com/stage/2026/dec/spring-awakening-review",
         "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
         "https://www.nytimes.com/theater/spring-awakening-revival-casting",
         "https://castalbumreviews.com/spring-awakening"
@@ -456337,6 +456193,20 @@
           "host": "stageraw.com",
           "knownOutletId": "stage-raw",
           "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-spring-awakening",
+          "host": "stagebuddy.com",
+          "knownOutletId": "stagebuddy",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "sibling-held:spring-awakening-2015",
           "sources": [
             {
               "source": "serp-census",
@@ -456391,30 +456261,140 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.vogue.com/article/spring-awakening-studio-seaview",
+          "host": "vogue.com",
+          "knownOutletId": "vogue",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "vogue--marley-marius.json",
+              "flag": "clean",
+              "urlInDir": "https://www.vogue.com/article/spring-awakening-studio-seaview"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Spring Awakening\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Spring Awakening\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Spring Awakening\" review seaview",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Spring Awakening\" Taymor review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Spring Awakening Studio Seaview review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 8,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 422,
+        "count": 431,
         "byReason": {
+          "non-review-host": 52,
+          "roundup-page": 2,
           "not-http-url": 105,
           "aggregator-internal-nav": 248,
           "aggregator-section-root": 9,
-          "non-review-host": 46,
           "production-database-listing": 9,
           "non-stage-review": 2,
-          "bare-host": 1,
-          "roundup-page": 2
+          "bare-host": 2,
+          "show-listing-page": 1,
+          "stored-date-before-production": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-spring-awakening",
+          "host": "stagebuddy.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.tobyverabercovici.com/review-spring-awakening-a-sin-of-omission",
           "host": "tobyverabercovici.com",
@@ -456459,7 +456439,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -456576,20 +456556,8 @@
             "firstSeenAt": "2026-12-22T02:59:18.023Z"
           },
           {
-            "url": "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T12:55:53.379Z"
-          },
-          {
             "url": "https://culturesauce.com/spring-awakening-danya-taymor-off-broadway-review",
             "outletId": "culturesauce.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-14T17:49:34.458Z"
-          },
-          {
-            "url": "https://www.vulture.com/review-spring-awakening-revived-theater-studio-seaview",
-            "outletId": "vulture.com",
             "state": "live",
             "firstSeenAt": "2026-12-14T17:49:34.458Z"
           },
@@ -456598,6 +456566,18 @@
             "outletId": "theguardian.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T03:01:13.495Z"
+          },
+          {
+            "url": "https://www.nytimes.com/2026/12/17/theater/spring-awakening-review",
+            "outletId": "nytimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T12:55:53.379Z"
+          },
+          {
+            "url": "https://www.vulture.com/review-spring-awakening-revived-theater-studio-seaview",
+            "outletId": "vulture.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-14T17:49:34.458Z"
           },
           {
             "url": "https://www.theguardian.com/stage/2026/dec/spring-awakening-review",
@@ -456635,11 +456615,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.vogue.com/article/spring-awakening-studio-seaview",
+            "host": "vogue.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-23T16:51:18.838Z"
+      "computedAt": "2026-12-24T04:55:36.731Z"
     },
     {
       "showId": "spring-dances-2026-off-broadway-2026",
@@ -548973,73 +548959,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Nutcracker And The Mouse King\" review soho",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 6,
-          "venue-production-page": 1,
-          "event-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -549061,7 +548986,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-24T03:26:36.818Z"
+      "computedAt": "2026-12-24T04:55:36.731Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -549109,74 +549034,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Nutcracker Suite: Dorrance Dance\" review skirball",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 5,
-          "aggregator-internal-nav": 2,
-          "ticketing-listing": 1,
-          "news-roundup-site": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -549254,7 +549117,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-24T03:26:36.818Z"
+      "computedAt": "2026-12-24T04:55:36.731Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -640731,25 +640594,19 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-24T04:03:19.206Z",
+    "at": "2026-12-24T04:55:36.731Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "souvenir-regional-2026",
-      "the-secret-garden-regional-2026",
-      "the-jungle-book-west-end-2026",
-      "cinderella-buttons-undone-off-west-end-2026",
-      "elf-the-musical-melbourne-regional-2026"
+      "a-view-from-the-bridge-regional-2026",
+      "galileo-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "jack-and-the-beanstalk-off-west-end-2026",
-      "club-nvrlnd-off-west-end-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "souvenir-regional-2026",
-      "computedAt": "2026-12-23T15:34:17.202Z",
-      "ageHours": 12.2
+      "showId": "a-view-from-the-bridge-regional-2026",
+      "computedAt": "2026-12-23T16:51:18.838Z",
+      "ageHours": 12
     },
     "oldestDueRowAfterRun": null
   }
