@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-23T17:26:11.679Z",
+  "generatedAt": "2026-12-24T00:26:58.298Z",
   "window": {
-    "since": "2026-12-17",
-    "until": "2026-12-23"
+    "since": "2026-12-18",
+    "until": "2026-12-24"
   },
   "bannerText": "Spend guard audit (last 7 days): 0 defect(s), 1 cap drift(s).",
   "items": [
@@ -12,7 +12,7 @@
     },
     {
       "title": "bd-circuit-breaker-web_unlocker2",
-      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 2062"
+      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 2034"
     },
     {
       "title": "sb-circuit-breaker",
@@ -53,7 +53,7 @@
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 62,
+        "median14d": 50,
         "drift": false,
         "note": null
       }
@@ -80,7 +80,7 @@
         "source": "opening-window-reserve",
         "from": "trip-row",
         "currentZero": false,
-        "median14d": 2062,
+        "median14d": 2034,
         "drift": true,
         "note": null
       }
@@ -161,17 +161,13 @@
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 86552,
+        "median14d": 84559,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-12-10": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-12-11": {
       "partial": false,
       "guards": {}
@@ -221,14 +217,18 @@
       "guards": {}
     },
     "2026-12-23": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-24": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-17",
-      "untilDay": "2026-12-23",
+      "sinceDay": "2026-12-18",
+      "untilDay": "2026-12-24",
       "days": 7
     },
     "providers": {
