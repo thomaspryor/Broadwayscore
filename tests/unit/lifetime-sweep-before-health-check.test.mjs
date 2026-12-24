@@ -57,3 +57,15 @@ test('the sweep commit stages only the five sweep files; files written later rid
   }
   assert.ok(at(bulk) > at('wrong-article LLM adjudication (Opus, capped)'), 'bulk commit follows the adjudication step');
 });
+
+test('the sweep commit precedes every step that leaves uncommitted audit files, and cannot block the health check', () => {
+  // A push-with-retry.sh API fallback runs `git reset --hard`, wiping dirty files (BRO-472, BRO-4521).
+  // Affiliate monitor is the first step after Install dependencies that writes a file the digest commit stages later.
+  assert.ok(at(COMMIT) < at('Affiliate health monitor'), 'commit must come before the first uncommitted-writer step');
+  assert.ok(text.indexOf('- name: Install dependencies') < at(SWEEPS[0]), 'sweeps need installed dependencies');
+  assert.match(bodyOf(COMMIT), /continue-on-error: true/, 'a failed snapshot push must not skip Run health check');
+  for (const s of SWEEPS) {
+    assert.match(bodyOf(s), /if: always\(\)/, `${s} keeps if: always()`);
+    assert.match(bodyOf(s), /continue-on-error: true/, `${s} keeps continue-on-error`);
+  }
+});
