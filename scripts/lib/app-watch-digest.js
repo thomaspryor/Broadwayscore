@@ -1,0 +1,147 @@
+'use strict';
+/**
+ * app-watch-digest.js (BRO-9871): the iPhone app section of the morning digest.
+ *
+ * Tom (Dec 24 2026), after 7 app alert emails in 6 days, none needing him: "I don't need such
+ * frequent alerts. And I'd want to know that they're already handled too." So app-health-watch.js
+ * no longer emails each alert. It still files a card and starts a worker at once; this section
+ * lists each alert once a day with what was done about it.
+ *
+ * The cards are the record: their state says what is happening, and the worker's INBOX-RESOLUTION
+ * line says what it found. Reviews and star counts have no card; the watcher leaves those in the
+ * state file it keeps in the Actions cache, which the digest only reads.
+ *
+ * Node built-ins only (the digest and the watcher both run without npm ci).
+ */
+const { isTerminalStateType } = require('./linear-state-types.js');
+const { dropOwnerAsks } = require('./inbox-check-handoff.js');
+const { resolutionText } = require('./app-health-watch.js');
+
+const CARD_MARKER = 'inbox-review-key: inbox-review:issue:app-watch-';
+const DRILL_MARKER = `${CARD_MARKER}drill-`;
+const LINEAR_ISSUE_URL = 'https://linear.app/broadway-scorecard/issue/';
+const LATE_AFTER_MS = 48 * 3600e3;
+const FALLBACK_WINDOW_MS = 26 * 3600e3;
+const MAX_SHOWN = 6;
+
+// inbox-review.js reads the digest the next day; it cuts this section out so handled app alerts
+// are never filed again as new problems. The text cut covers a copy that lost the comments.
+const START = '<!--app-watch:start-->';
+const END = '<!--app-watch:end-->';
+const HEADING = 'iPhone app';
+const FOOTER = 'App alerts are checked about every hour. You get an email right away only if 3 or more people have crashes within a day.';
+const stripOwnSection = (html) => String(html || '').replace(/<!--app-watch:start-->[\s\S]*?<!--app-watch:end-->/g, '');
+function stripOwnText(text) {
+  const footer = FOOTER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
+  return String(text || '').replace(new RegExp(`(^|\\n)${HEADING}\\n(?:[^\\n]*\\n){0,80}?${footer}`, 'g'), '$1');
+}
+
+/** When the newest real morning digest went out (ms), or null. rows: Resend's sent list. PURE. */
+function lastDigestMs(rows) {
+  const times = (rows || []).filter((e) => /^Morning digest/.test(String(e && e.subject)))
+    .map((e) => Date.parse(String(e.created_at).trim().replace(' ', 'T').replace(/\+00$/, 'Z'))).filter(Number.isFinite);
+  return times.length ? Math.max(...times) : null;
+}
+
+/** The alerts to show: every open one, and those closed since the last digest. PURE. */
+function alertsToShow(cards, { sinceMs }) {
+  return (cards || []).filter((c) => !String(c.description || '').includes(DRILL_MARKER)).map((c) => {
+    const type = c.state && c.state.type;
+    const closedAt = c.completedAt || c.canceledAt || c.createdAt; // Linear sets neither on a duplicate
+    return {
+      id: c.identifier,
+      what: (/iOS app watch: (.+?)(?: \(\d{4}-\d\d-\d\d \d\d:\d\d UTC\))?$/.exec(String(c.title || '')) || [])[1] || 'an app alert',
+      at: c.createdAt, state: type, closedAt, open: !isTerminalStateType(type),
+    };
+  }).filter((a) => a.open || Date.parse(a.closedAt) > sinceMs)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+
+/**
+ * Everything the section needs. state: the watcher's saved state, or null. Throws when Linear
+ * can't be read; a failed Resend read only widens nothing and falls back to the last 26 hours.
+ */
+async function fetchAppWatch({ linear, sentRows = async () => [], state = null, now = new Date() }) {
+  let last = null;
+  try { last = lastDigestMs(await sentRows()); } catch { /* fallback window below */ }
+  const sinceMs = last || now.getTime() - FALLBACK_WINDOW_MS;
+  const alerts = alertsToShow(await linear.listIssuesByProvenance({ since: '-P30D', descriptionMarkers: [CARD_MARKER] }), { sinceMs });
+  const closed = alerts.filter((a) => !a.open).map((a) => a.id);
+  const comments = closed.length ? await linear.listIssueComments(closed) : new Map();
+  for (const a of alerts) a.answer = a.open ? '' : resolutionText(comments.get(a.id));
+  return {
+    alerts,
+    unfiled: ((state && state.unfiled) || []).map((u) => ({ what: (u.card && u.card.what) || 'an app alert' })),
+    news: ((state && state.news) || []).filter((n) => n && Date.parse(n.at) > sinceMs),
+  };
+}
+
+const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const etWhen = (d) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(d));
+const clean = (s, max) => {
+  const t = dropOwnerAsks(s).replace(/\s*\bBRO-\d+\b/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max - 3).replace(/\s+\S*$/, '')}...` : t;
+};
+
+/** What is happening with one alert, in Tom's words. PURE. */
+function statusOf(a, now) {
+  if (a.state === 'completed') return a.answer ? { done: true, word: 'Handled' } : { done: true, word: 'Closed, with no written answer' };
+  if (a.state === 'duplicate') return { done: true, word: 'Same as a problem already being worked on' };
+  if (!a.open) return { done: true, word: 'Closed without a fix' };
+  const late = now.getTime() - Date.parse(a.at) > LATE_AFTER_MS ? '. It is taking longer than it should' : '';
+  if (a.state === 'started') return { done: false, word: `Claude is looking into it now${late}` };
+  if (a.state === 'backlog') return { done: false, word: `Paused for now${late}` };
+  return { done: false, word: `Next in line for Claude${late}` };
+}
+
+function summaryLine(alerts, unfiled, now) {
+  const total = alerts.length + unfiled.length;
+  const done = alerts.filter((a) => statusOf(a, now).word === 'Handled').length;
+  const how = done === total ? (total === 1 ? 'already handled' : total === 2 ? 'both already handled' : 'all already handled')
+    : done === 0 ? (total === 1 ? 'not finished yet' : 'none finished yet') : `${done} already handled`;
+  return `${total} alert${total === 1 ? '' : 's'}, ${how}. Nothing for you to do.`;
+}
+
+/**
+ * The section, or '' when there is nothing to say. data undefined = not fetched (renders
+ * nothing); readFailed = one plain line. PURE.
+ */
+function renderAppWatchBlock(data, { esc, now = new Date(), readFailed = false, compact = false } = {}) {
+  const P = (t, style = '') => `<p style="font-size:14px;margin:0 0 8px;${style}">${t}</p>`;
+  const H = `<p style="font-size:16px;font-weight:700;margin:18px 0 6px;">${HEADING}</p>`;
+  const wrap = (rows) => [START, H, ...rows, P(esc(FOOTER), 'color:#666;font-size:13px;'), END].join('\n');
+  if (readFailed) return wrap([P(esc("I couldn't load the app alerts today. Fixes for them still start on their own."), 'color:#666;')]);
+  if (!data) return '';
+  const { alerts = [], unfiled = [], news = [] } = data;
+  if (!alerts.length && !unfiled.length && !news.length) return '';
+  const rows = [];
+  if (alerts.length || unfiled.length) rows.push(P(esc(summaryLine(alerts, unfiled, now))));
+  if (!compact) {
+    const items = alerts.slice(0, MAX_SHOWN).map((a) => {
+      const s = statusOf(a, now);
+      const color = s.word === 'Handled' ? '#15803d' : '#92400e';
+      return `<b>${esc(upper(a.what))}</b> <span style="color:#666;">${esc(etWhen(a.at))} ET</span><br>`
+        + `<span style="color:${color};font-weight:600;">${s.word === 'Handled' ? '&#10003; ' : ''}${esc(s.word)}.</span>`
+        + `${a.answer ? ` ${esc(clean(a.answer, 420))}` : ''} <a href="${esc(LINEAR_ISSUE_URL + a.id)}" style="color:#1d4ed8;">Details</a>`;
+    });
+    items.push(...unfiled.map((u) => `<b>${esc(upper(u.what))}</b><br><span style="color:#92400e;font-weight:600;">Claude couldn't start on this yet; it tries again every hour.</span>`));
+    for (const n of news) {
+      if (n.uninvestigated) items.push(`<b>${esc(upper(n.uninvestigated))}</b> <span style="color:#666;">${esc(etWhen(n.at))} ET</span><br><span style="color:#92400e;font-weight:600;">Not looked into: automatic investigations are switched off.</span>`);
+      for (const r of n.reviews || []) {
+        const k = Math.max(0, Math.min(5, Number(r.rating) || 0));
+        items.push(`<b>New App Store review</b> <span style="color:#b8860b;">${'★'.repeat(k)}${'☆'.repeat(5 - k)}</span><br><b>${esc(clean(r.title, 100))}</b> ${esc(String(r.body || '').replace(/\s+/g, ' ').trim().slice(0, 400))} <span style="color:#666;">(${esc(String(r.country || '').toUpperCase())} store)</span>`);
+      }
+    }
+    if (items.length) rows.push(`<ul style="font-size:14px;margin:0 0 10px;padding-left:18px;">${items.map((i) => `<li style="margin:0 0 10px;">${i}</li>`).join('')}</ul>`);
+    if (alerts.length > MAX_SHOWN) rows.push(P(esc(`And ${alerts.length - MAX_SHOWN} older alerts.`), 'color:#444;'));
+  }
+  // Several changes since the last digest read as one: first count to latest count.
+  const ratings = news.map((n) => n.rating).filter(Boolean);
+  if (ratings.length) {
+    const to = ratings[ratings.length - 1];
+    rows.push(P(esc(`App Store star ratings: ${ratings[0].from} before, ${to.to} now${to.average ? `, average ${Number(to.average).toFixed(1)} stars` : ''}.`)));
+  }
+  return rows.length ? wrap(rows) : '';
+}
+
+module.exports = { CARD_MARKER, START, END, FOOTER, stripOwnSection, stripOwnText, lastDigestMs, alertsToShow, fetchAppWatch, statusOf, renderAppWatchBlock };

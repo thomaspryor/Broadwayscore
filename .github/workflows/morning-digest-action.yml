@@ -185,6 +185,17 @@ jobs:
           key: digest-board-snapshot-${{ github.run_id }}
           restore-keys: digest-board-snapshot-
 
+      # hygiene-cache-runid-ok: read-only restore of app-health-watch.yml's rolling state file; that workflow is its only writer
+      # BRO-9871: new App Store reviews and star counts for the digest's "iPhone app" section. A miss only leaves those out.
+      - name: Restore the app watcher's memory
+        if: (github.event_name == 'schedule' && steps.gate.outputs.go == 'true') || (github.event_name == 'workflow_run' && steps.precheck.outputs.go == 'true') || (github.event_name == 'workflow_dispatch' && inputs.send)
+        continue-on-error: true
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: app-watch-state.json
+          key: app-watch-state-digest-read-${{ github.run_id }}
+          restore-keys: app-watch-state-
+
       - name: Send the digest to the owner
         if: (github.event_name == 'schedule' && steps.gate.outputs.go == 'true') || (github.event_name == 'workflow_run' && steps.precheck.outputs.go == 'true') || (github.event_name == 'workflow_dispatch' && inputs.send)
         # lint-allow-swallow: not swallowed; '|| status=$?' keeps the exit code, exit 3 (already sent today) is mapped to green below, everything else exits with it

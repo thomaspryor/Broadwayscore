@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * app-health-watch.js (BRO-9582): every 30 min, email Tom about iOS app
- * crashes, app errors, analytics going quiet, and new App Store reviews.
+ * app-health-watch.js (BRO-9582): watches for iOS app crashes, app
+ * errors, analytics going quiet, and new App Store reviews.
  * Decisions live in scripts/lib/app-health-watch.js.
  *
  * State (what was already reported) is a small JSON file the workflow keeps in
  * the Actions cache: --state=<path>. A missing file means first run.
  *
  * Usage:
- *   node scripts/app-health-watch.js --state=app-watch-state.json        # live: emails Tom
+ *   node scripts/app-health-watch.js --state=app-watch-state.json        # live
  *   node scripts/app-health-watch.js --dry-run [--state=...]             # prints counts, sends nothing
- *   node scripts/app-health-watch.js --dry-run --print-email             # local only: prints the email HTML
+ *   node scripts/app-health-watch.js --dry-run --print-card              # local only: prints the investigation card
  *
- * A problem alert also files one investigation card, wakes a board worker, and
- * later emails Tom that worker's answer (BRO-9837). --drill runs only that part,
+ * A problem files one investigation card and wakes a board worker at once (BRO-9837).
+ * Tom sees each alert and its answer in the next morning digest, never one email
+ * per alert (BRO-9871). The one exception, 3+ people crashing within a day, emails
+ * him right away, at most once a day. --drill runs only that part,
  * with a practice card (needs --state). Off switch: APP_WATCH_INVESTIGATE=false.
  *
  * Env: POSTHOG_PERSONAL_API_KEY, SENTRY_AUTH_TOKEN (+ SENTRY_ORG), RESEND_API_KEY, OWNER_EMAIL,
@@ -172,42 +174,37 @@ async function wake(inv, nowIso) {
   log(`investigation ${inv.id}: ${w.requested ? 'worker started' : `worker not started (${w.why})`}`);
 }
 
-/** Open investigations: email answers, wake again when nobody took one. */
+/** Open investigations: forget the closed ones, wake again when nobody took one. */
 async function followUp(state, nowIso) {
   const list = state.investigations || [];
   if (!list.length || !process.env.LINEAR_API_KEY) return;
   const linear = require('./lib/linear-client.js');
-  const { isTerminalStateType } = require('./lib/linear-state-types.js');
   const cards = {};
   for (const inv of list) {
     try {
       const issue = await linear.getIssue(inv.id);
-      if (!issue || !issue.state) continue;
-      const stateType = issue.state.type;
-      const resolution = isTerminalStateType(stateType) ? L.resolutionText((await linear.listIssueComments([inv.id])).get(inv.id)) : '';
-      cards[inv.id] = { stateType, resolution };
+      if (issue && issue.state) cards[inv.id] = { stateType: issue.state.type };
     } catch (e) { log(`investigation ${inv.id}: could not read (${e.message})`); }
   }
   const act = L.investigationActions(list, cards, Date.parse(nowIso));
-  log(`investigations: ${list.length} open, ${act.answered.length} answered, ${act.rewake.length} to wake again, ${act.late.length} late`);
+  log(`investigations: ${list.length} open, ${act.closed.length} closed, ${act.rewake.length} to wake again`);
   if (DRY) return;
   for (const inv of INVESTIGATE ? act.rewake : []) await wake(inv, nowIso);
-  const email = L.buildAnswerEmail(act);
-  if (email) {
-    await send(email, 'app-watch-answer', nowIso);
-    for (const inv of act.late) inv.lateTold = nowIso;
-  }
   state.investigations = act.open;
 }
 
-async function send(email, keyPrefix, nowIso) {
-  const { sendOwnerEmail } = require('./lib/owner-email-send');
+const EMERGENCY_KEY = 'app:crashing-now';
+/** Several people crashing on one day: the only thing here that emails Tom at once. */
+async function sendEmergency({ people, status, nowIso }) {
+  // Same allowlist as every other page; taking the key off it switches this email off.
+  if (!require('./lib/page-worthy-alerts.js').isPageWorthy(EMERGENCY_KEY)) { log('emergency email is switched off'); return; }
   const to = process.env.OWNER_EMAIL;
   if (!to) throw new Error('OWNER_EMAIL not set');
-  const { id } = await sendOwnerEmail({ fromName: 'BWSC App Watch', subject: email.subject, html: email.html, to, keyPrefix, weekKey: nowIso.slice(0, 10), payloadHash: hashOf(email.ids) });
-  log(`emailed Tom (${id})`);
+  const { sendOwnerEmail } = require('./lib/owner-email-send');
+  const { id } = await sendOwnerEmail({ fromName: 'BWSC App Watch', ...L.buildEmergencyEmail({ people, status }), to, keyPrefix: 'app-crashing', weekKey: nowIso.slice(0, 10) });
+  log(`emailed Tom: ${people} people crashed within a day (${id})`);
 }
-const hashOf = (ids) => require('crypto').createHash('sha1').update(ids.join('|')).digest('hex').slice(0, 12);
+
 const saveState = (state) => { if (STATE_PATH && !DRY) fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2)); };
 
 /** Reviews from every storefront, and how many feeds actually answered. */
@@ -248,6 +245,7 @@ async function main() {
   const state = { ...(prev || {}), lastRunAt: nowIso };
   const found = { crashes: [], frozen: [], quiet: null, sentryFresh: [], sentrySpikes: [], sentryUrl: '', reviews: [], rating: null, blind: [] };
   const failed = { posthog: false, sentry: false, apple: false };
+  let emergency = 0; // people, when enough of them crashed within a day
   if (DRILL) {
     if (!INVESTIGATE || !STATE_PATH) throw new Error('--drill needs --state and investigations switched on');
     const key = `app-watch-drill-${now}`;
@@ -258,7 +256,7 @@ async function main() {
     saveState(state);
     return;
   }
-  const after = []; // state changes that only stick once the email went out
+  const after = []; // state changes that only stick once the findings are filed (or queued in state)
 
   if (process.env.POSTHOG_PERSONAL_API_KEY) {
     try {
@@ -275,6 +273,11 @@ async function main() {
       found.frozen = sorted.frozen;
       if (found.frozen.length) after.push(() => { state.handClosed = []; });
       found.crashes = L.crashesToSend(sorted.report, seen, prev?.crashSeen ? prev?.lastCrashEmailAt : null, now);
+      state.recentCrashers = L.recentCrashers(prev?.recentCrashers, judged, now);
+      if (L.isEmergency(state.recentCrashers, prev?.emergencyAt, now)) {
+        emergency = state.recentCrashers.length;
+        found.crashes = sorted.report.filter((c) => !seen.includes(c.id)); // no 3h wait for these
+      }
       delete state.crashWatermark;
       if (found.crashes.length) {
         after.push(() => {
@@ -327,61 +330,62 @@ async function main() {
   found.blind = blind.names;
   if (blind.keys.length) after.push(() => { state.blindToldAt = { ...(prev?.blindToldAt || {}), ...Object.fromEntries(blind.keys.map((k) => [k, nowIso])) }; });
 
-  let email = L.buildAlertEmail(found);
-  if (!email) log('nothing to report');
-  else if (DRY) {
-    log(`DRY RUN: would email (${email.ids.length} findings)${INVESTIGATE && L.hasProblem(L.problemsIn(found)) ? ' and start an investigation' : ''}`);
-    if (flag('print-email')) {
-      console.log(email.subject); console.log(email.html);
-      if (L.hasProblem(L.problemsIn(found))) console.log(L.buildInvestigationCard({ found, key: 'app-watch-preview', nowIso }));
-    }
-  } else {
-    if (INVESTIGATE && L.hasProblem(L.problemsIn(found))) {
-      const hash = hashOf(L.problemIds(found));
-      const key = `app-watch-${nowIso.slice(0, 10)}-${hash}`;
-      const known = [...(state.investigations || []), ...(state.unfiled || [])].find((i) => i.key.endsWith(`-${hash}`));
-      let status = known && known.wokenAt ? 'started' : 'queued';
-      if (!known) {
-        const card = L.buildInvestigationCard({ found, key, nowIso });
-        try {
-          const inv = await startInvestigation({ card, key, nowIso });
-          state.investigations = [...(state.investigations || []), inv];
-          status = inv.wokenAt ? 'started' : 'queued';
-        } catch (e) {
-          log(`investigation not filed: ${e.message}`);
-          state.unfiled = [...(state.unfiled || []), { key, card }].slice(-10);
-          status = 'failed';
-        }
-        saveState(state); // before the email: a failed send must not file or wake twice
-      } else if (!known.id) status = 'failed';
-      email = L.buildAlertEmail({ ...found, investigation: status });
-    }
-    try {
-      await send(email, 'app-watch', nowIso);
-      for (const fn of after) fn();
-    } catch (e) {
-      // Keep what was learned (failure streaks, quiet sources); the findings stay
-      // unreported and go out on the next run. Red run reaches the digest.
-      saveState(state);
-      throw new Error(`email not sent: ${e.message}`);
-    }
+  const problem = L.hasProblem(L.problemsIn(found));
+  // Overwritten below when this run files something; a retried emergency email reads what is open.
+  let status = !INVESTIGATE ? 'failed' : (state.investigations || []).some((i) => i.wokenAt) ? 'started' : 'queued';
+  if (DRY) {
+    log(`DRY RUN: ${problem ? `would start an investigation (${L.problemIds(found).length} findings)` : 'no problems'}; ${found.reviews.length} reviews${found.rating ? ' and a star count change' : ''} for the digest; ${emergency ? `would email Tom now (${emergency} people)` : 'no emergency email'}`);
+    if (flag('print-card') && problem) console.log(L.buildInvestigationCard({ found, key: 'app-watch-preview', nowIso }));
+    return;
   }
-  saveState(state);
+  if (problem && INVESTIGATE) {
+    const hash = L.hashOf(L.problemIds(found));
+    const key = `app-watch-${nowIso.slice(0, 10)}-${hash}`;
+    const known = [...(state.investigations || []), ...(state.unfiled || [])].find((i) => i.key.endsWith(`-${hash}`));
+    if (!known) {
+      const card = L.buildInvestigationCard({ found, key, nowIso });
+      try {
+        const inv = await startInvestigation({ card, key, nowIso });
+        state.investigations = [...(state.investigations || []), inv];
+        status = inv.wokenAt ? 'started' : 'queued';
+      } catch (e) {
+        log(`investigation not filed: ${e.message}`);
+        state.unfiled = [...(state.unfiled || []), { key, card, tries: 1 }].slice(-10);
+        status = 'failed';
+      }
+    } else status = known.wokenAt ? 'started' : known.id ? 'queued' : 'failed';
+  } else if (!problem) log('no problems');
+  // Investigations switched off: the digest still has to say the alert happened.
+  const uninvestigated = problem && !INVESTIGATE ? L.problemWords(L.problemsIn(found)) : '';
+  state.news = L.addNews(prev?.news, { ...found, uninvestigated }, nowIso);
+  for (const fn of after) fn();
+  saveState(state); // before the email: a failed send must not file or wake twice
 
-  // Alerts whose card could not be filed last time, then answers for the open ones.
-  for (const u of DRY || !INVESTIGATE ? [] : (prev?.unfiled || [])) {
+  let emergencyError = null;
+  if (emergency) {
+    try { await sendEmergency({ people: emergency, status, nowIso }); state.emergencyAt = nowIso; saveState(state); }
+    catch (e) { emergencyError = e; } // emergencyAt stays unset, so the next run tries again
+  }
+
+  // Alerts whose card could not be filed last time, then the open ones.
+  for (const u of !INVESTIGATE ? [] : (prev?.unfiled || [])) {
     try {
       const inv = await startInvestigation({ card: u.card, key: u.key, nowIso });
       state.investigations = [...(state.investigations || []), inv];
       state.unfiled = state.unfiled.filter((x) => x.key !== u.key);
       saveState(state);
-    } catch (e) { log(`investigation still not filed: ${e.message}`); }
+    } catch (e) {
+      log(`investigation still not filed: ${e.message}`);
+      state.unfiled = state.unfiled.map((x) => (x.key === u.key ? { ...x, tries: (x.tries || 1) + 1 } : x));
+    }
   }
   let followUpError = null;
   try { await followUp(state, nowIso); } catch (e) { followUpError = e; }
-
   saveState(state);
-  if (followUpError) throw new Error(`answer email not sent: ${followUpError.message}`);
+  if (followUpError) throw followUpError;
+  if (emergencyError) throw new Error(`emergency email not sent: ${emergencyError.message}`);
+  const stuck = (state.unfiled || []).filter((u) => (u.tries || 1) >= L.FAIL_RED_AFTER);
+  if (stuck.length) throw new Error(`${stuck.length} alert(s) could not be filed for ${L.FAIL_RED_AFTER}+ runs`);
   const red = Object.entries(state.failStreaks).filter(([, n]) => n >= L.FAIL_RED_AFTER);
   if (red.length) {
     // State is saved; a red run reaches the failure notifier (digest, not Tom's inbox).
