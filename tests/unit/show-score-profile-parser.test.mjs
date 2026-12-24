@@ -18,6 +18,7 @@ import {
   scoreToRating,
   venueHintIsMarket,
   cleanVenueHint,
+  parseVenueHint,
   decodeEntities,
 } from '../../supabase/functions/show-score-proxy/parser.mjs';
 
@@ -139,5 +140,22 @@ describe('parsePageCount', () => {
 describe('decodeEntities', () => {
   it('decodes the entity set Show Score emits in attribute values', () => {
     assert.strictEqual(decodeEntities('&quot;a&quot; &amp; &#39;b&#39; &lt;c&gt;'), `"a" & 'b' <c>`);
+  });
+});
+
+describe('parseVenueHint (BRO-9879)', () => {
+  it('reads market and year instead of calling "Broadway" a venue', () => {
+    assert.deepStrictEqual(parseVenueHint('Broadway 2022'), { venue: null, market: 'broadway', productionYear: 2022 });
+    assert.deepStrictEqual(parseVenueHint('West End'), { venue: null, market: 'west-end', productionYear: null });
+    assert.deepStrictEqual(parseVenueHint('Off-Broadway'), { venue: null, market: 'off-broadway', productionYear: null });
+  });
+  it('keeps a real theater as the venue, with its year', () => {
+    assert.deepStrictEqual(parseVenueHint('Minetta Lane Theatre | 2024 Production'), { venue: 'Minetta Lane Theatre', market: null, productionYear: 2024 });
+    assert.deepStrictEqual(parseVenueHint(null), { venue: null, market: null, productionYear: null });
+  });
+  it('drops the "- Draft" marker so the title still parses', () => {
+    const r = parseProfileHtml(tile({ score: '90', showtitle: 'The Choir of Man (West End) - Draft' })).reviews[0];
+    assert.strictEqual(r.title, 'The Choir of Man');
+    assert.strictEqual(r.venueHint, 'West End');
   });
 });

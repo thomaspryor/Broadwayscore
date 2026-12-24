@@ -39,7 +39,7 @@ const { validateSeason, getSeasonDates, isDateInSeason } = require('./lib/we-sea
 const { normalizeTitle } = require('./lib/title-match');
 const { venuesMatch } = require('./lib/deduplication');
 const { buildVenueTitlePool, findExactDuplicate, findSubtitleDuplicateTitle } = require('./lib/venue-title-dedup-pool');
-const { venueFamily, signalMatchesListing, decideWeHistoricalPromotion, isWeHistoricalVenue } = require('./lib/we-historical-corroboration');
+const { venueFamily, signalMatchesListing, audienceSignal, decideWeHistoricalPromotion, isWeHistoricalVenue } = require('./lib/we-historical-corroboration');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = `discover-historical-shows-we.js — List West End productions for a season that are not in shows.json. Writes candidates only.
@@ -65,6 +65,11 @@ function loadShows() {
   const data = JSON.parse(fs.readFileSync(SHOWS_PATH, 'utf8'));
   const shows = data.shows || data;
   return Array.isArray(shows) ? shows : Object.values(shows);
+}
+
+/** Diary catalogue rows; [] without the private data checkout (discovery still runs on the other signals). */
+function loadDiaryShows() {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'diary-shows.json'), 'utf8')).shows || []; } catch { return []; }
 }
 
 const isoDay = d => d.toISOString().slice(0, 10);
@@ -95,9 +100,9 @@ function collapseDuplicateListings(rows) {
 
 /**
  * Pure: listings + signals + shows.json → candidate rows with decisions.
- * @param {{season: string, listings: Array, reviews: Array, oliviers: Array, shows: Array, today?: string}} input
+ * @param {{season: string, listings: Array, reviews: Array, oliviers: Array, shows: Array, diaryShows?: Array, today?: string}} input
  */
-function buildCandidates({ season, listings, reviews, oliviers, shows, today }) {
+function buildCandidates({ season, listings, reviews, oliviers, shows, diaryShows = [], today }) {
   const inSeason = listings.filter(l => {
     const start = l.openingDate || l.previewsStartDate;
     return start && l.venue && isWeHistoricalVenue(l.venue) && isDateInSeason(start, season);
@@ -112,6 +117,8 @@ function buildCandidates({ season, listings, reviews, oliviers, shows, today }) 
     for (const o of oliviers) {
       if (signalMatchesListing(o, l) && !signals.includes(`olivier-${o.year}`)) signals.push(`olivier-${o.year}`);
     }
+    const audience = audienceSignal(l, diaryShows);
+    if (audience) signals.push(audience);
     const startDate = l.openingDate || l.previewsStartDate;
     const dupOpts = { withinYears: 1, startDate, venueEquals: sameVenue };
     const existing = findExactDuplicate(pool, l.title, l.venue, dupOpts)
@@ -188,7 +195,9 @@ async function main() {
     process.exit(1);
   }
 
-  const { candidates, unlistedReviews } = buildCandidates({ season, listings, reviews, oliviers, shows: loadShows() });
+  const diaryShows = loadDiaryShows();
+  if (!diaryShows.length) console.warn('  diary-shows.json missing or empty: no diary-ratings signal this run');
+  const { candidates, unlistedReviews } = buildCandidates({ season, listings, reviews, oliviers, shows: loadShows(), diaryShows });
 
   const promotable = candidates.filter(c => c.decision.promotable);
   console.log('');
@@ -212,7 +221,7 @@ async function main() {
   fs.writeFileSync(out, JSON.stringify({
     generatedAt: new Date().toISOString(),
     season,
-    sources: ['wos-listing', 'wos-review', `olivier-${endYear}`, `olivier-${endYear + 1}`],
+    sources: ['wos-listing', 'wos-review', `olivier-${endYear}`, `olivier-${endYear + 1}`, 'diary-ratings'],
     counts: { listings: candidates.length, promotable: promotable.length, notPromotable: byReason, unlistedReviews: unlistedReviews.length },
     candidates,
     unlistedReviews,
