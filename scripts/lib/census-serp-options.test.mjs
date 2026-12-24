@@ -9,7 +9,7 @@
  * (BRO-7970, 8752, 8766, the 2026-12-20 return).
  *
  * Pinned here: the shared option helper, the real census arm (runArm) calling
- * serpQuery with it, and every census call site going through it.
+ * serpQuery with it, and every census measurement call site going through it.
  * Run: node --test scripts/lib/census-serp-options.test.mjs
  */
 import test from 'node:test';
@@ -58,6 +58,8 @@ test('the census recall arm (runArm) asks serpQuery to resolve opaque tokens', a
     assert.equal(seen[0].opts.geo, 'us');
   } finally {
     ud.serpQuery = real;
+    // The loaded copy closed over the stub; never leave it for a later require.
+    delete require.cache[require.resolve('../audit-serp-census-recall.js')];
   }
 });
 
@@ -77,18 +79,17 @@ function serpCalls(src) {
   return calls;
 }
 
-// Census call sites. `all`: every serpQuery call in the file is a census arm.
-// Otherwise `match` picks the census calls out of a file with other searches.
+// Census measurement call sites: every serpQuery call in these files is a census arm.
+// audit-show-review-gap.js's hourly census is deliberately not listed (see censusSerpOptions).
 const CENSUS_SITES = [
   { file: 'audit-serp-census-recall.js', all: true },
   { file: 'coverage-adversarial-probe.js', all: true },
-  { file: 'audit-show-review-gap.js', match: (c) => /serpQuery\(\s*step\.query\b/.test(c) },
 ];
 
 for (const site of CENSUS_SITES) {
   test(`${site.file}: every census serpQuery call goes through censusSerpOptions`, () => {
     const src = fs.readFileSync(path.join(scriptsDir, site.file), 'utf8')
-      .replace(/^\s*(\/\/|\*).*$/gm, ''); // comments may name serpQuery
+      .replace(/^\s*(\/\/.*|\/?\*\s.*|\*\/)$/gm, ''); // comments may name serpQuery
     const calls = serpCalls(src).filter((c) => !/^serpQuery\(query, options = \{\}\)/.test(c));
     const census = site.all ? calls : calls.filter(site.match);
     assert.ok(census.length >= 1, `no census serpQuery call found in ${site.file}; update CENSUS_SITES`);

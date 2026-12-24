@@ -62,7 +62,7 @@ const { execSync, execFileSync } = require('child_process');
 
 const { fetchPage, cleanup: scraperCleanup } = require('./lib/scraper');
 const { serpQuery, calculateDateWindow, getShowInfo, isGenericShowTitle, hasDisambiguator, canDisambiguateGenericTitle } = require('./lib/url-discovery');
-const { buildCensusPlan, isCensusPassComplete, shouldRunSerpCensus, censusCooldownHoursFor, censusSerpOptions } = require('./lib/serp-review-census');
+const { buildCensusPlan, isCensusPassComplete, shouldRunSerpCensus, censusCooldownHoursFor } = require('./lib/serp-review-census');
 const { showRecencyKey, NO_DATE_SENTINEL } = require('./lib/collection-priority');
 const { parseShowFilter, selectShowsById } = require('./lib/gap-audit-show-filter');
 const {
@@ -1495,12 +1495,15 @@ async function auditShow(show, opts = {}) {
             // preferSpeed:false (BD-first) — this is a background completeness
             // sweep, not a user-waiting flow, and BD is the cheaper provider
             // (matches brand-mention-serp.js's SB-conservation posture).
-            // BRO-8829: censusSerpOptions also resolves Google's opaque click tokens (~8 in 10 results since 2026-11-16).
-            const serpResults = await serpQuery(step.query, censusSerpOptions({
+            // BRO-8829: NOT censusSerpOptions. Its token resolver gets throttled by Google, and an answer with
+            // unresolved tokens is never written to the 24h SERP cache this hourly job persists, so it would
+            // re-pay every census query on each cooldown pass. Opt in once url-discovery caches those answers.
+            const serpResults = await serpQuery(step.query, {
               dateRange: step.useDateRange ? dateRange : null,
+              preferSpeed: false,
               page: step.page,
               geo: step.geo,
-            }));
+            });
             // BRO-7162 F14: serpQuery returns null when every provider is unavailable. That is a failed
             // query, not an empty answer; recording it ok:true let a dead provider stamp the cooldown.
             if (serpResults === null) {

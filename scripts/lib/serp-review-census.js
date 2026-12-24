@@ -291,9 +291,12 @@ function censusCooldownHoursFor(show, now = Date.now()) {
  * results, 0 resolved). Naive yield fell from ~4 to ~1.4 URLs per show, naive
  * recall from ~0.33 to 0.03-0.18, and the "Coverage: SERP census recall" row
  * kept firing (BRO-7970, 8752, 8766, the 2026-12-20 return). The census is a
- * background measurement, never a press-night flow, so it can wait on the
- * paced resolver. Every census serpQuery call goes through this helper;
- * census-serp-options.test.mjs fails a census call site that does not.
+ * recall harness and the adversarial probe are weekly measurements, never a
+ * press-night flow, so they can wait on the paced resolver;
+ * census-serp-options.test.mjs fails either if it stops using this helper.
+ * The hourly gap-audit census does not use it yet: Google throttles the
+ * resolver, and url-discovery never caches an answer with unresolved tokens,
+ * so that job would lose its 24h cache and re-pay queries.
  * Kill switch for the resolver: SERP_OPAQUE_RESOLVE=0.
  * @param {{dateRange?: object|null, page?: number, geo?: string}} opts
  * @returns {object} serpQuery options
