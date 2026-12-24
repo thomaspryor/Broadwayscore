@@ -160,5 +160,24 @@
     "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-sibling-title-misroute.js: baseline holds no stale entries",
     "fields": [],
     "queuedAt": "2026-12-24T16:25:16.695Z"
+  },
+  {
+    "conditionKey": "cron-health:Check Cutoff Freshness",
+    "title": "🚨 Critical cron stale, self-heal failed: Check Cutoff Freshness",
+    "description": "Self-heal redispatch did not bring this cron back to healthy. See the run log for the mapped workflow file and last-success timestamp.",
+    "severity": "critical",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51640824758",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/51640824758)"
+      }
+    ],
+    "queuedAt": "2026-12-24T18:10:37.254Z"
   }
 ]

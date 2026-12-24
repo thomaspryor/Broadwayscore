@@ -21031,10 +21031,10 @@
       "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
       "firstSeen": "2026-10-18T15:12:15.173Z",
       "incidentOpenedAt": "2026-12-14T03:02:23.827Z",
-      "lastSeen": "2026-12-23T18:32:33.622Z",
-      "lastNotifiedAt": "2026-12-23T18:32:33.622Z",
+      "lastSeen": "2026-12-24T18:10:37.036Z",
+      "lastNotifiedAt": "2026-12-24T18:10:37.036Z",
       "lastSurfacedAt": "2026-12-21T20:42:00.289Z",
-      "notifyCount": 9,
+      "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": "BRO-9726"
     },
@@ -65275,6 +65275,20 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-24T14:44:09.204Z"
+    },
+    "cron-health:Check Cutoff Freshness": {
+      "status": "open",
+      "disposition": "digest",
+      "requestedDisposition": "human",
+      "title": "🚨 Critical cron stale, self-heal failed: Check Cutoff Freshness",
+      "firstSeen": "2026-12-24T18:10:37.252Z",
+      "incidentOpenedAt": "2026-12-24T18:10:37.252Z",
+      "lastSeen": "2026-12-24T18:10:37.252Z",
+      "lastNotifiedAt": "2026-12-24T18:10:37.252Z",
+      "lastSurfacedAt": "2026-12-24T18:10:37.252Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
