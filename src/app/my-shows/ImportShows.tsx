@@ -28,6 +28,8 @@ import {
   type MezzanineCandidate,
 } from '@/lib/mezzanine-search';
 import { IMPORT_SOURCES, importSourceNames } from '@/lib/import-sources';
+import { localToday } from '@/lib/date-utils';
+import { chooseRun, inMarket, openedBy, type RunCandidate, type RunHints } from '@/lib/run-choice';
 import { getMarketLabel } from '@/lib/market-utils';
 import { marketLabel as diaryMarketLabel } from '@/lib/diary-show-types';
 import TicketGlyph from '@/components/TicketGlyph';
@@ -52,6 +54,8 @@ interface SearchShow {
   year?: string;
   /** City for diary-catalog regional/international productions. */
   city?: string;
+  /** Audience ratings count (diary catalog). */
+  rc?: number;
 }
 
 /** Short market label for a matched production — Broadway is the unlabeled
@@ -84,6 +88,15 @@ function formatDateSeen(iso: string): string {
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
+
+/** The run-choice.ts view of a catalog entry. */
+const toRun = (s: SearchShow): RunCandidate => ({
+  category: s.category, openingDate: s.od, closingDate: s.cd, diaryOnly: s.dy, ratingsCount: s.rc,
+});
+
+const hintsOf = (raw: RawImportEntry): RunHints => ({
+  dateSeen: raw.date, notAfter: raw.notAfter, market: raw.market, year: raw.productionYear,
+});
 
 interface MatchedEntry {
   sourceTitle: string;
@@ -268,43 +281,38 @@ export default function ImportShows({
       .replace(/[^a-z0-9]+/g, ' ')
       .trim();
 
-  const matchShow = useCallback((name: string, venue?: string, dateSeen?: string | null): { match: SearchShow | null; score: number; dateSuspect: boolean } => {
+  const matchShow = useCallback((name: string, venue?: string, hints: RunHints = {}): { match: SearchShow | null; score: number; dateSuspect: boolean } => {
     if (!fuseRef.current) return { match: null, score: 0, dateSuspect: false };
     const nameNorm = normTitle(name);
     const withSanity = (match: SearchShow, raw: number) => {
-      const sane = dateSanity(match, dateSeen);
+      // No date, but its place in the history says it was seen before this run began: not a match.
+      if (!hints.dateSeen && hints.notAfter && !openedBy(toRun(match), hints.notAfter)) return { match, score: raw * 0.4, dateSuspect: false };
+      const sane = dateSanity(match, hints.dateSeen);
       return { match, score: raw * sane, dateSuspect: sane < 1 && raw > 0.7 };
     };
-    // Same title, multiple productions (revivals/transfers): pick the run the
-    // user's date falls inside, else the one that opened closest to it. The
-    // old exactAll[0] grabbed whichever production happened to be first in
-    // the file — the root cause of the 2026-03-05 Mezzanine mismatches
-    // (History Boys 2006, Prince of Broadway 2017, ...).
-    const closestRun = (candidates: SearchShow[]): SearchShow => {
-      if (!dateSeen || candidates.length < 2) return candidates[0];
-      const seen = Date.parse(dateSeen);
-      const distance = (s: SearchShow) => {
-        if (!s.od) return 10 * 365 * 24 * 3600 * 1000; // undated: beats absurdly-far runs, loses to plausible ones
-        const od = Date.parse(s.od);
-        const cd = s.cd ? Date.parse(s.cd) : Number.POSITIVE_INFINITY;
-        if (seen >= od && seen <= cd) return 0; // inside the run
-        return Math.min(Math.abs(seen - od), Number.isFinite(cd) ? Math.abs(seen - cd) : Number.MAX_SAFE_INTEGER);
-      };
-      return [...candidates].sort((a, b) => distance(a) - distance(b))[0];
-    };
+    // Same title, several productions (revivals, transfers): run-choice.ts decides
+    // from the date, the printed market and year, and the row's place in the history.
+    const pickRun = (candidates: SearchShow[]): SearchShow =>
+      chooseRun(candidates.map(s => ({ ...toRun(s), show: s })), hints, localToday()).show;
 
     // Tier 1: exact normalized title. Tier 2: one title is a prefix of the
     // other ('Sweeney Todd' vs 'Sweeney Todd: The Demon Barber of Fleet
     // Street') — near-exact, still date/venue-disambiguated.
     let exactAll = showsRef.current.filter(s => normTitle(s.title) === nameNorm);
     let tierScore = 1;
-    if (exactAll.length === 0 && nameNorm.length >= 8) {
-      exactAll = showsRef.current.filter(s => {
+    // "Sweeney Todd: The Demon Barber of Fleet Street (Broadway)" must reach the Broadway
+    // run listed as "Sweeney Todd", not a regional one that prints the full title.
+    const wrongMarket = !!hints.market && !exactAll.some(s => inMarket(toRun(s), hints.market!));
+    if ((exactAll.length === 0 || wrongMarket) && nameNorm.length >= 8) {
+      const byPrefix = showsRef.current.filter(s => {
         const c = normTitle(s.title);
         if (c.length < 8) return false;
         return c.startsWith(nameNorm + ' ') || nameNorm.startsWith(c + ' ');
       });
-      tierScore = 0.85;
+      if (exactAll.length === 0 || byPrefix.some(s => inMarket(toRun(s), hints.market!))) {
+        exactAll = byPrefix;
+        tierScore = 0.85;
+      }
     }
     if (exactAll.length > 0) {
       if (venue) {
@@ -314,18 +322,18 @@ export default function ImportShows({
         const venueNorm = vnorm(venue);
         // Short normalized names must match exactly — substring matching let
         // 'The Duke' (→'duke') claim "Duke of York's" (review finding).
-        const venueMatch = exactAll.find(s => {
+        const venueMatches = exactAll.filter(s => {
           if (!s.venue) return false;
           const cand = vnorm(s.venue);
           return venueNorm.length < 5 || cand.length < 5 ? cand === venueNorm : cand.includes(venueNorm);
         });
-        if (venueMatch) return withSanity(venueMatch, tierScore);
+        if (venueMatches.length > 0) return withSanity(pickRun(venueMatches), tierScore);
         // No venue agreement — the date is the next-best disambiguator among
         // same-title productions (falling through to Fuse here re-picked
         // whatever fuzzy ranked first, defeating the run selection).
-        return withSanity(closestRun(exactAll), tierScore * 0.95);
+        return withSanity(pickRun(exactAll), tierScore * 0.95);
       }
-      return withSanity(closestRun(exactAll), tierScore);
+      return withSanity(pickRun(exactAll), tierScore);
     }
 
     // Fuzzy match
@@ -368,7 +376,7 @@ export default function ImportShows({
     const unmatchedRows: { raw: RawImportEntry; matchScore: number; dateSuspect: boolean }[] = [];
 
     for (const raw of acquired.entries.filter(e => e.kind === 'diary')) {
-      const { match, score, dateSuspect } = matchShow(raw.title, raw.venue || undefined, raw.date);
+      const { match, score, dateSuspect } = matchShow(raw.title, raw.venue || undefined, hintsOf(raw));
       const showId = match?.id || '';
       const alreadyReviewed = showId ? existingReviewShowIds.has(showId) : false;
       matched.push({
@@ -392,7 +400,7 @@ export default function ImportShows({
     }
 
     for (const raw of acquired.entries.filter(e => e.kind === 'watchlist')) {
-      const { match, score, dateSuspect } = matchShow(raw.title, raw.venue || undefined, raw.date);
+      const { match, score, dateSuspect } = matchShow(raw.title, raw.venue || undefined, hintsOf(raw));
       const showId = match?.id || '';
       const alreadyWatchlisted = showId ? existingWatchlistShowIds.has(showId) : false;
       const alreadyReviewed = showId ? existingReviewShowIds.has(showId) : false;

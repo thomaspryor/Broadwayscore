@@ -53,6 +53,8 @@ function toSearchEntry(show) {
   const venue = cleanDiaryVenue(show.venue);
   if (venue) entry.venue = venue;
   if (show.openingDate) entry.od = show.openingDate;
+  // Import matching needs the end of the run too (BRO-9879).
+  if (show.closingDate) entry.cd = show.closingDate;
   if (show.category && show.category !== 'broadway') entry.category = show.category;
   return entry;
 }

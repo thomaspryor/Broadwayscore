@@ -60,9 +60,33 @@ export function cleanVenueHint(hint) {
   return cleaned || null;
 }
 
+const MARKET_OF = [
+  [/^off[- ](off[- ])?broadway\b/i, 'off-broadway'],
+  [/^broadway\b/i, 'broadway'],
+  [/^west end\b/i, 'west-end'],
+  [/^(national tour|touring?)\b/i, 'tour'],
+];
+
+/**
+ * What the parenthetical says about WHICH production it was, so the importer
+ * can tell same-title runs apart: "Broadway 2022" is a market and a year, not
+ * a theater (BRO-9879: it used to be passed on as the venue "Broadway").
+ * @returns {{venue: string|null, market: string|null, productionYear: number|null}}
+ */
+export function parseVenueHint(hint) {
+  const raw = String(hint || '').trim();
+  const y = raw.match(/\b((?:19|20)\d{2})\b(?:\s+production)?\s*$/i);
+  const productionYear = y ? Number(y[1]) : null;
+  const cleaned = cleanVenueHint(raw);
+  const bare = cleaned ? cleaned.replace(/\s+revival$/i, '') : '';
+  const market = venueHintIsMarket(bare) ? MARKET_OF.find(([re]) => re.test(bare))?.[1] ?? null : null;
+  return { venue: market ? null : cleaned, market, productionYear };
+}
+
 /** Split 'Title (Venue-or-Market)' — the parenthetical suffix is optional. */
 function splitShowTitle(raw) {
-  const m = String(raw).match(/^(.*?)(?:\s*\(([^)]+)\))?\s*$/);
+  // "The Choir of Man (West End) - Draft": an unpublished Show Score listing.
+  const m = String(raw).replace(/\s+-\s+draft\s*$/i, '').match(/^(.*?)(?:\s*\(([^)]+)\))?\s*$/);
   return { title: m[1].trim(), venueHint: m[2] ? m[2].trim() : null };
 }
 
