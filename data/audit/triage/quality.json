@@ -1,7 +1,7 @@
 {
   "system": "quality",
   "status": "pass",
-  "lastChecked": "2026-12-23T17:15:33.497Z",
+  "lastChecked": "2026-12-24T00:21:15.676Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -24,17 +24,17 @@
     {
       "name": "Quality: scored review ratio",
       "status": "pass",
-      "message": "99.0% scored (57901/58483)"
+      "message": "99.0% scored (57933/58494)"
     },
     {
       "name": "Quality: corpus drift",
       "status": "pass",
-      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (1h ago)"
+      "message": "32 audit(s) drifting, each reported on its own card or the digest FYI line (8h ago)"
     },
     {
       "name": "Quality: DMARC deliverability",
       "status": "pass",
-      "message": "34747 messages, 9 auth failures (p=reject)"
+      "message": "34841 messages, 10 auth failures (p=reject)"
     },
     {
       "name": "Quality: missing contentTier",
@@ -54,17 +54,17 @@
     {
       "name": "Quality: Show Score unmapped",
       "status": "pass",
-      "message": "No Show Score era Broadway show is stalled (8 closed Broadway show(s) have no page yet but the monthly retry is working them; 596 off-Broadway still unmapped and 146 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
+      "message": "No Show Score era Broadway show is stalled (8 closed Broadway show(s) have no page yet but the monthly retry is working them; 598 off-Broadway still unmapped and 146 closed shows mapped but scoreless; the weekly run works through them, each retried monthly)"
     },
     {
       "name": "Quality: outlet stub rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1950 outlet(s), 91302 review(s)"
+      "message": "No broken-extractor signature in 1950 outlet(s), 91327 review(s)"
     },
     {
       "name": "Quality: outlet invalid-content rate",
       "status": "pass",
-      "message": "No broken-extractor signature in 1950 outlet(s), 91302 review(s)"
+      "message": "No broken-extractor signature in 1950 outlet(s), 91327 review(s)"
     },
     {
       "name": "Quality: standingCoverage drift",

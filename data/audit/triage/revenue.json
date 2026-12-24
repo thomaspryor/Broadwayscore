@@ -1,15 +1,15 @@
 {
   "system": "revenue",
-  "status": "pass",
-  "lastChecked": "2026-12-23T17:15:33.497Z",
+  "status": "warn",
+  "lastChecked": "2026-12-24T00:21:15.676Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
   "details": [
     {
       "name": "Revenue: affiliate health",
-      "status": "pass",
-      "message": "12 checks healthy (0h ago)"
+      "status": "warn",
+      "message": "1 anomaly: Bot click divergence"
     }
   ]
 }

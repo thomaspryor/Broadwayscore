@@ -1,7 +1,7 @@
 {
   "system": "data",
   "status": "warn",
-  "lastChecked": "2026-12-23T17:15:33.496Z",
+  "lastChecked": "2026-12-24T00:21:15.675Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "monitoring",
@@ -84,7 +84,7 @@
     {
       "name": "Data: undispatchable Linear backlog cards",
       "status": "warn",
-      "message": "15 of 338 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9653 Residue tail: Word 'Font Definitions div.Section1' stubs, Blogger archive widgets, blogger/glsr CSS in ~40 stored texts"
+      "message": "16 of 338 open Linear card(s) have no runnable acceptance-criteria command (workers would skip them). First: [?] BRO-9689 TodayTix '(Dec-Jan)' title suffix minted into a show id (Degenerates return run)"
     },
     {
       "name": "Data: Linear card-verifiability report stale",
@@ -94,12 +94,12 @@
     {
       "name": "Data: review coverage holes",
       "status": "warn",
-      "message": "Unexplained: 2 review(s) with no usable text, 0 rejected although verified as a review, 5 never scored; 7 with a blocked URL (0 published on the site), across 893 current shows"
+      "message": "Unexplained: 2 review(s) with no usable text, 0 rejected although verified as a review, 1 never scored; 8 with a blocked URL (0 published on the site), across 890 current shows"
     },
     {
       "name": "Data: published scores outside the critic's rating",
       "status": "pass",
-      "message": "No published review score contradicts the critic's rating (55684 checked)"
+      "message": "No published review score contradicts the critic's rating (55714 checked)"
     },
     {
       "name": "Data: early publish dates awaiting page-date recheck",
@@ -109,7 +109,7 @@
     {
       "name": "Data: approved-fix drift",
       "status": "pass",
-      "message": "0 unexplained approved-fix drift(s) across 7674 files with approvals"
+      "message": "0 unexplained approved-fix drift(s) across 7680 files with approvals"
     },
     {
       "name": "Data: duplicate-flag leaks (a wrong twin dropping a good review)",
@@ -123,8 +123,8 @@
     },
     {
       "name": "Data: reviewed shows missing from shows.json",
-      "status": "pass",
-      "message": "No aggregator-reviewed show is missing from the catalogue"
+      "status": "warn",
+      "message": "1 aggregator-reviewed show(s) not in the catalogue. Oldest: \"WAITRESS\" (bww-roundup — missing 0d)"
     }
   ]
 }
