@@ -163,7 +163,8 @@ test('BRO-9840: a searched site must name theatre and city and link the show now
 
 test('BRO-9840: the ticket search asks for Google\'s opaque links to be resolved', () => {
   const src = fs.readFileSync(new URL('../enrich-fallback-ticket-links.js', import.meta.url), 'utf8');
-  assert.match(src, /serpQuery\(query, \{[^}]*resolveOpaque: true/);
+  assert.match(src, /serpQuery\(query, \{[^}]*resolveOpaque: true, hiddenSites \}/);
+  assert.match(src, /searchedVenueSites\(\[\.\.\.results, \.\.\.hiddenSites/);
   const chain = fs.readFileSync(new URL('./url-discovery.js', import.meta.url), 'utf8');
   assert.match(chain.slice(chain.indexOf('async function serpQuery(')), /resolveOpaque: options\.resolveOpaque === true/);
 });

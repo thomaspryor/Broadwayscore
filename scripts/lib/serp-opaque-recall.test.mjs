@@ -240,3 +240,16 @@ test('worthResolving: off-site results are skipped when the query has site: (pro
   assert.equal(R.worthResolving({ title: 'Leopoldstadt review', displayed_link: 'https://floridatheateronstage.com › x' }, '"Leopoldstadt" review'), true, 'no site: = no host limit');
   assert.deepEqual(R.siteHosts('(site:www.ft.com OR site:thetimes.co.uk) "X"'), ['ft.com', 'thetimes.co.uk']);
 });
+
+test('BRO-9840: a throttled search still names the sites its hidden results are on, only for a caller that asks', async () => {
+  googleMode = '200';
+  sdOrganic = [
+    { title: 'Leopoldstadt', displayed_link: 'https://TheatreWorks.org › Mainstage › leopoldst...', snippet: 'Leopoldstadt', link: tok(1) },
+    { title: 'No crumb', snippet: 'x', link: tok(2) },
+    { title: 'Not a site', displayed_link: 'theatreworks › events', snippet: 'x', link: tok(3) },
+  ];
+  const hiddenSites = [];
+  const rows = await ud.serpQuery('"Leopoldstadt" tickets', { resolveOpaque: true, hiddenSites, log: () => {} });
+  assert.deepEqual(rows || [], []);
+  assert.deepEqual(hiddenSites, ['https://theatreworks.org/']);
+});

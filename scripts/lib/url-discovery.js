@@ -461,6 +461,15 @@ function scrapingdogSerpFailureDetail(error, q, geo, page, dated) {
   };
 }
 
+// BRO-9840: from GitHub's servers Google answers the click tokens with its JavaScript page, so
+// most results are dropped there. The site each one is on is still readable in its breadcrumb. A
+// caller that can read a site itself passes `hiddenSites: []` and gets those front pages added.
+// Only a live Scrapingdog answer fills it; one from the 24h cache adds nothing.
+function noteHiddenSite(list, displayedLink) {
+  const m = list && String(displayedLink || '').match(/^(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?=$|[\s/›])/i);
+  if (m) list.push(`https://${m[1].toLowerCase()}/`);
+}
+
 // `attempt.ran` is set once a request is actually sent, so a caller can tell
 // "Scrapingdog missed" from "Scrapingdog was skipped" (breaker, quota, cap).
 async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page = 0, attempt = {}) {
@@ -554,7 +563,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
         if (!resolved) {
           const token = r.link || r.url || r.redirect_link || '';
           if (callAttempt.resolveOpaque && token) rows.push({ ...base, url: token, displayed_link: r.displayed_link || '', _token: true });
-          else callAttempt.opaque = (callAttempt.opaque || 0) + 1;
+          else { callAttempt.opaque = (callAttempt.opaque || 0) + 1; noteHiddenSite(callAttempt.hiddenSites, r.displayed_link); }
           continue;
         }
         if (resolved.url !== (r.link || r.url)) callAttempt.recovered = (callAttempt.recovered || 0) + 1;
@@ -569,7 +578,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
       }
       const out = [];
       for (const x of rows) {
-        if (x._token && !x.tokenResolved) { callAttempt.opaque = (callAttempt.opaque || 0) + 1; continue; }
+        if (x._token && !x.tokenResolved) { callAttempt.opaque = (callAttempt.opaque || 0) + 1; noteHiddenSite(callAttempt.hiddenSites, x.displayed_link); continue; }
         const { _token, displayed_link, ...row } = x; // eslint-disable-line no-unused-vars
         out.push(row);
       }
@@ -1029,13 +1038,14 @@ function _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, 
     negativeCacheTtlMs || null, page || 0, chainOpts && chainOpts.secondOpinion === false ? 0 : 1,
     // Every chainOpts field that changes the answer must be in the key (resolveOpaque returns more rows; the negative
     // store picks gather vs poller). A new chainOpts field needs adding here too.
-    !!(chainOpts && chainOpts.resolveOpaque), _storeId(chainOpts && chainOpts.negativeCacheStore),
+    !!(chainOpts && chainOpts.resolveOpaque), !!(chainOpts && chainOpts.hiddenSites), _storeId(chainOpts && chainOpts.negativeCacheStore),
     // The live chain reads the spend-tagged show (market gates, press-window guard), so answers never cross shows.
     currentSpendShowId() || null]);
 }
 async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative = true, negativeCacheTtlMs = null, page = 0, chainOpts = {}) {
   const run = () => _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
-  if (!_runMemoActive()) return run();
+  // hiddenSites is filled as a side effect, which a replayed answer cannot do.
+  if (!_runMemoActive() || (chainOpts && chainOpts.hiddenSites)) return run();
   const key = _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
   const now = Date.now();
   for (const [k, v] of _runMemo) if (now - v.at > RUN_MEMO_TTL_MS) _runMemo.delete(k);
@@ -1181,7 +1191,8 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
   // BRO-6867: Scrapingdog's request went out and came back (any readable shape).
   let _sdAnswered = false;
   if (USE_SCRAPINGDOG && SCRAPINGDOG_API_KEY && !_skips.has('scrapingdog')) {
-    let sdAttempt = { resolveOpaque: _resolveOpaque };
+    const _hiddenSites = (chainOpts && chainOpts.hiddenSites) || null;
+    let sdAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites };
     let sdResults = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, sdAttempt);
     // BRO-7531: one same-vendor re-ask (5 credits, same yield as a first ask) in
     // two cases. (1) Scrapingdog ignored the site: filter (roughly 1 ask in 3)
@@ -1194,7 +1205,7 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
     const _reaskEmpty = !_reaskIgnored && shouldReaskEmptyWithoutSecondOpinion(sdResults, emptyAuthoritative, secondOpinion, sdAttempt.opaque);
     if (_reaskIgnored || _reaskEmpty) {
       const why = _reaskIgnored ? 'site: filter was ignored (all results off-domain)' : '0 results and no second opinion for this market';
-      const reAttempt = { resolveOpaque: _resolveOpaque };
+      const reAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites };
       const again = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, reAttempt);
       if (preferReaskAnswer(query, again, domainMatchesExpected)) {
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask returned ${_reaskIgnored ? 'on-domain ' : ''}results`);
@@ -2237,7 +2248,7 @@ async function serpQuery(query, options = {}) {
     return null;
   }
 
-  const { results } = await _serpWithChain(query, sbKey, bdKey, log, dateRange, preferSpeed, geo, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, { secondOpinion: options.secondOpinion !== false, resolveOpaque: options.resolveOpaque === true });
+  const { results } = await _serpWithChain(query, sbKey, bdKey, log, dateRange, preferSpeed, geo, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, { secondOpinion: options.secondOpinion !== false, resolveOpaque: options.resolveOpaque === true, hiddenSites: Array.isArray(options.hiddenSites) ? options.hiddenSites : null });
   if (!results) return null;
 
   return results.slice(0, nbResults);

@@ -899,14 +899,17 @@ async function main() {
     const query = buildTicketQuery(show);
     console.log(`\n${show.id}: SERP "${query}"`);
     let results = null;
+    // Sites of the results Google would not let us open: enough to go and read the theatre's own.
+    const hiddenSites = [];
     try {
       // Most Google links arrive as opaque tokens (72% on 2026-12-03); without this they
       // are dropped, the theatre's own page among them.
-      results = await serpQuery(query, { nbResults: 10, resolveOpaque: true });
+      results = await serpQuery(query, { nbResults: 10, resolveOpaque: true, hiddenSites });
     } catch (err) {
       console.log(`  ⚠ SERP error: ${err.message}`);
     }
-    if (!results || results.length === 0) {
+    results = results || [];
+    if (results.length + hiddenSites.length === 0) {
       console.log('  ✗ no SERP results');
       misses++;
       continue;
@@ -914,7 +917,7 @@ async function main() {
     const pick = pickTicketUrl(results, show);
     if (!pick) {
       // Tours have no theatre of their own; the page read needs its own time.
-      const sites = show.officialUrl || show.category === 'tour' ? [] : searchedVenueSites(results, show);
+      const sites = show.officialUrl || show.category === 'tour' ? [] : searchedVenueSites([...results, ...hiddenSites.map((url) => ({ url }))], show);
       const page = sites.length && timeBudget.canStartItem(VENUE_WEBSITE_ITEM_WORST_MS)
         ? await discoverVenueWebsitePage(show, sites, { cache: siteCache }).catch((err) => { console.log(`  ⚠ ${err.message}`); return null; })
         : null;
