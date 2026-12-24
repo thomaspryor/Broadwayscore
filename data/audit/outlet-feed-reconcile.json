@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T12:08:23.573Z",
+  "generatedAt": "2026-12-24T13:19:44.881Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -66,6 +66,10 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
+      "outletId": "viewfromthegods",
+      "error": "Timeout fetching https://viewfromthegods.co.uk/feed/"
+    },
+    {
       "outletId": "theartsdispatch",
       "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
     },
@@ -82,7 +86,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1311,
+  "itemsScanned": 1304,
   "matchedGaps": 2,
   "possibleGaps": 1,
   "gaps": [

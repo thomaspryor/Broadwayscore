@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-24T12:05:53.785Z",
+  "generatedAt": "2026-12-24T13:13:23.020Z",
   "windowDays": 1095,
-  "targets": 6,
-  "auditedThisRun": 6,
-  "carriedForward": 3245,
+  "targets": 8,
+  "auditedThisRun": 8,
+  "carriedForward": 3243,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 717,
-    "missingCurrentRun": 1853,
+    "withGap": 718,
+    "missingCurrentRun": 1854,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 891,
     "totalRecoverable": 42,
@@ -16,7 +16,7 @@
     "humanExcluded": 58,
     "automatedExcluded": 932,
     "automatedExcludedListed": 730,
-    "priorProductionCitations": 9823
+    "priorProductionCitations": 9819
   },
   "results": [
     {
@@ -115631,13 +115631,18 @@
       "previewsStartDate": "2026-12-12",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.allthatdazzles.co.uk/post/review-cirque-alice-royal-festival-hall",
         "https://everything-theatre.co.uk/2026/12/review-cirque-alice-royal-festival-hall/",
+        "https://www.londonboxoffice.co.uk/news/post/cirque-alice-royal-festival-hall-review",
+        "https://theatreweekly.com/review-cirque-alice-at-southbank-centre",
+        "https://www.allthatdazzles.co.uk/post/review-cirque-alice-royal-festival-hall",
+        "https://ayoungishperspective.co.uk/2026/12/17/review-cirque-alice",
+        "https://www.broadwayworld.com/translate/it/Review-CIRQUE-ALICE-Royal-Festival-Hall-20261215",
+        "https://southlondon.co.uk/area/southwark/review-cirque-alice-at-royal-festival-hall/",
+        "https://theatreandtonic.co.uk/blog/cirque-alice-royal-festival-hall-southbank-centre-review",
+        "https://www.telegraph.co.uk/theatre/what-to-see/cirque-alice-review",
         "https://theartsdesk.com/theatre/cirque-alice-royal-festival-hall-review-flying-winter-wonderland",
         "https://www.theguardian.com/stage/2026/dec/16/cirque-alice-review-acrobatic-wonderland-royal-festival-hall-london-circus",
-        "https://ayoungishperspective.co.uk/2026/12/17/review-cirque-alice",
         "https://www.telegraph.co.uk/theatre/what-to-see/cirque-alice-review/",
-        "https://theatreweekly.com/review-cirque-alice-at-southbank-centre",
         "https://www.londontheatre1.com/reviews/cirque-alice-royal-festival-hall",
         "https://www.whatsonstage.com/news/cirque-alice-at-the-southbank-centre-review_1739898/",
         "https://www.londontheatre1.com/reviews/cirque-alice-royal-festival-hall/",
@@ -115646,27 +115651,45 @@
         "https://theatreweekly.com/review-cirque-alice-at-southbank-centre/",
         "https://whatsgoodtodo.com/cirque-alice-at-royal-festival-hall-london-review/",
         "https://ayoungishperspective.co.uk/2026/12/17/review-cirque-alice/",
-        "https://www.londonboxoffice.co.uk/news/post/cirque-alice-royal-festival-hall-review",
-        "https://theatreandtonic.co.uk/blog/cirque-alice-royal-festival-hall-southbank-centre-review",
         "https://thespyinthestalls.com/2026/12/cirque-alice/",
         "https://therecs.co.uk/cirque-alice-royal-festival-hall/",
         "https://www.seeingdance.com/cirque-alice-261217/",
-        "https://southlondon.co.uk/area/southwark/review-cirque-alice-at-royal-festival-hall/",
         "https://www.thereviewshub.com/cirque-alice-southbank-centre-london/",
         "https://www.theupcoming.co.uk/2026/12/16/cirque-alice-at-southbank-centre-theatre-review/",
         "https://www.thestage.co.uk/reviews/cirque-alice-review-royal-festival-hall-london",
         "https://www.thetimes.com/culture/theatre-dance/article/cirque-alice-review-southbank-fr6j2rz80",
-        "https://www.timeout.com/london/theatre/cirque-alice-review"
+        "https://www.timeout.com/london/theatre/cirque-alice-review",
+        "https://1883magazine.com/cirque-alice-royal-festival-hall-review/"
       ],
       "dirFiles": 25,
       "dirClean": 23,
       "inReviewsJson": 23,
-      "missing": [],
+      "missing": [
+        {
+          "url": "https://1883magazine.com/cirque-alice-royal-festival-hall-review/",
+          "host": "1883magazine.com",
+          "knownOutletId": "1883magazine",
+          "sources": [
+            {
+              "source": "bestoftheatre",
+              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-cirque-alice-royal-festival-hall"
+            }
+          ],
+          "listingDate": "2026-12-16",
+          "listingSource": "bestoftheatre",
+          "weRef": true,
+          "weRefSources": [
+            "bestoftheatre"
+          ],
+          "weRefStars": 4,
+          "weRefStarsSource": "bestoftheatre"
+        }
+      ],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 31,
+        "rowCount": 32,
         "sources": {
           "westendtheatre": {
             "found": true,
@@ -115692,7 +115715,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 23,
+            "rows": 24,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -115706,7 +115729,7 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 31,
+        "currentRunRows": 32,
         "corroborated": 23,
         "perSource": {
           "westendtheatre": {
@@ -115724,23 +115747,126 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Cirque Alice\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Cirque Alice\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Cirque Alice\" review festival",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Cirque Alice Royal Festival Hall review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Cirque Alice Royal Festival Hall review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Cirque Alice Royal Festival Hall review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 9,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 6,
         "byReason": {
-          "write-path-blocked": 2
+          "write-path-blocked": 3,
+          "non-review-host": 2,
+          "venue-production-page": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://1883magazine.com/cirque-alice-royal-festival-hall-review/",
+          "host": "1883magazine.com",
+          "outletId": "1883magazine",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "1883magazine",
+            "outlet": "1883magazine",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://1883magazine.com/cirque-alice-royal-festival-hall-review/"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://everything-theatre.co.uk/2026/12/review-cirque-alice-royal-festival-hall/",
+            "outletId": "everything-theatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T16:32:41.983Z"
+          },
+          {
+            "url": "https://www.londonboxoffice.co.uk/news/post/cirque-alice-royal-festival-hall-review",
+            "outletId": "londonboxoffice.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T16:32:41.983Z"
+          },
+          {
+            "url": "https://theatreweekly.com/review-cirque-alice-at-southbank-centre",
+            "outletId": "theatreweekly.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T16:32:41.983Z"
+          },
           {
             "url": "https://www.allthatdazzles.co.uk/post/review-cirque-alice-royal-festival-hall",
             "outletId": "allthatdazzles.co.uk",
@@ -115748,10 +115874,34 @@
             "firstSeenAt": "2026-12-20T16:32:41.983Z"
           },
           {
-            "url": "https://everything-theatre.co.uk/2026/12/review-cirque-alice-royal-festival-hall/",
-            "outletId": "everything-theatre.co.uk",
+            "url": "https://ayoungishperspective.co.uk/2026/12/17/review-cirque-alice",
+            "outletId": "ayoungishperspective.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-20T16:32:41.983Z"
+          },
+          {
+            "url": "https://www.broadwayworld.com/translate/it/Review-CIRQUE-ALICE-Royal-Festival-Hall-20261215",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T13:13:23.020Z"
+          },
+          {
+            "url": "https://southlondon.co.uk/area/southwark/review-cirque-alice-at-royal-festival-hall/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T16:32:41.983Z"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/cirque-alice-royal-festival-hall-southbank-centre-review",
+            "outletId": "theatreandtonic.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-20T16:32:41.983Z"
+          },
+          {
+            "url": "https://www.telegraph.co.uk/theatre/what-to-see/cirque-alice-review",
+            "outletId": "telegraph.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T13:13:23.020Z"
           },
           {
             "url": "https://theartsdesk.com/theatre/cirque-alice-royal-festival-hall-review-flying-winter-wonderland",
@@ -115766,20 +115916,8 @@
             "firstSeenAt": "2026-12-20T16:32:41.983Z"
           },
           {
-            "url": "https://ayoungishperspective.co.uk/2026/12/17/review-cirque-alice",
-            "outletId": "ayoungishperspective.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-20T16:32:41.983Z"
-          },
-          {
             "url": "https://www.telegraph.co.uk/theatre/what-to-see/cirque-alice-review/",
             "outletId": "telegraph.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-20T16:32:41.983Z"
-          },
-          {
-            "url": "https://theatreweekly.com/review-cirque-alice-at-southbank-centre",
-            "outletId": "theatreweekly.com",
             "state": "live",
             "firstSeenAt": "2026-12-20T16:32:41.983Z"
           },
@@ -115832,18 +115970,6 @@
             "firstSeenAt": "2026-12-20T16:32:41.983Z"
           },
           {
-            "url": "https://www.londonboxoffice.co.uk/news/post/cirque-alice-royal-festival-hall-review",
-            "outletId": "londonboxoffice.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-20T16:32:41.983Z"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/cirque-alice-royal-festival-hall-southbank-centre-review",
-            "outletId": "theatreandtonic.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-20T16:32:41.983Z"
-          },
-          {
             "url": "https://thespyinthestalls.com/2026/12/cirque-alice/",
             "outletId": "thespyinthestalls.com",
             "state": "live",
@@ -115858,12 +115984,6 @@
           {
             "url": "https://www.seeingdance.com/cirque-alice-261217/",
             "outletId": "seeingdance.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-20T16:32:41.983Z"
-          },
-          {
-            "url": "https://southlondon.co.uk/area/southwark/review-cirque-alice-at-royal-festival-hall/",
-            "outletId": "southlondon.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-20T16:32:41.983Z"
           },
@@ -115896,14 +116016,21 @@
             "outletId": "timeout.com",
             "state": "live",
             "firstSeenAt": "2026-12-22T20:21:02.522Z"
+          },
+          {
+            "url": "https://1883magazine.com/cirque-alice-royal-festival-hall-review/",
+            "outletId": "1883magazine",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-24T13:13:23.020Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 23,
-        "candidateCount": 23
+        "candidateCount": 24
       },
-      "computedAt": "2026-12-23T16:51:18.838Z"
+      "computedAt": "2026-12-24T13:13:23.020Z"
     },
     {
       "showId": "cirque-berserk-west-end-2026",
@@ -347159,11 +347286,11 @@
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://everything-theatre.co.uk/2026/12/review-monument-royal-court-theatre/",
+        "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
         "https://www.thestage.co.uk/reviews/monument-review-jerwood-theatre-upstairs-royal-court-london",
         "https://www.standard.co.uk/culture/theatre/monument-at-royal-court-theatre-review-b1308512.html",
         "https://www.londontheatre.co.uk/reviews/monument-review-royal-court",
-        "https://everything-theatre.co.uk/2026/12/review-monument-royal-court-theatre/",
-        "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
         "https://www.timeout.com/london/theatre/monument-1-review",
         "https://www.theguardian.com/stage/2026/dec/10/monument-review-royal-court-theatre-london-rhys-warrington",
         "https://playsinternational.org.uk/monument-royal-court-theatre-upstairs/",
@@ -347178,9 +347305,9 @@
         "https://northwestend.com/monument-jerwood-theatre-upstairs-royal-court-theatre/",
         "https://www.londonboxoffice.co.uk/news/post/monument-royal-court-upstairs-review",
         "https://liamodell.com/2026/12/16/monument-review-royal-court-theatre-london-sherman-theatre-cardiff/",
-        "https://viewfromthegods.co.uk/2026/12/18/monument-royal-court-upstairs/",
         "https://markaspen.com/2026/12/11/monument/",
-        "https://uktheatrereviews.com/shows/monument-royal-court/reviews/whatsonstage-sarah-crompton/"
+        "https://uktheatrereviews.com/shows/monument-royal-court/reviews/whatsonstage-sarah-crompton/",
+        "https://viewfromthegods.co.uk/2026/12/18/monument-royal-court-upstairs/"
       ],
       "dirFiles": 29,
       "dirClean": 22,
@@ -347245,10 +347372,6 @@
           "copyOfLiveReview": true,
           "sources": [
             {
-              "source": "serp-census",
-              "sourceUrl": null
-            },
-            {
               "source": "bestoftheatre",
               "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-monument-royal-court-theatre"
             }
@@ -347280,8 +347403,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -347320,12 +347442,72 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Monument\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Monument\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Monument\" review court",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Monument Royal Court review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Monument Royal Court review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Monument Royal Court review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 3,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -347355,6 +347537,18 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://everything-theatre.co.uk/2026/12/review-monument-royal-court-theatre/",
+            "outletId": "everything-theatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T13:32:39.965Z"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
+            "outletId": "theatreandtonic.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T16:37:50.701Z"
+          },
+          {
             "url": "https://www.thestage.co.uk/reviews/monument-review-jerwood-theatre-upstairs-royal-court-london",
             "outletId": "thestage.co.uk",
             "state": "live",
@@ -347371,18 +347565,6 @@
             "outletId": "londontheatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-11T05:35:44.682Z"
-          },
-          {
-            "url": "https://everything-theatre.co.uk/2026/12/review-monument-royal-court-theatre/",
-            "outletId": "everything-theatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-12T13:32:39.965Z"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/monument-at-royal-court-theatre-review",
-            "outletId": "theatreandtonic.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T16:37:50.701Z"
           },
           {
             "url": "https://www.timeout.com/london/theatre/monument-1-review",
@@ -347493,7 +347675,7 @@
         "liveCount": 18,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-24T00:52:18.171Z"
+      "computedAt": "2026-12-24T13:13:23.020Z"
     },
     {
       "showId": "moon-man-walk-regional-2026",
@@ -370718,14 +370900,14 @@
       "candidatesRejected": {
         "count": 106,
         "byReason": {
-          "not-http-url": 5,
-          "aggregator-internal-nav": 57,
-          "aggregator-section-root": 4,
           "non-review-host": 24,
+          "show-hub": 1,
+          "not-http-url": 5,
           "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 57,
           "non-stage-review": 2,
           "bare-host": 1,
-          "show-hub": 1,
           "non-review-path": 1
         }
       },
@@ -370780,7 +370962,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-23T16:51:18.838Z"
+      "computedAt": "2026-12-24T13:13:23.020Z"
     },
     {
       "showId": "oedipus-2025",
@@ -433895,7 +434077,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T11:32:37.233Z"
+      "computedAt": "2026-12-24T13:13:23.020Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -491395,22 +491577,13 @@
       ],
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
-        "https://eastmidlandstheatre.com/2026/07/08/review-the-choir-of-man-touring-curve-theatre-leicester/",
-        "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review/",
-        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
-        "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
         "https://www.allthatdazzles.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch",
         "https://www.harrytheatrelife.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch-london",
         "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch",
-        "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
-        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
         "https://fairypoweredproductions.com/choir-of-man-review-3/",
         "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch/",
-        "https://www.timeout.com/london/theatre/the-choir-of-man",
         "https://www.curtaincallreviews.co.uk/the-choir-of-man-5",
         "https://www.thereviewshub.com/the-choir-of-man-the-arts-at-marble-arch-london/",
-        "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
         "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
         "https://www.londontheatre.co.uk/reviews/the-choir-of-man-review-the-arts-at-marble-arch",
         "https://www.broadwayworld.com/westend/article/Review-THE-CHOIR-OF-MAN-The-Arts-At-Marble-Arch-20261218",
@@ -491472,130 +491645,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatreandtonic--emmie-newitt.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-10",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
-          "host": "alwaystimefortheatre.com",
-          "knownOutletId": "always-time-for-theatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "always-time-for-theatre--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-01",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
-          "host": "enjoy-things.com",
-          "knownOutletId": "enjoy-things",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "enjoy-things--kyle-pedley.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://enjoy-things.com/the-choir-of-man-uk-tour-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-14",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
-          "host": "alwaystimefortheatre.com",
-          "knownOutletId": "always-time-for-theatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "always-time-for-theatre--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-01",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://www.londonboxoffice.co.uk/news/post/review-choir-of-man-arts-theatre",
           "host": "londonboxoffice.co.uk",
           "knownOutletId": "london-box-office",
@@ -491644,7 +491693,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -491679,127 +491729,16 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Choir of Man\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Choir of Man\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 5,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Choir of Man\" review marble",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Choir of Man\" Doodson review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 16,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
+        "count": 2,
         "byReason": {
-          "non-review-host": 5,
-          "write-path-blocked": 3
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
-        },
-        {
-          "url": "https://eastmidlandstheatre.com/2026/07/08/review-the-choir-of-man-touring-curve-theatre-leicester/",
-          "host": "eastmidlandstheatre.com",
-          "knownOutletId": "east-midlands-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-07-08"
-        },
-        {
-          "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review/",
-          "host": "londontheatre1.com",
-          "knownOutletId": "londontheatre1",
-          "publishDate": "2025-10-08",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-10-08"
-        },
-        {
-          "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
-          "host": "lisainthetheatre.com",
-          "knownOutletId": "lisa-in-the-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-04-29"
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "publishDate": "2022-02-20",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2022-02-20"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
@@ -491816,7 +491755,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -492010,37 +491949,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
-          },
-          {
-            "url": "https://eastmidlandstheatre.com/2026/07/08/review-the-choir-of-man-touring-curve-theatre-leicester/",
-            "host": "eastmidlandstheatre.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review/",
-            "host": "londontheatre1.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
-            "host": "lisainthetheatre.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
-            "host": "theatreandtonic.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 23,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-24T00:52:18.171Z"
+      "computedAt": "2026-12-24T13:13:23.020Z"
     },
     {
       "showId": "the-choir-of-man-off-west-end-2026",
@@ -547883,7 +547796,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-24T11:32:37.233Z"
+      "computedAt": "2026-12-24T13:13:23.020Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -548056,7 +547969,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-24T11:32:37.233Z"
+      "computedAt": "2026-12-24T13:13:23.020Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -634095,7 +634008,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-24T00:52:18.171Z"
+      "computedAt": "2026-12-24T13:13:23.020Z"
     },
     {
       "showId": "windfall-regional-2026",
@@ -639307,19 +639220,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-24T12:05:53.784Z",
+    "at": "2026-12-24T13:13:23.020Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "pinocchio-globe-off-west-end-2026",
-      "how-to-write-a-holiday-regional-2026"
+      "the-choir-of-man-marble-arch-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "wilderness-generation-regional-2026"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-very-gay-christmas-prince-off-broadway-2026",
-      "computedAt": "2026-12-23T23:47:38.742Z",
-      "ageHours": 12.2
+      "showId": "cirque-alice-west-end-2026",
+      "computedAt": "2026-12-23T16:51:18.838Z",
+      "ageHours": 20.3
     },
     "oldestDueRowAfterRun": null
   }

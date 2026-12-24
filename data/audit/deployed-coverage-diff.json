@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-24T12:08:01.444Z",
+  "generatedAt": "2026-12-24T13:19:22.623Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 362,
-  "clean": 362,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 361,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "the-lion-king-1997",
+      "title": "The Lion King",
+      "openingDate": "1997-11-13",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 85.8 vs local 85.72 (Δ0.08)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 24,
+      "deployedCount": 24,
+      "firstDefectAt": "2026-12-24T13:19:17.605Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
