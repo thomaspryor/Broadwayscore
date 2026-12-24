@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T20:21:27.723Z",
-  "moved": 0,
+  "generatedAt": "2026-12-24T20:56:27.684Z",
+  "moved": 1,
   "held": [],
   "repaired": 0,
   "integrity": {
@@ -690,6 +690,28 @@
       ],
       "held": false,
       "counts": {}
+    },
+    {
+      "tourId": "stereophonic-tour-2025",
+      "fromIds": [
+        "stereophonic-2024"
+      ],
+      "held": false,
+      "counts": {
+        "already-routed": 1,
+        "duplicate-on-tour": 1,
+        "tour-review": 1
+      }
+    },
+    {
+      "tourId": "the-addams-family-tour-2025",
+      "fromIds": [
+        "the-addams-family-2010"
+      ],
+      "held": false,
+      "counts": {
+        "undated-perennial": 1
+      }
     }
   ]
 }
