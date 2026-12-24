@@ -81,8 +81,10 @@ test('the St. Ann\'s Warehouse venue show page is a non-review on both the write
 });
 
 test('the Fox Cities PAC patron write-up is a blocked venue page (BRO-5823)', () => {
-  const { isBlockedReviewUrl } = createRequire(import.meta.url)('./domain-filters.js');
-  assert.equal(isBlockedReviewUrl('https://foxcitiespac.com/2026-27-season/opening-night-patron-review-maybe-happy-ending/'), true);
+  const req = createRequire(import.meta.url);
+  const u = 'https://foxcitiespac.com/2026-27-season/opening-night-patron-review-maybe-happy-ending/';
+  assert.equal(req('./domain-filters.js').isBlockedReviewUrl(u), true);
+  assert.equal(req('./non-review-url-patterns.js').classifyReviewUrl(u).ok, false);
 });
 
 // BRO-7901: re-seeded stub beside a same-URL file that was already fetched/judged.

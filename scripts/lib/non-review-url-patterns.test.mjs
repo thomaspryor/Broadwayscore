@@ -947,7 +947,14 @@ test('reviews.json: no new included review stores an aggregator-page url', () =>
   // the gate drops it meanwhile. Only ever shrink (1 row).
   const PENDING_DIGEST = /^https?:\/\/newyorktheater\.me\//i;
   assert.ok(all.filter(r => PENDING_DIGEST.test(r.url)).length <= 1, 'the BRO-9364 digest allowance only ever shrinks (1 row)');
-  const rows = all.filter(r => !((PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url) || PENDING_DIGEST.test(r.url)) && isRoundupPageAsReview(r)));
+  // BRO-5823: the Fox Cities PAC patron write-up (live when foxcitiespac.com became a
+  // blocked venue host); the rebuild's blocked-URL gate drops it at the next rebuild.
+  // Only ever shrink (1 row), and only while the host really is blocked.
+  const { isBlockedReviewUrl } = require('./domain-filters.js');
+  const PENDING_BLOCKED_VENUE = /^https?:\/\/foxcitiespac\.com\//i;
+  assert.ok(all.filter(r => PENDING_BLOCKED_VENUE.test(r.url)).length <= 1, 'the BRO-5823 venue allowance only ever shrinks (1 row)');
+  const rows = all.filter(r => !((PENDING_REBUILD_EXCLUSION_HOSTS.test(r.url) || PENDING_DIGEST.test(r.url)) && isRoundupPageAsReview(r))
+    && !(PENDING_BLOCKED_VENUE.test(r.url) && isBlockedReviewUrl(r.url)));
   assert.equal(rows.length, 0, `aggregator-page urls on live reviews: ${rows.map(r => `${r.showId}/${r.outletId} ${r.url}`).join('; ')}`);
 });
 

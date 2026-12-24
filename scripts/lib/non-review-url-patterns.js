@@ -624,6 +624,8 @@ const NAMED_NON_REVIEW_URL_PATTERNS = [
   { host: /(^|\.)royalcourttheatre\.com$/, reason: 'venue-production-page' },
   // BRO-3719: mirror of domain-filters.js VENUE_DOMAINS' stannswarehouse.org.
   { host: /(^|\.)stannswarehouse\.org$/, reason: 'venue-production-page' },
+  // BRO-5823: mirror of domain-filters.js VENUE_DOMAINS' foxcitiespac.com.
+  { host: /(^|\.)foxcitiespac\.com$/, reason: 'venue-production-page' },
   // BRO-3515: mirror of domain-filters.js's REFERENCE_DOMAINS entry — see
   // that file for why rexfeatures.com (UK stock-photo agency) is not a
   // review source. Required by the parity test in
