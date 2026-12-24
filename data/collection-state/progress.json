@@ -1,7 +1,21 @@
 {
   "processed": [
-    "cinderella-west-end-2026/a-youngish-perspective--unknown.json",
-    "cinderella-west-end-2026/plays-international--unknown.json"
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+    "a-christmas-carol-off-broadway-2026/financialtimes--unknown.json",
+    "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
   ],
   "failed": [
     "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json"
@@ -10,19 +24,63 @@
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "cinderella-west-end-2026/a-youngish-perspective--unknown.json",
-      "cinderella-west-end-2026/plays-international--unknown.json"
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json",
+      "kilgallen-off-broadway-2026/picture-this-post--unknown.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "data/review-texts/a-christmas-carol-off-broadway-2026/financialtimes--unknown.json",
+      "a-christmas-carol-off-broadway-2026/financialtimes--unknown.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
-    "archive": []
+    "archive": [
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
+    ]
   },
-  "startTime": "2026-12-24T18:59:30.063Z",
-  "lastProcessed": "cinderella-west-end-2026/theatreandtonic--emmie-newitt.json",
-  "log": []
+  "startTime": "2026-12-24T18:31:26.230Z",
+  "lastProcessed": "kilgallen-off-broadway-2026/picture-this-post--unknown.json",
+  "log": [
+    {
+      "t": "2026-12-24T18:57:13.216Z",
+      "event": "bb-session",
+      "session": "65773073",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-24T18:59:35.922Z",
+      "event": "bb-session",
+      "session": "561b518f",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-24T18:59:54.618Z",
+      "event": "bb-session",
+      "session": "2af01851",
+      "url": "https://www.ft.com/content/f7cf3827-5dce-4575-892d-7e7de22b889b"
+    },
+    {
+      "t": "2026-12-24T18:59:54.733Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    }
+  ]
 }
