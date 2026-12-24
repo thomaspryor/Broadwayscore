@@ -280,7 +280,30 @@ function censusCooldownHoursFor(show, now = Date.now()) {
   return DEFAULT_COOLDOWN_HOURS;
 }
 
+/**
+ * serpQuery options for every SERP census search (BRO-8829). PURE.
+ *
+ * Since 2026-11-16 Scrapingdog hands back most organic results as opaque
+ * google.com/url?q=CAES... click tokens. url-discovery drops a token unless
+ * the caller opts into resolving it (resolveOpaque, BRO-8721), and the census
+ * callers never did: the weekly census recall run dropped 0 tokens on
+ * 2026-11-02, then 100-130 per run from 2026-11-16 (about 8 of every 10
+ * results, 0 resolved). Naive yield fell from ~4 to ~1.4 URLs per show, naive
+ * recall from ~0.33 to 0.03-0.18, and the "Coverage: SERP census recall" row
+ * kept firing (BRO-7970, 8752, 8766, the 2026-12-20 return). The census is a
+ * background measurement, never a press-night flow, so it can wait on the
+ * paced resolver. Every census serpQuery call goes through this helper;
+ * census-serp-options.test.mjs fails a census call site that does not.
+ * Kill switch for the resolver: SERP_OPAQUE_RESOLVE=0.
+ * @param {{dateRange?: object|null, page?: number, geo?: string}} opts
+ * @returns {object} serpQuery options
+ */
+function censusSerpOptions({ dateRange = null, page = 0, geo } = {}) {
+  return { dateRange, page, ...(geo ? { geo } : {}), preferSpeed: false, resolveOpaque: true };
+}
+
 module.exports = {
+  censusSerpOptions,
   censusCooldownHoursFor,
   AGE_COOLDOWN_TIERS,
   DEFAULT_COOLDOWN_HOURS,
