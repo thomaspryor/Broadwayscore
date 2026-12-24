@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-24T20:54:52.176Z",
-  "processed": 37,
-  "failed": 6,
-  "successRate": "86.0%",
+  "updatedAt": "2026-12-24T21:22:25.865Z",
+  "processed": 81,
+  "failed": 35,
+  "successRate": "69.8%",
   "tierBreakdown": {
-    "playwright": 28,
+    "playwright": 56,
     "amp": 0,
-    "browserbase": 6,
-    "directCookies": 0,
-    "scrapingdog": 1,
+    "browserbase": 10,
+    "directCookies": 1,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 5
+    "brightdata": 1,
+    "archiveToday": 2,
+    "archive": 14
   },
   "browserbaseSessions": 0,
   "recentActivity": [
@@ -38,6 +38,34 @@
       "t": "2026-12-24T18:59:54.733Z",
       "event": "bb-cookie-inject",
       "domain": "ft.com"
+    },
+    {
+      "t": "2026-12-24T20:52:35.287Z",
+      "event": "bb-session",
+      "session": "0d36cddd",
+      "url": "http://www.wsj.com/articles/familiar-and-eclipsed-review-places-called-home-1457"
+    },
+    {
+      "t": "2026-12-24T20:52:36.130Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-24T20:53:34.965Z",
+      "event": "bb-session",
+      "session": "1d77d4d7",
+      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
+    },
+    {
+      "t": "2026-12-24T20:53:35.826Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-24T21:21:34.913Z",
+      "event": "bb-session",
+      "session": "57f75ce4",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
     }
   ]
 }
