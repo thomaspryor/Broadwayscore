@@ -346,7 +346,7 @@ const AUTO_FIX_PLAYBOOK = [
     workerInstruction: "Find which open shows are missing reviews or grosses data and collect reviews for them." },
   { match: /^Sync: baseline drift$/, urgency: 'this-week',
     ownerText: "The overall data counts have moved away from the last known good snapshot. Nothing is needed from you.",
-    workerInstruction: "Run `node scripts/validate-data.js`, confirm the drift is legitimate, and update the validation baseline. For a show that lost many of its reviews, find what removed them (data/audit/rebuild-regression.json) and restore any that were real." },
+    workerInstruction: "Run `node scripts/validate-data.js`, confirm the drift is legitimate, and update the validation baseline. For a show that lost many of its reviews, find what removed them (the rebuild regression report) and restore any that were real." },
 
   // Pipeline — warn-only, no auto-fix needed (they run on schedule)
   { match: /^Pipeline:/, urgency: 'low',
