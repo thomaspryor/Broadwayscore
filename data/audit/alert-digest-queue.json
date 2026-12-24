@@ -205,6 +205,21 @@
     "queuedAt": "2026-12-24T03:14:24.782Z"
   },
   {
+    "conditionKey": "live-data-test:tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "title": "Live-data test failing: each current or upcoming off-West-End venue has its own source (tests/unit/london-venue-source-coverage.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"each current or upcoming off-West-End venue has its own source\" in tests/unit/london-venue-source-coverage.test.mjs is red against the live corpus.\n\nMissing venue sources: Royal & Derngate Northampton\n+ actual - expected\n\n+ [\n+   'Royal & Derngate Northampton'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/london-venue-source-coverage.test.mjs::each current or upcoming off-West-End venue has its own source",
+    "fields": [],
+    "queuedAt": "2026-12-24T03:38:10.077Z"
+  },
+  {
     "conditionKey": "opening-night-remediation-exhausted-empty-cast:the-nutcracker-and-the-mouse-king-off-west-end-2026",
     "title": "Auto-remediation gave up on the-nutcracker-and-the-mouse-king-off-west-end-2026",
     "description": "empty-cast keeps failing after 2 automatic attempt(s) in 24h. Remaining fix: backfill-cast-web.yml {\"show_filter\":\"the-nutcracker-and-the-mouse-king-off-west-end-2026\",\"force\":\"true\"}",
