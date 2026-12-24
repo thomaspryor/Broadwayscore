@@ -12,7 +12,7 @@
  *   --dry-run       Show what would change without modifying files (DEFAULT)
  *   --apply         Actually write changes to shows.json
  *   --force         Accepted and ignored (BRO-9851: findings settle automatically, no >5 gate)
- *   --time-budget-min=N  Stop checking after N minutes and save progress (default 35)
+ *   --time-budget-min=N  Stop checking after N minutes and save progress (default 25)
  *   --show=SLUG     Only process a specific show by slug/id
  *   --category=CAT  Filter by category (default: off-broadway)
  */
@@ -43,9 +43,9 @@ const CHECKPOINT_INTERVAL = 10;
 const args = process.argv.slice(2);
 const apply = args.includes('--apply');
 const budgetArg = args.find(a => a.startsWith('--time-budget-min='));
-const budgetMin = budgetArg ? Number(budgetArg.split('=')[1]) : 35;
+const budgetMin = budgetArg ? Number(budgetArg.split('=')[1]) : 25;
 const TIME_BUDGET_MS = (Number.isFinite(budgetMin) && budgetMin > 0 ? budgetMin : 35) * 60 * 1000;
-const SETTLE_BUDGET_MS = TIME_BUDGET_MS + 7 * 60 * 1000; // settling stops 7 min after the loop budget, inside the 45 min job limit
+const SETTLE_BUDGET_MS = TIME_BUDGET_MS + 8 * 60 * 1000; // settle stops 8 min after the loop budget (33 min); setup steps eat the rest of the 45 min job limit
 const startedAt = Date.now();
 const dryRun = !apply; // dry-run is the default
 

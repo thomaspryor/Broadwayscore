@@ -93,7 +93,7 @@ jobs:
           echo "Running: node scripts/detect-revivals-ibdb.js $FLAGS"
           node scripts/detect-revivals-ibdb.js $FLAGS
           # BRO-9851: findings settle automatically (no >5 gate, no --force); the loop stops at its own
-          # 35-minute budget so progress is always saved inside timeout-minutes.
+          # 25-minute budget so progress is always saved inside timeout-minutes.
 
       - name: Push core data to private repo
         # On success. Findings settle inside the script (BRO-9851), so there is no gated state.
