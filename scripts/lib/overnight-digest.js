@@ -277,7 +277,14 @@ function gatherDigest({ repo, hours = 24, skipFetch = false, skipCmux = false, i
         return hud.branchLandedDespiteRebase({ repo, branch, tips: landingTips }).landed === true;
       } catch { return false; }
     };
+    // BRO-9666: the Codex runner's own slot folders are scratch space, reset for the next card.
+    // Commits in one are a rejected attempt or a card in progress; work worth keeping is on its
+    // land/codex-* ref or card, and recoverOrphans puts a dead run's card back to be redone. Same exemption as
+    // pruneClaudeWorktrees in scripts/codex/daily-runner.js.
+    let runnerSlot = null;
+    try { runnerSlot = require('./codex-runner.js').CODEX_SLOT_WORKTREE; } catch { /* keep flagging */ }
     for (const name of fs.existsSync(wtRoot) ? fs.readdirSync(wtRoot) : []) {
+      if (runnerSlot?.test(name)) continue;
       const wt = path.join(wtRoot, name);
       try {
         const branch = run('git', ['branch', '--show-current'], wt, 5000).trim();

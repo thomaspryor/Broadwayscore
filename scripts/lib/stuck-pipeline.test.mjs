@@ -153,3 +153,30 @@ test('BRO-7365: a worktree a running job holds is not stuck', () => {
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
+
+test('BRO-9666: the Codex runner\'s own slot folders are never stuck work', () => {
+  const { slotNames, MAX_SLOTS } = require('./codex-runner.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-pipeline-slots-'));
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  try {
+    git(root, 'init', '-q', '-b', 'main');
+    git(root, 'config', 'user.name', 'Test');
+    git(root, 'config', 'user.email', 'test@example.invalid');
+    fs.writeFileSync(path.join(root, 'base'), 'base\n');
+    git(root, 'add', '.'); git(root, 'commit', '-qm', 'base');
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    // names come from the runner itself, so renaming its slots fails here
+    const slots = [0, 1, MAX_SLOTS - 1].flatMap((k) => [slotNames(k).wt, slotNames(k).base]);
+    for (const name of [...new Set(slots), 'codex-runner-fix', 'job-x']) {
+      const wt = path.join(root, '.claude', 'worktrees', name);
+      git(root, 'worktree', 'add', '-qb', name, wt);
+      fs.writeFileSync(path.join(wt, `${name}.js`), 'work\n');
+      git(wt, 'add', '.'); git(wt, 'commit', '-qm', `feat: ${name}`);
+    }
+    const result = digest.gatherDigest({ repo: root, skipFetch: true, skipCmux: true });
+    assert.deepEqual(result.stuck.worktrees.map(x => x.split(':')[0]).sort(), ['codex-runner-fix', 'job-x']);
+    assert.deepEqual(result.errors, []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  }
+});
