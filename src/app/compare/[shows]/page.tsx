@@ -786,13 +786,13 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
         <div className="mt-8 pt-6 border-t border-white/10">
           <h3 className="font-bold text-white text-base mb-3">More Comparisons</h3>
           <div className="flex flex-wrap gap-2">
-            <Link href="/browse/best-recent-shows" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/browse/best-recent-shows" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Best Broadway Shows
             </Link>
-            <Link href="/guides/best-broadway-musicals" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/guides/best-broadway-musicals" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Best Musicals
             </Link>
-            <Link href="/lotteries" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/lotteries" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Lottery Tickets
             </Link>
           </div>

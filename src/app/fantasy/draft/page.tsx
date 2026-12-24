@@ -242,14 +242,14 @@ function FantasyDraftInner() {
             {!submitted.practice && <FantasyShareButton picks={selectedIds} teamName={teamName} />}
             <a
               href={submitted.practice ? '/fantasy' : '/fantasy/leaderboard'}
-              className="px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+              className="inline-flex items-center px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
             >
               {submitted.practice ? 'Back to the game' : 'View Leaderboard'}
             </a>
             {!leagueName && (
               <a
                 href="/fantasy/create-league"
-                className="px-6 py-3 whitespace-nowrap bg-surface-raised border border-white/10 text-white font-semibold rounded-lg hover:bg-surface-overlay transition-colors"
+                className="inline-flex items-center px-6 py-3 whitespace-nowrap bg-surface-raised border border-white/10 text-white font-semibold rounded-lg hover:bg-surface-overlay transition-colors"
               >
                 Start a league with friends
               </a>
@@ -271,7 +271,7 @@ function FantasyDraftInner() {
           </p>
           <a
             href="/fantasy/leaderboard"
-            className="px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+            className="inline-flex items-center px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
           >
             View Leaderboard
           </a>
@@ -295,7 +295,7 @@ function FantasyDraftInner() {
           <p className="text-gray-400 mb-8">The real draft is open. Teams you draft now count, and picks are final.</p>
           <a
             href={`/fantasy/draft${leagueFromUrl ? `?league=${encodeURIComponent(leagueFromUrl)}` : ''}`}
-            className="px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+            className="inline-flex items-center px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
           >
             Draft for real
           </a>
@@ -316,7 +316,7 @@ function FantasyDraftInner() {
           </p>
           <a
             href="/fantasy/guide"
-            className="px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+            className="inline-flex items-center px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
           >
             Read the Draft Guide
           </a>

@@ -159,7 +159,7 @@ export default function FantasyLeaderboardTable() {
               <p className="text-fg-muted text-sm mb-6">Be the first to draft a team!</p>
               <a
                 href="/fantasy/draft"
-                className="px-6 py-2.5 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+                className="inline-flex items-center px-6 py-2.5 bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
               >
                 Draft Now
               </a>

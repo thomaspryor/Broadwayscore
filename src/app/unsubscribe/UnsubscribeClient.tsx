@@ -112,7 +112,7 @@ export default function UnsubscribeClient() {
         </button>
         <Link
           href={homeLink}
-          className="px-6 py-3 bg-surface-raised hover:bg-surface-overlay text-gray-300 font-semibold rounded-lg transition-colors border border-white/10"
+          className="inline-flex items-center px-6 py-3 bg-surface-raised hover:bg-surface-overlay text-gray-300 font-semibold rounded-lg transition-colors border border-white/10"
         >
           Cancel
         </Link>

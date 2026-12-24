@@ -181,13 +181,13 @@ export default function TheatersMapPage() {
         <div className="mt-8 pt-6 border-t border-white/5">
           <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-3">Explore More</h3>
           <div className="flex flex-wrap gap-2">
-            <Link href="/browse/broadway-shows-for-tourists" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/browse/broadway-shows-for-tourists" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Shows for Tourists
             </Link>
-            <Link href="/browse/first-time-broadway" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/browse/first-time-broadway" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               First-Timer Guide
             </Link>
-            <Link href="/browse/broadway-lottery-shows" className="px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
+            <Link href="/browse/broadway-lottery-shows" className="inline-flex items-center px-4 py-2 rounded-full bg-surface-overlay hover:bg-surface-raised text-sm text-gray-300 hover:text-white transition-colors">
               Lottery Shows
             </Link>
           </div>
