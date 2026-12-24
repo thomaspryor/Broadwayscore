@@ -466,7 +466,8 @@ function sortForCreate(candidates) {
   // BRO-9382: a candidate with no decision yet goes before every decided one. The run is time-budgeted and 75 parented
   // rows are re-decided daily, so rank-only order left the 27 undecided standalone pages (Potted Potter) behind them
   // for weeks, and their alerts never got the verdict that resolves them. Rank still orders each group (BRO-4931).
-  const undecided = c => (c.createOutcome ? 1 : 0);
+  // Rows the old code stamped 'suggest' only because they waited on the write cap were never decided either.
+  const undecided = c => (c.createOutcome && c.createReason !== STANDALONE_CAP_SKIP ? 1 : 0);
   return [...candidates].sort((a, b) => undecided(a) - undecided(b) || rank(a) - rank(b));
 }
 

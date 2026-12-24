@@ -45,3 +45,12 @@ test('a row that only waited on the write cap stays undecided', () => {
   assert.equal(rows[0].createOutcome, undefined);
   assert.equal(rows[1].createOutcome, 'suggest');
 });
+
+test('rows the old code stamped suggest only for the write cap still sort as undecided', () => {
+  const { STANDALONE_CAP_SKIP } = require('./tour-roundup-candidate');
+  const out = sortForCreate([
+    row('decided', { createOutcome: 'suggest', createReason: '' }),
+    row('legacy-capped', { createOutcome: 'suggest', createReason: STANDALONE_CAP_SKIP }),
+  ]).map(c => c.tourScheduleSlug);
+  assert.deepEqual(out, ['legacy-capped', 'decided']);
+});
