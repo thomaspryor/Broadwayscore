@@ -215,6 +215,13 @@ function analyze(lines) {
   for (const l of lines) { try { const o = JSON.parse(l); if (o && typeof o === 'object') ev.push(o); } catch { /* skip */ } }
   const humanGaps = [];
   const out = { sessionId: null, firstEditAt: null, endAt: null, hours: 0, landRefusals: [], hookBlocks: {}, bypasses: {}, restarts: 0, compactions: 0, idleMinutes: 0, landPushes: 0, repeats: [], longWaits: [], ownerCorrections: { count: 0, themes: {} } };
+  // BRO-9823: a background wait's output arrives as an edited_text_file attachment, or is opened with Read; both number
+  // each line ("3<tab>01:27:55Z REFUSED: ..."). The same stamped line seen twice is one refusal.
+  const noteRefusal = (text, at) => {
+    const m = text.match(/^(?:[ ]*\d+[\t→])?((?:\d\d:\d\d:\d\dZ )?REFUSED: land\/\S+[^\n]*)/m);
+    const why = m && m[1].slice(0, 160);
+    if (why && !(/^\d\d:/.test(why) && out.landRefusals.some((x) => x.why === why))) out.landRefusals.push({ at: at || null, why });
+  };
   const cmdCount = new Map();
   const corrections = [];
   let prev = null;
@@ -235,6 +242,7 @@ function analyze(lines) {
     const msg = e.message && e.message.content;
     // Text the session itself wrote or the harness injected, never tool output (which echoes this script and any cat/grep of hook sources).
     const txt = Array.isArray(msg) ? textOf(msg.filter((b) => b && b.type !== 'tool_result')) : textOf(msg);
+    if (e.type === 'attachment' && e.attachment && e.attachment.type === 'edited_text_file' && /\/tasks\/[^/]+\.output$/.test(e.attachment.filename || '')) noteRefusal(String(e.attachment.snippet || ''), e.timestamp);
     if (e.type === 'attachment' && e.attachment && e.attachment.type === 'hook_blocking_error') { const k = hookLabel(e.attachment); out.hookBlocks[k] = (out.hookBlocks[k] || 0) + 1; }
     if (e.type === 'assistant' && Array.isArray(msg)) {
       for (const b of msg) {
@@ -262,8 +270,7 @@ function analyze(lines) {
       if (Array.isArray(msg)) for (const b of msg) {
         if (!b || b.type !== 'tool_result') continue;
         const t = textOf(b.content);
-        const m = t.match(/^(?:\d\d:\d\d:\d\dZ )?REFUSED: (land\/\S+)[^\n]*/m);
-        if (m) out.landRefusals.push({ at: e.timestamp || null, why: m[0].slice(0, 160) });
+        noteRefusal(t, e.timestamp);
         // BRO-7701: a PreToolUse block (the tool never ran) is a hook block too. The land preflight's counts as a hook block,
         // not a land refusal: the review gate stopping an unreviewed push is the gate working, not a refused landing.
         const pre = b.is_error === true && t.match(/^PreToolUse:(\S+) hook error/); // real blocks are is_error; a cat of a log is not

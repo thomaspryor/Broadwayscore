@@ -431,3 +431,15 @@ test('report() prints RETRO REQUIRED only while the retro is open; a recorded --
   assert.doesNotMatch(again.stdout, /RETRO REQUIRED/);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('BRO-9823: a refusal seen in a background task file or through Read counts once', () => {
+  const edit = tool('Edit', { file_path: 'a' }, '2026-01-01T00:00:00Z');
+  const numbered = '1\t01:02:23Z waiting\n3\t01:27:55Z REFUSED: land/x run 1 failed';
+  const attach = (filename) => ev({ type: 'attachment', timestamp: '2026-01-01T00:10:00Z', attachment: { type: 'edited_text_file', filename, snippet: numbered } });
+  const whys = (...rows) => R.analyze([edit, ...rows]).landRefusals.map((x) => x.why);
+  const want = ['01:27:55Z REFUSED: land/x run 1 failed'];
+  assert.deepEqual(whys(attach('/tmp/s/tasks/b1.output')), want);
+  assert.deepEqual(whys(result(numbered, '2026-01-01T00:10:00Z')), want);
+  assert.deepEqual(whys(attach('/tmp/s/tasks/b1.output'), result(want[0], '2026-01-01T00:11:00Z')), want);
+  assert.deepEqual(whys(attach('/repo/scripts/lib/notes.md')), [], 'an edited source file is not a land result');
+});
