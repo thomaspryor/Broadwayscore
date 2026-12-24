@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T17:09:04.426Z",
-  "totalScanned": 88274,
+  "generatedAt": "2026-12-24T07:55:09.934Z",
+  "totalScanned": 91419,
   "findings": [
     {
       "from": "1984-2017",
@@ -3114,7 +3114,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "toShow": {
@@ -3147,7 +3147,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "toShow": {
@@ -3180,7 +3180,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "toShow": {
@@ -3213,7 +3213,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "toShow": {
@@ -3246,7 +3246,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "toShow": {
@@ -4294,6 +4294,72 @@
       "confirm": false
     },
     {
+      "from": "get-up-stand-up-the-bob-marley-story-west-end-2021",
+      "to": "the-stand-in-off-broadway-2027",
+      "file": "broadwayworld--debbie-gilpin.json",
+      "slug": "Review-Roundup-GET-UP-STAND-UP-THE-BOB-MARLEY-MUSICAL-Opens-at-Lyric-Theatre-20211022",
+      "source": "bww",
+      "url": "https://www.broadwayworld.com/article/Review-Roundup-GET-UP-STAND-UP-THE-BOB-MARLEY-MUSICAL-Opens-at-Lyric-Theatre-20211022",
+      "fromTokens": "get|stand|bob|marley|story",
+      "toTokens": "stand",
+      "articleYear": 2021,
+      "toYearGap": null,
+      "fromYearGap": 0,
+      "fromShow": {
+        "title": "Get Up Stand Up – The Bob Marley Story",
+        "venue": "Lyric Theatre",
+        "openingDate": "2021-10-20",
+        "status": "closed",
+        "category": "west-end"
+      },
+      "toShow": {
+        "title": "The Stand In",
+        "venue": "WP Theater",
+        "openingDate": null,
+        "status": "upcoming",
+        "category": "off-broadway"
+      },
+      "class": "A",
+      "outOfScope": false,
+      "warnings": [
+        "no-date"
+      ],
+      "confirm": false
+    },
+    {
+      "from": "get-up-stand-up-the-bob-marley-story-west-end-2021",
+      "to": "the-stand-in-off-broadway-2027",
+      "file": "daily-mail--patrick-marmion.json",
+      "slug": "Review-Roundup-GET-UP-STAND-UP-THE-BOB-MARLEY-MUSICAL-Opens-at-Lyric-Theatre-20211022",
+      "source": "bww",
+      "url": "https://www.broadwayworld.com/article/Review-Roundup-GET-UP-STAND-UP-THE-BOB-MARLEY-MUSICAL-Opens-at-Lyric-Theatre-20211022",
+      "fromTokens": "get|stand|bob|marley|story",
+      "toTokens": "stand",
+      "articleYear": 2021,
+      "toYearGap": null,
+      "fromYearGap": 0,
+      "fromShow": {
+        "title": "Get Up Stand Up – The Bob Marley Story",
+        "venue": "Lyric Theatre",
+        "openingDate": "2021-10-20",
+        "status": "closed",
+        "category": "west-end"
+      },
+      "toShow": {
+        "title": "The Stand In",
+        "venue": "WP Theater",
+        "openingDate": null,
+        "status": "upcoming",
+        "category": "off-broadway"
+      },
+      "class": "A",
+      "outOfScope": false,
+      "warnings": [
+        "no-date"
+      ],
+      "confirm": false
+    },
+    {
       "from": "giant-2026",
       "to": "john-lithgow-stories-by-heart-2018",
       "file": "amny--matt-windman.json",
@@ -5007,6 +5073,68 @@
       "confirm": false
     },
     {
+      "from": "high-noon-west-end-2025",
+      "to": "high-spirits-off-broadway-2026",
+      "file": "nysr--bob-verini.json",
+      "slug": "Review-Roundup-HIGH-SPIRITS-At-City-Center-Starring-Katrina-Lenk-Steven-Pasquale-Phillipa-Soo-and-More-20260205",
+      "source": "bww",
+      "url": "https://www.broadwayworld.com/article/Review-Roundup-HIGH-SPIRITS-At-City-Center-Starring-Katrina-Lenk-Steven-Pasquale-Phillipa-Soo-and-More-20260205",
+      "fromTokens": "high|noon",
+      "toTokens": "high|spirits",
+      "articleYear": 2026,
+      "toYearGap": 0,
+      "fromYearGap": 0,
+      "fromShow": {
+        "title": "High Noon",
+        "venue": "Harold Pinter Theatre",
+        "openingDate": "2026-01-09",
+        "status": "closed",
+        "category": "west-end"
+      },
+      "toShow": {
+        "title": "High Spirits",
+        "venue": "New York City Center",
+        "openingDate": "2026-02-04",
+        "status": "closed",
+        "category": "off-broadway"
+      },
+      "class": "A",
+      "outOfScope": false,
+      "warnings": [],
+      "confirm": false
+    },
+    {
+      "from": "high-noon-west-end-2025",
+      "to": "high-spirits-off-broadway-2026",
+      "file": "nysr--melissa-rose-bernardo.json",
+      "slug": "Review-Roundup-HIGH-SPIRITS-At-City-Center-Starring-Katrina-Lenk-Steven-Pasquale-Phillipa-Soo-and-More-20260205",
+      "source": "bww",
+      "url": "https://www.broadwayworld.com/article/Review-Roundup-HIGH-SPIRITS-At-City-Center-Starring-Katrina-Lenk-Steven-Pasquale-Phillipa-Soo-and-More-20260205",
+      "fromTokens": "high|noon",
+      "toTokens": "high|spirits",
+      "articleYear": 2026,
+      "toYearGap": 0,
+      "fromYearGap": 0,
+      "fromShow": {
+        "title": "High Noon",
+        "venue": "Harold Pinter Theatre",
+        "openingDate": "2026-01-09",
+        "status": "closed",
+        "category": "west-end"
+      },
+      "toShow": {
+        "title": "High Spirits",
+        "venue": "New York City Center",
+        "openingDate": "2026-02-04",
+        "status": "closed",
+        "category": "off-broadway"
+      },
+      "class": "A",
+      "outOfScope": false,
+      "warnings": [],
+      "confirm": false
+    },
+    {
       "from": "home-1970",
       "to": "fun-home-2015",
       "file": "chicagotribune--chris-jones.json",
@@ -5449,7 +5577,7 @@
         "title": "Jackals",
         "venue": "Theatre at St. Clement's",
         "openingDate": null,
-        "status": "upcoming",
+        "status": "announced",
         "category": "off-broadway"
       },
       "toShow": {
@@ -5480,7 +5608,7 @@
         "title": "Jackals",
         "venue": "Theatre at St. Clement's",
         "openingDate": null,
-        "status": "upcoming",
+        "status": "announced",
         "category": "off-broadway"
       },
       "toShow": {
@@ -5511,7 +5639,7 @@
         "title": "Jackals",
         "venue": "Theatre at St. Clement's",
         "openingDate": null,
-        "status": "upcoming",
+        "status": "announced",
         "category": "off-broadway"
       },
       "toShow": {
@@ -7610,7 +7738,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7643,7 +7771,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7676,7 +7804,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7709,7 +7837,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7742,7 +7870,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7775,7 +7903,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7808,7 +7936,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7841,7 +7969,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7874,7 +8002,7 @@
         "title": "Cinderella",
         "venue": "London Palladium",
         "openingDate": "2026-12-17",
-        "status": "previews",
+        "status": "open",
         "category": "west-end"
       },
       "class": "A",
@@ -7890,7 +8018,7 @@
       "file": "amny--matt-windman.json",
       "slug": "Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
       "source": "bww",
-      "url": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
+      "url": "https://www.amny.com/entertainment/review-schmigadoon-broadway-joke-wears-thin/",
       "fromTokens": "schmigadoon",
       "toTokens": "every|brilliant|thing",
       "articleYear": 2026,
@@ -7921,7 +8049,7 @@
       "file": "culturesauce--thom-geier.json",
       "slug": "Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
       "source": "bww",
-      "url": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
+      "url": "https://culturesauce.com/2026/04/20/schmigadoon-broadway-review/",
       "fromTokens": "schmigadoon",
       "toTokens": "every|brilliant|thing",
       "articleYear": 2026,
@@ -8014,7 +8142,7 @@
       "file": "nyt-theater--jonathan-mandell.json",
       "slug": "Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
       "source": "bww",
-      "url": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
+      "url": "https://newyorktheater.me/2026/04/20/schmigadoon-broadway-review/",
       "fromTokens": "schmigadoon",
       "toTokens": "every|brilliant|thing",
       "articleYear": 2026,
@@ -8045,7 +8173,7 @@
       "file": "nytg--christian-lewis.json",
       "slug": "Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
       "source": "bww",
-      "url": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
+      "url": "https://www.newyorktheatreguide.com/reviews/schmigadoon-broadway-review",
       "fromTokens": "schmigadoon",
       "toTokens": "every|brilliant|thing",
       "articleYear": 2026,
@@ -8107,7 +8235,7 @@
       "file": "thewrap--robert-hofler.json",
       "slug": "Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
       "source": "bww",
-      "url": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
+      "url": "https://www.thewrap.com/creative-content/reviews/schmigadoon-broadway-review-lorne-michaels-apple-tv-revival/",
       "fromTokens": "schmigadoon",
       "toTokens": "every|brilliant|thing",
       "articleYear": 2026,
@@ -8169,7 +8297,7 @@
       "file": "wsj--charles-isherwood.json",
       "slug": "Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
       "source": "bww",
-      "url": "https://www.broadwayworld.com/article/Review-Roundup-Tony-Winner-Daniel-Radcliffe-Stars-in-EVERY-BRILLIANT-THING-on-Broadway-20260312",
+      "url": "https://www.wsj.com/articles/schmigadoon-review-a-loving-lampoon-of-broadway-musicals-de236228",
       "fromTokens": "schmigadoon",
       "toTokens": "every|brilliant|thing",
       "articleYear": 2026,
@@ -8192,6 +8320,72 @@
       "class": "A",
       "outOfScope": false,
       "warnings": [],
+      "confirm": false
+    },
+    {
+      "from": "the-history-boys-20th-anniversary-royal-bath-regional-2024",
+      "to": "the-history-boys-off-west-end-2027",
+      "file": "guardian--ryan-gilbey.json",
+      "slug": "Review-Roundup-THE-HISTORY-BOYS-at-Theatre-Royal-Bath-20240829",
+      "source": "bww",
+      "url": "https://www.broadwayworld.com/westend/article/Review-Roundup-THE-HISTORY-BOYS-at-Theatre-Royal-Bath-20240829",
+      "fromTokens": "history|boys|20th|anniversary",
+      "toTokens": "history|boys",
+      "articleYear": 2024,
+      "toYearGap": 3,
+      "fromYearGap": 0,
+      "fromShow": {
+        "title": "The History Boys 20th Anniversary",
+        "venue": "Theatre Royal Bath, Bath",
+        "openingDate": "2024-08-29",
+        "status": "closed",
+        "category": "regional"
+      },
+      "toShow": {
+        "title": "The History Boys",
+        "venue": "Theatre Royal Haymarket",
+        "openingDate": "2027-04-19",
+        "status": "upcoming",
+        "category": "west-end"
+      },
+      "class": "A",
+      "outOfScope": false,
+      "warnings": [
+        "to-year-far"
+      ],
+      "confirm": false
+    },
+    {
+      "from": "the-history-boys-20th-anniversary-royal-bath-regional-2024",
+      "to": "the-history-boys-off-west-end-2027",
+      "file": "times-uk--dominic-maxwell.json",
+      "slug": "Review-Roundup-THE-HISTORY-BOYS-at-Theatre-Royal-Bath-20240829",
+      "source": "bww",
+      "url": "https://www.broadwayworld.com/westend/article/Review-Roundup-THE-HISTORY-BOYS-at-Theatre-Royal-Bath-20240829",
+      "fromTokens": "history|boys|20th|anniversary",
+      "toTokens": "history|boys",
+      "articleYear": 2024,
+      "toYearGap": 3,
+      "fromYearGap": 0,
+      "fromShow": {
+        "title": "The History Boys 20th Anniversary",
+        "venue": "Theatre Royal Bath, Bath",
+        "openingDate": "2024-08-29",
+        "status": "closed",
+        "category": "regional"
+      },
+      "toShow": {
+        "title": "The History Boys",
+        "venue": "Theatre Royal Haymarket",
+        "openingDate": "2027-04-19",
+        "status": "upcoming",
+        "category": "west-end"
+      },
+      "class": "A",
+      "outOfScope": false,
+      "warnings": [
+        "to-year-far"
+      ],
       "confirm": false
     },
     {
@@ -9365,7 +9559,7 @@
         "title": "Who’s Afraid of Virginia Woolf?",
         "venue": "Soho Place",
         "openingDate": "2026-09-30",
-        "status": "open",
+        "status": "closed",
         "category": "west-end"
       },
       "toShow": {
@@ -9398,7 +9592,7 @@
         "title": "Who’s Afraid of Virginia Woolf?",
         "venue": "Soho Place",
         "openingDate": "2026-09-30",
-        "status": "open",
+        "status": "closed",
         "category": "west-end"
       },
       "toShow": {
@@ -9431,7 +9625,7 @@
         "title": "Who’s Afraid of Virginia Woolf?",
         "venue": "Soho Place",
         "openingDate": "2026-09-30",
-        "status": "open",
+        "status": "closed",
         "category": "west-end"
       },
       "toShow": {
@@ -9464,7 +9658,7 @@
         "title": "Who’s Afraid of Virginia Woolf?",
         "venue": "Soho Place",
         "openingDate": "2026-09-30",
-        "status": "open",
+        "status": "closed",
         "category": "west-end"
       },
       "toShow": {
@@ -9497,7 +9691,7 @@
         "title": "Who’s Afraid of Virginia Woolf?",
         "venue": "Soho Place",
         "openingDate": "2026-09-30",
-        "status": "open",
+        "status": "closed",
         "category": "west-end"
       },
       "toShow": {
@@ -9530,7 +9724,7 @@
         "title": "Who’s Afraid of Virginia Woolf?",
         "venue": "Soho Place",
         "openingDate": "2026-09-30",
-        "status": "open",
+        "status": "closed",
         "category": "west-end"
       },
       "toShow": {
@@ -9563,7 +9757,7 @@
         "title": "Who’s Afraid of Virginia Woolf?",
         "venue": "Soho Place",
         "openingDate": "2026-09-30",
-        "status": "open",
+        "status": "closed",
         "category": "west-end"
       },
       "toShow": {

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T17:03:18.404Z",
-  "totalFindings": 128,
+  "generatedAt": "2026-12-24T07:54:28.101Z",
+  "totalFindings": 136,
   "findings": [
     {
       "currentShowId": "a-beautiful-noise-the-neil-diamond-musical-tour-2024",
@@ -116,6 +116,19 @@
       ],
       "reviewFile": "data/review-texts/a-beautiful-noise-the-neil-diamond-musical-tour-2024/syracuse-herald-journal--len-fonte.json",
       "url": "https://www.syracuse.com/entertainment/2026/06/landmark-theatres-a-beautiful-noi",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "a-beautiful-noise-the-neil-diamond-musical-tour-2024",
+      "suggestedShowId": "a-beautiful-noise-the-neil-diamond-musical-tour-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:591",
+        "days-from-closer:178"
+      ],
+      "reviewFile": "data/review-texts/a-beautiful-noise-the-neil-diamond-musical-tour-2024/toronto-star--joshua-chong.json",
+      "url": "https://www.thestar.com/entertainment/stage/neil-diamond-a-beautiful-noise-mirvi",
       "reason": "publish-date"
     },
     {
@@ -455,19 +468,6 @@
       ],
       "reviewFile": "data/review-texts/harry-potter-tour-2024/utahconcertreview--ucr.json",
       "url": "https://utahconcertreview.com/harry-potter-and-the-cursed-child/",
-      "reason": "publish-date"
-    },
-    {
-      "currentShowId": "its-a-wonderful-life-live-in-chicago-regional-2023",
-      "suggestedShowId": "its-a-wonderful-life-live-in-chicago-regional-2026",
-      "confidence": "high",
-      "signals": [
-        "publish-date-mismatch",
-        "days-from-own:1088",
-        "days-from-closer:0"
-      ],
-      "reviewFile": "data/review-texts/its-a-wonderful-life-live-in-chicago-regional-2023/chicagoonstage--karen-topham.json",
-      "url": "https://chicagoonstage.com/25th-anniversary-production-of-its-a-wonderful-life-l",
       "reason": "publish-date"
     },
     {
@@ -811,6 +811,20 @@
       "reason": "publish-date"
     },
     {
+      "currentShowId": "maybe-happy-ending-2024",
+      "suggestedShowId": "maybe-happy-ending-tour-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:692",
+        "days-from-closer:22",
+        "duplicate-in-suggested-dir"
+      ],
+      "reviewFile": "data/review-texts/maybe-happy-ending-2024/theatrely--unknown.json",
+      "url": "https://www.theatrely.com/post/just-in-time-maybe-happy-ending-review-refreshers",
+      "reason": "publish-date"
+    },
+    {
       "currentShowId": "million-dollar-quartet-regional-2024",
       "suggestedShowId": "million-dollar-quartet-off-west-end-2026",
       "confidence": "high",
@@ -941,13 +955,26 @@
       "reason": "publish-date"
     },
     {
+      "currentShowId": "mrs-doubtfire-tour-2025",
+      "suggestedShowId": "mrs-doubtfire-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:460",
+        "days-from-closer:13"
+      ],
+      "reviewFile": "data/review-texts/mrs-doubtfire-tour-2025/spotlight814--brenna-thummler.json",
+      "url": "https://spotlight814.com/2026/12/08/mrs-doubtfire-the-musical-styles-your-family",
+      "reason": "publish-date"
+    },
+    {
       "currentShowId": "my-sons-a-queer-but-what-can-you-do-west-end-2026",
       "suggestedShowId": "my-sons-a-queer-but-what-can-you-do-west-end-2023",
       "confidence": "high",
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1322",
-        "days-from-closer:9"
+        "days-from-closer:2"
       ],
       "reviewFile": "data/review-texts/my-sons-a-queer-but-what-can-you-do-west-end-2026/all-that-dazzles-uk--all-that-dazzles.json",
       "url": "https://www.allthatdazzles.co.uk/post/review-my-son-s-a-queer-but-what-can-you-d",
@@ -960,7 +987,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1424",
-        "days-from-closer:93"
+        "days-from-closer:100"
       ],
       "reviewFile": "data/review-texts/my-sons-a-queer-but-what-can-you-do-west-end-2026/broadwayworld--alexander-cohen.json",
       "url": "https://www.broadwayworld.com/westend/article/Review-MY-SONS-A-QUEER-BUT-WHAT-CA",
@@ -973,7 +1000,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1318",
-        "days-from-closer:13"
+        "days-from-closer:6"
       ],
       "reviewFile": "data/review-texts/my-sons-a-queer-but-what-can-you-do-west-end-2026/everything-theatre--sara-west.json",
       "url": "https://everything-theatre.co.uk/2023/02/review-my-sons-a-queer-but-what-can-you",
@@ -986,7 +1013,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1424",
-        "days-from-closer:93",
+        "days-from-closer:100",
         "duplicate-in-suggested-dir"
       ],
       "reviewFile": "data/review-texts/my-sons-a-queer-but-what-can-you-do-west-end-2026/gay-times--chris-selman.json",
@@ -1000,7 +1027,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1424",
-        "days-from-closer:93"
+        "days-from-closer:100"
       ],
       "reviewFile": "data/review-texts/my-sons-a-queer-but-what-can-you-do-west-end-2026/london-theatre--matt-wolf.json",
       "url": "https://www.londontheatre.co.uk/reviews/my-sons-a-queer-but-what-can-you-do-west",
@@ -1013,7 +1040,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1424",
-        "days-from-closer:93"
+        "days-from-closer:100"
       ],
       "reviewFile": "data/review-texts/my-sons-a-queer-but-what-can-you-do-west-end-2026/london-theatre-reviews--matt-wolf.json",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=13406",
@@ -1026,7 +1053,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1424",
-        "days-from-closer:93",
+        "days-from-closer:100",
         "duplicate-in-suggested-dir"
       ],
       "reviewFile": "data/review-texts/my-sons-a-queer-but-what-can-you-do-west-end-2026/times-uk--clive-davis.json",
@@ -1040,7 +1067,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1323",
-        "days-from-closer:8"
+        "days-from-closer:1"
       ],
       "reviewFile": "data/review-texts/my-sons-a-queer-but-what-can-you-do-west-end-2026/whatsonstage--whatsonstage-reviewer.json",
       "url": "https://www.whatsonstage.com/news/my-sons-a-queer-but-what-can-you-do-at-the-amb",
@@ -1262,7 +1289,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1716",
-        "days-from-closer:155"
+        "days-from-closer:159"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/broadwayworld--ana-brit-asplen.json",
       "url": "https://www.broadwayworld.com/cincinnati/article/Review-THE-LION-KING-at-the-Aro",
@@ -1274,21 +1301,8 @@
       "confidence": "high",
       "signals": [
         "publish-date-mismatch",
-        "days-from-own:1694",
-        "days-from-closer:177"
-      ],
-      "reviewFile": "data/review-texts/the-lion-king-tour-2021/broadwayworld--andria-tieman.json",
-      "url": "https://www.broadwayworld.com/rhode-island/article/Review-THE-LION-KING-at-Provi",
-      "reason": "publish-date"
-    },
-    {
-      "currentShowId": "the-lion-king-tour-2021",
-      "suggestedShowId": "the-lion-king-regional-2026",
-      "confidence": "high",
-      "signals": [
-        "publish-date-mismatch",
         "days-from-own:1801",
-        "days-from-closer:70"
+        "days-from-closer:74"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/broadwayworld--courtney-castellino.json",
       "url": "https://www.broadwayworld.com/ottawa/article/Review-Roadtrip-DISNEYS-THE-LION-KI",
@@ -1301,7 +1315,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1829",
-        "days-from-closer:42"
+        "days-from-closer:46"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/broadwayworld--the-marriage-matinee.json",
       "url": "https://www.broadwayworld.com/indianapolis/article/Review-Join-the-Circle-of-Lif",
@@ -1314,7 +1328,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1715",
-        "days-from-closer:156"
+        "days-from-closer:160"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/cincinnatifamilymagazine--amanda-ciani.json",
       "url": "https://cincinnatifamilymagazine.com/roar-a-raving-review-of-the-lion-king/",
@@ -1327,7 +1341,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1715",
-        "days-from-closer:156"
+        "days-from-closer:160"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/city-beat--meghan-goth.json",
       "url": "https://www.citybeat.com/arts/lion-king-aronoff-toddler-review-funny-quotes/",
@@ -1340,7 +1354,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1827",
-        "days-from-closer:44"
+        "days-from-closer:48"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/ground--unknown.json",
       "url": "https://ground.news/article/review-lion-king-is-a-spectacle-to-see",
@@ -1353,7 +1367,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1715",
-        "days-from-closer:156"
+        "days-from-closer:160"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/leagueofcincytheatres--liz-eichler.json",
       "url": "https://www.leagueofcincytheatres.info/review-the-lion-king-tour-magic-for-every",
@@ -1366,7 +1380,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1748",
-        "days-from-closer:123"
+        "days-from-closer:127"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/lifewithlilred--lifewithlilred.json",
       "url": "https://lifewithlilred.com/2026/07/15/the-lion-king-at-playhouse-square-review/",
@@ -1379,7 +1393,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1827",
-        "days-from-closer:44"
+        "days-from-closer:48"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/the-herald-bulletin--scott-l-miley-for-the-herald-bulletin.json",
       "url": "https://www.heraldbulletin.com/community/entertainment/review-lion-king-is-a-spe",
@@ -1392,7 +1406,7 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:1806",
-        "days-from-closer:65"
+        "days-from-closer:69"
       ],
       "reviewFile": "data/review-texts/the-lion-king-tour-2021/trib-live--by-alexis-papalia.json",
       "url": "https://triblive.com/aande/theater-arts/review-disneys-the-lion-king-is-a-majest",
@@ -1405,10 +1419,23 @@
       "signals": [
         "publish-date-mismatch",
         "days-from-own:9839",
-        "days-from-closer:50"
+        "days-from-closer:54"
       ],
       "reviewFile": "data/review-texts/the-lion-king-west-end-2021/fairypoweredproductions--claire-roderick.json",
       "url": "https://fairypoweredproductions.com/the-lion-king-review-4/",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-lion-king-west-end-2021",
+      "suggestedShowId": "the-lion-king-regional-2026",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:9920",
+        "days-from-closer:27"
+      ],
+      "reviewFile": "data/review-texts/the-lion-king-west-end-2021/hampstead-highgate-express--bridget-galton.json",
+      "url": "https://www.hamhigh.co.uk/news/26802653.sir-tim-rice-lion-king-new-sherlock-holm",
       "reason": "publish-date"
     },
     {
@@ -1431,11 +1458,37 @@
       "confidence": "high",
       "signals": [
         "publish-date-mismatch",
+        "days-from-own:452",
+        "days-from-closer:132"
+      ],
+      "reviewFile": "data/review-texts/the-notebook-tour-2025/albany-times-union--katherine-kiessling.json",
+      "url": "https://www.timesunion.com/theater/article/review-the-notebook-musical-22558371.",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-notebook-tour-2025",
+      "suggestedShowId": "the-notebook-off-west-end-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
         "days-from-own:453",
         "days-from-closer:131"
       ],
       "reviewFile": "data/review-texts/the-notebook-tour-2025/boston-globe--jonathan-kaufman.json",
       "url": "https://www.bostonglobe.com/2026/12/03/arts/the-notebook-musical-boston",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-notebook-tour-2025",
+      "suggestedShowId": "the-notebook-off-west-end-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:460",
+        "days-from-closer:124"
+      ],
+      "reviewFile": "data/review-texts/the-notebook-tour-2025/boston-globe--unknown.json",
+      "url": "https://www.bostonglobe.com/2026/12/10/arts/the-notebook-musical",
       "reason": "publish-date"
     },
     {
@@ -1509,6 +1562,19 @@
       "confidence": "high",
       "signals": [
         "publish-date-mismatch",
+        "days-from-own:449",
+        "days-from-closer:138"
+      ],
+      "reviewFile": "data/review-texts/the-sound-of-music-tour-2025/around-the-town-chicago--unknown.json",
+      "url": "https://aroundthetownchicago.com/theatre-reviews/the-sound-of-music-milwaukee-re",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-sound-of-music-tour-2025",
+      "suggestedShowId": "the-sound-of-music-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
         "days-from-own:411",
         "days-from-closer:176"
       ],
@@ -1527,6 +1593,19 @@
       ],
       "reviewFile": "data/review-texts/the-sound-of-music-tour-2025/broadwayworld--keith-gray-dozal.json",
       "url": "https://www.broadwayworld.com/milwaukee/article/Review-THE-SOUND-OF-MUSIC-at-Mar",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-sound-of-music-tour-2025",
+      "suggestedShowId": "the-sound-of-music-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:460",
+        "days-from-closer:127"
+      ],
+      "reviewFile": "data/review-texts/the-sound-of-music-tour-2025/broadwayworld--michael-rabice.json",
+      "url": "https://www.broadwayworld.com/buffalo/article/Review-THE-SOUND-OF-MUSIC-at-Sheas",
       "reason": "publish-date"
     },
     {
@@ -1574,6 +1653,19 @@
       "confidence": "high",
       "signals": [
         "publish-date-mismatch",
+        "days-from-own:453",
+        "days-from-closer:134"
+      ],
+      "reviewFile": "data/review-texts/the-sound-of-music-tour-2025/roc-city-mag--johanna-lester.json",
+      "url": "https://www.roccitymag.com/arts-entertainment/theater/review-the-sound-of-music-",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-sound-of-music-tour-2025",
+      "suggestedShowId": "the-sound-of-music-2027",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
         "days-from-own:451",
         "days-from-closer:136"
       ],
@@ -1605,6 +1697,19 @@
       ],
       "reviewFile": "data/review-texts/the-sound-of-music-tour-2025/thestagesofmn--rob-dunkelberger.json",
       "url": "https://thestagesofmn.com/2026/10/21/the-orpheum-theatre-is-alive-with-the-sound",
+      "reason": "publish-date"
+    },
+    {
+      "currentShowId": "the-upstart-crow-west-end-2020",
+      "suggestedShowId": "the-upstart-crow-west-end-2022",
+      "confidence": "high",
+      "signals": [
+        "publish-date-mismatch",
+        "days-from-own:818",
+        "days-from-closer:140"
+      ],
+      "reviewFile": "data/review-texts/the-upstart-crow-west-end-2020/timeout-london--unknown.json",
+      "url": "https://www.timeout.com/london/theatre/the-upstart-crow-review",
       "reason": "publish-date"
     },
     {
