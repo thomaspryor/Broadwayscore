@@ -446,7 +446,57 @@ function titleCandidates(title) {
   if (flat !== title && !out.includes(flat)) out.push(flat);
   const tail = capsTitleTail(noTail);
   if (tail && !out.includes(tail)) out.push(tail);
+  const run = capsTitleRun(title);
+  if (run && !out.includes(run)) out.push(run);
   return out;
+}
+
+/**
+ * BRO-9707: the phrasing-independent BWW title signal. BWW sets the show title
+ * in capitals and wraps it in free marketing copy, and every new wrapper ("X at
+ * Irish Rep", "Y-Led X is Now Playing", "Z Stars in X at CSC", "X Opens ...
+ * Tour") read as a missing show until someone wrote a regex for that one
+ * phrasing (BRO-4689, 8149, 9134, 9341, 9668, 9841). This returns the capital
+ * run wherever it sits, so the next phrasing needs no new regex.
+ *
+ * Returns the run, or null. Safety limits:
+ *  - exactly ONE qualifying run (4+ capital letters) in the headline: "HAMILTON
+ *    Alum Stars in NEW SHOW" is ambiguous and must not hide NEW SHOW;
+ *  - the headline has lowercase words outside the run (an all-caps title is
+ *    already its own candidate; "MIDNIGHT AT THE NEVER GET" is never split);
+ *  - at most 8 words before the run (4 for a one-word run);
+ *  - not followed by a lowercase "at" (venue tail: venueTailShowId decides);
+ *  - no ":" inside or right after the run ("DRACULA: A Comedy of
+ *    Terrors" is its own show, not "Dracula").
+ * A false match still needs an exact catalogued title under the caller's
+ * normal rules (non-closed for BWW), like every other candidate.
+ */
+function capsTitleRun(title) {
+  const tokens = decodeDiscoveryText(String(title || '')).trim().split(/\s+/).filter(Boolean);
+  if (tokens.length < 2) return null;
+  const isCaps = (t) => !/[a-z]/.test(t) && /[A-Z0-9]/.test(t);
+  const runs = [];
+  for (let i = 0; i < tokens.length;) {
+    if (!isCaps(tokens[i])) { i++; continue; }
+    let j = i;
+    while (j < tokens.length && (isCaps(tokens[j]) || /^[&+|/–—-]$/.test(tokens[j]))) j++;
+    while (j > i && !/[A-Z0-9]/.test(tokens[j - 1])) j--; // no dangling "&"
+    runs.push({ start: i, end: j });
+    i = Math.max(j, i + 1);
+  }
+  const qualifying = runs.filter((r) => (tokens.slice(r.start, r.end).join(' ').match(/[A-Z]/g) || []).length >= 4);
+  if (qualifying.length !== 1) return null;
+  const { start, end } = qualifying[0];
+  if (start === 0 && end === tokens.length) return null;
+  // A one-word run is the riskier guess: same 4-word lead limit as capsTitleTail.
+  if (start > (end - start === 1 ? 4 : 8)) return null;
+  // "SHOW at Venue": only the venue can prove where the title ends ("MIDNIGHT at the Never Get" is
+  // not the show Midnight), so leave it to venueTailShowId's venue proof (row-only, BRO-8149).
+  if (tokens[end] === 'at') return null;
+  // A colon inside or right after the run marks a subtitle the caps run only half-covers.
+  if (tokens.slice(start, end).some((t) => /:$/.test(t)) || (tokens[end] && /^:/.test(tokens[end]))) return null;
+  const run = tokens.slice(start, end).join(' ').replace(/[,;]$/, '').trim();
+  return run || null;
 }
 
 /**
@@ -521,10 +571,12 @@ function venueTailShowId(title, index) {
   let m;
   const ids = new Set();
   while ((m = re.exec(t))) {
-    const head = normalizeTitle(t.slice(0, m.index));
+    const rawHead = t.slice(0, m.index);
     const tail = normalizeTitle(t.slice(m.index + m[0].length).replace(/^the\s+/i, ''));
-    if (!head || !tail || tail.length < 5) continue;
-    for (const e of (index.statusByVariant && index.statusByVariant.get(head)) || []) {
+    if (!tail || tail.length < 5) continue;
+    // BRO-9707: the head may carry a lead ("Grace McLean Stars in PENELOPE"); its caps title counts too.
+    const heads = new Set(titleCandidates(rawHead).map((c) => normalizeTitle(c)).filter(Boolean));
+    for (const e of [...heads].flatMap((h) => (index.statusByVariant && index.statusByVariant.get(h)) || [])) {
       if (!e.full || !e.id || !e.status || e.status === 'closed' || !e.venue) continue;
       if (e.closingDate && e.closingDate < new Date().toISOString().slice(0, 10)) continue; // stale 'open' past its closing date
       if (venueWordsMatch(tail, e.venue)) ids.add(e.id);
@@ -941,6 +993,7 @@ module.exports = {
   extractShowTitleFromPlaybillRoundup,
   isPlaybillNonNycRoundup,
   titleCandidates,
+  capsTitleRun,
   resolveMatchedShowId,
   venueTailShowId,
   extractOpeningFactsFromArticle,
