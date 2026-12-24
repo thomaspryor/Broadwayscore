@@ -48111,7 +48111,7 @@
       "resolveReason": "fire rate 50%"
     },
     "cron-fire-rate:send-welcome-emails.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "send-welcome-emails.yml is running 40% of the time it should",
       "firstSeen": "2026-11-21T19:35:58.122Z",
@@ -48121,7 +48121,9 @@
       "lastSurfacedAt": "2026-12-15T10:14:55.115Z",
       "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": "BRO-8514"
+      "linearIdentifier": "BRO-8514",
+      "resolvedAt": "2026-12-24T19:02:51.863Z",
+      "resolveReason": "fire rate 54%"
     },
     "cron-fire-rate:opening-night-completeness-check.yml": {
       "status": "resolved",
@@ -48280,12 +48282,13 @@
       "title": "scrape-new-aggregators.yml: 5 of its 16 runs were cancelled",
       "firstSeen": "2026-11-21T19:35:58.734Z",
       "incidentOpenedAt": "2026-12-16T06:05:04.529Z",
-      "lastSeen": "2026-12-23T19:13:22.872Z",
+      "lastSeen": "2026-12-24T19:02:53.424Z",
       "lastNotifiedAt": "2026-12-23T19:13:22.872Z",
       "lastSurfacedAt": "2026-12-23T19:13:22.872Z",
       "notifyCount": 10,
       "cardId": null,
-      "linearIdentifier": "BRO-9833"
+      "linearIdentifier": "BRO-9833",
+      "silentRefires": 1
     },
     "cron-cancelled:opening-night-orchestrator.yml": {
       "status": "resolved",
@@ -53904,18 +53907,17 @@
       "resolvedAt": "2026-12-02T11:03:49.015Z"
     },
     "arm-yield:pipeline:westendtheatre": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
-      "title": "West End Theatre (review files produced) has stopped updating (5 days)",
+      "title": "West End Theatre (review files produced) has stopped updating (8 days)",
       "firstSeen": "2026-12-01T02:40:13.751Z",
-      "incidentOpenedAt": "2026-12-01T02:40:13.751Z",
-      "lastSeen": "2026-12-01T02:40:13.751Z",
-      "lastNotifiedAt": "2026-12-01T02:40:13.751Z",
-      "lastSurfacedAt": "2026-12-01T02:40:13.751Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-24T19:01:31.350Z",
+      "lastSeen": "2026-12-24T19:01:31.350Z",
+      "lastNotifiedAt": "2026-12-24T19:01:31.350Z",
+      "lastSurfacedAt": "2026-12-24T19:01:31.350Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-02T11:03:49.055Z"
+      "linearIdentifier": null
     },
     "land:land/bro-8597-lease-partial": {
       "status": "resolved",
@@ -60307,13 +60309,13 @@
       "title": "scrape-wp-blogs has stopped updating (15 days)",
       "firstSeen": "2026-12-14T03:55:07.267Z",
       "incidentOpenedAt": "2026-12-14T03:55:07.267Z",
-      "lastSeen": "2026-12-23T19:12:15.042Z",
+      "lastSeen": "2026-12-24T19:01:33.024Z",
       "lastNotifiedAt": "2026-12-21T21:14:09.596Z",
       "lastSurfacedAt": "2026-12-21T21:14:09.596Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-9729",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:scripts/lib/build-aggregator-truth.live.test.mjs::scripts/lib/build-aggregator-truth.live.test.mjs": {
       "status": "resolved",
@@ -62512,17 +62514,16 @@
     },
     "arm-yield:workflow:scrape-thestage-roundups": {
       "status": "open",
-      "disposition": "digest",
-      "title": "scrape-thestage-roundups has stopped updating (15 days)",
+      "disposition": "auto",
+      "title": "scrape-thestage-roundups has stopped updating (22 days)",
       "firstSeen": "2026-12-17T18:01:27.078Z",
       "incidentOpenedAt": "2026-12-17T18:01:27.078Z",
-      "lastSeen": "2026-12-23T19:12:15.002Z",
-      "lastNotifiedAt": "2026-12-17T18:01:27.078Z",
-      "lastSurfacedAt": "2026-12-17T18:01:27.078Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-24T19:01:31.381Z",
+      "lastNotifiedAt": "2026-12-24T19:01:31.381Z",
+      "lastSurfacedAt": "2026-12-24T19:01:31.381Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 6
+      "linearIdentifier": "BRO-9876"
     },
     "opening-night-cv-wrongproduction-unhandled-bill-bailey-vaudevillean-off-west-end-2026": {
       "status": "open",
@@ -64998,12 +64999,13 @@
       "title": "ceo-dashboard.yml is running 4% of the time it should",
       "firstSeen": "2026-12-23T19:13:20.319Z",
       "incidentOpenedAt": "2026-12-23T19:13:20.319Z",
-      "lastSeen": "2026-12-23T19:13:20.319Z",
+      "lastSeen": "2026-12-24T19:02:51.771Z",
       "lastNotifiedAt": "2026-12-23T19:13:20.319Z",
       "lastSurfacedAt": "2026-12-23T19:13:20.319Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-9837-app-alerts-investigated": {
       "status": "resolved",

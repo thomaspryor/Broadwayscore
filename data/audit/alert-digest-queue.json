@@ -179,5 +179,51 @@
       }
     ],
     "queuedAt": "2026-12-24T18:10:37.254Z"
+  },
+  {
+    "conditionKey": "arm-yield:pipeline:westendtheatre",
+    "title": "West End Theatre (review files produced) has stopped updating (8 days)",
+    "description": "A discovery pipeline is running but has stopped producing review files. Nothing new since 2026-12-16, 8 days ago. It has never before gone quiet for more than 6 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 8d, from 12 productive day(s) / 86 item(s) between 2026-11-17 and 2026-12-16.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-16"
+      },
+      {
+        "name": "Silent for",
+        "value": "8 days (threshold 8)"
+      }
+    ],
+    "queuedAt": "2026-12-24T19:01:31.354Z"
+  },
+  {
+    "conditionKey": "arm-yield:workflow:scrape-thestage-roundups",
+    "title": "scrape-thestage-roundups has stopped updating (22 days) — still happening after 7 days",
+    "description": "Filed BRO-9876: this has been happening for 7+ days without clearing.\n\nA scheduled job that keeps the site up to date has stopped succeeding. Nothing new since 2026-12-02, 22 days ago. It has never before gone quiet for more than 13 day(s), so this is not its normal rhythm. Nothing is fixing this automatically — it needs a look.\n\n(Detail: threshold 15d, from 4 productive day(s) / 4 item(s) between 2026-11-03 and 2026-12-02.)",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9876",
+    "fields": [
+      {
+        "name": "Last yield",
+        "value": "2026-12-02"
+      },
+      {
+        "name": "Silent for",
+        "value": "22 days (threshold 15)"
+      }
+    ],
+    "queuedAt": "2026-12-24T19:01:32.993Z"
   }
 ]
