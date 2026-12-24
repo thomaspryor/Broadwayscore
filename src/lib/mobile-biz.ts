@@ -10,6 +10,7 @@
 import { formatCapitalization } from './biz-format';
 import { getModelRecoupmentLabels } from './commercial-display';
 import type { CollectionRow, RowShow } from './mobile-collections';
+import type { SeasonMoneyPanel } from './biz-season-money-types';
 import type {
   ApproachingRecoupmentShow,
   AtRiskShow,
@@ -38,6 +39,7 @@ export interface BizMobile {
   headline: { productions: number; recouped: number; disclosedCapitalization: number; disclosedCount: number };
   /** Data dates, as the web page prints them ("Grosses through Dec 7, 2026"). */
   freshness: string | null;
+  seasonPanel: SeasonMoneyPanel;
   sections: BizSection[];
 }
 
@@ -86,6 +88,7 @@ interface BuildArgs {
   generatedAt: string;
   headline: BizMobile['headline'];
   freshness: string | null;
+  seasonPanel: SeasonMoneyPanel;
   recouped: RecentRecoupmentShow[];
   approaching: ApproachingRecoupmentShow[];
   closingWatch: ClosingWatchShow[];
@@ -122,5 +125,5 @@ export function buildBizMobile(a: BuildArgs): BizMobile {
       rows: rows([...a.allOpen].sort((x, y) => x.title.localeCompare(y.title)), openShowNote),
     },
   ].filter((s) => s.rows.length > 0);
-  return { v: BIZ_MOBILE_VERSION, generatedAt: a.generatedAt, path: '/biz', headline: a.headline, freshness: a.freshness, sections };
+  return { v: BIZ_MOBILE_VERSION, generatedAt: a.generatedAt, path: '/biz', headline: a.headline, freshness: a.freshness, seasonPanel: a.seasonPanel, sections };
 }

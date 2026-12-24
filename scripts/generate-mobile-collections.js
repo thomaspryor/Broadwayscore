@@ -140,6 +140,7 @@ function buildBizFeed({ generatedAt = new Date().toISOString() } = {}) {
   const index = buildBizMobile({
     generatedAt,
     headline: c.getCommercialHeadlineStats(),
+    seasonPanel: c.getSeasonMoneyPanel(),
     freshness: week ? `Box office through week ending ${formatDataDate(week) || week}` : null,
     recouped: c.getRecentRecoupments(24),
     approaching: c.getShowsApproachingRecoupment(),

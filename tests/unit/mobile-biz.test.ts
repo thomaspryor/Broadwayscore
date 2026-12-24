@@ -42,6 +42,7 @@ test('buildBizMobile: sections in order, empty ones dropped, unknown shows dropp
     generatedAt: 'G',
     headline: { productions: 3, recouped: 1, disclosedCapitalization: 1, disclosedCount: 1 },
     freshness: 'Box office through week ending Dec 6, 2026',
+    seasonPanel: { season: '', scoreboard: null, box: null },
     recouped: [recoup('a'), recoup('ghost')],
     approaching: [],
     closingWatch: [{ slug: 'b', avgWeeklyGross: 1, breakEven: 2, weeksBelowBreakEven: 0 } as never],
