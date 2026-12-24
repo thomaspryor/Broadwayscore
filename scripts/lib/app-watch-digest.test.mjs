@@ -60,6 +60,13 @@ test('an alert closed or a review found while the last digest was being put toge
   assert.equal(D.lastDigestMs([{ subject: 'Morning digest: a', created_at: '2026-12-24 12:50:00+00' }, { subject: 'Morning digest: b', created_at: digestAt }], now.getTime()), Date.parse('2026-12-23T12:52:00Z'));
 });
 
+test('a long answer stops at a whole sentence', async () => {
+  const c = card('BRO-1', '1 crash', '2026-12-24T09:00:00Z', 'completed', '2026-12-24T10:00:00Z');
+  const html = D.renderAppWatchBlock(await fetchWith([c], { comments: { 'BRO-1': `False alarm. ${'It was a page view logged early. '.repeat(20)}` } }), { esc, now });
+  assert.match(html, /logged early\. <a /);
+  assert.doesNotMatch(html, /\.\.\./);
+});
+
 test('the summary line agrees with the rows', async () => {
   const line = async (cards, comments) => htmlToLines(D.renderAppWatchBlock(await fetchWith(cards, { comments }), { esc, now })).split('\n').find((l) => /alert/.test(l));
   const c = (id, type) => card(id, '1 crash', '2026-12-24T09:00:00Z', type, '2026-12-24T10:00:00Z');

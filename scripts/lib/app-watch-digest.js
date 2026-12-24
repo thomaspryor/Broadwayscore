@@ -92,7 +92,10 @@ const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const etWhen = (d) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(d));
 const clean = (s, max) => {
   const t = String(s || '').replace(/\s*\bBRO-\d+\b/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim();
-  return t.length > max ? `${t.slice(0, max - 3).replace(/\s+\S*$/, '')}...` : t;
+  if (t.length <= max) return t;
+  // Too long: stop after the last whole sentence that fits, or cut at a word.
+  const whole = /^[\s\S]*[.!?](?=\s)/.exec(t.slice(0, max));
+  return whole && whole[0].length > max / 3 ? whole[0] : `${t.slice(0, max - 3).replace(/\s+\S*$/, '')}...`;
 };
 
 /** What is happening with one alert, in Tom's words. PURE. */
