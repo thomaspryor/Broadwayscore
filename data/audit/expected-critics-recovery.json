@@ -1795,8 +1795,16 @@
         {
           "at": "2026-12-17T16:01:21.463Z",
           "outcome": "no_evidence"
+        },
+        {
+          "at": "2026-12-24T16:49:40.699Z",
+          "outcome": "no_evidence"
         }
-      ]
+      ],
+      "autoAck": {
+        "ackedAt": "2026-12-24T16:49:40.699Z",
+        "note": "auto (BRO-7312): 3 targeted searches of times-uk for monument-west-end-2026 found no review (2026-12-13, 2026-12-17, 2026-12-24)"
+      }
     },
     "a-christmas-carol-off-broadway-2026::theatermania": {
       "showId": "a-christmas-carol-off-broadway-2026",
@@ -1931,5 +1939,5 @@
       ]
     }
   },
-  "lastSyncAt": "2026-12-23T16:54:01.717Z"
+  "lastSyncAt": "2026-12-24T16:49:32.998Z"
 }
