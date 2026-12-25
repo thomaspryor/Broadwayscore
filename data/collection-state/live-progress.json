@@ -1,47 +1,29 @@
 {
-  "updatedAt": "2026-12-25T18:37:34.107Z",
-  "processed": 106,
-  "failed": 47,
-  "successRate": "69.3%",
+  "updatedAt": "2026-12-25T18:53:11.034Z",
+  "processed": 96,
+  "failed": 11,
+  "successRate": "89.7%",
   "tierBreakdown": {
-    "playwright": 55,
+    "playwright": 69,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 19,
+    "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 1,
-    "archive": 23
+    "brightdata": 2,
+    "archiveToday": 4,
+    "archive": 19
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-25T17:58:08.136Z",
+      "t": "2026-12-25T18:48:10.672Z",
       "event": "bb-session",
-      "session": "a4b37e98",
-      "url": "https://bachtrack.com/work/anything-goes-musical-porter"
+      "session": "93134040",
+      "url": "https://www.nytimes.com/2022/05/11/movies/operation-mincemeat-review.html"
     },
     {
-      "t": "2026-12-25T18:01:48.610Z",
-      "event": "bb-session",
-      "session": "ae9d8d1d",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-25T18:02:07.787Z",
-      "event": "bb-session",
-      "session": "75ca267c",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-25T18:04:31.767Z",
-      "event": "bb-session",
-      "session": "15fea499",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-25T18:04:32.729Z",
+      "t": "2026-12-25T18:48:10.963Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
