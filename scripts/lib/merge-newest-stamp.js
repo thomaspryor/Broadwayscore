@@ -56,8 +56,34 @@ function mergeSerpLedger(local, remote) {
   const [late, early] = stamp(remote.date) > stamp(local.date) ? [remote, local] : [local, remote];
   const merged = late.lastBurstAt || early.lastBurstAt
     ? { ...late, lastBurstAt: higher(late.lastBurstAt || {}, early.lastBurstAt || {}) }
-    : late;
+    : { ...late };
+  // loadSerpBurstLedger carries the press-window counts past midnight until
+  // 06:00 UTC, so a run that checked out before the last push must not lose them.
+  const nextDay = stamp(late.date) - stamp(early.date) === 86400000;
+  const last = Math.max(...Object.values(late.lastBurstAt || {}).map(stamp));
+  if (nextDay && early.pw && last >= stamp(late.date) && new Date(last).getUTCHours() < 6) {
+    merged.pw = higher(late.pw || {}, early.pw);
+  }
   return { merged, stats: { sameDay: false } };
 }
 
 module.exports = { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger };
+
+// data/nyt-critics-picks.json (not data/audit/, so the disqualifier never looks
+// at it): it is committed beside nyt-spotlight-check.json, and once that stamp
+// stopped blocking the fallback a plain overlay would drop another writer's
+// picks. Three-way union: ours, plus what the remote added since base.
+function mergeNytCriticsPicks(local, remote, base) {
+  if (!remote || !local) return { merged: local || remote, stats: { added: 0 } };
+  const had = new Set((base && base.urls) || []);
+  const mine = new Set(local.urls || []);
+  const added = (remote.urls || []).filter((u) => !mine.has(u) && !had.has(u));
+  const urls = [...mine, ...added].sort();
+  const newer = stamp(remote._meta && remote._meta.lastUpdated) > stamp(local._meta && local._meta.lastUpdated) ? remote : local;
+  const pageChecks = { ...((remote._meta && remote._meta.pageChecks) || {}), ...((local._meta && local._meta.pageChecks) || {}) };
+  const _meta = { ...newer._meta, count: urls.length };
+  if (Object.keys(pageChecks).length) _meta.pageChecks = pageChecks;
+  return { merged: { ...local, _meta, urls }, stats: { added: added.length } };
+}
+
+module.exports.mergeNytCriticsPicks = mergeNytCriticsPicks;

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger } from './merge-newest-stamp.js';
+import { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger, mergeNytCriticsPicks } from './merge-newest-stamp.js';
 import { disqualifyingPath } from './api-fallback-disqualifier-core.js';
 import registry from './reconcile-merged-json.js';
 
@@ -58,10 +59,30 @@ test('push-via-git-api-merge.js resolves every path, including an absent remote'
   const remote = path.join(dir, 'remote');
   fs.writeFileSync(ours, JSON.stringify({ lastRunAt: newer }));
   fs.writeFileSync(remote, '');
-  const cli = new URL('./push-via-git-api-merge.js', import.meta.url).pathname;
+  const cli = fileURLToPath(new URL('./push-via-git-api-merge.js', import.meta.url));
   for (const p of PATHS) {
     const out = execFileSync('node', [cli, p, ours, remote], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
     assert.equal(JSON.parse(out).lastRunAt, newer, p);
   }
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('NYT picks keep both writers\' additions and our removals', () => {
+  assert.equal(disqualifyingPath(['data/nyt-critics-picks.json'], registry), null);
+  assert.ok(registry.API_FALLBACK_MERGE.some((e) => e.file === 'data/nyt-critics-picks.json'));
+  const doc = (urls, at, pageChecks) => ({ _meta: { lastUpdated: at, pageChecks }, urls });
+  const base = doc(['a', 'gone'], older, {});
+  const { merged } = mergeNytCriticsPicks(doc(['a', 'mine'], older, { mine: 1 }), doc(['a', 'gone', 'theirs'], newer, { theirs: 1 }), base);
+  assert.deepEqual(merged.urls, ['a', 'mine', 'theirs']);
+  assert.deepEqual(Object.keys(merged._meta.pageChecks).sort(), ['mine', 'theirs']);
+  assert.equal(merged._meta.count, 3);
+  assert.equal(merged._meta.lastUpdated, newer);
+});
+
+test('a next-day SERP ledger written before 06:00 UTC keeps the higher press-window counts', () => {
+  const y = { date: '2026-12-01', pw: { globalBursts: 2, perShow: { x: 2 } }, lastBurstAt: {} };
+  const t = { date: '2026-12-02', pw: { globalBursts: 0, perShow: {} }, lastBurstAt: { z: '2026-12-02T00:10:00.000Z' } };
+  assert.equal(mergeSerpLedger(t, y).merged.pw.perShow.x, 2);
+  const noon = { ...t, lastBurstAt: { z: '2026-12-02T12:00:00.000Z' } };
+  assert.equal(mergeSerpLedger(noon, y).merged.pw.perShow.x, undefined);
 });

@@ -82,7 +82,7 @@ const { mergeBreakerTransitions } = require('./merge-breaker-transitions');
 const { mergeRetiredRecords } = require('./merge-retired-ids');
 const { mergeNewsletterState } = require('./merge-newsletter-state');
 const { mergeTriageItem } = require('./merge-triage-item');
-const { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger } = require('./merge-newest-stamp');
+const { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger, mergeNytCriticsPicks } = require('./merge-newest-stamp');
 const { registryPathMatches } = require('./registry-path-match');
 
 const CORE_DATA_MERGE_REGISTRY = [
@@ -294,6 +294,9 @@ const CORE_DATA_MERGE_REGISTRY = [
     newline: file.endsWith('collisions.json') || file.endsWith('check.json'),
     optInReconcile: false, apiFallbackMerge: true,
   })),
+
+  // Committed beside nyt-spotlight-check.json by the poller (BRO-9712).
+  { file: 'nyt-critics-picks.json', surface: 'public-repo', status: 'active', merge: mergeNytCriticsPicks, format: 'json', newline: true, optInReconcile: false, apiFallbackMerge: true },
 
   // ── public-repo, apiFallbackSafe entries (task: data-health-check.yml
   // push-race hardening, session 2026-08-22, incident run 32559247279) ──────
