@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: pins the recorded backfill row in the real ledger (BRO-9891 acceptance check).
 // BRO-9891: onceaweektheatre's feed was added without reading its history ("baseline"),
 // so about 25 published reviews were never ingested. The row must name the run that did.
 import test from 'node:test';
