@@ -57,8 +57,11 @@ function recountReport(report, offShowIds) {
       // A result accepted then and flagged since is no more this show's review than a stored one.
       arms: serp.map(a => ({ urls: (a.urls || []).filter(u => !off.has(reviewIdentity(u))), hidden: a.hidden || [] })),
       showTitle: row.title,
+      showYear: Number(String(row.openingDate || '').slice(0, 4)) || null,
     });
-    const arms = serp.map((a, i) => ({ ...a, urls: settled.arms[i].urls }));
+    const arms = serp.map((a, i) => ({
+      ...a, urls: settled.arms[i].urls, hiddenMatched: settled.arms[i].hiddenMatched, hiddenUnknown: settled.arms[i].hiddenUnknown.length,
+    }));
     const found = (family) => new Set(arms.filter(a => a.arm.startsWith(family)).flatMap(a => a.urls));
     const known = new Set([...settled.disk, ...found('scoped')]);
     return {

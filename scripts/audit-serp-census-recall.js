@@ -75,7 +75,7 @@ const { acceptSerpCensusResult, normalizeReviewUrl } = require('./audit-show-rev
 // (BRO-4190): a stored Show Score star stub still identifies a covered URL.
 const { classifyReviewUrl } = require('./lib/non-review-url-patterns');
 const isReviewUrl = (u) => classifyReviewUrl(u).ok;
-const { settleShowArms, isOffShowRecord } = require('./lib/census-hidden-match.js');
+const { settleShowArms, isOffShowCode } = require('./lib/census-hidden-match.js');
 const { explainExclusion } = require('./lib/review-guards.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { loadEnv } = require('./lib/load-env.js');
@@ -139,7 +139,7 @@ function loadShows() {
   return Array.isArray(data) ? data : (data.shows || []);
 }
 
-/** Review files on disk for a show: {url, offShow} (offShow: not a review of this production, see isOffShowRecord). */
+/** Review files on disk for a show: {url, offShow} (offShow: not a review of this production, see isOffShowCode). */
 function onDiskReviews(showId, show = null) {
   const dir = path.join(REVIEW_TEXTS_DIR, showId);
   const out = [];
@@ -150,7 +150,7 @@ function onDiskReviews(showId, show = null) {
     let rec;
     try { rec = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
     const u = rec && rec.url;
-    if (u && isReviewUrl(u)) out.push({ url: normalizeReviewUrl(u), offShow: isOffShowRecord(rec, explainExclusion(rec, show, path.join(dir, f))) });
+    if (u && isReviewUrl(u)) out.push({ url: normalizeReviewUrl(u), offShow: isOffShowCode(explainExclusion(rec, show, path.join(dir, f))) });
   }
   return out;
 }
@@ -241,6 +241,8 @@ async function runArm(show, showInfo, { query, dateRange, page, geo }) {
     return { urls, hidden, raw: 0, ok: false, error: (e.message || '').slice(0, 160) };
   }
 }
+
+const openingYear = (show) => Number(String((show && show.openingDate) || '').slice(0, 4)) || null;
 
 const pct = (n, d) => (d === 0 ? 1 : Math.round((n / d) * 1000) / 1000);
 
@@ -352,7 +354,7 @@ async function main() {
     // One review counts once, wrong-show files count for nothing, and a result
     // whose link Google's provider hid still counts when it is a review we know
     // (BRO-8829, census-hidden-match.js).
-    const settled = settleShowArms({ disk: onDiskReviews(show.id, show), arms: armDetail, showTitle: show.title });
+    const settled = settleShowArms({ disk: onDiskReviews(show.id, show), arms: armDetail, showTitle: show.title, showYear: openingYear(show) });
     armDetail.forEach((rec, i) => {
       rec.urls = settled.arms[i].urls;
       rec.hiddenMatched = settled.arms[i].hiddenMatched;
@@ -403,6 +405,9 @@ async function main() {
       },
       newFromNaive,
       missedByCensus: [...truth].filter(u => !scopedUrls.has(u)),
+      // Read from the record itself, not from the queries built: a query builder that
+      // stops asking must not also remove the evidence that it should have asked.
+      supports: { venue: !!(show.venue || show.theater), people: (show.creativeTeam || []).length > 0 },
       arms: armDetail,
     };
     report.push(row);

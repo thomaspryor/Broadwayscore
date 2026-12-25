@@ -153,6 +153,19 @@ const RECALL_METHOD = 2;
 const methodOf = (e) => (e && Number(e.method)) || 1;
 
 /**
+ * Did the provider hand back links, or hide most of them? (BRO-8829.) A hidden
+ * result counts only when it is recognised, so a search arm reads lower while
+ * links are hidden (from 2026-11-16: about 0.45 -> 0.2 for the plain search)
+ * with nothing wrong in our searches. Search arms are therefore judged only
+ * against runs of the same kind; a switch starts a new baseline by itself.
+ * Observed shares are ~0 or ~0.6, so the cut point is not delicate.
+ */
+function linksHidden(e) {
+  const h = (e && e.hiddenResults) || {};
+  return h.raw > 0 && h.hidden / h.raw >= 0.25;
+}
+
+/**
  * Arm family for an arm label. Individual arms are labelled with their slot
  * ('scoped-q0', 'naive-p1') so a single dead query is visible; the family is
  * what the trend line and the digest speak in.
@@ -356,6 +369,11 @@ function summarizeRun(report, opts = {}) {
     armYield: mapValues(agg.arms, v => (agg.shows ? round3(v.found / agg.shows) : null)),
     armsFailed: mapValues(agg.arms, v => v.failed),
     armQueries: mapValues(agg.arms, v => v.queries),
+    // Measured shows whose record could support each optional query slot.
+    slotSupport: {
+      'scoped-q1': measured.filter(r => r.supports && (r.supports.venue || r.supports.people)).length,
+      'scoped-q2': measured.filter(r => r.supports && r.supports.venue && r.supports.people).length,
+    },
     // Arms whose input was unavailable this run (e.g. review-texts not checked
     // out, so `onDisk` is 0 for infrastructure reasons). These are skipped by
     // the detector rather than read as a collapse.
@@ -458,10 +476,14 @@ function detectRecallRegression(entries, opts = {}) {
       }
       // The arm's own last measured runs: a run that could not measure this arm
       // (value null) must not push its real baseline out of the window.
-      const measuredBy = history.filter(e => Number.isFinite((e[level] || {})[arm]));
+      const measuredEver = history.filter(e => Number.isFinite((e[level] || {})[arm]));
+      const measuredBy = armFamily(arm) === 'onDisk' ? measuredEver : measuredEver.filter(e => linksHidden(e) === linksHidden(latest));
       const armPrior = measuredBy.slice(-cfg.baselineRuns);
       const samples = armPrior.map(e => e[level][arm]);
-      if (samples.length < cfg.minBaselineRuns) continue;
+      if (samples.length < cfg.minBaselineRuns) {
+        if (measuredEver.length >= cfg.minBaselineRuns) skipped.push(`${arm} (provider ${linksHidden(latest) ? 'now hides most links' : 'returns links again'}: new baseline, ${samples.length} of ${cfg.minBaselineRuns} runs)`);
+        continue;
+      }
       const current = latestLevel[arm];
       if (level === 'arms' && silentFor(measuredBy, arm, latest, cfg)) {
         silent.push({
@@ -475,8 +497,16 @@ function detectRecallRegression(entries, opts = {}) {
       if (baseline < cfg.minBaselineRecall) continue;
 
       if (level === 'arms' && !(arm in latestLevel) && /^scoped-q[1-9]/.test(arm)) {
-        // Asked only for a show with a distinctive venue (q1) or a known creative
-        // name (q2): a sample without one never runs the query. Not a dead slot.
+        // Asked only for a show with a distinctive venue or a known creative name
+        // (q2 needs both). Not a dead slot, unless enough sampled shows had them.
+        const able = latest.slotSupport ? latest.slotSupport[arm] || 0 : 0;
+        if (able >= cfg.minShows) {
+          silent.push({
+            level, arm, baseline: round3(baseline), current: null, drop: round3(baseline), rule: 'not-asked',
+            reason: `never asked this run although ${able} sampled show(s) have the venue or names it uses`,
+          });
+          continue;
+        }
         skipped.push(`${arm} (no sampled show supports this query)`);
         continue;
       }
@@ -521,7 +551,7 @@ function detectRecallRegression(entries, opts = {}) {
 
       const drop = baseline - current;
       // Runs where this arm's input was unavailable recorded a fake 0; they are not noise.
-      const noiseSamples = history.slice(-cfg.noiseLookbackRuns)
+      const noiseSamples = measuredBy.slice(-cfg.noiseLookbackRuns)
         .filter(e => !(e.unavailableArms || []).includes(arm))
         .map(e => (e[level] || {})[arm])
         .filter(v => typeof v === 'number' && Number.isFinite(v));
@@ -553,7 +583,7 @@ function detectRecallRegression(entries, opts = {}) {
         // provider pages) after 0.286 and fired slow-drift on a single point
         // while on-disk/combined recall were 0.93/0.96. Drift must hold on the
         // mean of the latest two runs; a real decay persists and fires next week.
-        const prevRun = history[history.length - 1];
+        const prevRun = measuredBy[measuredBy.length - 1];
         const prevVal = prevRun && !(prevRun.unavailableArms || []).includes(arm) ? (prevRun[level] || {})[arm] : undefined;
         const driftCurrent = typeof prevVal === 'number' && Number.isFinite(prevVal) ? (current + prevVal) / 2 : current;
         const driftDrop = anchor - driftCurrent;
@@ -585,9 +615,12 @@ function detectRecallRegression(entries, opts = {}) {
         const dead = r.current === null || typeof raw !== 'number' || (r.level === 'families' && raw <= cfg.collapseRecall);
         // Persistence: an arm already below its baseline on the previous run too is
         // a trend, not one noisy 5-show sample, so it warns even if pooled recall holds.
-        const prevRun = history[history.length - 1];
-        const prevVal = prevRun && !(prevRun.unavailableArms || []).includes(r.arm) ? (prevRun[r.level] || {})[r.arm] : undefined;
-        const persisted = typeof prevVal === 'number' && r.baseline - prevVal >= cfg.dropThreshold;
+        // Either of the previous two runs: a fault that hits one market comes and goes
+        // with the sample, so asking for two in a row would never report it.
+        const persisted = history.slice(-2).filter(e => armFamily(r.arm) === 'onDisk' || linksHidden(e) === linksHidden(latest)).some((e) => {
+          const v = (e.unavailableArms || []).includes(r.arm) ? undefined : (e[r.level] || {})[r.arm];
+          return typeof v === 'number' && r.baseline - v >= cfg.dropThreshold;
+        });
         (dead || persisted ? regressions : dips).push(r);
       }
     }
@@ -633,7 +666,7 @@ function silentBaseline(measuredBy, arm, cfg) {
 function silentFor(measuredBy, arm, latest, cfg) {
   const streak = [...measuredBy.slice(-(cfg.silentRuns - 1)), latest];
   return streak.length === cfg.silentRuns
-    && streak.every(e => Number.isFinite(e.arms[arm]) && e.arms[arm] <= cfg.collapseRecall
+    && streak.every(e => Number.isFinite((e.arms || {})[arm]) && e.arms[arm] <= cfg.collapseRecall
       && ((e.armQueries || {})[arm] ?? cfg.minShows) >= cfg.minShows)
     && silentBaseline(measuredBy, arm, cfg) >= cfg.silentMinBaseline;
 }

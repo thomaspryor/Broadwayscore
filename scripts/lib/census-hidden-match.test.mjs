@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { reviewIdentity, matchHiddenRow, settleShowArms, isOffShowRecord } = require('./census-hidden-match.js');
+const { reviewIdentity, matchHiddenRow, settleShowArms, isOffShowCode, matchRebuiltUrl } = require('./census-hidden-match.js');
 
 const PJ = 'Private Jones';
 const HELD = [
@@ -44,6 +44,13 @@ test('other pages are never credited', () => {
   assert.equal(match('https://www.bestoftheatre.co.uk › London Shows', 'Private Jones - Southwark Playhouse Elephant - Best of Theatre'), null, 'a listing, not the held page');
   assert.equal(match('https://www.timeout.com › london', 'Private Jones review'), null, 'an outlet we hold nothing from');
   assert.equal(match('', 'Private Jones review'), null);
+  assert.equal(match('https://loureviews.blog › Theatre', 'Hamlet review at Southwark Playhouse Elephant'), null, 'shares only the venue words');
+  const earnest = ['https://www.theguardian.com/stage/2026/dec/01/importance-of-being-earnest-review'];
+  assert.equal(match('https://www.theguardian.com › stage', 'The Importance of Being Earnest cast announced', earnest, 'The Importance of Being Earnest'), null, 'news, not a review');
+  assert.equal(match('https://www.theguardian.com › stage', 'The Importance of Being Earnest review', earnest, 'The Importance of Being Earnest'), earnest[0]);
+  const dated = (title) => matchHiddenRow({ displayed_link: 'https://a.example › Reviews', title }, ['https://a.example/spring-awakening-review'], { showTitle: 'Spring Awakening', showYear: 2026 });
+  assert.equal(dated('Spring Awakening review (2015)'), null, 'an earlier production');
+  assert.equal(dated('Spring Awakening review (2026)'), 'https://a.example/spring-awakening-review');
   const two = ['https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/', 'https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look/'];
   assert.equal(match('https://nystagereview.com › 2026/12/13 › a-view-from-the-bridge...', 'A View from the Bridge', two, 'A View From the Bridge'), null, 'two candidates: no guess');
   assert.equal(match('https://nystagereview.com › 2026/12/13 › a-view-from-the-bridge-great-play-gre...', 'A View from the Bridge', two, 'A View From the Bridge'), two[0]);
@@ -82,10 +89,14 @@ test('settleShowArms: one review counts once and wrong-show files count for noth
   assert.deepEqual(out.arms[0].hiddenUnknown.map((r) => r.displayed_link), ['https://exeuntnyc.com › Reviews'], 'a likely review we do not hold is reported');
 });
 
-test('isOffShowRecord follows the site\'s own exclusion verdict, so a cleared flag keeps the review', () => {
-  assert.equal(isOffShowRecord({ wrongProduction: true }, 'wrongProduction'), true);
-  assert.equal(isOffShowRecord({ wrongProduction: true }, null), false);
-  assert.equal(isOffShowRecord({ wrongShow: true }, 'rejectionReason'), true);
-  assert.equal(isOffShowRecord({}, 'duplicateOf'), false);
-  assert.equal(isOffShowRecord({}, 'noTextOrScoreSignal'), false);
+test('a real URL from another year is its own article, whatever the slug', () => {
+  assert.equal(matchRebuiltUrl('https://a.example/2026/spring-awakening-review', ['https://a.example/2015/spring-awakening-review']), null);
+  assert.equal(matchRebuiltUrl('https://a.example/stage/dec/spring-awakening-review', ['https://a.example/stage/2026/dec/14/spring-awakening-review']), 'https://a.example/stage/2026/dec/14/spring-awakening-review');
+  const out = settleShowArms({ showTitle: 'Spring Awakening', disk: [{ url: 'https://a.example/2015/spring-awakening-review', offShow: true }], arms: [{ urls: ['https://a.example/2026/spring-awakening-review'] }] });
+  assert.deepEqual(out.arms[0].urls, ['https://a.example/2026/spring-awakening-review']);
+});
+
+test('only an exclusion that means "not this show\'s review" leaves the count', () => {
+  for (const code of ['wrongProduction', 'wrongShow', 'isRoundupArticle']) assert.equal(isOffShowCode(code), true, code);
+  for (const code of [null, 'duplicateOf', 'noTextOrScoreSignal']) assert.equal(isOffShowCode(code), false, String(code));
 });

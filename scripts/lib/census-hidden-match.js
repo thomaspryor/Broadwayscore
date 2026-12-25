@@ -81,27 +81,32 @@ function overlap(a, b) {
  * 2. Breadcrumb ends in a page slug: that decides. One known URL must carry it
  *    (as a prefix when Google cut it short); none, or several, is no match.
  * 3. Breadcrumb shows only site labels ("loureviews.blog › Theatre"): the
- *    headline decides. The headline and the URL's slug must share three or more
- *    words covering 3/4 of the shorter one, or, when this is the only review we
- *    know on that host, the headline must name the show (two or more title
- *    words) and call itself a review.
+ *    headline decides. It must read as a review of this show (a cast
+ *    announcement or another show at the same venue does not). Then the headline
+ *    and the URL's slug must share three or more words covering 3/4 of the
+ *    shorter one, or this must be the only review we know on that host and the
+ *    show's title have two or more words.
+ * A row dated before the production, by headline or breadcrumb, never matches
+ * unless the known URL carries that year itself.
  *
  * @param {{title?:string, displayed_link?:string}} row
  * @param {Iterable<string>} knownUrls reviews of this show already known
- * @param {{showTitle?:string}} [opts]
+ * @param {{showTitle?:string, showYear?:number|null}} [opts]
  * @returns {string|null} the member of knownUrls it matches
  */
-function matchHiddenRow(row, knownUrls, { showTitle = '' } = {}) {
+function matchHiddenRow(row, knownUrls, { showTitle = '', showYear = null } = {}) {
   const crumb = parseBreadcrumb(row && row.displayed_link);
   if (!crumb) return null;
-  const onHost = [...knownUrls].filter((u) => hostOf(u) === crumb.host);
+  const year = latestYear(`${row.title || ''} ${row.displayed_link}`);
+  const stale = showYear && year && year < showYear;
+  const onHost = [...knownUrls].filter((u) => hostOf(u) === crumb.host && !(stale && !u.includes(String(year))));
   if (!onHost.length) return null;
 
   const last = crumb.segments[crumb.segments.length - 1];
   if (last && isSlug(last)) return bySlug(onHost, last.text, last.truncated);
 
-  const headline = String((row && row.title) || '');
-  const words = new Set(titleTokens(headline.replace(ELLIPSIS, '')));
+  if (!readsAsReviewOf(row, showTitle)) return null;
+  const words = new Set(titleTokens(String(row.title).replace(ELLIPSIS, '')));
   const scored = onHost.map((url) => {
     const own = new Set(titleTokens(articleSegment(url).replace(/[-_]/g, ' ')).filter((t) => !/^\d+$/.test(t)));
     const shared = overlap(own, words);
@@ -110,29 +115,51 @@ function matchHiddenRow(row, knownUrls, { showTitle = '' } = {}) {
   const strong = scored.filter((s) => s.strong).sort((a, b) => b.shared - a.shared);
   if (strong.length) return strong.length === 1 || strong[0].shared > strong[1].shared ? strong[0].url : null;
 
-  return onHost.length === 1 && titleTokens(showTitle).length >= 2 && readsAsReviewOf(row, showTitle) ? onHost[0] : null;
+  return onHost.length === 1 && titleTokens(showTitle).length >= 2 && namesShow(row, showTitle) ? onHost[0] : null;
 }
 
-/** Headline carries every title word of the show, and the headline or breadcrumb says "review". */
+/** The latest year named in a text, or null. */
+function latestYear(text) {
+  const years = (String(text).match(/\b(?:19|20)\d{2}\b/g) || []).map(Number);
+  return years.length ? Math.max(...years) : null;
+}
+
+/** Headline carries every title word of the show. */
+function namesShow(row, showTitle) {
+  const words = new Set(titleTokens(String((row && row.title) || '')));
+  const show = titleTokens(showTitle);
+  return show.length > 0 && show.every((t) => words.has(t));
+}
+
+/**
+ * Headline is about the show (every title word, or one when Google cut the
+ * headline short) and the headline, breadcrumb or site calls it a review.
+ */
 function readsAsReviewOf(row, showTitle) {
   const crumb = parseBreadcrumb(row && row.displayed_link);
   const headline = String((row && row.title) || '');
-  const words = new Set(titleTokens(headline));
-  const show = titleTokens(showTitle);
-  return show.length > 0 && show.every((t) => words.has(t))
-    && (/\breview/i.test(headline) || !!crumb && crumb.segments.some((s) => /\breviews?\b/i.test(s.text)));
+  const words = new Set(titleTokens(headline.replace(ELLIPSIS, '')));
+  const about = namesShow(row, showTitle) || (ELLIPSIS.test(headline) && titleTokens(showTitle).some((t) => words.has(t)));
+  return about && (/\breview/i.test(headline)
+    || !!crumb && (/review/i.test(crumb.host) || crumb.segments.some((s) => /\breviews?\b/i.test(s.text))));
 }
 
 /**
  * The same article under another path: url-discovery rebuilds some URLs from the
  * breadcrumb, which omits parts ("theguardian.com/stage/dec/<slug>" for
- * "/stage/2026/dec/14/<slug>"). Same host and same article slug, one candidate.
+ * "/stage/2026/dec/14/<slug>"). Same host and article slug, one candidate, and
+ * nothing in the path that the known URL lacks ("/2015/<slug>" is another article).
  */
 function matchRebuiltUrl(url, knownUrls) {
   const a = articleSegment(url);
   if (!isSlug({ text: a })) return null;
   const host = hostOf(url);
-  return bySlug([...knownUrls].filter((u) => hostOf(u) === host), a, false);
+  const parts = pathSegments(url);
+  return bySlug([...knownUrls].filter((u) => {
+    if (hostOf(u) !== host) return false;
+    const have = new Set(pathSegments(u));
+    return parts.every((x) => have.has(x));
+  }), a, false);
 }
 
 /**
@@ -149,12 +176,13 @@ function matchRebuiltUrl(url, knownUrls) {
  * @param {Array<{url:string, offShow:boolean}>} p.disk stored files
  * @param {Array<{urls:Iterable<string>, hidden?:Array<object>}>} p.arms accepted URLs and hidden rows per SERP arm
  * @param {string} p.showTitle
+ * @param {number|null} [p.showYear] year this production opened
  * @returns {{disk:string[], offShow:number, arms:Array<{urls:string[], hiddenMatched:number, hiddenUnknown:Array<object>}>}}
  *   one URL per review; `hiddenUnknown` rows read as a review of this show on a
  *   page we do not know (possible misses, reported but not in the ground truth
  *   because without a link they cannot pass the wrong-production checks).
  */
-function settleShowArms({ disk = [], arms = [], showTitle = '' }) {
+function settleShowArms({ disk = [], arms = [], showTitle = '', showYear = null }) {
   const known = new Map(); // identity -> representative URL
   const onShow = new Set();
   const stored = new Set();
@@ -172,8 +200,9 @@ function settleShowArms({ disk = [], arms = [], showTitle = '' }) {
     let hiddenMatched = 0;
     const hiddenUnknown = [];
     for (const row of arm.hidden || []) {
-      const hit = matchHiddenRow(row, all, { showTitle });
-      if (!hit) { if (readsAsReviewOf(row, showTitle)) hiddenUnknown.push(row); continue; }
+      const hit = matchHiddenRow(row, all, { showTitle, showYear });
+      if (!hit) { if (namesShow(row, showTitle) && readsAsReviewOf(row, showTitle)) hiddenUnknown.push(row); continue; }
+      if (!counts(reviewIdentity(hit))) continue; // recognised, but not this production's review
       hiddenMatched++;
       idsPerArm[i].add(reviewIdentity(hit));
     }
@@ -187,12 +216,9 @@ const OFF_SHOW_CODES = new Set(['wrongProduction', 'wrongShow', 'isRoundupArticl
 
 /**
  * Is this stored file something other than a review of this production?
- * `code` is explainExclusion()'s verdict, so a cleared or overridden flag
- * (code null) keeps the review in the count.
+ * `code` is explainExclusion()'s verdict, not the raw flags: a cleared or
+ * overridden flag keeps the review in the count.
  */
-function isOffShowRecord(rec, code) {
-  if (!rec || !code) return false;
-  return OFF_SHOW_CODES.has(code) || rec.wrongProduction === true || rec.wrongShow === true || rec.isRoundupArticle === true;
-}
+const isOffShowCode = (code) => OFF_SHOW_CODES.has(code);
 
-module.exports = { reviewIdentity, parseBreadcrumb, matchHiddenRow, matchRebuiltUrl, settleShowArms, isOffShowRecord };
+module.exports = { reviewIdentity, parseBreadcrumb, matchHiddenRow, matchRebuiltUrl, settleShowArms, isOffShowCode };

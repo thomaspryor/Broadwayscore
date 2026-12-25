@@ -79,6 +79,19 @@ test('a query slot no sampled show supports is not a dead slot', () => {
   assert.equal(gone.verdict, 'regressed', 'the primary query is asked for every show');
 });
 
+test('an optional slot that enough sampled shows support but nobody asked is reported', () => {
+  const ledger = Array.from({ length: 6 }, (_, n) => week(n, { 'scoped-q0': 0.3, 'scoped-q1': 0.2 }));
+  const next = (able) => detectRecallRegression([...ledger, week(6, { 'scoped-q0': 0.3 }, { slotSupport: { 'scoped-q1': able } })]);
+  assert.equal(next(5).regressions[0].rule, 'not-asked');
+  assert.equal(next(1).verdict, 'ok');
+});
+
+test('a slot that fails every other run is still reported', () => {
+  const ledger = Array.from({ length: 8 }, (_, n) => week(n, { 'scoped-q0': 0.4 }));
+  const verdicts = [0, 0.4, 0].map((v, k) => { ledger.push(week(8 + k, { 'scoped-q0': v })); return detectRecallRegression(ledger).verdict; });
+  assert.deepEqual(verdicts, ['ok', 'ok', 'regressed']);
+});
+
 test('three empty runs count only when the slot was asked for enough shows', () => {
   const empty = (n, asked) => week(n, { 'scoped-q1': 0 }, { armQueries: { 'scoped-q1': asked } });
   const ledger = Array.from({ length: 6 }, (_, n) => week(n, { 'scoped-q1': 0.08 }));
@@ -96,6 +109,19 @@ test('runs counted another way, or that could not measure an arm, are no baselin
   assert.equal(detectRecallRegression([...good, ...unmeasured, dead]).verdict, 'regressed', 'the baseline before the gap still stands');
 });
 
+test('the provider starting to hide links is not a search regression; a real drop after it is', () => {
+  const at = (n, scoped, hidden) => week(n, {}, { families: { scoped }, familyYield: { scoped: scoped * 10 }, hiddenResults: { raw: 100, hidden, matched: 0, unknown: 0 } });
+  const ledger = Array.from({ length: 8 }, (_, n) => at(n, 0.5, 1));
+  for (let n = 8; n < 14; n++) {
+    ledger.push(at(n, 0.2, 60));
+    const r = detectRecallRegression(ledger);
+    assert.notEqual(r.verdict, 'regressed', r.reason);
+    if (n === 8) assert.match(r.reason, /provider now hides most links/);
+  }
+  ledger.push(at(14, 0, 60));
+  assert.equal(detectRecallRegression(ledger).verdict, 'regressed');
+});
+
 test('a same-day row counted the current way beats a bigger old-method one', () => {
   const now = week(0, {}, { truthUrls: 34 });
   const old = week(0, {}, { truthUrls: 104, method: undefined });
@@ -104,7 +130,7 @@ test('a same-day row counted the current way beats a bigger old-method one', () 
 });
 
 test('a regression names how much of the answer came back without a link', () => {
-  const ledger = Array.from({ length: 6 }, (_, n) => week(n, {}));
+  const ledger = Array.from({ length: 6 }, (_, n) => week(n, {}, { hiddenResults: { raw: 200, hidden: 120, matched: 30, unknown: 9 } }));
   const r = detectRecallRegression([...ledger, week(6, {}, {
     families: { scoped: 0 }, familyYield: { scoped: 0 }, hiddenResults: { raw: 200, hidden: 150, matched: 2, unknown: 9 },
   })]);
