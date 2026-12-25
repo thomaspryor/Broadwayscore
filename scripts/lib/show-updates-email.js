@@ -19,13 +19,11 @@ const { applyUtm } = require('./email-utm');
 const { buildAppStoreBadgeHtml } = require('./app-store-email');
 const { changeRank } = require('./show-updates');
 const BRAND = require('./brand-colors');
-const { getClosingExtensionCount, closingPrefix } = require('../../src/lib/closing-extensions');
+const { closingLine, closingLineHtml, CLOSING_COLOR } = require('./closing-line');
 
 const FONT = BRAND.font.family;
 const SITE = 'https://broadwayscorecard.com';
 const UTM_CAMPAIGN = 'show_updates';
-const DATE_SPACES = / (?=\d)/g; // keeps "Jun 13, 2027" on one line
-const CLOSING_COLOR = BRAND.accents.amber; // the site's closing-date color
 
 
 // UTMs are added once to the finished HTML (applyUtm); links stay plain here.
@@ -58,26 +56,6 @@ function statusLine(show) {
   return bits.join(' · ');
 }
 
-/** "Jan 10, 2027", the short date the site's show cards use. */
-function shortDate(iso) {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-}
-
-/**
- * The show's closing date in the site's own words, or '' when none is known
- * (BRO-9894, Tom Dec 25: every show in this email carries its closing date).
- * Left out when a news line on the same card already gives that exact date.
- */
-function closingLine(show, changes = [], now = new Date()) {
-  const date = typeof show.closingDate === 'string' ? show.closingDate.slice(0, 10) : '';
-  const parsed = new Date(`${date}T12:00:00Z`);
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return '';
-  if (changes.some(c => c.closingDate === date)) return '';
-  const today = now.toLocaleDateString('en-CA', { timeZone: isLondonMarket(show.category) ? 'Europe/London' : 'America/New_York' });
-  if (date < today) return `Closed ${shortDate(date)}`;
-  return `${closingPrefix(getClosingExtensionCount(show))} ${shortDate(date)}`;
-}
-
 function anchorFor(type) {
   const t = String(type).split(':')[0];
   if (t === 'new-reviews' || t === 'score-change' || t === 'opening-night') return '#critic-reviews';
@@ -103,7 +81,7 @@ function showCard(item, idx, now) {
         <td valign="top" style="padding-right:10px;">
           <a href="${escapeHtml(link(showUrl, `title_${idx}`))}" style="font-size:18px;font-weight:700;line-height:1.25;color:${TOKENS.text};text-decoration:none;font-family:${FONT};">${esc(show.title)}</a>
           <div style="margin-top:4px;font-size:12px;line-height:1.4;color:${TOKENS.textMuted};font-family:${FONT};">${esc(statusLine(show))}</div>${closing ? `
-          <div style="margin-top:2px;font-size:12px;font-weight:600;line-height:1.4;color:${CLOSING_COLOR};font-family:${FONT};">${esc(closing).replace(DATE_SPACES, '&nbsp;')}</div>` : ''}
+          <div style="margin-top:2px;font-size:12px;font-weight:600;line-height:1.4;color:${CLOSING_COLOR};font-family:${FONT};">${closingLineHtml(closing)}</div>` : ''}
           <div style="margin-top:2px;font-size:11px;line-height:1.4;color:${TOKENS.textDim};font-family:${FONT};">${esc(why)}</div>
         </td>
         <td width="52" valign="top" align="center" style="width:52px;text-align:center;">${criticBadge(item.score, getTierMarket(show))}<br>${gradeChip(item.audienceGrade)}</td>

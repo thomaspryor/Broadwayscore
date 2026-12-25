@@ -51,11 +51,12 @@ const { getScoreTierId, SCORE_TIER_LABELS } = cjsRequire('../lib/score-tiers.js'
 const { buildUnsubscribeUrl, resolveNewsletterEdition, buildAccountCtaHtml, buildPreferenceLinksHtml } = cjsRequire(path.join(repo, 'scripts/lib/email-templates'));
 const { buildAppStoreBadgeHtml } = cjsRequire(path.join(repo, 'scripts/lib/app-store-email'));
 const { reconcileClosure, reconcileClosureDateWithClosingDate } = cjsRequire(path.join(repo, 'scripts/lib/cast-changes-filters'));
+const { closingLine, closingLineHtml, CLOSING_COLOR } = cjsRequire(path.join(repo, 'scripts/lib/closing-line'));
 const { compareOpeningStories } = cjsRequire(path.join(repo, 'scripts/lib/opening-story-order'));
 // Same predicate pre-send-check uses to flag a featured quote (BRO-9685).
 const { quoteProblems } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-editorial-checks'));
 const { toPlainProse } = cjsRequire(path.join(repo, 'scripts/lib/strip-inline-markdown'));
-const { showCardHtml, cardTitleFontSize, criticsTakeHtml, POSTER_W, POSTER_H, SCORE_COL_W, SCORE_BADGE } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-show-card'));
+const { showCardHtml, cardTitleFontSize, cardVenueFontSize, criticsTakeHtml, POSTER_W, POSTER_H, SCORE_COL_W, SCORE_BADGE } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-show-card'));
 const { announcedShowIds, loadSentShows, isNotableRevival } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-announced'));
 const { upcomingLinks } = cjsRequire(path.join(repo, 'scripts/lib/newsletter-upcoming-links'));
 const { selectComingUp } = cjsRequire(path.join(repo, 'scripts/lib/coming-up-select'));
@@ -742,6 +743,14 @@ function clampTake(text, max = 70) {
   return text.slice(0, space > 0 ? space : max).replace(/[\s,;:.—-]+$/, '') + '…';
 }
 
+// Closing date for a newly opened show, '' when unknown (owner Dec 25, BRO-9928).
+// Judged on the send day (week end), not on when the script runs. A tour's end
+// date is not a closing, so tours never carry it.
+function openingClosingLine(show) {
+  if (show.category === 'tour') return '';
+  return closingLine(show, [], new Date(`${weekEndStr}T17:00:00Z`), { dropNearbyYear: true });
+}
+
 // SHOW ROW — uses POSTER image (2:3) on left for vertical fill; audience chip lives in score column under the critic badge
 function showRow(show, opts = {}) {
   const a = aggregateScore(show.id);
@@ -766,6 +775,8 @@ function showRow(show, opts = {}) {
   // date + the city playing now, BRO-4757). '' hides a line.
   const metaDate = opts.metaDate ?? `${eventVerb} ${dayOf(eventDate)} ${fmt(eventDate)}`;
   const metaVenue = opts.metaVenue ?? venue;
+  // Every opening card carries the closing date when known (owner Dec 25, BRO-9928).
+  const closing = openingClosingLine(show);
   const audChip = audienceChip(show.id);
   // BRO-9681: a show back for a new wave of reviews says why it is here again.
   const fresh = _freshReturns.get(show.id);
@@ -791,8 +802,9 @@ function showRow(show, opts = {}) {
     infoHtml: `
         <div style="font-size:${cardTitleFontSize(cardTitle(show))}px;font-weight:700;color:#fff;line-height:1.25;">${showLink(show, cardTitle(show))}</div>
         <div style="margin-top:5px;line-height:1.75;">${marketTag}${formatPill}${revivalPill}${reopenPill}</div>
-        <div style="font-size:13px;color:#9ca3af;margin-top:4px;line-height:1.35;">${metaDate}</div>
-        <div style="font-size:13px;color:#9ca3af;margin-top:1px;line-height:1.35;">${metaVenue}</div>${freshNote ? `
+        <div style="font-size:13px;color:#9ca3af;margin-top:4px;line-height:1.25;">${metaDate}</div>
+        <div style="font-size:${cardVenueFontSize(metaVenue)}px;color:#9ca3af;margin-top:1px;line-height:1.25;">${metaVenue}</div>${closing ? `
+        <div style="font-size:13px;font-weight:600;color:${CLOSING_COLOR};margin-top:1px;line-height:1.25;">${closingLineHtml(closing)}</div>` : ''}${freshNote ? `
         <div style="font-size:12px;color:#b8956a;margin-top:4px;line-height:1.35;">${escapeHtmlText(freshNote)}</div>` : ''}`,
     scoreColHtml: scoreCol,
     takeHtml,
@@ -1887,11 +1899,13 @@ function recentOpeningRows(list) {
   return list.map(({ s, a }, i, arr) => {
     const isLast = i === arr.length - 1;
     const border = !isLast ? 'border-bottom:1px solid rgba(255,255,255,0.05);' : '';
+    const closing = openingClosingLine(s);
     return `<tr>
       <td valign="middle" width="68" style="padding:12px 10px 12px 0;${border}">${thumb(s, 56)}</td>
       <td valign="middle" style="padding:12px 0;${border}">
         <div style="font-size:16px;color:#fff;font-weight:700;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)}</div>
-        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews</div>
+        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews</div>${closing ? `
+        <div style="font-size:13px;font-weight:600;color:${CLOSING_COLOR};margin-top:2px;">${closingLineHtml(closing)}</div>` : ''}
       </td>
       <td valign="middle" width="48" align="right" style="padding:12px 0;${border}">${smallBadge(a.avg, 48, s)}</td>
     </tr>`;

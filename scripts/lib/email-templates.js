@@ -10,6 +10,7 @@
 const https = require('https');
 const { buildAppStoreFooterRowHtml } = require('./app-store-email');
 const { isLondonMarket } = require('./venue-classification');
+const { closingLine, closingLineHtml, CLOSING_COLOR } = require('./closing-line');
 const BRAND = require('./brand-colors');
 const { FOOTER_PREFS_LABEL } = require('../../src/lib/email-topics.js');
 const { getScoreTierId, SCORE_TIER_LABELS } = require('./score-tiers');
@@ -611,7 +612,7 @@ function preheaderHtml(text) {
  * Build opening-night broadcast email for general subscribers.
  * Supports single or multiple shows in one email.
  *
- * @param {Array<{showTitle, score, reviewCount, newReviewCount, rave, positive, mixed, negative, consensusText, showType, venue, showUrl, imageUrl}>} shows
+ * @param {Array<{showTitle, score, reviewCount, newReviewCount, rave, positive, mixed, negative, consensusText, showType, venue, category, closingDate, closingExtensions, closingExtensionCount, showUrl, imageUrl}>} shows
  * @param {string} email - Subscriber email (for unsubscribe link)
  * @param {string} [market='broadway'] - 'broadway' or 'west-end'
  * @returns {string} HTML email
@@ -663,9 +664,11 @@ function buildBroadcastOpeningNightHtml(shows, email, market) {
     const metaParts = [];
     if (show.showType) metaParts.push(show.showType);
     if (show.venue) metaParts.push(show.venue);
-    const metaHtml = metaParts.length > 0 ? `
-      <tr><td style="padding:16px 24px 0;">
-        <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.6);font-family:${FONT};">${escapeHtml(metaParts.join(' \u00B7 '))}</p>
+    const closing = closingLine({ ...show, category: show.category || market });
+    const metaHtml = metaParts.length > 0 || closing ? `
+      <tr><td style="padding:16px 24px 0;">${metaParts.length > 0 ? `
+        <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.6);font-family:${FONT};">${escapeHtml(metaParts.join(' \u00B7 '))}</p>` : ''}${closing ? `
+        <p style="margin:4px 0 0;font-size:13px;font-weight:600;color:${CLOSING_COLOR};font-family:${FONT};">${closingLineHtml(closing)}</p>` : ''}
       </td></tr>` : '';
 
     const reviewsHref = `${escapeHtml(show.showUrl)}#critic-reviews`;
