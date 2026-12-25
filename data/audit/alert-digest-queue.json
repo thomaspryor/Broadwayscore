@@ -432,5 +432,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-25T05:04:36.873Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8829-census-hidden-match",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8829-census-hidden-match",
+    "description": "land.yml did not land land/bro-8829-census-hidden-match: the unit-tests-node gate went red at d3295826b4. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51735956045",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8829-census-hidden-match"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "d3295826b408cfdcc28f6a64ccb3c462c275580b"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51735956045"
+      }
+    ],
+    "queuedAt": "2026-12-25T06:09:24.292Z"
   }
 ]
