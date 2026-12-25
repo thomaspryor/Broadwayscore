@@ -10,7 +10,7 @@ import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { decide, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
-const { blockedStreak, readyFromJobs, recordHeartbeat, readRecordedHeartbeat, recordPath, RECORD_MAX_MS } = require('./app-heartbeat.js');
+const { blockedStreak, readyFromJobs, recordHeartbeat, readRecordedHeartbeat, recordPath, FRESH_MS } = require('./app-heartbeat.js');
 const { main: checkMain, checkAppTests } = require('../check-mac-disk-free.js');
 const { wrapIfSandboxed } = require('./readonly-check-sandbox.js');
 const { checksEnv } = require('./autonomous-checks.js');
@@ -155,11 +155,12 @@ test("the app-test card's own VERIFY gets a verdict under the Done gate's sandbo
 test('a record is only believed while recent and well formed', (t) => {
   const { main, wt } = tempRepo(t);
   assert.equal(readRecordedHeartbeat(wt, NOW), null);
-  assert.equal(recordHeartbeat(main, { at: iso(NOW), ready: null }), false, 'an unreadable beat is not recorded');
   recordHeartbeat(main, { at: iso(NOW), ready: true });
-  assert.deepEqual(readRecordedHeartbeat(wt, NOW + RECORD_MAX_MS), { at: iso(NOW), ready: true });
-  assert.equal(readRecordedHeartbeat(wt, NOW + RECORD_MAX_MS + 1), null);
+  assert.deepEqual(readRecordedHeartbeat(wt, NOW + FRESH_MS), { at: iso(NOW), ready: true });
+  assert.equal(readRecordedHeartbeat(wt, NOW + FRESH_MS + 1), null);
   assert.equal(readRecordedHeartbeat(wt, NOW - 60 * MIN), null, 'dated in the future');
+  recordHeartbeat(main, { at: iso(NOW), ready: null });
+  assert.equal(readRecordedHeartbeat(wt, NOW), null, 'an unreadable beat replaces an older pass');
   fs.writeFileSync(recordPath(main), '{"ready":');
   assert.equal(readRecordedHeartbeat(wt, NOW), null);
 });
@@ -167,10 +168,16 @@ test('a record is only believed while recent and well formed', (t) => {
 test('a live answer beats the record; a Mac that stopped beating is "cannot tell"', (t) => {
   const { main, wt } = tempRepo(t);
   const ask = (live) => checkAppTests({ repo: wt, nowMs: NOW, live });
-  recordHeartbeat(main, { at: iso(NOW - 30 * MIN), ready: true });
+  const old = () => recordHeartbeat(main, { at: iso(NOW - 30 * MIN), ready: true });
+  const down = () => { throw new Error('gh: not logged in'); };
+  old();
+  assert.equal(ask(down), 0, 'GitHub out of reach: the record answers');
+  assert.equal(ask(() => []), 3, 'GitHub answered with nothing: the record does not overrule it');
   assert.equal(ask(() => beats([5, false])), 1);
   assert.equal(ask(() => beats([5, true])), 0);
   assert.equal(ask(() => beats([90, true])), 3, 'an old beat is not a pass, and the record does not overrule it');
+  assert.equal(ask(down), 3, 'the old beat replaced the record');
   assert.equal(ask(() => beats([5, null])), 3);
-  assert.equal(ask(() => { throw new Error('gh: not logged in'); }), 0, 'GitHub out of reach: the record answers');
+  assert.equal(ask(() => beats([5, false])), 1);
+  assert.equal(ask(down), 1, 'a live run saves what it read');
 });

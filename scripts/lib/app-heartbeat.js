@@ -56,12 +56,13 @@ function readHeartbeats(budgetMs = 45000) {
  * BRO-9661: the Done gate and the nightly recheck run a card's VERIFY with no
  * GitHub login, in a sandbox that refuses `gh`, and the app repo is private. So
  * `--app-tests` exited 3 there every time and no card of this alarm could close:
- * a fixed one was reclaimed and dispatched again. The hourly GC run, which does
- * have the login, records its newest reading in the main checkout's .git (shared
- * by every worktree, the gate's checkout included); the check reads that.
+ * a fixed one was reclaimed and dispatched again. Runs that do have the login
+ * (the hourly GC, and `--app-tests` run by hand just before closing) record the
+ * newest reading in the main checkout's .git, shared by every worktree, the
+ * gate's checkout included. A record is held to the same FRESH_MS as a live
+ * beat, and an unreadable beat is recorded too, so it replaces an older pass.
  */
 const RECORD_NAME = 'mac-app-heartbeat.json';
-const RECORD_MAX_MS = 2 * 60 * 60e3; // the hourly GC, plus one missed run
 
 /** I/O: the record's path for a checkout or worktree at `repo`. */
 function recordPath(repo) {
@@ -70,33 +71,38 @@ function recordPath(repo) {
   return path.join(path.resolve(repo, dir), RECORD_NAME);
 }
 
-/** I/O: save the newest readable reading. Never throws; an old record just expires. */
+/** I/O: save the newest reading. Never throws: without it the check says "cannot tell". */
 function recordHeartbeat(repo, beat) {
-  if (!beat || typeof beat.ready !== 'boolean') return false;
+  if (!beat) return false;
+  let tmp = null;
   try {
     const file = recordPath(repo);
-    const tmp = `${file}.${process.pid}.tmp`;
+    tmp = `${file}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, `${JSON.stringify({ at: beat.at, ready: beat.ready })}\n`);
     fs.renameSync(tmp, file);
     return true;
-  } catch { return false; }
+  } catch (err) {
+    console.error(`app heartbeat not recorded (${err.code || err.message})`);
+    if (tmp) try { fs.unlinkSync(tmp); } catch { /* never created */ }
+    return false;
+  }
 }
 
 /** Pure: is this reading readable, and recent enough to speak for now? */
-function usableBeat(beat, nowMs, maxMs) {
+function usableBeat(beat, nowMs) {
   const age = beat ? nowMs - Date.parse(beat.at) : NaN;
-  return Boolean(beat) && typeof beat.ready === 'boolean' && age <= maxMs && age >= -5 * 60e3;
+  return Boolean(beat) && typeof beat.ready === 'boolean' && age <= FRESH_MS && age >= -5 * 60e3;
 }
 
 /** I/O: the recorded reading, or null when absent, malformed or too old. */
 function readRecordedHeartbeat(repo, nowMs = Date.now()) {
   try {
     const beat = JSON.parse(fs.readFileSync(recordPath(repo), 'utf8'));
-    return usableBeat(beat, nowMs, RECORD_MAX_MS) ? beat : null;
+    return usableBeat(beat, nowMs) ? beat : null;
   } catch { return null; }
 }
 
 module.exports = {
-  APP_REPO, READY_STEP, BLOCKED_MS, FRESH_MS, RECORD_MAX_MS, blockedStreak, readyFromJobs, readHeartbeats,
+  APP_REPO, READY_STEP, BLOCKED_MS, FRESH_MS, blockedStreak, readyFromJobs, readHeartbeats,
   usableBeat, recordPath, recordHeartbeat, readRecordedHeartbeat,
 };

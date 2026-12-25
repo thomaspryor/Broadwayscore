@@ -15,7 +15,8 @@
  * --app-tests (BRO-9649) asks GitHub instead, from any machine: 0 when the newest
  * app heartbeat accepted simulator builds, 1 when it refused, 3 when unreadable or
  * too old to speak for now. Where GitHub is out of reach (the Done gate withholds
- * the login and refuses gh) it reads the hourly GC's record instead (BRO-9661).
+ * the login and refuses gh) it reads the last recorded beat instead (BRO-9661); a run
+ * that does reach GitHub saves that record, the one thing this script writes.
  */
 const fs = require('fs');
 const path = require('path');
@@ -42,20 +43,24 @@ function checkoutCreditGb(env = process.env, inCheckout = inAcceptanceCheckout()
 const sandboxed = () => Boolean(process.permission);
 
 function checkAppTests({ repo = path.resolve(__dirname, '..'), nowMs = Date.now(), live, heartbeat = require('./lib/app-heartbeat.js') } = {}) {
-  const { READY_STEP, FRESH_MS, readHeartbeats, usableBeat, readRecordedHeartbeat } = heartbeat;
+  const { READY_STEP, readHeartbeats, usableBeat, recordHeartbeat, readRecordedHeartbeat } = heartbeat;
   const readLive = live || (sandboxed() ? null : readHeartbeats);
-  let beat = null;
-  let source = '';
-  if (readLive) try { [beat] = readLive(); } catch { /* the record may still answer */ }
-  if (!usableBeat(beat, nowMs, FRESH_MS)) {
-    // GitHub answered with an old or unreadable beat: that is the truth, an older record is not.
-    if (beat) { console.error(`newest app heartbeat unusable (${beat.at}, ready: ${beat.ready})`); return 3; }
-    beat = readRecordedHeartbeat(repo, nowMs);
-    source = ' (recorded by the hourly cleanup)';
+  let beats = null; // null: GitHub not reached, so the record may answer
+  if (readLive) try { beats = readLive(); } catch { /* no login, no network */ }
+  if (beats) {
+    const [beat] = beats;
+    recordHeartbeat(repo, beat);
+    if (!usableBeat(beat, nowMs)) { console.error(`newest app heartbeat unusable (${beat ? `${beat.at}, ready: ${beat.ready}` : 'none found'})`); return 3; }
+    return report(beat, '');
   }
-  if (!beat) { console.error('newest app heartbeat unreadable, and no recent record of one on this machine'); return 3; }
-  console.log(`heartbeat ${beat.at}${source}: "${READY_STEP}" ${beat.ready ? 'ran' : 'was skipped'}`);
-  return beat.ready ? 0 : 1;
+  const beat = readRecordedHeartbeat(repo, nowMs);
+  if (!beat) { console.error('GitHub out of reach and no app heartbeat recorded in the last 45 min: run this check once from a normal shell, then close again'); return 3; }
+  return report(beat, ' (recorded)');
+
+  function report({ at, ready }, source) {
+    console.log(`heartbeat ${at}${source}: "${READY_STEP}" ${ready ? 'ran' : 'was skipped'}`);
+    return ready ? 0 : 1;
+  }
 }
 
 function main(argv, platform = process.platform, { env = process.env, measure = freeGb, inCheckout } = {}) {

@@ -273,8 +273,8 @@ async function runProbe({ alert = false, log = console.log, router, ...options }
       const routed = await routeAlert({
         conditionKey: CONDITION, title: 'Production show pages disagree with deployed critic data',
         description: `Deployed commit: ${result.commit}\n${result.mismatched} of ${result.rows.length} show pages differ.\n`
-          + result.rows.filter(r => r.differences?.length).map(r => `${r.id}: ${JSON.stringify(r.differences)}`).join('\n')
-          + '\nVERIFY: node scripts/lib/prod-data-parity.js',
+          + result.rows.filter(r => r.differences?.length).map(r => `${r.id}: ${JSON.stringify(r.differences)}`).join('\n'),
+        // No VERIFY: the router's ledger check is used. The probe needs the network, which the Done gate refuses (BRO-9661).
         severity: 'error', disposition: 'auto', cooldownHours: 24,
       });
       log(`Prod data parity alert: ${routed.action}`);

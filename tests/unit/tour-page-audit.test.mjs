@@ -190,7 +190,10 @@ test('runAlerts files one card per error code and closes codes that cleared', as
   const { alerts, alertDispatchFailed } = await A.runAlerts({ findings, router, log: () => {} });
   assert.deepEqual(filed.map(f => f.conditionKey), ['tour-page-audit:page-status']);
   assert.match(filed[0].description, /\/show\/b: HTTP 500/);
-  assert.deepEqual(resolved, ['tour-page-audit:old-code'], "only this audit's cleared codes close");
+  assert.equal(filed[0].verify, undefined, "the router's ledger check is the card's VERIFY");
+  assert.deepEqual(resolved, [], 'a page that did not load proves no other code cleared');
+  await A.runAlerts({ findings: [{ severity: 'error', code: 'ld-bad', where: '/show/a', message: 'x' }], router, log: () => {} });
+  assert.deepEqual(resolved, ['tour-page-audit:old-code', 'tour-page-audit:page-status'], "only this audit's cleared codes close");
   assert.equal(alertDispatchFailed, false);
   assert.equal(alerts[0].linearIdentifier, 'BRO-1');
 });

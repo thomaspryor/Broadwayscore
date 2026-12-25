@@ -7,7 +7,7 @@
  * its message (the worker who ports the change puts it there), 1 when none does, 2 on a read failure.
  * Needs gh auth. --repo=owner/name overrides the app repo.
  * The Done gate's sandbox refuses gh (BRO-9661): there, on the Mac, it reads origin/main of the local app
- * clone (BSC_APP_REPO or ~/BroadwayScorecard-app). That clone can lag, so a miss there is 3 (cannot tell).
+ * clone (~/BroadwayScorecard-app; the gate strips BSC_APP_REPO, which tests set). That clone can lag, so a miss there is 3 (cannot tell).
  */
 require('./lib/cli-help').exitOnHelp(module);
 const os = require('os');

@@ -729,7 +729,10 @@ async function runAlerts({ findings, router, runContext = {}, previousCodes = nu
   }
   const keys = new Set([...byCode.keys()].map(c => CONDITION_PREFIX + c));
   const ledger = loadLedger();
-  for (const [key, c] of Object.entries((ledger && ledger.conditions) || {})) {
+  // A page that did not load had none of its content checks run, so a code missing from this run proves
+  // nothing, and a resolved condition is what lets the card close (BRO-9661).
+  if (byCode.has('page-status')) log('[alert] a page did not load: no open condition is closed this run');
+  else for (const [key, c] of Object.entries((ledger && ledger.conditions) || {})) {
     if (key.startsWith(CONDITION_PREFIX) && c.status === 'open' && !keys.has(key)) {
       resolveCondition(key, { reason: 'audit-tour-pages: no longer reported' });
     }
