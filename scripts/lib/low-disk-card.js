@@ -9,6 +9,8 @@
  * at the end of a real run. It files when free space is still under --floor-gb
  * 45+ minutes after the first low reading (one reading can be a build in
  * flight), then at most once a day while it stays low; --condition-key puts repeats on the same open card.
+ * A live app-test lease pauses readings for up to three hours, unless free space
+ * falls below the app's hard floor. An admitted test already owns its build space.
  * The card never triggers a cleanup by itself.
  *
  * Second trigger (BRO-9649): the app repo's heartbeat step "Disk ready for a
@@ -21,6 +23,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
 const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
@@ -28,11 +31,40 @@ const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats, recordHeartbeat } =
 
 const MIN_LOW_MS = 45 * 60e3; // one hourly run to the next, with slack
 const REFILE_MS = 24 * 3600e3;
+const APP_TEST_LEASE_CAP_MS = 3 * 3600e3;
 // The admission sum with two web workers running comes from the one shared
 // formula (mac-storage-budget.js, mirrored from mac-storage-budget.py; BRO-9649).
 const { appTestNeedGiB, readyThresholdGiB, APP_BUILD_GIB: APP_BUILD_GB, APP_FLOOR_GIB, WORKER_LEASE_GIB } = require('./mac-storage-budget.js');
 const WORKER_LEASE_GB = WORKER_LEASE_GIB.full;
 const appTestNeedGb = (workers = 2) => appTestNeedGiB(workers);
+
+/** Read the Python budget's live app reservation on this disk, without changing
+ *  it. Leases have no job label or acquisition time: the app reserves 18/5 GiB,
+ *  and `start` is its owner's UTC ps lstart identity. Using process start bounds
+ *  suppression conservatively, even if the reservation was acquired later. */
+function readAppTestLease(directory, leaseFile = path.join(os.homedir(), '.bsc-mac-runner-storage', 'budget-v1', 'leases.json')) {
+  try {
+    const entries = JSON.parse(fs.readFileSync(leaseFile, 'utf8'));
+    if (!entries || typeof entries !== 'object' || Array.isArray(entries)) return null;
+    const device = fs.statSync(directory).dev;
+    let oldest = Infinity;
+    for (const lease of Object.values(entries)) {
+      if (!lease || lease.device !== device || lease.bytes !== APP_BUILD_GB * 1024 ** 3
+        || lease.floor !== APP_FLOOR_GIB * 1024 ** 3 || !Number.isInteger(lease.pid) || lease.pid < 2
+        || typeof lease.start !== 'string') continue;
+      const startMs = Date.parse(`${lease.start} UTC`);
+      if (!Number.isFinite(startMs)) continue;
+      try {
+        // An exact process-start match rejects exited owners and recycled PIDs.
+        const current = execFileSync('/bin/ps', ['-p', String(lease.pid), '-o', 'lstart='],
+          { encoding: 'utf8', timeout: 1000, killSignal: 'SIGKILL',
+            env: { ...process.env, TZ: 'UTC', LC_ALL: 'C' }, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+        if (current === lease.start) oldest = Math.min(oldest, startMs);
+      } catch { /* unreadable or dead owner: never suppress an alert */ }
+    }
+    return Number.isFinite(oldest) ? { startedAt: new Date(oldest).toISOString() } : null;
+  } catch { return null; } // missing or corrupt budget: retain normal alert behavior
+}
 
 const filedRecently = (state, nowMs) => {
   const ms = Date.parse(state && state.filedAt);
@@ -44,8 +76,15 @@ const filedRecently = (state, nowMs) => {
  *  not runs. A failed filing must leave filedAt alone (see main) so the next run
  *  tries again. filedAt outlives a recovery, so free space hovering at the floor
  *  still files at most daily. */
-function decide({ state, free, floorGb, nowMs }) {
+function decide({ state, free, floorGb, nowMs, appTestLease }) {
   if (!Number.isFinite(free) || !Number.isFinite(floorGb)) return { file: false, low: false, state: state || {} };
+  const leaseStart = Date.parse(appTestLease && appTestLease.startedAt);
+  if (free >= APP_FLOOR_GIB && Number.isFinite(leaseStart)
+    && leaseStart <= nowMs && nowMs - leaseStart < APP_TEST_LEASE_CAP_MS) {
+    // Ignore the reading, including apparent recovery: neither start nor clear
+    // lowSince. low=false also prevents the failed-state-write fallback filing.
+    return { file: false, low: false, state: state || {} };
+  }
   const kept = {};
   for (const k of ['filedAt', 'blockedFiledAt']) if (state && state[k]) kept[k] = state[k];
   if (free >= floorGb) return { file: false, low: false, state: kept };
@@ -121,7 +160,8 @@ function main(argv) {
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
   const free = freeGb(repo);
   const nowMs = Date.now();
-  const d = decide({ state, free, floorGb, nowMs });
+  const appTestLease = readAppTestLease(repo);
+  const d = decide({ state, free, floorGb, nowMs, appTestLease });
   // Best effort: on a completely full disk this write fails, and that is exactly
   // when the card must still be filed. Temp + rename never truncates the old state.
   const save = (s) => {
@@ -176,4 +216,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { decide, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, MIN_LOW_MS, REFILE_MS };
+module.exports = { decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, MIN_LOW_MS, REFILE_MS };

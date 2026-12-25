@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { decide, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
+const { decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
 const { blockedStreak, readyFromJobs, recordHeartbeat, readRecordedHeartbeat, recordPath, FRESH_MS } = require('./app-heartbeat.js');
 const { main: checkMain, checkAppTests } = require('../check-mac-disk-free.js');
 const { wrapIfSandboxed } = require('./readonly-check-sandbox.js');
@@ -21,6 +21,66 @@ const NOW = Date.parse('2026-12-19T21:00:00Z');
 const MIN = 60e3;
 const iso = (ms) => new Date(ms).toISOString();
 const run = (state, free, nowMs = NOW) => decide({ state, free, floorGb: 30, nowMs });
+
+// RULE21, BRO-9890: an admitted simulator suite can hold disk for 70 minutes.
+test('a live app-test lease preserves the timer without filing or starting it', () => {
+  const appTestLease = { startedAt: iso(NOW) };
+  const state = { lowSince: iso(NOW - 60 * MIN), filedAt: iso(NOW - 2 * REFILE_MS), blockedFiledAt: iso(NOW) };
+  for (const previous of [null, state]) {
+    for (const free of [23.8, 41.3]) {
+      const d = decide({ state: previous, free, floorGb: 41, nowMs: NOW + 70 * MIN, appTestLease });
+      assert.deepEqual(d, { file: false, low: false, state: previous || {} });
+      assert.equal(fileWhenUnsaved({ ...d, nowMs: NOW + 70 * MIN }), false);
+    }
+  }
+  const first = decide({ free: 23.8, floorGb: 41, nowMs: NOW, appTestLease });
+  assert.deepEqual(decide({ state: first.state, free: 23.8, floorGb: 41, nowMs: NOW + 70 * MIN, appTestLease }).state, {});
+});
+
+test('lease suppression is bounded and never hides the app hard floor', () => {
+  const state = { lowSince: iso(NOW - 70 * MIN) };
+  const ask = (appTestLease, free = 23.8) => decide({ state, free, floorGb: 41, nowMs: NOW, appTestLease });
+  assert.equal(ask(null).file, true, '70 minutes without a lease');
+  assert.equal(ask({ startedAt: iso(NOW - 180 * MIN) }).file, true, 'three-hour cap');
+  assert.equal(ask({ startedAt: iso(NOW - 181 * MIN) }).file, true, 'stuck lease');
+  assert.equal(ask({ startedAt: iso(NOW - 70 * MIN) }, 4.9).file, true, 'under 5 GiB');
+  assert.equal(ask({ startedAt: iso(NOW - 70 * MIN) }, 5).file, false, 'at the hard floor');
+  for (const startedAt of ['invalid', iso(NOW + MIN)]) assert.equal(ask({ startedAt }).file, true);
+});
+
+test('the lease reader requires an app reservation on this disk with a live process identity', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'low-disk-lease-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const leaseFile = path.join(dir, 'leases.json');
+  const read = () => readAppTestLease(dir, leaseFile);
+  const start = execFileSync('/bin/ps', ['-p', String(process.pid), '-o', 'lstart='],
+    { encoding: 'utf8', env: { ...process.env, TZ: 'UTC', LC_ALL: 'C' } }).trim();
+  const app = { device: fs.statSync(dir).dev, pid: process.pid, start, bytes: 18 * 1024 ** 3, floor: 5 * 1024 ** 3 };
+  const write = (entries) => fs.writeFileSync(leaseFile, JSON.stringify(entries));
+  assert.equal(read(), null, 'no budget yet');
+  write({ app });
+  const expected = { startedAt: iso(Date.parse(`${start} UTC`)) };
+  assert.deepEqual(read(), expected);
+  const old = { lowSince: iso(Date.now() - 70 * MIN) };
+  assert.equal(decide({ state: old, free: 23.8, floorGb: 41, nowMs: Date.now(), appTestLease: read() }).file, false);
+  const exited = spawnSync('/bin/true');
+  assert.equal(exited.status, 0);
+  for (const overrides of [
+    { device: app.device + 1 }, { bytes: 4 * 1024 ** 3, floor: 15 * 1024 ** 3 },
+    { floor: 15 * 1024 ** 3 }, { start: 'Fri Dec 19 21:00:00 2025' },
+    { start: '' }, { pid: exited.pid }, { pid: -1 }, { pid: String(process.pid) },
+  ]) {
+    write({ app: { ...app, ...overrides } });
+    assert.equal(read(), null, JSON.stringify(overrides));
+    assert.equal(decide({ state: old, free: 23.8, floorGb: 41, nowMs: Date.now(), appTestLease: read() }).file, true);
+  }
+  write({ junk: null, worker: { ...app, bytes: 4 * 1024 ** 3 }, app });
+  assert.deepEqual(read(), expected, 'unrelated leases do not mask the app');
+  for (const invalid of ['{', 'null', '[]', '42']) {
+    fs.writeFileSync(leaseFile, invalid);
+    assert.equal(read(), null, invalid);
+  }
+});
 
 test('files only when still low 45+ minutes after the first low reading', () => {
   const first = run(null, 24);
