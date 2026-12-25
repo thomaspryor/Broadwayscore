@@ -1,4 +1,5 @@
 'use strict';
+const { toDateMs } = require('./date-utils');
 
 /**
  * Daily pickup of new theatreinchicago.com productions (BRO-6518).
@@ -181,7 +182,7 @@ function isRemount({ row, dates, closingDate, today }) {
  */
 function priorSeasonUrls(reviews, row) {
   const mine = (reviews || []).filter((r) => r && r.url && r.showId === row.id)
-    .map((r) => ({ url: r.url, t: Date.parse(r.publishDate || '') }));
+    .map((r) => ({ url: r.url, t: toDateMs(r.publishDate) }));
   let last = Date.parse(row.openingDate);
   let cut = Infinity;
   for (const t of mine.map((r) => r.t).filter(Number.isFinite).sort((a, b) => a - b)) {
