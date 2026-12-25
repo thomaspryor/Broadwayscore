@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-12-25T02:50:16.254Z",
-  "processed": 382,
-  "failed": 208,
-  "successRate": "64.7%",
+  "updatedAt": "2026-12-25T03:03:04.536Z",
+  "processed": 387,
+  "failed": 210,
+  "successRate": "64.8%",
   "tierBreakdown": {
-    "playwright": 234,
+    "playwright": 238,
     "amp": 1,
-    "browserbase": 12,
+    "browserbase": 13,
     "directCookies": 4,
     "scrapingdog": 29,
     "scrapingbee": 0,
     "brightdata": 16,
     "archiveToday": 17,
-    "archive": 94
+    "archive": 95
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-25T00:13:47.537Z",
-      "event": "bb-session",
-      "session": "26229906",
-      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
-    },
     {
       "t": "2026-12-25T00:14:13.054Z",
       "event": "bb-session",
@@ -130,6 +124,12 @@
       "t": "2026-12-25T01:56:45.032Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-25T03:01:35.901Z",
+      "event": "bb-session",
+      "session": "d7401682",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
