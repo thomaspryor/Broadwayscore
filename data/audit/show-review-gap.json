@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-25T09:03:07.198Z",
+  "generatedAt": "2026-12-25T10:09:25.960Z",
   "windowDays": 1095,
-  "targets": 27,
-  "auditedThisRun": 27,
-  "carriedForward": 3235,
+  "targets": 10,
+  "auditedThisRun": 10,
+  "carriedForward": 3252,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 718,
-    "missingCurrentRun": 1872,
+    "withGap": 717,
+    "missingCurrentRun": 1871,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 895,
+    "totalFlaggedMisses": 896,
     "totalRecoverable": 42,
     "totalRecovered": 126,
-    "humanExcluded": 61,
-    "automatedExcluded": 933,
+    "humanExcluded": 62,
+    "automatedExcluded": 932,
     "automatedExcludedListed": 732,
-    "priorProductionCitations": 9931
+    "priorProductionCitations": 9936
   },
   "results": [
     {
@@ -10469,11 +10469,11 @@
       "candidatesRejected": {
         "count": 517,
         "byReason": {
-          "non-review-host": 67,
           "not-http-url": 94,
-          "aggregator-internal-nav": 319,
-          "aggregator-section-root": 13,
           "production-database-listing": 20,
+          "aggregator-section-root": 13,
+          "aggregator-internal-nav": 319,
+          "non-review-host": 67,
           "non-stage-review": 4
         }
       },
@@ -10716,7 +10716,7 @@
         "liveCount": 2,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "a-christmas-carol-regional-2025",
@@ -111449,7 +111449,7 @@
         "https://www.telegraph.co.uk/theatre/what-to-see/christmas-carol-goes-wrong-mischief-review/"
       ],
       "dirFiles": 31,
-      "dirClean": 6,
+      "dirClean": 5,
       "inReviewsJson": 17,
       "missing": [
         {
@@ -111602,6 +111602,34 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "thestage--matt-barton.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "cross-show-url-drop",
+              "sourceUrl": null
+            }
+          ],
+          "reverify": false
+        },
         {
           "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-leeds-grand-theatre-opera-north",
           "host": "thestage.co.uk",
@@ -112223,12 +112251,6 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
-            "outletId": "thestage.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T02:40:35.844Z"
-          },
-          {
             "url": "https://www.thestage.co.uk/reviews/christmas-carol-goes-wrong-review-apollo-theatre-london-apollo-theatre-london",
             "outletId": "thestage.co.uk",
             "state": "live",
@@ -112322,6 +112344,11 @@
         "censusSchema": 4,
         "excluded": [
           {
+            "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-review-middle-child-theatre-hull",
+            "host": "thestage.co.uk",
+            "reason": "collected-and-excluded"
+          },
+          {
             "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-the-panto-review-watford-palace-theatre",
             "host": "thestage.co.uk",
             "reason": "collected-and-excluded"
@@ -112330,7 +112357,7 @@
         "liveCount": 1,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "christmas-with-elvis-regional-2023",
@@ -114969,7 +114996,6 @@
         "https://www.theguardian.com/stage/2026/dec/22/cinderella-london-palladium-review-french-and-saunders",
         "https://www.timeout.com/london/theatre/cinderella-58",
         "https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/",
-        "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
         "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
         "https://overtures-live-on-stage.com/cinderella-review",
         "https://www.britishtheatreguide.info/cinderella-london-palladiu-13850",
@@ -115097,85 +115123,14 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Cinderella\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Cinderella\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Cinderella\" review london",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Cinderella London Palladium review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Cinderella London Palladium review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Cinderella London Palladium review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 9,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 2,
-          "census-junk-host": 1,
-          "live-under-other-show": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
-          "host": "britishtheatreguide.info",
-          "knownOutletId": "british-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2016-12-14"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [
         {
@@ -115220,7 +115175,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -115320,17 +115275,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
-            "host": "britishtheatreguide.info",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 8,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -115440,30 +115389,10 @@
         "https://www.timeout.com/london/theatre/cirque-alice-review",
         "https://1883magazine.com/cirque-alice-royal-festival-hall-review/"
       ],
-      "dirFiles": 25,
-      "dirClean": 23,
-      "inReviewsJson": 23,
-      "missing": [
-        {
-          "url": "https://1883magazine.com/cirque-alice-royal-festival-hall-review/",
-          "host": "1883magazine.com",
-          "knownOutletId": "1883magazine",
-          "sources": [
-            {
-              "source": "bestoftheatre",
-              "sourceUrl": "https://www.bestoftheatre.co.uk/blog/post/review-roundup-cirque-alice-royal-festival-hall"
-            }
-          ],
-          "listingDate": "2026-12-16",
-          "listingSource": "bestoftheatre",
-          "weRef": true,
-          "weRefSources": [
-            "bestoftheatre"
-          ],
-          "weRefStars": 4,
-          "weRefStarsSource": "bestoftheatre"
-        }
-      ],
+      "dirFiles": 26,
+      "dirClean": 24,
+      "inReviewsJson": 24,
+      "missing": [],
       "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
@@ -115482,8 +115411,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -115509,15 +115437,15 @@
         },
         "allSourcesFailed": false,
         "currentRunRows": 32,
-        "corroborated": 23,
+        "corroborated": 24,
         "perSource": {
           "westendtheatre": {
             "cited": 7,
             "corroborated": 7
           },
           "bestoftheatre": {
-            "cited": 22,
-            "corroborated": 22
+            "cited": 23,
+            "corroborated": 23
           },
           "lbo-roundup": {
             "cited": 1,
@@ -115526,106 +115454,21 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Cirque Alice\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Cirque Alice\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Cirque Alice\" review festival",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Cirque Alice Royal Festival Hall review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Cirque Alice Royal Festival Hall review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Cirque Alice Royal Festival Hall review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 3,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 9,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
+        "count": 2,
         "byReason": {
-          "write-path-blocked": 3,
-          "non-review-host": 2,
-          "venue-production-page": 1
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://1883magazine.com/cirque-alice-royal-festival-hall-review/",
-          "host": "1883magazine.com",
-          "outletId": "1883magazine",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "1883magazine",
-            "outlet": "1883magazine",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://1883magazine.com/cirque-alice-royal-festival-hall-review/"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -115798,18 +115641,17 @@
           },
           {
             "url": "https://1883magazine.com/cirque-alice-royal-festival-hall-review/",
-            "outletId": "1883magazine",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "1883magazine.com",
+            "state": "live",
             "firstSeenAt": "2026-12-24T13:13:23.020Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 23,
+        "liveCount": 24,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-24T13:13:23.020Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "cirque-berserk-west-end-2026",
@@ -284319,19 +284161,89 @@
       "openingDate": "2026-12-05",
       "status": "open",
       "category": "off-broadway",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+      ],
       "aggregatorListedUrls": [
-        "https://www.timeout.com/newyork/theater/kevin",
-        "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin.html",
-        "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
+        "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+        "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
+        "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+        "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+        "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
         "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin",
-        "https://oazis.app/en/event/kevin-new-york-2026-12-19",
-        "https://stagebuddy.com/theater/theater-review/review-kevin"
+        "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin.html",
+        "https://stagebuddy.com/theater/theater-review/review-kevin",
+        "https://www.timeout.com/newyork/theater/kevin",
+        "https://oazis.app/en/event/kevin-new-york-2026-12-19"
       ],
       "dirFiles": 12,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
+        {
+          "url": "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
+          "host": "stagebuddy.com",
+          "knownOutletId": "stagebuddy",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.timeout.com/newyork/theater/kevin",
           "host": "timeout.com",
@@ -284355,53 +284267,38 @@
               "sourceUrl": null
             }
           ]
-        },
-        {
-          "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
-          "host": "stagebuddy.com",
-          "knownOutletId": "stagebuddy",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
         }
       ],
       "dirOnly": [],
       "flaggedMisses": [
         {
-          "url": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
-          "host": "soundsandstage.com",
-          "knownOutletId": "soundsandstage",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
+          "url": "http://deadline.com/2017/06/review-kevin-spacey-as-clarence-darrow-1202114751/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "recoverable": true,
+          "recoverableFile": "deadline--anthony-dalessandro.json",
+          "recoverableOutletId": "deadline",
+          "recoverableCritic": "Anthony D'Alessandro",
           "recoverableCount": 0,
           "dirFlags": [
             {
-              "file": "soundsandstage--tim-todd.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho"
+              "file": "deadline--anthony-dalessandro.json",
+              "flag": "nonReview",
+              "urlInDir": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers-1237255355/"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
-            "wrongProduction"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
+            "nonReview"
           ],
           "sources": [
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow"
             }
           ],
-          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "reverify": false
         }
       ],
@@ -284428,7 +284325,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 3,
             "accepted": 1,
             "error": null
           },
@@ -284448,8 +284345,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 7,
-            "accepted": 0,
+            "results": 2,
+            "accepted": 1,
             "error": null
           },
           {
@@ -284458,8 +284355,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 5,
-            "accepted": 2,
+            "results": 6,
+            "accepted": 0,
             "error": null
           },
           {
@@ -284468,31 +284365,87 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 5,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 4,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 15,
+        "count": 122,
         "byReason": {
-          "non-review-host": 8,
-          "write-path-blocked": 2,
-          "show-hub": 2,
+          "not-http-url": 6,
+          "production-database-listing": 11,
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 68,
+          "non-review-host": 24,
+          "non-stage-review": 2,
+          "write-path-blocked": 3,
           "event-listing": 1,
+          "show-hub": 1,
           "tag-index-page": 1,
-          "bare-host": 1
+          "news-roundup-site": 1
         }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-kevin-spaceys-arena-sized-return-to-the-stage-in-clarence-darrow",
+          "publishDate": "2017-06-16"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://www.amny.com/entertainment/clarence-darrow-review-arthur-ashe-stadium-a-misguided-choice-for-kevin-spacey-s-one-man-show-1.13742495",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2017/06/16/theater/review-kevin-spacey-clarence-darrow-arthur-ashe-stadium-tennis.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2017/legit/reviews/clarence-darrow-review-kevin-spacey-2-1202469071/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thewrap.com/clarence-darrow-theater-review-kevin-spacey-serves-up-history-at-center-court/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
       "ingestResults": [
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
+          "host": "stagebuddy.com",
+          "outletId": "stagebuddy",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "kevin-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-kevin dated 2016-12-05, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
         {
           "url": "https://www.timeout.com/newyork/theater/kevin",
           "host": "timeout.com",
@@ -284521,28 +284474,20 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
-        },
-        {
-          "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
-          "host": "stagebuddy.com",
-          "outletId": "stagebuddy",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "kevin-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-kevin dated 2016-12-05, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+          "reason": "⚠️  Bright Data failed: Bright Data request timeout\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "stagebuddy",
+            "outlet": "stagebuddy",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://stagebuddy.com/theater/theater-review/review-kevin"
+          },
           {
             "outletId": "timeout",
             "outlet": "timeout",
@@ -284556,17 +284501,16 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://oazis.app/en/event/kevin-new-york-2026-12-19"
-          },
-          {
-            "outletId": "stagebuddy",
-            "outlet": "stagebuddy",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://stagebuddy.com/theater/theater-review/review-kevin"
           }
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin",
+            "outletId": "saysmesaysmom.blogspot.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T23:58:53.838Z"
+          },
           {
             "url": "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin.html",
             "outletId": "saysmesaysmom.blogspot.com",
@@ -284574,10 +284518,11 @@
             "firstSeenAt": "2026-12-16T13:03:42.893Z"
           },
           {
-            "url": "https://saysmesaysmom.blogspot.com/2026/12/theater-thursday-kevin",
-            "outletId": "saysmesaysmom.blogspot.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-12T23:58:53.838Z"
+            "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
+            "outletId": "stagebuddy",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-05T03:42:30.451Z"
           },
           {
             "url": "https://www.timeout.com/newyork/theater/kevin",
@@ -284592,27 +284537,14 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-19T08:34:55.542Z"
-          },
-          {
-            "url": "https://stagebuddy.com/theater/theater-review/review-kevin",
-            "outletId": "stagebuddy",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-05T03:42:30.451Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://soundsandstage.com/article/news-kevin-live-parody-of-quintessential-90s-christmas-classic-makes-off-broadway-premiere-at-soho",
-            "host": "soundsandstage.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "kid-victory-off-broadway-2017",
@@ -350000,10 +349932,10 @@
       "candidatesRejected": {
         "count": 287,
         "byReason": {
-          "non-review-host": 27,
           "not-http-url": 52,
-          "aggregator-internal-nav": 199,
           "aggregator-section-root": 4,
+          "aggregator-internal-nav": 199,
+          "non-review-host": 27,
           "roundup-page": 5
         }
       },
@@ -350178,7 +350110,7 @@
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -371980,72 +371912,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Nutcracker\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Nutcracker\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Nutcracker\" review london",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Nutcracker London Coliseum review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Nutcracker London Coliseum review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Nutcracker London Coliseum review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 5,
-          "write-path-blocked": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -372137,7 +372009,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
         }
       ],
       "ingestSkippedByCap": [],
@@ -372283,7 +372155,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -372931,7 +372803,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 7,
             "accepted": 0,
             "error": null
           },
@@ -372941,8 +372813,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 1,
+            "results": 0,
+            "accepted": 0,
             "error": null
           },
           {
@@ -372951,7 +372823,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -372971,28 +372843,27 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 3,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 1,
+        "resultCount": 0,
         "error": null
       },
       "candidatesRejected": {
-        "count": 106,
+        "count": 107,
         "byReason": {
-          "non-review-host": 24,
-          "show-hub": 1,
           "not-http-url": 5,
           "production-database-listing": 11,
           "aggregator-section-root": 4,
-          "aggregator-internal-nav": 57,
+          "aggregator-internal-nav": 59,
+          "non-review-host": 24,
           "non-stage-review": 2,
-          "bare-host": 1,
-          "non-review-path": 1
+          "write-path-blocked": 1,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -373046,7 +372917,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-24T13:13:23.020Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "oedipus-2025",
@@ -412364,7 +412235,7 @@
         "liveCount": 29,
         "candidateCount": 31
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "private-lives-2025",
@@ -484496,9 +484367,9 @@
         "https://www.britishtheatreguide.info/reviews/the-animals-com-shakespeare-s-g-26337",
         "https://www.ft.com/content/ac7a02a7-4ede-49af-b722-3a00ea065b1e"
       ],
-      "dirFiles": 27,
-      "dirClean": 21,
-      "inReviewsJson": 21,
+      "dirFiles": 28,
+      "dirClean": 22,
+      "inReviewsJson": 22,
       "missing": [
         {
           "url": "https://uktheatrereviews.com/shows/animals-come-to-the-table-globe/reviews/stage-dave-fargnoli/",
@@ -484538,6 +484409,10 @@
         }
       ],
       "dirOnly": [
+        {
+          "host": "theartsdesk.com",
+          "count": 1
+        },
         {
           "host": "fringereview.co.uk",
           "count": 1
@@ -484923,7 +484798,7 @@
         "liveCount": 19,
         "candidateCount": 22
       },
-      "computedAt": "2026-12-24T21:50:32.465Z"
+      "computedAt": "2026-12-25T10:09:25.960Z"
     },
     {
       "showId": "the-antiquities-off-broadway-2025",
@@ -642928,25 +642803,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-25T09:03:07.198Z",
+    "at": "2026-12-25T10:09:25.960Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "a-view-from-the-bridge-off-broadway-2026",
-      "cranford-off-west-end-2026",
-      "a-christmas-carol-the-musical-off-broadway-2026",
-      "dick-whittington-and-his-cat-off-west-end-2026",
-      "lear-off-west-end-2026"
+      "kevin-off-broadway-2026",
+      "odyssey-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "mystic-pizza-regional-2025",
-      "the-death-of-meyerhold-regional-2026"
+      "a-christmas-carol-off-broadway-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "mystic-pizza-regional-2025",
-      "computedAt": "2026-12-11T08:10:10.766Z",
-      "ageHours": 336.6
+      "showId": "cirque-alice-west-end-2026",
+      "computedAt": "2026-12-24T13:13:23.020Z",
+      "ageHours": 20.8
     },
     "oldestDueRowAfterRun": null
   }
