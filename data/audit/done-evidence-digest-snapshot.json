@@ -1,47 +1,47 @@
 {
-  "generatedAt": "2026-12-24T09:06:13.511Z",
-  "bannerText": "107/118 Done(14d) verified on main · 0 FAILED · 0 vacuous · 15 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9732, BRO-9586)",
+  "generatedAt": "2026-12-25T09:23:22.530Z",
+  "bannerText": "145/161 Done(14d) verified on main · 3 FAILED · 0 vacuous · 6 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9732, BRO-9586)",
   "items": [
     {
-      "title": "STUCK BRO-9737 — land-local-check skips the unit-tests-e2e gate that land.yml blocks on",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9737/land-local-check-skips-the-unit-tests-e2e-gate-that-landyml-blocks-on"
+      "title": "FAILED BRO-4795 — Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:aggregator-archive-integrity\" still firing — open, last fired 2026-12-25T01:35:17.271Z (7.8h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-4795/corpus-drift-cached-aggregator-html-whose-title-mismatches-its"
     },
     {
-      "title": "STUCK BRO-9698 — Owner deferral hold: never expires and a supplied sweep question can re-ask despite it",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9698/owner-deferral-hold-never-expires-and-a-supplied-sweep-question-can-re"
+      "title": "FAILED BRO-9345 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-25T01:35:17.068Z (7.9h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9345/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
     },
     {
-      "title": "STUCK BRO-9661 — App simulator tests blocked on the Mac Studio for an hour",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9661/app-simulator-tests-blocked-on-the-mac-studio-for-an-hour"
+      "title": "FAILED BRO-9206 — Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
+      "detail": "[check-alert-condition-absent] FAIL: \"outlet-ground-truth:kevin-off-broadway-2026:https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9206/missing-review-from-a-tracked-outlet-kevin-off-broadway-2026"
     },
     {
-      "title": "STUCK BRO-9616 — Live-data test failing: BRO-4919 unverified Variety article remains excluded (tests/unit/bro-4919-revival-data.test.mjs)",
+      "title": "STUCK BRO-9896 — Technical question reached the owner in the morning digest minutes after a worker wrote it",
       "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9616/live-data-test-failing-bro-4919-unverified-variety-article-remains"
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9896/technical-question-reached-the-owner-in-the-morning-digest-minutes"
+    },
+    {
+      "title": "STUCK BRO-9872 — Welcome sheet: failed-save error text never shows (3 welcome-setup specs red)",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9872/welcome-sheet-failed-save-error-text-never-shows-3-welcome-setup-specs"
+    },
+    {
+      "title": "STUCK BRO-9818 — Visual approval gate ignores a decision-card yes when the question says 'wording'",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9818/visual-approval-gate-ignores-a-decision-card-yes-when-the-question"
+    },
+    {
+      "title": "STUCK BRO-9724 — Review 1 Broadway business fact from theater newsletters",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9724/review-1-broadway-business-fact-from-theater-newsletters"
     },
     {
       "title": "STUCK BRO-9570 — Visual gate: follow-up tweaks the owner asks for right after approving should not need a second yes",
       "detail": "its own evidence holds on main — looks finished",
       "url": "https://linear.app/broadway-scorecard/issue/BRO-9570/visual-gate-follow-up-tweaks-the-owner-asks-for-right-after-approving"
-    },
-    {
-      "title": "STUCK BRO-9484 — Re-extract Theatre Record texts for rejected run-on files after the BRO-9443 parser fix",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9484/re-extract-theatre-record-texts-for-rejected-run-on-files-after-the"
-    },
-    {
-      "title": "STUCK BRO-9464 — Promote synopsis fact checks in validate-data.js from warn() to error() (BRO-4856 follow-up)",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9464/promote-synopsis-fact-checks-in-validate-datajs-from-warn-to-error-bro"
-    },
-    {
-      "title": "STUCK BRO-9418 — Strip leaked image markup (srcset/data-*) from 283 stored review bodies across ~20 outlets",
-      "detail": "its own evidence holds on main — looks finished",
-      "url": "https://linear.app/broadway-scorecard/issue/BRO-9418/strip-leaked-image-markup-srcsetdata-from-283-stored-review-bodies"
     }
   ],
-  "moreCount": 7
+  "moreCount": 1
 }
