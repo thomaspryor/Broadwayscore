@@ -13,7 +13,6 @@ test('app watcher alert emails are not re-read as reports', () => {
     'App watch: App probably crashed 1x (1 person)',
     'App watch: what we found (1 possible crash)',
     'Re: App watch: App probably crashed 1x (1 person)',
-    W.buildEmergencyEmail({ people: 4, status: 'started' }).subject,
   ]) {
     assert.equal(R.generatorFor({ subject }).key, 'app-watch-alert', subject);
     assert.equal(R.isReport({ subject }), false, subject);
@@ -31,4 +30,11 @@ test('sign-in page with a fix already started is skipped, without one it is revi
   assert.ok(workflow.includes('A fix has already been started automatically ('));
   assert.equal(R.isReport({ subject, body: 'Failing checks: x. A fix has already been started\nautomatically (BRO-1234). Nothing is needed.' }), false);
   assert.equal(R.isReport({ subject, body: 'The automation could not start a fix this time.' }), true);
+});
+
+test('crash warning is skipped only when a card is handling it', () => {
+  for (const [status, reviewed] of [['started', false], ['queued', false], ['done', false], ['off', true], ['failed', true]]) {
+    const { subject, html } = W.buildEmergencyEmail({ people: 4, status });
+    assert.equal(R.isReport({ subject, body: R.htmlToLines(html) }), reviewed, status);
+  }
 });

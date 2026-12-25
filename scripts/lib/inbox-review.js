@@ -77,7 +77,7 @@ const RULE_KEYS = Object.keys(RULES);
 // Generators that scheduled-email-count-rules.js does not know (event emails, previews,
 // drafts). First match wins after classifySubject. Each names where the fix goes.
 const EXTRA_GENERATORS = [
-  // BRO-9852: every one of these already has the watcher's own investigation card (BRO-9837).
+  // BRO-9852: the watcher files its own investigation card for these (BRO-9837). See isReport for the exception.
   { key: 'app-watch-alert', label: 'iPhone app watch alerts', script: 'scripts/app-health-watch.js', pattern: /^(?:App watch:|iPhone app: \d+ people had crashes)/i },
   // This report is produced by the private tracker.
   { key: 'private-tracker', label: 'Tracker update', location: 'the private tracker', pattern: /^Broadway tracker updated\b/i },
@@ -605,6 +605,9 @@ const NOT_REPORTS = new Set(['reader-reply-draft', 'reader-reply-notice', 'openi
 const PREVIEW_SUBJECT = /^\s*\[(?:test|preview|draft)\b/i;
 // BRO-9852: the sign-in round-trip page files a fix card before it emails (test-ugc-roundtrip.yml).
 // Only its "fix already started" form is skipped; "could not start a fix" is still reviewed.
+// The watcher's crash warning also goes out when no card exists (off, or filing failed): review those.
+const CRASH_WARNING_SUBJECT = /iPhone app: \d+ people had crashes/i;
+const CRASH_HANDLED = /Claude\s+(?:is\s+already\s+working\s+on\s+it|starts\s+on\s+it\s+within\s+the\s+hour|has\s+already\s+looked\s+into\s+it)/i;
 const UGC_PAGE_SUBJECT = /Urgent: signed-in users may be unable to save/i;
 const UGC_FIX_STARTED = /A\s+fix\s+has\s+already\s+been\s+started\s+automatically\s+\(BRO-\d+\)/i;
 
@@ -653,6 +656,7 @@ function isReport(email) {
   const subject = String(email.subject || '');
   if (OWN_NOTE.test(subject) || PREVIEW_SUBJECT.test(subject)) return false;
   if (UGC_PAGE_SUBJECT.test(subject) && UGC_FIX_STARTED.test(String(email.body || ''))) return false;
+  if (CRASH_WARNING_SUBJECT.test(subject) && !CRASH_HANDLED.test(String(email.body || ''))) return true;
   return !NOT_REPORTS.has(generatorFor(email).key);
 }
 
