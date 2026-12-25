@@ -1,15 +1,28 @@
 {
   "processed": [
-    "shrek-the-musical-off-west-end-2024/telegraph--kirsten-grant.json",
-    "chicago-west-end-2018/thestage--tim-bano.json"
+    "next-to-normal-off-west-end-2023/nytimes--unknown.json",
+    "a-mirror-off-west-end-2023/express-uk--neil-norman.json",
+    "a-mirror-off-west-end-2023/i-paper--fiona-mountford.json",
+    "a-mirror-off-west-end-2023/london-box-office--stuart-king.json",
+    "next-to-normal-off-west-end-2023/londontheatre1--alan-fitter.json",
+    "next-to-normal-off-west-end-2023/monstagigz--aline-mahrud.json"
   ],
-  "failed": [],
+  "failed": [
+    "next-to-normal-off-west-end-2023/nytimes--matt-wolf.json",
+    "next-to-normal-off-west-end-2023/variety--unknown.json",
+    "next-to-normal-off-west-end-2023/gay-times--chris-selman.json"
+  ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "chicago-west-end-2018/thestage--tim-bano.json"
+      "next-to-normal-off-west-end-2023/nytimes--unknown.json",
+      "a-mirror-off-west-end-2023/i-paper--fiona-mountford.json",
+      "a-mirror-off-west-end-2023/london-box-office--stuart-king.json",
+      "next-to-normal-off-west-end-2023/monstagigz--aline-mahrud.json"
     ],
-    "amp": [],
+    "amp": [
+      "data/review-texts/next-to-normal-off-west-end-2023/variety--unknown.json"
+    ],
     "browserbase": [],
     "directCookies": [],
     "scrapingdog": [],
@@ -17,10 +30,34 @@
     "brightdata": [],
     "archiveToday": [],
     "archive": [
-      "shrek-the-musical-off-west-end-2024/telegraph--kirsten-grant.json"
+      "a-mirror-off-west-end-2023/express-uk--neil-norman.json",
+      "next-to-normal-off-west-end-2023/londontheatre1--alan-fitter.json"
     ]
   },
-  "startTime": "2026-12-25T17:24:05.166Z",
-  "lastProcessed": "chicago-west-end-2018/thestage--tim-bano.json",
-  "log": []
+  "startTime": "2026-12-25T17:33:00.795Z",
+  "lastProcessed": "next-to-normal-off-west-end-2023/monstagigz--aline-mahrud.json",
+  "log": [
+    {
+      "t": "2026-12-25T17:33:12.682Z",
+      "event": "bb-session",
+      "session": "02761027",
+      "url": "https://www.nytimes.com/2023/08/31/theater/next-to-normal-review-donmar-london.h"
+    },
+    {
+      "t": "2026-12-25T17:33:13.639Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-25T17:34:19.803Z",
+      "event": "bb-session",
+      "session": "489bfb84",
+      "url": "https://www.nytimes.com/2023/08/31/theater/next-to-normal-review-donmar-london.h"
+    },
+    {
+      "t": "2026-12-25T17:34:20.708Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }

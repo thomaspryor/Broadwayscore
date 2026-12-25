@@ -1,19 +1,42 @@
 {
-  "updatedAt": "2026-12-25T17:24:55.931Z",
-  "processed": 2,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-25T17:38:28.256Z",
+  "processed": 6,
+  "failed": 3,
+  "successRate": "66.7%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
+    "playwright": 4,
+    "amp": 1,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 20,
+    "scrapingdog": 0,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 0,
-    "archive": 1
+    "archive": 2
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-25T17:33:12.682Z",
+      "event": "bb-session",
+      "session": "02761027",
+      "url": "https://www.nytimes.com/2023/08/31/theater/next-to-normal-review-donmar-london.h"
+    },
+    {
+      "t": "2026-12-25T17:33:13.639Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-25T17:34:19.803Z",
+      "event": "bb-session",
+      "session": "489bfb84",
+      "url": "https://www.nytimes.com/2023/08/31/theater/next-to-normal-review-donmar-london.h"
+    },
+    {
+      "t": "2026-12-25T17:34:20.708Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
