@@ -326,5 +326,59 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-25T18:36:21.341Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with anot#3471ab203b",
+    "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
+    "description": "tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9615-jacob-marley. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51829411971",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51829411971"
+      }
+    ],
+    "queuedAt": "2026-12-25T18:56:41.383Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor",
+    "title": "Test red on main: Mezzanine override collision auditor",
+    "description": "tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9615-jacob-marley. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51829411971",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51829411971"
+      }
+    ],
+    "queuedAt": "2026-12-25T18:56:41.412Z"
   }
 ]

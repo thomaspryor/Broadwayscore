@@ -65603,13 +65603,13 @@
       "title": "Test red on main: london matcher on the real data: Benjamin Button matches, the known false-positive traps do not [testCodeFailure]",
       "firstSeen": "2026-12-25T13:14:00.675Z",
       "incidentOpenedAt": "2026-12-25T13:14:00.675Z",
-      "lastSeen": "2026-12-25T18:33:36.785Z",
+      "lastSeen": "2026-12-25T18:56:41.349Z",
       "lastNotifiedAt": "2026-12-25T13:14:00.675Z",
       "lastSurfacedAt": "2026-12-25T13:14:00.675Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 12
     },
     "land:land/bro-9875-model-ids": {
       "status": "resolved",
@@ -65654,7 +65654,7 @@
       "linearIdentifier": "BRO-9923"
     },
     "land:land/bro-9615-jacob-marley": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: toplevel-regression red on land/bro-9615-jacob-marley",
       "firstSeen": "2026-12-25T18:18:52.715Z",
@@ -65662,6 +65662,33 @@
       "lastSeen": "2026-12-25T18:18:52.715Z",
       "lastNotifiedAt": "2026-12-25T18:18:52.715Z",
       "lastSurfacedAt": "2026-12-25T18:18:52.715Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-25T18:56:41.227Z"
+    },
+    "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with anot#3471ab203b": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
+      "firstSeen": "2026-12-25T18:56:41.383Z",
+      "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
+      "lastSeen": "2026-12-25T18:56:41.383Z",
+      "lastNotifiedAt": "2026-12-25T18:56:41.383Z",
+      "lastSurfacedAt": "2026-12-25T18:56:41.383Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: Mezzanine override collision auditor",
+      "firstSeen": "2026-12-25T18:56:41.411Z",
+      "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
+      "lastSeen": "2026-12-25T18:56:41.411Z",
+      "lastNotifiedAt": "2026-12-25T18:56:41.411Z",
+      "lastSurfacedAt": "2026-12-25T18:56:41.411Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
