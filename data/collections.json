@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-24"
+    "lastUpdated": "2026-12-25"
   },
   "collections": {
     "best-of-2026": {
@@ -1338,6 +1338,133 @@
             {
               "title": "My Joy is Heavy",
               "showId": "my-joy-is-heavy-off-broadway-2025"
+            }
+          ]
+        },
+        {
+          "id": "ac-av-club",
+          "outlet": "The A.V. Club",
+          "outletShort": "AC",
+          "critic": "AV Club",
+          "url": "https://www.avclub.com/favorite-live-shows-theater-concerts-2026",
+          "publishedDate": null,
+          "ranked": false,
+          "rankingNote": "Read automatically as unnumbered.",
+          "source": "https://forum.broadwayworld.com/thread/2026--The-Best--Worst-Lists",
+          "addedAt": "2026-12-25",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Downstate",
+              "showId": "downstate-2026"
+            },
+            {
+              "title": "The Unbelievers",
+              "showId": "the-unbelievers-off-broadway-2026"
+            },
+            {
+              "title": "School Pictures",
+              "showId": "school-pictures-off-broadway-2026"
+            },
+            {
+              "title": "School Girls; or The African Mean Girls Play",
+              "showId": "school-girls-or-the-african-mean-girls-play-2026"
+            },
+            {
+              "title": "The Imaginary Invalid",
+              "showId": "the-imaginary-invalid-2026"
+            },
+            {
+              "title": "In the Heights",
+              "showId": "in-the-heights-off-broadway-2026"
+            },
+            {
+              "title": "The Wild Party",
+              "showId": "encores-the-wild-party-off-broadway-2026"
+            },
+            {
+              "title": "Kramer/Fauci",
+              "showId": null
+            },
+            {
+              "title": "Dad Don't Read This",
+              "showId": "dad-dont-read-this-off-broadway-2026"
+            },
+            {
+              "title": "Schmigadoon!",
+              "showId": "schmigadoon-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "The Balusters",
+              "showId": "the-balusters-2026"
+            },
+            {
+              "title": "Can I Be Frank?",
+              "showId": null
+            },
+            {
+              "title": "Paranormal Activity",
+              "showId": "paranormal-activity-2026"
+            }
+          ]
+        },
+        {
+          "id": "tman-theatermania-staff",
+          "outlet": "TheaterMania",
+          "outletShort": "TMAN",
+          "critic": "TheaterMania staff",
+          "url": "https://www.theatermania.com/news/the-10-best-off-broadway-performances-of-2026_1861516/",
+          "publishedDate": "2026-12-23",
+          "ranked": false,
+          "staff": true,
+          "rankingNote": "Staff list: each pick is one staff member's choice. Counts half.",
+          "source": "original",
+          "addedAt": "2026-12-25",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "The Reservoir",
+              "showId": "the-reservoir-off-broadway-2026"
+            },
+            {
+              "title": "The Unbelievers",
+              "showId": "the-unbelievers-off-broadway-2026"
+            },
+            {
+              "title": "The Saviors",
+              "showId": "the-saviors-off-broadway-2026"
+            },
+            {
+              "title": "Midnight",
+              "showId": "midnight-off-broadway-2026"
+            },
+            {
+              "title": "The Curious Case of Benjamin Button",
+              "showId": "the-curious-case-of-benjamin-button-off-broadway-2026"
+            },
+            {
+              "title": "Animal Wisdom",
+              "showId": "animal-wisdom-off-broadway-2022"
+            },
+            {
+              "title": "Othello",
+              "showId": null
+            },
+            {
+              "title": "Marcel on the Train",
+              "showId": "marcel-on-the-train-off-broadway-2026"
+            },
+            {
+              "title": "Degenerates",
+              "showId": "degenerates-off-broadway-2026"
+            },
+            {
+              "title": "Birthright",
+              "showId": "birthright-off-broadway-2026"
             }
           ]
         }
