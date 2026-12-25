@@ -3,11 +3,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { decide, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
-const { blockedStreak, readyFromJobs } = require('./app-heartbeat.js');
-const { main: checkMain } = require('../check-mac-disk-free.js');
+const { blockedStreak, readyFromJobs, recordHeartbeat, readRecordedHeartbeat, recordPath, RECORD_MAX_MS } = require('./app-heartbeat.js');
+const { main: checkMain, checkAppTests } = require('../check-mac-disk-free.js');
+const { wrapIfSandboxed } = require('./readonly-check-sandbox.js');
+const { checksEnv } = require('./autonomous-checks.js');
 const { hasMacOnlyLine, macLaneVerdict } = require('./mac-only-marker.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
 
@@ -106,4 +112,65 @@ test('the app-test card is urgent, on its own key, and asks for the two-worker a
   const body = `MAC-ONLY: ${val('--mac-only')}\n\n${val('--notes')}`;
   assert.equal(macLaneVerdict({ title: a[1], description: body }).verdict, 'mac-queue');
   assert.equal(evaluateVerifiability(body, []).cmd, 'node scripts/check-mac-disk-free.js --app-tests');
+});
+
+// BRO-9661: the Done gate has no GitHub login and refuses gh, so the card's own VERIFY always
+// exited 3 there and no card of this alarm could ever close.
+function tempRepo(t) {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'app-beat-')));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const main = path.join(dir, 'main');
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { stdio: 'ignore' });
+  git('init', '-q', main);
+  git('-C', main, 'commit', '-q', '--allow-empty', '-m', 'x');
+  git('-C', main, 'worktree', 'add', '-q', '--detach', path.join(dir, 'wt'));
+  return { main, wt: path.join(dir, 'wt') };
+}
+
+test("the app-test card's own VERIFY gets a verdict under the Done gate's sandbox, from the recorded beat", (t) => {
+  const { main, wt } = tempRepo(t);
+  // The files the check needs, placed in a worktree the way the gate's fresh checkout has them.
+  for (const f of ['check-mac-disk-free.js', 'lib/app-heartbeat.js']) {
+    const to = path.join(wt, 'scripts', f);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(new URL(`../${f}`, import.meta.url), to);
+  }
+  const a = blockedCardArgs({ free: 31.2, since: iso(NOW) });
+  const { cmd } = evaluateVerifiability(a[a.indexOf('--notes') + 1], []);
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'app-beat-home-'));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  const gate = () => {
+    const w = wrapIfSandboxed(cmd, cmd.split(' '));
+    assert.equal(w.sandboxed, true);
+    return spawnSync(process.execPath, w.argv.slice(1), { cwd: wt, encoding: 'utf8', env: checksEnv({ home }) });
+  };
+  assert.equal(gate().status, 3, 'no record: cannot tell, never a pass');
+  for (const [ready, status] of [[true, 0], [false, 1]]) {
+    assert.equal(recordHeartbeat(main, { at: new Date().toISOString(), ready }), true);
+    const r = gate();
+    assert.equal(r.status, status, r.stderr);
+  }
+});
+
+test('a record is only believed while recent and well formed', (t) => {
+  const { main, wt } = tempRepo(t);
+  assert.equal(readRecordedHeartbeat(wt, NOW), null);
+  assert.equal(recordHeartbeat(main, { at: iso(NOW), ready: null }), false, 'an unreadable beat is not recorded');
+  recordHeartbeat(main, { at: iso(NOW), ready: true });
+  assert.deepEqual(readRecordedHeartbeat(wt, NOW + RECORD_MAX_MS), { at: iso(NOW), ready: true });
+  assert.equal(readRecordedHeartbeat(wt, NOW + RECORD_MAX_MS + 1), null);
+  assert.equal(readRecordedHeartbeat(wt, NOW - 60 * MIN), null, 'dated in the future');
+  fs.writeFileSync(recordPath(main), '{"ready":');
+  assert.equal(readRecordedHeartbeat(wt, NOW), null);
+});
+
+test('a live answer beats the record; a Mac that stopped beating is "cannot tell"', (t) => {
+  const { main, wt } = tempRepo(t);
+  const ask = (live) => checkAppTests({ repo: wt, nowMs: NOW, live });
+  recordHeartbeat(main, { at: iso(NOW - 30 * MIN), ready: true });
+  assert.equal(ask(() => beats([5, false])), 1);
+  assert.equal(ask(() => beats([5, true])), 0);
+  assert.equal(ask(() => beats([90, true])), 3, 'an old beat is not a pass, and the record does not overrule it');
+  assert.equal(ask(() => beats([5, null])), 3);
+  assert.equal(ask(() => { throw new Error('gh: not logged in'); }), 0, 'GitHub out of reach: the record answers');
 });

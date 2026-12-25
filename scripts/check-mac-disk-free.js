@@ -13,7 +13,9 @@
  * script itself sits in such a checkout (its parent holds the owner file), so a
  * stray exported variable cannot inflate a hand-run check.
  * --app-tests (BRO-9649) asks GitHub instead, from any machine: 0 when the newest
- * app heartbeat accepted simulator builds, 1 when it refused, 3 when unreadable.
+ * app heartbeat accepted simulator builds, 1 when it refused, 3 when unreadable or
+ * too old to speak for now. Where GitHub is out of reach (the Done gate withholds
+ * the login and refuses gh) it reads the hourly GC's record instead (BRO-9661).
  */
 const fs = require('fs');
 const path = require('path');
@@ -36,13 +38,24 @@ function checkoutCreditGb(env = process.env, inCheckout = inAcceptanceCheckout()
   return Number.isFinite(v) && v > 0 ? Math.min(v, MAX_CHECKOUT_CREDIT_GIB) : 0;
 }
 
-function checkAppTests() {
-  const { READY_STEP, readHeartbeats } = require('./lib/app-heartbeat.js');
-  let newest = null;
-  try { [newest] = readHeartbeats(); } catch { /* reported below */ }
-  if (!newest || newest.ready === null) { console.error('newest app heartbeat unreadable'); return 3; }
-  console.log(`heartbeat ${newest.at}: "${READY_STEP}" ${newest.ready ? 'ran' : 'was skipped'}`);
-  return newest.ready ? 0 : 1;
+// A read-only acceptance check runs under node --permission, where even trying gh voids the result.
+const sandboxed = () => Boolean(process.permission);
+
+function checkAppTests({ repo = path.resolve(__dirname, '..'), nowMs = Date.now(), live, heartbeat = require('./lib/app-heartbeat.js') } = {}) {
+  const { READY_STEP, FRESH_MS, readHeartbeats, usableBeat, readRecordedHeartbeat } = heartbeat;
+  const readLive = live || (sandboxed() ? null : readHeartbeats);
+  let beat = null;
+  let source = '';
+  if (readLive) try { [beat] = readLive(); } catch { /* the record may still answer */ }
+  if (!usableBeat(beat, nowMs, FRESH_MS)) {
+    // GitHub answered with an old or unreadable beat: that is the truth, an older record is not.
+    if (beat) { console.error(`newest app heartbeat unusable (${beat.at}, ready: ${beat.ready})`); return 3; }
+    beat = readRecordedHeartbeat(repo, nowMs);
+    source = ' (recorded by the hourly cleanup)';
+  }
+  if (!beat) { console.error('newest app heartbeat unreadable, and no recent record of one on this machine'); return 3; }
+  console.log(`heartbeat ${beat.at}${source}: "${READY_STEP}" ${beat.ready ? 'ran' : 'was skipped'}`);
+  return beat.ready ? 0 : 1;
 }
 
 function main(argv, platform = process.platform, { env = process.env, measure = freeGb, inCheckout } = {}) {
@@ -62,4 +75,4 @@ function main(argv, platform = process.platform, { env = process.env, measure = 
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { freeGb, main, checkoutCreditGb, inAcceptanceCheckout, ACCEPTANCE_OWNER_FILE, MAX_CHECKOUT_CREDIT_GIB };
+module.exports = { freeGb, main, checkAppTests, checkoutCreditGb, inAcceptanceCheckout, ACCEPTANCE_OWNER_FILE, MAX_CHECKOUT_CREDIT_GIB };

@@ -24,7 +24,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
 const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
-const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats } = require('./app-heartbeat.js');
+const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats, recordHeartbeat } = require('./app-heartbeat.js');
 
 const MIN_LOW_MS = 45 * 60e3; // one hourly run to the next, with slack
 const REFILE_MS = 24 * 3600e3;
@@ -136,7 +136,10 @@ function main(argv) {
   let streak = { blocked: false, since: null };
   let beat;
   try {
-    streak = blockedStreak(readHeartbeats(), nowMs);
+    const beats = readHeartbeats();
+    // The card's own VERIFY reads this where GitHub is out of reach (BRO-9661).
+    if (!argv.includes('--dry-run')) recordHeartbeat(repo, beats[0]);
+    streak = blockedStreak(beats, nowMs);
     beat = streak.blocked ? `app tests blocked since ${streak.since}` : 'app tests not blocked for an hour';
   } catch (err) { beat = `app heartbeat unreadable (${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 120)})`; }
   const fileBlocked = streak.blocked && !filedRecently({ filedAt: d.state.blockedFiledAt }, nowMs);
