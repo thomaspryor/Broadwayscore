@@ -26,7 +26,23 @@
     "anything-goes-off-west-end-2022/telegraph--unknown.json",
     "anything-goes-off-west-end-2022/the-spectator-uk--unknown.json",
     "anything-goes-off-west-end-2022/thestage--unknown.json",
-    "anything-goes-off-west-end-2022/whatsonstage--alex-wood.json"
+    "anything-goes-off-west-end-2022/whatsonstage--alex-wood.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "galileo-2026/the-interested-bystander--cary-wong.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
   ],
   "failed": [
     "anything-goes-off-west-end-2022/guardian--unknown.json",
@@ -59,13 +75,28 @@
       "anything-goes-off-west-end-2022/standard--nick-curtis.json",
       "anything-goes-off-west-end-2022/standard--unknown.json",
       "anything-goes-off-west-end-2022/thestage--unknown.json",
-      "anything-goes-off-west-end-2022/whatsonstage--alex-wood.json"
+      "anything-goes-off-west-end-2022/whatsonstage--alex-wood.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json",
+      "galileo-2026/the-interested-bystander--cary-wong.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
-      "anything-goes-off-west-end-2022/daily-mail--unknown.json"
+      "anything-goes-off-west-end-2022/daily-mail--unknown.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [],
@@ -76,17 +107,33 @@
       "the-choir-of-man-west-end-2022/musical-theatre-review--unknown.json",
       "anything-goes-off-west-end-2022/musical-theatre-review--unknown.json",
       "anything-goes-off-west-end-2022/telegraph--unknown.json",
-      "anything-goes-off-west-end-2022/the-spectator-uk--unknown.json"
+      "anything-goes-off-west-end-2022/the-spectator-uk--unknown.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
     ]
   },
   "startTime": "2026-12-25T07:25:28.962Z",
-  "lastProcessed": "anything-goes-off-west-end-2022/whatsonstage--alex-wood.json",
+  "lastProcessed": "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
   "log": [
     {
       "t": "2026-12-25T07:29:09.470Z",
       "event": "bb-session",
       "session": "23265f73",
       "url": "https://bachtrack.com/work/anything-goes-musical-porter"
+    },
+    {
+      "t": "2026-12-25T07:43:51.680Z",
+      "event": "bb-session",
+      "session": "9f49e1b4",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-25T07:47:03.265Z",
+      "event": "bb-session",
+      "session": "af31405f",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
