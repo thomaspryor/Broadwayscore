@@ -60,6 +60,7 @@ const { detectRoundupDigest, detectPullQuoteCompilation } = require('./roundup-d
 const { isBroadwayUrl, isLondonMarket } = require('./venue-classification');
 const { resolveWriteTarget, buildSiblingIndex, tourDecision } = require('./market-routing');
 const { sanitizeCriticName } = require('./byline-normalization');
+const { stripOutletFromByline } = require('./critic-display-name');
 const { evaluateCreditedPersonAsCritic } = require('./creative-as-critic');
 
 // One-shot latch for the Guard F2 inert warning (see its call site).
@@ -1053,7 +1054,8 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // personal name or 'Unknown' BEFORE filename/dedup/guards run, so a URL can
   // never be persisted as criticName. Save-time mirror of validate-data's
   // [headline-critic]/[url-critic] gate. See byline-normalization.js.
-  let criticName = sanitizeCriticName(input.criticName) || 'Unknown';
+  // BRO-9034: then drop a publication run onto the name ("Scott L. Miley For The Herald Bulletin").
+  let criticName = stripOutletFromByline(sanitizeCriticName(input.criticName) || 'Unknown', outletId);
   // BRO-5499: where the article prints its own byline line (TheaterScene.net "Posted on <date> by X in"),
   // that line beats a scraped / aggregator-supplied name (the site editor is credited on other critics' pages).
   const printedByline = printedBylineOverride(outletId, input.fullText || fields.fullText, input.url, criticName === 'Unknown' ? null : criticName);

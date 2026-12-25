@@ -75,7 +75,7 @@ const { GENERIC_BYLINE_TERMS, normalizeForCompare } = require('./placeholder-byl
 const { stripBylineSuffixes, normalizeCriticName, looksLikeUrlCriticName } = require('./byline-normalization');
 const { decodeHtmlEntities } = require('./text-cleaning');
 const { foldDiacritics } = require('./title-match');
-const { isOutletishName, isPersonShapedName, CORPORATE_RE } = require('./outlet-name-shape');
+const { isOutletishName, isPersonShapedName, CORPORATE_RE, OUTLET_WORDS } = require('./outlet-name-shape');
 
 const CRITIC_NAME_FIXES = require('./critic-name-fixes.json').fixes;
 // The site's critic-page slug rule (apostrophe -> hyphen), not review-normalization's.
@@ -602,6 +602,62 @@ function splitAttribution(name, ctx) {
   return { name };
 }
 
+/** Two to four name words, none of them an outlet word; a lone initial ("A. A. Gill") is fine. */
+function isBylineLead(s) {
+  const tokens = normalizeForCompare(s).split(' ').filter(Boolean);
+  return tokens.length >= 2 && tokens.length <= 4
+    && tokens.every((t) => /^[a-z]+$/.test(t) && (t.length === 1 || !OUTLET_WORDS.has(t)));
+}
+
+/**
+ * BRO-9034: the publication run onto the name with no "|" or "-" for splitAttribution to see. Each form minted its own
+ * critic page ("Scott L. Miley For CNHI News Indiana" beside "Scott L. Miley"):
+ *   "Name, Special to The Post and Courier"      any outlet: the phrase is never part of a name
+ *   "Name for Metro", "Name For CNHI News Indiana"  the tail reads as an outlet or is one
+ *   "Name, Bay City News", "Name\\nThe Outlet"      the tail is a registered outlet, or this review's own
+ *   "Name The Chronicle-Telegram"                the same, two words or more, and opening with "The" unless it is
+ *                                                this review's own outlet
+ * What stays in front must have a person's shape, and a string that is itself an outlet's name is left whole.
+ */
+function stripAppendedOutlet(name, ctx) {
+  const s = String(name || '').replace(/(?:\\[nr]|[\r\n])+/g, ', ').replace(/\s+/g, ' ').trim();
+  if (s.split(' ').length < 3) return name;
+  const own = new Set();
+  for (const n of [normalizeForCompare(ctx.outlet), ...(ctx.entry ? ownNamesOf(ctx.id, ctx.entry) : [])]) {
+    if (n && isOutletish(n)) { own.add(n); own.add(stripLeadingThe(n)); }
+  }
+  const isOwn = (k) => own.has(k) || own.has(stripLeadingThe(k));
+  const isOutlet = (k) => isOwn(k) || outletNameSet().has(k) || outletNameSet().has(stripLeadingThe(k));
+  if (isOutlet(normalizeForCompare(s)) || isCuratedCritic(s)) return name;
+
+  const special = s.match(/^(.+?)[\s,.;:(-]+special\s+(?:to|for)\s+\S.*$/i);
+  if (special && isBylineLead(special[1])) return special[1].trim();
+  const forTail = s.match(/^(.+?),?\s+for\s+(\S.*)$/i);
+  if (forTail && isBylineLead(forTail[1])) {
+    const k = normalizeForCompare(forTail[2]);
+    if (isOutlet(k) || (/^\p{Lu}/u.test(forTail[2]) && isOutletish(k))) return forTail[1].trim();
+  }
+  const comma = s.match(/^([^,]+),\s*([^,]+)$/);
+  if (comma && isBylineLead(comma[1])) {
+    const k = normalizeForCompare(comma[2]);
+    if (isOutletish(k) && isOutlet(k)) return comma[1].trim();
+  }
+  const words = s.split(' ');
+  for (let i = 2; i <= words.length - 2; i++) {
+    const k = normalizeForCompare(words.slice(i).join(' '));
+    if (!isOutletish(k) || !(isOwn(k) || (/^the$/i.test(words[i]) && isOutlet(k)))) continue;
+    const lead = words.slice(0, i).join(' ').replace(/,$/, '');
+    if (isBylineLead(lead)) return lead;
+  }
+  return name;
+}
+
+/** stripAppendedOutlet for a writer that holds only an outlet id or name (review-file-writer.js). */
+function stripOutletFromByline(name, outlet, registryEntry) {
+  if (typeof name !== 'string' || !name) return name;
+  return stripAppendedOutlet(name, { outlet: typeof outlet === 'string' ? outlet : null, ...resolveOutlet(outlet, registryEntry) });
+}
+
 /** The registry's own claim for who writes at this outlet, unless that claim is itself a placeholder. */
 function registryDefaultCriticKey(ctx) {
   const dc = ctx.entry && typeof ctx.entry.defaultCritic === 'string' ? ctx.entry.defaultCritic : '';
@@ -673,7 +729,7 @@ function displayCriticName(raw, outlet, registryEntry) {
   // "The Reviews Hub - London" → null; "Jane Doe — The Stage" → "Jane Doe".
   const seg = splitAttribution(name, ctx);
   if (seg.placeholder) return null;
-  name = seg.name;
+  name = stripAppendedOutlet(seg.name, ctx);
 
   // Lookups key on the suffix-stripped form (rule 5 applies to the output).
   const stripped = stripBylineSuffixes(name);
@@ -762,6 +818,7 @@ function _resetCaches() {
 
 module.exports = {
   displayCriticName,
+  stripOutletFromByline,
   isPlaceholderCritic,
   isPlaceholderByline,
   // Exposed for tests + S7-T2 consumers.
