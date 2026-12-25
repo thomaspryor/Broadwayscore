@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-25T16:19:43.562Z",
-  "processed": 37,
-  "failed": 23,
-  "successRate": "61.7%",
+  "updatedAt": "2026-12-25T16:23:10.610Z",
+  "processed": 91,
+  "failed": 59,
+  "successRate": "60.7%",
   "tierBreakdown": {
-    "playwright": 15,
+    "playwright": 44,
     "amp": 0,
-    "browserbase": 5,
-    "directCookies": 2,
-    "scrapingdog": 2,
+    "browserbase": 4,
+    "directCookies": 0,
+    "scrapingdog": 25,
     "scrapingbee": 0,
-    "brightdata": 6,
-    "archiveToday": 9,
-    "archive": 16
+    "brightdata": 8,
+    "archiveToday": 1,
+    "archive": 22
   },
-  "browserbaseSessions": 9,
+  "browserbaseSessions": 5,
   "recentActivity": [
     {
       "t": "2026-12-25T15:48:25.902Z",
@@ -36,69 +36,25 @@
     {
       "t": "2026-12-25T15:56:20.645Z",
       "event": "bb-session",
-      "session": "40f8db48",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/death-salesman-broadway-review-"
+      "session": "3aff39c8",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     },
     {
-      "t": "2026-12-25T16:00:55.166Z",
+      "t": "2026-12-25T16:07:19.158Z",
       "event": "bb-session",
-      "session": "5408ca1b",
-      "url": "https://www.backstage.com/magazine/article/kiss-kate-2-61984/"
+      "session": "0e62ffe3",
+      "url": "http://www.publictheater.org/"
     },
     {
-      "t": "2026-12-25T16:00:56.032Z",
+      "t": "2026-12-25T16:10:00.403Z",
+      "event": "bb-session",
+      "session": "4dc061ad",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-25T16:10:01.113Z",
       "event": "bb-cookie-inject",
-      "domain": "backstage.com"
-    },
-    {
-      "t": "2026-12-25T16:06:46.473Z",
-      "event": "bb-session",
-      "session": "15466109",
-      "url": "https://www.womanaroundtown.com/sections/playing-around/kiss-kate-kelli-yes-snap"
-    },
-    {
-      "t": "2026-12-25T16:07:36.990Z",
-      "event": "bb-session",
-      "session": "88e351df",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/come-from-away-2"
-    },
-    {
-      "t": "2026-12-25T16:07:37.736Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-25T16:15:57.919Z",
-      "event": "bb-session",
-      "session": "269e2380",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/natasha-pierre-the-great-"
-    },
-    {
-      "t": "2026-12-25T16:15:58.713Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-25T16:16:10.755Z",
-      "event": "bb-session",
-      "session": "11b10785",
-      "url": "http://www.wsj.com/articles/natasha-pierre-the-great-comet-of-1812-review-immers"
-    },
-    {
-      "t": "2026-12-25T16:16:11.591Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-25T16:19:26.064Z",
-      "event": "bb-session",
-      "session": "21f9c7e7",
-      "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2016/11/14/broadwa"
-    },
-    {
-      "t": "2026-12-25T16:19:26.946Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
+      "domain": "nytimes.com"
     }
   ]
 }
