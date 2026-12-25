@@ -50,7 +50,7 @@ test('lease suppression is bounded and never hides the app hard floor', () => {
 
 test('the lease reader requires an app reservation on this disk with a live process identity', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'low-disk-lease-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const leaseFile = path.join(dir, 'leases.json');
   const read = () => readAppTestLease(dir, leaseFile);
   const start = execFileSync('/bin/ps', ['-p', String(process.pid), '-o', 'lstart='],
