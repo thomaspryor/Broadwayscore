@@ -1,28 +1,7 @@
 {
-  "generatedAt": "2026-12-25T21:05:03.915Z",
+  "generatedAt": "2026-12-25T22:26:49.693Z",
   "windowDays": 45,
   "showsScanned": 279,
-  "gaps": [
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater",
-      "title": "It's a Wonderful Life - A Live Radio Play",
-      "openingDate": "2026-11-20",
-      "file": "nydailynews--unknown.json",
-      "outletId": "nydailynews",
-      "tier": 2,
-      "type": "empty-body",
-      "recoverable": true,
-      "url": null,
-      "recovery": null,
-      "recoveryCount": 0,
-      "forumLinkRecoveryCount": 0,
-      "fix": "# no URL on file — find the nydailynews review for its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater first, then: node scripts/ingest-review-from-url.js --show=its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater --url=<URL> --outlet=nydailynews",
-      "firstSeen": null,
-      "fileAgeHours": null,
-      "gapSeenAt": "2026-12-25T21:05:03.914Z",
-      "nonTerminalAgeHours": 0,
-      "needsManualRecovery": false
-    }
-  ],
+  "gaps": [],
   "contradictions": []
 }
