@@ -1,131 +1,42 @@
 {
-  "updatedAt": "2026-12-25T16:54:05.003Z",
-  "processed": 79,
-  "failed": 36,
-  "successRate": "68.7%",
+  "updatedAt": "2026-12-25T17:01:44.310Z",
+  "processed": 63,
+  "failed": 27,
+  "successRate": "70.0%",
   "tierBreakdown": {
-    "playwright": 33,
-    "amp": 1,
-    "browserbase": 11,
-    "directCookies": 3,
-    "scrapingdog": 11,
+    "playwright": 34,
+    "amp": 0,
+    "browserbase": 4,
+    "directCookies": 0,
+    "scrapingdog": 16,
     "scrapingbee": 0,
-    "brightdata": 8,
-    "archiveToday": 18,
-    "archive": 25
+    "brightdata": 2,
+    "archiveToday": 0,
+    "archive": 9
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 3,
   "recentActivity": [
     {
-      "t": "2026-12-25T16:10:00.403Z",
+      "t": "2026-12-25T16:31:57.271Z",
       "event": "bb-session",
-      "session": "4dc061ad",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+      "session": "514d28f4",
+      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
     },
     {
-      "t": "2026-12-25T16:10:01.113Z",
+      "t": "2026-12-25T16:31:57.787Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
     },
     {
-      "t": "2026-12-25T16:19:26.064Z",
+      "t": "2026-12-25T16:37:29.652Z",
       "event": "bb-session",
-      "session": "21f9c7e7",
-      "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2016/11/14/broadwa"
-    },
-    {
-      "t": "2026-12-25T16:19:26.946Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2026-12-25T16:20:36.279Z",
-      "event": "bb-session",
-      "session": "b1a01ec1",
-      "url": "http://www.nytimes.com/2013/10/28/theater/reviews/daniel-craig-and-rachel-weisz-"
-    },
-    {
-      "t": "2026-12-25T16:20:37.114Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-25T16:26:04.856Z",
-      "event": "bb-session",
-      "session": "0bb74e58",
-      "url": "https://www.nytimes.com/interactive/2012/03/01/theater/201203-death-of-a-salesma"
-    },
-    {
-      "t": "2026-12-25T16:26:05.866Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-25T16:26:13.498Z",
-      "event": "bb-session",
-      "session": "c67171bd",
-      "url": "https://www.nytimes.com/interactive/2012/03/01/theater/201203-death-of-a-salesma"
-    },
-    {
-      "t": "2026-12-25T16:26:14.382Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-25T16:27:23.097Z",
-      "event": "bb-session",
-      "session": "5c068a8c",
-      "url": "https://www.indiewire.com/news/general-news/andrew-garfield-death-of-a-salesman-"
-    },
-    {
-      "t": "2026-12-25T16:27:33.576Z",
-      "event": "bb-session",
-      "session": "c2c11112",
-      "url": "https://www.indiewire.com/news/general-news/andrew-garfield-death-of-a-salesman-"
-    },
-    {
-      "t": "2026-12-25T16:29:35.986Z",
-      "event": "bb-session",
-      "session": "cc36a48a",
-      "url": "https://www.wsj.com/articles/caroline-or-change-tony-kushner-jeanine-tesori-shar"
-    },
-    {
-      "t": "2026-12-25T16:29:36.942Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-25T16:32:29.628Z",
-      "event": "bb-session",
-      "session": "11d39bfb",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/real-thing-2"
-    },
-    {
-      "t": "2026-12-25T16:32:30.466Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-25T16:35:41.627Z",
-      "event": "bb-session",
-      "session": "693e7763",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/glengarry-glen-ross-2"
-    },
-    {
-      "t": "2026-12-25T16:35:42.553Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-25T16:50:12.681Z",
-      "event": "bb-session",
-      "session": "e4790fa9",
+      "session": "19e6d3c2",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     },
     {
-      "t": "2026-12-25T16:53:50.880Z",
+      "t": "2026-12-25T16:39:50.847Z",
       "event": "bb-session",
-      "session": "84a4bf46",
+      "session": "298e0add",
       "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
