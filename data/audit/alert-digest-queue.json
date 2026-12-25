@@ -178,5 +178,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-25T14:12:32.761Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/social-autopost.test.mjs::london matcher on the real data: Benjamin Button matches, the known false-positive traps do not",
+    "title": "Live-data test failing: london matcher on the real data: Benjamin Button matches, the known false-positive traps do not (scripts/social-autopost.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"london matcher on the real data: Benjamin Button matches, the known false-positive traps do not\" in scripts/social-autopost.test.mjs is red against the live corpus.\n\nCannot read properties of null (reading 'id')",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/social-autopost.test.mjs::london matcher on the real data: Benjamin Button matches, the known false-positive traps do not",
+    "fields": [],
+    "queuedAt": "2026-12-25T14:31:57.718Z"
   }
 ]
