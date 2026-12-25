@@ -2,15 +2,15 @@
 // board at 13:00 and listed it as "1 decision for you, waiting 4 days", and it was settled without the owner at 13:10.
 // The class guarded here: an ask reaches the owner's digest (a) before the chat-first wait the decision email honours,
 // (b) dated by its card instead of by the question, or (c) without anyone checking it is the owner's to answer.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-process.env.OWNER_ESCALATION_LOG_FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'oat-')), 'advisory.log');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
+process.env.OWNER_ESCALATION_LOG_FILE = path.join(makeTmpDir(after, 'oat-'), 'advisory.log');
 const { buildDecisionsSection, questionAskedAt, splitHeldApprovals, findOwnerDecisions } = require('../../scripts/lib/owner-decision-notify.js');
 const chatFirst = require('../../scripts/lib/owner-ask-chat-first.js');
 const gate = require('../../scripts/lib/owner-escalation-gate.js');
