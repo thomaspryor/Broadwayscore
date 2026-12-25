@@ -36,6 +36,7 @@ const { recordBdCall, recordSdCall, recordSbCall } = require('./bd-telemetry');
 const { serpQueryHash } = require('./provider-telemetry');
 const { sdBilledCredits, withSpendFallback, withSpendShow, withSpendOutlet, currentSpendShowId } = require('./provider-telemetry');
 const { showIdInPressWindow } = require('./serp-press-window-empty'); // BRO-9733
+const { nonReviewTerm } = require('./serp-non-review-terms');
 const { sbSerpMarketSkips } = require('./sb-market-gate');
 const { consultBrightData } = require('./brightdata-caps');
 const { consultScrapingdog, pressNightCapStatus } = require('./scrapingdog-caps');
@@ -1816,18 +1817,8 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     const urlHasReview = reviewTerms.some(t => urlLower.includes(t));
 
     // Reject non-review content: interviews, box office reports, ticket/cast announcements, photos
-    const nonReviewTerms = ['interview', 'box-office', 'box office', 'grosses', 'gross-', 'begins-previews',
-      'begins-performances', 'begins performances',
-      'first-look', 'first look', 'cast-announced', 'cast announced', 'full-cast', 'meet-the-cast',
-      'photos:', 'photo-gallery', 'tickets-on-sale', 'lottery', 'rush-policy', 'all-that-chat',
-      'allthatchat', '/forum/', 'business-news',
-      // Obituaries — high-signal stem ('obituar' → obituary/obituaries), never appears in a
-      // review slug or headline. Matters most for slugless outlets (FT /content/{uuid}): the
-      // bypass below skips urlLooksLikeReview's URL-path /obituar reject, so this TITLE check
-      // is what still catches FT obituaries. (Deliberately NOT adding broader tribute tokens
-      // like 'appreciation' — they collide with legitimate review headlines.)
-      'obituar'];
-    const isNonReview = nonReviewTerms.some(t => title.includes(t) || urlLower.includes(t));
+    // (names that merely contain such a word, like London Box Office, do not count: BRO-9879)
+    const isNonReview = !!nonReviewTerm({ title, url: urlLower, showTitle: showInfo.title });
     if (isNonReview) {
       log(`    ✗ Skipping non-review: ${url.substring(0, 80)}...`);
       continue;
@@ -1863,7 +1854,7 @@ async function _discoverCorrectUrl(review, scrapingBeeKey, options = {}) {
     // robust to "Show, Venue — review" headlines where word-boundary matching breaks
     // on the comma). The remaining guards that keep wrong FT /content/ articles out:
     //   - the domain-restricted, date-bounded SERP query (site:ft.com "title" review ${year})
-    //   - the nonReviewTerms TITLE filter above (now includes obituaries/tributes),
+    //   - the nonReviewTerm TITLE filter above (now includes obituaries/tributes),
     //     which is the content-type defense the URL-path /obituar reject can't give a
     //     slugless URL
     //   - the titleHasReview requirement above

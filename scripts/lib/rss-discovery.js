@@ -1,3 +1,4 @@
+const { nonReviewTerm } = require('./serp-non-review-terms');
 const { publishedStampToLocalDate } = require('./local-date');
 const { decodeHtmlEntities } = require('./text-cleaning');
 /**
@@ -628,9 +629,10 @@ async function checkRSSFeeds(showTitle, options = {}) {
         // Normalize curly apostrophes (U+2019) → straight so "Critic's Picks" (curly) matches
         // the straight-apostrophe pattern below. Substack + NYT titles routinely use U+2019.
         const titleLower = item.title.toLowerCase().replace(/['\u2018\u2019]/g, "'");
-        const nonReviewPatterns = ['interview', 'box office', 'grosses', 'begins previews',
-          'first look', 'cast announced', 'full cast', 'meet the cast', 'photos:',
-          'tickets on sale', 'lottery', 'rush policy',
+        // Shared words first (it knows London Box Office is a name, BRO-9879), then headline-only ones.
+        if (nonReviewTerm({ title: titleLower, showTitle })) continue;
+        const nonReviewPatterns = ['begins previews', 'full cast', 'meet the cast',
+          'tickets on sale', 'rush policy',
           'research notes', "critic's picks", 'critics picks'];
         if (nonReviewPatterns.some(t => titleLower.includes(t))) continue;
         // BRO-8597: culture guides and counted lists, on every feed (the opening-window
