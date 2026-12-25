@@ -12,7 +12,23 @@
     "a-mirror-off-west-end-2023/sierz-co-uk--aleks-sierz.json",
     "a-mirror-off-west-end-2023/sunday-times--clive-davis.json",
     "a-mirror-off-west-end-2023/the-spectator-uk--unknown.json",
-    "a-mirror-off-west-end-2023/thestage--dave-fargnoli.json"
+    "a-mirror-off-west-end-2023/thestage--dave-fargnoli.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "galileo-2026/the-interested-bystander--cary-wong.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
   ],
   "failed": [
     "a-mirror-off-west-end-2023/liamodell--liam-odell.json"
@@ -27,12 +43,30 @@
       "a-mirror-off-west-end-2023/plays-international--unknown.json",
       "a-mirror-off-west-end-2023/sierz-co-uk--aleks-sierz.json",
       "a-mirror-off-west-end-2023/sunday-times--clive-davis.json",
-      "a-mirror-off-west-end-2023/thestage--dave-fargnoli.json"
+      "a-mirror-off-west-end-2023/thestage--dave-fargnoli.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json",
+      "galileo-2026/the-interested-bystander--cary-wong.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
+    ],
     "directCookies": [],
-    "scrapingdog": [],
+    "scrapingdog": [
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
+    ],
     "scrapingbee": [],
     "brightdata": [],
     "archiveToday": [],
@@ -40,10 +74,25 @@
       "a-mirror-off-west-end-2023/artsdesk--aleks-sierz.json",
       "a-mirror-off-west-end-2023/broadwayworld--unknown.json",
       "a-mirror-off-west-end-2023/i-paper--fiona-mountford.json",
-      "a-mirror-off-west-end-2023/the-spectator-uk--unknown.json"
+      "a-mirror-off-west-end-2023/the-spectator-uk--unknown.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json"
     ]
   },
   "startTime": "2026-12-25T05:42:29.722Z",
-  "lastProcessed": "a-mirror-off-west-end-2023/thestage--dave-fargnoli.json",
-  "log": []
+  "lastProcessed": "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+  "log": [
+    {
+      "t": "2026-12-25T06:07:37.000Z",
+      "event": "bb-session",
+      "session": "41f5e3a3",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-25T06:11:39.018Z",
+      "event": "bb-session",
+      "session": "ec357353",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }
