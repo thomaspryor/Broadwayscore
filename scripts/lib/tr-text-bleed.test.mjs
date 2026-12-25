@@ -169,3 +169,11 @@ test('BRO-9484: a file rejected for the Mail on Sunday review stuck to its end i
   assert.equal(merged.rejectedBy, undefined);
   assert.equal(merged.fullText, fresh);
 });
+
+test('BRO-9484: an indented masthead is a review header, not the next production\'s title', () => {
+  for (const masthead of ['MAIL on SUNDAY', 'THE TIMES']) {
+    const text = [`${PAD}Reviews`, 'ALPHA ROAD', 'THE GUARDIAN', '30.12.17', 'Alex Critic', ...ALPHA_1,
+      `${PAD}${masthead}`, `${PAD}31.12.17`, 'Sam Critic', ...ALPHA_2].join('\n');
+    assert.deepEqual(parsePdfReviews(text, 'Alpha Road').map(r => r.fullText), [ALPHA_1.join('\n'), ALPHA_2.join('\n')]);
+  }
+});

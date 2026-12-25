@@ -335,7 +335,7 @@ function parsePdfReviews(text, showTitle, stats) {
     // Method A: Indented ALL CAPS title (works for -layout mode)
     if (raw.match(/^\s{20,}/) && trimmed.length > 3 && trimmed === trimmed.toUpperCase() &&
         /^[A-Z]/.test(trimmed) && trimmed !== 'Reviews' && trimmed !== 'Index' &&
-        !trimmed.includes(titleUpper)) {
+        !trimmed.includes(titleUpper) && !isKnownOutletLine(trimmed)) {
       reviewsEnd = j;
       break;
     }
