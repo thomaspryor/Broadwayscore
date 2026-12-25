@@ -166,20 +166,6 @@
     "queuedAt": "2026-12-25T13:27:35.091Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-25.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-25T14:12:32.761Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/social-autopost.test.mjs::london matcher on the real data: Benjamin Button matches, the known false-positive traps do not",
     "title": "Live-data test failing: london matcher on the real data: Benjamin Button matches, the known false-positive traps do not (scripts/social-autopost.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"london matcher on the real data: Benjamin Button matches, the known false-positive traps do not\" in scripts/social-autopost.test.mjs is red against the live corpus.\n\nCannot read properties of null (reading 'id')",
@@ -193,6 +179,34 @@
     "testId": "scripts/social-autopost.test.mjs::london matcher on the real data: Benjamin Button matches, the known false-positive traps do not",
     "fields": [],
     "queuedAt": "2026-12-25T14:31:57.718Z"
+  },
+  {
+    "conditionKey": "corpus-drift:cv-flag-contradiction",
+    "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff) (still open — BRO-5563)",
+    "description": "Still firing after 61 notifications since it was filed. Tracked at BRO-5563.\n\ncheck-corpus-drift.js audit \"cv-flag-contradiction\" (node scripts/audit-cv-flag-contradiction.js --window=30 --strict) has been drifting. Latest output:\n\nFlag-vs-CV contradiction sweep: 308 shows in the last 30d window, 11 contradiction(s) found.\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/guardian--marianne-calnan-holland.json (2310w)\n  [wrongProduction] miles-for-mary-off-broadway-2026/talkinbroadway--marc-miller.json (675w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json (567w)\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json (406w)\n  [wrongProduction] feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/standard--nick-clark.json (461w)\n  [wrongProduction] a-christmas-carol-the-musical-off-broadway-2026/theater-scene--darryl-reilly.json (706w)\n  [isRoundupArticle] fourteen-again-off-west-end-2026/standard--marianne-calnan-holland.json (614w)\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json (834w)\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json (910w)\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json (311w)\n  [isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json (2046w)\nCoverage: examined 169 of 6649 corpus show(s) (2345 review file(s) parsed).\n  --window=30d selected 308 show(s): 156 already opened, 152 not yet opened (the window filter has no upper bound).\n  139 selected show(s) yielded no readable review file (directory missing, unreadable, empty, or every file failed to parse).\n  6480 corpus show(s) were NOT examined, of which 440 carry no usable openingDate (missing or unparseable) and are excluded at EVERY window.\n  A clean result above covers only the examined shows. It is not a statement about the corpus.\n\n(1 baselined, 10 new)\n\n⚠️  NEW flag-vs-CV contradiction(s), not in the baseline (/home/runner/work/Broadwayscore/Broadwayscore/data/audit/cv-flag-contradiction-baseline.json):\n  [isRoundupArticle] the-rise-and-fall-of-little-voice-west-end-2026/guardian--marianne-calnan-holland.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/telegraph--claire-allfree.json\n  [wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json\n  [wrongProduction] feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026/standard--nick-clark.json\n  [wrongProduction] a-christmas-carol-the-musical-off-broadway-2026/theater-scene--darryl-reilly.json\n  [isRoundupArticle] fourteen-again-off-west-end-2026/standard--marianne-calnan-holland.json\n  [wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json\n  [wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json\n  [wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json\n  [isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json\n\nInvestigate, or if this is deliberate progress, refresh the baseline:\n  node scripts/audit-cv-flag-contradiction.js --update-baseline",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-5563",
+    "fields": [],
+    "queuedAt": "2026-12-25T16:06:13.955Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-25.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-25T16:06:14.284Z"
   },
   {
     "conditionKey": "bsc-runner:disk-pressure",
