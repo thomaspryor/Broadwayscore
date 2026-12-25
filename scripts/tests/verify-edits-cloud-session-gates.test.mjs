@@ -21,6 +21,7 @@
 // than the gap it closes. Every BLOCK case here is paired with at least one
 // ALLOW case proving the gate doesn't over-fire.
 
+import { realNowMs } from '../../tests/helpers/clock-shift.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -2392,7 +2393,8 @@ const PAUSE = 'KEEP OPEN - the background check wakes this session when it finis
 const PAUSE_GATES = { ...CC_ON, ...WK_ON, CLAUDE_CODE_REMOTE: 'true', SHIP_CHECK_COVERAGE_DISABLE: '0' };
 function pauseTranscript(dir, calls, ageMs = 0) {
   const transcript = writeTranscript(dir, [GIT_PUSH, ...calls]);
-  const timestamp = new Date(Date.now() - ageMs).toISOString();
+  // The hook is a child on the real clock, so stamp from it even under the time-bomb audit's shifted one (BRO-9861).
+  const timestamp = new Date(realNowMs() - ageMs).toISOString();
   const rows = fs.readFileSync(transcript, 'utf8').trim().split('\n').map((line) => ({ ...JSON.parse(line), timestamp }));
   fs.writeFileSync(transcript, rows.map((row) => JSON.stringify(row)).join('\n') + '\n');
   return transcript;
