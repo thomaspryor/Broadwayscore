@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9846",
   "planId": "a1bc23b8-4a99-46a0-b6da-792819be70d8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-25T23:12:18.865Z",
   "submitter": {
     "name": null,
@@ -51,5 +51,24 @@
         "description": "shows.json: galileo-2026.closingExtensions"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-25T23:23:47.436Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for galileo-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for galileo-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for galileo-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
