@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-25T13:21:59.116Z",
-  "processed": 202,
-  "failed": 115,
-  "successRate": "63.7%",
+  "updatedAt": "2026-12-25T13:54:11.651Z",
+  "processed": 253,
+  "failed": 125,
+  "successRate": "66.9%",
   "tierBreakdown": {
-    "playwright": 122,
+    "playwright": 159,
     "amp": 2,
     "browserbase": 8,
-    "directCookies": 3,
-    "scrapingdog": 18,
+    "directCookies": 4,
+    "scrapingdog": 20,
     "scrapingbee": 0,
     "brightdata": 6,
-    "archiveToday": 12,
-    "archive": 50
+    "archiveToday": 17,
+    "archive": 60
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 5,
   "recentActivity": [
     {
       "t": "2026-12-25T11:57:42.206Z",
@@ -88,6 +88,46 @@
     },
     {
       "t": "2026-12-25T12:56:07.661Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-25T13:28:44.548Z",
+      "event": "bb-session",
+      "session": "d08da022",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-25T13:29:40.194Z",
+      "event": "bb-session",
+      "session": "55915051",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-25T13:29:58.864Z",
+      "event": "bb-session",
+      "session": "936a10e0",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-25T13:29:59.352Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-25T13:30:44.026Z",
+      "event": "bb-session",
+      "session": "e37f1d65",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-25T13:32:22.564Z",
+      "event": "bb-session",
+      "session": "8dd24f6c",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-25T13:32:23.032Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
     }
