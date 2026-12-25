@@ -18,6 +18,10 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
+// processShow records registry availability even for synthetic rows. Pin that
+// answer here as in rebuild-row-cache-hot-inputs, independent of local data.
+const reads = require('../../scripts/lib/critic-registry-reads.js');
+reads._internal.setRaw({ _meta: {}, critics: {} });
 const lib = require('../../scripts/lib/rebuild-row-cache.js');
 const { snapshot, diff, apply, Uncacheable } = lib._internal;
 
@@ -142,6 +146,127 @@ test('on mode replays unchanged shows and rebuilds only the changed one, with th
     const full = runOnce(path.join(dir, 'unused.json'), 'off', ['a', 'b', 'c']);
     assert.deepEqual(inc.state, full.state);
   } finally { fs.rmSync(dir, RM); }
+});
+
+test('a broken cache rebuilds without quoting input in the log or job summary', () => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'rows.json');
+    // Node can include only the first ten characters in a parse error.
+    // Use a short marker so this check also catches truncated diagnostics.
+    fs.writeFileSync(cachePath, 'Q57CAN8 incomplete');
+    const retry = runOnce(cachePath, 'on', ['a', 'b']);
+    assert.deepEqual(retry.ran, ['a', 'b']);
+    assert.doesNotMatch(retry.cache.summary(), /Q57CAN8|rows\.json/);
+    assert.match(retry.cache.summary(), /no cache \(invalid JSON\)/);
+    const next = runOnce(cachePath, 'on', ['a', 'b']);
+    assert.deepEqual(next.ran, []);
+    assert.deepEqual(next.state, retry.state);
+  } finally { fs.rmSync(dir, RM); }
+});
+
+test('cache diagnostics distinguish a missing file from another read error without printing a path', () => {
+  const dir = tmp();
+  try {
+    for (const [cachePath, reason] of [
+      [path.join(dir, 'missing.json'), 'ENOENT'],
+      [path.join(dir, 'bad\0path.json'), 'read failed'],
+    ]) {
+      const cache = lib.createRowCache({ mode: 'on', cachePath });
+      cache.load('g');
+      assert.ok(cache.summary().includes(`no cache (${reason})`));
+      assert.ok(!cache.summary().includes(dir));
+    }
+  } finally { fs.rmSync(dir, RM); }
+});
+
+test('a temp name collision never overwrites another writer and gets a fresh name', (t) => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'rows.json');
+    const collision = `${cachePath}.${process.pid}.00000000.tmp`;
+    fs.writeFileSync(collision, 'other writer');
+    let calls = 0;
+    t.mock.method(require('node:crypto'), 'randomBytes', (n) => Buffer.alloc(n, calls++));
+    runOnce(cachePath, 'write', ['a']);
+    assert.equal(fs.readFileSync(collision, 'utf8'), 'other writer');
+    assert.ok(JSON.parse(fs.readFileSync(cachePath, 'utf8')).entries.a);
+    assert.equal(calls, 2);
+    const before = fs.readFileSync(cachePath);
+    calls = 0;
+    t.mock.method(require('node:crypto'), 'randomBytes', (n) => { calls++; return Buffer.alloc(n); });
+    assert.throws(() => runOnce(cachePath, 'write', ['b']), /Row cache write failed \(EEXIST\)/);
+    assert.equal(calls, 3);
+    assert.deepEqual(fs.readFileSync(cachePath), before);
+    assert.equal(fs.readFileSync(collision, 'utf8'), 'other writer');
+  } finally { fs.rmSync(dir, RM); }
+});
+
+test('cache write failures stay fatal but hide paths and remove only our temporary file', () => {
+  const dir = tmp();
+  try {
+    const target = path.join(dir, 'confidential');
+    fs.mkdirSync(target);
+    fs.writeFileSync(path.join(target, 'keep'), 'original');
+    for (const file of [target, path.join(target, 'keep', 'cache.json')]) {
+      assert.throws(() => runOnce(file, 'write', ['a']), (e) => {
+        assert.match(e.message, /^Row cache write failed/);
+        assert.ok(!e.stack.includes(dir) && !e.stack.includes('confidential'));
+        return true;
+      });
+    }
+    assert.deepEqual(fs.readdirSync(dir), ['confidential']);
+    assert.equal(fs.readFileSync(path.join(target, 'keep'), 'utf8'), 'original');
+  } finally { fs.rmSync(dir, RM); }
+});
+
+test('an interrupted write preserves the last complete cache and cleans up its own partial file', (t) => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'rows.json');
+    runOnce(cachePath, 'write', ['a']);
+    const before = fs.readFileSync(cachePath);
+    const write = fs.writeFileSync;
+    let failed = false;
+    t.mock.method(fs, 'writeFileSync', (file, bytes, ...rest) => {
+      if (typeof file !== 'number') return write(file, bytes, ...rest);
+      write(file, bytes.slice(0, 5));
+      failed = true;
+      throw Object.assign(new Error('private-canary'), { code: 'ENOSPC' });
+    });
+    assert.throws(() => runOnce(cachePath, 'write', ['b']), (e) => {
+      assert.match(e.message, /^Row cache write failed \(ENOSPC\)/);
+      assert.ok(!e.stack.includes('private-canary'));
+      return true;
+    });
+    assert.ok(failed);
+    assert.deepEqual(fs.readdirSync(dir), ['rows.json']);
+    assert.deepEqual(fs.readFileSync(cachePath), before);
+  } finally { fs.rmSync(dir, RM); }
+});
+
+test('a new or replaced row file is private even with a permissive umask', (t) => {
+  const dir = tmp();
+  const prior = process.umask(0o022);
+  try {
+    const cachePath = path.join(dir, 'rows.json');
+    const open = t.mock.method(fs, 'openSync');
+    runOnce(cachePath, 'on', ['a']);
+    // Windows does not expose POSIX mode bits. Verify both creation requests
+    // on every platform and the resulting permissions wherever supported.
+    if (process.platform !== 'win32') {
+      assert.equal(fs.statSync(cachePath).mode & 0o777, 0o600);
+      fs.chmodSync(cachePath, 0o644);
+    }
+    runOnce(cachePath, 'on', ['b']);
+    if (process.platform !== 'win32') assert.equal(fs.statSync(cachePath).mode & 0o777, 0o600);
+    const modes = open.mock.calls.filter(c => c.arguments[1] === 'wx').map(c => c.arguments[2]);
+    assert.deepEqual(modes, [0o600, 0o600]);
+    assert.ok(JSON.parse(fs.readFileSync(cachePath, 'utf8')).entries.b);
+  } finally {
+    process.umask(prior);
+    fs.rmSync(dir, RM);
+  }
 });
 
 test('a changed global key or a cache older than the max age discards every entry', () => {

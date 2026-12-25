@@ -368,7 +368,15 @@ function createRowCache(opts = {}) {
     const { key: globalKey, parts: globalParts } = keyOf(globalKeyIn);
     if (mode !== 'on') { loadReason = mode === 'write' ? 'write-only mode' : 'off'; return; }
     let raw;
-    try { raw = JSON.parse(fs.readFileSync(cachePath, 'utf8')); } catch (e) { loadReason = `no cache (${e.code || e.message})`; return; }
+    try {
+      raw = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+    } catch (e) {
+      // summary() reaches public CI logs. A parser error can quote private input.
+      const reason = e instanceof SyntaxError ? 'invalid JSON'
+        : e.code === 'ENOENT' ? 'ENOENT' : 'read failed';
+      loadReason = `no cache (${reason})`;
+      return;
+    }
     if (!raw || raw.format !== FORMAT) { loadReason = 'format changed'; return; }
     if (raw.globalKey !== globalKey) {
       const was = raw.globalParts || {};
@@ -500,12 +508,32 @@ function createRowCache(opts = {}) {
     // Replayed entries keep their original age, so maxAge forces a full rebuild.
     const bornAt = counts.replayed && loadedBornAt ? loadedBornAt : now();
     const out = { format: FORMAT, savedAt: now(), bornAt, globalKey, globalParts, manifest: buildManifest(files, dirs), entries: fresh };
-    fs.mkdirSync(path.dirname(cachePath), { recursive: true });
-    // Per-process temp name: two overlapping runs must never interleave writes into one file.
-    const tmp = `${cachePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(out));
-    fs.renameSync(tmp, cachePath);
-    return true;
+    let owned;
+    try {
+      fs.mkdirSync(path.dirname(cachePath), { recursive: true });
+      // Never truncate or clean up a different writer's file, even after a collision.
+      for (let attempt = 0; ; attempt++) {
+        const tmp = `${cachePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+        let fd;
+        try {
+          fd = fs.openSync(tmp, 'wx', 0o600);
+        } catch (e) {
+          if (e.code === 'EEXIST' && attempt < 2) continue;
+          throw e;
+        }
+        owned = tmp;
+        try { fs.writeFileSync(fd, JSON.stringify(out)); } finally { fs.closeSync(fd); }
+        fs.renameSync(tmp, cachePath);
+        return true;
+      }
+    } catch (e) {
+      if (owned) {
+        try { fs.unlinkSync(owned); } catch { /* Keep the original failure. */ }
+      }
+      // A failed save must still fail the run. Filesystem errors include private paths.
+      const code = ['EACCES', 'ENOENT', 'EEXIST', 'ENOSPC', 'EROFS', 'EIO', 'EPERM'].includes(e.code) ? ` (${e.code})` : '';
+      throw new Error(`Row cache write failed${code}`);
+    }
   }
 
   function summary() {
