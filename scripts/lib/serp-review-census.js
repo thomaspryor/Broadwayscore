@@ -298,11 +298,14 @@ function censusCooldownHoursFor(show, now = Date.now()) {
  * resolver, and url-discovery never caches an answer with unresolved tokens,
  * so that job would lose its 24h cache and re-pay queries.
  * Kill switch for the resolver: SERP_OPAQUE_RESOLVE=0.
- * @param {{dateRange?: object|null, page?: number, geo?: string}} opts
+ * The resolver is throttled after ~3 links, so it alone did not bring recall back
+ * (CI run 51497151499: 2 resolved, 73 dropped). Pass `hiddenRows: []` to also get
+ * the dropped rows; census-hidden-match.js recognises known reviews among them.
+ * @param {{dateRange?: object|null, page?: number, geo?: string, hiddenRows?: Array}} opts
  * @returns {object} serpQuery options
  */
-function censusSerpOptions({ dateRange = null, page = 0, geo } = {}) {
-  return { dateRange, page, ...(geo ? { geo } : {}), preferSpeed: false, resolveOpaque: true };
+function censusSerpOptions({ dateRange = null, page = 0, geo, hiddenRows } = {}) {
+  return { dateRange, page, ...(geo ? { geo } : {}), ...(hiddenRows ? { hiddenRows } : {}), preferSpeed: false, resolveOpaque: true };
 }
 
 module.exports = {

@@ -469,6 +469,12 @@ function noteHiddenSite(list, displayedLink) {
   const m = list && String(displayedLink || '').match(/^(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?=$|[\s/›])/i);
   if (m) list.push(`https://${m[1].toLowerCase()}/`);
 }
+// BRO-8829: the same dropped rows, whole (title, snippet, breadcrumb), for a caller that can recognise a page
+// it already knows from them (census-hidden-match.js). Passed as `hiddenRows: []`; never holds a URL.
+function noteHidden(attempt, r) {
+  noteHiddenSite(attempt.hiddenSites, r.displayed_link);
+  if (attempt.hiddenRows) attempt.hiddenRows.push({ title: r.title || '', snippet: r.description || r.snippet || '', displayed_link: r.displayed_link || '' });
+}
 
 // `attempt.ran` is set once a request is actually sent, so a caller can tell
 // "Scrapingdog missed" from "Scrapingdog was skipped" (breaker, quota, cap).
@@ -563,7 +569,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
         if (!resolved) {
           const token = r.link || r.url || r.redirect_link || '';
           if (callAttempt.resolveOpaque && token) rows.push({ ...base, url: token, displayed_link: r.displayed_link || '', _token: true });
-          else { callAttempt.opaque = (callAttempt.opaque || 0) + 1; noteHiddenSite(callAttempt.hiddenSites, r.displayed_link); }
+          else { callAttempt.opaque = (callAttempt.opaque || 0) + 1; noteHidden(callAttempt, r); }
           continue;
         }
         if (resolved.url !== (r.link || r.url)) callAttempt.recovered = (callAttempt.recovered || 0) + 1;
@@ -578,7 +584,7 @@ async function _serpViaScrapingdog(query, log, dateRange, geo, preferSpeed, page
       }
       const out = [];
       for (const x of rows) {
-        if (x._token && !x.tokenResolved) { callAttempt.opaque = (callAttempt.opaque || 0) + 1; noteHiddenSite(callAttempt.hiddenSites, x.displayed_link); continue; }
+        if (x._token && !x.tokenResolved) { callAttempt.opaque = (callAttempt.opaque || 0) + 1; noteHidden(callAttempt, x); continue; }
         const { _token, displayed_link, ...row } = x; // eslint-disable-line no-unused-vars
         out.push(row);
       }
@@ -1038,14 +1044,14 @@ function _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, 
     negativeCacheTtlMs || null, page || 0, chainOpts && chainOpts.secondOpinion === false ? 0 : 1,
     // Every chainOpts field that changes the answer must be in the key (resolveOpaque returns more rows; the negative
     // store picks gather vs poller). A new chainOpts field needs adding here too.
-    !!(chainOpts && chainOpts.resolveOpaque), !!(chainOpts && chainOpts.hiddenSites), _storeId(chainOpts && chainOpts.negativeCacheStore),
+    !!(chainOpts && chainOpts.resolveOpaque), !!(chainOpts && chainOpts.hiddenSites), !!(chainOpts && chainOpts.hiddenRows), _storeId(chainOpts && chainOpts.negativeCacheStore),
     // The live chain reads the spend-tagged show (market gates, press-window guard), so answers never cross shows.
     currentSpendShowId() || null]);
 }
 async function _serpWithChain(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative = true, negativeCacheTtlMs = null, page = 0, chainOpts = {}) {
   const run = () => _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
-  // hiddenSites is filled as a side effect, which a replayed answer cannot do.
-  if (!_runMemoActive() || (chainOpts && chainOpts.hiddenSites)) return run();
+  // hiddenSites / hiddenRows are filled as a side effect, which a replayed answer cannot do.
+  if (!_runMemoActive() || (chainOpts && (chainOpts.hiddenSites || chainOpts.hiddenRows))) return run();
   const key = _runMemoKey(query, dateRange, preferSpeed, geoOverride, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, chainOpts);
   const now = Date.now();
   for (const [k, v] of _runMemo) if (now - v.at > RUN_MEMO_TTL_MS) _runMemo.delete(k);
@@ -1109,6 +1115,8 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
     ...(_marketSkips.size ? { nosb: '1' } : {}),
     // BRO-8721: answers with resolved tokens hold more results; keep them apart.
     ...(_resolveOpaque ? { ro: '1' } : {}),
+    // BRO-8829: an entry written without hidden rows must not answer a caller that counts them.
+    ...(chainOpts && chainOpts.hiddenRows ? { hr: '1' } : {}),
     dateMin: dateRange ? dateRange.dateMin.toISOString().split('T')[0] : '',
     dateMax: dateRange ? _weeklyBucket(dateRange.dateMax) : '',
     // Page MUST be part of the key or page 2/3 of a paginated sweep returns
@@ -1131,6 +1139,7 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
   if (cached && !_cachedEmptyStale && !_cachedAllOpaque && !_cachedOffDomainStale) {
     log(`    📦 SERP cache hit: "${query.slice(0, 60)}..."`);
     if (chainOpts && chainOpts.hiddenSites) chainOpts.hiddenSites.push(...(cached.hiddenSites || []));
+    if (chainOpts && chainOpts.hiddenRows) chainOpts.hiddenRows.push(...(cached.hiddenRows || []));
     return { results: _cachedClean ? _cachedClean.results : cached.results, provider: `${cached.provider}-cached` };
   }
 
@@ -1191,9 +1200,10 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
   let _sdClean = false;
   // BRO-6867: Scrapingdog's request went out and came back (any readable shape).
   let _sdAnswered = false;
+  const _hiddenRows = (chainOpts && chainOpts.hiddenRows) || null;
   if (USE_SCRAPINGDOG && SCRAPINGDOG_API_KEY && !_skips.has('scrapingdog')) {
     const _hiddenSites = (chainOpts && chainOpts.hiddenSites) || null;
-    let sdAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites };
+    let sdAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites, hiddenRows: _hiddenRows ? [] : null };
     let sdResults = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, sdAttempt);
     // BRO-7531: one same-vendor re-ask (5 credits, same yield as a first ask) in
     // two cases. (1) Scrapingdog ignored the site: filter (roughly 1 ask in 3)
@@ -1206,7 +1216,7 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
     const _reaskEmpty = !_reaskIgnored && shouldReaskEmptyWithoutSecondOpinion(sdResults, emptyAuthoritative, secondOpinion, sdAttempt.opaque);
     if (_reaskIgnored || _reaskEmpty) {
       const why = _reaskIgnored ? 'site: filter was ignored (all results off-domain)' : '0 results and no second opinion for this market';
-      const reAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites };
+      const reAttempt = { resolveOpaque: _resolveOpaque, hiddenSites: _hiddenSites, hiddenRows: _hiddenRows ? [] : null };
       const again = await _serpViaScrapingdog(query, log, dateRange, resolvedGeo, preferSpeed, page, reAttempt);
       if (preferReaskAnswer(query, again, domainMatchesExpected)) {
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask returned ${_reaskIgnored ? 'on-domain ' : ''}results`);
@@ -1217,12 +1227,14 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
         log(`    ↻ Scrapingdog SERP: ${why} — re-ask ${again === null ? 'failed' : again.length === 0 ? 'came back empty' : 'was off-domain again'}, keeping the first answer`);
       }
     }
+    // Only the kept answer's hidden rows, so a re-ask is not counted twice.
+    if (_hiddenRows) _hiddenRows.push(...sdAttempt.hiddenRows);
     // Relevant results Scrapingdog hid behind unresolved tokens: the chain's
     // answer is incomplete whichever provider ends up answering (no cache).
     _unresolvedWorth += sdAttempt.unresolvedWorth || 0;
     if (sdResults && sdResults.length > 0) {
       if (!_offDomainOnly(sdResults)) {
-        if (!(sdAttempt.unresolvedWorth > 0)) _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog', ...(_hiddenSites && _hiddenSites.length ? { hiddenSites: _hiddenSites } : {}) });
+        if (!(sdAttempt.unresolvedWorth > 0)) _serpCache.set(query, cacheOpts, { results: sdResults, provider: 'scrapingdog', ...(_hiddenSites && _hiddenSites.length ? { hiddenSites: _hiddenSites } : {}), ...(_hiddenRows && _hiddenRows.length ? { hiddenRows: _hiddenRows } : {}) });
         return { results: sdResults, provider: 'scrapingdog' };
       }
       if (!shouldEscalateOffDomainAnswer(true, emptyAuthoritative, secondOpinion)) {
@@ -1372,7 +1384,7 @@ async function _serpWithChainLive(query, scrapingBeeKey, brightDataKey, log, dat
     && !(_pressWindowEmptyGuard && results.length === 0) // BRO-9733
     && !(_chainTruncated && results.length === 0);
   if (shouldCache) {
-    _serpCache.set(query, cacheOpts, { results, provider });
+    _serpCache.set(query, cacheOpts, { results, provider, ...(_hiddenRows && _hiddenRows.length ? { hiddenRows: _hiddenRows } : {}) });
   } else if (
     negativeCacheTtlMs
     && results !== null
@@ -2220,6 +2232,7 @@ function hasSerpProvider(opts = {}) {
  * @param {boolean} [options.emptyAuthoritative] - Default true. Set false when "no results yet" may mean "not published yet" (see shouldAcceptEmptyScrapingdogSerp).
  * @param {number|null} [options.negativeCacheTtlMs] - Opt-in short negative-result cache for emptyAuthoritative:false callers (T11 — see scripts/lib/serp-negative-cache-policy.js). Default null (no negative caching, existing behavior).
  * @param {boolean} [options.secondOpinion] - Default true. Set false (with emptyAuthoritative:false) to accept a clean Scrapingdog empty for this call without re-asking ScrapingBee/Bright Data; the empty is still never written to the 24h cache. Policy: scripts/lib/serp-second-opinion-policy.js (BRO-7531).
+ * @param {Array} [options.hiddenRows] - BRO-8829: caller's array, filled with {title, snippet, displayed_link} for each result whose link the provider hid.
  * @returns {Array<{url: string, title: string}>|null} organic results, or null if all providers unavailable
  */
 async function serpQuery(query, options = {}) {
@@ -2249,7 +2262,7 @@ async function serpQuery(query, options = {}) {
     return null;
   }
 
-  const { results } = await _serpWithChain(query, sbKey, bdKey, log, dateRange, preferSpeed, geo, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, { secondOpinion: options.secondOpinion !== false, resolveOpaque: options.resolveOpaque === true, hiddenSites: Array.isArray(options.hiddenSites) ? options.hiddenSites : null });
+  const { results } = await _serpWithChain(query, sbKey, bdKey, log, dateRange, preferSpeed, geo, skipProviders, emptyAuthoritative, negativeCacheTtlMs, page, { secondOpinion: options.secondOpinion !== false, resolveOpaque: options.resolveOpaque === true, hiddenSites: Array.isArray(options.hiddenSites) ? options.hiddenSites : null, hiddenRows: Array.isArray(options.hiddenRows) ? options.hiddenRows : null });
   if (!results) return null;
 
   return results.slice(0, nbResults);
