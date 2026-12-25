@@ -2817,6 +2817,7 @@ on:
       # BRO-4815: salvage of landed untracked-notes-only worktrees (lib + colocated test).
       - 'scripts/lib/worktree-gc-salvage.js'
       - 'scripts/check-mac-disk-free.js' # BRO-9627: scripts/lib/low-disk-card.test.mjs requires it
+      - 'scripts/check-app-parity-resolved.js' # BRO-9661: scripts/lib/app-parity-card.test.mjs runs it
       - 'tests/unit/worktree-gc-salvage.test.mjs'
       # The GC lock test had NO paths entry and no run step, so it ran in ZERO
       # CI. It guards the mutual exclusion that stops two GCs deleting
