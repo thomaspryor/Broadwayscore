@@ -46,6 +46,7 @@ const VENUE_ALIASES = {
   'Gielgud Theatre': {
     region: 'london',
     aliases: ['Globe Theatre'],
+    reusedNames: ['Globe Theatre'], // today it means Shakespeare's Globe
     note: 'Renamed Oct 1994 for John Gielgud\'s 90th birthday (to avoid confusion with Shakespeare\'s Globe).',
   },
   'Gillian Lynne Theatre': {
@@ -430,6 +431,18 @@ function otherVenueNames(venue, market) {
   return [hit[0], ...hit[1].aliases].filter((x) => _normalize(x) !== n);
 }
 
+/**
+ * otherVenueNames minus names that now mean a different house ("Globe Theatre" was the Gielgud until 1994 and is
+ * Shakespeare's Globe today). For matching a headline to a production, where a reused name proves nothing (BRO-8695).
+ */
+function unambiguousVenueNames(venue, market) {
+  const hit = _entryForAnyName(venue, market);
+  if (!hit) return [];
+  const reused = new Set((hit[1].reusedNames || []).map(_normalize));
+  if (reused.has(_normalize(venue))) return [];
+  return otherVenueNames(venue, market).filter((x) => !reused.has(_normalize(x)));
+}
+
 function _normalize(s) {
   // foldDiacritics so an accented rendering of a venue ("Théâtre Royal") still
   // resolves to its ASCII canonical/alias entry. Task #648.
@@ -446,6 +459,7 @@ module.exports = {
   hasAliases,
   buildVenueContext,
   otherVenueNames,
+  unambiguousVenueNames,
   PARENT_BUILDINGS,
   parentBuildingOf,
   stagesOfBuilding,

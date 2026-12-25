@@ -1034,8 +1034,12 @@ function configFeedUrls(config) {
 // backdates posts. Those items are tagged pastLookback: decideFiling files them only to a show already running on that
 // date. Per outlet on purpose: a 45-day read of all 98 feeds mostly added wrong matches (one Coventry A Christmas Carol
 // filed to four US productions).
+function outletCutoff(config, cutoff, now = Date.now()) {
+  const own = config && config.lookbackDays ? new Date(now - config.lookbackDays * 24 * 60 * 60 * 1000) : cutoff;
+  return own < cutoff ? own : cutoff;
+}
 function rssItemsInWindow(xml, config, cutoff, now = Date.now()) {
-  const own = config.lookbackDays ? new Date(now - config.lookbackDays * 24 * 60 * 60 * 1000) : cutoff;
+  const own = outletCutoff(config, cutoff, now);
   if (own >= cutoff) return parseRssFeed(xml, cutoff);
   const fresh = new Set(parseRssFeed(xml, cutoff).map(i => i.url));
   return parseRssFeed(xml, own).map(i => (fresh.has(i.url) ? i : { ...i, pastLookback: true }));
@@ -1074,7 +1078,7 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
       const exml = await fetchXmlWithProxyRetry(extra, 'rss', looksLikeFeed, { proxyRetry: proxyRetry && !noPaid });
       const have = new Set(items.map(i => i.url));
       const tag = (i) => (cfg.reviewsOnly === config.reviewsOnly ? i : { ...i, notReviewsOnly: !cfg.reviewsOnly });
-      items = items.concat(applyRssFilters(parseRssFeed(exml, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
+      items = items.concat(applyRssFilters(rssItemsInWindow(exml, cfg, cutoff), cfg).filter(i => !have.has(i.url)).map(tag));
       if (health) extraMatching.push(...applyRssFilters(parseRssFeed(exml, new Date(0)), cfg));
       healthXml += '\n' + exml;
       // A deep page never rescues a dead primary: the newest posts live only on the primary (BRO-8828).
@@ -1732,6 +1736,8 @@ async function main() {
     const critics = articles.some(a => a.unlabeled) ? outletCritics(allReviews, outletId) : new Set();
 
     const outletCfg = WP_API_CONFIG[outletId] || OUTLET_STRATEGY_CONFIG[outletId] || {};
+    // BRO-8695: an outlet read further back also needs the shows that closed since (page-checked like any closed show).
+    const outletPool = outletCfg.lookbackDays && !win ? ow.dailyFeedPool(activeShows, allShows, outletCutoff(outletCfg, cutoff), { market: opts.market }) : feedPool;
     for (const article of articles) {
       const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus } = article;
       const fromFeed = !viaSerp && !itemViaSerp;
@@ -1739,7 +1745,7 @@ async function main() {
       const { censusDry, itemDry } = censusListing.censusItemMode({ viaCensus, censusWrite, dryRun: opts.dryRun, added: censusStats.added, maxAdds: CENSUS_MAX_ADDS });
       // The filing decision is scripts/lib/outlet-item-filing.js; this loop owns the budgets, caches and writes.
       const { matchedShows, stubDate } = await decideFiling(article, {
-        outletId, outletCfg, win, activeShows, lateShows, feedPool, censusShows, liveShows, announcedShows, allShows, outletMarkets, outletHomeMarkets, critics, viaSerp,
+        outletId, outletCfg, win, activeShows, lateShows, feedPool: outletPool, censusShows, liveShows, announcedShows, allShows, outletMarkets, outletHomeMarkets, critics, viaSerp,
         skipCandidate: (showId) => skipFilingCandidate({ showId, outletId, url, unconfirmedCache: censusDry ? null : unconfirmedCache }),
         confirm: (u, candidates, { lateOnly, ...o }) => {
           const { stats, maxFetches } = pageBudgetFor({ viaCensus, lateOnly }, {
@@ -1934,7 +1940,7 @@ if (require.main === module) {
 
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
-  rssItemsInWindow, // BRO-8695
+  rssItemsInWindow, outletCutoff, // BRO-8695
   unlabeledFeedItems, // BRO-8125
   LBB_NOT_REVIEW_HEADLINE, // BRO-9215
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
