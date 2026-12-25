@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-we-2223-d",
   "planId": "71966540-72e7-4ca0-9f83-46d3e44cf0d7",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T21:51:42.292Z",
   "submitter": {
     "name": null,
@@ -71,5 +71,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-25T04:38:01.368Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added next-to-normal-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-mirror-off-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
