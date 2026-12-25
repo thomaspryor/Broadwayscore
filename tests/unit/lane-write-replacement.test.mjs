@@ -12,6 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { realNowMs } from '../helpers/clock-shift.mjs';
 
 const require = createRequire(import.meta.url);
 const yaml = require('js-yaml');
@@ -35,7 +36,7 @@ function makeGroup() {
   let running = null;
   let pending = null;
   let id = 100;
-  let clock = Date.now() - 5 * 60 * 1000; // the CLI reads the real clock
+  let clock = realNowMs() - 5 * 60 * 1000; // the CLI runs in a child process on the real clock
   return {
     runs,
     now: () => clock,

@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { realNowMs } from '../helpers/clock-shift.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = path.join(ROOT, 'scripts', 'codex', 'ensure-cli.sh');
@@ -63,7 +64,7 @@ test('the two review skills are in scope (guard is not vacuous)', () => {
 // login-expiry check against the real scripts/lib/codex-runner.js, runs the real node.
 const REAL_NODE = process.execPath;
 const jwt = (expSec) => `x.${Buffer.from(JSON.stringify({ exp: expSec })).toString('base64url')}.y`;
-const authFixture = (minutesLeft) => JSON.stringify({ tokens: { access_token: jwt(Math.floor(Date.now() / 1000) + minutesLeft * 60) } });
+const authFixture = (minutesLeft) => JSON.stringify({ tokens: { access_token: jwt(Math.floor(realNowMs() / 1000) + minutesLeft * 60) } });
 
 function sandbox({ codexVersion, npmOk = true, restore = 'ok', storedMinutesLeft = 600 }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ensure-cli-'));

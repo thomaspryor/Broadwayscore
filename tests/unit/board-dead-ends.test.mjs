@@ -97,3 +97,15 @@ test('time-bomb audit: a finding needs both shifted runs to fail, and an unusabl
   assert.equal(keepConfirmed(cands, { ...run, sawTap: false }).length, 2);
   assert.equal(keepConfirmed(cands, { ...run, totals: {} }).length, 2);
 });
+
+test('time-bomb audit: the confirming run puts a node child on the same clock as its test', () => {
+  const { runSuite } = require('../../scripts/audit-time-bomb-tests.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clockchild-'));
+  try {
+    const f = path.join(dir, 'child.test.mjs');
+    fs.writeFileSync(f, `import { test } from 'node:test'; import assert from 'node:assert/strict'; import { execFileSync } from 'node:child_process';
+test('child agrees', () => { assert.ok(Math.abs(Date.now() - Number(execFileSync('node', ['-e', 'console.log(Date.now())']))) < 60000); });`);
+    assert.equal(runSuite(process.execPath, [], [f], 45).totals.fail, 1, 'the plain shifted run flags it');
+    assert.equal(runSuite(process.execPath, [], [f], 45, { fileTimes: true }).totals.fail, 0, 'the confirming run clears it');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

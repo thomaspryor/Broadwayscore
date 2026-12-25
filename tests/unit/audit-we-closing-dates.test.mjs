@@ -70,7 +70,7 @@ test('extractWestEndClosingDate: "extended until" beats an earlier "until" menti
     <p>Booking until 15 October 2026.</p>
     <p>Now extended until 27 December 2026 by popular demand!</p>
   `;
-  const r = extractWestEndClosingDate(html, 'Stranger Things: The First Shadow');
+  const r = extractWestEndClosingDate(html, 'Stranger Things: The First Shadow', new Date('2026-09-15T00:00:00Z'));
   assert.equal(r.date, '2026-12-27');
 });
 

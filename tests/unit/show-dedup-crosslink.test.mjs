@@ -162,15 +162,17 @@ test('distinctFrom: concurrent sibling productions at one venue (family panto vs
   // "Dick Whittington: Adults Only" side by side (Nov 2026 – Jan 2027). Neither
   // is a transfer or a prior run of the other, so transferOf/priorRuns cannot
   // describe the pair; without a link the same-venue similar-title rule flags it.
+  // Dates are relative: the rule only applies while both runs are still on.
+  const inDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
   const family = {
     id: 'dick-whittington-and-his-cat-off-west-end-2026', slug: 'dick-whittington-and-his-cat-off-west-end-2026',
     title: 'Dick Whittington and His Cat', venue: "King's Head Theatre", category: 'off-west-end', type: 'musical',
-    previewsStartDate: '2026-11-22', openingDate: '2026-11-29', closingDate: '2027-01-03', status: 'upcoming',
+    previewsStartDate: inDays(1), openingDate: inDays(8), closingDate: inDays(43), status: 'upcoming',
   };
   const adults = {
     id: 'dick-whittington-adults-only-off-west-end-2026', slug: 'dick-whittington-adults-only-off-west-end-2026',
     title: 'Dick Whittington: Adults Only', venue: "King's Head Theatre", category: 'off-west-end', type: 'musical',
-    previewsStartDate: '2026-11-26', openingDate: '2026-11-27', closingDate: '2027-01-02', status: 'upcoming',
+    previewsStartDate: inDays(5), openingDate: inDays(6), closingDate: inDays(42), status: 'upcoming',
   };
   const unlinked = checkForDuplicate(adults, [family]);
   assert.equal(unlinked.isDuplicate, true, 'without a link the same-venue rule flags the pair');

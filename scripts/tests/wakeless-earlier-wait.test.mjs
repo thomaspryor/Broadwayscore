@@ -17,6 +17,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
 import { randomUUID } from 'node:crypto';
+import { realNowMs } from '../../tests/helpers/clock-shift.mjs'; // the hook runs on the real clock
 
 const HOOK = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..', '.claude', 'hooks', 'verify-edits.sh');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'wakeless-bro8335-'));
@@ -128,7 +129,7 @@ test('BRO-8335: a live wait that completed (task-notification) does not count', 
 
 function monitor(minutesAgo, expiresMin = 30) {
   return { name: 'Monitor', input: { command: 'until false; do sleep 5; done', description: 'wait', timeout_ms: expiresMin * 60000 },
-    ts: new Date(Date.now() - minutesAgo * 60000).toISOString(),
+    ts: new Date(realNowMs() - minutesAgo * 60000).toISOString(),
     result: `Monitor started (task bmon8335x, expires in ${expiresMin}m unless the source ends first; you get one notice at expiry).` };
 }
 

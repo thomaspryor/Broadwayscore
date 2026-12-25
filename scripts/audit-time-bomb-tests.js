@@ -112,8 +112,9 @@
  * FILE TIMES (BRO-9895). Shifting only Date makes every file look N days old, which
  * reads as a time bomb but is not one. Each candidate therefore runs again with file
  * times moved too (clock-shift.mjs) and is reported only if it still fails; the ones
- * that pass are listed as "file times only", never dropped in silence. A test that
- * compares its own clock with a spawned child's still needs the marker above.
+ * that pass are listed as "file times only", never dropped in silence. That second run
+ * also shifts any node child the test spawns (NODE_OPTIONS). A bash, jq or python child
+ * stays on the real clock: stamp what it reads from realNowMs() (clock-shift.mjs).
  */
 
 const { spawnSync } = require('child_process');
@@ -336,6 +337,8 @@ function runSuite(command, baseArgs, files, shiftDays, { fileTimes = false } = {
   delete env.NODE_TEST_CONTEXT;
   env.BSC_CLOCK_SHIFT_DAYS = String(shiftDays || 0);
   env.BSC_CLOCK_SHIFT_FILES = fileTimes ? '1' : '0';
+  // A node child the test spawns must be on the same clock as the test, or a stamp made "now" looks N days off to it.
+  if (shiftDays && fileTimes) env.NODE_OPTIONS = `${env.NODE_OPTIONS || ''} --import ${PRELOAD}`.trim();
   // Matches test.yml: keeps unit fixtures out of the committed prod
   // stage-latency telemetry.
   env.BSC_STAGE_LATENCY_MUTE = '1';
@@ -602,7 +605,7 @@ async function main() {
 
 // Exported for tests/unit/audit-time-bomb-test-exemption.test.mjs; main() only
 // runs when invoked as a CLI (requiring it only resolves the tsx path).
-module.exports = { readExemptFiles, readExemptTests, exemptionReason, keepConfirmed, EXEMPT_MARKER, EXEMPT_TEST_MARKER };
+module.exports = { runSuite, readExemptFiles, readExemptTests, exemptionReason, keepConfirmed, EXEMPT_MARKER, EXEMPT_TEST_MARKER };
 
 if (require.main === module) {
   main().catch((err) => {

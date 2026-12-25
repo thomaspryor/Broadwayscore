@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { realNowMs } from '../helpers/clock-shift.mjs';
 
 const require = createRequire(import.meta.url);
 const hold = require('../../scripts/lib/land-press-window.js');
@@ -254,7 +255,7 @@ esac
   fs.rmSync(dir, { recursive: true, force: true });
   return { r, calls };
 }
-const nowMs = () => Date.now();
+const nowMs = () => realNowMs(); // the admit step runs in bash, on the real clock
 const created = (calls) => calls.filter((c) => c.includes('-X POST') && c.includes('git/refs'));
 const deleted = (calls) => calls.filter((c) => c.includes('-X DELETE')).map((c) => c.split('git/')[1]);
 const cancelled = (calls) => calls.some((c) => c.includes('/cancel'));

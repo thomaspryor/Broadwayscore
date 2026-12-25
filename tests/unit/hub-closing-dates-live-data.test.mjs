@@ -1,6 +1,7 @@
 // LIVE-DATA-LANE: reads data/shows.json (untracked core data). Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 // BRO-7239 class guard: every launched-hub show with a closingDate must say where it came from,
 // and an open hub show may not carry a sourced closing date that has already passed.
+// timebomb-audit-exempt-test: open hub shows are not past a sourced closing date | live data: the daily closer keeps these current, so a shifted clock always finds runs that will have closed by then
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
