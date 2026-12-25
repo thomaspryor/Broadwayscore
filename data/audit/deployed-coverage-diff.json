@@ -1,64 +1,13 @@
 {
-  "generatedAt": "2026-12-25T22:28:09.349Z",
+  "generatedAt": "2026-12-25T23:46:33.190Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 357,
-  "clean": 354,
-  "defective": 3,
-  "byType": {
-    "score-drift": 3
-  },
-  "shows": [
-    {
-      "showId": "the-secret-garden-regional-2026",
-      "title": "The Secret Garden",
-      "openingDate": "2026-12-11",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 88.66 vs local 90.32 (Δ1.66)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 7,
-      "deployedCount": 8,
-      "firstDefectAt": "2026-12-25T22:28:00.450Z"
-    },
-    {
-      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-11-21",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 71.26 vs local 70.27 (Δ0.99)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 20,
-      "deployedCount": 21,
-      "firstDefectAt": "2026-12-25T22:28:00.450Z"
-    },
-    {
-      "showId": "anything-goes-regional-2026",
-      "title": "Anything Goes",
-      "openingDate": "2026-11-19",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 84.13 vs local 86.56 (Δ2.43)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 3,
-      "deployedCount": 3,
-      "firstDefectAt": "2026-12-25T22:28:00.450Z"
-    }
-  ],
+  "clean": 357,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

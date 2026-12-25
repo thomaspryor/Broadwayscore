@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T22:28:34.244Z",
+  "generatedAt": "2026-12-25T23:46:45.150Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -43,10 +43,6 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -71,10 +67,19 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1283,
-  "matchedGaps": 1,
+  "itemsScanned": 1269,
+  "matchedGaps": 2,
   "possibleGaps": 1,
   "gaps": [
+    {
+      "showId": "fly-you-fools-off-broadway-2026",
+      "title": "Fly, You Fools!",
+      "level": "matched",
+      "outletId": "adriandimanlig",
+      "url": "https://www.adriandimanlig.com/viewpoints-parody-reins-at-soho-playhouse-recent-cutbacks-fly-you-fools-and-kevin-as-well-as-awkward-prods-the-very-gay-christmas-prince/",
+      "headline": "VIEWPOINTS – Parody reins at SoHo Playhouse: Recent Cutbacks’ FLY, YOU FOOLS! and KEVIN!!!!!, as well as Awkward Prods’ THE (VERY GAY) CHRISTMAS PRINCE",
+      "publishDate": "2026-12-25"
+    },
     {
       "showId": "fly-you-fools-off-broadway-2026",
       "title": "Fly, You Fools!",
