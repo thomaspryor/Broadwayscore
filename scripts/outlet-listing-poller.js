@@ -634,7 +634,7 @@ const WP_API_CONFIG = {
   // to filter on: every match is checked on the page.
   openingnight: {
     apiBase: 'https://openingnight.online/wp-json/wp/v2/posts',
-    params: 'categories=28,31,590,609&per_page=50&orderby=date&order=desc&_fields=link,date,title',
+    params: 'categories=28,31,590,609&per_page=100&orderby=date&order=desc&_fields=link,date,title',
     reviewsOnly: true,
     pageConfirmAll: true,
   },
