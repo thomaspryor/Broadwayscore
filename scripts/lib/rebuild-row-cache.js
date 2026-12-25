@@ -314,6 +314,25 @@ function modeFromEnv(env = process.env) {
   return 'off';
 }
 
+// Reserve a fresh private file. A collision always selects a new name,
+// never an attempt to take over or clean up an existing writer's path.
+function reserveCacheFile(cachePath) {
+  for (let attempt = 0; ; attempt++) {
+    const file = `${cachePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    try {
+      return { file, fd: fs.openSync(file, 'wx', 0o600) };
+    } catch (e) {
+      if (e.code !== 'EEXIST' || attempt >= 2) throw e;
+    }
+  }
+}
+
+function stillOwnsFile(file, identity) {
+  if (!identity) return false;
+  const current = fs.lstatSync(file, { bigint: true });
+  return current.isFile() && current.dev === identity.dev && current.ino === identity.ino;
+}
+
 function createRowCache(opts = {}) {
   const mode = opts.mode || modeFromEnv(opts.env);
   const cachePath = opts.cachePath || process.env.REBUILD_ROW_CACHE_PATH || DEFAULT_PATH;
@@ -508,27 +527,22 @@ function createRowCache(opts = {}) {
     // Replayed entries keep their original age, so maxAge forces a full rebuild.
     const bornAt = counts.replayed && loadedBornAt ? loadedBornAt : now();
     const out = { format: FORMAT, savedAt: now(), bornAt, globalKey, globalParts, manifest: buildManifest(files, dirs), entries: fresh };
-    let owned;
+    let tmp, identity;
     try {
       fs.mkdirSync(path.dirname(cachePath), { recursive: true });
-      // Never truncate or clean up a different writer's file, even after a collision.
-      for (let attempt = 0; ; attempt++) {
-        const tmp = `${cachePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-        let fd;
-        try {
-          fd = fs.openSync(tmp, 'wx', 0o600);
-        } catch (e) {
-          if (e.code === 'EEXIST' && attempt < 2) continue;
-          throw e;
-        }
-        owned = tmp;
-        try { fs.writeFileSync(fd, JSON.stringify(out)); } finally { fs.closeSync(fd); }
-        fs.renameSync(tmp, cachePath);
-        return true;
-      }
+      tmp = reserveCacheFile(cachePath);
+      try {
+        identity = fs.fstatSync(tmp.fd, { bigint: true });
+        fs.writeFileSync(tmp.fd, JSON.stringify(out));
+      } finally { fs.closeSync(tmp.fd); }
+      if (!stillOwnsFile(tmp.file, identity)) throw new Error('Temporary file changed');
+      fs.renameSync(tmp.file, cachePath);
+      return true;
     } catch (e) {
-      if (owned) {
-        try { fs.unlinkSync(owned); } catch { /* Keep the original failure. */ }
+      if (tmp) {
+        try {
+          if (stillOwnsFile(tmp.file, identity)) fs.unlinkSync(tmp.file);
+        } catch { /* Keep the original failure. */ }
       }
       // A failed save must still fail the run. Filesystem errors include private paths.
       const code = ['EACCES', 'ENOENT', 'EEXIST', 'ENOSPC', 'EROFS', 'EIO', 'EPERM'].includes(e.code) ? ` (${e.code})` : '';

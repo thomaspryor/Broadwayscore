@@ -245,6 +245,34 @@ test('an interrupted write preserves the last complete cache and cleans up its o
   } finally { fs.rmSync(dir, RM); }
 });
 
+test('a replaced temporary file is neither published nor removed by the original writer', (t) => {
+  const dir = tmp();
+  try {
+    const cachePath = path.join(dir, 'rows.json');
+    runOnce(cachePath, 'write', ['a']);
+    const before = fs.readFileSync(cachePath);
+    const close = fs.closeSync;
+    const open = fs.openSync;
+    let pending, tmp;
+    t.mock.method(fs, 'openSync', (file, flags, ...rest) => {
+      const fd = open(file, flags, ...rest);
+      if (flags === 'wx') { pending = fd; tmp = file; }
+      return fd;
+    });
+    t.mock.method(fs, 'closeSync', (fd) => {
+      close(fd);
+      if (fd === pending) {
+        pending = undefined;
+        fs.renameSync(tmp, tmp + '.saved');
+        fs.writeFileSync(tmp, 'other writer');
+      }
+    });
+    assert.throws(() => runOnce(cachePath, 'write', ['b']), /^Error: Row cache write failed/);
+    assert.deepEqual(fs.readFileSync(cachePath), before);
+    assert.equal(fs.readFileSync(tmp, 'utf8'), 'other writer');
+  } finally { fs.rmSync(dir, RM); }
+});
+
 test('a new or replaced row file is private even with a permissive umask', (t) => {
   const dir = tmp();
   const prior = process.umask(0o022);
