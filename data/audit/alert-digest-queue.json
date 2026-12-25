@@ -312,5 +312,19 @@
       }
     ],
     "queuedAt": "2026-12-25T18:18:52.715Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-9898",
+    "title": "Watchdog parked #linear:BRO-9898 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Catalogue gaps: New York shows reviewed by tracked outlets that we do not list\" was claimed for redispatch at 2026-12-25T18:20:26.514Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-9898), then re-arm with node scripts/linear-next.js --id BRO-9898 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-25T18:36:21.341Z"
   }
 ]
