@@ -266,5 +266,36 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-25T18:08:16.079Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9615-jacob-marley",
+    "title": "Landing blocked: toplevel-regression red on land/bro-9615-jacob-marley",
+    "description": "land.yml did not land land/bro-9615-jacob-marley: the toplevel-regression gate went red at 8fe52ac7f5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51824614438",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9615-jacob-marley"
+      },
+      {
+        "name": "gate",
+        "value": "toplevel-regression"
+      },
+      {
+        "name": "tip",
+        "value": "8fe52ac7f5aca9c77533948d8fb68190ecf91301"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51824614438"
+      }
+    ],
+    "queuedAt": "2026-12-25T18:18:52.715Z"
   }
 ]
