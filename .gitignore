@@ -28,15 +28,14 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
+# Local env files, and every copy of one (.env.bak-*, .env.tmp, .env.local, ...).
+# Sessions copy .env before editing it, and naming suffixes one at a time kept missing
+# some: three .env.bak-* copies on 2026-08-09, then a .env.tmp on 2026-12-25. Each was a
+# full set of live credentials one `git add -A` away from this public repo. Ignore the
+# whole family and allow only example files, which hold no real values.
+.env.*
 .env*.local
-# Timestamped .env backups. Sessions routinely copy .env before editing it
-# (`cp .env .env.bak-YYYYMMDD-reason`) — three such files existed untracked and
-# UNIGNORED on 2026-08-09, each a full copy of every live credential. `.env` on
-# line 115 does not cover them, so a single `git add -A` would have committed
-# real keys to a repo. Ignore the whole family, not just the exact name.
-.env.bak*
-.env.backup*
+!.env*.example
 
 # vercel
 .vercel
