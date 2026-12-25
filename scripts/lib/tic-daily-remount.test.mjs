@@ -45,3 +45,15 @@ test("a long run's late reviews with no break in coverage stay part of the run",
   const rows = ['2024-07-21', '2024-12-01', '2025-04-01', '2025-08-01'].map((d) => ({ showId: prior.id, url: d, publishDate: d }));
   assert.equal(priorSeasonUrls(rows, prior).size, 4);
 });
+
+test('unreadable dates retry soon only when the links are new', async () => {
+  const prior = rowFor('show-regional-2025', 9, '2025-12-05');
+  const listing = [{ id: 9, reviewCount: 3 }];
+  const reviews = ['A', 'B', 'C'].map((o) => ({ outlet: o, url: o }));
+  const run = async (known) => (await runDaily({
+    listing, shows: [prior], seen: { 9: { reason: 'added', listed: 3 } }, today: '2026-12-11',
+    io: { page: async () => ({ id: 9, venue: 'Lifeline Theatre', closingDate: '2026-12-20', reviews }), dates: async () => null, knownUrls: () => new Set(known) },
+  })).seen[9].remountRetry;
+  assert.equal(await run([]), true);
+  assert.equal(await run(['A', 'B', 'C']), undefined);
+});

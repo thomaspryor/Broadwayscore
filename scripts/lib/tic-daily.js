@@ -214,12 +214,13 @@ async function runDaily({ listing, shows, seen, today, io, max = 15, log = () =>
       const running = !!page.closingDate && page.closingDate >= today;
       if (!pre.ok || !running) { next[row.id] = !pre.ok && running && isRetry(pre.reason) ? soon : stamp; continue; }
       const dates = await io.dates(page);
-      if (!dates) { next[row.id] = soon; continue; }
       // The sampled publish dates are a few links out of many; a normal long run with one late review would pass.
       // So also require that the page's links are new: almost none of them were ever ingested for the prior row.
       const prevUrls = io.knownUrls ? io.knownUrls(prior) : null;
       const links = stage.linkedReviews(page);
       const overlap = prevUrls ? links.filter((r) => prevUrls.has(r.url)).length : links.length;
+      // Unreadable dates on new links: try again soon. On known links it is the same run, so wait the full cooldown.
+      if (!dates) { next[row.id] = prevUrls && overlap <= links.length * 0.25 ? soon : stamp; continue; }
       // Dates say new season but the links look known (e.g. an undated review filed early): look again soon.
       if (!prevUrls || overlap > links.length * 0.25) {
         next[row.id] = prevUrls && isRemount({ row: prior, dates, closingDate: page.closingDate, today }) ? soon : stamp;
