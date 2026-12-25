@@ -140,6 +140,8 @@ const REMOUNT_RECHECK_DAYS = 45;
 // BRO-9615: a look that found the new season not ready yet (too few reviews, unreadable dates) comes back
 // soon. A December run is over long before 45 days pass.
 const REMOUNT_RETRY_DAYS = 3;
+// A new season shows as a break in the reviews; a long run's late reviews trickle in without one.
+const SEASON_BREAK_DAYS = 180;
 const dayDiff = (a, b) => (Date.parse(a) - Date.parse(b)) / DAY;
 
 /**
@@ -157,7 +159,8 @@ function pickRemountChecks(listing, shows, seen, today, city = getCity('chicago'
     const s = seen[row.id] || {};
     const wait = s.remountRetry ? REMOUNT_RETRY_DAYS : REMOUNT_RECHECK_DAYS;
     return !s.remountCheckedOn || dayDiff(today, s.remountCheckedOn) >= wait;
-  }).sort((a, b) => String((seen[a.id] || {}).remountCheckedOn || '').localeCompare(String((seen[b.id] || {}).remountCheckedOn || '')));
+  }).sort((a, b) => (!!(seen[b.id] || {}).remountRetry - !!(seen[a.id] || {}).remountRetry)
+    || String((seen[a.id] || {}).remountCheckedOn || '').localeCompare(String((seen[b.id] || {}).remountCheckedOn || '')));
 }
 
 /**
@@ -171,19 +174,21 @@ function isRemount({ row, dates, closingDate, today }) {
 }
 
 /**
- * The URLs that belong to the season `row` records: its reviews, minus any published a season or more after
- * it opened. BRO-9615: a top-up can file next season's links under the old row before the remount check looks,
- * and counting those as "already known" made the remount look like the old run forever.
+ * The URLs that belong to the season `row` records: its reviews, minus those of a later season (published
+ * REMOUNT_GAP_DAYS or more after it opened AND following a SEASON_BREAK_DAYS silence). BRO-9615: a top-up can
+ * file next season's links under the old row before the remount check looks, and counting those as "already
+ * known" made the remount look like the old run forever.
  */
 function priorSeasonUrls(reviews, row) {
-  const out = new Set();
-  for (const r of reviews || []) {
-    if (!r || !r.url || r.showId !== row.id) continue;
-    const t = Date.parse(r.publishDate || '');
-    if (Number.isFinite(t) && (t - Date.parse(row.openingDate)) / DAY >= REMOUNT_GAP_DAYS) continue;
-    out.add(r.url);
+  const mine = (reviews || []).filter((r) => r && r.url && r.showId === row.id)
+    .map((r) => ({ url: r.url, t: Date.parse(r.publishDate || '') }));
+  let last = Date.parse(row.openingDate);
+  let cut = Infinity;
+  for (const t of mine.map((r) => r.t).filter(Number.isFinite).sort((a, b) => a - b)) {
+    if ((t - last) / DAY >= SEASON_BREAK_DAYS && (t - Date.parse(row.openingDate)) / DAY >= REMOUNT_GAP_DAYS) { cut = t; break; }
+    last = Math.max(last, t);
   }
-  return out;
+  return new Set(mine.filter((r) => !(r.t >= cut)).map((r) => r.url));
 }
 
 /**
@@ -215,7 +220,11 @@ async function runDaily({ listing, shows, seen, today, io, max = 15, log = () =>
       const prevUrls = io.knownUrls ? io.knownUrls(prior) : null;
       const links = stage.linkedReviews(page);
       const overlap = prevUrls ? links.filter((r) => prevUrls.has(r.url)).length : links.length;
-      if (!prevUrls || overlap > links.length * 0.25) { next[row.id] = stamp; continue; }
+      // Dates say new season but the links look known (e.g. an undated review filed early): look again soon.
+      if (!prevUrls || overlap > links.length * 0.25) {
+        next[row.id] = prevUrls && isRemount({ row: prior, dates, closingDate: page.closingDate, today }) ? soon : stamp;
+        continue;
+      }
       if (!isRemount({ row: prior, dates, closingDate: page.closingDate, today })) { next[row.id] = stamp; continue; }
       const detail = await io.detail(page);
       const df = stage.detailFilter(detail, page, city);

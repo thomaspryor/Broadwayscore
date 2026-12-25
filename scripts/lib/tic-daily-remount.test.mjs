@@ -39,3 +39,9 @@ test('next season links already filed under the old row do not count as the old 
   ], prior);
   assert.deepEqual([...urls].sort(), ['old', 'undated']);
 });
+
+test("a long run's late reviews with no break in coverage stay part of the run", () => {
+  const prior = rowFor('show-regional-2024', 1, '2024-07-21');
+  const rows = ['2024-07-21', '2024-12-01', '2025-04-01', '2025-08-01'].map((d) => ({ showId: prior.id, url: d, publishDate: d }));
+  assert.equal(priorSeasonUrls(rows, prior).size, 4);
+});
