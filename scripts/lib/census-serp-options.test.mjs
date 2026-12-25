@@ -63,6 +63,28 @@ test('the census recall arm (runArm) asks serpQuery to resolve opaque tokens', a
   }
 });
 
+test('BRO-8829: runArm keeps the results whose link was hidden, and an all-hidden answer is not an outage', async () => {
+  const ud = require('./url-discovery.js');
+  const real = ud.serpQuery;
+  const row = { title: 'X review', snippet: '', displayed_link: 'https://a.example › x' };
+  let hide = true;
+  ud.serpQuery = async (query, opts) => { if (hide) opts.hiddenRows.push(row); return null; };
+  try {
+    const modPath = require.resolve('../audit-serp-census-recall.js');
+    delete require.cache[modPath];
+    const { runArm } = require(modPath);
+    const ask = () => runArm({ id: 'x', title: 'X' }, {}, { query: '"X" review', dateRange: null, page: 0, geo: 'us' });
+    const hidden = await ask();
+    assert.deepEqual([hidden.ok, hidden.raw, hidden.hidden], [true, 1, [row]]);
+    hide = false;
+    const down = await ask();
+    assert.deepEqual([down.ok, down.error], [false, 'serp-provider-unavailable']);
+  } finally {
+    ud.serpQuery = real;
+    delete require.cache[require.resolve('../audit-serp-census-recall.js')];
+  }
+});
+
 /** Text of each `serpQuery(...)` call (balanced parentheses) in a source file. */
 function serpCalls(src) {
   const calls = [];

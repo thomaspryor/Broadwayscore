@@ -123,7 +123,7 @@ test('shows with zero findable reviews do not count toward minShows', () => {
   assert.equal(e.shows, 3);
   assert.equal(e.informativeShows, 1);
   const r = detectRecallRegression([
-    wk('2026-09-21', 5, 120, 0.5, 12), wk('2026-09-28', 5, 120, 0.5, 12), { ...e, families: { naive: 0.1 } },
+    { ...wk('2026-09-21', 5, 120, 0.5, 12), method: e.method }, { ...wk('2026-09-28', 5, 120, 0.5, 12), method: e.method }, { ...e, families: { naive: 0.1 } },
   ]);
   assert.equal(r.verdict, 'insufficient-sample');
 });

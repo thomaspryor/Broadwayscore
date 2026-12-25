@@ -266,3 +266,30 @@ test('BRO-9840: the 24h cache gives the hidden sites back with the answer', asyn
   assert.deepEqual(await ask(), [1, ['https://theatreworks.org/']]);
   assert.equal(sdQueries.length, asked + 1, 'the second answer came from the cache');
 });
+
+test('BRO-8829: hiddenRows returns each dropped result with its title and breadcrumb, live and from the cache', async () => {
+  googleMode = '200';
+  sdOrganic = [
+    { title: 'Readable', displayed_link: 'https://a.example', snippet: 'x', link: 'https://a.example/leopoldstadt' },
+    { title: 'Home', displayed_link: 'https://theatreworks.org › about', snippet: 'unrelated', link: tok(2) },
+  ];
+  const row = { title: 'Home', snippet: 'unrelated', displayed_link: 'https://theatreworks.org › about' };
+  const plain = await ud.serpQuery('"Leopoldstadt" hidden rows', { resolveOpaque: true, log: () => {} });
+  assert.deepEqual(plain.map((r) => r.url), ['https://a.example/leopoldstadt']);
+  const ask = async () => { const hiddenRows = []; const rows = await ud.serpQuery('"Leopoldstadt" hidden rows', { resolveOpaque: true, hiddenRows, log: () => {} }); return [rows, hiddenRows]; };
+  const asked = sdQueries.length;
+  assert.deepEqual(await ask(), [plain, [row]], 'an answer cached without hidden rows is not reused, and results are unchanged');
+  assert.deepEqual(await ask(), [plain, [row]]);
+  assert.equal(sdQueries.length, asked + 1, 'the second answer came from the cache');
+});
+
+test('BRO-8829: a re-asked search reports only the kept answer\'s hidden rows', async () => {
+  sdOrganic = [
+    { title: 'Off site', displayed_link: 'https://b.example › x', snippet: 'x', link: 'https://b.example/x' },
+    { title: 'Hidden', displayed_link: 'https://b.example › y', snippet: 'y', link: tok(3) },
+  ];
+  const hiddenRows = [];
+  await ud.serpQuery('site:newyorker.com "Leopoldstadt" hidden re-ask', { hiddenRows, log: () => {} });
+  assert.equal(sdQueries.length, 2, 'the ignored site: filter was re-asked once');
+  assert.equal(hiddenRows.length, 1);
+});
