@@ -1022595,5 +1022595,71 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-24T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-25T11:48:21.267Z",
+    "completedAt": "2026-12-25T11:53:12.865Z",
+    "totalReviews": 92865,
+    "processed": 349,
+    "skipped": 92424,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 2127196,
+      "output": 118701,
+      "cacheRead": 1406378,
+      "cacheWrite": 105744,
+      "total": 5598733
+    },
+    "costUsd": 2.0776133000000003,
+    "runId": "51779584638",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "maybe-happy-ending-tour-2026",
+        "outletId": "rahsville",
+        "error": "input_validation_failed:nav_chrome_majority"
+      }
+    ],
+    "logKeepsSince": "2026-12-24T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-25T11:53:55.229Z",
+    "completedAt": "2026-12-25T12:05:53.043Z",
+    "totalReviews": 92865,
+    "processed": 78,
+    "skipped": 92784,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 461247,
+      "output": 25817,
+      "cacheRead": 303375,
+      "cacheWrite": 3807,
+      "total": 1183051
+    },
+    "costUsd": 0.44885305000000003,
+    "runId": "51779584638",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-24T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-25T12:05:55.538Z",
+    "completedAt": "2026-12-25T12:09:22.829Z",
+    "totalReviews": 104,
+    "processed": 104,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 257089,
+      "output": 23745,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 280834
+    },
+    "costUsd": 0.2465118,
+    "runId": "51779584638",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-24T00:00:00.000Z"
   }
 ]
