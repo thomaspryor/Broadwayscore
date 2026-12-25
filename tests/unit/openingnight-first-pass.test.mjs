@@ -48,3 +48,11 @@ test('a page naming the house with its words joined confirms a show with no cred
   assert.equal(helpers.pageConfirmsShow(text, s, { otherShows: [s] }), true);
   assert.equal(helpers.pageConfirmsShow(" KATE, ALLIE AND THE ’86 METS at The Pit ", s, { otherShows: [s] }), false);
 });
+
+test('a joined house: either theatre spelling confirms, a short join does not, and a shared house named on the page still voids', () => {
+  const s = (venue, extra = {}) => ({ id: 'kate', title: 'Kate', venue, status: 'open', openingDate: '2026-11-09', cast: [], creativeTeam: [], ...extra });
+  assert.equal(helpers.pageConfirmsShow(' Kate at PublicTheater ', s('Public Theater'), {}), true);
+  assert.equal(helpers.pageConfirmsShow(' Kate at TheTank ', s('The Tank'), {}), false);
+  const rival = s('SoHoPlayhouse', { id: 'other', title: 'Rowling' });
+  assert.equal(helpers.pageConfirmsShow(' Kate at SoHoPlayhouse, also Rowling ', s('SoHo Playhouse'), { otherShows: [rival] }), false);
+});

@@ -1216,14 +1216,18 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
     && !longerPieces(f, x).some((piece) => venueHay.includes(` ${piece} `));
   const voids = (f, o) => {
     const g = houseForms(o);
-    if (g.includes(f)) return named(o);
+    if (g.some((x) => x.replace(/ /g, '') === f.replace(/ /g, ''))) return named(o); // joined or spaced, one house
     return g.some((x) => formWithin(f, x) && (named(o) || !headHay || !headlineClears(f, x)));
   };
   return houseForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))
     // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
-    // on file has only its venue to confirm it.
-    .some((f) => venueHay.includes(` ${f} `) || (f.replace(/ /g, '').length >= JOINED_HOUSE_MIN && venueHay.includes(` ${f.replace(/ /g, '')} `)));
+    // on file has only its venue to confirm it. oneTheatreSpelling cannot reach inside a joined word, so try both.
+    .some((f) => {
+      if (venueHay.includes(` ${f} `)) return true;
+      const joined = f.replace(/ /g, '');
+      return joined.length >= JOINED_HOUSE_MIN && [joined, joined.replace('theatre', 'theater')].some((j) => venueHay.includes(` ${j} `));
+    });
 }
 
 /**
