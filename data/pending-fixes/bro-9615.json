@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9615",
   "planId": "3d572cc7-d1d1-4d79-ae12-da09c032523f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-25T17:11:04.477Z",
   "submitter": {
     "name": null,
@@ -234,5 +234,93 @@
         "description": "BRO-9615: \"third year\" describes the 2026 remount, not the 2025 run"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-25T19:40:02.339Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jacob-marleys-christmas-carol-regional-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jacob-marleys-christmas-carol-regional-2025/chicago-reader--kelly-kleiman.json → jacob-marleys-christmas-carol-regional-2026/chicago-reader--kelly-kleiman.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jacob-marleys-christmas-carol-regional-2025/chicago-theatre-review--colin-douglas.json → jacob-marleys-christmas-carol-regional-2026/chicago-theatre-review--colin-douglas.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jacob-marleys-christmas-carol-regional-2025/third-coast-review--emily-werner.json → jacob-marleys-christmas-carol-regional-2026/third-coast-review--emily-werner.json",
+      "cleared": []
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "its-a-wonderful-life-a-live-radio-play-regional-2025/benkayewords--ben-kaye.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved its-a-wonderful-life-a-live-radio-play-regional-2025/benkayewords--ben-kaye.json → its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater/benkayewords--ben-kaye.json",
+      "cleared": []
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for its-a-wonderful-life-a-live-radio-play-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for its-a-wonderful-life-a-live-radio-play-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for jacob-marleys-christmas-carol-regional-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
