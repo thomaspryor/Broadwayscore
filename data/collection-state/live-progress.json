@@ -1,44 +1,21 @@
 {
-  "updatedAt": "2026-12-25T01:33:18.339Z",
-  "processed": 257,
-  "failed": 134,
-  "successRate": "65.7%",
+  "updatedAt": "2026-12-25T02:05:53.668Z",
+  "processed": 330,
+  "failed": 161,
+  "successRate": "67.2%",
   "tierBreakdown": {
-    "playwright": 164,
+    "playwright": 208,
     "amp": 1,
-    "browserbase": 11,
+    "browserbase": 12,
     "directCookies": 4,
-    "scrapingdog": 24,
+    "scrapingdog": 28,
     "scrapingbee": 0,
-    "brightdata": 8,
-    "archiveToday": 9,
-    "archive": 53
+    "brightdata": 12,
+    "archiveToday": 13,
+    "archive": 74
   },
-  "browserbaseSessions": 7,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-24T23:33:27.517Z",
-      "event": "bb-session",
-      "session": "1aed465f",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-24T23:48:34.532Z",
-      "event": "bb-session",
-      "session": "00f027ee",
-      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
-    },
-    {
-      "t": "2026-12-25T00:12:38.306Z",
-      "event": "bb-session",
-      "session": "e63f8657",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
-    {
-      "t": "2026-12-25T00:12:38.640Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
     {
       "t": "2026-12-25T00:13:47.537Z",
       "event": "bb-session",
@@ -130,6 +107,29 @@
       "t": "2026-12-25T01:10:44.069Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-25T01:48:18.260Z",
+      "event": "bb-session",
+      "session": "5c9f8f33",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-25T01:50:57.618Z",
+      "event": "bb-session",
+      "session": "3f716a23",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-25T01:56:44.307Z",
+      "event": "bb-session",
+      "session": "ff425b88",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-25T01:56:45.032Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
