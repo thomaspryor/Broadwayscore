@@ -456,6 +456,23 @@ const OUTLET_STRATEGY_CONFIG = {
   cherylmarkosky:            { strategy: 'rss', url: 'https://cherylmarkosky.com/feed/', pageConfirmAll: true },
   adriandimanlig:            { strategy: 'rss', url: 'https://www.adriandimanlig.com/feed/', pageConfirmAll: true },
   'seeing-dance':            { strategy: 'rss', url: 'https://www.seeingdance.com/feed/', pageConfirmAll: true },
+  // RULE21 / BRO-9903: nine SERP-only outlets missed two opening-window passes each.
+  // Page-confirm every candidate, including bare-title reviews on the theatre blogs.
+  bachtrack:                { strategy: 'rss', url: 'https://bachtrack.com/rss.xml', urlFilter: /bachtrack\.com\/(?:[a-z]{2}(?:_[a-z]{2})?\/)?review-[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  // The theatre category retains the past misses; the site-wide ten-item feed is mostly film/TV.
+  // No "review" requirement in the slug: Franz and Marie, Jeeves Takes Charge and The Children lack it.
+  cineramafilm:              { strategy: 'rss', url: 'https://cineramafilm.com/category/theatre-arts/theatre-reviews/feed/', urlFilter: /cineramafilm\.com\/\d{4}\/\d{2}\/\d{2}\/[^/?#]+\/?(?:[?#].*)?$/i, titleLedReviews: true, pageConfirmAll: true },
+  jolienstheatrediary:       { strategy: 'rss', url: 'https://www.jolienstheatrediary.com/reviews?format=rss', extraUrls: squarespaceDeepPages('https://www.jolienstheatrediary.com/reviews?format=rss'), urlFilter: /jolienstheatrediary\.com\/reviews\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  liftedleg:                { strategy: 'rss', url: 'https://www.liftedleg.com/feed.rss', urlFilter: /liftedleg\.com\/\d{4}\/\d{2}\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  // Canonical registry ID, not "morning-star". Reviews have editorial slugs with no review word.
+  'the-morning-star':        { strategy: 'rss', url: 'https://morningstaronline.co.uk/rss.xml', urlFilter: /morningstaronline\.co\.uk\/article\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  chortle:                  { strategy: 'rss', url: 'https://www.chortle.co.uk/rss/', urlFilter: /chortle\.co\.uk\/review\/\d{4}\/\d{2}\/\d{2}\/\d+\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  // The probe's /rss/UK/interviews contains interviews only. /reviews/All holds both past misses.
+  'theatre-news':           { strategy: 'rss', url: 'https://www.theatre-news.com/rss/UK/reviews/All', urlFilter: /theatre-news\.com\/review\/UK\/\d+\/(?:Theatre|Musicals|Dance|Opera)\/(?!Top-\d+-)[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
+  // Its theatre-category feed froze in October; the main feed still carries new theatre reviews.
+  // Keep unlabelled stage pieces (Bourne's Cinderella), but drop explicit film articles and roundups.
+  closeupculture:            { strategy: 'rss', url: 'https://closeupculture.com/feed/', urlFilter: /closeupculture\.com\/\d{4}\/\d{2}\/\d{2}\/(?![^/?#]*(?:\bfilms?\b|\bmovies?\b|\bcinema\b|\binterview\b|theatre-shows-we))[^/?#]+\/?(?:[?#].*)?$/i, titleLedReviews: true, pageConfirmAll: true },
+  operationlivetheatre:      { strategy: 'rss', url: 'https://www.operationlivetheatre.com/blog-feed.xml', urlFilter: /operationlivetheatre\.com\/post\/[^/?#]+/i, titleLedReviews: true, pageConfirmAll: true },
   'sierz-co-uk':             { strategy: 'rss', url: 'https://sierz.co.uk/reviews/feed/' },
   liamodell:                 { strategy: 'rss', url: 'https://liamodell.com/feed/' },
   readaboutstuff:            { strategy: 'rss', url: 'https://readaboutstuff.com/feed/' },
