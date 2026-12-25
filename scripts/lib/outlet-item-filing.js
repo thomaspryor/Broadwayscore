@@ -13,6 +13,28 @@ const {
   REVIEW_WORD_RE,
 } = require('./outlet-listing-helpers');
 
+// BRO-9748: days around opening in which a bare show page can be a new review. Blue Man Group's was found 16 days after.
+const BARE_PAGE_DAYS_PAST = 21;
+const BARE_PAGE_DAYS_AHEAD = 14;
+const BARE_PAGE_CATEGORIES = new Set(['broadway', 'off-broadway']);
+const isBarePageItem = (url, cfg) => !!cfg.barePageUrl && cfg.barePageUrl.test(url) && !(cfg.barePageExclude && cfg.barePageExclude.test(url));
+function nearOpening(show, now) {
+  const opened = Date.parse(show.openingDate || '');
+  if (!BARE_PAGE_CATEGORIES.has(show.category) || show.status === 'closed' || !Number.isFinite(opened)) return false;
+  const days = (now - opened) / 86400000;
+  return days <= BARE_PAGE_DAYS_PAST && days >= -BARE_PAGE_DAYS_AHEAD;
+}
+
+/** Does the page's structured data hold a review signed by a critic? Time Out's unreviewed show pages have the Review block with no author. */
+function htmlHasBylinedReview(html) {
+  const blocks = String(html || '').match(/<script[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi) || [];
+  return blocks.some((b) => {
+    let data;
+    try { data = JSON.parse(b.replace(/^<script[^>]*>|<\/script>$/gi, '')); } catch { return false; }
+    return [].concat(data).some((d) => d && d['@type'] === 'Review' && [].concat(d.author || []).some((a) => a && a['@type'] === 'Person' && a.name));
+  });
+}
+
 /**
  * @param {object} item  one feed/listing/census item
  * @param {object} ctx   outletId, outletCfg, the show pools (activeShows, lateShows, feedPool, censusShows, liveShows,
@@ -27,7 +49,10 @@ async function decideFiling(item, ctx) {
   const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, confirm } = ctx;
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
-  const showPool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool);
+  const basePool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool);
+  // BRO-9748: a bare show page is only worth reading for a show near its opening; any other show's is an old listing.
+  const barePage = isBarePageItem(url, outletCfg);
+  const showPool = barePage ? basePool.filter((s) => nearOpening(s, now)) : basePool;
   const lateOnly = win ? ow.lateOnlyShowIds(outletId, activeShows, showPool, now) : new Set();
   // BRO-7402: a closed show in the pool (daily: recently closed; window: by days past opening) needs a dated
   // item and yields to a running same-market show of the same title. Closed pool shows are page-confirm rivals too.
@@ -63,7 +88,7 @@ async function decideFiling(item, ctx) {
   // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
   // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
   if (feedMatched.length === 0 && !viaCensus && venueDropped.size === 0) {
-    feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate, { allShows }).filter(censusOk);
+    feedMatched = venueHeadlineMatches(headline, [...showPool, ...(barePage ? [] : announcedShows)], publishDate, { allShows }).filter(censusOk);
     if (feedMatched.length) log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
   }
   // A mixed review/news feed: a match must also read as a review (BRO-6921 follow-up).
@@ -93,7 +118,7 @@ async function decideFiling(item, ctx) {
   // BRO-9215: pageConfirmUnlabelled outlets (no review-word feed filter) page-check only an item whose headline and slug
   // carry no review word ("Sherlock's Last Tape"); a "Review of ..." item files as before.
   const wordless = !!outletCfg.pageConfirmUnlabelled && fromFeed && !REVIEW_WORD_RE.test(`${headline || ''} ${urlSlug || ''}`);
-  const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted || !!unlabeled || wordless;
+  const confirmAll = outletCfg.pageConfirmAll || viaCensus || !!dateUntrusted || !!unlabeled || wordless || barePage;
   const matchedShows = confirmAll ? [] : feedMatched.filter(show => show.status !== 'closed' && !lateOnly.has(show.id));
 
   // BRO-6921: subtitled or short titles the headline alone cannot prove.
@@ -116,6 +141,7 @@ async function decideFiling(item, ctx) {
         : unlabeled ? (show, { pageText }) => infoBoxNamesShow(pageText, show)
         : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
       readsAsReview: unlabeled ? unlabeledPageReadsAsReview : null,
+      htmlReadsAsReview: barePage ? htmlHasBylinedReview : null,
       lateOnly: candidates.every(c => lateOnly.has(c.show.id)),
     });
     if (!publishDate && confirmed.pageDate) stubDate = confirmed.pageDate;
@@ -134,4 +160,4 @@ function pageBudgetFor({ viaCensus, lateOnly }, { main, late, census }) {
   return viaCensus ? census : lateOnly ? late : main;
 }
 
-module.exports = { decideFiling, pageBudgetFor };
+module.exports = { decideFiling, pageBudgetFor, htmlHasBylinedReview };

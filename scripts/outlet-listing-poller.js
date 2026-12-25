@@ -185,6 +185,11 @@ const ARTSDESK_REVIEW_URL_FILTER = /\/(?:theatre|dance|opera)\/[^/]+-review-/; /
 const VULTURE_ARTICLE_URL_FILTER = /vulture\.com\/article\/(?![^/?#]*(?:interview|backstage|recap|podcast|profile|q-and-a|-qa-|essay|explained|ranked|best-)[^/?#]*\.html)[^/?#]+\.html/i;
 // BRO-9436: new reviews live at /newyork/news/(broadway|theater|off-broadway)-review-<show>-<MMDDYY>, linked from /newyork/theater (the reviews index only links evergreen /theater/ pages).
 const TIMEOUT_NY_REVIEW_URL_FILTER = /\/newyork\/theater\/[^/]+-review(?!s)[^/]*$|\/newyork\/news\/(?:off-)?(?:broadway|theater)-review-[^/?#]+$/;
+// BRO-9748: the reviews index also links some reviews as the show's bare page (/newyork/theater/<show>), the same shape
+// as a plain listing for a show nobody has reviewed. The index keeps those links too; decideFiling files one only for a
+// Broadway/Off-Broadway show near its opening, after the page check finds a review with a named critic (barePageUrl).
+const TIMEOUT_NY_BARE_PAGE_URL = /timeout\.com\/newyork\/theater\/(?!new-york-theater-and-broadway-reviews)[^/?#]+\/?(?:[?#].*)?$/;
+const TIMEOUT_NY_INDEX_URL_FILTER = new RegExp(`${TIMEOUT_NY_REVIEW_URL_FILTER.source}|${TIMEOUT_NY_BARE_PAGE_URL.source}`);
 // BRO-8348: Time Out London files fringe/Off-West-End reviews as /london/theatre/<show>-review (on the reviews
 // index), but big West End press-night reviews as news articles, /london/news/<slug>-review-<date> (The Lives of
 // Others 2026-11-03, One Day 2026-12-11). Those never reach the index; the /london/theatre hub links them while new.
@@ -313,7 +318,7 @@ const OUTLET_STRATEGY_CONFIG = {
   // timeout (NY): SSR reviews index page — 21 individual reviews confirmed via plain fetch;
   // usePlainFetch avoids BD/SB overhead; urlFilter keeps individual review slugs (*-review,
   // *-review-*) and drops the aggregate listing page itself (*-reviews plural).
-  timeout:           { strategy: 'listing-html', url: 'https://www.timeout.com/newyork/theater/new-york-theater-and-broadway-reviews', urlFilter: TIMEOUT_NY_REVIEW_URL_FILTER, extraUrls: ['https://www.timeout.com/newyork/theater'], usePlainFetch: true },
+  timeout:           { strategy: 'listing-html', url: 'https://www.timeout.com/newyork/theater/new-york-theater-and-broadway-reviews', urlFilter: TIMEOUT_NY_INDEX_URL_FILTER, extraUrls: [{ url: 'https://www.timeout.com/newyork/theater', urlFilter: TIMEOUT_NY_REVIEW_URL_FILTER }], usePlainFetch: true, barePageUrl: TIMEOUT_NY_BARE_PAGE_URL, barePageExclude: TIMEOUT_NY_REVIEW_URL_FILTER },
   // timeout-london: SSR reviews index (~36 links). BRO-8348: plain fetch (same host as NY timeout, which plain-reads
   // in every CI run) so the hourly window tick reads it at no cost. The 3h tick lost Robin Hood (posted between the
   // 16:05 and 18:27 runs on 2026-12-01) and Fly You Fools (11-30) to the hourly sweep. Guard: tests/unit/nytimes-hourly-tick.test.mjs.
@@ -1400,7 +1405,7 @@ function saveUnconfirmedCache(cache, file = UNCONFIRMED_CACHE, logic = confirmLo
  * @param {{fetcher?: (url: string) => Promise<string>, activeShows?: Array,
  *   publishDate?: string|null, unconfirmedCache?: object}} [opts]
  */
-async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null } = {}) {
+async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = fetchArticleHtml, activeShows = [], rivalShows = activeShows, publishDate = null, unconfirmedCache = null, maxFetches = PAGE_CONFIRM_MAX_FETCHES, titleOnly = null, readsAsReview = null, htmlReadsAsReview = null } = {}) {
   if (stats.fetched >= maxFetches) { stats.overBudget += candidates.length; return []; }
   stats.fetched++;
   const markUnreadable = () => {
@@ -1426,6 +1431,13 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
     console.log(`  [page-confirm] held, page does not read as a review: ${url}`);
     return markUnreadable();
   }
+  // BRO-9748: a show's bare page is a plain listing until the outlet puts a review on it, so hold it a day, not a week.
+  if (htmlReadsAsReview && !htmlReadsAsReview(html)) {
+    console.log(`  [page-confirm] held, page carries no review: ${url}`);
+    stats.failed++;
+    if (unconfirmedCache) for (const { show } of candidates) unconfirmedCache[heldKey(url, show.id)] = new Date().toISOString();
+    return [];
+  }
   // Undated (listing) items: the page's own date stands in, and must be in the run.
   const pageDate = publishDate ? null : extractPublishDate(html, url);
   const nowMs = toDateMs(publishDate || pageDate) || Date.now();
@@ -1437,7 +1449,8 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
     if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows, headline }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
     else {
       stats.unconfirmed++;
-      if (unconfirmedCache) unconfirmedCache[unconfirmedKey(url, show.id)] = new Date().toISOString();
+      // BRO-9748: a bare show page keeps its url when a new review replaces the old one: hold it a day, not a week.
+      if (unconfirmedCache) unconfirmedCache[(htmlReadsAsReview ? heldKey : unconfirmedKey)(url, show.id)] = new Date().toISOString();
     }
   }
   return out;

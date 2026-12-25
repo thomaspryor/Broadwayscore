@@ -54,7 +54,7 @@ test('vulture keeps freeform /article/ slugs; timeout keeps /newyork/news/ revie
   const reviews = [['vulture', V], ['timeout', T], ['cititour', K]].flatMap(([outletId, us]) => us.map((url) => ({ outletId, url, publishDate: '2026-12-01' })));
   const rows = urlFilterRecall({ vulture: C.vulture, timeout: C.timeout, cititour: C.cititour }, reviews, { since: '2026-10-01' });
   assert.deepEqual(rows.map((r) => [r.outletId, r.missed.length]).sort(), [['cititour', 0], ['timeout', 0], ['vulture', 0]]);
-  assert.ok(C.timeout.extraUrls.includes('https://www.timeout.com/newyork/theater'), 'timeout must read the page that links /newyork/news/ reviews');
+  assert.ok(C.timeout.extraUrls.some((e) => (e.url || e) === 'https://www.timeout.com/newyork/theater'), 'timeout must read the page that links /newyork/news/ reviews');
   assert.ok(C.vulture.pageConfirmAll && C.cititour.pageConfirmAll, 'widened filters need the page check');
   assert.ok(!poller.VULTURE_ARTICLE_URL_FILTER.test('https://www.vulture.com/tag/theater.html'));
   for (const s of ['tina-benko-elektra-actor-interview', 'backstage-with-the-spring-awakening-revival-cast', 'wicked-recap']) assert.ok(!poller.VULTURE_ARTICLE_URL_FILTER.test(`https://www.vulture.com/article/${s}.html`), s);
