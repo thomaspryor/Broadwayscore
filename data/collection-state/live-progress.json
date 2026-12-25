@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2026-12-25T17:38:28.256Z",
-  "processed": 6,
+  "updatedAt": "2026-12-25T17:52:50.822Z",
+  "processed": 24,
   "failed": 3,
-  "successRate": "66.7%",
+  "successRate": "88.9%",
   "tierBreakdown": {
-    "playwright": 4,
+    "playwright": 11,
     "amp": 1,
-    "browserbase": 0,
+    "browserbase": 4,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
     "brightdata": 0,
     "archiveToday": 0,
-    "archive": 2
+    "archive": 6
   },
   "browserbaseSessions": 2,
   "recentActivity": [
@@ -37,6 +37,18 @@
       "t": "2026-12-25T17:34:20.708Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-25T17:49:06.465Z",
+      "event": "bb-session",
+      "session": "336758d5",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-25T17:52:38.679Z",
+      "event": "bb-session",
+      "session": "58d52241",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
