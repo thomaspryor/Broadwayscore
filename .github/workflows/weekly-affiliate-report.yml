@@ -107,7 +107,7 @@ jobs:
             [[ -f "$1" && ! -L "$1" && -O "$1" && -s "$1" && $(stat -c '%a:%h' -- "$1") == 600:1 ]]
           }
           # One plain mailbox only. Never allow injected provider header lines.
-          mailbox='^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+          mailbox='^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]+$'
           if ! [[ "$OWNER_EMAIL" =~ $mailbox && "$RESEND_API_KEY" =~ ^[a-zA-Z0-9_.-]+$ &&
                   "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]] ||
               ! valid_body "$REPORT_DIR/report.html" || ! valid_body "$REPORT_DIR/report.txt"; then

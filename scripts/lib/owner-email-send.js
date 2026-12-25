@@ -29,7 +29,7 @@ function acceptedReceipt(receipt) {
 async function sendOwnerEmail({ fromName, subject, html, attachments = [], to, keyPrefix, weekKey, payloadHash = '', apiKey = process.env.RESEND_API_KEY, post = postJSON, retryOpts = {} }) {
   const from = fromHeader(fromName);
   if (!apiKey) throw new Error('RESEND_API_KEY not set');
-  if (typeof to !== 'string' || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(to)) {
+  if (typeof to !== 'string' || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]+$/i.test(to)) {
     throw new Error('exactly one recipient address is required');
   }
   const key = buildIdempotencyKey(keyPrefix, weekKey, to, payloadHash);
