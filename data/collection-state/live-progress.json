@@ -1,32 +1,37 @@
 {
-  "updatedAt": "2026-12-25T17:59:39.665Z",
-  "processed": 70,
-  "failed": 30,
-  "successRate": "70.0%",
+  "updatedAt": "2026-12-25T18:11:27.712Z",
+  "processed": 33,
+  "failed": 11,
+  "successRate": "75.0%",
   "tierBreakdown": {
-    "playwright": 35,
+    "playwright": 20,
     "amp": 0,
-    "browserbase": 4,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 17,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 4,
-    "archiveToday": 0,
-    "archive": 12
+    "brightdata": 2,
+    "archiveToday": 4,
+    "archive": 8
   },
   "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-25T17:34:03.192Z",
+      "t": "2026-12-25T17:58:08.136Z",
       "event": "bb-session",
-      "session": "608d3acc",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+      "session": "a4b37e98",
+      "url": "https://bachtrack.com/work/anything-goes-musical-porter"
     },
     {
-      "t": "2026-12-25T17:36:21.207Z",
+      "t": "2026-12-25T18:01:48.610Z",
       "event": "bb-session",
-      "session": "ae9d8d1d",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+      "session": "d9398e87",
+      "url": "https://www.nytimes.com/2022/04/19/theater/punchdrunk-burnt-city-troy"
+    },
+    {
+      "t": "2026-12-25T18:01:48.904Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
