@@ -3140,13 +3140,9 @@ async function main(argv = process.argv.slice(2)) {
       for (const m of ingestable) {
         // BRO-7756: two mastheads carrying one article can both be missing; file it once.
         const twin = sisterSiteCopyOf(m.url, r.ingestResults.filter(x => x.ok));
-        if (twin) {
-          r.ingestResults.push({ url: m.url, host: m.host, outletId: m.knownOutletId, ok: false, noop: true, expected: true, expectedReason: 'sister-site-copy', reason: `same article as ${twin}, ingested this run` });
-          console.log(`  ⏭  sister-site copy of ${twin}: ${m.url}`);
-          continue;
-        }
-        const res = ingestMissingUrl(r.showId, m.url, m.knownOutletId, { requirePublishDate: gapIngestRequiresPublishDate(m, earlierEvidence), show: s, listing: (m.listingDate && !(earlierEvidence && m.listingSource !== 'show-score')) ? { date: m.listingDate, source: m.listingSource } : null });
-        perShowFetches++;
+        const twinSkip = twin && { ok: false, noop: true, expected: true, expectedReason: 'sister-site-copy', reason: `same article as ${twin}, ingested this run` };
+        const res = twinSkip || ingestMissingUrl(r.showId, m.url, m.knownOutletId, { requirePublishDate: gapIngestRequiresPublishDate(m, earlierEvidence), show: s, listing: (m.listingDate && !(earlierEvidence && m.listingSource !== 'show-score')) ? { date: m.listingDate, source: m.listingSource } : null });
+        if (!twinSkip) perShowFetches++;
         const outletId = m.knownOutletId || provisionalOutletIdFromHost(m.host);
         // conflict/conflictReason MUST be carried through: computeResidualCounts
         // and the ::error:: summary read this array, not `res`. Omitting them

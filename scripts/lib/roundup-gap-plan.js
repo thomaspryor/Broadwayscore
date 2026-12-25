@@ -1,5 +1,5 @@
 'use strict';
-const { slowMarketListedGap, inSlowMarketWindow, SLOW_MARKET_ALERT_DAYS } = require('./slow-market-gap');
+const { slowMarketListedGap, inSlowMarketWindow, SLOW_MARKETS, SLOW_MARKET_ALERT_DAYS } = require('./slow-market-gap');
 const { currentRunOnly, currentRunCount } = require('./prior-production-citations');
 
 const ROUNDUP_GAP_ALERT_DAYS = 3;
@@ -86,7 +86,7 @@ function planRoundupGapAlerts(results, ingestMissing, now = Date.now(), { showBy
     }
     if (!inRoundupWindow) continue;
     // Off-Broadway stays in the rollup past day 3, so its window closes on day 21.
-    const windowDays = r.category === 'broadway' ? ROUNDUP_GAP_ALERT_DAYS : SLOW_MARKET_ALERT_DAYS;
+    const windowDays = SLOW_MARKETS.has(r.category) ? SLOW_MARKET_ALERT_DAYS : ROUNDUP_GAP_ALERT_DAYS;
     const { rows, counts, pending } = persistedGap(r, OPENING_GAP_GRACE_HOURS, windowDays, now);
     if (counts.residual > 0) alert.push(alertEntry(r, counts, rows));
     // Resolve only on a run that actually found the roundups: a discovery miss (SERP
