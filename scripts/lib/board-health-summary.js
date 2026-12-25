@@ -211,12 +211,12 @@ function renderMarkdown(h) {
 }
 
 /** Email-safe block: inline styles, no ids or paths. */
-function renderOwnerHtml(h, esc = (s) => String(s)) {
+function renderOwnerHtml(h, esc = (s) => String(s), { omitPlaces = false } = {}) {
   const INK = '#1a1a19';
   const MUTED = '#6b6b66';
   const tone = h.trend === 'shrinking' && !h.cancelShrink ? '#e8f6e8' : h.trend === 'growing' ? '#fdf3dc' : h.trend === 'flat' ? '#fdf3dc' : '#f4f4f1';
-  // BRO-9895: the digest lists where every card is (board-summary.js cardPlaces); this sentence repeated it with other groupings.
-  const [first, ...rest] = h.sentences.filter((x) => !x.startsWith('Where the open cards are:'));
+  // BRO-9895: omitPlaces is for the email body, where the board-summary.js list says the same with a row per place.
+  const [first, ...rest] = h.sentences.filter((x) => !(omitPlaces && x.startsWith('Where the open cards are:')));
   const items = rest.map((x) => `<li style="margin:0 0 6px;">${esc(x)}</li>`).join('');
   return `<div style="margin:0 0 18px;">
 <p style="font-size:15px;font-weight:700;color:${INK};margin:0 0 8px;">The cards, honestly</p>

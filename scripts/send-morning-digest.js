@@ -1003,6 +1003,8 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   }
   if (alarms.length) head.push(...alarms);
   if (healthHtml) collapsed.splice(1, 0, healthHtml);
+  // The report keeps every sentence; the body drops the one its own list of places repeats (BRO-9895).
+  if (healthHtml && /Where the \d+ open cards are/.test(glanceHtml)) healthHtml = require('./lib/board-health-summary.js').renderOwnerHtml(boardHealth, esc, { omitPlaces: true });
   const reportInner = collapsed.filter(Boolean).join('\n');
   const footer = [`<p style="color:#999;font-size:14px;margin-top:16px;text-align:center;">Broadway Scorecard morning digest</p>`, `</div>`];
   // BRO-7075: the owner reads this in Gmail, which ignores <details>, so the

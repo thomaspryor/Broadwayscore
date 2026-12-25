@@ -219,7 +219,8 @@ test('owner HTML carries no card ids or file paths', () => {
   const r = h.summarizeBoardHealth({ report: fixtureReport(spec), flow: flat, targets: BOARD_TARGETS, ledger, now: NOW, filers: [{ source: 'workflow:data-health-check', count: 9 }] });
   const html = h.renderOwnerHtml(r);
   assert.ok(r.sentences.some((x) => x.startsWith('Where the open cards are:')));
-  assert.doesNotMatch(html, /Where the open cards are:/, 'the digest lists the places itself (BRO-9895)');
+  assert.match(html, /Where the open cards are:/);
+  assert.doesNotMatch(h.renderOwnerHtml(r, undefined, { omitPlaces: true }), /Where the open cards are:/, 'the email body lists the places itself (BRO-9895)');
   assert.doesNotMatch(html, /BRO-\d+/);
   assert.doesNotMatch(html, /scripts\/|\.js\b|\.mjs\b/);
   assert.match(html, /not shrinking/);
