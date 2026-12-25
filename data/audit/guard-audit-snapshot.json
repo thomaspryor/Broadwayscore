@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-24T09:02:34.585Z",
+  "generatedAt": "2026-12-25T09:20:08.570Z",
   "window": {
-    "since": "2026-12-18",
-    "until": "2026-12-24"
+    "since": "2026-12-19",
+    "until": "2026-12-25"
   },
   "bannerText": "Spend guard audit (last 7 days): 0 defect(s), 1 cap drift(s).",
   "items": [
@@ -12,7 +12,7 @@
     },
     {
       "title": "bd-circuit-breaker-web_unlocker2",
-      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 1994"
+      "detail": "OK: 0 trip day(s); rerouted spend on trip days $0.00 (0 rows) — 'bd-budget' also marks per-run budget skips · CAP DRIFT: ceiling 2450 (opening-window-reserve) < 1.5x 14-day median 1953"
     },
     {
       "title": "sb-circuit-breaker",
@@ -49,11 +49,11 @@
         "note": "n/a (no skip label)"
       },
       "drift": {
-        "ceiling": 2750,
+        "ceiling": 3500,
         "source": null,
         "from": "state",
         "currentZero": false,
-        "median14d": 44,
+        "median14d": 38,
         "drift": false,
         "note": null
       }
@@ -80,7 +80,7 @@
         "source": "opening-window-reserve",
         "from": "trip-row",
         "currentZero": false,
-        "median14d": 1994,
+        "median14d": 1953,
         "drift": true,
         "note": null
       }
@@ -157,21 +157,17 @@
         "caveat": null
       },
       "drift": {
-        "ceiling": 460051,
+        "ceiling": 511704,
         "source": "plan",
         "from": "state",
         "currentZero": false,
-        "median14d": 84243,
+        "median14d": 83927,
         "drift": false,
         "note": null
       }
     }
   ],
   "spendByDay": {
-    "2026-12-11": {
-      "partial": false,
-      "guards": {}
-    },
     "2026-12-12": {
       "partial": false,
       "guards": {}
@@ -221,14 +217,18 @@
       "guards": {}
     },
     "2026-12-24": {
+      "partial": false,
+      "guards": {}
+    },
+    "2026-12-25": {
       "partial": true,
       "guards": {}
     }
   },
   "dailyBreakerPattern": {
     "window": {
-      "sinceDay": "2026-12-18",
-      "untilDay": "2026-12-24",
+      "sinceDay": "2026-12-19",
+      "untilDay": "2026-12-25",
       "days": 7
     },
     "providers": {
