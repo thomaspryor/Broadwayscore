@@ -86,6 +86,12 @@ test('an optional slot that enough sampled shows support but nobody asked is rep
   assert.equal(next(1).verdict, 'ok');
 });
 
+test('summarizeRun counts the shows that could support each optional slot', () => {
+  const show = (hasVenue, hasPeople) => ({ showId: 'x', sampleState: 'measured', counts: { truth: 1, onDisk: 0 }, arms: [], supports: { hasVenue, hasPeople } });
+  const e = summarizeRun({ generatedAt: '2027-01-04T12:00:00Z', shows: [show(true, true), show(true, false), show(false, false)] });
+  assert.deepEqual(e.slotSupport, { 'scoped-q1': 2, 'scoped-q2': 1 });
+});
+
 test('a slot that fails every other run is still reported', () => {
   const ledger = Array.from({ length: 8 }, (_, n) => week(n, { 'scoped-q0': 0.4 }));
   const verdicts = [0, 0.4, 0].map((v, k) => { ledger.push(week(8 + k, { 'scoped-q0': v })); return detectRecallRegression(ledger).verdict; });
@@ -141,5 +147,5 @@ test('a regression names how much of the answer came back without a link', () =>
   const r = detectRecallRegression([...ledger, week(6, {}, {
     families: { scoped: 0 }, familyYield: { scoped: 0 }, hiddenResults: { raw: 200, hidden: 150, matched: 2, unknown: 9 },
   })]);
-  assert.match(r.reason, /150 of 200 results without a link \(2 recognised, 9 read as reviews we do not hold\)/);
+  assert.match(r.reason, /150 of 200 results without their address, 2 recognised and 9 reading as reviews we do not hold/);
 });

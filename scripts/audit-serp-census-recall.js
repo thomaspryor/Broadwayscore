@@ -407,7 +407,7 @@ async function main() {
       missedByCensus: [...truth].filter(u => !scopedUrls.has(u)),
       // Read from the record itself, not from the queries built: a query builder that
       // stops asking must not also remove the evidence that it should have asked.
-      supports: { venue: !!(show.venue || show.theater), people: (show.creativeTeam || []).length > 0 },
+      supports: { hasVenue: !!(show.venue || show.theater), hasPeople: (show.creativeTeam || []).length > 0 },
       arms: armDetail,
     };
     report.push(row);

@@ -371,8 +371,8 @@ function summarizeRun(report, opts = {}) {
     armQueries: mapValues(agg.arms, v => v.queries),
     // Measured shows whose record could support each optional query slot.
     slotSupport: {
-      'scoped-q1': measured.filter(r => r.supports && (r.supports.venue || r.supports.people)).length,
-      'scoped-q2': measured.filter(r => r.supports && r.supports.venue && r.supports.people).length,
+      'scoped-q1': measured.filter(r => r.supports && (r.supports.hasVenue || r.supports.hasPeople)).length,
+      'scoped-q2': measured.filter(r => r.supports && r.supports.hasVenue && r.supports.hasPeople).length,
     },
     // Arms whose input was unavailable this run (e.g. review-texts not checked
     // out, so `onDisk` is 0 for infrastructure reasons). These are skipped by
@@ -634,7 +634,7 @@ function detectRecallRegression(entries, opts = {}) {
       verdict: 'regressed',
       reason: regressions.map(r => `${r.arm}: ${r.reason}`).join('; ')
         + (latest.hiddenResults && latest.hiddenResults.hidden
-          ? `; provider returned ${latest.hiddenResults.hidden} of ${latest.hiddenResults.raw} results without a link (${latest.hiddenResults.matched} recognised, ${latest.hiddenResults.unknown} read as reviews we do not hold): check whether that share or the breadcrumb format changed first`
+          ? `; provider returned ${latest.hiddenResults.hidden} of ${latest.hiddenResults.raw} results without their address, ${latest.hiddenResults.matched} recognised and ${latest.hiddenResults.unknown} reading as reviews we do not hold: check whether that share or the breadcrumb format changed first`
           : ''),
       regressions, dips, latest, comparedArms, skipped,
     };
