@@ -1,40 +1,29 @@
 {
-  "updatedAt": "2026-12-25T16:40:38.761Z",
-  "processed": 64,
+  "updatedAt": "2026-12-25T16:54:05.003Z",
+  "processed": 79,
   "failed": 36,
-  "successRate": "64.0%",
+  "successRate": "68.7%",
   "tierBreakdown": {
-    "playwright": 29,
+    "playwright": 33,
     "amp": 1,
-    "browserbase": 7,
+    "browserbase": 11,
     "directCookies": 3,
-    "scrapingdog": 6,
+    "scrapingdog": 11,
     "scrapingbee": 0,
     "brightdata": 8,
     "archiveToday": 18,
-    "archive": 21
+    "archive": 25
   },
-  "browserbaseSessions": 17,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-25T16:15:57.919Z",
+      "t": "2026-12-25T16:10:00.403Z",
       "event": "bb-session",
-      "session": "269e2380",
-      "url": "https://www.newyorker.com/goings-on-about-town/theatre/natasha-pierre-the-great-"
+      "session": "4dc061ad",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
     },
     {
-      "t": "2026-12-25T16:15:58.713Z",
-      "event": "bb-cookie-inject",
-      "domain": "newyorker.com"
-    },
-    {
-      "t": "2026-12-25T16:16:10.755Z",
-      "event": "bb-session",
-      "session": "11b10785",
-      "url": "http://www.wsj.com/articles/natasha-pierre-the-great-comet-of-1812-review-immers"
-    },
-    {
-      "t": "2026-12-25T16:16:11.591Z",
+      "t": "2026-12-25T16:10:01.113Z",
       "event": "bb-cookie-inject",
       "domain": "wsj.com"
     },
@@ -126,6 +115,18 @@
       "t": "2026-12-25T16:35:42.553Z",
       "event": "bb-cookie-inject",
       "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-25T16:50:12.681Z",
+      "event": "bb-session",
+      "session": "e4790fa9",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-25T16:53:50.880Z",
+      "event": "bb-session",
+      "session": "84a4bf46",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }

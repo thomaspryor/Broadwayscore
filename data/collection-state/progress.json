@@ -63,7 +63,22 @@
     "glengarry-glen-ross-1984/independent--unknown.json",
     "glengarry-glen-ross-1984/people--dave-quinn.json",
     "glengarry-glen-ross-1984/the-globe-and-mail--unknown.json",
-    "west-side-story-1980/newsday--unknown.json"
+    "west-side-story-1980/newsday--unknown.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
   ],
   "failed": [
     "beetlejuice-west-end-2026/amny--matt-windman.json",
@@ -134,7 +149,11 @@
       "glengarry-glen-ross-1984/daily-mail--unknown.json",
       "glengarry-glen-ross-1984/independent--unknown.json",
       "glengarry-glen-ross-1984/people--dave-quinn.json",
-      "west-side-story-1980/newsday--unknown.json"
+      "west-side-story-1980/newsday--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [
       "data/review-texts/caroline-or-change-2004/variety--unknown.json"
@@ -146,7 +165,11 @@
       "data/review-texts/natasha-pierre-and-the-great-comet-of-1812-2016/washpost--peter-marks.json",
       "natasha-pierre-and-the-great-comet-of-1812-2016/washpost--peter-marks.json",
       "data/review-texts/caroline-or-change-2004/wsj--unknown.json",
-      "caroline-or-change-2004/wsj--unknown.json"
+      "caroline-or-change-2004/wsj--unknown.json",
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
     ],
     "directCookies": [
       "come-from-away-2017/newyorker--conde-nast.json",
@@ -159,7 +182,12 @@
       "caroline-or-change-2004/daily-mail--unknown.json",
       "caroline-or-change-2004/the-globe-and-mail--unknown.json",
       "the-real-thing-2000/daily-mail--unknown.json",
-      "glengarry-glen-ross-1984/the-globe-and-mail--unknown.json"
+      "glengarry-glen-ross-1984/the-globe-and-mail--unknown.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -213,11 +241,15 @@
       "death-of-a-salesman-2012/ew--thom-geier.json",
       "death-of-a-salesman-2012/ny1--roma-torre.json",
       "caroline-or-change-2004/sfgate--unknown.json",
-      "miss-saigon-1991/musical-theatre-review--angela-thomas.json"
+      "miss-saigon-1991/musical-theatre-review--angela-thomas.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
     ]
   },
   "startTime": "2026-12-25T15:47:14.642Z",
-  "lastProcessed": "west-side-story-1980/sfgate--unknown.json",
+  "lastProcessed": "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
   "log": [
     {
       "t": "2026-12-25T15:48:25.902Z",
@@ -370,6 +402,18 @@
       "t": "2026-12-25T16:35:42.553Z",
       "event": "bb-cookie-inject",
       "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-25T16:50:12.681Z",
+      "event": "bb-session",
+      "session": "e4790fa9",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-25T16:53:50.880Z",
+      "event": "bb-session",
+      "session": "84a4bf46",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
