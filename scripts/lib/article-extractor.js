@@ -1282,6 +1282,11 @@ const PATTERNS = [
   // returned 0 chars" (BRO-6692: 10 of 25 UK regional URLs failed).
   ['thereviewshub.com', /<div[^>]+class="[^"]*entry-content[^"]*"[^>]*>([\s\S]*?)<(?:div[^>]+class="[^"]*(?:the-post-tags|post-share-bot|author-box)|section)/, 300],
 
+  // Once A Week Theatre (WordPress twentyfourteen). The generic <article> fallback swallowed the tag footer
+  // ("Armando Iannucci Giles Terera Noel Coward Theatre ..."), so reviews read as truncated (BRO-9899).
+  // Stop at the booking-date / photo-credit paragraph that follows the prose, else at the end of entry-content.
+  ['onceaweektheatre.com', /<div[^>]+class="[^"]*entry-content[^"]*"[^>]*>([\s\S]*?)(?:<p[^>]*>\s*(?:Until\s+\d{1,2}(?:st|nd|rd|th)?\s+[A-Z][a-z]+(?:\s+\d{4})?|Photos?\s+by\s[^<]{1,80})\s*<\/p>|<\/div>\s*(?:<!--[^>]*-->\s*)?<footer)/, 300],
+
   // Generic fallbacks (any host) — see extractGeneric below for largest-match logic.
   [null, /<article[^>]*>([\s\S]*?)<\/article>/, 300],
   [null, /<main[^>]*>([\s\S]*?)<\/main>/, 500],
@@ -1310,6 +1315,8 @@ const DEDICATED_EXTRACTOR_HOSTS = [
   'thetimes.co.uk', 'thetimes.com', 'lightingandsoundamerica.com',
   'talkinbroadway.com', 'theatreweekly.com', 'theartsdesk.com', 'frontmezzjunkies.com',
 ];
+
+const WP_ENTRY_FOOTER_RE = /<footer\b[^>]*class="[^"]*\bentry-(?:meta|footer)\b[^"]*"[^>]*>[\s\S]*?<\/footer>/gi;
 
 const PROMO_BOILERPLATE_PATTERNS = [
   /\bpension\s+guide\b|\bguide to accessing your pension\b/i,
@@ -1620,7 +1627,8 @@ function extractArticleTextUnchecked(html, hostname, criticHint, { outletOnly = 
       let bestText = null;
       for (const m of html.matchAll(reGlobal)) {
         if (!m[1]) continue;
-        const t = stripHtml(m[1]);
+        // BRO-9899: WordPress puts its tag/category footer inside <article>; it is never review prose.
+        const t = stripHtml(m[1].replace(WP_ENTRY_FOOTER_RE, ' '));
         if (t.length >= minLen && (!bestText || t.length > bestText.length)) bestText = t;
       }
       if (bestText) return bestText;

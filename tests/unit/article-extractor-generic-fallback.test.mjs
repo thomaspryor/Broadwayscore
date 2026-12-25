@@ -128,3 +128,20 @@ describe('article-extractor: BRO-203 generic fallback for unknown domains', () =
     assert.strictEqual(text, null, 'a known outlet with a broken dedicated pattern must not silently degrade to the generic fallback');
   });
 });
+
+// BRO-9899: Once A Week Theatre's tag footer sat inside <article> and was stored as review prose.
+const WP_PROSE = '<p>' + 'The strategy is farce rather than satire, and the show ends up silly. '.repeat(8) + '</p>';
+const wpPage = `<article><div class="entry-content">${WP_PROSE}
+<p class="wp-block-paragraph">Until 25 January 2025</p><p class="wp-block-paragraph">Photos by Manuel Harlan</p></div><!-- .entry-content -->
+<footer class="entry-meta"><span class="tag-links"><a rel="tag">Armando Iannucci</a><a rel="tag">Noel Coward Theatre</a></span></footer></article>`;
+
+test('onceaweektheatre: stops at the booking/photo lines, no tag footer (BRO-9899)', () => {
+  const text = extractArticleText(wpPage, 'onceaweektheatre.com');
+  assert.match(text, /ends up silly\.$/);
+});
+
+test('generic <article> fallback drops a WordPress entry footer (BRO-9899)', () => {
+  const text = extractArticleText(wpPage, 'some-wordpress-blog.example');
+  assert.match(text, /farce rather than satire/);
+  assert.doesNotMatch(text, /Armando Iannucci|Noel Coward Theatre/);
+});
