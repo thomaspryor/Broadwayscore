@@ -1,19 +1,31 @@
 {
-  "updatedAt": "2026-12-25T21:44:11.616Z",
-  "processed": 85,
-  "failed": 21,
-  "successRate": "80.2%",
+  "updatedAt": "2026-12-25T22:06:57.317Z",
+  "processed": 30,
+  "failed": 5,
+  "successRate": "85.7%",
   "tierBreakdown": {
-    "playwright": 47,
-    "amp": 0,
+    "playwright": 19,
+    "amp": 1,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 3,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 7,
-    "archiveToday": 6,
-    "archive": 24
+    "brightdata": 0,
+    "archiveToday": 2,
+    "archive": 10
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-25T21:55:56.248Z",
+      "event": "bb-session",
+      "session": "1351ab19",
+      "url": "https://www.nytimes.com/arts/la-cage-aux-folles-paris-theatre-du-chatelet"
+    },
+    {
+      "t": "2026-12-25T21:55:56.913Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
