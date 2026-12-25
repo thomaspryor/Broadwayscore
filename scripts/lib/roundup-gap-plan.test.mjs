@@ -54,6 +54,11 @@ test('a young gap neither hides an old one nor joins its count', () => {
   assert.deepEqual(a.missing.map((m) => [m.url, m.why]), [[flagged, 'flagged wrongProduction']]);
 });
 
+test('a gap that appears as the alert window closes alerts at once instead of ageing out', () => {
+  const late = gapRow({ openingDate: hoursAgo(20.5 * 24), listedGapSince: { [GAP]: hoursAgo(0) } });
+  assert.equal(planRoundupGapAlerts([late], true, NOW).alert.length, 1);
+});
+
 test('opening nights use the short grace, and a row with no stamps alerts at once', () => {
   const ob = { category: 'broadway', openingDate: '2026-12-24' };
   const at = (h) => planRoundupGapAlerts([gapRow({ ...ob, listedGapSince: { [GAP]: hoursAgo(h) } })], true, NOW).alert.length;
