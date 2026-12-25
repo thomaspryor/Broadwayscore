@@ -1,60 +1,131 @@
 {
-  "updatedAt": "2026-12-25T16:23:10.610Z",
-  "processed": 91,
-  "failed": 59,
-  "successRate": "60.7%",
+  "updatedAt": "2026-12-25T16:40:38.761Z",
+  "processed": 64,
+  "failed": 36,
+  "successRate": "64.0%",
   "tierBreakdown": {
-    "playwright": 44,
-    "amp": 0,
-    "browserbase": 4,
-    "directCookies": 0,
-    "scrapingdog": 25,
+    "playwright": 29,
+    "amp": 1,
+    "browserbase": 7,
+    "directCookies": 3,
+    "scrapingdog": 6,
     "scrapingbee": 0,
     "brightdata": 8,
-    "archiveToday": 1,
-    "archive": 22
+    "archiveToday": 18,
+    "archive": 21
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 17,
   "recentActivity": [
     {
-      "t": "2026-12-25T15:48:25.902Z",
+      "t": "2026-12-25T16:15:57.919Z",
       "event": "bb-session",
-      "session": "ee867e08",
-      "url": "https://www.nytimes.com/2024/02/27/theater/oh-mary-cole-escola-review.html"
+      "session": "269e2380",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/natasha-pierre-the-great-"
     },
     {
-      "t": "2026-12-25T15:48:26.777Z",
+      "t": "2026-12-25T16:15:58.713Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-25T16:16:10.755Z",
+      "event": "bb-session",
+      "session": "11b10785",
+      "url": "http://www.wsj.com/articles/natasha-pierre-the-great-comet-of-1812-review-immers"
+    },
+    {
+      "t": "2026-12-25T16:16:11.591Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-25T16:19:26.064Z",
+      "event": "bb-session",
+      "session": "21f9c7e7",
+      "url": "https://www.washingtonpost.com/news/arts-and-entertainment/wp/2016/11/14/broadwa"
+    },
+    {
+      "t": "2026-12-25T16:19:26.946Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-25T16:20:36.279Z",
+      "event": "bb-session",
+      "session": "b1a01ec1",
+      "url": "http://www.nytimes.com/2013/10/28/theater/reviews/daniel-craig-and-rachel-weisz-"
+    },
+    {
+      "t": "2026-12-25T16:20:37.114Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-25T15:50:41.923Z",
+      "t": "2026-12-25T16:26:04.856Z",
       "event": "bb-session",
-      "session": "e97f7402",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/britney-spears-authorized-once-"
+      "session": "0bb74e58",
+      "url": "https://www.nytimes.com/interactive/2012/03/01/theater/201203-death-of-a-salesma"
     },
     {
-      "t": "2026-12-25T15:56:20.645Z",
-      "event": "bb-session",
-      "session": "3aff39c8",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-25T16:07:19.158Z",
-      "event": "bb-session",
-      "session": "0e62ffe3",
-      "url": "http://www.publictheater.org/"
-    },
-    {
-      "t": "2026-12-25T16:10:00.403Z",
-      "event": "bb-session",
-      "session": "4dc061ad",
-      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
-    },
-    {
-      "t": "2026-12-25T16:10:01.113Z",
+      "t": "2026-12-25T16:26:05.866Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-25T16:26:13.498Z",
+      "event": "bb-session",
+      "session": "c67171bd",
+      "url": "https://www.nytimes.com/interactive/2012/03/01/theater/201203-death-of-a-salesma"
+    },
+    {
+      "t": "2026-12-25T16:26:14.382Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-25T16:27:23.097Z",
+      "event": "bb-session",
+      "session": "5c068a8c",
+      "url": "https://www.indiewire.com/news/general-news/andrew-garfield-death-of-a-salesman-"
+    },
+    {
+      "t": "2026-12-25T16:27:33.576Z",
+      "event": "bb-session",
+      "session": "c2c11112",
+      "url": "https://www.indiewire.com/news/general-news/andrew-garfield-death-of-a-salesman-"
+    },
+    {
+      "t": "2026-12-25T16:29:35.986Z",
+      "event": "bb-session",
+      "session": "cc36a48a",
+      "url": "https://www.wsj.com/articles/caroline-or-change-tony-kushner-jeanine-tesori-shar"
+    },
+    {
+      "t": "2026-12-25T16:29:36.942Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
+    },
+    {
+      "t": "2026-12-25T16:32:29.628Z",
+      "event": "bb-session",
+      "session": "11d39bfb",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/real-thing-2"
+    },
+    {
+      "t": "2026-12-25T16:32:30.466Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
+    },
+    {
+      "t": "2026-12-25T16:35:41.627Z",
+      "event": "bb-session",
+      "session": "693e7763",
+      "url": "https://www.newyorker.com/goings-on-about-town/theatre/glengarry-glen-ross-2"
+    },
+    {
+      "t": "2026-12-25T16:35:42.553Z",
+      "event": "bb-cookie-inject",
+      "domain": "newyorker.com"
     }
   ]
 }
