@@ -72,7 +72,8 @@ async function main(argv = process.argv.slice(2), deps = {}) {
   }
   // A gray reply ("sounds good") is read by the LLM judge; one verdict per comment per run (cache),
   // so the re-read before writing gets the same plan. deps.judge lets tests stand in for the model.
-  const planOptions = { date, verifyCommand: drain.verifyCommand, unfitReason: (i) => headlessUnfitReason(i), nowMs: now.getTime(), ownerUserId, cache: new Map(), judge: deps.judge };
+  // BRO-9883: answered cards go to the Claude lane, which takes app cards (appRepo).
+  const planOptions = { date, verifyCommand: drain.verifyCommand, unfitReason: (i) => headlessUnfitReason(i, { appRepo: true }), nowMs: now.getTime(), ownerUserId, cache: new Map(), judge: deps.judge };
 
   const open = await linear.listOpenIssuesWithDescriptions();
   // BRO-6715: --issue BRO-N (or the Linear id) acts on one card; the Linear webhook sends it the moment a comment lands.

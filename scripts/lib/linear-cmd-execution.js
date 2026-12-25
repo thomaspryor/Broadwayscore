@@ -136,6 +136,11 @@ function makeVerifyCmdEvidence({ repo = path.join(__dirname, '..', '..'), appRep
           reason: `this is an iPhone-app card (app-repo PR-EVIDENCE), but there is no app clone at ${appRepo || '(none)'} to run \`${cmd}\` in. ` +
             'Close it from a machine with ~/BroadwayScorecard-app (or set BSC_APP_REPO), or record PR-EVIDENCE citing a commit that names this card.' };
       }
+      // BRO-9883: the parity check reads the app clone's origin/main inside a no-network
+      // sandbox, so refresh it first (best effort; a stale clone only reads "cannot tell").
+      if (/check-app-parity-resolved\.js/.test(cmd) && appRepo && require('fs').existsSync(path.join(appRepo, '.git'))) {
+        require('child_process').spawnSync('git', ['-C', appRepo, 'fetch', '-q', 'origin', 'main'], { stdio: 'ignore', timeout: 30000 });
+      }
       checkout = makeFreshCheckout({ repo: runRepo, prefix: 'linear-done-verify-' });
       log(`[linear-cmd-execution] running \`${cmd}\` against ${runRepo === repo ? '' : `${path.basename(runRepo)} `}origin/main @ ${checkout.sha ? checkout.sha.slice(0, 9) : 'unknown'}…`);
       const verifyResult = runVerify(checkout.wt, cmd, { attempts: VERIFY_ATTEMPTS, timeoutMs, prepared: checkout.prepared, unpreparedReason: checkout.unpreparedReason });

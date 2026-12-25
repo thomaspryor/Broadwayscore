@@ -606,3 +606,11 @@ test('BRO-7876 ship-check: a lowercase pronoun or article never names an option 
   const named = reply.parseApprovalReply('sounds good, go with b', { grayVerdict: () => 'approve' });
   assert.deepEqual([named.kind, named.gray], ['unclear', undefined]);
 });
+
+test('BRO-9883: an answered iPhone-app card goes to the workers, not needs-session', async () => {
+  const { main } = require('../../scripts/linear-decision-reply-drain.js');
+  const cards = { 'BRO-6110': issue(B6110_OPEN, [c('A', '19:01')], { id: 'u1', identifier: 'BRO-6110', title: 'App parity (BRO-1): bring "x" to the iPhone app' }) };
+  const linear = { listOpenIssuesWithDescriptions: async () => Object.values(cards), getIssue: async (id) => cards[id] };
+  const dry = await main([], { linear, now: () => new Date('2026-10-24T20:00:00Z') });
+  assert.deepEqual(dry.dispatch, ['BRO-6110']);
+});

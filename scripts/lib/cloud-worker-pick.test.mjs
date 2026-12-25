@@ -1246,7 +1246,7 @@ test('BRO-9883: every app-parity card the watcher files is an iPhone-app card', 
     assert.equal(skipReason(issue({ title: t }), NOW), null, t);
     assert.equal(skipReason(issue({ title: t }), NOW, { codex: true }), 'ios-app-repo', t);
   }
-  for (const t of ['Root cause: "App parity: bring to the iPhone app" keeps coming back', 'App parity watch misses badge changes', 'App Router: hydration error', 'iOS Safari: hero overflows']) {
+  for (const t of ['Root cause: "App parity: bring to the iPhone app" keeps coming back', 'App parity watch misses badge changes', 'App parity watcher fails to send changes to the iPhone app', 'App Router: hydration error', 'iOS Safari: hero overflows']) {
     assert.equal(IOS_APP_CARD_RE.test(t), false, t);
   }
 });
