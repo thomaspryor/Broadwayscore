@@ -139,6 +139,7 @@ function makeVerifyCmdEvidence({ repo = path.join(__dirname, '..', '..'), appRep
       // BRO-9883: the parity check reads the app clone's origin/main inside a no-network
       // sandbox, so refresh it first (best effort; a stale clone only reads "cannot tell").
       if (/check-app-parity-resolved\.js/.test(cmd) && appRepo && require('fs').existsSync(path.join(appRepo, '.git'))) {
+        // unbounded-fetch-ok: fetches the small local app clone (Mac only, skipped when absent), not this repo.
         require('child_process').spawnSync('git', ['-C', appRepo, 'fetch', '-q', 'origin', 'main'], { stdio: 'ignore', timeout: 30000 });
       }
       checkout = makeFreshCheckout({ repo: runRepo, prefix: 'linear-done-verify-' });
