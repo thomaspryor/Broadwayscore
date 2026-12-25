@@ -65,6 +65,9 @@
 
 const fs = require('fs');
 const path = require('path');
+// url-discovery reads SCRAPINGDOG_API_KEY when it loads, so a local run needs .env first: without this
+// Scrapingdog was silently skipped on the Mac and every arm was measured on Bright Data alone (BRO-8829).
+if (require.main === module) require('./lib/load-env.js').loadEnv(path.join(__dirname, '..'));
 const { serpQuery, calculateDateWindow, getShowInfo } = require('./lib/url-discovery');
 const { buildCensusQueries, buildCensusPlan, buildNaiveCensusQuery, censusGeoFor, censusSerpOptions, DEFAULT_NAIVE_PAGES } = require('./lib/serp-review-census');
 const { acceptSerpCensusResult, normalizeReviewUrl } = require('./audit-show-review-gap.js');

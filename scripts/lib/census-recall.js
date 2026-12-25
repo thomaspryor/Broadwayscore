@@ -124,13 +124,21 @@ const REGRESSION_DEFAULTS = {
    * each was fixed by tuning one threshold. A family-level dip now needs the
    * pooled recall to fall too: it is reported as a dip, not 'regressed', while
    * combinedRecall holds above combinedFloor and within combinedDropThreshold
-   * of its own prior median. A dead arm (absent, or collapsed to <=
-   * collapseRecall) always fires: a broken query slot must never hide behind
-   * the other arms.
+   * of its own prior median, unless the previous run was down too. A dead
+   * family (absent, or collapsed to <= collapseRecall) fires at once; a single
+   * query slot fires on its second low run, so a broken slot cannot hide behind
+   * the other arms for more than a week.
    */
   combinedFloor: 0.7,
   combinedDropThreshold: 0.15,
   collapseRecall: 0.02,
+  /**
+   * A query slot at <= collapseRecall for this many runs in a row is dead even
+   * when its baseline is too low for the drop rules (which need 0.15 to fall).
+   * silentMinBaseline: what it had to find before, to have anything to lose.
+   */
+  silentRuns: 3,
+  silentMinBaseline: 0.05,
 };
 
 /**
@@ -347,6 +355,7 @@ function summarizeRun(report, opts = {}) {
     familyYield: mapValues(agg.families, v => (agg.shows ? round3(v.found / agg.shows) : null)),
     armYield: mapValues(agg.arms, v => (agg.shows ? round3(v.found / agg.shows) : null)),
     armsFailed: mapValues(agg.arms, v => v.failed),
+    armQueries: mapValues(agg.arms, v => v.queries),
     // Arms whose input was unavailable this run (e.g. review-texts not checked
     // out, so `onDisk` is 0 for infrastructure reasons). These are skipped by
     // the detector rather than read as a collapse.
@@ -433,6 +442,7 @@ function detectRecallRegression(entries, opts = {}) {
   // than the threshold and would otherwise report a clean pass.
   const unavailable = new Set(latest.unavailableArms || []);
   const regressions = [];
+  const silent = [];
   let comparedArms = 0;
   const skipped = [];
 
@@ -452,10 +462,29 @@ function detectRecallRegression(entries, opts = {}) {
       const armPrior = measuredBy.slice(-cfg.baselineRuns);
       const samples = armPrior.map(e => e[level][arm]);
       if (samples.length < cfg.minBaselineRuns) continue;
+      const current = latestLevel[arm];
+      if (level === 'arms' && silentFor(measuredBy, arm, latest, cfg)) {
+        silent.push({
+          level, arm, baseline: round3(silentBaseline(measuredBy, arm, cfg)), current: round3(current),
+          drop: round3(silentBaseline(measuredBy, arm, cfg) - current), rule: 'silent-slot',
+          reason: `found almost nothing for ${cfg.silentRuns} runs in a row (median recall ${round3(silentBaseline(measuredBy, arm, cfg))} before that)`,
+        });
+        continue;
+      }
       const baseline = median(samples);
       if (baseline < cfg.minBaselineRecall) continue;
-      const current = latestLevel[arm];
 
+      if (level === 'arms' && !(arm in latestLevel) && /^scoped-q[1-9]/.test(arm)) {
+        // Asked only for a show with a distinctive venue (q1) or a known creative
+        // name (q2): a sample without one never runs the query. Not a dead slot.
+        skipped.push(`${arm} (no sampled show supports this query)`);
+        continue;
+      }
+      if (current === null) {
+        // Recorded as null: this run could not measure the arm (see replay-census-recall-ledger.js).
+        skipped.push(`${arm} (not measured this run)`);
+        continue;
+      }
       if (typeof current !== 'number' || !Number.isFinite(current)) {
         // An arm that used to report and no longer appears is the dead-arm
         // shape — silence read as health is the failure this whole cadence
@@ -549,16 +578,22 @@ function detectRecallRegression(entries, opts = {}) {
     if (combinedHolds) {
       for (const r of regressions.splice(0)) {
         const raw = (latest[r.level] || {})[r.arm];
-        const dead = r.current === null || typeof raw !== 'number' || raw <= cfg.collapseRecall;
-        // Persistence: a family already below its baseline on the previous run too is
+        // One query slot sees ~20 reviews over 5 shows and reads 0 by chance: resampling
+        // 25 shows re-measured on 2026-12-25 with nothing broken, single-slot dips made
+        // 11% of runs warn. So only a whole family collapsing fires at once; a slot has
+        // to stay down for a second run, like any other dip.
+        const dead = r.current === null || typeof raw !== 'number' || (r.level === 'families' && raw <= cfg.collapseRecall);
+        // Persistence: an arm already below its baseline on the previous run too is
         // a trend, not one noisy 5-show sample, so it warns even if pooled recall holds.
         const prevRun = history[history.length - 1];
         const prevVal = prevRun && !(prevRun.unavailableArms || []).includes(r.arm) ? (prevRun[r.level] || {})[r.arm] : undefined;
         const persisted = typeof prevVal === 'number' && r.baseline - prevVal >= cfg.dropThreshold;
-        (dead || persisted || r.level !== 'families' ? regressions : dips).push(r);
+        (dead || persisted ? regressions : dips).push(r);
       }
     }
   }
+
+  regressions.push(...silent); // three runs are their own confirmation
 
   if (regressions.length) {
     return {
@@ -582,6 +617,25 @@ function detectRecallRegression(entries, opts = {}) {
     reason: `${comparedArms} search method(s) within their noise-adjusted threshold (floor ${cfg.dropThreshold}) of their ${prior.length}-run median${dips.length ? ` (uncorroborated dip, combined recall ${latest.combinedRecall} steady: ${dips.map(d => d.arm).join(', ')})` : ''}${skipped.length ? ` (skipped: ${skipped.join(', ')})` : ''}`,
     regressions: [], dips, latest, comparedArms, skipped,
   };
+}
+
+/** Median recall of the arm over the baseline runs before its silent streak. */
+function silentBaseline(measuredBy, arm, cfg) {
+  const before = measuredBy.slice(0, measuredBy.length - (cfg.silentRuns - 1)).slice(-cfg.baselineRuns).map(e => e.arms[arm]);
+  return before.length >= cfg.minBaselineRuns ? median(before) : 0;
+}
+
+/**
+ * Has this query slot found (almost) nothing for cfg.silentRuns runs, latest
+ * included? A run that asked it for fewer than minShows shows proves nothing
+ * (the people query runs only for shows with known creative names).
+ */
+function silentFor(measuredBy, arm, latest, cfg) {
+  const streak = [...measuredBy.slice(-(cfg.silentRuns - 1)), latest];
+  return streak.length === cfg.silentRuns
+    && streak.every(e => Number.isFinite(e.arms[arm]) && e.arms[arm] <= cfg.collapseRecall
+      && ((e.armQueries || {})[arm] ?? cfg.minShows) >= cfg.minShows)
+    && silentBaseline(measuredBy, arm, cfg) >= cfg.silentMinBaseline;
 }
 
 /** Shows that carried ground truth; falls back to `shows` for older entries, null if neither. */
