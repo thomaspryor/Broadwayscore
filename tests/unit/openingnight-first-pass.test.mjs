@@ -40,3 +40,11 @@ for (const { show, post } of CASES) {
     assert.deepEqual(matchedShows.map((m) => m.id), [s.id]);
   });
 }
+
+// Kate, Allie: no cast or creative team on file, so only the house confirms the page, and OpeningNight writes it as one word.
+test('a page naming the house with its words joined confirms a show with no credits on file', () => {
+  const s = { ...CASES[0].show, status: 'closed', closingDate: '2026-11-10', cast: [], creativeTeam: [] };
+  const text = " Off Broadway | KATE, ALLIE AND THE ’86 METS at AsylumNYC ";
+  assert.equal(helpers.pageConfirmsShow(text, s, { otherShows: [s] }), true);
+  assert.equal(helpers.pageConfirmsShow(" KATE, ALLIE AND THE ’86 METS at The Pit ", s, { otherShows: [s] }), false);
+});

@@ -1172,6 +1172,7 @@ const oneTheatreSpelling = (t) => t.replace(/\btheater(s?)\b/g, 'theatre$1');
 /** Does the page text carry one of the show's title forms at all? (A bot wall or paywall stub does not.) */
 function pageNamesTitle(text, show) { const hay = pageHay(text); return titleForms(show).some((f) => formInHay(f, hay)); }
 
+const JOINED_HOUSE_MIN = 8; // shorter joins read as ordinary words
 function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], headline = '' } = {}) {
   const hay = pageHay(text);
   if (!titleForms(show).some((f) => formInHay(f, hay))) return false;
@@ -1220,7 +1221,9 @@ function pageConfirmsShow(text, show, { nowMs = Date.now(), otherShows = [], hea
   };
   return houseForms(show)
     .filter((f) => f.split(/\s+/).length >= 2 && !rivals.some((o) => voids(f, o)))
-    .some((f) => venueHay.includes(` ${f} `));
+    // BRO-9900: publishers also join a house's words ("AsylumNYC" for our "Asylum NYC"), and a show with no credits
+    // on file has only its venue to confirm it.
+    .some((f) => venueHay.includes(` ${f} `) || (f.replace(/ /g, '').length >= JOINED_HOUSE_MIN && venueHay.includes(` ${f.replace(/ /g, '')} `)));
 }
 
 /**
