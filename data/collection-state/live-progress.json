@@ -1,64 +1,19 @@
 {
-  "updatedAt": "2026-12-25T23:22:20.858Z",
-  "processed": 5,
-  "failed": 5,
-  "successRate": "50.0%",
+  "updatedAt": "2026-12-25T23:37:01.515Z",
+  "processed": 72,
+  "failed": 8,
+  "successRate": "90.0%",
   "tierBreakdown": {
-    "playwright": 3,
+    "playwright": 40,
     "amp": 0,
-    "browserbase": 6,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 11,
+    "archiveToday": 6,
+    "archive": 12
   },
-  "browserbaseSessions": 4,
-  "recentActivity": [
-    {
-      "t": "2026-12-25T23:19:59.574Z",
-      "event": "bb-session",
-      "session": "6f0c18ce",
-      "url": "https://www.wsj.com/articles/here-there-are-blueberries-review-the-holocaust-jus"
-    },
-    {
-      "t": "2026-12-25T23:20:00.262Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-25T23:20:55.465Z",
-      "event": "bb-session",
-      "session": "fe3a1b25",
-      "url": "https://www.wsj.com/arts-culture/theater/jenufa-review-a-powerfully-grim-opera-a"
-    },
-    {
-      "t": "2026-12-25T23:20:56.032Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-25T23:21:15.623Z",
-      "event": "bb-session",
-      "session": "b05d1028",
-      "url": "https://www.wsj.com/articles/ulster-american-review-matthew-brodericks-smug-star"
-    },
-    {
-      "t": "2026-12-25T23:21:16.238Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    },
-    {
-      "t": "2026-12-25T23:22:05.998Z",
-      "event": "bb-session",
-      "session": "061a823d",
-      "url": "https://www.wsj.com/articles/backstage-buzz-kinky-boots-walks-away-with-olivier-"
-    },
-    {
-      "t": "2026-12-25T23:22:06.591Z",
-      "event": "bb-cookie-inject",
-      "domain": "wsj.com"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
