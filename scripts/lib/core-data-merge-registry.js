@@ -82,6 +82,7 @@ const { mergeBreakerTransitions } = require('./merge-breaker-transitions');
 const { mergeRetiredRecords } = require('./merge-retired-ids');
 const { mergeNewsletterState } = require('./merge-newsletter-state');
 const { mergeTriageItem } = require('./merge-triage-item');
+const { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger } = require('./merge-newest-stamp');
 const { registryPathMatches } = require('./registry-path-match');
 
 const CORE_DATA_MERGE_REGISTRY = [
@@ -223,10 +224,8 @@ const CORE_DATA_MERGE_REGISTRY = [
   // state" step (same shape as commercial-pending-review.json/BRO-2795,
   // census-recall-trend.jsonl/BRO-2296, and coverage-adversarial-probe-
   // trend.jsonl above). Same merge fn opts into both paths, no new
-  // reconciliation logic needed. (audit/serp-burst-ledger.json and
-  // audit/serp-session-ledger.json, staged in the same step, remain
-  // genuinely unregistered — see the "NOT added, deliberately" block above —
-  // so this alone does not yet make that whole step fallback-eligible.)
+  // reconciliation logic needed. (The SERP ledgers staged in the same step were
+  // registered later, BRO-9712.)
   { file: 'audit/bww-roundup-miss-ledger.jsonl', surface: 'public-repo', status: 'active', merge: mergeBwwRoundupLedger, format: 'jsonl', apiFallbackMerge: true },
   // BRO-6910: every review URL gather-reviews' cross-show URL guard dropped.
   // Multi-writer (parallel gather shards and per-show dispatches all append via
@@ -276,6 +275,25 @@ const CORE_DATA_MERGE_REGISTRY = [
     localReconcile: { mode: 'additions-only', under: 'shows' },
     apiFallbackMerge: true,
   },
+
+  // BRO-9712: multi-writer snapshot state that disqualified the Git Data API
+  // fallback (4 of 8 such push failures, Dec 14-21). Writers: the opening-night
+  // poller (per-show concurrency groups) for the first two, every
+  // rebuild-all-reviews.js caller for the collisions report. Newest stamp wins.
+  // The two SERP ledgers ride the poller's "Commit poller backoff state" step
+  // and stranded the same way; same-day counts take the higher value.
+  // optInReconcile:false: the local rebase path already keeps the run's own copy.
+  ...[
+    ['audit/nyt-spotlight-check.json', mergeNytSpotlightCheck],
+    ['audit/poller-backoff/*.json', mergePollerBackoff],
+    ['audit/cross-show-fingerprint-collisions.json', mergeFingerprintCollisions],
+    ['audit/serp-burst-ledger.json', mergeSerpLedger],
+    ['audit/serp-session-ledger.json', mergeSerpLedger],
+  ].map(([file, merge]) => ({
+    file, surface: 'public-repo', status: 'active', merge, format: 'json',
+    newline: file.endsWith('collisions.json') || file.endsWith('check.json'),
+    optInReconcile: false, apiFallbackMerge: true,
+  })),
 
   // ── public-repo, apiFallbackSafe entries (task: data-health-check.yml
   // push-race hardening, session 2026-08-22, incident run 32559247279) ──────
