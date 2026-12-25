@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -42,6 +42,47 @@ test('committed .agents/skills match the Claude sources (run scripts/codex/sync-
   assert.deepEqual({ stale, extra }, { stale: [], extra: [] });
   const names = [...renderSkills(ROOT).keys()].filter((k) => k.endsWith('/SKILL.md')).map((k) => k.split('/')[0]);
   for (const must of ['ship-check', 'did-it-work', 'what-else', 'wrap-up', 'visual-qa']) assert.ok(names.includes(must), must);
+});
+
+test('interactive Codex gets the release reminder after existing hooks, never in the runner (BRO-9929)', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'codex-start-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  // Exercise the actual adapter without running a real bootstrap or sending a prompt.
+  function start(root, source, event = 'SessionStart', command = 'echo existing-context') {
+    const script = 'scripts/codex/hook-adapter.js';
+    mkdirSync(join(root, 'scripts/codex'), { recursive: true });
+    mkdirSync(join(root, '.claude'), { recursive: true });
+    copyFileSync(join(ROOT, script), join(root, script));
+    const hooks = [{ type: 'command', command }];
+    writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({ hooks: { [event]: [{ hooks }] } }));
+    const result = spawnSync(process.execPath, [script, '--event', event], {
+      cwd: root, env: ISOLATED_ENV, encoding: 'utf8', input: JSON.stringify({ source, cwd: root }),
+    });
+    assert.equal(result.status, 0, result.stderr);
+    if (!result.stdout.trim()) return '';
+    const output = JSON.parse(result.stdout);
+    return output.decision || output.hookSpecificOutput.additionalContext;
+  }
+  for (const source of ['startup', 'resume', 'compact', 'clear']) {
+    const text = start(dir, source);
+    assert.match(text, /existing-context[\s\S]*AGENTS\.md/);
+    assert.match(text, /land\/<name>/);
+    assert.match(text, /verify production/i);
+    assert.doesNotMatch(text, /Create PR|ignore Claude|ask the owner to/i);
+  }
+  assert.equal(start(dir, 'startup', 'SessionStart', 'exit 2'), 'block');
+  assert.equal(start(dir, '', 'UserPromptSubmit'), 'existing-context');
+  const { slotNames } = require('../../scripts/lib/codex-runner.js');
+  for (const slot of [0, 1, 2, 3, 4, 10]) {
+    const text = start(join(dir, 'site-1/.claude/worktrees', slotNames(slot).wt), 'startup');
+    assert.doesNotMatch(text, /Interactive Codex|land\/<name>/);
+    // Numbered slots currently run the normal hooks. Suppress only the reminder.
+    assert.equal(text, slot === 0 ? '' : 'existing-context');
+  }
+  for (const name of ['site-1', 'codex-runner-1', '.claude/worktrees/codex-runner-preview',
+    '.claude/worktrees/not-codex-runner-1', '.claude/worktrees/codex-runner-0']) {
+    assert.match(start(join(dir, name), 'startup'), /Interactive Codex/);
+  }
 });
 
 test('apply_patch becomes one Claude Edit/Write event per file', () => {

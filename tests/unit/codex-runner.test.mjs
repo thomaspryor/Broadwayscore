@@ -1309,13 +1309,22 @@ test('Codex PR lander: unknown authors are told, errors do not count as a verdic
   assert.match(src, /if \(cmd === 'git'\) args = \['-c', 'core\.hooksPath=\/dev\/null', \.\.\.args\]/);
 });
 
-test('AGENTS.md tells Codex cloud tasks to edit in place, not in a side worktree (BRO-5646)', () => {
-  // A cloud task that followed CLAUDE.md's worktree rule showed "no diff", so no Create PR button.
-  const agents = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8');
-  assert.match(agents, /## Codex cloud tasks[^\n]*edit in place/);
-  assert.match(agents, /do not create a git worktree/);
-  // PR #1119: a task that opened its own PR named the branch fix/..., which the lander never sees.
-  assert.match(agents, /name the branch `codex\/<short-slug>`/);
+test('interactive Codex owns authorized releases through verification (BRO-5646, BRO-9929)', () => {
+  const guide = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.doesNotMatch(guide, /Create PR|[“"]Create pull request|name the branch `codex\/|only for Claude sessions|are for Claude sessions/i);
+  assert.match(guide, /assigned checkout/);
+  assert.match(guide, /do not ship read-only/i);
+  assert.match(guide, /only reviewed changes/);
+  assert.match(guide, /worktree/);
+  assert.match(guide, /never open or merge a PR or ask the owner to create, review or merge a PR/i);
+  assert.match(guide, /git push origin HEAD:refs\/heads\/land\/bro-N-<slug>/);
+  assert.match(guide, /never push (?:to )?`?main/i);
+  assert.match(guide, /ship-check/);
+  assert.match(guide, /visual-qa/);
+  assert.match(guide, /follow Land to its verdict/i);
+  assert.match(guide, /failed check, missing permission or access/);
+  assert.match(guide, /verify production/i);
+  assert.match(guide, /unattended/i);
 });
 
 test('Codex PR lander: started comment, verdict detection, typical time, title, site paths (BRO-5646)', async () => {

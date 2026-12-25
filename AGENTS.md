@@ -6,16 +6,22 @@ design system, scoring, scraping, deployment, email safety). This file holds onl
 Codex. Don't copy CLAUDE.md rules here: the copies drifted (this file still listed the old T3 weight
 0.35 months after `src/config/scoring.ts` moved it to 0.40). Change the rule in CLAUDE.md instead.
 
-## Codex cloud tasks (chatgpt.com/codex): edit in place (BRO-5646)
-Work in the checkout the task started in. CLAUDE.md's worktree, Linear, landing and finish-chain
-steps are for Claude sessions: do not create a git worktree, another clone or a branch, and do not
-push. Codex cloud builds the task's diff, and the owner's "Create PR" button, from the starting
-checkout only; a change made in a side worktree shows as "no diff" and cannot be landed. After
-"Create PR", `.github/workflows/codex-pr-lander.yml` tests, reviews and lands the PR, and comments
-in plain English on it if it does not.
-If a task does create a branch or pull request itself, name the branch `codex/<short-slug>`
-(for example `codex/playbill-london-market`): the lander only picks up `codex/` branches, so a
-`fix/...` or `feat/...` branch is never checked or landed.
+## Interactive Codex owns delivery, including in cloud (BRO-9929)
+Never open or merge a PR or ask the owner to create, review or merge a PR. Shipping requested
+work is pre-authorized under `CLAUDE.md` and `.claude/CLOUD.md` § Landing. Do not ship read-only
+tasks. The unattended worker follows its own prompt and controls.
+
+1. Preserve unrelated changes in the assigned checkout. Use the required worktree, check current
+   main and track the work in Linear. Keep the task's changes visible from the original checkout
+   (BRO-5646). Isolate only reviewed changes for release.
+2. Follow the same planning, §12 checks and finish chain as Claude, including `/did-it-work`,
+   `/ship-check`, independent review and any required `/visual-qa` and owner decisions.
+3. Never push main or bypass a gate. Once authorized and checked, run
+   `git push origin HEAD:refs/heads/land/bro-N-<slug>` with the card number and a short name.
+   Follow Land to its verdict. Fix refusals per CLOUD.md. Verify production or the affected
+   workflow on main and record evidence before closing the card.
+4. If blocked by a failed check, missing permission or access, keep that change out of production.
+   Resolve technical issues yourself. Report any remaining blocker plainly.
 
 ## Codex setup
 Claude's own guards (`.claude/settings.json` hooks, run through `scripts/codex/hook-adapter.js`), live

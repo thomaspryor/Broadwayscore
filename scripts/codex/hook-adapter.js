@@ -348,6 +348,15 @@ function isRunnerProfile(repoRoot = REPO_ROOT) {
     && path.basename(path.dirname(path.dirname(repoRoot))) === '.claude';
 }
 
+// BRO-9929. The reminder is interactive only. Numbered runner slots retain
+// all their normal hooks. Never use this predicate for hook exemptions.
+function isRunnerSlot(root) {
+  return isRunnerProfile(root) || (
+    /^codex-runner-[1-9]\d*$/.test(path.basename(root))
+    && isRunnerProfile(path.join(path.dirname(root), 'codex-runner'))
+  );
+}
+
 /** True when a runner-profile Codex run skips this Claude hook. */
 function runnerSkipsHook(hookEvent, hook) {
   if (!TOOL_EVENTS.has(hookEvent)) return true;
@@ -435,6 +444,9 @@ async function main() {
         const text = contextText(res);
         if (text) context.push(text);
       }
+    }
+    if (hookEvent === 'SessionStart' && !isRunnerSlot(REPO_ROOT)) {
+      context.push('Interactive Codex delivery: follow AGENTS.md. For authorized work, run Claude’s checks, follow land/<name> and verify production or the affected workflow. No owner PR handoff.');
     }
     if (warnings.length) context.push(`codex hook-adapter: ${warnings.join('; ')}`);
     if (context.length && (hookEvent === 'SessionStart' || hookEvent === 'UserPromptSubmit')) {
