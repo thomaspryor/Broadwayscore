@@ -65453,7 +65453,7 @@
       "resolvedAt": "2026-12-25T08:41:16.162Z"
     },
     "time-bomb-tests:unit:scripts/tests/wakeless-earlier-wait.test.mjs::BRO-8335: a Monitor started in an earlier turn passes only inside its expiry window": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/tests/wakeless-earlier-wait.test.mjs — BRO-8335: a Monitor started in an earlier turn passes only inside its expiry window",
       "firstSeen": "2026-12-25T10:15:07.142Z",
@@ -65463,10 +65463,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9904"
+      "linearIdentifier": "BRO-9904",
+      "resolvedAt": "2026-12-25T11:44:26.142Z"
     },
     "time-bomb-tests:unit:tests/unit/audit-we-closing-dates.test.mjs::extractWestEndClosingDate: \"extended until\" beats an earlier \"until\" mention": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/audit-we-closing-dates.test.mjs — extractWestEndClosingDate: \"extended until\" beats an earlier \"until\" mention",
       "firstSeen": "2026-12-25T10:15:08.710Z",
@@ -65476,10 +65477,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9905"
+      "linearIdentifier": "BRO-9905",
+      "resolvedAt": "2026-12-25T11:44:26.173Z"
     },
     "time-bomb-tests:unit:tests/unit/automation-freeze.test.mjs::cron-health honors the ledger only while frozen and within 1h of expiry (the jq the workflow runs)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/automation-freeze.test.mjs — cron-health honors the ledger only while frozen and within 1h of expiry (the jq the workflow runs)",
       "firstSeen": "2026-12-25T10:15:09.976Z",
@@ -65489,10 +65491,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9906"
+      "linearIdentifier": "BRO-9906",
+      "resolvedAt": "2026-12-25T11:44:26.204Z"
     },
     "time-bomb-tests:unit:tests/unit/browserbase-week-cost.test.mjs::CLI prints cost|source|days, missing file falls back": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/browserbase-week-cost.test.mjs — CLI prints cost|source|days, missing file falls back",
       "firstSeen": "2026-12-25T10:15:11.476Z",
@@ -65502,10 +65505,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9907"
+      "linearIdentifier": "BRO-9907",
+      "resolvedAt": "2026-12-25T11:44:26.231Z"
     },
     "time-bomb-tests:unit:tests/unit/codex-ensure-cli.test.mjs::cloud login near expiry (real loginExpiryWhy): MISSING, refresh left to the runner": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/codex-ensure-cli.test.mjs — cloud login near expiry (real loginExpiryWhy): MISSING, refresh left to the runner",
       "firstSeen": "2026-12-25T10:15:12.689Z",
@@ -65515,10 +65519,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9908"
+      "linearIdentifier": "BRO-9908",
+      "resolvedAt": "2026-12-25T11:44:26.258Z"
     },
     "time-bomb-tests:unit:tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/hub-closing-dates-live-data.test.mjs — open hub shows are not past a sourced closing date",
       "firstSeen": "2026-12-25T10:15:13.826Z",
@@ -65528,10 +65533,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9909"
+      "linearIdentifier": "BRO-9909",
+      "resolvedAt": "2026-12-25T11:44:26.286Z"
     },
     "time-bomb-tests:unit:tests/unit/land-press-window.test.mjs::behaviour: a resumed run deletes its own stale refs when landing, keeps the new one when re-parking, prunes old ones": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/land-press-window.test.mjs — behaviour: a resumed run deletes its own stale refs when landing, keeps the new one when re-parking, prunes old ones",
       "firstSeen": "2026-12-25T10:15:15.382Z",
@@ -65541,10 +65547,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9910"
+      "linearIdentifier": "BRO-9910",
+      "resolvedAt": "2026-12-25T11:44:26.312Z"
     },
     "time-bomb-tests:unit:tests/unit/land-press-window.test.mjs::behaviour: advisory, off, unset, expired, main-red and urgent-by-output never park": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/land-press-window.test.mjs — behaviour: advisory, off, unset, expired, main-red and urgent-by-output never park",
       "firstSeen": "2026-12-25T10:15:17.001Z",
@@ -65554,10 +65561,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9911"
+      "linearIdentifier": "BRO-9911",
+      "resolvedAt": "2026-12-25T11:44:26.339Z"
     },
     "time-bomb-tests:unit:tests/unit/lane-write-replacement.test.mjs::a backstop or post-deploy run that replaces a pending lane write publishes that show in its cycle": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/lane-write-replacement.test.mjs — a backstop or post-deploy run that replaces a pending lane write publishes that show in its cycle",
       "firstSeen": "2026-12-25T10:15:18.605Z",
@@ -65567,10 +65575,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9912"
+      "linearIdentifier": "BRO-9912",
+      "resolvedAt": "2026-12-25T11:44:26.366Z"
     },
     "time-bomb-tests:unit:tests/unit/lane-write-replacement.test.mjs::two lane writes for different shows queued behind a running run: both shows publish in the next run cycle": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: tests/unit/lane-write-replacement.test.mjs — two lane writes for different shows queued behind a running run: both shows publish in the next run cycle",
       "firstSeen": "2026-12-25T10:15:20.797Z",
@@ -65580,7 +65589,8 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9913"
+      "linearIdentifier": "BRO-9913",
+      "resolvedAt": "2026-12-25T11:44:26.394Z"
     }
   }
 }
