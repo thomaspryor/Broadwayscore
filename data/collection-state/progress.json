@@ -386,7 +386,8 @@
     "the-kings-ransom-off-west-end-2026/revstanstheatreblog--unknown.json",
     "monument-west-end-2026/north-west-end--unknown.json",
     "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonbornandbred--unknown.json",
-    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json"
+    "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+    "degenerates-dec-jan-off-broadway-2026/wsj--by-charles-isherwood.json"
   ],
   "failed": [
     "_superseded-misattributed/ruthless-the-musical-off-broadway-2015--stagezine--scott-harrah--1792826548402.json",
@@ -858,7 +859,9 @@
       "the-great-gatsby-2024/deadline--greg-evans.json",
       "data/review-texts/kevin-off-broadway-2026/deadline--glenn-garner.json",
       "data/review-texts/ha-ha-ha-ha-ha-ha-ha-regional-2026/deadline--greg-evans.json",
-      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json"
+      "data/review-texts/one-day-the-musical-west-end-2026/london-theatre-reviews--unknown.json",
+      "data/review-texts/degenerates-dec-jan-off-broadway-2026/wsj--by-charles-isherwood.json",
+      "degenerates-dec-jan-off-broadway-2026/wsj--by-charles-isherwood.json"
     ],
     "directCookies": [
       "the-snowman-off-west-end-2026/daily-mail--patrick-marmion.json",
@@ -1034,7 +1037,7 @@
     ]
   },
   "startTime": "2026-12-24T22:47:02.340Z",
-  "lastProcessed": "miss-bennet-christmas-at-pemberley-off-west-end-2026/west-end-best-friend--unknown.json",
+  "lastProcessed": "degenerates-dec-jan-off-broadway-2026/wsj--by-charles-isherwood.json",
   "log": [
     {
       "t": "2026-12-24T22:48:37.817Z",
@@ -1208,6 +1211,17 @@
       "event": "bb-session",
       "session": "d7401682",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-25T03:08:22.126Z",
+      "event": "bb-session",
+      "session": "47db0749",
+      "url": "https://www.wsj.com/articles/degenerates-review-an-incel-drama-off-broadway-45c9"
+    },
+    {
+      "t": "2026-12-25T03:08:23.046Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
     }
   ],
   "recoveredAfterFailure": [
