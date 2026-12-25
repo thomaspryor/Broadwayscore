@@ -76,6 +76,7 @@ const INVARIANT_TESTS = [
   'tests/unit/audit-orphaned-audit-writes.test.mjs',
   'tests/unit/audit-push-retry-budgets-residual.test.mjs',
   'tests/unit/audit-script-wiring.test.mjs',
+  'tests/unit/audit-stale-baseline-exceptions.test.mjs', // 0.2s; scans every tracked *exception/baseline*.json, refused BRO-9875's land 22 min in
   'tests/unit/audit-writer.test.mjs',
   'tests/unit/codex-parity.test.mjs', // 2s; refused 5 lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'tests/unit/count-plurals.test.mjs',
