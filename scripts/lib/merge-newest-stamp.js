@@ -77,10 +77,16 @@ function mergeNytCriticsPicks(local, remote, base) {
   if (!remote || !local) return { merged: local || remote, stats: { added: 0 } };
   const had = new Set((base && base.urls) || []);
   const mine = new Set(local.urls || []);
-  const added = (remote.urls || []).filter((u) => !mine.has(u) && !had.has(u));
-  const urls = [...mine, ...added].sort();
+  const theirs = new Set(remote.urls || []);
+  const added = [...theirs].filter((u) => !mine.has(u) && !had.has(u));
+  const urls = [...[...mine].filter((u) => !had.has(u) || theirs.has(u)), ...added].sort();
   const newer = stamp(remote._meta && remote._meta.lastUpdated) > stamp(local._meta && local._meta.lastUpdated) ? remote : local;
-  const pageChecks = { ...((remote._meta && remote._meta.pageChecks) || {}), ...((local._meta && local._meta.pageChecks) || {}) };
+  // Ours wins a shared page check unless we never touched it since base.
+  const checks = (d) => (d && d._meta && d._meta.pageChecks) || {};
+  const pageChecks = { ...checks(remote), ...checks(local) };
+  for (const [u, v] of Object.entries(checks(remote))) {
+    if (JSON.stringify(checks(local)[u]) === JSON.stringify(checks(base)[u])) pageChecks[u] = v;
+  }
   const _meta = { ...newer._meta, count: urls.length };
   if (Object.keys(pageChecks).length) _meta.pageChecks = pageChecks;
   return { merged: { ...local, _meta, urls }, stats: { added: added.length } };

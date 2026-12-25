@@ -86,3 +86,18 @@ test('a next-day SERP ledger written before 06:00 UTC keeps the higher press-win
   const noon = { ...t, lastBurstAt: { z: '2026-12-02T12:00:00.000Z' } };
   assert.equal(mergeSerpLedger(noon, y).merged.pw.perShow.x, undefined);
 });
+
+test('NYT picks honour a remote removal and a remote page-check update, through the CLI with a base', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9712-nyt-'));
+  const write = (name, urls, check) => {
+    const f = path.join(dir, name);
+    fs.writeFileSync(f, JSON.stringify({ _meta: { pageChecks: { p: check } }, urls }));
+    return f;
+  };
+  const cli = fileURLToPath(new URL('./push-via-git-api-merge.js', import.meta.url));
+  const args = [cli, 'data/nyt-critics-picks.json', write('ours', ['a', 'b'], 1), write('remote', ['a'], 2), write('base', ['a', 'b'], 1)];
+  const out = JSON.parse(execFileSync('node', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+  assert.deepEqual(out.urls, ['a']);
+  assert.equal(out._meta.pageChecks.p, 2);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
