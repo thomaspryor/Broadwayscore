@@ -757,7 +757,7 @@ async function runAlerts({ findings, router, runContext = {}, previousCodes = nu
         disposition: 'auto',
         cardAction: 'Fix',
         dispatchAtFiling,
-        verify: { line: 'VERIFY: node scripts/audit-tour-pages.js --summary', note: 'crawls the live tour pages; exits 0 only when no error remains' },
+        // No verify: the router's ledger check is used. A crawl needs the network, which the Done gate refuses (BRO-9661).
       });
       const failed = result.dispatchOk === false || (['auto', 'silent'].includes(result.action) && !result.linearIdentifier);
       if (failed) { alertDispatchFailed = true; log(`[alert] dispatch failed for ${key}: ${result.dispatchError || 'no tracker identifier returned'}`); }
