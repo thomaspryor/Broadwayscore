@@ -1,6 +1,7 @@
 'use strict';
 const { slowMarketListedGap, inSlowMarketWindow, SLOW_MARKETS, SLOW_MARKET_ALERT_DAYS } = require('./slow-market-gap');
 const { currentRunOnly, currentRunCount } = require('./prior-production-citations');
+const { normalizeUrl } = require('./review-normalization');
 
 const ROUNDUP_GAP_ALERT_DAYS = 3;
 // BRO-7756: a source cites a review while another pipeline is still fetching or scoring
@@ -18,12 +19,16 @@ const SLOW_MARKET_GAP_GRACE_HOURS = 20;
  */
 function listedGapSince(row, priorRow, nowIso = new Date().toISOString()) {
   const prior = (priorRow && priorRow.listedGapSince) || {};
-  const priorUrls = new Set(priorRow ? slowMarketListedGap(priorRow).rows.map(m => m.url) : []);
+  // Match on the normalized URL: a citing page that respells a link (http, www,
+  // trailing slash) must not restart the clock.
+  const priorByNorm = new Map(Object.entries(prior).map(([url, at]) => [normalizeUrl(url), at]));
+  const priorUrls = new Set((priorRow ? slowMarketListedGap(priorRow).rows : []).filter(m => m.url).map(m => normalizeUrl(m.url)));
   const oldest = Date.parse(nowIso) - SLOW_MARKET_ALERT_DAYS * 86400000;
   const out = Object.fromEntries(Object.entries(prior).filter(([, at]) => Date.parse(at) >= oldest));
   for (const m of slowMarketListedGap(row).rows) {
     if (!m.url) continue;
-    out[m.url] = prior[m.url] || (priorUrls.has(m.url) && priorRow.computedAt) || nowIso;
+    const key = normalizeUrl(m.url);
+    out[m.url] = priorByNorm.get(key) || (priorUrls.has(key) && priorRow.computedAt) || nowIso;
   }
   return out;
 }

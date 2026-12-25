@@ -3452,7 +3452,7 @@ async function main(argv = process.argv.slice(2)) {
   // BRO-7756: after ingest and recovery, date each remaining listed gap so the rollup
   // alerts only on one a later audit still finds.
   const gapStampIso = new Date().toISOString();
-  for (const r of results) if (r && r.showId) r.listedGapSince = listedGapSince(r, priorRowById.get(r.showId), gapStampIso);
+  for (const r of results) if (r && r.showId) r.listedGapSince = listedGapSince(r, priorRowById.get(r.showId), r.computedAt || gapStampIso);
 
   // BRO-5655: row staleness, visible in the gap file. "afterRun" is the oldest
   // due row this run did not audit, i.e. what will still be stale next hour.

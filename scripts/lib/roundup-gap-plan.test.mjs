@@ -96,3 +96,10 @@ test('a cited review on an unregistered outlet still alerts and says why', () =>
   assert.equal(a.counts.uningested, 1);
   assert.equal(a.missing[0].why, 'unregistered-host');
 });
+
+test('a respelled URL keeps its first sighting', () => {
+  const now = NOW.toISOString?.() ?? new Date(NOW).toISOString();
+  const respelled = GAP.replace('https://', 'http://').replace(/\/$/, '') + '/';
+  const prior = gapRow({ listedGapSince: { [respelled]: hoursAgo(40) } });
+  assert.equal(listedGapSince(gapRow(), prior, now)[GAP], hoursAgo(40));
+});
