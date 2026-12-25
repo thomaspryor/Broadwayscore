@@ -26408,12 +26408,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.197Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T01:58:51.197Z",
+      "lastSeen": "2026-12-25T12:17:22.867Z",
       "lastNotifiedAt": "2026-12-25T01:58:51.197Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.197Z",
       "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-9676"
+      "linearIdentifier": "BRO-9676",
+      "silentRefires": 1
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -27765,12 +27766,13 @@
       "firstSeen": "2026-10-26T02:13:50.863Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T01:58:51.926Z",
+      "lastSeen": "2026-12-25T12:17:23.431Z",
       "lastNotifiedAt": "2026-12-25T01:58:51.926Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.926Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29672,12 +29674,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T01:58:51.965Z",
+      "lastSeen": "2026-12-25T12:17:23.462Z",
       "lastNotifiedAt": "2026-12-25T01:58:51.965Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.965Z",
       "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -38231,13 +38234,12 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T01:58:51.704Z",
-      "lastNotifiedAt": "2026-12-24T02:09:36.472Z",
+      "lastSeen": "2026-12-25T12:17:23.173Z",
+      "lastNotifiedAt": "2026-12-25T12:17:23.173Z",
       "lastSurfacedAt": "2026-12-23T01:50:03.487Z",
-      "notifyCount": 31,
+      "notifyCount": 32,
       "cardId": null,
-      "linearIdentifier": "BRO-9034",
-      "silentRefires": 10
+      "linearIdentifier": "BRO-9034"
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47196,13 +47198,12 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T01:58:51.554Z",
-      "lastNotifiedAt": "2026-12-24T02:09:36.288Z",
-      "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
-      "notifyCount": 16,
+      "lastSeen": "2026-12-25T12:17:22.931Z",
+      "lastNotifiedAt": "2026-12-25T12:17:22.931Z",
+      "lastSurfacedAt": "2026-12-25T12:17:22.931Z",
+      "notifyCount": 17,
       "cardId": null,
-      "linearIdentifier": "BRO-9551",
-      "silentRefires": 10
+      "linearIdentifier": "BRO-9551"
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -53100,12 +53101,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T01:58:51.890Z",
+      "lastSeen": "2026-12-25T12:17:23.399Z",
       "lastNotifiedAt": "2026-12-25T01:58:51.890Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.890Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -55815,21 +55817,18 @@
       "resolveReason": "absent"
     },
     "live-data-test:scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no zero-score-impact self-contradictory-clear remains undrained (BRO-185) (scripts/audit-self-contradictory-clear-drained.test.mjs)",
       "firstSeen": "2026-12-05T13:42:28.694Z",
-      "incidentOpenedAt": "2026-12-13T14:43:01.224Z",
+      "incidentOpenedAt": "2026-12-25T12:17:22.830Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-14T00:22:27.106Z",
-      "lastNotifiedAt": "2026-12-13T14:43:01.224Z",
-      "lastSurfacedAt": "2026-12-13T14:43:01.224Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-25T12:17:22.830Z",
+      "lastNotifiedAt": "2026-12-25T12:17:22.830Z",
+      "lastSurfacedAt": "2026-12-25T12:17:22.830Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3,
-      "resolvedAt": "2026-12-14T08:10:31.819Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "limbo-refetch-stuck": {
       "status": "open",
@@ -56332,13 +56331,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-24T16:25:16.694Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T01:58:51.517Z",
+      "lastSeen": "2026-12-25T12:17:22.900Z",
       "lastNotifiedAt": "2026-12-24T16:25:16.694Z",
       "lastSurfacedAt": "2026-12-24T16:25:16.694Z",
       "notifyCount": 8,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -64894,13 +64893,12 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T01:58:51.850Z",
-      "lastNotifiedAt": "2026-12-24T07:47:37.247Z",
-      "lastSurfacedAt": "2026-12-24T07:47:37.247Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-25T12:17:23.354Z",
+      "lastNotifiedAt": "2026-12-25T12:17:23.354Z",
+      "lastSurfacedAt": "2026-12-25T12:17:23.354Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 5
+      "linearIdentifier": null
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
