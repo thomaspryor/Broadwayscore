@@ -57831,7 +57831,7 @@
       "resolvedAt": "2026-12-08T18:52:43.754Z"
     },
     "404-watch:null-slug": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Visitors may be landing on missing pages from broken links",
       "firstSeen": "2026-12-08T19:31:55.026Z",
@@ -57841,7 +57841,9 @@
       "lastSurfacedAt": "2026-12-24T00:51:46.398Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-25T00:47:33.978Z",
+      "resolveReason": "404 watch saw no null-slug paths"
     },
     "land:land/bro-9017-commercial": {
       "status": "resolved",
@@ -57876,7 +57878,7 @@
       "resolveReason": "absent"
     },
     "404-watch:route-flood": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "A burst of missing pages in one section of the site",
       "firstSeen": "2026-12-08T20:09:41.703Z",
@@ -57886,7 +57888,9 @@
       "lastSurfacedAt": "2026-12-17T09:13:43.487Z",
       "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": "BRO-9498"
+      "linearIdentifier": "BRO-9498",
+      "resolvedAt": "2026-12-25T00:47:34.014Z",
+      "resolveReason": "404 watch saw no route floods"
     },
     "opening-readiness:failed:anthony-devito-jersey-boy-off-broadway-2026": {
       "status": "resolved",
