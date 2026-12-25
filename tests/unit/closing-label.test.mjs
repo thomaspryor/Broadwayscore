@@ -154,3 +154,27 @@ test('class guard: /biz closing surfaces go through closing-label (BRO-7252)', a
     assert.match(readFileSync(f, 'utf8'), /getClosingLabel/, `${f} must render closing text via getClosingLabel`);
   }
 });
+
+// BRO-9894: Downstate was extended to Feb 14, then set to close early on Jan 10, and its cards read "Extended through Jan 10".
+test('an extension later cut short reads "Closes", everywhere the count is used', () => {
+  const downstate = { closingDate: '2027-01-10', closingExtensions: [{ announcedAt: '2026-11-17', from: '2027-01-10', to: '2027-02-14', source: 's' }] };
+  assert.equal(getClosingExtensionCount(downstate), 0);
+  assert.equal(formatClosingLabel(downstate, 'Jan 10, 2027'), 'Closes Jan 10, 2027');
+  assert.equal(formatClosingLabelCompact(downstate, 'Jan 10'), 'Closes Jan 10');
+  assert.equal(isRepeatedlyExtended({ closingDate: '2026-05-01', closingExtensions: ext(4) }), true, 'date past the last extension still counts');
+  assert.equal(isRepeatedlyExtended({ closingDate: '2026-04-01', closingExtensions: ext(4), closingExtensionCount: 6 }), false);
+});
+
+test('computed show data carries the effective count, so count-only pages agree (BRO-9894)', () => {
+  assert.match(readFileSync('src/lib/engine.ts', 'utf8'), /closingExtensionCount: getClosingExtensionCount\(show\) \|\| undefined/);
+});
+
+test('class guard: nobody counts extensions by hand outside closing-extensions.js (BRO-9894)', () => {
+  const BY_HAND = /closingExtensions\)? ?\?\.length|closingExtensions\) \? \w+\.closingExtensions\.length/;
+  const offenders = [];
+  for (const file of [...walk('src'), ...walk('scripts')]) {
+    if (file === 'src/lib/closing-extensions.js' || /\.test\./.test(file)) continue;
+    readFileSync(file, 'utf8').split('\n').forEach((l, i) => { if (BY_HAND.test(l)) offenders.push(`${file}:${i + 1}`); });
+  }
+  assert.deepEqual(offenders, [], 'Use getClosingExtensionCount from src/lib/closing-extensions.js');
+});

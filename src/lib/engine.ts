@@ -6,6 +6,7 @@
 // - No randomness, no time-based variations in scoring
 // - All calculations use explicit, documented formulas
 
+import { getClosingExtensionCount } from './closing-extensions';
 import {
   METHODOLOGY_VERSION,
   METHODOLOGY_DATE,
@@ -705,7 +706,8 @@ export function computeShowData(
     openingDate: show.openingDate,
     closingDate: show.closingDate,
     closingExtensions: show.closingExtensions && show.closingExtensions.length ? show.closingExtensions : undefined,
-    closingExtensionCount: show.closingExtensionCount && show.closingExtensionCount > 0 ? show.closingExtensionCount : undefined,
+    // Counted here once, so pages that pass only the count agree with those that pass the history (BRO-9894).
+    closingExtensionCount: getClosingExtensionCount(show) || undefined,
     status: effectiveShowStatus(show, today),
     type: show.type,
     category: show.category,

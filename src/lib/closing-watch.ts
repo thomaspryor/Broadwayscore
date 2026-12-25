@@ -33,6 +33,8 @@
  * a new run). Pure: no data imports, so tests require the real functions.
  */
 
+import { getClosingExtensionCount } from './closing-extensions';
+
 /** Thresholds of adjusted gross / break-even, deepest first. */
 export const CLOSING_WATCH_THRESHOLDS = [0.6, 0.75, 0.9, 1] as const;
 
@@ -354,7 +356,7 @@ export interface ClosingWatchInput {
  */
 export function hasAnnouncedClosing(input: Pick<ClosingWatchInput, 'closingDate' | 'closingExtensions' | 'closingExtensionCount' | 'today'>): boolean {
   const close = (input.closingDate ?? '').slice(0, 10);
-  const repeatedlyExtended = Math.max(input.closingExtensions?.length ?? 0, input.closingExtensionCount ?? 0) >= 2;
+  const repeatedlyExtended = getClosingExtensionCount(input) >= 2;
   return !repeatedlyExtended && /^\d{4}-\d{2}-\d{2}$/.test(close) && close >= input.today;
 }
 
@@ -453,7 +455,7 @@ export function splitStruggling<T extends {
   closingExtensionCount?: number | null;
 }>(shows: T[]): { closing: T[]; atRisk: T[] } {
   // closingDate here is already a future date; a run extended twice or more has no real closing (BRO-7252).
-  const announced = (s: T) => !!s.closingDate && Math.max(s.closingExtensions?.length ?? 0, s.closingExtensionCount ?? 0) < 2;
+  const announced = (s: T) => !!s.closingDate && getClosingExtensionCount(s) < 2;
   return {
     closing: shows.filter(announced),
     atRisk: shows.filter((s) => !announced(s)),

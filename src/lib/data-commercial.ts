@@ -9,6 +9,7 @@
 
 import type { RawShow } from './engine';
 import { isRepeatedlyExtended } from './closing-label';
+import { isExtensionCutShort } from './closing-extensions';
 import type {
   ShowCommercial,
   SeasonStats,
@@ -780,8 +781,9 @@ export function getShowsAtRisk(): AtRiskShow[] {
       modelHoldLabel: (rr ? reportedReturnLabel(rr) : null) ?? getModelHoldLabel({ ...data, status: show.status }),
       trend: getRecoupmentTrend(slug),
       closingDate: isFutureDate(show.closingDate) ? show.closingDate ?? null : null,
-      closingExtensions: show.closingExtensions ?? null,
-      closingExtensionCount: show.closingExtensionCount ?? null,
+      // AtRiskCard labels from these two alone, so an extension that was cut short is dropped here (BRO-9894).
+      closingExtensions: isExtensionCutShort(show) ? null : show.closingExtensions ?? null,
+      closingExtensionCount: isExtensionCutShort(show) ? null : show.closingExtensionCount ?? null,
     });
   }
 

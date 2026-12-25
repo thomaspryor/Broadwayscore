@@ -15,7 +15,12 @@
  * so one rule covers hero, cards, homepage and guides. The class guard is
  * tests/unit/closing-label.test.mjs, which also fails if a component renders
  * a raw "Closes ..." string again.
+ *
+ * Counting lives in closing-extensions.js so the email scripts share it. An
+ * extension later cut short (Downstate, BRO-9894) counts as 0: "Closes <date>".
  */
+
+import { getClosingExtensionCount, closingPrefix } from './closing-extensions';
 
 export interface ClosingExtension {
   /** Date the extension was announced or first detected (YYYY-MM-DD), null when unknown. */
@@ -37,14 +42,7 @@ export interface ClosingLabelInput {
 /** Runs with this many extensions or more are treated as having no announced closing. */
 export const REPEATED_EXTENSION_THRESHOLD = 2;
 
-export function getClosingExtensionCount(input: ClosingLabelInput | null | undefined): number {
-  if (!input) return 0;
-  const fromList = Array.isArray(input.closingExtensions) ? input.closingExtensions.length : 0;
-  const fromCount = typeof input.closingExtensionCount === 'number' && input.closingExtensionCount > 0
-    ? Math.floor(input.closingExtensionCount)
-    : 0;
-  return Math.max(fromList, fromCount);
-}
+export { getClosingExtensionCount };
 
 /** True once a run has been extended at least REPEATED_EXTENSION_THRESHOLD times. */
 export function isRepeatedlyExtended(input: ClosingLabelInput | null | undefined): boolean {
@@ -82,12 +80,12 @@ export function getClosingLabel(input: ClosingLabelInput, formattedDate: string)
   if (count >= 1) {
     return {
       kind: 'extended',
-      prefix: 'Extended through',
+      prefix: closingPrefix(count),
       text: `Extended through ${formattedDate} (${ordinal(count)} extension)`,
       extensionCount: count,
     };
   }
-  return { kind: 'closes', prefix: 'Closes', text: `Closes ${formattedDate}`, extensionCount: 0 };
+  return { kind: 'closes', prefix: closingPrefix(count), text: `Closes ${formattedDate}`, extensionCount: 0 };
 }
 
 export function formatClosingLabel(input: ClosingLabelInput, formattedDate: string): string {
