@@ -433,6 +433,35 @@
         }
       ],
       "decidedAt": "2026-12-22T15:58:30.334Z"
+    },
+    {
+      "proposedId": "anything-goes-west-end-2026",
+      "clusterId": "anythinggoes|west-end|2026-11",
+      "clusterKey": "anythinggoes|west-end",
+      "market": "west-end",
+      "reviews": 3,
+      "hosts": [
+        "anything-goes-off-west-end-2022"
+      ],
+      "status": "held-auto-draft",
+      "reason": "BRO-9657 auto-draft: no draft (no Playbill page (no-london-url)); decided by model vote",
+      "tries": 1,
+      "nextTryAfter": "2027-01-01T15:49:11.274Z",
+      "votes": [
+        {
+          "model": "claude",
+          "verdict": "new-run"
+        },
+        {
+          "model": "openai",
+          "verdict": "new-run"
+        },
+        {
+          "model": "gemini",
+          "verdict": "new-run"
+        }
+      ],
+      "decidedAt": "2026-12-25T15:49:11.274Z"
     }
   ]
 }
