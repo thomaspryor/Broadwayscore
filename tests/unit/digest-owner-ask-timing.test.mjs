@@ -2,11 +2,17 @@
 // board at 13:00 and listed it as "1 decision for you, waiting 4 days", and it was settled without the owner at 13:10.
 // The class guarded here: an ask reaches the owner's digest (a) before the chat-first wait the decision email honours,
 // (b) dated by its card instead of by the question, or (c) without anyone checking it is the owner's to answer.
-import test, { after } from 'node:test';
+import test, { after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { guardProcessExit } from '../helpers/process-exit-guard.mjs';
+
+afterEach(() => {
+  process.exitCode = 0;
+});
+guardProcessExit();
 
 const require = createRequire(import.meta.url);
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
