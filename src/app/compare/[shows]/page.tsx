@@ -545,7 +545,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
               valueA={
                 <div className="flex flex-wrap justify-center gap-1">
                   {sortedLinksA.map((link, i) => (
-                    <TicketLink key={i} showName={showA.title} showId={showA.id} showSlug={showA.slug} showStatus={showA.status} platform={link.platform} url={link.url} pageType="comparison" linkPosition={i} totalLinks={sortedLinksA.length} className="text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <TicketLink key={i} showName={showA.title} showId={showA.id} showSlug={showA.slug} showStatus={showA.status} platform={link.platform} url={link.url} pageType="comparison" linkPosition={i} totalLinks={sortedLinksA.length} className="inline-flex items-center justify-center text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
                       {link.platform}
                     </TicketLink>
                   ))}
@@ -554,7 +554,7 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
               valueB={
                 <div className="flex flex-wrap justify-center gap-1">
                   {sortedLinksB.map((link, i) => (
-                    <TicketLink key={i} showName={showB.title} showId={showB.id} showSlug={showB.slug} showStatus={showB.status} platform={link.platform} url={link.url} pageType="comparison" linkPosition={i} totalLinks={sortedLinksB.length} className="text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <TicketLink key={i} showName={showB.title} showId={showB.id} showSlug={showB.slug} showStatus={showB.status} platform={link.platform} url={link.url} pageType="comparison" linkPosition={i} totalLinks={sortedLinksB.length} className="inline-flex items-center justify-center text-[11px] px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/[0.08] text-gray-300 hover:text-white hover:bg-white/10 transition-colors">
                       {link.platform}
                     </TicketLink>
                   ))}

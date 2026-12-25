@@ -242,14 +242,14 @@ function FantasyDraftInner() {
             {!submitted.practice && <FantasyShareButton picks={selectedIds} teamName={teamName} />}
             <a
               href={submitted.practice ? '/fantasy' : '/fantasy/leaderboard'}
-              className="inline-flex items-center px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
+              className="inline-flex items-center justify-center px-6 py-3 whitespace-nowrap bg-cta text-white text-shadow-cta font-semibold rounded-lg hover:bg-cta-hover transition-colors"
             >
               {submitted.practice ? 'Back to the game' : 'View Leaderboard'}
             </a>
             {!leagueName && (
               <a
                 href="/fantasy/create-league"
-                className="inline-flex items-center px-6 py-3 whitespace-nowrap bg-surface-raised border border-white/10 text-white font-semibold rounded-lg hover:bg-surface-overlay transition-colors"
+                className="inline-flex items-center justify-center px-6 py-3 whitespace-nowrap bg-surface-raised border border-white/10 text-white font-semibold rounded-lg hover:bg-surface-overlay transition-colors"
               >
                 Start a league with friends
               </a>
