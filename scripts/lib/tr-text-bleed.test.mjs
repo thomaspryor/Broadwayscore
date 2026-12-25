@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-const { parsePdfReviews, cutAtProductionHeader, hasProductionHeaderBleed, isDateLine } = createRequire(import.meta.url)('./tr-pdf-parse.js');
+const { parsePdfReviews, parseRawPdfReviews, parseDefaultPdfReviews, cutAtProductionHeader, hasProductionHeaderBleed, isDateLine } = createRequire(import.meta.url)('./tr-pdf-parse.js');
 
 const PAD = ' '.repeat(60);
 const ALPHA_1 = [
@@ -120,4 +120,52 @@ test('BRO-9443 review: a month and year inside prose does not hide a foreign cap
   const { cutAtProductionHeader } = createRequire(import.meta.url)('./tr-pdf-parse.js');
   const lines = ['Alpha Road is a quiet piece and the cast do it justice across the evening.', 'The staging is brisk and the designer keeps the space clear for the story.', 'It earns its slow first act with a sharp second one.', '', 'GAMMA NIGHTS', 'The company revived it in March 2019 at a small room and the lead is fine.'];
   assert.equal(cutAtProductionHeader(lines, 'Alpha Road').filter(l => l.trim()).length, 3);
+});
+
+// BRO-9484: TR prints two mastheads in mixed case. Header checks want a caps
+// line, so the review above ran on into the next paper's review, and that
+// paper's review was never extracted.
+for (const [masthead, date, outlet] of [
+  ['MAIL on SUNDAY', '31.12.17', 'Mail On Sunday'],
+  ['MAILon SUNDAY', '31.12.17', 'Mail On Sunday'],
+  ['MAIL on SUNDAY (LONDON)', '31.12.17', 'Mail On Sunday (london)'],
+  ['iNEWS.CO.UK', '03 July 2021', 'Inews Co Uk'],
+]) {
+  test(`BRO-9484: "${masthead}" opens its own review in every mode`, () => {
+    const section = ['THE GUARDIAN', '30.12.17', 'Alex Critic', ...ALPHA_1, masthead, date, 'Sam Critic', ...ALPHA_2];
+    const want = [['The Guardian', ALPHA_1.join('\n')], [outlet, ALPHA_2.join('\n')]];
+    const got = (rs) => rs.map(r => [r.outlet, r.fullText]);
+    const prose = ALPHA_2.map((l, i) => (i ? l : `Alpha Road is on stage again, and Alpha Road is: ${l}`));
+    const rawSection = [...section.slice(0, -ALPHA_2.length), ...prose];
+    const rawWant = [want[0], [outlet, prose.join('\n')]];
+    assert.deepEqual(got(parsePdfReviews([`${PAD}Reviews`, 'ALPHA ROAD', ...section].join('\n'), 'Alpha Road')), want);
+    assert.deepEqual(got(parseRawPdfReviews(rawSection.join('\n'), 'Alpha Road')), rawWant);
+    assert.deepEqual(got(parseDefaultPdfReviews(rawSection.join('\n'), 'Alpha Road')), rawWant);
+  });
+}
+
+test('BRO-9484: the paper named in prose, or a line that only starts with it, is not a header', () => {
+  const lines = [...ALPHA_1, 'MAIL on SUNDAY readers will know the type.', '31.12.17', 'the Mail on Sunday said as much.'];
+  const text = [`${PAD}Reviews`, 'ALPHA ROAD', 'THE GUARDIAN', '30.12.17', 'Alex Critic', ...lines].join('\n');
+  assert.deepEqual(parsePdfReviews(text, 'Alpha Road').map(r => r.fullText), [lines.join('\n')]);
+});
+
+test('BRO-9484: the recovered mastheads file under their own outlets', () => {
+  const { normalizeOutlet } = createRequire(import.meta.url)('./review-normalization.js');
+  assert.equal(normalizeOutlet('Mail On Sunday'), 'mail-on-sunday');
+  assert.equal(normalizeOutlet('Mail On Sunday (london)'), 'mail-on-sunday');
+  assert.equal(normalizeOutlet('Inews Co Uk'), 'i-paper');
+});
+
+test('BRO-9484: a file rejected for the Mail on Sunday review stuck to its end is lifted on re-extraction', () => {
+  const { mergeTheatreRecordIntoExisting } = createRequire(import.meta.url)('./review-text-identity.js');
+  const own = [...ALPHA_1, ...ALPHA_2];
+  const stored = [...own, 'MAIL on SUNDAY', '31.12.17', 'Sam Critic', ...GAMMA_PROSE, ...GAMMA_PROSE];
+  const text = [`${PAD}Reviews`, 'ALPHA ROAD', 'THE GUARDIAN', '30.12.17', 'Alex Critic', ...stored].join('\n');
+  const fresh = parsePdfReviews(text, 'Alpha Road').find(r => r.outlet === 'The Guardian').fullText;
+  assert.equal(fresh, own.join('\n'));
+  const merged = mergeTheatreRecordIntoExisting({ source: 'theatre-record', fullText: stored.join('\n'), criticName: 'Alex Critic',
+    rejectedBy: 'ensemble-scoreability-check', rejectionReason: 'wrong_production' }, { fullText: fresh, contentTier: 'complete' });
+  assert.equal(merged.rejectedBy, undefined);
+  assert.equal(merged.fullText, fresh);
 });

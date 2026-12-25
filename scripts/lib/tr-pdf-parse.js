@@ -168,7 +168,17 @@ function cutAtProductionHeader(textLines, showTitle) {
 // pdftotext ends each page with a form feed glued to the next page's first line
 // ("...last words\fTHE WINTER'S TALE"), which hid a page-top production caption
 // from every caps-line check (BRO-6287). Treat the form feed as a line break.
-const splitPdfLines = (text) => String(text).split(/\n|\f/);
+//
+// BRO-9484: two mastheads print in mixed case ("MAIL on SUNDAY", OCR "MAILon
+// SUNDAY"; "iNEWS.CO.UK"). Every header check wants a caps line, so the review
+// above one ran on into it and the masthead's own review was lost. Rewrite a
+// line that is only that masthead to caps here, once for all three modes.
+const MIXED_CASE_MASTHEADS = [
+  [/^(\s*)MA[Ii]L\s*on\s*SUNDAY(?=\s*(?:\([^)]*\)\s*)?$)/, '$1MAIL ON SUNDAY'],
+  [/^(\s*)iNEWS\.CO\.UK(?=\s*$)/, '$1INEWS.CO.UK'],
+];
+const capsMasthead = (line) => MIXED_CASE_MASTHEADS.reduce((l, [re, to]) => l.replace(re, to), line);
+const splitPdfLines = (text) => String(text).split(/\n|\f/).map(capsMasthead);
 
 const normTitleLine = (line) => stripIndexSuffix(line.trim()).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -186,7 +196,7 @@ const KNOWN_OUTLETS_UPPER = new Set([
     'BROADWAYWORLD', 'MUSICAL THEATRE REVIEW', 'THEATRE WEEKLY',
     'THE ARTS DESK', 'THE SCOTSMAN', 'THE LIST', 'RADIO TIMES',
     'DIGITAL SPY', 'THE SUN', 'THE MIRROR', 'THE EXPRESS', 'CULTURE WHISPER',
-    'THE I', 'I NEWS', 'LONDONIST', 'CITY A.M.',
+    'THE I', 'I NEWS', 'LONDONIST', 'CITY A.M.', 'INEWS.CO.UK',
 ]);
 
 // 2017-18 issues print the bare masthead ("GUARDIAN", "INDEPENDENT", "METRO
