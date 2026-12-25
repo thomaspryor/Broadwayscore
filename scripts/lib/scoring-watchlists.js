@@ -67,6 +67,8 @@ const INCLUSION_FILES = [
   // director guard excludes by (production order, earliest newer start), and
   // findPriorRunSiblings/preWindowExemptPriorRuns feed inclusion the same way.
   'scripts/lib/prior-run-sibling.js',
+  // BRO-4919: decides which rows added after the rebuild's per-file loop reach reviews.json.
+  'scripts/lib/post-loop-row-guard.js',
   // BRO-5876: isEvergreenListingUrl excludes listing/ticket pages at the rebuild's
   // skippedListingPage gate and feeds the wrongProduction auto-clear guards; its
   // review-headline exemption flipped 20+ reviews into reviews.json without

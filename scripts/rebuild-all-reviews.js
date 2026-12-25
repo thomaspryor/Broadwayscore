@@ -110,7 +110,7 @@ const { normalizeCriticName } = require('./lib/byline-normalization');
 const { recoverDisplayBylinesForShow, resolveCriticName, nameFromPlaceholderSlug } = require('./lib/byline-recovery');
 const { canonicalReviewUrl } = require('./lib/review-url-clusters'); // BRO-9049
 const { displayCriticName, isPlaceholderCritic } = require('./lib/critic-display-name');
-const { mergeManualEntries, loadManualEntryBaseline } = require('./lib/manual-entry-merge');
+const { mergeManualEntries, loadManualEntryBaseline, manualEntryKey } = require('./lib/manual-entry-merge');
 const { isStaleScoreInput, markRescoreNeeded, queueRescoreForCvPartialWindow } = require('./lib/rescore-flagging');
 const { isLondonMarket, isUkOutletUrl, isBroadwayCategory } = require('./lib/venue-classification');
 const { isValidBroadwayCopy, shouldClearStaleObTransfer } = require('./lib/ob-transfer-guard');
@@ -4352,7 +4352,7 @@ const processShowBody = (showId) => {
       // BRO-4890: a production cancelled before it ever opened has no reviews
       // (whos-afraid-of-virginia-woolf-2020 carried a counted 2005 review), and a
       // row known only from a search hit with no url and no stored text has
-      // nothing to check. Same predicates as explainExclusion(); runs after the wrongProduction auto-clear branches above, so only the reason label differs, never the include decision. Rows added after this loop (inheritPriorRunReviews, lease carry-over, manualEntry) skip it (BRO-4890 known limit).
+      // nothing to check. Same predicates as explainExclusion(); runs after the wrongProduction auto-clear branches above, so only the reason label differs, never the include decision. Rows added after this loop get the same gates from admitPostLoopRows (BRO-4919).
       // BRO-2453: one shared decision (review-guards decideEarlyFileExclusion) for the four
       // early gates above; literal logExclusion keys kept so scoring-delta's site detector sees them.
       const earlyExclusion = decideEarlyFileExclusion(data, showById[showId]);
@@ -6521,6 +6521,34 @@ for (const [excludedShowId, showStats] of Object.entries(stats.byShow)) {
   }
 }
 
+// BRO-4919: rows added from here on (inherited, lease carry-over, lane floor, url-wipe hold, hand rows)
+// never went through the per-file loop, so they get its early and other-production-url gates here.
+const { screenPostLoopRows, OTHER_PRODUCTION_STAT_KEY } = require('./lib/post-loop-row-guard');
+function admitPostLoopRows(rows, label) {
+  const { kept, refused } = screenPostLoopRows(rows, {
+    showById,
+    canonicalizeUrl: (u) => canonicalizeUrlForDedup(u) || u,
+    urlGuardApplies: (sid) => preOpeningPassScope(showDateMap[sid], showLongRunWE.has(sid)).guards,
+    loadRecords: (sid) => {
+      const dir = path.join(reviewTextsDir, sid);
+      if (!fs.existsSync(dir)) return [];
+      const records = [];
+      for (const f of fs.readdirSync(dir).filter(x => isReviewTextFile(x))) {
+        try { records.push(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))); } catch { /* unreadable file: no clear to read */ }
+      }
+      return records;
+    },
+  });
+  for (const { row, statKey, detail } of refused) {
+    console.log(`  [POST-LOOP GATE] ${label}: not adding ${row.showId} ${row.outletId} (${row.criticName || 'unknown'}): ${detail} | ${row.url}`);
+    // Literal key so the reason-class and scoring-delta site checks see it; the early gates reuse the loop's keys.
+    if (statKey === OTHER_PRODUCTION_STAT_KEY) logExclusion("skippedPostLoopOtherProductionUrl", row.showId, '-', row, { addedBy: label, detail });
+    else logExclusion(statKey, row.showId, '-', row, { addedBy: label, detail });
+    stats[statKey] = (stats[statKey] || 0) + 1;
+  }
+  return { kept, refused: refused.map(x => x.row) };
+}
+
 // BRO-4759: a returning production declares its earlier run on priorRuns. When that
 // earlier run has its own show entry, carry its in-window reviews onto this entry —
 // the majors reviewed the first run and do not re-review a return, so without this the
@@ -6534,15 +6562,16 @@ for (const [excludedShowId, showStats] of Object.entries(stats.byShow)) {
     canonicalizeUrl: canonicalizeUrlForDedup,
     leasedReviews,
   });
-  for (const r of inherited) allReviews.push(r);
-  stats.priorRunInherited = inherited.length;
+  const admitted = admitPostLoopRows(inherited, 'prior-run inherit').kept;
+  for (const r of admitted) allReviews.push(r);
+  stats.priorRunInherited = admitted.length;
   for (const l of links) {
     console.log(`  [PRIOR-RUN INHERIT] ${l.newerId} <- ${l.olderId}: ${l.count} review(s)`);
   }
 }
 
 if (leasedShowIds.size && !SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
-  const carried = (JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8')).reviews || []).filter(r => leasedShowIds.has(r.showId));
+  const { kept: carried } = admitPostLoopRows((JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8')).reviews || []).filter(r => leasedShowIds.has(r.showId)), 'lease carry-over');
   // BRO-8679: a lane copy whose original is among the carried rows is not carried (the Opening Night Express and poller
   // rebuilds write lane rows through here; the lane's merge refuses the same copy at write time).
   const { presentPrimaryOf } = require('./lib/opening-night-lane/lane-copy-guard');
@@ -6561,7 +6590,7 @@ if (leasedShowIds.size && !SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
 if (!SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
   const { laneRowsToKeep } = require('./lib/opening-night-lane/lane-row-floor');
   const existing = JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8'));
-  const kept = laneRowsToKeep(Array.isArray(existing) ? existing : (existing.reviews || []), allReviews, {
+  const floorRows = laneRowsToKeep(Array.isArray(existing) ? existing : (existing.reviews || []), allReviews, {
     shows: showsData.shows,
     leasedShowIds,
     canonicalUrl: (u) => canonicalizeUrlForDedup(u) || u,
@@ -6575,6 +6604,7 @@ if (!SHOW_FILTER && fs.existsSync(reviewsJsonPath)) {
       return files;
     },
   });
+  const { kept } = admitPostLoopRows(floorRows, 'lane row floor');
   // BRO-8679: same invariant as the lease carry-over: a kept lane copy never sits beside its original.
   const { presentPrimaryOf: floorPrimaryOf } = require('./lib/opening-night-lane/lane-copy-guard');
   const floorShow = new Map((showsData.shows || []).map(s => [s.id, s]));
@@ -6641,7 +6671,7 @@ if (fs.existsSync(reviewsJsonPath) && process.env.URL_WIPE_HOLD_DISABLED !== 'tr
   try {
     const { findUrlWipeHolds } = require('./lib/url-wipe-hold');
     const prevRows = JSON.parse(fs.readFileSync(reviewsJsonPath, 'utf8')).reviews || [];
-    const { held, heldDetails, skipped } = findUrlWipeHolds({
+    const { held: holdable, heldDetails: holdableDetails, skipped } = findUrlWipeHolds({
       previousRows: prevRows,
       newRows: allReviews,
       reviewTextsDir,
@@ -6653,6 +6683,8 @@ if (fs.existsSync(reviewsJsonPath) && process.env.URL_WIPE_HOLD_DISABLED !== 'tr
         return ex.length > 0 && ex.every(e => e.reason === 'skippedNoScore');
       },
     });
+    const { kept: held } = admitPostLoopRows(holdable, 'url-wipe hold');
+    const heldDetails = holdableDetails.filter((_, i) => held.includes(holdable[i])); // one detail per holdable row, same order
     const soon = heldDetails.filter(d => d.expiringSoon);
     if (soon.length) console.warn(`  ::warning::[URL-WIPE HOLD] ${soon.length} held review(s) expire within 24h and are still unscored; they will leave the site (${soon.slice(0, 5).map(d => d.showId + '/' + d.outletId).join(', ')})`);
     if (held.length) {
@@ -7231,7 +7263,7 @@ let heldManualEntries = [];
     if (fs.existsSync(currentReviewsPath)) {
       const currentData = JSON.parse(fs.readFileSync(currentReviewsPath, 'utf8'));
       // BRO-7192: a manual row of a show that is no longer in shows.json (retired) is not carried forward.
-      const manualEntries = (currentData.reviews || []).filter(r => r.manualEntry === true && (validShowIds.size === 0 || validShowIds.has(r.showId)));
+      const manualLive = (currentData.reviews || []).filter(r => r.manualEntry === true && (validShowIds.size === 0 || validShowIds.has(r.showId)));
       // Matching lives in scripts/lib/manual-entry-merge.js. This merge runs after
       // every dedup pass, so a missed match appends a permanent phantom duplicate —
       // the helper matches punctuation-insensitively and falls back to the URL.
@@ -7239,9 +7271,14 @@ let heldManualEntries = [];
       const baseline = loadManualEntryBaseline(); // null when absent: legacy behaviour
       const priorHeld = ((currentData._meta || {}).heldManualEntries || []).filter(r => validShowIds.size === 0 || validShowIds.has(r.showId));
       heldManualEntries = priorHeld; // until the merge below succeeds
+      // BRO-4919: a refused hand row is not published but stays in heldManualEntries, so it is re-judged every rebuild and never lost.
+      const manualGate = admitPostLoopRows(manualLive, 'hand row');
+      const manualEntries = manualGate.kept;
+      const liveManualKeys = new Set(manualLive.map(manualEntryKey)); // a live row supersedes its held copy, refused or not
+      const heldGate = admitPostLoopRows(priorHeld.filter(r => r && !liveManualKeys.has(manualEntryKey(r))), 'held hand row');
       const { preserved, appended, matchedByUrl, refusedRoundup = [], unprovenanced = [], held = [] } =
-        mergeManualEntries(allReviews, manualEntries, normalizeUrlForDedup, { baseline, priorHeld });
-      heldManualEntries = held;
+        mergeManualEntries(allReviews, manualEntries, normalizeUrlForDedup, { baseline, priorHeld: heldGate.kept });
+      heldManualEntries = [...held, ...manualGate.refused, ...heldGate.refused];
       if (held.length) console.warn(`⚠️  ${held.length} hand row(s) held in reviews.json _meta.heldManualEntries (pipeline row stands; re-enter with --reason to restore).`);
       for (const key of unprovenanced) {
         console.warn(`⚠️  Manual entry without a recorded reason (not grandfathered): ${key}. Re-enter it with manual-review-direct.js --reason=...`);

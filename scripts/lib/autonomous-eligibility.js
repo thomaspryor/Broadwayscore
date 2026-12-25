@@ -222,6 +222,7 @@ const EXCLUDED_FILES = new Set([
   'scripts/lib/text-hash.js', // BRO-8691
   'scripts/lib/show-title-variants.js',
   'scripts/lib/prior-run-sibling.js',
+  'scripts/lib/post-loop-row-guard.js',
   'scripts/lib/cross-production-guards.js',  // BRO-5876
   'scripts/lib/domain-filters.js',  // BRO-5876
   'scripts/lib/non-review-url-patterns.js',  // BRO-5876

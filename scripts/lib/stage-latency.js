@@ -356,7 +356,7 @@ const TERMINAL_EXCLUSION_REASONS = new Set([
   'skippedDirectorMismatch', 'skippedFabricated', 'skippedFilmTvContamination',
   'skippedFullTextWrongAuthor', 'skippedGarbage', 'skippedInvalidUrl', 'skippedListingPage',
   'skippedLlmRejected', 'skippedNamedNonReviewUrl', 'skippedNonReview', 'skippedNotReview',
-  'skippedPersonalRepost', 'skippedPreviewFirstLookPiece', 'skippedRejectedAt',
+  'skippedPersonalRepost', 'skippedPostLoopOtherProductionUrl', 'skippedPreviewFirstLookPiece', 'skippedRejectedAt',
   'skippedRejectionReason', 'skippedRoundup', 'skippedSyndicated', 'skippedTourContamination',
   'skippedUrlPathCrossMarket', 'skippedUrlYearMismatch', 'skippedUrlYearStandalone',
   'skippedWrongAttribution', 'skippedWrongContent', 'skippedWrongProduction', 'skippedWrongShow',
