@@ -1,10 +1,12 @@
 {
-  "updatedAt": "2026-12-24T08:50:25.747Z",
-  "scanned": 5286,
-  "showsWithViolations": 9,
-  "totalViolations": 9,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-25T09:01:22.741Z",
+  "scanned": 5326,
+  "showsWithViolations": 10,
+  "totalViolations": 10,
+  "newSinceLastRun": 1,
+  "newViolationKeys": [
+    "a-clockwork-orange-a-play-with-music-regional-2026"
+  ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -17,6 +19,7 @@
     "matthew-bournes-cinderella-off-west-end-2026",
     "annie-regional-2026-drury-lane-oakbrook",
     "a-midsummer-nights-dream-jentes-regional-2026",
+    "a-clockwork-orange-a-play-with-music-regional-2026",
     "its-a-wonderful-life-off-west-end-2026",
     "the-christmas-schooner-regional-2026",
     "a-view-from-the-bridge-regional-2026",
@@ -80,6 +83,18 @@
         {
           "titleMatch": false,
           "mentionCount": 4
+        }
+      ]
+    },
+    {
+      "showId": "a-clockwork-orange-a-play-with-music-regional-2026",
+      "title": "A Clockwork Orange: A Play with Music",
+      "openingDate": "2026-11-22",
+      "message": "a-clockwork-orange-a-play-with-music-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
         }
       ]
     },

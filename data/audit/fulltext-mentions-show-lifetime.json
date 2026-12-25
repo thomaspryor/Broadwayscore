@@ -1,10 +1,18 @@
 {
-  "updatedAt": "2026-12-24T08:50:11.299Z",
-  "scanned": 5286,
-  "showsWithViolations": 507,
-  "totalViolations": 693,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-25T09:01:05.454Z",
+  "scanned": 5326,
+  "showsWithViolations": 509,
+  "totalViolations": 697,
+  "newSinceLastRun": 7,
+  "newViolationKeys": [
+    "dugsi-dayz-west-end-2024::all-that-dazzles-uk--daz-gale.json",
+    "people-places-and-things-west-end-2015::onceaweektheatre--edward-lukes.json",
+    "guys-and-dolls-off-west-end-2023::express-uk--neil-norman.json",
+    "guys-and-dolls-off-west-end-2023::sunday-times--clive-davis.json",
+    "company-west-end-2018::telegraph--dominic-cavendish.json",
+    "a-mirror-off-west-end-2023::sunday-times--clive-davis.json",
+    "a-mirror-off-west-end-2023::thestage--dave-fargnoli.json"
+  ],
   "actionableViolations": 6,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -27,7 +35,6 @@
     "stranger-things-2024::nytimes--houman-barekat.json",
     "illinoise-2024::nyt-theater--jonathan-mandell.json",
     "illinoise-2024::talkinbroadway--matthew-murray.json",
-    "stereophonic-2024::nyt-theater--jonathan-mandell.json",
     "the-wiz-2024::thestage--lane-williamson.json",
     "water-for-elephants-2024::thestage--lane-williamson.json",
     "an-enemy-of-the-people-2024::thestage--lane-williamson.json",
@@ -407,7 +414,7 @@
     "london-tide-west-end-2024::artsdesk--aleks-sierz.json",
     "london-tide-west-end-2024::guardian--arifa-akbar.json",
     "london-tide-west-end-2024::i-paper--fiona-mountford.json",
-    "dugsi-dayz-west-end-2024::all-that-dazzles-uk--unknown.json",
+    "dugsi-dayz-west-end-2024::all-that-dazzles-uk--daz-gale.json",
     "people-places-and-things-west-end-2024::thestage--sam-marlowe.json",
     "bluets-west-end-2024::guardian--arifa-akbar.json",
     "boys-from-the-blackstuff-west-end-2024::thestage--sam-marlowe.json",
@@ -557,7 +564,6 @@
     "the-pajama-game-west-end-2014::times-uk--dominic-maxwell.json",
     "the-curious-incident-of-the-dog-in-the-night-time-west-end-2013::financialtimes--ian-shuttleworth.json",
     "once-west-end-2013::times-uk--libby-purves.json",
-    "beautiful-thing-west-end-2013::whatsonstage--gareth-carr.json",
     "passion-play-west-end-2013::telegraph--charles-spencer.json",
     "let-it-be-west-end-2012::guardian--michael-billington.json",
     "our-boys-west-end-2012::guardian--michael-billington.json",
@@ -711,7 +717,13 @@
     "sons-of-the-prophet-off-broadway-2011::backstage--david-sheward.json",
     "sons-of-the-prophet-off-broadway-2011::northjerseycom--robert-feldberg.json",
     "sons-of-the-prophet-off-broadway-2011::ny1--roma-torre.json",
-    "sons-of-the-prophet-off-broadway-2011::nydailynews--joe-dziemianowicz.json"
+    "sons-of-the-prophet-off-broadway-2011::nydailynews--joe-dziemianowicz.json",
+    "people-places-and-things-west-end-2015::onceaweektheatre--edward-lukes.json",
+    "guys-and-dolls-off-west-end-2023::express-uk--neil-norman.json",
+    "guys-and-dolls-off-west-end-2023::sunday-times--clive-davis.json",
+    "company-west-end-2018::telegraph--dominic-cavendish.json",
+    "a-mirror-off-west-end-2023::sunday-times--clive-davis.json",
+    "a-mirror-off-west-end-2023::thestage--dave-fargnoli.json"
   ],
   "hits": [
     {
@@ -893,30 +905,6 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
-      "showId": "stereophonic-2024",
-      "title": "Stereophonic",
-      "openingDate": "2024-04-19",
-      "message": "nyt-theater/Jonathan Mandell (nyt-theater--jonathan-mandell.json) SHIPPED but fullText never mentions 'Stereophonic' (303 chars): https://newyorktheater.me/2024/04/19/stereophonic-opens-on-broadway/",
-      "violations": [
-        {
-          "filename": "nyt-theater--jonathan-mandell.json",
-          "url": "https://newyorktheater.me/2024/04/19/stereophonic-opens-on-broadway/",
-          "outletId": "nyt-theater",
-          "criticName": "Jonathan Mandell",
-          "haystackLength": 303,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           }
         }
@@ -6726,14 +6714,14 @@
       "showId": "what-the-animals-say-off-west-end-2026",
       "title": "What The Animals Say",
       "openingDate": "2026-10-02",
-      "message": "reviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'What The Animals Say' (2061 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/what-the-animals-say-by-david-ireland-the-finborough-theatre-118-finborough-road-london-sw10-until-24-october-2026",
+      "message": "reviewsgate/William Russell (reviewsgate--william-russell.json) SHIPPED but fullText never mentions 'What The Animals Say' (2056 chars, textIssues flag set): https://www.reviewsgate.co.uk/all-reviews/what-the-animals-say-by-david-ireland-the-finborough-theatre-118-finborough-road-london-sw10-until-24-october-2026",
       "violations": [
         {
           "filename": "reviewsgate--william-russell.json",
           "url": "https://www.reviewsgate.co.uk/all-reviews/what-the-animals-say-by-david-ireland-the-finborough-theatre-118-finborough-road-london-sw10-until-24-october-2026",
           "outletId": "reviewsgate",
           "criticName": "William Russell",
-          "haystackLength": 2061,
+          "haystackLength": 2056,
           "textIssuesFlag": true,
           "triage": {
             "bucket": "truncated",
@@ -9126,13 +9114,13 @@
       "showId": "dugsi-dayz-west-end-2024",
       "title": "Dugsi Dayz",
       "openingDate": "2024-05-03",
-      "message": "all-that-dazzles-uk/Unknown (all-that-dazzles-uk--unknown.json) SHIPPED but fullText never mentions 'Dugsi Dayz' (7624 chars): https://www.allthatdazzles.co.uk/post/review-dugsi-dayz-royal-court",
+      "message": "all-that-dazzles-uk/Daz Gale (all-that-dazzles-uk--daz-gale.json) SHIPPED but fullText never mentions 'Dugsi Dayz' (7624 chars): https://www.allthatdazzles.co.uk/post/review-dugsi-dayz-royal-court",
       "violations": [
         {
-          "filename": "all-that-dazzles-uk--unknown.json",
+          "filename": "all-that-dazzles-uk--daz-gale.json",
           "url": "https://www.allthatdazzles.co.uk/post/review-dugsi-dayz-royal-court",
           "outletId": "all-that-dazzles-uk",
-          "criticName": "Unknown",
+          "criticName": "Daz Gale",
           "haystackLength": 7624,
           "textIssuesFlag": false,
           "triage": {
@@ -12339,30 +12327,6 @@
       ]
     },
     {
-      "showId": "beautiful-thing-west-end-2013",
-      "title": "Beautiful Thing",
-      "openingDate": "2013-04-17",
-      "message": "whatsonstage/Gareth Carr (whatsonstage--gareth-carr.json) SHIPPED but fullText never mentions 'Beautiful Thing' (3349 chars): https://www.whatsonstage.com/news/beautiful-thing-at-theatre-royal-stratford-east-review_1529724/",
-      "violations": [
-        {
-          "filename": "whatsonstage--gareth-carr.json",
-          "url": "https://www.whatsonstage.com/news/beautiful-thing-at-theatre-royal-stratford-east-review_1529724/",
-          "outletId": "whatsonstage",
-          "criticName": "Gareth Carr",
-          "haystackLength": 3349,
-          "textIssuesFlag": false,
-          "triage": {
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
-            "requiresArticleReview": true
-          }
-        }
-      ]
-    },
-    {
       "showId": "passion-play-west-end-2013",
       "title": "Passion Play",
       "openingDate": "2013-05-07",
@@ -13566,14 +13530,14 @@
       "showId": "revolution-days-citizens-regional-2026",
       "title": "Revolution Days",
       "openingDate": "2026-05-22",
-      "message": "herald/Neil Cooper (herald--neil-cooper.json) SHIPPED but fullText never mentions 'Revolution Days' (1654 chars): https://www.heraldscotland.com/life_style/26131435.review-revolution-days-citizens-theatre-glasgow-may-2026/",
+      "message": "herald/Neil Cooper (herald--neil-cooper.json) SHIPPED but fullText never mentions 'Revolution Days' (1657 chars): https://www.heraldscotland.com/life_style/26131435.review-revolution-days-citizens-theatre-glasgow-may-2026/",
       "violations": [
         {
           "filename": "herald--neil-cooper.json",
           "url": "https://www.heraldscotland.com/life_style/26131435.review-revolution-days-citizens-theatre-glasgow-may-2026/",
           "outletId": "herald",
           "criticName": "Neil Cooper",
-          "haystackLength": 1654,
+          "haystackLength": 1657,
           "textIssuesFlag": false,
           "triage": {
             "bucket": "truncated",
@@ -15857,15 +15821,143 @@
           }
         }
       ]
+    },
+    {
+      "showId": "people-places-and-things-west-end-2015",
+      "title": "People, Places and Things",
+      "openingDate": "2015-09-01",
+      "message": "onceaweektheatre/Edward Lukes (onceaweektheatre--edward-lukes.json) SHIPPED but fullText never mentions 'People, Places and Things' (2295 chars, textIssues flag set): https://onceaweektheatre.com/people-places-things-at-the-national-theatre/",
+      "violations": [
+        {
+          "filename": "onceaweektheatre--edward-lukes.json",
+          "url": "https://onceaweektheatre.com/people-places-things-at-the-national-theatre/",
+          "outletId": "onceaweektheatre",
+          "criticName": "Edward Lukes",
+          "haystackLength": 2295,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "guys-and-dolls-off-west-end-2023",
+      "title": "Guys and Dolls",
+      "openingDate": "2023-03-14",
+      "message": "express-uk/Neil Norman (express-uk--neil-norman.json) SHIPPED but fullText never mentions 'Guys and Dolls' (2530 chars, textIssues flag set): https://www.express.co.uk/entertainment/theatre/1747432/Guys-and-Dolls-review-nathan-detroit\nsunday-times/Clive Davis (sunday-times--clive-davis.json) SHIPPED but fullText never mentions 'Guys and Dolls' (2859 chars, textIssues flag set): https://www.thetimes.co.uk/article/guys-and-dolls-review-sheer-theatrical-bliss-vxwnzcvs5",
+      "violations": [
+        {
+          "filename": "express-uk--neil-norman.json",
+          "url": "https://www.express.co.uk/entertainment/theatre/1747432/Guys-and-Dolls-review-nathan-detroit",
+          "outletId": "express-uk",
+          "criticName": "Neil Norman",
+          "haystackLength": 2530,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "sunday-times--clive-davis.json",
+          "url": "https://www.thetimes.co.uk/article/guys-and-dolls-review-sheer-theatrical-bliss-vxwnzcvs5",
+          "outletId": "sunday-times",
+          "criticName": "Clive Davis",
+          "haystackLength": 2859,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "company-west-end-2018",
+      "title": "Company",
+      "openingDate": "2018-10-17",
+      "message": "telegraph/Dominic Cavendish (telegraph--dominic-cavendish.json) SHIPPED but fullText never mentions 'Company' (307 chars): https://www.telegraph.co.uk/theatre/what-to-see/company-review-gielgud-theatre-gender-switched-sondheim-proves/",
+      "violations": [
+        {
+          "filename": "telegraph--dominic-cavendish.json",
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/company-review-gielgud-theatre-gender-switched-sondheim-proves/",
+          "outletId": "telegraph",
+          "criticName": "Dominic Cavendish",
+          "haystackLength": 307,
+          "textIssuesFlag": false,
+          "triage": {
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          }
+        }
+      ]
+    },
+    {
+      "showId": "a-mirror-off-west-end-2023",
+      "title": "A Mirror",
+      "openingDate": "2023-08-23",
+      "message": "sunday-times/Clive Davis (sunday-times--clive-davis.json) SHIPPED but fullText never mentions 'A Mirror' (2258 chars, textIssues flag set): https://www.thetimes.com/culture/theatre-dance/article/a-mirror-review-shooting-star-cannot-save-drama-of-so-little-spark-hs5t75jxt\nthestage/Dave Fargnoli (thestage--dave-fargnoli.json) SHIPPED but fullText never mentions 'A Mirror' (3055 chars, textIssues flag set): https://www.thestage.co.uk/reviews/a-mirror-review-almeida-theatre-london-jonny-lee-miller-tanya-reynolds-sam-holcroft-jeremy-herrin",
+      "violations": [
+        {
+          "filename": "sunday-times--clive-davis.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/a-mirror-review-shooting-star-cannot-save-drama-of-so-little-spark-hs5t75jxt",
+          "outletId": "sunday-times",
+          "criticName": "Clive Davis",
+          "haystackLength": 2258,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        },
+        {
+          "filename": "thestage--dave-fargnoli.json",
+          "url": "https://www.thestage.co.uk/reviews/a-mirror-review-almeida-theatre-london-jonny-lee-miller-tanya-reynolds-sam-holcroft-jeremy-herrin",
+          "outletId": "thestage",
+          "criticName": "Dave Fargnoli",
+          "haystackLength": 3055,
+          "textIssuesFlag": true,
+          "triage": {
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        }
+      ]
     }
   ],
   "triage": {
-    "total": 693,
+    "total": 697,
     "counts": {
       "excerpt": 116,
       "wrong-production": 6,
-      "unresolved": 539,
-      "truncated": 32
+      "unresolved": 541,
+      "truncated": 34
     },
     "outletPlans": [
       {
@@ -15971,7 +16063,7 @@
         "requiresArticleReview": true,
         "candidates": [
           {
-            "file": "dugsi-dayz-west-end-2024/all-that-dazzles-uk--unknown.json",
+            "file": "dugsi-dayz-west-end-2024/all-that-dazzles-uk--daz-gale.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -17090,12 +17182,22 @@
       },
       {
         "outletId": "express-uk",
-        "total": 3,
+        "total": 4,
         "counts": {
-          "unresolved": 3
+          "unresolved": 3,
+          "truncated": 1
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "guys-and-dolls-off-west-end-2023/express-uk--neil-norman.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
           {
             "file": "opening-night-west-end-2024/express-uk--stefan-kyriazis.json",
             "bucket": "unresolved",
@@ -19651,9 +19753,9 @@
       },
       {
         "outletId": "nyt-theater",
-        "total": 3,
+        "total": 2,
         "counts": {
-          "excerpt": 2,
+          "excerpt": 1,
           "unresolved": 1
         },
         "requiresArticleReview": true,
@@ -19669,15 +19771,6 @@
           },
           {
             "file": "illinoise-2024/nyt-theater--jonathan-mandell.json",
-            "bucket": "excerpt",
-            "evidence": [
-              "contentTier=excerpt"
-            ],
-            "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "stereophonic-2024/nyt-theater--jonathan-mandell.json",
             "bucket": "excerpt",
             "evidence": [
               "contentTier=excerpt"
@@ -19830,6 +19923,25 @@
         "candidates": [
           {
             "file": "44-off-broadway-2025/off-off-online--deirdre-donovan.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          }
+        ]
+      },
+      {
+        "outletId": "onceaweektheatre",
+        "total": 1,
+        "counts": {
+          "unresolved": 1
+        },
+        "requiresArticleReview": true,
+        "candidates": [
+          {
+            "file": "people-places-and-things-west-end-2015/onceaweektheatre--edward-lukes.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -20475,13 +20587,31 @@
       },
       {
         "outletId": "sunday-times",
-        "total": 7,
+        "total": 9,
         "counts": {
-          "unresolved": 6,
-          "truncated": 1
+          "unresolved": 7,
+          "truncated": 2
         },
         "requiresArticleReview": true,
         "candidates": [
+          {
+            "file": "a-mirror-off-west-end-2023/sunday-times--clive-davis.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "guys-and-dolls-off-west-end-2023/sunday-times--clive-davis.json",
+            "bucket": "truncated",
+            "evidence": [
+              "contentTier=truncated"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
+            "requiresArticleReview": true
+          },
           {
             "file": "im-not-running-west-end-2018/sunday-times--david-jays.json",
             "bucket": "unresolved",
@@ -20577,10 +20707,10 @@
       },
       {
         "outletId": "telegraph",
-        "total": 15,
+        "total": 16,
         "counts": {
           "unresolved": 14,
-          "excerpt": 1
+          "excerpt": 2
         },
         "requiresArticleReview": true,
         "candidates": [
@@ -20609,6 +20739,15 @@
               "no-conclusive-triage-metadata"
             ],
             "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "company-west-end-2018/telegraph--dominic-cavendish.json",
+            "bucket": "excerpt",
+            "evidence": [
+              "contentTier=excerpt"
+            ],
+            "nextStep": "recover-full-article-and-verify-attribution",
             "requiresArticleReview": true
           },
           {
@@ -21042,9 +21181,9 @@
       },
       {
         "outletId": "thestage",
-        "total": 118,
+        "total": 119,
         "counts": {
-          "unresolved": 110,
+          "unresolved": 111,
           "truncated": 3,
           "excerpt": 5
         },
@@ -21088,6 +21227,15 @@
           },
           {
             "file": "a-midsummer-nights-dream-chichester-festival-regional-2026/thestage--neil-norman.json",
+            "bucket": "unresolved",
+            "evidence": [
+              "no-conclusive-triage-metadata"
+            ],
+            "nextStep": "read-article-and-verify-title-and-production",
+            "requiresArticleReview": true
+          },
+          {
+            "file": "a-mirror-off-west-end-2023/thestage--dave-fargnoli.json",
             "bucket": "unresolved",
             "evidence": [
               "no-conclusive-triage-metadata"
@@ -22884,9 +23032,9 @@
       },
       {
         "outletId": "whatsonstage",
-        "total": 33,
+        "total": 32,
         "counts": {
-          "unresolved": 30,
+          "unresolved": 29,
           "excerpt": 3
         },
         "requiresArticleReview": true,
@@ -22961,15 +23109,6 @@
               "contentTier=excerpt"
             ],
             "nextStep": "recover-full-article-and-verify-attribution",
-            "requiresArticleReview": true
-          },
-          {
-            "file": "beautiful-thing-west-end-2013/whatsonstage--gareth-carr.json",
-            "bucket": "unresolved",
-            "evidence": [
-              "no-conclusive-triage-metadata"
-            ],
-            "nextStep": "read-article-and-verify-title-and-production",
             "requiresArticleReview": true
           },
           {
