@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-19T21:36:35.744Z",
-    "showId": "cinderella-west-end-2026",
-    "newFile": "whatsonstage--unknown.json",
-    "ok": false,
-    "file": "whatsonstage--simon-thompson.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://www.whatsonstage.com/news/cinderella-at-citizens-theatre-review_1739067/",
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": "2026-12-07",
-      "incomingUrl": "https://www.whatsonstage.com/news/rodgers-hammersteins-cinderella-at-the-hope-mill-theatre-review_57837/",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-19T21:36:35.947Z",
     "showId": "cinderella-west-end-2026",
     "newFile": "whatsonstage--unknown.json",
@@ -9496,6 +9477,25 @@
       },
       "existingPublishDate": "2026-12-02",
       "incomingUrl": "https://www.thestage.co.uk/reviews/pinocchio-review-globe-theatre-shakespeares-globe-london",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-25T16:06:28.057Z",
+    "showId": "kevin-off-broadway-2026",
+    "newFile": "deadline--unknown.json",
+    "ok": false,
+    "file": "deadline--glenn-garner.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://deadline.com/2026/12/kevin-feige-avengers-secret-wars-end-multiverse-saga-1237257054/",
+      "existingFlags": {
+        "wrongProduction": false,
+        "wrongShow": true,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-23",
+      "incomingUrl": "https://deadline.com/2026/02/solo-mio-review-romcom-kevin-james-alone-roman-honeymoon-1236710423/",
       "incomingPublishDate": null
     }
   }
