@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-25T00:51:46.316Z",
-  "processed": 199,
-  "failed": 110,
-  "successRate": "64.4%",
+  "updatedAt": "2026-12-25T01:27:58.736Z",
+  "processed": 204,
+  "failed": 111,
+  "successRate": "64.8%",
   "tierBreakdown": {
-    "playwright": 120,
+    "playwright": 124,
     "amp": 0,
-    "browserbase": 10,
+    "browserbase": 11,
     "directCookies": 3,
     "scrapingdog": 20,
     "scrapingbee": 0,
     "brightdata": 8,
     "archiveToday": 6,
-    "archive": 45
+    "archive": 46
   },
-  "browserbaseSessions": 11,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-24T22:48:37.817Z",
@@ -102,6 +102,12 @@
       "t": "2026-12-25T00:23:55.262Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-25T01:26:34.938Z",
+      "event": "bb-session",
+      "session": "e5575395",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
