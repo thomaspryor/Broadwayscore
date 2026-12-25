@@ -9,7 +9,7 @@ const { laneFeedAccepts } = require('./daily-lane-feeds');
 const {
   findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
-  titleOnlyHookFor, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
+  titleOnlyHookFor, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
   REVIEW_WORD_RE,
 } = require('./outlet-listing-helpers');
 
@@ -23,7 +23,7 @@ const {
  * @returns {Promise<{matchedShows: Array, stubDate: string|null}>}
  */
 async function decideFiling(item, ctx) {
-  const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted } = item;
+  const { url, headline, publishDate, description, author, viaSerp: itemViaSerp, viaCensus, unlabeled, categories, notReviewsOnly, dateUntrusted, pastLookback } = item;
   const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, confirm } = ctx;
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
@@ -33,7 +33,7 @@ async function decideFiling(item, ctx) {
   // item and yields to a running same-market show of the same title. Closed pool shows are page-confirm rivals too.
   const closedOk = (show) => ow.closedShowMatchOk(show, { liveShows, publishDate });
   const rivalPool = [...liveShows, ...showPool.filter(s => s.status === 'closed')];
-  const censusOk = (show) => closedOk(show) && (!unlabeled || unlabeledReviewDateOk(publishDate, show)) && (!viaCensus || (censusListing.censusMarketOk(outletId, show, outletMarkets) && censusListing.censusItemAccepted({ url, headline, description, publishDate }, show)));
+  const censusOk = (show) => closedOk(show) && (!pastLookback || pastLookbackDateOk(show, publishDate)) && (!unlabeled || unlabeledReviewDateOk(publishDate, show)) && (!viaCensus || (censusListing.censusMarketOk(outletId, show, outletMarkets) && censusListing.censusItemAccepted({ url, headline, description, publishDate }, show)));
   // BRO-8125: a label-less item is matched on its headline and feed tags, never on URL words.
   const urlSlug = unlabeled ? playTagTitles(categories).join(' | ') : (() => { try { return new URL(url).pathname; } catch { return url; } })();
   const fromFeed = !viaSerp && !itemViaSerp;

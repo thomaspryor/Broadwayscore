@@ -505,7 +505,10 @@ const OUTLET_STRATEGY_CONFIG = {
   // SERP-only: skipped by the opening-window runs, never surfaced by SERP. Dogstar, Relative Motion
   // and Are You Even Indian? all arrived days late via audit-aggregator-gap. /feed/ lists the
   // latest 10 posts, every one a review titled "“Show” at the Venue".
-  onceaweektheatre:          { strategy: 'rss', url: 'https://onceaweektheatre.com/feed/' },
+  // The critic also backdates posts to the night of the visit: Cloud 9 (post id 9441) went up after the Dec 8 post (id 9438)
+  // dated 2026-11-29, and Rent (9412) after Dogstar (9402) dated 2026-10-31. A 7-day cut on the stamped date never
+  // sees such a post, so this feed's 10 items are read back 60 days (rssItemsInWindow). Every slug ends in the house.
+  onceaweektheatre:          { strategy: 'rss', url: 'https://onceaweektheatre.com/feed/', lookbackDays: 60, slugNamesVenue: true },
   'partially-obstructed-view': { strategy: 'rss', url: 'https://partially-obstructed-view.blogspot.com/feeds/posts/default' },
   stagebuddy:                { strategy: 'rss', url: 'https://stagebuddy.com/feed', pageConfirmAll: true },
   'the-knockturnal':         { strategy: 'rss', url: 'https://theknockturnal.com/feed/', pageConfirmAll: true },
@@ -1027,6 +1030,17 @@ function configFeedUrls(config) {
   return [config.url, ...(config.extraUrls || []).map(e => (typeof e === 'string' ? e : e.url))].filter(Boolean);
 }
 
+// BRO-8695: `lookbackDays` on an rss config keeps items dated before the run's own cutoff, for a feed whose critic
+// backdates posts. Those items are tagged pastLookback: decideFiling files them only to a show already running on that
+// date. Per outlet on purpose: a 45-day read of all 98 feeds mostly added wrong matches (one Coventry A Christmas Carol
+// filed to four US productions).
+function rssItemsInWindow(xml, config, cutoff, now = Date.now()) {
+  const own = config.lookbackDays ? new Date(now - config.lookbackDays * 24 * 60 * 60 * 1000) : cutoff;
+  if (own >= cutoff) return parseRssFeed(xml, cutoff);
+  const fresh = new Set(parseRssFeed(xml, cutoff).map(i => i.url));
+  return parseRssFeed(xml, own).map(i => (fresh.has(i.url) ? i : { ...i, pastLookback: true }));
+}
+
 // `health` (optional, BRO-6352): filled with the feed's newest item date
 // ignoring the lookback cutoff, so a frozen feed is visible, not "no reviews".
 async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health } = {}) {
@@ -1044,7 +1058,7 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
     console.warn(`  ⚠ primary feed ${url} failed: ${err.message}`);
     if (health) (health.feedErrors = health.feedErrors || []).push({ url, error: String(err.message).slice(0, 200) });
   }
-  const primary = xml ? parseRssFeed(xml, cutoff) : [];
+  const primary = xml ? rssItemsInWindow(xml, config, cutoff) : [];
   let items = [...applyRssFilters(primary, config), ...unlabeledFeedItems(primary, config)];
   let healthXml = xml;
   let extraOk = false;
@@ -1920,6 +1934,7 @@ if (require.main === module) {
 
 // Exported for scripts/probe-outlet-feeds.js (lists SERP-only outlets) and tests.
 module.exports = {
+  rssItemsInWindow, // BRO-8695
   unlabeledFeedItems, // BRO-8125
   LBB_NOT_REVIEW_HEADLINE, // BRO-9215
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args

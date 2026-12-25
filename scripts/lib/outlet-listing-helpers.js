@@ -213,6 +213,16 @@ function publishedInRunWindow(show, publishDate) {
   return pub >= start - RUN_LEAD_DAYS * DAY_MS && pub <= Math.max(start, end) + RUN_TAIL_DAYS * DAY_MS;
 }
 
+/**
+ * BRO-8695: an item older than the run's lookback (kept only for an outlet with `lookbackDays`) may be an earlier
+ * production's review, so it is filed only to a show whose run had started when it is dated. Undated either side: no.
+ */
+function pastLookbackDateOk(show, publishDate) {
+  const pub = toDateMs(publishDate);
+  const start = Date.parse((show && (show.previewsStartDate || show.openingDate)) || '');
+  return !Number.isNaN(pub) && !Number.isNaN(start) && pub >= start - RUN_LEAD_DAYS * DAY_MS;
+}
+
 // BRO-8189: some outlets serve a metered page to the fetcher, so the page check sees only the
 // headline, deck, photo caption and first paragraph. The New York Sun's review of The Dead, 1904 was
 // found 16 minutes after it went up (window run 2026-12-02 12:24 UTC) and refused: the visible text
@@ -308,7 +318,9 @@ function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
     // ("extends run", "cast announced", "interview", "tickets") are not a review headline.
     if (/[:|(]/.test(m[2]) || HEADLINE_NEWS_TAIL_RE.test(m[2])) return false;
     const rest = ` ${hyphenSpaced(m[2].replace(/[_/]+/g, ' '))} `;
-    return venueForms(show).some((f) => {
+    // BRO-8695: a recorded rename is the same house ("“Rent” at the Tom Stoppard Theatre", filed as the Duke of York's).
+    const renames = require('./venue-aliases').otherVenueNames(show.venue, show.market || show.category).map(hyphenSpaced);
+    return [...new Set([...venueForms(show), ...renames])].some((f) => {
       // Short or one-word houses keep namesShowVenue's strictness: not a loose lowercase phrase.
       if (f.split(/\s+/).length < 2 && f.length < 6) return false;
       if (!rest.startsWith(` ${f} `)) return false;
@@ -335,6 +347,12 @@ function venueHeadlineMatches(headline, shows, publishDate, { allShows = shows, 
     const announced = show.status === 'announced';
     if (!headlineIsTitleAtVenue(headline, show, { loose: !announced })) return false;
     const dated = !!(show.previewsStartDate || show.openingDate);
+    // BRO-8695: a running show named by its exact title and own house is reviewed all through its run (Rent, 23 days
+    // after opening); only the loose title form keeps the press-weeks tail.
+    if (!announced && dated && headlineIsTitleAtVenue(headline, show)) {
+      const closing = toDateMs(show.closingDate);
+      return pastLookbackDateOk(show, publishDate) && (Number.isNaN(closing) || pub <= closing + RUN_TAIL_DAYS * DAY_MS);
+    }
     if (!announced || dated) return publishedInRunWindow(show, publishDate);
     // Undated announced row: nothing pins the item to THIS production, so ask for more. The headline must
     // read as a review, the item must be recent, and no other row (any status, a closed earlier run
@@ -1938,7 +1956,7 @@ module.exports = {
   looksLikeBookReview,
   headlineReadsAsFeature, playTagTitles, outletCritics, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow, // BRO-8125
   findMatchingShows,
-  venueHeadlineMatches,
+  pastLookbackDateOk, venueHeadlineMatches,
   headlineIsTitleAtVenue,
   preferNamedMarket,
   preferOutletHomeMarket, outletHomeMarketCounts, // BRO-8742

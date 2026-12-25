@@ -49,3 +49,44 @@ test('onceaweektheatre feed reaches the three missed Off-West End shows', () => 
     assert.ok(r.filed.includes(id) || r.confirm.includes(id), `${id} unreachable from "${item.headline}" (${JSON.stringify(r)})`);
   }
 });
+
+// Second half of the gap (2026-12-24): the critic backdates posts. Cloud 9 (post id 9441) appeared after the Dec 8 post
+// (id 9438) dated 2026-11-29; Rent (9412) after Dogstar (9402) dated 2026-10-31. The 7-day cut on the stamped date hid both.
+// Fixture: the live feed of 2026-12-24 (titles/links/dates only). "Now" is fixed to that day.
+const { decideFiling } = require('./lib/outlet-item-filing');
+const NOW = Date.parse('2026-12-24T12:00:00Z');
+const CUTOFF = new Date(NOW - 7 * 864e5); // the daily run's lookback
+const live = fs.readFileSync(new URL('./fixtures/onceaweektheatre-feed-2026-12-24.xml', import.meta.url), 'utf8');
+const itemFor = (slug) => poller.rssItemsInWindow(live, poller.OUTLET_STRATEGY_CONFIG.onceaweektheatre, CUTOFF, NOW).find((i) => i.url.includes(slug));
+const file = async (item, pool = shows) => {
+  const liveShows = pool.filter((s) => s.status === 'open' || s.status === 'previews');
+  const r = await decideFiling(item, {
+    outletId: 'onceaweektheatre', outletCfg: poller.OUTLET_STRATEGY_CONFIG.onceaweektheatre,
+    feedPool: liveShows, activeShows: liveShows, liveShows, allShows: pool, now: NOW, log: () => {}, confirm: async () => [],
+  });
+  return r.matchedShows.map((s) => s.id);
+};
+
+test('a backdated post is read and filed by the daily run (Cloud 9)', async () => {
+  const item = itemFor('cloud-9-at-the-national-theatre');
+  assert.ok(item, 'Cloud 9 (dated 25 days back) was dropped by the lookback cut');
+  assert.deepEqual(await file(item), ['cloud-9-west-end-2026']);
+});
+
+test('a one-word title at a renamed house is filed (Rent at the Tom Stoppard, filed as Duke of York\'s)', async () => {
+  const item = itemFor('rent-at-the-tom-stoppard-theatre');
+  assert.ok(item, 'Rent was dropped by the lookback cut');
+  assert.deepEqual(await file(item), ['rent-west-end-2026']);
+});
+
+test('an item past the lookback is never filed to a show that had not started when it is dated', async () => {
+  const item = itemFor('cloud-9-at-the-national-theatre');
+  const later = shows.map((s) => (s.id === 'cloud-9-west-end-2026' ? { ...s, previewsStartDate: '2026-12-15', openingDate: '2026-12-20' } : s));
+  assert.equal(item.pastLookback, true);
+  assert.deepEqual(await file(item, later), []);
+});
+
+test('a feed without lookbackDays keeps the run cutoff', () => {
+  assert.equal(poller.rssItemsInWindow(live, {}, CUTOFF, NOW).length, 0);
+  assert.equal(poller.rssItemsInWindow(live, {}, new Date('2026-12-01'), NOW).some((i) => i.pastLookback), false);
+});
