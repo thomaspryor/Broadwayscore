@@ -30,22 +30,21 @@ function listedGapSince(row, priorRow, nowIso = new Date().toISOString()) {
 
 /**
  * True when the row's latest audit still found the gap `graceHours` after it first appeared,
- * or the gap appeared too late to reach that age before the show's alert window closes.
+ * or the show's alert window is about to close, when waiting would drop the gap unseen.
  */
-function gapPersisted(row, m, graceHours, windowDays) {
+function gapPersisted(row, m, graceHours, windowDays, now) {
   const since = Date.parse((row.listedGapSince || {})[m.url] || '');
   const audited = Date.parse(row.computedAt || '');
   // No stamp (older row, or a gap without a URL): alert, never hide.
   if (!Number.isFinite(since) || !Number.isFinite(audited)) return true;
   const graceMs = graceHours * 3600000;
   const windowEnd = Date.parse(row.openingDate) + windowDays * 86400000;
-  // Two graces: the confirming audit itself can come up to one re-audit cadence later.
-  return audited - since >= graceMs || windowEnd - since < 2 * graceMs;
+  return audited - since >= graceMs || windowEnd - now < graceMs;
 }
 
 /** The row's listed gap, minus gaps still inside the grace period (`pending` counts those). */
-function persistedGap(row, graceHours, windowDays) {
-  const young = new Set(slowMarketListedGap(row).rows.filter(m => !gapPersisted(row, m, graceHours, windowDays)).map(m => m.url));
+function persistedGap(row, graceHours, windowDays, now) {
+  const young = new Set(slowMarketListedGap(row).rows.filter(m => !gapPersisted(row, m, graceHours, windowDays, now)).map(m => m.url));
   const drop = list => (list || []).filter(m => !(m && young.has(m.url)));
   const { rows, ...counts } = slowMarketListedGap({ ...row, missing: drop(row.missing), flaggedMisses: drop(row.flaggedMisses) });
   return { rows, counts, pending: young.size };
@@ -80,13 +79,15 @@ function planRoundupGapAlerts(results, ingestMissing, now = Date.now(), { showBy
     // BRO-6687: off-Broadway past day 3, West End and off-West End stay in for the
     // audit's 21-day window, counting only cited rows and reverify exclusions.
     if (!inRoundupWindow && inSlowMarketWindow(r, now)) {
-      const { rows, counts, pending } = persistedGap(r, SLOW_MARKET_GAP_GRACE_HOURS, SLOW_MARKET_ALERT_DAYS);
+      const { rows, counts, pending } = persistedGap(r, SLOW_MARKET_GAP_GRACE_HOURS, SLOW_MARKET_ALERT_DAYS, now);
       if (counts.residual > 0) alert.push(alertEntry(r, counts, rows));
       else if (!pending) resolve.push(r.showId);
       continue;
     }
     if (!inRoundupWindow) continue;
-    const { rows, counts, pending } = persistedGap(r, OPENING_GAP_GRACE_HOURS, ROUNDUP_GAP_ALERT_DAYS);
+    // Off-Broadway stays in the rollup past day 3, so its window closes on day 21.
+    const windowDays = r.category === 'broadway' ? ROUNDUP_GAP_ALERT_DAYS : SLOW_MARKET_ALERT_DAYS;
+    const { rows, counts, pending } = persistedGap(r, OPENING_GAP_GRACE_HOURS, windowDays, now);
     if (counts.residual > 0) alert.push(alertEntry(r, counts, rows));
     // Resolve only on a run that actually found the roundups: a discovery miss (SERP
     // outage, Verdict fetch failure) also shows residual 0 and would close the incident,

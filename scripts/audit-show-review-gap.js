@@ -289,7 +289,7 @@ const { auditExitDecision } = require('./lib/aggregator-gap-audit-exit');
 const { classifyReviewUrl, classifyGapCandidateUrl, registrableHost, hostOf, publicationHostOf } = require('./lib/non-review-url-patterns');
 const { hasReviewEvidence } = require('./lib/serp-review-evidence');
 const { loadBlocklist, findBlockedEntry } = require('./lib/poller-blocklist');
-const { syndicatedReprintOf } = require('./lib/syndicated-reprint-match'); // BRO-5489
+const { syndicatedReprintOf, sisterSiteCopyOf } = require('./lib/syndicated-reprint-match'); // BRO-5489
 const { isSyndicationHost, isSisterSiteHost } = require('./lib/syndication-canonical');
 const { parseHistoricalDate } = require('./lib/date-utils');
 
@@ -3138,6 +3138,13 @@ async function main(argv = process.argv.slice(2)) {
       const earlierEvidence = earlierDatedCitation(r, s, { heldDates: loadDirFiles(s.id).map(d => d.publishDate) });
       if (earlierEvidence) console.log(`  📅 earlier-dated citation (${earlierEvidence}) — gap ingests must resolve a publish date`);
       for (const m of ingestable) {
+        // BRO-7756: two mastheads carrying one article can both be missing; file it once.
+        const twin = sisterSiteCopyOf(m.url, r.ingestResults.filter(x => x.ok));
+        if (twin) {
+          r.ingestResults.push({ url: m.url, host: m.host, outletId: m.knownOutletId, ok: false, noop: true, expected: true, expectedReason: 'sister-site-copy', reason: `same article as ${twin}, ingested this run` });
+          console.log(`  ⏭  sister-site copy of ${twin}: ${m.url}`);
+          continue;
+        }
         const res = ingestMissingUrl(r.showId, m.url, m.knownOutletId, { requirePublishDate: gapIngestRequiresPublishDate(m, earlierEvidence), show: s, listing: (m.listingDate && !(earlierEvidence && m.listingSource !== 'show-score')) ? { date: m.listingDate, source: m.listingSource } : null });
         perShowFetches++;
         const outletId = m.knownOutletId || provisionalOutletIdFromHost(m.host);

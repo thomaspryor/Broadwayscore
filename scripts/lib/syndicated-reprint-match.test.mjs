@@ -101,4 +101,6 @@ test('a Newsquest copy of a held review is that review (Dickens: London Now = Ha
   assert.equal(dup('https://www.theargus.co.uk/leisure/national/26839775.dickens-review/'), true, 'section and slug may differ');
   assert.equal(dup('https://www.london-now.co.uk/news/26839776.dickens-christmas-earns-two-stars-theatre-review/'), false, 'another article');
   assert.equal(dup('https://www.example.com/news/26839775.dickens-christmas-earns-two-stars-theatre-review/'), false, 'off the network');
+  // A path without an article id is not an identity, even when it is identical.
+  assert.equal(syndicatedReprintOf({ candidateUrl: 'https://www.theargus.co.uk/reviews/hamlet', heldFiles: [{ url: 'https://www.oxfordmail.co.uk/reviews/hamlet' }] }).dup, false);
 });

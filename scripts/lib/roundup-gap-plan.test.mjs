@@ -57,6 +57,15 @@ test('a young gap neither hides an old one nor joins its count', () => {
 test('a gap that appears as the alert window closes alerts at once instead of ageing out', () => {
   const late = gapRow({ openingDate: hoursAgo(20.5 * 24), listedGapSince: { [GAP]: hoursAgo(0) } });
   assert.equal(planRoundupGapAlerts([late], true, NOW).alert.length, 1);
+  // First seen on day 19, never confirmed: still surfaces before day 21 ends.
+  const unconfirmed = gapRow({ openingDate: hoursAgo(20.5 * 24), computedAt: hoursAgo(36), listedGapSince: { [GAP]: hoursAgo(36) } });
+  assert.equal(planRoundupGapAlerts([unconfirmed], true, NOW).alert.length, 1);
+});
+
+test('off-Broadway late on day 3 still waits: its window runs to day 21', () => {
+  const at = (category) => planRoundupGapAlerts([gapRow({ category, openingDate: hoursAgo(70), listedGapSince: { [GAP]: hoursAgo(0) } })], true, NOW).alert.length;
+  assert.equal(at('off-broadway'), 0);
+  assert.equal(at('broadway'), 1);
 });
 
 test('opening nights use the short grace, and a row with no stamps alerts at once', () => {

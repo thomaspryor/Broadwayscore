@@ -174,6 +174,7 @@ module.exports = {
   isSisterSiteHost,
   sisterGroupOf,
   newsquestArticleId,
+  NEWSQUEST_HOSTS,
   SAME_PATH_SISTER_GROUPS,
   extractCanonicalSourceUrl,
   makeRegisteredOutletPredicate,
