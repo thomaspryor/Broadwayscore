@@ -620,6 +620,12 @@ function isBylineLead(s) {
  * What stays in front must have a person's shape, and a string that is itself an outlet's name is left whole.
  */
 function stripAppendedOutlet(name, ctx) {
+  const out = cutAppendedOutlet(name, ctx);
+  // "Keith O'Connor - for MassLive": the separator before the outlet goes with it.
+  return out === name ? name : out.replace(/[\s\-–—|,;:]+$/, '');
+}
+
+function cutAppendedOutlet(name, ctx) {
   const s = String(name || '').replace(/(?:\\[nr]|[\r\n])+/g, ', ').replace(/\s+/g, ' ').trim();
   if (s.split(' ').length < 3) return name;
   const own = new Set();
@@ -628,7 +634,7 @@ function stripAppendedOutlet(name, ctx) {
   }
   const isOwn = (k) => own.has(k) || own.has(stripLeadingThe(k));
   const isOutlet = (k) => isOwn(k) || outletNameSet().has(k) || outletNameSet().has(stripLeadingThe(k));
-  if (isOutlet(normalizeForCompare(s)) || isCuratedCritic(s)) return name;
+  if (isOutlet(normalizeForCompare(s))) return name;
 
   const special = s.match(/^(.+?)[\s,.;:(-]+special\s+(?:to|for)\s+\S.*$/i);
   if (special && isBylineLead(special[1])) return special[1].trim();

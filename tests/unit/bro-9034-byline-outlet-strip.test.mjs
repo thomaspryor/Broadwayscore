@@ -30,8 +30,12 @@ test('an outlet run onto the name is dropped', () => {
     ['Vincent Harris Special to The Post and Courier', 'post-and-courier', 'Vincent Harris'],
     ['Chad Jones, Special to The Chronicle', 'sfgate', 'Chad Jones'],
     ['Claire Allfree for Metro', 'metro-uk', 'Claire Allfree'],
+    ["Keith O'Connor - for MassLive", 'masslive', "Keith O'Connor"],
     ['A. A. Gill for The Sunday Times', 'sunday-times', 'A. A. Gill'],
-  ]) assert.equal(displayCriticName(raw, outlet), want, raw);
+  ]) {
+    assert.equal(displayCriticName(raw, outlet), want, raw);
+    assert.equal(stripOutletFromByline(raw, outlet), want, raw);
+  }
 });
 
 test('names, joint credits and outlets are left whole', () => {
@@ -92,4 +96,29 @@ test('the review writer stores the bare name, and a re-scrape lands on the file 
     createOrMergeReviewFile('s1', input, { reviewTextsDir: path.join(root, 'b') });
     assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith('.json')).length, 1);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a re-scrape with no URL, or a changed one, still lands on the file stored under the long name', () => {
+  const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer');
+  const { findExistingReviewFile } = require('../../scripts/lib/review-normalization');
+  const body = 'A wonderful, full-length review of the show with lots of detail. '.repeat(6);
+  for (const [outletId, outlet, long, bare, file, host] of [
+    ['the-herald-bulletin', 'The Herald Bulletin', 'Scott L. Miley For CNHI News Indiana', 'Scott L. Miley', 'the-herald-bulletin--scott-l-miley-for-cnhi-news-indiana.json', 'www.heraldbulletin.com'],
+    ['thesuburban', 'The Suburban', 'Mike Cohen The Suburban', 'Mike Cohen', 'thesuburban--mike-cohen-the-suburban.json', 'www.thesuburban.com'],
+  ]) {
+    for (const url of [null, `https://${host}/entertainment/moved/article_2.html`]) {
+      for (const criticName of [long, bare]) {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9034-'));
+        try {
+          const dir = path.join(root, 's1');
+          fs.mkdirSync(dir);
+          fs.writeFileSync(path.join(dir, file), JSON.stringify({ showId: 's1', outletId, outlet, criticName: long, url: `https://${host}/entertainment/article_1.html`, fullText: body }));
+          assert.equal(findExistingReviewFile(dir, outletId, criticName, url)?.filename, file, `${criticName} ${url}`);
+          assert.equal(findExistingReviewFile(dir, outletId, 'Jane Doe', url), null, 'another critic stays separate');
+          createOrMergeReviewFile('s1', { outletId, outlet, criticName, url, fields: { fullText: body } }, { reviewTextsDir: root });
+          assert.deepEqual(fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')), [file], `${criticName} ${url}`);
+        } finally { fs.rmSync(root, { recursive: true, force: true }); }
+      }
+    }
+  }
 });

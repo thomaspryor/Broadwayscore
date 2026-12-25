@@ -2049,7 +2049,7 @@ function pageBylineRefusal(filepath, existing, ctx) {
       const d = JSON.parse(fs.readFileSync(path.join(showDir, f), 'utf8'));
       if (!d || normalizeOutlet(d.outletId || f.split('--')[0]) !== outletId) continue;
       if (d.url && canonicalReviewUrl(d.url) === canon) return 'sibling-same-url';
-      if (d.criticName && normalizeCritic(d.criticName) === wanted) return 'sibling-same-critic';
+      if (d.criticName && normalizeCritic(stripOutletFromByline(d.criticName, outletId)) === wanted) return 'sibling-same-critic';
     } catch { /* unreadable sibling: not evidence either way */ }
   }
   return null;
