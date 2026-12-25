@@ -1,8 +1,63 @@
 'use strict';
-const { slowMarketListedGap, inSlowMarketWindow } = require('./slow-market-gap');
+const { slowMarketListedGap, inSlowMarketWindow, SLOW_MARKET_ALERT_DAYS } = require('./slow-market-gap');
 const { currentRunOnly, currentRunCount } = require('./prior-production-citations');
 
 const ROUNDUP_GAP_ALERT_DAYS = 3;
+// BRO-7756: a source cites a review while another pipeline is still fetching or scoring
+// it. Of the 74 URLs this rollup listed by 2026-12-25, 42 were already on file or landed
+// within a day, and each such alert re-armed the 168h quiet window its card needs. So a
+// gap alerts only once a later audit still finds it. Opening nights stay fast (hot rows
+// re-audit hourly); the 21-day slow-market window re-audits a gap row about every 12h.
+const OPENING_GAP_GRACE_HOURS = 3;
+const SLOW_MARKET_GAP_GRACE_HOURS = 20;
+
+/**
+ * When each listed gap was first seen: {url: ISO}. Carried from the show's previous row;
+ * a gap the previous row had but never stamped dates from that row's audit. Stamps outlive
+ * a run that missed the citing page, so patchy discovery cannot restart the clock forever.
+ */
+function listedGapSince(row, priorRow, nowIso = new Date().toISOString()) {
+  const prior = (priorRow && priorRow.listedGapSince) || {};
+  const priorUrls = new Set(priorRow ? slowMarketListedGap(priorRow).rows.map(m => m.url) : []);
+  const oldest = Date.parse(nowIso) - SLOW_MARKET_ALERT_DAYS * 86400000;
+  const out = Object.fromEntries(Object.entries(prior).filter(([, at]) => Date.parse(at) >= oldest));
+  for (const m of slowMarketListedGap(row).rows) {
+    if (!m.url) continue;
+    out[m.url] = prior[m.url] || (priorUrls.has(m.url) && priorRow.computedAt) || nowIso;
+  }
+  return out;
+}
+
+/** True when the row's latest audit still found the gap `graceHours` after it first appeared. */
+function gapPersisted(row, m, graceHours) {
+  const since = Date.parse((row.listedGapSince || {})[m.url] || '');
+  const audited = Date.parse(row.computedAt || '');
+  // No stamp (older row, or a gap without a URL): alert, never hide.
+  if (!Number.isFinite(since) || !Number.isFinite(audited)) return true;
+  return audited - since >= graceHours * 3600000;
+}
+
+/** The row's listed gap, minus gaps still inside the grace period (`pending` counts those). */
+function persistedGap(row, graceHours) {
+  const young = new Set(slowMarketListedGap(row).rows.filter(m => !gapPersisted(row, m, graceHours)).map(m => m.url));
+  const drop = list => (list || []).filter(m => !(m && young.has(m.url)));
+  const { rows, ...counts } = slowMarketListedGap({ ...row, missing: drop(row.missing), flaggedMisses: drop(row.flaggedMisses) });
+  return { rows, counts, pending: young.size };
+}
+
+// Why the audit did not collect each listed URL, for the card (BRO-7756: a cited blog
+// missing from the outlet registry showed as "failed=0 capped=0 flaggedOut=0").
+function alertEntry(r, counts, rows) {
+  const blocked = new Map((r.weIngestBlocked || []).map(x => [x.url, x.reason]));
+  const tried = new Map((r.ingestResults || []).filter(x => x && !x.ok).map(x => [x.url, x.conflictReason || x.reason]));
+  const missing = rows.map(m => {
+    const flags = (m.dirFlags || []).map(f => f.flag).filter(Boolean);
+    const why = blocked.get(m.url) || (flags.length ? `flagged ${flags.join(',')}` : null) || tried.get(m.url);
+    return why ? { ...m, why: String(why).split('\n')[0].slice(0, 140) } : m;
+  });
+  return { showId: r.showId, title: r.title, counts, missing };
+}
+
 function planRoundupGapAlerts(results, ingestMissing, now = Date.now(), { showById } = {}) {
   const alert = [];
   const resolve = [];
@@ -19,18 +74,18 @@ function planRoundupGapAlerts(results, ingestMissing, now = Date.now(), { showBy
     // BRO-6687: off-Broadway past day 3, West End and off-West End stay in for the
     // audit's 21-day window, counting only cited rows and reverify exclusions.
     if (!inRoundupWindow && inSlowMarketWindow(r, now)) {
-      const { rows, ...counts } = slowMarketListedGap(r);
-      if (counts.residual > 0) alert.push({ showId: r.showId, title: r.title, counts, missing: rows });
-      else resolve.push(r.showId);
+      const { rows, counts, pending } = persistedGap(r, SLOW_MARKET_GAP_GRACE_HOURS);
+      if (counts.residual > 0) alert.push(alertEntry(r, counts, rows));
+      else if (!pending) resolve.push(r.showId);
       continue;
     }
     if (!inRoundupWindow) continue;
-    const { rows, ...counts } = slowMarketListedGap(r);
-    if (counts.residual > 0) alert.push({ showId: r.showId, title: r.title, counts, missing: rows });
+    const { rows, counts, pending } = persistedGap(r, OPENING_GAP_GRACE_HOURS);
+    if (counts.residual > 0) alert.push(alertEntry(r, counts, rows));
     // Resolve only on a run that actually found the roundups: a discovery miss (SERP
     // outage, Verdict fetch failure) also shows residual 0 and would close the incident,
     // so the next run's gap would file a fresh duplicate card.
-    else if ((r.aggregatorArticles || []).length > 0) resolve.push(r.showId);
+    else if (!pending && (r.aggregatorArticles || []).length > 0) resolve.push(r.showId);
   }
   return { alert, resolve };
 }
@@ -50,4 +105,4 @@ function computeResidualCounts(r, ingestMissing) {
   return { residual, failedIngest, noopIngest, conflictIngest, expectedIngest, unclassifiedIngest, capped, uningested, flaggedOut, recovered };
 }
 
-module.exports = { planRoundupGapAlerts, computeResidualCounts };
+module.exports = { planRoundupGapAlerts, computeResidualCounts, listedGapSince, OPENING_GAP_GRACE_HOURS, SLOW_MARKET_GAP_GRACE_HOURS };

@@ -454,6 +454,12 @@ describe('verifyFetchedUrl Newsquest London sister sites (BRO-6742)', () => {
       'https://www.london-now.co.uk/news/26665516.martin-guerre-old-vic-theatre-london-review/');
     assert.equal(r.verified, true);
   });
+  test('London Now review canonical on the Ham & High → verified; another article id is not (BRO-7756)', () => {
+    const req = 'https://www.london-now.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/';
+    const at = (id) => verifyFetchedUrl(page(`https://www.hamhigh.co.uk/news/${id}.dickens-christmas-earns-two-stars-theatre-review/`), req);
+    assert.equal(at('26839775').verified, true);
+    assert.equal(at('26839776').reason, 'url_mismatch');
+  });
   test('London Now canonical on an unrelated host still rejected', () => {
     const r = verifyFetchedUrl(page('https://www.example.com/news/26665516.martin-guerre/'),
       'https://www.london-now.co.uk/news/26665516.martin-guerre-old-vic-theatre-london-review/');

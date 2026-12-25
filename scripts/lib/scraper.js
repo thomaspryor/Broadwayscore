@@ -2539,6 +2539,16 @@ function verifyFetchedUrl(html, expectedUrl) {
     }
   }
 
+  // BRO-7756: every Newsquest masthead serves every group article and names the
+  // originating paper as canonical (london-now.co.uk -> hamhigh.co.uk). Same article
+  // only when the article id matches. Not a DOMAIN_ALIAS_GROUPS entry: SERP host
+  // checks read those, and would file an Argus review as the Daily Echo's.
+  {
+    const { newsquestArticleId } = require('./syndication-canonical');
+    const id = newsquestArticleId(expectedUrl);
+    if (id && id === newsquestArticleId(actualUrl)) return { verified: true, reason: 'newsquest_sister_site' };
+  }
+
   // Allow if actual is a subdomain/alias of expected (e.g., amp. prefix) but only
   // when the domains actually differ — same-domain path differences are still mismatches.
   try {

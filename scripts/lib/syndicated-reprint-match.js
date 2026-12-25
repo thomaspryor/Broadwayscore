@@ -25,7 +25,7 @@
  * { dup, matchedUrl, reason } and the caller records the dedupe.
  */
 
-const { isSyndicationHost, sisterGroupOf } = require('./syndication-canonical');
+const { isSyndicationHost, sisterGroupOf, newsquestArticleId } = require('./syndication-canonical');
 
 const MIN_SLUG_TOKENS = 4;
 const MIN_DISTINCTIVE = 2;
@@ -93,14 +93,17 @@ function hostPath(url) {
 /**
  * BRO-6716: the URL on a sister site (syndication-canonical SAME_PATH_SISTER_GROUPS)
  * of a held file with the identical path, or null. Needs a real article path.
+ * On the Newsquest network the shared article id is enough (BRO-7756).
  */
 function sisterSiteCopyOf(candidateUrl, heldFiles) {
   const group = sisterGroupOf(candidateUrl);
   const c = group && hostPath(candidateUrl);
   if (!c || c.path.split('/').filter(Boolean).length === 0) return null;
+  const articleId = newsquestArticleId(candidateUrl);
   for (const f of heldFiles || []) {
     const h = f && f.url ? hostPath(f.url) : null;
-    if (h && h.host !== c.host && group.includes(h.host) && h.path === c.path) return f.url;
+    if (h && h.host !== c.host && group.includes(h.host)
+      && (h.path === c.path || (articleId && articleId === newsquestArticleId(f.url)))) return f.url;
   }
   return null;
 }

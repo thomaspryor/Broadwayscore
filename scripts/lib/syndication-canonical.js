@@ -30,7 +30,23 @@ const SYNDICATION_HOSTS = Object.freeze([
 // review we already hold, not a missing one: oh-mary-tour's marinij.com review
 // is the live mercurynews.com review. Groups only, never a bare path match:
 // towleroad.com and thefrontrowcenter.com share /2016/04/american-psycho/ by chance.
+// BRO-7756: Newsquest runs one article store behind every masthead. Each host below
+// served hamhigh.co.uk article 26839775 (same id, canonical hamhigh.co.uk) on 2026-12-25,
+// so a London Now or Hackney Gazette link is the Ham & High review we already hold. The
+// article id is the identity: the section and slug can differ between mastheads.
+const NEWSQUEST_HOSTS = Object.freeze([
+  'hamhigh.co.uk', 'islingtongazette.co.uk', 'hackneygazette.co.uk', 'london-now.co.uk', 'newsshopper.co.uk',
+  'thisislocallondon.co.uk', 'yourlocalguardian.co.uk', 'eastlondonadvertiser.co.uk', 'romfordrecorder.co.uk',
+  'ilfordrecorder.co.uk', 'newhamrecorder.co.uk', 'barkinganddagenhampost.co.uk', 'times-series.co.uk',
+  'guardian-series.co.uk', 'watfordobserver.co.uk', 'heraldscotland.com', 'thenational.scot', 'theargus.co.uk',
+  'dailyecho.co.uk', 'bournemouthecho.co.uk', 'oxfordmail.co.uk', 'yorkpress.co.uk', 'thenorthernecho.co.uk',
+  'lancashiretelegraph.co.uk', 'theboltonnews.co.uk', 'eadt.co.uk', 'edp24.co.uk', 'ipswichstar.co.uk',
+  'eveningnews24.co.uk', 'westerntelegraph.co.uk', 'southwalesargus.co.uk', 'swindonadvertiser.co.uk',
+  'worcesternews.co.uk', 'gazette-news.co.uk', 'echo-news.co.uk',
+]);
+
 const SAME_PATH_SISTER_GROUPS = Object.freeze([
+  NEWSQUEST_HOSTS,
   // Bay Area News Group (MediaNews)
   ['mercurynews.com', 'eastbaytimes.com', 'marinij.com', 'siliconvalley.com', 'montereyherald.com', 'santacruzsentinel.com'],
   // New Journal Enterprises, London
@@ -46,6 +62,15 @@ const SAME_PATH_SISTER_GROUPS = Object.freeze([
 function sisterGroupOf(url) {
   const h = hostOf(url);
   return SAME_PATH_SISTER_GROUPS.find((g) => g.includes(h)) || null;
+}
+
+/** Newsquest article id (/news/26839775.some-slug/), or null off the network. */
+function newsquestArticleId(url) {
+  if (!NEWSQUEST_HOSTS.includes(hostOf(url))) return null;
+  let path;
+  try { path = new URL(url).pathname; } catch { return null; }
+  const m = path.match(/\/(\d{7,9})\.[^/]*\/?$/);
+  return m ? m[1] : null;
 }
 
 function isSisterSiteHost(url) {
@@ -148,6 +173,7 @@ module.exports = {
   isSyndicationHost,
   isSisterSiteHost,
   sisterGroupOf,
+  newsquestArticleId,
   SAME_PATH_SISTER_GROUPS,
   extractCanonicalSourceUrl,
   makeRegisteredOutletPredicate,

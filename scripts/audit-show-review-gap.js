@@ -2512,7 +2512,7 @@ function currentRunUncollected(r, { blocklist, ignoreCensusTagged = false } = {}
 // Broadway / off-Broadway show in its first 3 days, a residual gap after auto-ingest
 // now files an 'auto' card (roundup-gap:<showId>); a later run that audits the show
 // with no residual resolves it. Slow markets (BRO-6687) join the same rollup below.
-const { planRoundupGapAlerts, computeResidualCounts } = require('./lib/roundup-gap-plan');
+const { planRoundupGapAlerts, computeResidualCounts, listedGapSince } = require('./lib/roundup-gap-plan');
 const { aggregatorArticleConflict } = require('./lib/bww-roundup-owner-guard');
 const { slowMarketListedGap, SLOW_MARKETS } = require('./lib/slow-market-gap');
 const { miscitationOwner, articleMiscitationOwner, otherShowArticlesSummary } = require('./lib/show-score-miscitation');
@@ -2534,9 +2534,9 @@ function openLegacyRoundupGapKeys(conditions) {
     && conditions[k] && conditions[k].status === 'open');
 }
 function roundupGapShowBlock(g) {
-  const lines = g.missing.slice(0, 15).map((m) => `  - ${m.knownOutletId || m.host}: ${m.url}`);
+  const lines = g.missing.slice(0, 15).map((m) => `  - ${m.knownOutletId || m.host}: ${m.url}${m.why ? ` (${m.why})` : ''}`);
   return `- ${g.title || g.showId} (${g.showId}): ${g.counts.residual} not captured `
-    + `(failed=${g.counts.failedIngest} capped=${g.counts.capped} flaggedOut=${g.counts.flaggedOut} conflict=${g.counts.conflictIngest})`
+    + `(failed=${g.counts.failedIngest} capped=${g.counts.capped} flaggedOut=${g.counts.flaggedOut} conflict=${g.counts.conflictIngest} notTried=${g.counts.uningested})`
     + (lines.length ? `\n${lines.join('\n')}` : '');
 }
 
@@ -2562,7 +2562,7 @@ function buildRoundupGapAlert(plan) {
     itemBlock: roundupGapShowBlock,
     title: (shows) => `Roundup gaps: ${shows.reduce((n, g) => n + g.counts.residual, 0)} listed review(s) not captured across ${shows.length} show(s)`,
     intro: (shows) => `Aggregator roundups (BWW / Playbill; for off-Broadway and the West End, any citing source) list reviews the site doesn't have after this run's auto-ingest. Shows: ${shows.map((g) => g.title || g.showId).join(', ')}.`,
-    footer: 'For each: grep the poller / this audit log for the URL; the EXCLUSION line names the guard that dropped it. Fix the guard, then ingest.',
+    footer: 'For each: grep the poller / this audit log for the URL; the EXCLUSION line names the guard that dropped it. Fix the guard, then ingest. "unregistered-host" = the audit never ingests an outlet missing from data/outlet-registry.json: add the outlet if it is a real critic, and the next audit collects the review.',
   });
 }
 
@@ -3445,6 +3445,11 @@ async function main(argv = process.argv.slice(2)) {
       }
     }
   }
+
+  // BRO-7756: after ingest and recovery, date each remaining listed gap so the rollup
+  // alerts only on one a later audit still finds.
+  const gapStampIso = new Date().toISOString();
+  for (const r of results) if (r && r.showId) r.listedGapSince = listedGapSince(r, priorRowById.get(r.showId), gapStampIso);
 
   // BRO-5655: row staleness, visible in the gap file. "afterRun" is the oldest
   // due row this run did not audit, i.e. what will still be stale next hour.

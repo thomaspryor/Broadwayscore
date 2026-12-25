@@ -91,3 +91,14 @@ test('sister-site match needs the same group AND the identical path', () => {
   // A bare homepage never matches.
   assert.equal(syndicatedReprintOf({ candidateUrl: 'https://www.marinij.com/', heldFiles: [{ url: 'https://www.mercurynews.com/' }] }).dup, false);
 });
+
+// BRO-7756: Newsquest mastheads share one article store, keyed by article id.
+test('a Newsquest copy of a held review is that review (Dickens: London Now = Ham & High)', () => {
+  const held = { url: 'https://www.hamhigh.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/' };
+  const dup = (u) => syndicatedReprintOf({ candidateUrl: u, heldFiles: [held] }).dup;
+  assert.equal(dup('https://www.london-now.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/'), true);
+  assert.equal(dup('https://www.hackneygazette.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/'), true);
+  assert.equal(dup('https://www.theargus.co.uk/leisure/national/26839775.dickens-review/'), true, 'section and slug may differ');
+  assert.equal(dup('https://www.london-now.co.uk/news/26839776.dickens-christmas-earns-two-stars-theatre-review/'), false, 'another article');
+  assert.equal(dup('https://www.example.com/news/26839775.dickens-christmas-earns-two-stars-theatre-review/'), false, 'off the network');
+});
