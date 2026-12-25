@@ -496,6 +496,33 @@
     "queuedAt": "2026-12-25T07:35:50.273Z"
   },
   {
+    "conditionKey": "test-yml:data-validation-red:run-self-contradictory-clear-drain-acceptance-test-needs-review-texts",
+    "title": "Data audit failing: Run self-contradictory-clear drain acceptance test (needs review-texts)",
+    "description": "The \"Run self-contradictory-clear drain acceptance test (needs review-texts)\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51749003469",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Run self-contradictory-clear drain acceptance test (needs review-texts)"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/51749003469)"
+      }
+    ],
+    "queuedAt": "2026-12-25T07:49:50.230Z"
+  },
+  {
     "conditionKey": "land:land/bro-9896-digest-ask-timing",
     "title": "Landing blocked: scripts-lib-tests red on land/bro-9896-digest-ask-timing",
     "description": "land.yml did not land land/bro-9896-digest-ask-timing: the scripts-lib-tests gate went red at 618f09841e. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51748303136",
