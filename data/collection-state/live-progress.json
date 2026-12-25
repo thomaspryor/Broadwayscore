@@ -1,31 +1,19 @@
 {
-  "updatedAt": "2026-12-25T19:42:42.582Z",
-  "processed": 99,
-  "failed": 7,
-  "successRate": "93.4%",
+  "updatedAt": "2026-12-25T20:18:14.177Z",
+  "processed": 77,
+  "failed": 13,
+  "successRate": "85.6%",
   "tierBreakdown": {
-    "playwright": 65,
+    "playwright": 42,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 3,
     "scrapingbee": 0,
     "brightdata": 4,
-    "archiveToday": 1,
-    "archive": 19
+    "archiveToday": 10,
+    "archive": 26
   },
-  "browserbaseSessions": 1,
-  "recentActivity": [
-    {
-      "t": "2026-12-25T19:24:29.197Z",
-      "event": "bb-session",
-      "session": "37a896eb",
-      "url": "https://www.nytimes.com/arts/cherry-jones-glass-menagerie-tennessee-williams"
-    },
-    {
-      "t": "2026-12-25T19:24:29.821Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
