@@ -1,27 +1,21 @@
 {
-  "updatedAt": "2026-12-25T14:25:21.660Z",
-  "processed": 335,
-  "failed": 143,
-  "successRate": "70.1%",
+  "updatedAt": "2026-12-25T14:33:03.573Z",
+  "processed": 353,
+  "failed": 155,
+  "successRate": "69.5%",
   "tierBreakdown": {
-    "playwright": 205,
+    "playwright": 215,
     "amp": 2,
     "browserbase": 9,
     "directCookies": 4,
-    "scrapingdog": 26,
+    "scrapingdog": 27,
     "scrapingbee": 0,
-    "brightdata": 13,
-    "archiveToday": 20,
-    "archive": 83
+    "brightdata": 14,
+    "archiveToday": 22,
+    "archive": 89
   },
-  "browserbaseSessions": 7,
+  "browserbaseSessions": 8,
   "recentActivity": [
-    {
-      "t": "2026-12-25T12:46:06.434Z",
-      "event": "bb-session",
-      "session": "c9e3bbec",
-      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
-    },
     {
       "t": "2026-12-25T12:46:07.081Z",
       "event": "bb-cookie-inject",
@@ -129,6 +123,12 @@
       "t": "2026-12-25T14:23:00.052Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-25T14:32:04.151Z",
+      "event": "bb-session",
+      "session": "3b79a94a",
+      "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
     }
   ]
 }
