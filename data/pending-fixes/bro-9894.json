@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9894",
   "planId": "e6efabcb-dec2-4361-9476-4b60c3ef5fd3",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-25T06:08:14.574Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: harry-potter-and-the-cursed-child-one-part-west-end-2026.closingDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-25T07:39:19.114Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for harry-potter-and-the-cursed-child-one-part-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
