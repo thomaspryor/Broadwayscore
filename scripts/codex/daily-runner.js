@@ -239,10 +239,10 @@ const takeCardInRun = (id) => LAUNCH.takeCard(id);
 // A wait that would leave no time to run the checks before the hard stop gives up (LandWaitTimeout)
 // instead of holding the run past it: the card is handed back unjudged, not crashed mid-land-checks.
 class LandWaitTimeout extends Error {}
-const withLandMutex = (fn) => {
+const withLandMutex = (fn, fits = () => fitsBeforeHardStop(landChecksMs)) => {
   let lastStamp = Date.now();
   const onWait = () => {
-    if (!fitsBeforeHardStop(landChecksMs)) throw new LandWaitTimeout('no time left to wait for the land-check slot before the hard stop');
+    if (!fits()) throw new LandWaitTimeout('no time left to wait for the land-check slot before the hard stop');
     if (Date.now() - lastStamp > 10 * 60_000) { keepLock(); lastStamp = Date.now(); }
   };
   // Slots of this launch first, then any other land check in the container (land-local-check.js).
@@ -948,6 +948,8 @@ function changedNames(base = cardBase) {
 /** BRO-7636: a UI diff is held for the visual-approval route, never landed by the runner. -> { files, note } | null */
 function uiHold(opts = {}) { return R.uiApprovalBlock(changedNames(), opts); }
 const SITE_BUILD_MS = 20 * 60_000; // autonomous-checks.js BUILD_TIMEOUT_MS
+/** The build and the review after it still fit before the hard stop (R.siteBuildFits, BRO-9921). */
+const siteBuildFitsNow = () => R.siteBuildFits({ nowMs: Date.now(), hardEndMs: HARD_END_MS, wrapUpMs: WRAP_UP_MS, siteBuildMs: SITE_BUILD_MS });
 /**
  * BRO-7636: land.yml does not run `npm run build` (Claude's ship-check does for src/ diffs), so a src/
  * change that does not compile reached main. Same flags as the ship-check build (autonomous-checks BUILD_ENV,
@@ -976,13 +978,13 @@ function buildIn(tree) {
 function siteBuildFailure() {
   requireSandbox();
   return withLandMutex(() => {
-    const failure = buildIn(WT);
-    if (!failure) return null;
-    prepareBase();
-    const base = buildIn(BASE_WT);
-    if (base) { log(`site build: fails on fresh main too (not counted against this change): ${tail(base, 200).replace(/\s+/g, ' ')}`); return null; }
-    return failure;
-  });
+    // R.judgeSiteBuild asks siteBuildFitsNow before each build: the wait for the slot is not in the caller's
+    // gate, and a red build's comparison build on fresh main is a second 20 minutes (BRO-9921).
+    const j = R.judgeSiteBuild({ fits: siteBuildFitsNow, buildBranch: () => buildIn(WT), buildBase: () => { prepareBase(); return buildIn(BASE_WT); } });
+    if (j.outOfTime) throw new LandWaitTimeout(`the site build and the review no longer fit (${j.outOfTime})`);
+    if (j.baseFailure) log(`site build: fails on fresh main too (not counted against this change): ${tail(j.baseFailure, 200).replace(/\s+/g, ' ')}`);
+    return j.failure;
+  }, siteBuildFitsNow);
 }
 
 // main's land-preflight.mjs judges the tree, but loads and runs the tree's own collector, audit and
@@ -1315,7 +1317,8 @@ async function workCard(pick, stats, inFlight) {
       } else extra = `${onMain}\n\n${where} The independent reviewer judged it SHIP-WITH-FIXES (the approach is right, specific fixes are needed). Fix every blocking issue below (or, if a finding is wrong, show the evidence in your report):\n${fence(carry.findings || 'See the newest card comment ("fix round carried to the next run").')}`;
     }
     // Set when the hard stop leaves no room for the land checks or the review: the work is
-    // unjudged, so the card goes back without the bounce marker and outside the REJECT streak.
+    // unjudged, so the card goes back outside the REJECT streak. R.outOfTimeBody writes the note: a
+    // carry while there is a change to resume, else an out-of-time bounce that counts toward BOUNCE_CAP.
     let outOfTime = null;
     let rejectOutOfTime = null; // BRO-8857: the verdict whose fix round did not fit before the run's end
     // One Codex exec, retried (from the same commit) when it failed for a provider reason such as
@@ -1375,8 +1378,10 @@ async function workCard(pick, stats, inFlight) {
       // BRO-7636: the site build, for src/ diffs, before the paid review. A failure goes back to Codex once.
       let buildFail = null;
       if (!landFails && c.hasDiff && R.siteBuildNeeded(changedNames())) {
-        if (!fitsBeforeHardStop(SITE_BUILD_MS + landChecksMs + REVIEW_RESERVE_MS)) { outOfTime = 'the site build and the review'; break; }
-        buildFail = throwIfDisk(siteBuildFailure(), 'the site build');
+        // BRO-9921: the build and the review, nothing more. The land checks above are done; a red build that has no
+        // room for its retry (execFits) is judged as a REJECT of the out-of-time class instead of handed back unjudged.
+        if (!siteBuildFitsNow()) { outOfTime = 'the site build and the review'; break; }
+        try { buildFail = throwIfDisk(siteBuildFailure(), 'the site build'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the site build and the review'; break; } throw e; }
         if (buildFail && !buildRetryUsed && execFits()) {
           buildRetryUsed = true;
           log(`${id}: attempt ${attempt} site build red, back to Codex`);
@@ -1390,8 +1395,8 @@ async function workCard(pick, stats, inFlight) {
           // The fix changed the branch: the land checks and the build both run again before the review.
           try { landFails = throwIfDisk(newLandFailures(), 'the land checks'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
           if (!landFails) {
-            if (!fitsBeforeHardStop(SITE_BUILD_MS + REVIEW_RESERVE_MS)) { outOfTime = 'the site build and the review'; break; }
-            buildFail = throwIfDisk(siteBuildFailure(), 'the site build');
+            if (!siteBuildFitsNow()) { outOfTime = 'the site build and the review'; break; }
+            try { buildFail = throwIfDisk(siteBuildFailure(), 'the site build'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the site build and the review'; break; } throw e; }
           }
         }
       }
@@ -1455,7 +1460,7 @@ async function workCard(pick, stats, inFlight) {
       stats.outOfTime.push(id);
       // BRO-8497: keep Codex's committed change on the card so the next attempt resumes it, not redoes it.
       const patch = lastHasDiff ? R.carryPatch(WT, cardBase) : '';
-      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)), priorUnjudged: carry ? carry.unjudgedRuns : 0 });
+      const body = R.outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes: OPTS.hardStopMinutes, report: fence(tail(report, 1500)), priorUnjudged: carry ? carry.unjudgedRuns : 0, comments, nowMs: Date.now() });
       // Not stats.carried: that list is the SHIP-WITH-FIXES line of the run summary, and an unjudged
       // change was never reviewed (BRO-8838: six out-of-time runs read as "SHIP-WITH-FIXES" on 2026-12-06).
       handedBack = (await moveCard(id, 'Todo', body)).code === 0;

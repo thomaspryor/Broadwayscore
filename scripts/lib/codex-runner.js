@@ -682,7 +682,8 @@ function codexBouncedRecently(comments, nowMs) {
   // A full disk is the machine's fault, so it never counts toward the card's two crashes (BRO-5384).
   // BRO-8857: a REJECT the run had no time to answer with a fix round ('out-of-time') is the runner's
   // clock, not Codex failing the card, so it does not start the 14-day wait. It still counts toward
-  // BOUNCE_CAP (codexBounceCapped), so a card that keeps running out of time goes to the Claude lane.
+  // BOUNCE_CAP (codexBounceCapped), so a card that keeps running out of time goes to the Claude lane. The plain
+  // out-of-time hand-back (outOfTimeBody, BRO-9921) is the same class and counts the same way.
   return recent.some((c) => isCodexBounce(c.body) && !isPartial(c) && !unclaimed(c) && bounceClassOf(c.body) !== OUT_OF_TIME_CLASS)
     || partials.length >= PARTIAL_MAX_PER_MEMORY
     || partials.some((c) => nowMs - Date.parse(c.createdAt) < PARTIAL_MEMORY_MS)
@@ -1416,13 +1417,28 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
 }
 /**
  * The Todo hand-back comment when the hard stop leaves no room for the checks or the review
- * (BRO-8497). With a committed change it is a carry note the next claim applies first; with none
- * it is the plain note.
+ * (BRO-8497). With a committed change it is a carry note the next claim applies first; with none,
+ * or after UNJUDGED_CARRY_MAX carries in a row, it is the plain note.
+ *
+ * BRO-9921: the plain note is a Codex bounce of the out-of-time class. It used to carry no marker,
+ * so nothing counted it: BRO-9571 went carry, carry, plain for 17 runs in four days and BRO-9228 for
+ * 7, each cycle ending "free for any worker, Codex included". As an out-of-time bounce one note still
+ * starts no 14-day wait (codexBouncedRecently skips the class, BRO-8857), but it counts toward
+ * BOUNCE_CAP like the REJECT that ran out of time: the second one (two full carry cycles, or any
+ * earlier Codex bounce plus one) keeps the card with the Claude lane until a person comments or a
+ * CODEX-OK line follows it. Both lanes share the cap; a CODEX-OK older than the newest bounce does
+ * not lift it. Carry notes stay outside the bounce history. `comments` is the card's history, so
+ * the note says truthfully which of the two it is.
  */
 const UNJUDGED_CARRY_MAX = 2; // a card that times out this many times in a row is redone, not resumed again
-function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0 }) {
+function outOfTimeBody({ attempt, patch, outOfTime, hardStopMinutes, report = '', priorUnjudged = 0, comments = [], nowMs = Date.now() }) {
   if (patch && priorUnjudged < UNJUDGED_CARRY_MAX) return swfCarryBody({ attempt, patch, summary: `### Codex report\n${report}`, unjudgedBefore: outOfTime, unjudgedRuns: priorUnjudged + 1 });
-  return `## Codex runner: out of time before ${outOfTime}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. The card is free for any worker, Codex included.`;
+  const note = (next) => `${BOUNCED_MARKER}\n## Codex runner: out of time before ${outOfTime}\n${bounceClassLine(OUT_OF_TIME_CLASS)}\n\nThe run reached its ${hardStopMinutes}-min hard stop before ${outOfTime} could run, so Codex's change was not judged and nothing was landed. ${next}`;
+  const free = 'The card is free for any worker, Codex included.';
+  const capped = codexBounceCapped([...(Array.isArray(comments) ? comments : []), { createdAt: new Date(nowMs).toISOString(), body: note(free) }], nowMs);
+  return note(capped
+    ? `Codex has now handed this card back ${BOUNCE_CAP} times or more without finishing it (running out of time counts), so it stays with the Claude lane until a person comments or a CODEX-OK line sends it back.`
+    : free);
 }
 /**
  * The carry to resume: the newest comment is a carry note under 3 days old.
@@ -1470,6 +1486,31 @@ const LAND_CHECKS_MS = 15 * 60_000;
 function fixRoundFits({ deadlineMs, nowMs, hardEndMs, wrapUpMs, landChecksMs = LAND_CHECKS_MS }) {
   return deadlineMs - nowMs >= FIX_EXEC_MIN_MS + REVIEW_RESERVE_MS
     && hardEndMs - wrapUpMs - nowMs >= FIX_EXEC_MIN_MS + landChecksMs + REVIEW_RESERVE_MS;
+}
+/**
+ * Whether the site build (src/ diffs, BRO-7636) and the review after it still fit before the hard
+ * stop's wrap-up. BRO-9921: the gate used to add the land checks as well, although they had just
+ * finished on the line above it. With measured land checks of 25-30 min it asked for 75-80 free
+ * minutes, which a resumed carry on the 112-min lane never has once its own land checks are done:
+ * 13 of the 26 "out of time before the site build" hand-backs of Dec 11-25 2026 fit this gate.
+ */
+function siteBuildFits({ nowMs, hardEndMs, wrapUpMs, siteBuildMs }) {
+  return hardEndMs - wrapUpMs - nowMs >= siteBuildMs + REVIEW_RESERVE_MS;
+}
+/**
+ * The site-build judgement. A red build on the branch is compared with fresh main: only a failure main
+ * does not have is Codex's. `fits()` (siteBuildFits) is asked before EACH build: the comparison build is a
+ * second 20 minutes, and a gate that reserved one build let two slow ones run into the hard stop's
+ * wrap-up (BRO-9921 review). -> { failure } (null when it builds or main fails too, with baseFailure),
+ * or { outOfTime: 'before the build' | 'before the comparison build on fresh main' } with nothing more run.
+ */
+function judgeSiteBuild({ fits, buildBranch, buildBase }) {
+  if (!fits()) return { outOfTime: 'before the build' };
+  const failure = buildBranch();
+  if (!failure) return { failure: null };
+  if (!fits()) return { outOfTime: 'before the comparison build on fresh main' };
+  const baseFailure = buildBase();
+  return baseFailure ? { failure: null, baseFailure } : { failure };
 }
 /**
  * Codex exec time that still leaves the land checks and the review before `untilMs` (the hard
@@ -2491,6 +2532,8 @@ module.exports = {
   REVIEW_RESERVE_MS,
   LAND_CHECKS_MS,
   fixRoundFits,
+  siteBuildFits,
+  judgeSiteBuild,
   execBudgetMs,
   resumeSkipsExec,
   cardStartMs,

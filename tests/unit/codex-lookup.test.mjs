@@ -172,10 +172,118 @@ test('serve + ask: end to end through the file queue, and ask says unavailable w
   assert.match(L.transcriptSummaryLine(fs.readFileSync(transcript, 'utf8')), /^Live look-ups: 1/);
 });
 
+const DEAD_PID = 2 ** 22 + 12345;
+const age = (file, ms) => { const t = new Date(Date.now() - ms); fs.utimesSync(file, t, t); };
+
 test('ask treats a ready file left by a dead server as unavailable', async () => {
   const dir = tmp();
-  fs.writeFileSync(path.join(dir, Q.READY_FILE), JSON.stringify({ pid: 2 ** 22 + 12345 }));
+  const ready = path.join(dir, Q.READY_FILE);
+  fs.writeFileSync(ready, JSON.stringify({ pid: DEAD_PID }));
+  age(ready, 5 * 60_000); // no heartbeat since the server died
   assert.deepEqual(await Q.ask(dir, ['gh', 'runs']), { unavailable: true });
+  // A link or a directory under the ready name is never a live server, however fresh.
+  fs.unlinkSync(ready);
+  fs.symlinkSync(path.join(tmp(), 'nowhere'), ready);
+  assert.equal(Q.serverLive(dir), false);
+});
+
+test('serverLive: a beat from the future is not a beat, and a server older than the heartbeat is found by its pid', () => {
+  const dir = tmp();
+  const ready = path.join(dir, Q.READY_FILE);
+  fs.writeFileSync(ready, JSON.stringify({ pid: DEAD_PID }));
+  assert.equal(Q.serverLive(dir), true, 'a ready file just written is a live server');
+  // Codex can write this directory: a `touch -d tomorrow` must not read as live for ever.
+  const future = new Date(Date.now() + 24 * 3600_000);
+  fs.utimesSync(ready, future, future);
+  assert.equal(Q.serverLive(dir), false);
+  // A server from before the heartbeat never bumps the file; outside a sandbox its pid still answers.
+  fs.writeFileSync(ready, JSON.stringify({ pid: process.pid }));
+  age(ready, 5 * 60_000);
+  assert.equal(Q.serverLive(dir), true);
+  fs.writeFileSync(ready, 'not json');
+  age(ready, 5 * 60_000);
+  assert.equal(Q.serverLive(dir), false);
+});
+
+test('ask gives up as soon as the server is gone, not after the whole timeout', async () => {
+  const dir = tmp();
+  const ready = path.join(dir, Q.READY_FILE);
+  fs.writeFileSync(ready, JSON.stringify({ pid: DEAD_PID })); // fresh: live when the request is sent
+  const t0 = Date.now();
+  setTimeout(() => age(ready, 5 * 60_000), 150); // the server dies: no more beats
+  assert.deepEqual(await Q.ask(dir, ['gh', 'runs'], { timeoutMs: 20_000, pollMs: 20 }), { unavailable: true });
+  assert.ok(Date.now() - t0 < 5_000, 'well inside the 20 s timeout');
+  // The narrow race: the server writes the answer and stops between ask's look for it and its liveness check.
+  // The answer wins. `live` is ask's own seam for this: the second call is the in-loop check.
+  const dir2 = tmp();
+  fs.writeFileSync(path.join(dir2, Q.READY_FILE), JSON.stringify({ pid: DEAD_PID }));
+  let calls = 0;
+  const live = (d) => {
+    calls += 1;
+    if (calls === 1) return Q.serverLive(d);
+    const req = fs.readdirSync(d).find((n) => n.startsWith('req-'));
+    fs.writeFileSync(path.join(d, req.replace('req-', 'res-')), JSON.stringify({ ok: true, text: 'late but there' }));
+    return false;
+  };
+  assert.deepEqual(await Q.ask(dir2, ['gh', 'runs'], { timeoutMs: 20_000, pollMs: 20, live }), { ok: true, text: 'late but there' });
+  assert.equal(calls, 2);
+});
+
+// BRO-9921: Codex's sandbox (bubblewrap) has its own pid namespace, so the server's pid never exists for the client.
+// Every look-up of the helper's first week answered "not running" because ask() asked the kernel about that pid.
+test('ask reaches a server whose pid it cannot see: the heartbeat, not the pid, says the server is running', async () => {
+  const dir = tmp();
+  const ready = path.join(dir, Q.READY_FILE);
+  let stop = false;
+  const serving = Q.serve({ dir, transcript: path.join(tmp(), 't.jsonl'), ttlMs: 20_000, parentPid: process.pid, pollMs: 20, heartbeatMs: 20, handlers, env: ENV, redactSecrets: R.redactSecrets, shouldStop: () => stop });
+  // What the client sees from inside the sandbox: a pid that is not there. Aged, so only a beating server makes it live.
+  fs.writeFileSync(ready, JSON.stringify({ pid: DEAD_PID }));
+  age(ready, 5 * 60_000);
+  await new Promise((r) => setTimeout(r, 120));
+  assert.ok(Date.now() - fs.statSync(ready).mtimeMs < 5_000, 'the server keeps the ready file fresh');
+  const r = await Q.ask(dir, ['gh', 'runs'], { pollMs: 20 });
+  assert.equal(r.ok, true);
+  assert.equal(r.text, 'runs');
+  stop = true;
+  assert.equal(await serving, 'stopped');
+  assert.equal(fs.existsSync(ready), false, 'a stopped server removes its ready file');
+  assert.ok(Q.HEARTBEAT_STALE_MS >= 5 * Q.HEARTBEAT_MS, 'a few missed beats never read as a dead server');
+});
+
+test('the real client answers from inside a pid namespace of its own (what the Codex sandbox is)', async (t) => {
+  const { spawn, spawnSync } = require('node:child_process');
+  const probe = spawnSync('unshare', ['-U', '-r', '-p', '-f', 'true'], { encoding: 'utf8' });
+  if (probe.error || probe.status !== 0) {
+    t.skip(`unshare cannot create a user and pid namespace here: ${String((probe.error && probe.error.message) || probe.stderr || `exit ${probe.status}`).trim().slice(0, 160)}`);
+    return;
+  }
+  const dir = tmp();
+  const transcript = path.join(tmp(), 't.jsonl');
+  // A server process of its own (as the runner starts one), with a stub handler in place of the real GitHub read.
+  const server = spawn(process.execPath, ['-e', `
+    const Q = require(${JSON.stringify(path.join(ROOT, 'scripts/lib/codex-lookup-queue.js'))});
+    Q.serve({ dir: ${JSON.stringify(dir)}, transcript: ${JSON.stringify(transcript)}, ttlMs: 30000, pollMs: 20, env: ${JSON.stringify(ENV)},
+      handlers: { github: async () => 'answered across the namespace' } }).then(() => process.exit(0));
+  `], { stdio: 'ignore' });
+  try {
+    const until = Date.now() + 10_000;
+    while (!fs.existsSync(path.join(dir, Q.READY_FILE)) && Date.now() < until) await new Promise((r) => setTimeout(r, 50));
+    assert.ok(fs.existsSync(path.join(dir, Q.READY_FILE)), 'the server started');
+    const seen = spawnSync('unshare', ['-U', '-r', '-p', '-f', 'sh', '-c', `kill -0 ${server.pid} 2>/dev/null && echo visible || echo hidden`], { encoding: 'utf8' });
+    assert.equal(seen.stdout.trim(), 'hidden', 'the namespace really hides the server pid, or this test proves nothing');
+    const r = await new Promise((resolve) => {
+      const c = spawn('unshare', ['-U', '-r', '-p', '-f', process.execPath, path.join(ROOT, 'scripts/codex/lookup.js'), 'gh', 'runs'], { env: { ...process.env, CODEX_LOOKUP_DIR: dir } });
+      let out = '';
+      c.stdout.on('data', (d) => { out += d; });
+      c.stderr.on('data', (d) => { out += d; });
+      c.on('close', (code) => resolve({ code, out }));
+    });
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /answered across the namespace/);
+    assert.match(L.transcriptSummaryLine(fs.readFileSync(transcript, 'utf8')), /^Live look-ups: 1/);
+  } finally {
+    server.kill('SIGKILL');
+  }
 });
 
 test('a loop of refused requests runs out of budget too', async () => {

@@ -572,12 +572,14 @@ test('runner pushes of land/codex-* refs skip the session pre-push hook (BRO-528
   for (const p of pushes) assert.ok(p.includes("'--no-verify'"), p);
 });
 
-test('a card the hard stop leaves unjudged goes back without the bounce marker or the REJECT streak (BRO-5287)', () => {
+test('a card the hard stop leaves unjudged goes back outside the REJECT streak, with the note R.outOfTimeBody writes (BRO-5287, BRO-9921)', () => {
   const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../scripts/codex/daily-runner.js'), 'utf8');
   const start = src.indexOf('if (outOfTime) {');
   assert.ok(start > 0, 'out-of-time path exists');
   const block = src.slice(start, src.indexOf('\n    }\n', start));
-  assert.ok(!block.includes('BOUNCED_MARKER'), 'no 14-day Codex ban for a card nobody judged');
+  // The runner adds no marker of its own: a carry is no bounce, and the plain note is an out-of-time bounce, which
+  // starts no 14-day wait and only counts toward BOUNCE_CAP (codex-throughput-guards.test.mjs).
+  assert.ok(!block.includes('BOUNCED_MARKER') && block.includes('R.outOfTimeBody('), 'no 14-day Codex ban for a card nobody judged');
   assert.ok(block.includes("return 'done'") && start < src.indexOf('stats.rejectStreak ='), 'returns before the REJECT streak update');
 });
 
@@ -1658,7 +1660,9 @@ test('land-check mutex wait: giving up via onWait leaves the held lock alone; th
   assert.throws(() => r.withFileMutex(p, () => {}, { pollMs: 10, onWait: () => { throw new Timeout('x'); } }), Timeout);
   assert.equal(readFileSync(p, 'utf8'), String(process.pid));
   const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
-  assert.match(src, /fitsBeforeHardStop\(landChecksMs\)\) throw new LandWaitTimeout/);
+  // BRO-9921: the wait gives up on what the waiter needs. The land checks by default; the site build passes its own fit.
+  assert.match(src, /const withLandMutex = \(fn, fits = \(\) => fitsBeforeHardStop\(landChecksMs\)\) => \{/);
+  assert.match(src, /if \(!fits\(\)\) throw new LandWaitTimeout/);
   assert.equal((src.match(/instanceof LandWaitTimeout\) \{ outOfTime = 'the land checks'; break; \}/g) || []).length, 3); // BRO-7636: the build-retry path re-runs the land checks too
 });
 
