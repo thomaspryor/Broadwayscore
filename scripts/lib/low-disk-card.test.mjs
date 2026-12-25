@@ -118,7 +118,7 @@ test('the app-test card is urgent, on its own key, and asks for the two-worker a
 // exited 3 there and no card of this alarm could ever close.
 function tempRepo(t) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'app-beat-')));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const main = path.join(dir, 'main');
   const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { stdio: 'ignore' });
   git('init', '-q', main);
@@ -138,7 +138,7 @@ test("the app-test card's own VERIFY gets a verdict under the Done gate's sandbo
   const a = blockedCardArgs({ free: 31.2, since: iso(NOW) });
   const { cmd } = evaluateVerifiability(a[a.indexOf('--notes') + 1], []);
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'app-beat-home-'));
-  t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const gate = () => {
     const w = wrapIfSandboxed(cmd, cmd.split(' '));
     assert.equal(w.sandboxed, true);

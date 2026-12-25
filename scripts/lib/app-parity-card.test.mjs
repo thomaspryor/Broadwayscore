@@ -38,7 +38,7 @@ test("a parity card's VERIFY gets a verdict under the Done gate's sandbox, from 
   const { wrapArgv, permissionSupported } = require('./readonly-check-sandbox.js');
   assert.ok(permissionSupported());
   const clone = fs.mkdtempSync(path.join(os.tmpdir(), 'app-clone-'));
-  t.after(() => fs.rmSync(clone, { recursive: true, force: true }));
+  t.after(() => fs.rmSync(clone, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const git = (...a) => execFileSync('git', ['-C', clone, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { stdio: 'ignore' });
   git('init', '-q');
   git('commit', '-q', '--allow-empty', '-m', 'Port score panels\n\nAPP-PARITY-WEB BRO9475');

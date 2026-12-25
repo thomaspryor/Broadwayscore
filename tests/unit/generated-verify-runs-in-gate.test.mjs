@@ -74,7 +74,7 @@ test('every generated VERIFY is a command shape the Done gate will run', () => {
 for (const [cmd, file] of sandboxed) {
   test(`${file}: \`${cmd}\` is not refused by the Done gate's sandbox`, (t) => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'gen-verify-'));
-    t.after(() => fs.rmSync(home, { recursive: true, force: true }));
+    t.after(() => fs.rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
     const w = wrapIfSandboxed(cmd, cmd.split(' '));
     assert.ok(w.argv && w.sandboxed, w.error || 'not sandboxed');
     const r = spawnSync(process.execPath, w.argv.slice(1), { cwd: ROOT, encoding: 'utf8', env: checksEnv({ home }), timeout: 60000 });
