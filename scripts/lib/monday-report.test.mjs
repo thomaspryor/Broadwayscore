@@ -348,3 +348,26 @@ test('plain differences point to the verdicts, and return rates show their count
   assert.match(html, /1,558 of 19,094 came back within 28 days/);
   assert.match(html, /in 28 days, from 167/);
 });
+
+test('malformed optional expense charts cannot suppress the report or invent amounts', () => {
+  const { expenseBars } = require('./private-money-bars.js');
+  for (const trend of [{}, [null], [{ cost: 0, byGroup: { source: '12oops' } }]]) {
+    assert.equal(expenseBars({ groups: ['source'], trend }), '');
+  }
+  assert.match(expenseBars({ groups: ['source'], trend: [{ month: 'May', cost: 0, byGroup: {} }] }), /\$0\.00/);
+});
+
+test('the local commission chart distinguishes zero orders from an unavailable month', async () => {
+  const fromSource = await gatherTicketWeeks(week, {
+    fetchRange: async () => [{ Id: 'one', EventDate: '2026-11-16T13:00:00Z', Payout: '10.25' }],
+  });
+  assert.deepEqual(fromSource.months, { '2026-11': 10.25 });
+  const html = build({ tickets: fromSource }).html({});
+  const chart = html.slice(html.indexOf('Ticket commission'), html.indexOf('What they read'));
+  assert.match(chart, /\$10\.25/);
+  assert.match(chart, /\$0\.00/);
+  assert.doesNotMatch(chart, /No data/);
+  const missing = build({ tickets: { ...tickets, months: undefined } }).html({});
+  assert.match(missing, /No data/);
+  assert.doesNotMatch(build({ tickets: { error: 'unavailable' } }).html({}), /Ticket commission/);
+});

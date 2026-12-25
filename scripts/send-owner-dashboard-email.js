@@ -19,6 +19,8 @@ const { sendDashboardEmail } = require('./lib/ceo-dashboard/send-email');
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.length ? v.join('=') : true]; }));
 
+// A provider response or parser error can include private report data.
+const sharedLog = process.env.CI || process.env.GITHUB_ACTIONS;
 async function main() {
   if (typeof args.page !== 'string') throw new Error('--page is required');
   const { view } = JSON.parse(fs.readFileSync(args.page, 'utf8'));
@@ -26,7 +28,14 @@ async function main() {
     dryRun: !!args['dry-run'], to: typeof args['send-to'] === 'string' ? args['send-to'] : undefined,
   });
   if (args['dry-run'] && typeof args['html-out'] === 'string') fs.writeFileSync(args['html-out'], res.html);
+  if (sharedLog) {
+    console.log(res.sent ? 'Email accepted.' : res.alreadySent ? 'Already sent.' : 'Preview only.');
+    return;
+  }
   console.log(res.sent ? `sent (${res.id})` : `not sent: ${res.reason}`);
 }
 
-main().catch((e) => { console.error(`[dashboard-email] ${e.message}`); process.exit(1); });
+main().catch((e) => {
+  console.error(sharedLog ? '[dashboard-email] Failed. Check the saved week and provider history before retrying.' : `[dashboard-email] ${e.message}`);
+  process.exitCode = 1;
+});

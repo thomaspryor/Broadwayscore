@@ -3,11 +3,9 @@ name: Analyze Traffic Sources
 # Weekly traffic-source comparison across GA4 and PostHog with spike detection
 # (BRO-3419). PostHog/GA4 credentials exist only as repo secrets, so this runs
 # in CI (weekly, or dispatched on demand) rather than from a local shell. The
-# markdown report renders on the run's Summary page; the raw JSON is an
-# artifact, and the summary is emailed to the owner. The one write: the
-# visit-history store + /admin/traffic payload go to the PRIVATE core-data
-# repo (analytics/, BRO-4136) — never this public repo, and only after a
-# fully successful history refresh.
+# public summary shows status only. The private core-data checkout carries
+# the current email inputs across jobs. Full history and dashboard changes
+# still require a successful refresh. No raw export leaves the runner.
 # Scheduled after posthog-monday.yml (08:00)
 # so the two Monday analytics runs don't contend for PostHog query capacity.
 #
@@ -62,8 +60,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The 13:30 backup cron runs only when no scheduled run this week is still going or
-          # already sent the email. Keyed on the email job, not the run: a run whose analyze job
-          # went red still sends, and a second send would be a duplicate (BRO-9305 review).
+          # already sent the email. A readable fallback may be accepted before a
+          # later step fails the job. Check the actual send in every attempt.
+          # Also recognize older successful email jobs (BRO-9305).
           # A failed lookup leaves skip=false: a possible second email beats none.
           skip=false
           if [ "${{ github.event_name }}" = "schedule" ]; then
@@ -74,7 +73,7 @@ jobs:
             while read -r id status; do
               [ -z "$id" ] && continue
               if [ "$status" != "completed" ]; then skip=true; break; fi
-              sent=$(gh api "repos/$repo/actions/runs/$id/jobs?per_page=50" --jq '[.jobs[] | select(.name == "email" and .conclusion == "success")] | length' || echo 0)
+              sent=$(gh api "repos/$repo/actions/runs/$id/jobs?filter=all&per_page=100" --jq '[.jobs[] | select(.name == "email" and (.conclusion == "success" or any(.steps[]?; .name == "Email the report to the owner" and .conclusion == "success")))] | length' || echo 0)
               if [ "${sent:-0}" -gt 0 ]; then skip=true; break; fi
             done <<< "$ids"
           fi
@@ -195,13 +194,19 @@ jobs:
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
           GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
-        run: node scripts/analyze-traffic-sources.js --days="$DAYS" --out=traffic-analysis --history=/tmp/core-data-checkout/analytics/traffic-history.json
+        run: |
+          umask 077
+          node scripts/analyze-traffic-sources.js --days="$DAYS" --out=traffic-analysis --history=/tmp/core-data-checkout/analytics/traffic-history.json >/dev/null 2>&1 || {
+            status=$?
+            echo "::error::Traffic queries incomplete. Check the analytics providers."
+            exit "$status"
+          }
 
-      - name: Render report on the run summary
+      - name: Record traffic status only
         if: always()
         run: |
           if [ -f traffic-analysis/traffic-sources-report.md ]; then
-            cat traffic-analysis/traffic-sources-report.md >> "$GITHUB_STEP_SUMMARY"
+            echo "Traffic report prepared for the owner." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "No report produced — see the query step log." >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -217,7 +222,12 @@ jobs:
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
-        run: node scripts/build-social-report.js --out=traffic-analysis/social-report.json
+        run: |
+          umask 077
+          node scripts/build-social-report.js --out=traffic-analysis/social-report.json >/dev/null 2>&1 || {
+            echo "::warning::Social data unavailable."
+            exit 1
+          }
 
       # Weekly social channels email to the owner (BRO-9741), separate from the
       # traffic email. On (owner said yes 2026-12-22); kill switch: repo variable
@@ -249,7 +259,12 @@ jobs:
             echo "::warning::core-data clone missing; social channels email skipped this week (nowhere to record the send)"
             exit 0
           fi
-          node scripts/email-social-report.js "${args[@]}"
+          umask 077
+          node scripts/email-social-report.js "${args[@]}" >/dev/null 2>&1 || {
+            status=$?
+            echo "::warning::Social email step failed."
+            exit "$status"
+          }
 
       # The follower read goes through fetchPage (free direct tier only), so the
       # job stages the scraper-spend ledger like every fetchPage caller.
@@ -259,6 +274,18 @@ jobs:
         uses: ./.github/actions/commit-scraper-spend-ledger
         with:
           workflow-name: analyze-traffic-sources
+
+      # Only the required files for this run are passed through the private checkout.
+      # An unavailable private save cannot prevent the owner email.
+      - name: Prepare the private traffic handoff
+        id: packet
+        if: always() && inputs.send_email != 'false'
+        continue-on-error: true
+        run: |
+          node scripts/lib/traffic-mail-transfer.js pack >/dev/null 2>&1 || {
+            echo "::warning::The email job will regenerate the traffic report."
+            exit 1
+          }
 
       # The script writes traffic-history.json ONLY when every history query
       # succeeded, so a failed Monday never overwrites good history. The
@@ -272,6 +299,8 @@ jobs:
       # A missed save self-heals: the next run re-queries the last 6 weeks.
       - name: Save visit history + dashboard data (private repo)
         if: always()
+        env:
+          PACKED: ${{ steps.packet.outcome }}
         continue-on-error: true
         run: |
           # BRO-6029: git_net caps each fetch/pull/push so a hung transfer fails that attempt instead of waiting for the job timeout.
@@ -282,7 +311,7 @@ jobs:
           # the social channels step; save it even on a week with no traffic history.
           social_changed=""
           if [ -d /tmp/core-data-checkout/.git ] && [ -n "$(git -C /tmp/core-data-checkout status --porcelain -- analytics/social-history.json)" ]; then social_changed=1; fi
-          if [ ! -f traffic-analysis/traffic-history.json ] && [ -z "$social_changed" ]; then
+          if [ ! -f traffic-analysis/traffic-history.json ] && [ -z "$social_changed" ] && [ "$PACKED" != success ]; then
             echo "No refreshed history this run (see the query step) — private repo left as is."
             exit 0
           fi
@@ -321,14 +350,11 @@ jobs:
             fi
           done
 
-      - name: Upload report + raw data
+      - name: Remove the temporary traffic files
         if: always()
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
-        with:
-          name: traffic-sources-${{ github.run_id }}
-          path: traffic-analysis/
-          retention-days: 14
-          if-no-files-found: warn
+        run: |
+          rm -f -- traffic-analysis/{traffic-sources-report.md,traffic-sources-summary.md,traffic-metrics.json,traffic-sources-raw.json}
+          rm -f -- traffic-analysis/{traffic-history.json,traffic-dashboard.json,social-channels.json,social-report.json,weekly-extras.json}
 
       - name: Notify on failure
         if: failure()
@@ -344,7 +370,9 @@ jobs:
     needs: [gate, analyze, competitors]
     if: always() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Normal delivery still uses the saved figures. Allow time for one
+    # read-only rebuild if the private handoff was unavailable.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -356,11 +384,34 @@ jobs:
         uses: ./.github/actions/checkout-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-      - name: Get the traffic report
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
-        with:
-          name: traffic-sources-${{ github.run_id }}
-          path: traffic-analysis
+      - name: Get the private traffic report
+        id: read_packet
+        if: inputs.send_email != 'false'
+        continue-on-error: true
+        run: |
+          node scripts/lib/traffic-mail-transfer.js unpack >/dev/null 2>&1 || {
+            echo "::warning::Current report missing. Rebuilding for the owner."
+            exit 1
+          }
+
+      # Query again only on a miss. No write to history or social send here.
+      - name: Rebuild the traffic report if needed
+        id: rebuilt
+        if: inputs.send_email != 'false' && steps.read_packet.outcome != 'success'
+        continue-on-error: true
+        env:
+          DAYS: ${{ inputs.days }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          umask 077
+          status=0
+          timeout -k 30s 20m node scripts/analyze-traffic-sources.js --days="$DAYS" --out=traffic-analysis --history=/tmp/core-data-checkout/analytics/traffic-history.json >/dev/null 2>&1 || status=$?
+          timeout -k 10s 2m node scripts/build-social-report.js --out=traffic-analysis/social-report.json >/dev/null 2>&1 || echo "::warning::Social data unavailable."
+          if [ "$status" != 0 ]; then echo "::warning::Traffic recovery incomplete."; exit "$status"; fi
+
       - name: Get the competitor report
         continue-on-error: true
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
@@ -382,7 +433,13 @@ jobs:
           # App Store downloads (read-only: the app repo's app-downloads artifact).
           SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
           APP_REPO_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
-        run: node scripts/build-weekly-extras.js --out=traffic-analysis/weekly-extras.json
+        # The rendered summary includes commission figures. Keep the file for
+        # the owner email, without printing its contents or provider responses.
+        run: |
+          node scripts/build-weekly-extras.js --out=traffic-analysis/weekly-extras.json >/dev/null 2>&1 || {
+            echo "::error::Could not prepare the owner email supplements."
+            exit 1
+          }
 
       # The owner reads email, not GitHub. Transactional to OWNER_EMAIL only; never a broadcast.
       # Scheduled runs have no inputs (empty != 'false' -> send); a manual run can pass
@@ -403,7 +460,20 @@ jobs:
           args+=(--social=$d/social-report.json --extras=$d/weekly-extras.json --competitors=$d/competitor/report.json)
           args+=(--run-url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")
           [ -n "$PREFIX" ] && args+=("--subject-prefix=$PREFIX")
-          node scripts/email-traffic-report.js "${args[@]}"
+          # The sender can print the subject, recipient and provider response.
+          node scripts/email-traffic-report.js "${args[@]}" >/dev/null 2>&1 || {
+            status=$?
+            echo "::error::Traffic email acceptance unconfirmed. Check the provider before resending."
+            exit "$status"
+          }
+          echo "Traffic email step completed."
+
+      # Send any readable partial report first, then block a baseline change.
+      - name: Flag an incomplete fallback
+        if: steps.rebuilt.outcome == 'failure'
+        run: |
+          echo "::error::The regenerated report may be incomplete."
+          exit 1
 
       # The competitor baseline moves only when the owner's email really went out with a readable
       # competitor section AND the numbers run was green. A red analyze job gets a redispatch from
@@ -436,6 +506,12 @@ jobs:
           path: traffic-analysis/competitor-snapshots/*.json
           retention-days: 90
           if-no-files-found: warn
+
+      - name: Remove the temporary traffic files
+        if: always()
+        run: |
+          rm -f -- traffic-analysis/{traffic-sources-report.md,traffic-sources-summary.md,traffic-metrics.json,traffic-sources-raw.json}
+          rm -f -- traffic-analysis/{traffic-history.json,traffic-dashboard.json,social-channels.json,social-report.json,weekly-extras.json}
 
       - name: Notify on failure
         if: failure()

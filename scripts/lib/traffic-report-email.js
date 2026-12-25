@@ -26,6 +26,7 @@
  * Requires env: RESEND_API_KEY, OWNER_EMAIL
  */
 const fs = require('fs');
+const { acceptedReceipt } = require('./owner-email-send');
 const { postJSON, escapeHtml, FONT } = require('./email-templates');
 const { networkName } = require('./social-report');
 
@@ -463,16 +464,17 @@ async function sendTrafficReportEmail({ reportPath, summaryPath, metricsPath, da
     return { sent: false, reason: 'dry-run', subject, html, attachments: charts.attachments };
   }
   try {
-    await postJSON('https://api.resend.com/emails', {
+    const receipt = await postJSON('https://api.resend.com/emails', {
       from: `${FROM_NAME} <${FROM_EMAIL}>`,
       to: [OWNER_EMAIL],
       subject,
       html,
       attachments: [...charts.attachments, ...extraAttachments.filter((a) => !a.content_id), { filename: 'traffic-sources-report.md', content: Buffer.from(md).toString('base64') }],
     }, { Authorization: `Bearer ${RESEND_API_KEY}` });
+    if (!acceptedReceipt(receipt)) return { sent: false, reason: 'Resend acceptance unconfirmed' };
     return { sent: true, subject, to: OWNER_EMAIL };
-  } catch (e) {
-    return { sent: false, reason: `Resend API error: ${e.message}` };
+  } catch {
+    return { sent: false, reason: 'Resend API error. Check the provider history before retrying.' };
   }
 }
 

@@ -1812,15 +1812,10 @@ function checkQuality() {
         return { name: 'Revenue: affiliate health', status: 'error', message: `Affiliate monitor snapshot is ${formatAge(age)} old (>48h) — the revenue-stream monitor itself is dead`, hint: 'Check the "Affiliate health monitor" step in data-health-check.yml' };
       }
       const checks = Array.isArray(snap?.checks) ? snap.checks : [];
-      const criticals = checks.filter(c => c.verdict === 'critical');
-      const warns = checks.filter(c => c.verdict === 'warn');
+      // A timed-out monitor can leave yesterday's detailed snapshot in place.
+      const incident = require('./check-affiliate-health').sharedIncident(checks, snap.shadow);
+      if (incident) return { name: 'Revenue: affiliate health', ...incident };
       const shadowTag = snap.shadow ? ' [shadow burn-in]' : '';
-      if (criticals.length > 0) {
-        return { name: 'Revenue: affiliate health', status: 'error', message: `${criticals.length} critical: ${criticals.map(c => c.label).join(', ')}${shadowTag}`, hint: criticals[0].reason };
-      }
-      if (warns.length > 0) {
-        return { name: 'Revenue: affiliate health', status: 'warn', message: `${warns.length} anomaly: ${warns.map(c => c.label).join(', ')}${shadowTag}`, hint: warns[0].reason };
-      }
       return { name: 'Revenue: affiliate health', status: 'pass', message: `${checks.length} checks healthy (${formatAge(age)} ago)${shadowTag}` };
     }),
 
@@ -4145,13 +4140,26 @@ function checkAPICredits() {
   const apiKey = process.env.SCRAPINGBEE_API_KEY;
   const results = [];
 
+  // These rows reach public logs and history, even on failures. A curl error
+  // can include the full command with credentials. Keep runCheck's severity
+  // without its exception text, and never copy provider payloads into a row.
+  function runCreditCheck(name, fn) {
+    try {
+      return fn();
+    } catch {
+      return { name, status: 'error', message: 'Could not evaluate usage. Check the provider dashboard.' };
+    }
+  }
+  const requestFailed = 'API check failed. Check the provider dashboard.';
+  const invalidUsage = 'Unexpected usage response. Check the provider dashboard.';
+
   // No early return on a missing SB key — the SD/BD/BB checks below must
   // still run (each provider is monitored independently).
   if (require('./lib/sb-switch').isScrapingBeeOff()) { // BRO-8330: intentionally off is healthy
     results.push({ name: 'Credits: ScrapingBee', status: 'pass', message: require('./lib/sb-switch').offStatusLine() });
   } else if (!apiKey) {
     results.push({ name: 'Credits: ScrapingBee', status: 'warn', message: 'Skipped — no SCRAPINGBEE_API_KEY available' });
-  } else results.push(runCheck('Credits: ScrapingBee', () => {
+  } else results.push(runCreditCheck('Credits: ScrapingBee', () => {
     try {
       const result = execSync(
         `curl -s "https://app.scrapingbee.com/api/v1/usage?api_key=${apiKey}"`,
@@ -4160,6 +4168,9 @@ function checkAPICredits() {
       // Field names live in provider-billing.sbUsageFields (BRO-3010); values
       // pass through untouched, so this check's maths are unchanged.
       const usage = sbUsageFields(JSON.parse(result));
+      if (!Number.isFinite(usage.max) || usage.max <= 0 || !Number.isFinite(usage.used) || usage.used < 0) {
+        return { name: 'Credits: ScrapingBee', status: 'warn', message: invalidUsage };
+      }
       const remaining = usage.max - usage.used;
       const pctUsed = Math.round((usage.used / usage.max) * 100);
       const pctRemaining = 100 - pctUsed;
@@ -4211,8 +4222,8 @@ function checkAPICredits() {
         return { name: 'Credits: ScrapingBee', status: 'warn', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}`, hint: 'Monitor usage — may run out before renewal.' };
       }
       return { name: 'Credits: ScrapingBee', status: 'pass', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}` };
-    } catch (err) {
-      return { name: 'Credits: ScrapingBee', status: 'warn', message: `API check failed: ${err.message.substring(0, 80)}` };
+    } catch {
+      return { name: 'Credits: ScrapingBee', status: 'warn', message: requestFailed };
     }
   }));
 
@@ -4226,9 +4237,9 @@ function checkAPICredits() {
   // reason inline. Exhausted/near-dry/<3d-out balances always stay 'error'.
   const sdKey = process.env.SCRAPINGDOG_API_KEY;
   if (sdKey) {
-    results.push(runCheck('Credits: ScrapingDog', () => {
+    results.push(runCreditCheck('Credits: ScrapingDog', () => {
       // Internal try/catch: a transient curl timeout / non-JSON response must
-      // report 'warn', not 'error' — runCheck's catch would emit an emailing
+      // report 'warn', not 'error' — runCreditCheck's catch would emit an emailing
       // 'error' for pure infra noise. 'error' is reserved for a successfully
       // parsed low/exhausted balance (same pattern as the SB check above).
       let acct;
@@ -4238,11 +4249,14 @@ function checkAPICredits() {
           { encoding: 'utf8', timeout: 15000, stdio: ['pipe', 'pipe', 'pipe'] }
         ).trim();
         acct = JSON.parse(result);
-      } catch (err) {
-        return { name: 'Credits: ScrapingDog', status: 'warn', message: `API check failed: ${err.message.substring(0, 80)}` };
+      } catch {
+        return { name: 'Credits: ScrapingDog', status: 'warn', message: requestFailed };
       }
-      if (!acct || !acct.requestLimit) {
-        return { name: 'Credits: ScrapingDog', status: 'warn', message: `Unexpected account response: ${JSON.stringify(acct ?? null).slice(0, 80)}` };
+      // Match the helper's contract here. Its malformed-input diagnostic
+      // includes the account body, which must stay out of public logs.
+      if (!acct || !Number.isFinite(acct.requestLimit) || acct.requestLimit <= 0
+          || !Number.isFinite(acct.requestUsed) || acct.requestUsed < 0) {
+        return { name: 'Credits: ScrapingDog', status: 'warn', message: 'Unexpected account response. Check the provider dashboard.' };
       }
       // Pure decision lives in scripts/lib/scrapingdog-ack.js (§15 extraction)
       // so the ack downgrade is unit-testable; this call site only fetches.
@@ -4253,11 +4267,10 @@ function checkAPICredits() {
     results.push({ name: 'Credits: ScrapingDog', status: 'warn', message: 'Skipped — no SCRAPINGDOG_API_KEY available' });
   }
 
-  // Bright Data — month-to-date spend (serp + unlocker zones), balance shown
-  // for context only. Alerting rationale in the comment inside the check.
+  // Bright Data — use monthly spend for alerting. Keep billing figures private.
   const bdToken = process.env.BRIGHTDATA_TOKEN;
   if (bdToken) {
-    results.push(runCheck('Credits: Bright Data', () => {
+    results.push(runCreditCheck('Credits: Bright Data', () => {
       // Internal try/catch: infra failure → 'warn' (see ScrapingDog note above).
       let bal;
       try {
@@ -4266,8 +4279,8 @@ function checkAPICredits() {
           { encoding: 'utf8', timeout: 15000, stdio: ['pipe', 'pipe', 'pipe'] }
         ).trim();
         bal = JSON.parse(balRaw);
-      } catch (err) {
-        return { name: 'Credits: Bright Data', status: 'warn', message: `API check failed: ${err.message.substring(0, 80)}` };
+      } catch {
+        return { name: 'Credits: Bright Data', status: 'warn', message: requestFailed };
       }
       const monthStart = new Date();
       monthStart.setDate(1);
@@ -4294,16 +4307,16 @@ function checkAPICredits() {
       // $0 balance. So low balance is normal and must not alert; the real
       // signal is month-to-date spend (runaway SERP demand). Baseline ~$225/mo
       // pace July 2026.
-      const balance = typeof bal.balance === 'number' ? bal.balance : null;
-      const pending = typeof bal.pending_costs === 'number' ? bal.pending_costs : 0;
-      let msg = `balance $${balance !== null ? balance.toFixed(2) : '?'} · pending invoice $${pending.toFixed(2)} · month-to-date $${monthCost.toFixed(2)} (serp+unlocker)`;
+      if (bal === null) {
+        return { name: 'Credits: Bright Data', status: 'error', message: 'Missing account response. Check the provider dashboard.' };
+      }
       if (monthCost > 400) {
-        return { name: 'Credits: Bright Data', status: 'error', message: msg, hint: 'BD spend above $400/mo pace — runaway SERP/unlocker demand, investigate now (cost report attributes by workflow).' };
+        return { name: 'Credits: Bright Data', status: 'error', message: 'Monthly spending exceeded the critical threshold.', hint: 'Investigate SERP and unlocker demand now in the provider dashboard and cost report.' };
       }
       if (monthCost > 250) {
-        return { name: 'Credits: Bright Data', status: 'warn', message: msg, hint: 'BD spend above $250/mo pace — check SERP demand.' };
+        return { name: 'Credits: Bright Data', status: 'warn', message: 'Monthly spending exceeded the warning threshold.', hint: 'Check SERP and unlocker demand in the provider dashboard.' };
       }
-      return { name: 'Credits: Bright Data', status: 'pass', message: msg };
+      return { name: 'Credits: Bright Data', status: 'pass', message: 'No spending alert from available zone reports.' };
     }));
   }
 
@@ -4311,7 +4324,7 @@ function checkAPICredits() {
   const bbKey = process.env.BROWSERBASE_API_KEY;
   const bbProject = process.env.BROWSERBASE_PROJECT_ID;
   if (bbKey && bbProject) {
-    results.push(runCheck('Credits: Browserbase', () => {
+    results.push(runCreditCheck('Credits: Browserbase', () => {
       let usage;
       try {
         const raw = execSync(
@@ -4319,11 +4332,11 @@ function checkAPICredits() {
           { encoding: 'utf8', timeout: 15000, stdio: ['pipe', 'pipe', 'pipe'] }
         ).trim();
         usage = JSON.parse(raw);
-      } catch (err) {
-        return { name: 'Credits: Browserbase', status: 'warn', message: `API check failed: ${err.message.substring(0, 80)}` };
+      } catch {
+        return { name: 'Credits: Browserbase', status: 'warn', message: requestFailed };
       }
-      if (!usage || typeof usage.browserMinutes !== 'number') {
-        return { name: 'Credits: Browserbase', status: 'warn', message: `Unexpected usage response: ${JSON.stringify(usage ?? null).slice(0, 80)}` };
+      if (!usage || !Number.isFinite(usage.browserMinutes)) {
+        return { name: 'Credits: Browserbase', status: 'warn', message: invalidUsage };
       }
       return { name: 'Credits: Browserbase', status: 'pass', message: `${usage.browserMinutes} browser minutes used (cumulative)` };
     }));

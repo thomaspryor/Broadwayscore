@@ -17,16 +17,45 @@ const fromHeader = (name) => {
   return `${n} <${FROM_ADDRESS}>`;
 };
 
+// A transport success alone is insufficient. A response with an error and
+// an id is ambiguous and must never advance the delivery checkpoint.
+function acceptedReceipt(receipt) {
+  return receipt != null && typeof receipt === 'object' && !Array.isArray(receipt)
+    && typeof receipt.id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(receipt.id)
+    && receipt.error == null && (receipt.statusCode == null ||
+      (['number', 'string'].includes(typeof receipt.statusCode) && /^2\d\d$/.test(String(receipt.statusCode))));
+}
+
 async function sendOwnerEmail({ fromName, subject, html, attachments = [], to, keyPrefix, weekKey, payloadHash = '', apiKey = process.env.RESEND_API_KEY, post = postJSON, retryOpts = {} }) {
   const from = fromHeader(fromName);
   if (!apiKey) throw new Error('RESEND_API_KEY not set');
-  if (!to || /[,;\s]/.test(to)) throw new Error('exactly one recipient address is required');
+  if (typeof to !== 'string' || !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(to)) {
+    throw new Error('exactly one recipient address is required');
+  }
   const key = buildIdempotencyKey(keyPrefix, weekKey, to, payloadHash);
-  const res = await sendWithRetry(
-    () => post('https://api.resend.com/emails', { from, to: [to], subject, html, attachments }, { Authorization: `Bearer ${apiKey}`, 'Idempotency-Key': key }),
-    retryOpts,
-  );
-  if (!res || !res.id) throw new Error(`Resend did not return an email id (${JSON.stringify(res).slice(0, 200)})`);
+  let res;
+  try {
+    // Classify failures before redacting them. Keep the same key on every retry.
+    res = await sendWithRetry(
+      () => post('https://api.resend.com/emails', { from, to: [to], subject, html, attachments }, { Authorization: `Bearer ${apiKey}`, 'Idempotency-Key': key }),
+      { ...retryOpts, log: () => console.error('[owner-mail] Retrying after a temporary send failure.') },
+    );
+  } catch (error) {
+    // The social report uses this one provider outcome to close a delivery
+    // checkpoint after an interrupted history write. Never echo the body or
+    // mistake a concurrent (still pending) send for an earlier acceptance.
+    const conflict = /^HTTP 409: ([\s\S]+)$/.exec(error?.message || '');
+    if (conflict) {
+      let detail;
+      try { detail = JSON.parse(conflict[1]); } catch { /* unknown conflict */ }
+      if (detail?.name === 'invalid_idempotent_request' &&
+          (detail.statusCode == null || detail.statusCode === 409)) {
+        throw new Error('invalid_idempotent_request');
+      }
+    }
+    throw new Error('Owner email send failed. Check the provider history before retrying.');
+  }
+  if (!acceptedReceipt(res)) throw new Error('Resend did not return an unambiguous email id');
   return { id: res.id, key };
 }
 
@@ -42,7 +71,8 @@ async function findEarlierSend({ subjectNeedle, to, sinceMs = 0, startsWith = fa
     if (!res.ok) return null;
     const list = (await res.json()).data || [];
     const bad = new Set(['bounced', 'failed', 'canceled', 'suppressed']);
-    const hit = list.find((e) => (startsWith ? String(e.subject || '').startsWith(subjectNeedle) : String(e.subject || '').includes(subjectNeedle)) && (!sinceMs || Date.parse(e.created_at) >= sinceMs) && (e.to || []).map((t) => String(t).toLowerCase()).includes(String(to).toLowerCase()) && !bad.has(e.last_event));
+    const hit = list.find((e) => acceptedReceipt(e) && Array.isArray(e.to) &&
+      (startsWith ? String(e.subject || '').startsWith(subjectNeedle) : String(e.subject || '').includes(subjectNeedle)) && (!sinceMs || Date.parse(e.created_at) >= sinceMs) && e.to.map((t) => String(t).toLowerCase()).includes(String(to).toLowerCase()) && !bad.has(String(e.last_event).toLowerCase()));
     return hit ? { id: hit.id, last_event: hit.last_event } : null;
   } catch { return null; }
 }
@@ -55,4 +85,4 @@ async function getEmailStatus(id, { apiKey = process.env.RESEND_API_KEY, fetchFn
   } catch { return null; }
 }
 
-module.exports = { sendOwnerEmail, findEarlierSend, getEmailStatus, fromHeader, FROM_ADDRESS };
+module.exports = { acceptedReceipt, sendOwnerEmail, findEarlierSend, getEmailStatus, fromHeader, FROM_ADDRESS };
