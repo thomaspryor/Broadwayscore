@@ -61,10 +61,28 @@ function auditGuidance(root) {
     findTextProblems({ file, text: fs.readFileSync(path.join(root, file), 'utf8'), exists, commands, nextMajor, routes }))];
 }
 
-module.exports = { auditGuidance, findSkillNameProblems, findTextProblems };
+// Claude picks commands and skills by their description, so it has to name the moment to use them (BRO-9940).
+const WHEN_RE = /\b(?:use (?:when|before|after|right after|once|for the|the moment)|trigger when|auto-load when|mandatory for)\b/i;
+
+function findDescriptionProblems({ file, text }) {
+  const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  const line = front && /^description:\s*(\S.*)$/m.exec(front[1]);
+  if (!line) return [`${file}: no description line at the top, so Claude cannot tell when to use it`];
+  return WHEN_RE.test(line[1]) ? [] : [`${file}: the description does not say when to use it (start with "Use when ...")`];
+}
+
+function auditDescriptions(root) {
+  const skills = listShowDirs(path.join(root, '.claude/skills'), { silent: true }).filter((n) => !THIRD_PARTY.has(n)).map((n) => `.claude/skills/${n}/SKILL.md`);
+  const commands = fs.readdirSync(path.join(root, '.claude/commands')).filter((f) => f.endsWith('.md')).map((f) => `.claude/commands/${f}`);
+  // A missing or misnamed SKILL.md is findSkillNameProblems' finding.
+  return [...commands, ...skills.filter((f) => fs.existsSync(path.join(root, f)))].flatMap((file) => findDescriptionProblems({ file, text: fs.readFileSync(path.join(root, file), 'utf8') }));
+}
+
+module.exports = { auditGuidance, findSkillNameProblems, findTextProblems, findDescriptionProblems, auditDescriptions };
 
 if (require.main === module) {
-  const problems = auditGuidance(path.resolve(__dirname, '../..'));
+  const root = path.resolve(__dirname, '../..');
+  const problems = [...auditGuidance(root), ...auditDescriptions(root)];
   console.log(problems.length ? problems.join('\n') : 'guidance refs: clean');
   process.exit(problems.length ? 1 : 0);
 }

@@ -63,6 +63,8 @@ The runner prints `Read <path>` instructions. Run them. The Read tool surfaces t
 
 **Do not skip this.** Reading the full-page screenshot at thumbnail size is the documented root cause of the FeaturedSpot incident — agent said "Live on production" with `HISTORICAL ACCURA` clipped because the thumb made the gold pill look fine.
 
+Then compare what you see with `docs/owner-design-decisions.md`, row by row for the pieces on screen. If your change adds or alters something listed under "Rejected", fix it before you show the owner. Leave older leftovers you did not touch.
+
 ### 4. Paste the manifest into your reply to the user
 
 Format:

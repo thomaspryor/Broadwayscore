@@ -994,7 +994,8 @@ test('checkModel: Sonnet only for a small diff outside risky and shared-infrastr
   assert.equal(m([]), 'opus');
   assert.equal(m([{ path: '{scripts/lib => data}/x.json', changed: 2 }]), 'opus', 'a rename hides the real path');
   const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
-  assert.match(src, /'-p', '--model', model,/, 'the check runs on the chosen model');
+  assert.match(src, /'-p', '--model', modelId,/, 'the check runs on the chosen model');
+  assert.match(src, /const modelId = checkModelId\(model\);/, 'as the exact id, never the CLI alias (BRO-9938)');
 });
 
 test('leaveToCodex: the Claude worker leaves fit cards to a live Codex runner, never Urgent, START-NOW or bounced ones', () => {

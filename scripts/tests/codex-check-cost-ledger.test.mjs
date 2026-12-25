@@ -40,7 +40,7 @@ test('an unreadable cost is null, never zero', () => {
 
 test('the runner records every check and keeps the measured-safe caps', () => {
   const src = fs.readFileSync(new URL('../codex/daily-runner.js', import.meta.url), 'utf8');
-  assert.match(src, /recordClaudeCheck\(\{ model, costUsd: out\.costUsd/);
+  assert.match(src, /recordClaudeCheck\(\{ model: modelId, costUsd: out\.costUsd/);
   assert.match(src, /arg\('check-max-usd', 4\)/);
   assert.match(src, /arg\('check-budget-usd', 10\)/);
 });

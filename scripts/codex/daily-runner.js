@@ -24,7 +24,7 @@
  *      secrets kept out of its shell) in .claude/worktrees/codex-runner
  *   4. commit, run land's unit batches + lint-workflows audits (new failures
  *      go straight back to Codex once, same attempt), then the Claude check:
- *      `claude -p --model opus` with scripts/codex/check-prompt.md. Only
+ *      `claude -p --model <DISPATCH_OPUS or DISPATCH_SONNET>` with scripts/codex/check-prompt.md. Only
  *      `VERDICT: SHIP` passes.
  *   5. not SHIP: a Codex fix round with the findings (two after a
  *      SHIP-WITH-FIXES; a no-diff run the environment blocked retries once
@@ -682,11 +682,14 @@ function runCheck(card, body, codexReport, tag, data) {
   // --add-dir: the data the worktree links to (review texts live outside it), or the
   // reviewer is denied every read there.
   const model = pickCheckModel(card.identifier);
+  // The exact id, never the bare alias: an alias means whatever the installed CLI thinks it means,
+  // and an old CLI ran 5.5 under "opus" after the switch to 5.6 (BRO-9938).
+  const modelId = checkModelId(model);
   requireSandbox();
   // The reviewer holds Claude auth, so it gets no tool that runs code: any of Bash's commands (node,
   // git -c, sed's e, sort's compress-program) would run the tree's code next to that auth.
   // --restricted: no code-running tools and no settings files; --strict-mcp-config: no MCP servers.
-  const args = ['-p', '--model', model, '--restricted', '--strict-mcp-config', '--output-format', 'json',
+  const args = ['-p', '--model', modelId, '--restricted', '--strict-mcp-config', '--output-format', 'json',
     '--max-budget-usd', String(OPTS.checkMaxUsd),
     ...(data.dirs.length || base ? ['--add-dir', ...data.dirs, ...(base ? [base] : [])] : []),
     // No --allowedTools: unallowed reads outside the worktree and --add-dir dirs are refused in -p mode,
@@ -743,8 +746,8 @@ function runCheck(card, body, codexReport, tag, data) {
   const m = (checkByModel[model] = checkByModel[model] || { n: 0, usd: 0 });
   m.n += 1;
   m.usd += out.costUsd;
-  require(path.join(ROOT, 'scripts/lib/gemini-usage-ledger.js')).recordClaudeCheck({ model, costUsd: out.costUsd, error: out.error, card: card.identifier, auth: RA.ledgerAuth(authPick) }); // BRO-7522, BRO-7596
-  log(`${card.identifier} ${tag}: Claude check (${model}) cost $${out.costUsd.toFixed(2)}${out.error ? ` (${out.error})` : ''}`);
+  require(path.join(ROOT, 'scripts/lib/gemini-usage-ledger.js')).recordClaudeCheck({ model: modelId, costUsd: out.costUsd, error: out.error, card: card.identifier, auth: RA.ledgerAuth(authPick) }); // BRO-7522, BRO-7596
+  log(`${card.identifier} ${tag}: Claude check (${modelId}) cost $${out.costUsd.toFixed(2)}${out.error ? ` (${out.error})` : ''}`);
   const verdict = r.code === 0 && !tampered && !out.error ? R.parseVerdict(out.text) : 'NONE';
   return { verdict, text: tampered ? 'The reviewer changed the worktree, so its verdict was discarded.' : tail(out.text || r.out, 3000) };
 }
@@ -764,6 +767,11 @@ function pickCheckModel(id) {
   const c = R.checkModel({ files, classify: classifyChange });
   log(`${id}: Claude check on ${c.model} (${c.why})`);
   return c.model;
+}
+/** 'opus' | 'sonnet' -> the id the owner picked for workers (scripts/lib/models.js). */
+function checkModelId(alias) {
+  const M = require(path.join(ROOT, 'scripts/lib/models.js'));
+  return alias === 'sonnet' ? M.DISPATCH_SONNET : M.DISPATCH_OPUS;
 }
 const CHECK_BINARY_LINES = 1000; // a binary file is never "small"
 

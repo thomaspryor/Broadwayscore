@@ -1,3 +1,7 @@
+---
+description: "Use after a bug fix or finished feature, before closing out, and when the owner asks what else could have the same problem. Finds the same fault elsewhere and the quick wins next to it."
+---
+
 Every piece of work reveals something you didn't expect. Find the adjacent improvements, investigations, and quick wins before the context fades.
 
 ## When to use

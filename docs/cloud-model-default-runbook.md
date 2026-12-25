@@ -2,7 +2,7 @@
 
 Routine sessions run on Sonnet 5.6: `.claude/settings.json` sets `"model": "claude-sonnet-5-6"`, workers get it from `node scripts/session-model.js`, and `review-panelist` and `repo-sweeper` run on Sonnet. Opus (5.6) stays for P0, architecture or plan-review-tier work, CLAUDE.md §18 shared infrastructure and scoring logic. To escalate: start the child with `model` set to Opus plus `MODEL-REASON:` (runbook above), or switch a running session with `/model opus`. Fable is not used by default.
 
-The settings key also reaches Mac and headless `claude` runs that pass no `--model`, so every machine that runs this repo needs claude CLI 2.1.354 or later (older ones answer `unrecognized_model` for 5.6). Check with `claude --version`; fix with `claude update`.
+The settings key also reaches Mac and headless `claude` runs that pass no `--model`, so every machine that runs this repo needs claude CLI 2.1.354 or later (older ones answer `unrecognized_model` for 5.6). Check with `claude --version`; fix with `claude update`. GitHub jobs install a fixed version (`codex-runner.yml`, `codex-pr-lander.yml`): raise it in the same land as a model switch. `tests/unit/claude-cli-pin.test.mjs` fails until it is.
 
 ## Switches, watch and rollback
 

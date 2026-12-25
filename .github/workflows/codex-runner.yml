@@ -86,14 +86,13 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
-          # claude-code 2.1.292 requires node >= 22
           node-version: '22'
           cache: 'npm'
 
       - name: Install
         run: |
           npm ci --no-audit --no-fund
-          npm i -g --no-audit --no-fund @openai/codex@0.160.0 @anthropic-ai/claude-code@2.1.292
+          npm i -g --no-audit --no-fund @openai/codex@0.160.0 @anthropic-ai/claude-code@2.1.358
           # Ubuntu 24.04 blocks unprivileged user namespaces; Codex's Linux sandbox needs them.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
 

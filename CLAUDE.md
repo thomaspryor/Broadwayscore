@@ -26,9 +26,9 @@ Git builds are BLOCKED. Deploys ONLY via `vercel-deploy.yml`. **Owner says ASAP 
 - **Stars are score bands:** 2/5→31-50, 3/5→51-70, 4/5→71-90, 5/5→91-100; read the WHOLE article for the rating, never override outside. `memory/feedback_star_score_cap.md`
 - **Critic Score for external claims:** `getCriticScore(showId)` (`scripts/lib/canonical-critic-scores.ts`). Never raw-mean `reviews.json` (`audit-raw-mean-scores.js`). One formula: `scripts/lib/compute-critic-score.js` (BRO-4312). `memory/feedback_critic_score_canonical_helper.md`.
 
-### 4. Design System (read `memory/design-system.md` before ANY UI work)
+### 4. Design System (before ANY UI work read `memory/design-system.md` + `docs/owner-design-decisions.md`)
 Use shared components from `src/components/show-cards/` — never create custom versions.
-- **Components** (import from `@/components/show-cards`): ScoreBadge, ScoreBreakdownBar, ShowListCard, MiniShowCard, StatusBadge, Modal, ShowSearchDropdown, … — full list in `memory/design-system.md`.
+- **Components**: ScoreBadge, ScoreBreakdownBar, ShowListCard, MiniShowCard, StatusBadge, Modal, ShowSearchDropdown, … — full list in `memory/design-system.md`.
 - **Surface colors:** `bg-surface` (page), `bg-surface-raised` (cards), `bg-surface-overlay` (hover), `bg-surface-elevated` (modals). **NEVER use `zinc-*`, `slate-*`, or hardcoded dark hex values.**
 - **Score colors:** Always use `getScoreBucket()` from `score-buckets.ts` or `getScoreTier()` from show-cards. Never hardcode tier colors.
 - **Cards:** Use `.card` / `.card-interactive` / `.card-premium` CSS classes. Never build custom card borders/backgrounds.

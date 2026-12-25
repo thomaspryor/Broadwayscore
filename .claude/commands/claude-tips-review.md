@@ -1,3 +1,7 @@
+---
+description: "Use for the Saturday Claude Code tips review, or when the owner asks whether the weekly tips from ChatGPT were read or acted on. Judges each new idea against our setup, logs it, and starts the good ones."
+---
+
 Weekly Claude Code tips review (BRO-9415). Used by the Saturday scheduled task; the owner can run it by hand as `/claude-tips-review`.
 
 # Weekly Claude Code tips review (BRO-9415)

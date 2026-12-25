@@ -1,3 +1,7 @@
+---
+description: "Use before writing a plan for a big or costly idea, or when the owner asks if something is worth doing or the right approach. Two models debate whether we are solving the right problem."
+---
+
 Most wasted work starts with the wrong question. Two models debate whether you're solving the right problem.
 
 ## When to use

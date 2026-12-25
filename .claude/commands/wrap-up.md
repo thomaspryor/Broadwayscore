@@ -1,3 +1,7 @@
+---
+description: "Use when the work is finished and the session is about to end, or when the owner says wrap up or asks if it is safe to archive. Confirms the change is live, updates the board and writes the handoff."
+---
+
 Verify deploys are live (not "should be fine"), update the Linear board, capture what you learned. Clean handoff to next session.
 
 ## Mode Selection

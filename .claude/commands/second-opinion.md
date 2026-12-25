@@ -1,3 +1,7 @@
+---
+description: "Use before a medium change (1 to 4 files) and before the first edit to shared infrastructure such as workflows, hooks, spend guards or review gates. One independent reviewer checks the plan."
+---
+
 Quick sanity check from an independent reviewer. 30 seconds, no API calls. For when `/plan-review` is overkill.
 
 ## When to use

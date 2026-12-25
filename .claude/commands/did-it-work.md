@@ -1,3 +1,7 @@
+---
+description: "Use right after writing a feature or fix, once it compiles, before saying it works. A 3-minute hands-on check that the change really does what was asked and nothing nearby broke."
+---
+
 You built it and it compiles. But does it actually work? And did you break anything nearby? 3-minute hands-on check.
 
 ## When to use

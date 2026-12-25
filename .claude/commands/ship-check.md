@@ -1,3 +1,7 @@
+---
+description: "Use after finishing any code change (site, scripts, workflows, hooks, database or tests), before landing it or telling the owner it is done. Independent reviewers, a data audit and visual checks look for bugs the automated tests miss."
+---
+
 The bugs that ship to production are the ones that pass every automated check. Two independent reviewers, a data audit, and visual QA find them.
 
 ## When to use
@@ -175,7 +179,7 @@ npx playwright screenshot --browser=chromium --viewport-size=1440,900 --full-pag
 **Comparison to production (when applicable):**
 - Did any EXISTING elements move, shrink, grow, or disappear?
 - Are shared components (nav, footer, score badges, status pills) identical?
-- Is the new feature visually consistent with the established design language?
+- Is the new feature visually consistent with the established design language? Does it bring back anything the owner rejected (`docs/owner-design-decisions.md`)?
 - Any regressions on pages that weren't supposed to change?
 
 ### Phase 5: Multi-angle review (run reviewers 1 to 4 in parallel, then the skeptic)

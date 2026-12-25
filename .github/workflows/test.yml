@@ -90,6 +90,8 @@ on:
       - '.github/workflows/recover-explicit-ratings.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/weekly-integrity.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
       - '.github/workflows/weekly-nyt-critics-picks.yml' # BRO-9001: cookie-bundle-wiring.test.mjs guards its saved-login wiring
+      - '.github/workflows/codex-runner.yml' # BRO-9938: tests/unit/claude-cli-pin.test.mjs reads its Claude CLI version
+      - '.github/workflows/codex-pr-lander.yml' # BRO-9938: same
       - '.github/workflows/check-cron-health.yml'
       - '.github/workflows/cron-redispatch.yml'
       # Project agent definitions and the commands that name them are covered by

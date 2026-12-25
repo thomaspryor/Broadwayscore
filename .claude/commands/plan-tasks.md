@@ -1,3 +1,7 @@
+---
+description: "Use once a plan is approved and has more than a few steps, before writing code. Splits it into small tasks that can each be committed and checked."
+---
+
 Turn a validated plan into atomic, committable tasks. Each one has a verify step so you know when it's done.
 
 **AUTONOMY RULE:** Make decisions yourself and keep moving. If a choice is ambiguous, state your recommendation and proceed — the user will redirect if they disagree. Only stop to ask when guessing wrong would waste significant work (e.g., unclear requirements, conflicting constraints, "should this be a new feature or an extension of X?").

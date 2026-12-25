@@ -1,3 +1,7 @@
+---
+description: "Use for the Monday volunteer review sheet, or when the owner asks to refresh the sheet of shows for the volunteer to check. Fills the Google Sheet and drafts the email, never sends it."
+---
+
 Run the weekly volunteer review sheet (BRO-9222). Used by the Monday scheduled task; owner can run it by hand as `/weekly-review-sheet`.
 
 # Weekly volunteer review sheet (BRO-9222)
