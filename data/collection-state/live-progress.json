@@ -1,19 +1,107 @@
 {
-  "updatedAt": "2026-12-25T00:34:43.152Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-25T00:51:13.273Z",
+  "processed": 199,
+  "failed": 110,
+  "successRate": "64.4%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 120,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 0,
+    "browserbase": 10,
+    "directCookies": 3,
+    "scrapingdog": 20,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 8,
+    "archiveToday": 6,
+    "archive": 45
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 11,
+  "recentActivity": [
+    {
+      "t": "2026-12-24T22:48:37.817Z",
+      "event": "bb-session",
+      "session": "14ea24d8",
+      "url": "https://www.express.co.uk/entertainment/theatre/1747432/Guys-and-Dolls-review-na"
+    },
+    {
+      "t": "2026-12-24T23:15:22.609Z",
+      "event": "bb-session",
+      "session": "659ddd14",
+      "url": "https://www.nytimes.com/theater/stereophonic-review-david-adjmi-will-butler"
+    },
+    {
+      "t": "2026-12-24T23:15:22.908Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-24T23:20:58.567Z",
+      "event": "bb-session",
+      "session": "10ab29b6",
+      "url": "https://www.dailymail.com/news/royals/article-16391521/Andrew-Mountbatten-Windso"
+    },
+    {
+      "t": "2026-12-24T23:29:40.099Z",
+      "event": "bb-session",
+      "session": "29f54f33",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-24T23:33:27.517Z",
+      "event": "bb-session",
+      "session": "1aed465f",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-24T23:48:34.532Z",
+      "event": "bb-session",
+      "session": "00f027ee",
+      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
+    },
+    {
+      "t": "2026-12-25T00:12:38.306Z",
+      "event": "bb-session",
+      "session": "e63f8657",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-25T00:12:38.640Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-25T00:13:47.537Z",
+      "event": "bb-session",
+      "session": "26229906",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-25T00:14:13.054Z",
+      "event": "bb-session",
+      "session": "2319ad8c",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-25T00:14:43.940Z",
+      "event": "bb-session",
+      "session": "593e22bb",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-25T00:18:13.125Z",
+      "event": "bb-session",
+      "session": "e2bbed25",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-25T00:23:54.984Z",
+      "event": "bb-session",
+      "session": "b498b1c2",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-25T00:23:55.262Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    }
+  ]
 }
