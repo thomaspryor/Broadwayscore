@@ -18,7 +18,7 @@ const OPEN_ISSUES_QUERY = `query($teamKey: String!, $after: String) {
     state: { type: { nin: ${JSON.stringify(TERMINAL_STATE_TYPES)} } }
   }) {
     pageInfo { hasNextPage endCursor }
-    nodes { identifier title description priority url createdAt labels { nodes { name } } }
+    nodes { identifier title description priority url createdAt updatedAt labels { nodes { name } } }
   }
 }`;
 

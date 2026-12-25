@@ -26,6 +26,10 @@ const { AWAITING_OWNER_LABEL } = require('./owner-approval-channel.js');
 const { isEmptyDecisionContent } = require('./needs-you-snapshot.js');
 const { collapseSelfLinks, findDecisionQuestion, parseDecisionDescription } = require('./decision-card-parse.js');
 const { holdReason } = require('./owner-decision-quiet-period.js');
+const chatFirst = require('./owner-ask-chat-first.js');
+const { foldDiacritics } = require('./title-match.js');
+const decisionLink = require('../../src/lib/owner-decision-link.js');
+const { lastAnswerAt } = require('./ask-settled-elsewhere.js');
 
 const MAX_LISTED = 35; // the first run carries the 31-card backlog; one email, not three days of them
 const MAX_QUESTION_CHARS = 220;
@@ -261,6 +265,77 @@ function questionLink(question) {
   return m ? m[0].replace(/[.,;:!?*_]+$/, '') : null;
 }
 
+const normQuestion = (q) => foldDiacritics(String(q || '').toLowerCase()).replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 80);
+
+/**
+ * BRO-9896: when THIS question was put to the owner, in ms, or null when the card does not say. Never the
+ * card's own age: BRO-9641 was a five-day-old card whose question was two minutes old, and the digest told
+ * the owner it had been "waiting 4 days". Oldest comment since the last answer that states this question,
+ * else the emailer's seen/posted mark for it. An ask on the card that states a DIFFERENT question dates nothing.
+ */
+function questionAskedAt(issue, decision) {
+  const comments = (issue && issue.comments && issue.comments.nodes) || [];
+  const boundary = lastAnswerAt(issue);
+  const want = normQuestion(decision.question);
+  let at = null;
+  for (const c of want ? comments : []) {
+    const t = Date.parse(c && c.createdAt);
+    if (!Number.isFinite(t) || t <= boundary || (at !== null && t >= at)) continue;
+    if (normQuestion(extractDecisionQuestion(c.body)) === want) at = t;
+  }
+  if (at !== null) return at;
+  const rev = chatFirst.revisionOf(decision.question || decision.title);
+  const marks = [chatFirst.seenAt(comments, rev), chatFirst.postedAt(comments, rev)].filter((t) => t !== null && t > boundary);
+  return marks.length ? Math.min(...marks) : null;
+}
+
+/**
+ * BRO-9896: why the morning digest should not list this ask yet, or null to list it. The digest is an email
+ * too, so it waits the way the decision email does: until the card has been quiet for 90 minutes, then for
+ * the project chat (owner, 2026-12-16: chat first, email after 5 hours unanswered there). Without this a
+ * technical question a worker wrote at 12:58 was in the 13:00 digest and settled without the owner by 13:10.
+ *
+ * Every wait is bounded, and none can repeat every morning: an ask already emailed, or known to be MAX_DIGEST_HOLD_MS
+ * old, is always listed (a job that comments daily just before the digest would otherwise hide it for good). An
+ * ask the emailer has not marked waits only while the card could still be under GRACE_MS old, so a dead emailer
+ * never hides one.
+ * The email's own kill switches apply: OWNER_DECISION_HOLDS_DISABLED, OWNER_ASK_CHAT_FIRST_DISABLED.
+ */
+/** True when the decision email for exactly this question already went out. */
+function wasEmailed(comments, decision, secret) {
+  const marker = decisionLink.emailMarker(decisionLink.decisionRef(secret, decision.identifier, decisionLink.questionHash(decision.question || decision.title)));
+  return comments.some((c) => decisionLink.bodyHasMarker(c && c.body, marker));
+}
+
+const MAX_DIGEST_HOLD_MS = 24 * 60 * 60 * 1000;
+
+function digestHold(issue, decision, { secret = process.env.APPROVAL_HMAC_SECRET, now = Date.now(), env = process.env } = {}) {
+  const comments = (issue && issue.comments && issue.comments.nodes) || [];
+  const askedMs = questionAskedAt(issue, decision);
+  if (askedMs !== null && now - askedMs >= MAX_DIGEST_HOLD_MS) return null;
+  if (secret && wasEmailed(comments, decision, secret)) return null;
+  const hold = holdReason(issue, decision, { secret, now, env });
+  if (hold && hold.reason === 'recent-activity') return hold;
+  const wait = chatFirst.chatFirstHold({ comments, question: decision.question || decision.title, now, env });
+  if (!wait) return null;
+  if (wait.needsSeenMark) {
+    // Undated (typed into the description): it is no newer than the card's last change, so a card touched just now waits.
+    const at = askedMs ?? Date.parse(issue && (issue.updatedAt || issue.createdAt));
+    if (!(now - at < chatFirst.GRACE_MS)) return null;
+  }
+  return wait;
+}
+
+/** The awaiting-owner cards the digest lists now, and the ones it leaves to the chat and email for the moment. */
+function splitHeldApprovals(issues, opts = {}) {
+  const ready = []; const held = [];
+  for (const issue of issues || []) {
+    const [d] = findOwnerDecisions([issue]);
+    (d && digestHold(issue, d, opts) ? held : ready).push(issue);
+  }
+  return { ready, held };
+}
+
 function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = process.env.APPROVAL_HMAC_SECRET } = {}) {
   const labelled = new Set((issues || [])
     .filter((i) => i && labelNames(i).includes(AWAITING_OWNER_LABEL))
@@ -277,11 +352,16 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
     if (hold) holds.set(d.identifier, hold);
     return !(hold && hold.reason === 'answered');
   });
-  if (!decisions.length) return null;
-  const shown = decisions.slice(0, max);
+  const nowMs = now.getTime();
+  const waiting = decisions.filter((d) => digestHold(byId.get(d.identifier), d, { secret, now: nowMs }));
+  const listed = decisions.filter((d) => !waiting.includes(d));
+  // Not listed yet, but still a decision: the Review queue must not show the same card under another heading.
+  const heldCardUrls = waiting.map((d) => d.url).filter(Boolean);
+  if (!listed.length) return heldCardUrls.length ? { generatedAt: now.toISOString(), bannerText: '', items: [], moreCount: 0, cardUrls: [], heldCardUrls } : null;
+  const shown = listed.slice(0, max);
   return {
     generatedAt: now.toISOString(),
-    bannerText: `${decisions.length} card${decisions.length === 1 ? '' : 's'} waiting on your decision`,
+    bannerText: `${listed.length} card${listed.length === 1 ? '' : 's'} waiting on your decision`,
     // A question that carries its own link (signed renewal links: "Tap
     // https://... and press Allow") links to THAT, not the card: the digest
     // wraps the whole title in one anchor, so an inner URL is not tappable.
@@ -289,7 +369,8 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
       // BRO-8199: a question held as unclear is listed without answer buttons, so the digest
       // never asks the owner to approve something they cannot follow.
       const unclear = d.unclear;
-      const ageDays = d.createdAt ? Math.floor((now.getTime() - new Date(d.createdAt).getTime()) / 86400000) : null;
+      const askedMs = questionAskedAt(byId.get(d.identifier), d);
+      const ageDays = askedMs === null ? null : Math.floor((nowMs - askedMs) / 86400000);
       return {
         title: d.question,
         detail: `${d.identifier}: ${d.title}${holds.get(d.identifier) && holds.get(d.identifier).reason === 'maybe-answered' ? ' (you may have answered this already in a comment)' : ''}${unclear ? ' (written unclearly, so it was sent back to be reworded; tap Reply in my own words if you want to ask what it means)' : ''}`,
@@ -309,10 +390,11 @@ function buildDecisionsSection(issues, { max = 8, now = new Date(), secret = pro
         actionLabel: d.actionLink ? 'Tap to do this \u2192' : undefined,
       };
     }),
-    moreCount: decisions.length - shown.length,
+    moreCount: listed.length - shown.length,
     // Every decision card's url, shown or not, so other sections (In Review)
     // can drop the same card instead of counting it twice.
-    cardUrls: decisions.map((d) => d.url).filter(Boolean),
+    cardUrls: listed.map((d) => d.url).filter(Boolean),
+    heldCardUrls,
   };
 }
 
@@ -321,6 +403,9 @@ module.exports = {
   emailableOwnerDecisions,
   MAX_LISTED,
   buildDecisionsSection,
+  questionAskedAt,
+  digestHold,
+  splitHeldApprovals,
   questionLink,
   collapseSelfLinks,
   extractDecisionQuestion,

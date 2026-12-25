@@ -461,12 +461,13 @@ function mergeNeedsYouSections(cmux, linear) {
   if (!linear) return cmux;
   return {
     generatedAt: linear.generatedAt,
-    bannerText: `${cmux.bannerText}; ${linear.bannerText}`,
+    bannerText: [cmux.bannerText, linear.bannerText].filter(Boolean).join('; '),
     items: [...(cmux.items || []), ...(linear.items || [])],
     moreCount: (Number(cmux.moreCount) || 0) + (Number(linear.moreCount) || 0),
     // Keep every decision card url (shown or not) so buildOwnerView can drop the
     // same card from the Review queue instead of counting it twice.
     cardUrls: [...(cmux.cardUrls || []), ...(linear.cardUrls || [])],
+    heldCardUrls: [...(cmux.heldCardUrls || []), ...(linear.heldCardUrls || [])],
   };
 }
 
@@ -680,7 +681,8 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
   const renderDecisionBlocks = (maxFull) => [
     renderNeedsAttentionBlock(view.decisionQueued),
     // "Needs You" tab triage (card #870) — the owner's own pending decisions.
-    sections.needsYou ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull, maxItems: BODY_MAX_ROWS }) : '',
+    // Only held asks (BRO-9896) means nothing to list: no empty heading.
+    sections.needsYou && (sections.needsYou.items || []).length ? renderNamedDigestBlock('Decisions waiting on you', sections.needsYou, { actionCards: true, compactOld: !view.isMonday , maxFull, maxItems: BODY_MAX_ROWS }) : '',
     decisionsListLinkHtml(sections.needsYou),
     // Waiting on your approval (BRO-282) — Linear issues carrying the
     // 'awaiting-owner' label (work finished, blocked on a plain-language yes,
@@ -1585,7 +1587,14 @@ async function main() {
     // awaiting-owner label in that gap must not still show up as waiting
     // (ship-check finding, BRO-420).
     // BRO-6539: an owner who answered (Owner decision / Approve) without removing the label is not still waiting.
-    const section = buildAwaitingOwnerSection(enriched.filter(isAwaitingOwner).filter((i) => !require('./lib/decision-restate.js').isIssueAnswered(i)));
+    const stillAsked = enriched.filter(isAwaitingOwner).filter((i) => !require('./lib/decision-restate.js').isIssueAnswered(i));
+    // BRO-9896: the same chat-first wait as the decisions below and the decision email.
+    const { ready, held } = require('./lib/owner-decision-notify.js').splitHeldApprovals(stillAsked);
+    if (held.length) {
+      console.log(`[digest] ${held.length} approval(s) not listed yet, still in the chat-first wait: ${held.map((i) => i.identifier).join(', ')}`);
+      sections.needsYou = mergeNeedsYouSections(sections.needsYou, { generatedAt: new Date().toISOString(), bannerText: '', items: [], moreCount: 0, cardUrls: [], heldCardUrls: held.map((i) => i.url).filter(Boolean) });
+    }
+    const section = buildAwaitingOwnerSection(ready);
     if (section) sections.awaitingOwner = section;
   } catch (err) {
     sections.boardWaitingUnknown = true; // Board numbers shows n/a, not 0 (BRO-5482)
@@ -1594,6 +1603,7 @@ async function main() {
 
   try {
     const linearDecisions = await linearDecisionsPromise;
+    if (linearDecisions && linearDecisions.heldCardUrls.length) console.log(`[digest] ${linearDecisions.heldCardUrls.length} new decision(s) not listed yet, still in the chat-first wait`);
     if (linearDecisions) sections.needsYou = mergeNeedsYouSections(sections.needsYou, linearDecisions);
   } catch (err) {
     sections.decisionsReadFailed = true; // BRO-8859: the owner body must say "couldn't check", never "none"

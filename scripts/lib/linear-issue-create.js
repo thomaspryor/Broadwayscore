@@ -295,14 +295,18 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
   // BRO-8930: every new owner ask (a DECISION NEEDED in the body, or a park that hands the card to the
   // owner) goes through the owner-escalation gate. Refuses by default since 2026-12-14; OWNER_ESCALATION_ENFORCE=0 only warns.
   {
-    const gate = require('./owner-escalation-gate.js').gateText(description || '', {
-      parkReason: disposition.mode === 'park' ? disposition.reason : '', source: source || 'linear-issue-create',
-    });
+    const filer = cardDedupe.inferCardSource({ title, description: description || '',
+      source: source || (process.env.GITHUB_WORKFLOW ? `workflow:${process.env.GITHUB_WORKFLOW}` : dedupeOptOut || undefined) });
     // Only an interactive session is refused: it reads the message and decides. An automated filer (a workflow,
     // the alert router) would lose the card, so it files with a warning; the owner surfaces drop the ask
     // (ownerDecisionClosedReason 'not-owners') and the picker hands it to a worker.
-    const filer = gate.refuse ? cardDedupe.inferCardSource({ title, description: description || '',
-      source: source || (process.env.GITHUB_WORKFLOW ? `workflow:${process.env.GITHUB_WORKFLOW}` : dedupeOptOut || undefined) }) : null;
+    // BRO-9896: a session is also judged, so a technical question the rules miss is refused (fails open; only an
+    // ask costs a call). An automated filer keeps the rules alone: those are all the owner surfaces apply, so
+    // "the owner is not asked" would be false for a judge-only verdict.
+    const gates = require('./owner-escalation-gate.js');
+    const gate = await (filer === 'session' ? gates.gateTextJudged : gates.gateText)(description || '', {
+      parkReason: disposition.mode === 'park' ? disposition.reason : '', source: source || 'linear-issue-create',
+    });
     if (gate.refuse && filer === 'session') {
       const err = new Error(gate.message);
       err.code = 'OWNER_ESCALATION_REFUSED';

@@ -50,7 +50,7 @@ const { createLinearIssue } = require('./lib/linear-issue-create');
 const lsr = require('./lib/linear-session-reporting');
 const { checkReportSummary } = require('./lib/report-summary-guard');
 const chg = require('./lib/claim-holder-guard');
-const { checkHiddenOwnerQuestion, promotedDecisionDescription } = require('./lib/report-owner-question-guard');
+const { checkHiddenOwnerQuestion, checkReportAskJudged, promotedDecisionDescription } = require('./lib/report-owner-question-guard');
 const { classifyPauseReport, ADVISORY_MARKER: PAUSE_GUARD_MARKER } = require('./lib/pause-report-guard');
 const { checkLinearDoneTransition } = require('./lib/linear-done-gate');
 const rootCauseClose = require('./lib/root-cause-close.js');
@@ -375,9 +375,13 @@ async function cmdReport(args, deps = {}) {
 
   // BRO-6402: refuse BEFORE the comment posts, so a retry with the block doesn't double-post.
   // deps.skipOwnerQuestionGuard: in-process machine callers (dispatch-watchdog safety net) must never exit here.
-  const hidden = deps.skipOwnerQuestionGuard ? { hidden: false } : checkHiddenOwnerQuestion({
+  let hidden = deps.skipOwnerQuestionGuard ? { hidden: false } : checkHiddenOwnerQuestion({
     status: args.status, summary: args.summary, verification: args.verification, description: issue.description,
   });
+  // BRO-9896: a new question the rules let through is read by two models before it can reach the owner.
+  if (!deps.skipOwnerQuestionGuard && !hidden.hidden && !hidden.advisory) {
+    hidden = await (deps.checkReportAskJudged || checkReportAskJudged)({ status: args.status, summary: args.summary, verification: args.verification, description: issue.description });
+  }
   if (hidden.advisory) console.error(`\n⚠️  ${hidden.advisory}\n`);
   if (hidden.hidden) {
     console.error(`\n❌ REFUSED (hidden-owner-question) — ${issue.identifier}: nothing was posted.\n\n${hidden.reason}\n`);

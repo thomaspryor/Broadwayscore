@@ -193,7 +193,8 @@ async function main(argv = process.argv.slice(2)) {
     .filter((d) => !swept.has(d.identifier) && !hasComment(d, link.emailMarker(refOf(d))));
   // BRO-6266: hold a decision already answered, one a session is working on
   // right now (a comment in the last 90 min), or one with a plain comment that
-  // may already answer it. Held cards stay on the digest and the list page.
+  // may already answer it. Held cards stay on the list page; the digest applies
+  // the same waits, for at most a day (digestHold, BRO-9896).
   // BRO-7578: the text of the cards a decision names, so a mockup canvas linked
   // there reaches the email too.
   // Named cards that are already closed are not in byId, so fetch those once (the answer page reads any state).

@@ -220,6 +220,29 @@ function gateTextUnsafe(text, { env = process.env, parkReason = '', source = '',
   return { verdict, refuse: enf, message };
 }
 
+/**
+ * BRO-9896: gateText plus the two-model judge, for the moment a session WRITES a new ask. The rules alone let
+ * BRO-9641 through ("it changes the automation that runs paid scoring jobs" read as a money call), so a technical
+ * question reached the owner's digest. The session reads the refusal and either decides, or adds an
+ * "Owner call: <category>" line, which is trusted without a model call. Visual approvals are always the owner's.
+ * Same shape as gateText; any judge failure passes the ask (fail open).
+ */
+async function gateTextJudged(text, { env = process.env, judge, source = '', log = defaultLog, ...rest } = {}) {
+  const base = gateText(text, { env, source, log, ...rest });
+  if (base.refuse || !base.verdict || !base.verdict.owner) return base;
+  try {
+    if (require('../../src/lib/owner-decision-link.js').parseVisualApproval(String(text || ''))) return base;
+    const parsed = require('./decision-card-parse.js').parseDecisionDescription(String(text || ''));
+    if (!parsed) return base;
+    const at = String(text).search(/DECISION NEEDED/i);
+    const verdict = await checkOwnerAskJudged({ ...parsed, text: String(text).slice(Math.max(0, at)) }, { env, judge });
+    if (verdict.owner) return base;
+    const enf = enforced(env);
+    try { log(`${new Date().toISOString()}\t${source || '-'}\t${verdict.code}\t${enf ? 'refused' : 'advisory'}\n`); } catch { /* best effort */ }
+    return { verdict, refuse: enf, message: refusalMessage(verdict, { advisory: !enf }) };
+  } catch { return base; }
+}
+
 function defaultLog(line) {
   const fs = require('fs');
   const path = require('path');
@@ -229,4 +252,4 @@ function defaultLog(line) {
   fs.appendFileSync(file, line);
 }
 
-module.exports = { RECURRING_PRICE_RE, checkOwnerAskJudged, gateText, OWNER_PARK_RE, checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };
+module.exports = { RECURRING_PRICE_RE, checkOwnerAskJudged, gateText, gateTextJudged, OWNER_PARK_RE, checkOwnerAsk, checkDecisionText, refusalMessage, enforced, moneyVerdict, dollarAmounts, SPEND_FLOOR_USD, CATEGORIES, CLAUDE_REASONS };

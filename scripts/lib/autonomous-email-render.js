@@ -782,6 +782,7 @@ function buildOwnerView({
   const decisionCardIds = new Set([
     ...(Array.isArray(needsYou?.items) ? needsYou.items : []),
     ...(Array.isArray(needsYou?.cardUrls) ? needsYou.cardUrls.map((url) => ({ url })) : []),
+    ...(Array.isArray(needsYou?.heldCardUrls) ? needsYou.heldCardUrls.map((url) => ({ url })) : []),
   ].map((it) => String((it && (it.title || it.url)) || '').match(/\bBRO-\d+\b/i))
     .filter(Boolean).map((m) => m[0].toUpperCase()));
   const coveredByCard = (q) => {
@@ -806,6 +807,8 @@ function buildOwnerView({
       // Hidden past the shown cap too (moreCount), or a decision card that
       // also sits In Review counts twice.
       ...(Array.isArray(needsYou?.cardUrls) ? needsYou.cardUrls : []).map((url) => ({ url })),
+      // BRO-9896: asks still in their chat-first wait are not listed under any heading.
+      ...(Array.isArray(needsYou?.heldCardUrls) ? needsYou.heldCardUrls : []).map((url) => ({ url })),
     ].filter(Boolean).map(ownerItemKey));
     const items = (Array.isArray(inReviewBacklog.items) ? inReviewBacklog.items : [])
       .filter((it) => it && !seen.has(ownerItemKey(it)));
