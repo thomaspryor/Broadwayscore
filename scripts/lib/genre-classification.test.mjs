@@ -105,3 +105,9 @@ test('settledLondonGenre tags the rows intake left as plays, and leaves plays al
   assert.equal(row('Nutcracker', 'London Coliseum', { category: 'off-broadway' }), null);
   assert.equal(row('Nutcracker', 'London Coliseum', { genre: 'comedy' }), null, 'a set genre wins');
 });
+test('the app feed carries the genre, so the app can keep events out of its play and musical lists (BRO-9738)', () => {
+  // The app mirrors belongsInLondonEvents on type + genre; most event shows are typed 'play', so
+  // without `ge` they rank as plays there. App side: BroadwayScorecard-app tests/unit/london-events.test.mjs.
+  const gen = readFileSync(join(here, '..', 'generate-mobile-data.js'), 'utf8');
+  assert.match(gen, /if \(show\.genre\) entry\.ge = show\.genre;/);
+});

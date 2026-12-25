@@ -4,6 +4,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   buildBizMobile, recoupedNote, approachingNote, belowBreakEvenNote, closingWatchNote, openShowNote, weeklyMoney,
   BIZ_MOBILE_VERSION, type BizRowOf,
@@ -46,17 +47,21 @@ test('buildBizMobile: sections in order, empty ones dropped, unknown shows dropp
     recouped: [recoup('a'), recoup('ghost')],
     approaching: [],
     closingWatch: [{ slug: 'b', avgWeeklyGross: 1, breakEven: 2, weeksBelowBreakEven: 0 } as never],
-    atRisk: [{ slug: 'b', avgWeeklyGross: 1, breakEven: 2 } as never, { slug: 'c', avgWeeklyGross: 1, breakEven: 2 } as never],
+    atRisk: [{ slug: 'b', avgWeeklyGross: 1, breakEven: 2 } as never, { slug: 'c', avgWeeklyGross: 1, breakEven: 2, closingDate: null } as never, { slug: 'd', avgWeeklyGross: 1, breakEven: 2, closingDate: '2027-01-10' } as never],
     allOpen: [{ slug: 'c', title: 'Zed', designation: 'TBD', ...capit } as never, { slug: 'a', title: 'Alpha', designation: 'Recouped', ...capit } as never],
     showOf: (slug) => (slug === 'ghost' ? null : show(slug)),
     rowOf,
   });
   assert.equal(feed.v, BIZ_MOBILE_VERSION);
   assert.equal(feed.path, '/biz');
-  assert.deepEqual(feed.sections.map((s) => s.id), ['recouped', 'closing-watch', 'at-risk', 'all-open']);
+  assert.deepEqual(feed.sections.map((s) => s.id), ['recouped', 'closing-watch', 'closing-before-recouping', 'at-risk', 'all-open']);
   assert.deepEqual(feed.sections[0].rows.map((r) => r[0]), ['a']);
-  assert.deepEqual(feed.sections[2].rows.map((r) => r[0]), ['c']);
-  assert.deepEqual(feed.sections[3].rows.map((r) => r[1]), ['A', 'C'], 'all-open sorts by title (Alpha, Zed)');
+  assert.deepEqual(feed.sections[2].rows.map((r) => r[0]), ['d'], 'an announced closing is listed apart, as on /biz');
+  assert.deepEqual(feed.sections[3].rows.map((r) => r[0]), ['c']);
+  assert.deepEqual(feed.sections[4].rows.map((r) => r[1]), ['A', 'C'], 'all-open sorts by title (Alpha, Zed)');
+  // Every section title is a heading on the web page (BRO-9571: the app said "Struggling").
+  const page = readFileSync('src/app/biz/page.tsx', 'utf8');
+  for (const sec of feed.sections) assert.match(page, new RegExp(`^\\s*${sec.title}\\s*$`, 'm'), sec.title);
   assert.equal(feed.sections[0].rows[0][2], 'img', 'the image budget counts from the top of the file');
   assert.equal(feed.sections[1].rows[0][2], null);
 });

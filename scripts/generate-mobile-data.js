@@ -227,6 +227,9 @@ const mobileShows = visibleShows.map(show => {
   // Local-only (Chicago, BRO-6760): the app keeps these out of search, related shows
   // and title matching unless the Chicago market is picked.
   if (isLocalOnlyShow(show)) entry.lo = 1;
+  // Editorial genre ('dance', 'comedy', ...; `gn` below is the quiz's tags, a different thing). The app
+  // mirrors src/lib/genre.ts belongsInLondonEvents on it (BRO-9738): most event shows are typed 'play'.
+  if (show.genre) entry.ge = show.genre;
   // City hub slug (BRO-6833, e.g. 'chicago-il'): the app's city markets filter on it, so a new
   // city needs no app-side venue list. Only launched registry cities (data/city-hubs.json) are carried.
   if (show.city && CITY_HUB_SLUGS.has(show.city)) entry.cy = show.city;
