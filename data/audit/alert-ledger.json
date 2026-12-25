@@ -21034,10 +21034,10 @@
       "title": "Cron's latest run failed (not yet stale): Commercial Weekly Orchestrator",
       "firstSeen": "2026-10-18T15:12:15.173Z",
       "incidentOpenedAt": "2026-12-14T03:02:23.827Z",
-      "lastSeen": "2026-12-24T18:10:37.036Z",
-      "lastNotifiedAt": "2026-12-24T18:10:37.036Z",
+      "lastSeen": "2026-12-25T18:11:55.807Z",
+      "lastNotifiedAt": "2026-12-25T18:11:55.807Z",
       "lastSurfacedAt": "2026-12-21T20:42:00.289Z",
-      "notifyCount": 10,
+      "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-9726"
     },
@@ -65639,6 +65639,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "silentRefires": 2
+    },
+    "cron-health-chronic:Check Cutoff Freshness": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Cron stale 3+ consecutive days: Check Cutoff Freshness",
+      "firstSeen": "2026-12-25T18:11:56.059Z",
+      "incidentOpenedAt": "2026-12-25T18:11:56.059Z",
+      "lastSeen": "2026-12-25T18:11:56.059Z",
+      "lastNotifiedAt": "2026-12-25T18:11:56.059Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9923"
     }
   }
 }
