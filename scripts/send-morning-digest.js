@@ -767,7 +767,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
       collapsed.push(require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, summaryOpts));
       // BRO-7075: Gmail cannot collapse anything, so the email body carries only
       // the verdict and four tiles; the chart and tables ride in the attachment.
-      glanceHtml = require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, { ...summaryOpts, compact: true });
+      glanceHtml = require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, { ...summaryOpts, compact: true, report: boardReport });
     } catch (err) {
       console.error(`[digest] WARN board numbers block failed: ${String(err.message).slice(0, 120)}`);
     }

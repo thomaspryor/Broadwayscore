@@ -66,6 +66,21 @@ const LIVE_LAND_REF_MS = ABANDONED_AFTER_DAYS * 24 * HOUR_MS;
 // for a day, not ABANDONED_AFTER_DAYS. BRO-8890/BRO-8237 sat In Progress with no
 // worker for 3-7 days behind refs like that.
 const NO_RUN_LIVE_MS = 24 * HOUR_MS;
+// BRO-9895: a land/ ref whose tip FAILED its Land run is offered to a worker for
+// cloud-worker-pick.js RESUME_WINDOW_MS and to nobody after that. Holding the card
+// longer only hid it: BRO-9206/9142/8322 sat 11-12 days behind refs like that.
+const FAILED_RUN_LIVE_MS = 7 * 24 * HOUR_MS;
+
+/** PURE. Did the newest Land run finish on exactly this tip without landing it? Refused or evicted, the resume picker drops both after the same week. */
+function tipRunFailed({ tip, latestRun }) {
+  return !!(latestRun && latestRun.status === 'completed' && latestRun.conclusion !== 'success' && tip && latestRun.head_sha === tip);
+}
+
+/** PURE. How long a ref in this state keeps its card held. */
+function refLiveWindowMs(r) {
+  if (r && r.noRunForTip === true) return NO_RUN_LIVE_MS;
+  return r && r.failedRunForTip === true ? FAILED_RUN_LIVE_MS : LIVE_LAND_REF_MS;
+}
 
 /**
  * Did the ref's current tip never get a Land run? One rule with the stranded-ref
@@ -191,7 +206,7 @@ function reclaimDecision({ issue, comments, landRefs, nowMs, idleMs = RECLAIM_ID
   const refs = Array.isArray(landRefs) ? landRefs : [];
   const live = refs.filter((r) => {
     const ms = Date.parse(r && r.lastActivityAt);
-    return !Number.isFinite(ms) || nowMs - ms < (r.noRunForTip === true ? NO_RUN_LIVE_MS : LIVE_LAND_REF_MS);
+    return !Number.isFinite(ms) || nowMs - ms < refLiveWindowMs(r);
   });
   if (live.length) return { action: 'skip', reason: 'live-land-ref' };
   const reclaims = reclaimCount(list);
@@ -216,7 +231,7 @@ function buildReclaimComment({ action, reclaims, staleRefs, idleHours, priorStat
       : `This card sat ${priorState || 'In Progress'} with no Linear activity for ${idleHours}h and no live land/ branch, so the session that claimed it is presumed dead.`,
   ];
   if (staleRefs && staleRefs.length) {
-    lines.push(`Land branches older than ${ABANDONED_AFTER_DAYS} days still name it (not landed, nothing retries them): ${staleRefs.join(', ')}.`);
+    lines.push(`Unlanded land branches still name it and nothing retries them now: ${staleRefs.join(', ')}. The work may be nearly done there: read why the last Land run refused it and resume from that branch before starting over.`);
   }
   if (staleBlocked) {
     lines.push(`Its latest session report says it is blocked and nothing has touched it for ${idleHours}h, so it goes to Backlog instead of Todo: a worker would hit the same blocker. Read the blocked report above; to resume, fix the blocker and comment on the card (a person's comment brings it back to the board).`);
@@ -230,7 +245,7 @@ function buildReclaimComment({ action, reclaims, staleRefs, idleHours, priorStat
 }
 
 module.exports = {
-  latestSessionReportStatus, RECLAIM_IDLE_MS, LIVE_LAND_REF_MS, NO_RUN_LIVE_MS, tipNeverRan, MAX_RECLAIMS, STALE_BLOCKED_MS, MAX_PER_RUN, COMMENT_CAP, RECLAIM_MARKER,
+  latestSessionReportStatus, RECLAIM_IDLE_MS, LIVE_LAND_REF_MS, NO_RUN_LIVE_MS, FAILED_RUN_LIVE_MS, tipNeverRan, tipRunFailed, MAX_RECLAIMS, STALE_BLOCKED_MS, MAX_PER_RUN, COMMENT_CAP, RECLAIM_MARKER,
   DISPATCH_BLOCKED_WINDOW_MS, OWNER_CARD_RE, NO_RECLAIM_RE, isDispatchTimeBlocked,
   reclaimListSkipReason, findReclaimCandidates, reclaimDecision, buildReclaimComment,
 };

@@ -247,9 +247,10 @@ const IOS_APP_CARD_RE = /^\W*(?:From the inbox:\s*)?iOS\b(?!\s+Safari)/i;
 // Also the reclaim sweep's note (linear-reclaim-abandoned.js RECLAIM_MARKER) and
 // the Codex runner's hand-backs (scripts/codex/daily-runner.js), BRO-5360, and the
 // claim trace linear-session.js claim posts (buildClaimComment), BRO-6092, and the
-// "Filed again on" note a repeat filing leaves on its open twin (BRO-8158).
+// "Filed again on" note a repeat filing leaves on its open twin (BRO-8158), and the
+// stuck-card closer's notes (BRO-9895: its bounce read as a person and lifted holds).
 const { isFilerRefreshComment } = require('./filer-refresh-marker.js');
-const MACHINE_COMMENT_RE = /^(?:Dispatched (?:[0-9a-f]+ )?to |Claimed by |Auto-corrected |Auto-reset |\*\*Re-arm \(auto\b|RECLAIMED-ABANDONED:|STALL-NUDGE:|SILENT-DISPATCH:|LAND-FAILED-UNSEEN:|Headless worker ended without its own session report|<!-- codex-runner|## Codex runner\b|Filed again on |recurrence-detector-status:)/i;
+const MACHINE_COMMENT_RE = /^(?:Dispatched (?:[0-9a-f]+ )?to |Claimed by |Auto-corrected |Auto-reset |\*\*Re-arm \(auto\b|RECLAIMED-ABANDONED:|STALL-NUDGE:|SILENT-DISPATCH:|LAND-FAILED-UNSEEN:|Headless worker ended without its own session report|<!-- codex-runner|## Codex runner\b|Filed again on |recurrence-detector-status:|(?:BOUNCED|AUTO-CLOSED) by stuck-card-closer|closer-sweep-refused\b)/i;
 // The reclaim sweep's note when it sends a card to Backlog, not Todo, after
 // MAX_RECLAIMS: "Someone should read the history before it is retried."
 const RECLAIM_TO_BACKLOG_RE = /^RECLAIMED-ABANDONED:[\s\S]*goes to Backlog instead of Todo/;

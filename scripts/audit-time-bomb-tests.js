@@ -109,23 +109,11 @@
  * nested in describe()/t.test() are not supported, because the failing parent
  * is reported separately — exempt the file instead.
  *
- * KNOWN LIMITATION — filesystem mtime is NOT shifted.
- * clock-shift.mjs moves Date.now() inside the process; it cannot move the
- * filesystem clock. Code measuring freshness as
- * `Date.now() - fs.statSync(p).mtimeMs` therefore sees every file as SHIFT_DAYS
- * old under the shifted run and reports "expired" — a false positive, because in
- * production both readings come from the same real clock. Confirmed instances:
- *   scripts/lib/ttl-cache.js:52                   Date.now() - stat.mtimeMs > ttlMs
- *   scripts/lib/infra-gate-registration-check.js  checkGuardHeartbeat via statSync
- *   scripts/validate-added-review-ownership.js:173  MERGE_HEAD staleness check
- *     (variant: the test writes a shim-backdated mtime, then execSync spawns
- *     the CLI as a separate node process with no clock-shift preload of its
- *     own — that child's real Date.now() vs the artificially-future on-disk
- *     mtime goes negative instead of stale. See the timebomb-audit-exempt
- *     marker in tests/unit/validate-added-review-ownership.test.mjs.)
- * The better long-term fix is to give those an injectable clock (the way
- * detectCWVAnomalies now takes `today`) so they can be tested honestly, rather
- * than exempting their tests forever.
+ * FILE TIMES (BRO-9895). Shifting only Date makes every file look N days old, which
+ * reads as a time bomb but is not one. Each candidate therefore runs again with file
+ * times moved too (clock-shift.mjs) and is reported only if it still fails; the ones
+ * that pass are listed as "file times only", never dropped in silence. A test that
+ * compares its own clock with a spawned child's still needs the marker above.
  */
 
 const { spawnSync } = require('child_process');
@@ -332,7 +320,7 @@ function exemptionReason(file, name, exemptFiles, exemptTests) {
  * identical before/after failing-set-diff technique) — this function owns
  * only the spawn (clock-shift env/preload) and result plumbing.
  */
-function runSuite(command, baseArgs, files, shiftDays) {
+function runSuite(command, baseArgs, files, shiftDays, { fileTimes = false } = {}) {
   const args = [...baseArgs];
   if (shiftDays) args.push('--import', PRELOAD);
   args.push('--test', '--test-reporter=tap', ...files);
@@ -347,6 +335,7 @@ function runSuite(command, baseArgs, files, shiftDays) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   env.BSC_CLOCK_SHIFT_DAYS = String(shiftDays || 0);
+  env.BSC_CLOCK_SHIFT_FILES = fileTimes ? '1' : '0';
   // Matches test.yml: keeps unit fixtures out of the committed prod
   // stage-latency telemetry.
   env.BSC_STAGE_LATENCY_MUTE = '1';
@@ -365,6 +354,15 @@ function runSuite(command, baseArgs, files, shiftDays) {
 
   const { failures, totals, sawTap, unlocated } = parseTapOutput(res.stdout || '', REPO_ROOT);
   return { failures, totals, status: res.status, sawTap, unlocated };
+}
+
+/**
+ * PURE. Candidates that also failed the second shifted run (file times moved too).
+ * If that run did not finish, every candidate is kept: never drop a finding on no evidence.
+ */
+function keepConfirmed(candidates, second) {
+  if (!second || !second.sawTap || second.status === null || !second.totals || second.totals.tests == null) return candidates;
+  return candidates.filter((c) => second.failures.has(c.key));
 }
 
 async function main() {
@@ -409,6 +407,7 @@ async function main() {
   const results = [];
   const exempted = [];
   const bombs = [];
+  const fileTimesOnly = [];
   for (const s of suites) {
     if (!opts.json) console.log(`\n  [${s.key}] baseline run (current clock)...`);
     const base = runSuite(s.command, s.baseArgs, s.files, 0);
@@ -443,6 +442,7 @@ async function main() {
     results.push({ suite: s.key, label: s.label, base, shifted });
 
     if (suiteProblems.length === 0) {
+      const candidates = [];
       for (const [key, { file, name }] of shifted.failures) {
         if (base.failures.has(key)) continue;
         const exemptReason = exemptionReason(file, name, exemptFiles, exemptTests);
@@ -450,7 +450,15 @@ async function main() {
           exempted.push({ suite: s.key, file, name, reason: exemptReason });
           continue;
         }
-        bombs.push({ suite: s.key, file, name });
+        candidates.push({ key, suite: s.key, file, name });
+      }
+      if (candidates.length) {
+        // An unlocated failure has no file of its own: re-run the whole suite for it.
+        const files = candidates.every((c) => s.files.includes(c.file)) ? [...new Set(candidates.map((c) => c.file))] : s.files;
+        if (!opts.json) console.log(`  [${s.key}] ${candidates.length} candidate(s), confirming with file times moved too...`);
+        const kept = keepConfirmed(candidates, runSuite(s.command, s.baseArgs, files, opts.days, { fileTimes: true }));
+        fileTimesOnly.push(...candidates.filter((c) => !kept.includes(c)).map(({ suite, file, name }) => ({ suite, file, name })));
+        bombs.push(...kept.map(({ suite, file, name }) => ({ suite, file, name })));
       }
     }
   }
@@ -491,6 +499,7 @@ async function main() {
       },
     })),
     exempted,
+    fileTimesOnly,
     timeBombs: bombs,
   };
 
@@ -507,6 +516,7 @@ async function main() {
       );
     }
     if (exempted.length) console.log(`(${exempted.length} exempted across all suites)`);
+    for (const b of fileTimesOnly) console.log(`  file times only, not reported: [${b.suite}] ${b.file} — ${b.name}`);
     if (totalUnlocated) {
       console.log(
         `\n  note: ${totalUnlocated} failure(s) across all suites had no location: line,\n` +
@@ -592,7 +602,7 @@ async function main() {
 
 // Exported for tests/unit/audit-time-bomb-test-exemption.test.mjs; main() only
 // runs when invoked as a CLI (requiring it only resolves the tsx path).
-module.exports = { readExemptFiles, readExemptTests, exemptionReason, EXEMPT_MARKER, EXEMPT_TEST_MARKER };
+module.exports = { readExemptFiles, readExemptTests, exemptionReason, keepConfirmed, EXEMPT_MARKER, EXEMPT_TEST_MARKER };
 
 if (require.main === module) {
   main().catch((err) => {

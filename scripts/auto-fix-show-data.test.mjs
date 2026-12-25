@@ -413,7 +413,7 @@ test('daily targets include a not-closed tour that cannot inherit a synopsis', (
     { id: 'child-cannot-inherit', status: 'upcoming', category: 'tour', tourOf: 'parent-without-synopsis' },
   ];
   assert.deepEqual(selectDailyTargets(shows).map(s => s.id), ['open-show', 'standalone-upcoming', 'standalone-open', 'child-cannot-inherit']);
-  assert.deepEqual(selectDailyTargets(shows).filter(isSynopsisOnlyTarget).map(s => s.id), ['standalone-upcoming', 'child-cannot-inherit'],
+  assert.deepEqual(selectDailyTargets(shows).filter((s) => isSynopsisOnlyTarget(s)).map(s => s.id), ['standalone-upcoming', 'child-cannot-inherit'],
     'an upcoming tour gets only the synopsis step, never creative team / tickets / images');
 });
 
@@ -640,7 +640,7 @@ test('daily targets include a not-yet-open show opening within the lookahead (sy
   ];
   const ids = selectDailyTargets(shows, now).map(s => s.id);
   assert.deepEqual(ids, ['ob-soon', 'we-announced-soon']);
-  assert.ok(selectDailyTargets(shows, now).every(isSynopsisOnlyTarget), 'not-yet-open shows get only the synopsis step');
+  assert.ok(selectDailyTargets(shows, now).every(s => isSynopsisOnlyTarget(s, now)), 'not-yet-open shows get only the synopsis step');
   // Everything the checker would flag within its window is inside the lookahead.
   for (const s of shows.filter(s => s.openingDate && isPlaceholderSynopsis(s.synopsis) && Date.parse(s.openingDate) - now <= 2 * 86400000)) {
     assert.ok(ids.includes(s.id), `${s.id} would alert without being tried`);

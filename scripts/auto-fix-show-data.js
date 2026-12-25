@@ -919,8 +919,8 @@ function prioritizeDailyTargets(targets) {
  * --show): tours have their own art pipeline, and the LLM creative-team path
  * would credit a tour with another production's director.
  */
-function isSynopsisOnlyTarget(show) {
-  return (isTourShow(show) || isOpeningSoon(show)) && !isOpenOrPreviews(show) && show.status !== 'closed';
+function isSynopsisOnlyTarget(show, now = Date.now()) {
+  return (isTourShow(show) || isOpeningSoon(show, now)) && !isOpenOrPreviews(show) && show.status !== 'closed';
 }
 
 /** Ids of a --show= list. Empty entries ("a,,b") are dropped; an all-empty list targets nothing, never everything. */

@@ -177,6 +177,9 @@ async function fetchAwaitingCheck({ graphql, now = new Date(), days = DAYS, team
   return { ...summarizeAwaitingCheck(issues, { now, days, lastRecheckStatusById: require('./board-categories.js').readRecheckLedgerStatuses(), earlyHeldIds: require('./board-categories.js').readEarlyHeldCardIds(null, now.getTime()) }), truncated: true };
 }
 
+// BRO-9895: fewer than this many cards net a day is a pile that is not moving (board-health-summary.js
+// FLAT_PER_DAY). The email said a green "Keeping up" while 251 cards left and 251 arrived.
+const FLAT_PER_DAY = 2;
 const sum = (rows, k) => rows.reduce((a, r) => a + r[k], 0);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -208,7 +211,8 @@ function boardVerdict(m, daily, { partial = false } = {}) {
     : `, so the open pile is about ${Math.abs(net)} ${net < 0 ? 'smaller' : 'bigger'}`;
   const sentence = `Over the last 7 days ${closedText} and ${added} were added${pile}${open === null ? '' : ` (${open} open now)`}.`;
   if (partial) return { tone: null, headline: 'Partial numbers today', sentence: `${sentence} Linear did not return every card, so these are minimums.` };
-  if (net <= 0) return { tone: 'good', headline: 'Keeping up', sentence };
+  if (net <= -FLAT_PER_DAY * DAYS) return { tone: 'good', headline: 'The pile is shrinking', sentence };
+  if (net <= 0) return { tone: 'steady', headline: net < 0 ? 'Barely shrinking' : 'Holding steady, not shrinking', sentence };
   // BRO-7595: name the shipped-but-unproven fixes so the owner can tell them from real backlog.
   const a = m.awaitingCheck && !m.awaitingCheck.truncated ? m.awaitingCheck : null;
   if (!a) return { tone: 'warn', headline: 'Falling behind', sentence };
@@ -305,8 +309,48 @@ function tilesFor(m, { startedIdle = null, compact = false } = {}) {
   ];
 }
 
+// BRO-9895: the owner asked (2026-12-25) for the email to say where every open card is, because most
+// statuses are fine to sit in. Every CATEGORIES key sits in exactly one row (a test pins it), so the
+// rows add up to the open total. `ok` rows need nothing; the others are cards that should be moving.
+const PLACES = [
+  { ok: true, title: 'Waiting for a check date', note: 'Mostly fixes already live. Each one is tested around its date and closed if it passes.', keys: ['dated-future', 'dated-past'] },
+  { ok: true, title: 'With a worker, or in line for one', note: 'Being worked on now, or queued. Some wait a few days for their turn.', keys: ['being-worked', 'ready', 'cooling-off', 'scheduled', 'codex-bounced'] },
+  { ok: true, title: 'Automatic alerts and logs', note: 'Most close once the problem clears.', keys: ['parked-automatic'] },
+  { ok: true, title: 'On hold on purpose', note: 'Waiting for something else first, such as another card or the Mac Studio.', keys: ['paused', 'parked-other', 'mac-lane'] },
+  { ok: true, title: 'Waiting on your answer', note: 'Asked at the top of this email.', keys: ['waiting-owner'] },
+  { ok: false, title: 'Went quiet', note: 'A worker started, then nothing for 2+ days. A daily sweep closes these or sends them back.', keys: ['started-idle'] },
+  { ok: false, title: 'Failed the test on its date', note: 'The fix needs another look.', keys: ['dated-past-failed'] },
+  { ok: false, title: 'Needs an account, a password or money', note: 'Parked until that exists.', keys: ['parked-real-block'] },
+  { ok: false, title: 'Not ready for a worker', note: 'Missing a test, a reason or a clear question. Cleanup jobs work through these slowly.', keys: ['needs-safe-check', 'parked-no-reason', 'parked-prose-wait', 'parked-owner-wording', 'owner-question-unclear', 'owner-gated-no-question', 'other'] },
+];
+
+/** PURE. Categorized board -> [{ ok, title, note, count }], empty rows dropped; unknown categories get their own row. */
+function cardPlaces(report) {
+  const left = new Map(((report && report.categories) || []).map((c) => [c.key, c.exclusive || 0]));
+  const rows = PLACES.map(({ keys, ...p }) => ({ ...p, count: keys.reduce((a, k) => { const n = left.get(k) || 0; left.delete(k); return a + n; }, 0) }));
+  const lost = [...left.values()].reduce((a, n) => a + n, 0);
+  if (lost) rows.push({ ok: false, title: 'Not sorted yet', note: 'A new kind of card with no place here.', count: lost });
+  return rows.filter((r) => r.count > 0);
+}
+
+/** "Where the 318 open cards are": what is fine to leave, then what should be moving. '' without a board. */
+function renderCardPlacesHtml(report, esc = (s) => String(s)) {
+  const rows = cardPlaces(report);
+  if (!rows.length) return '';
+  const part = (ok, title, bg) => {
+    const mine = rows.filter((r) => r.ok === ok);
+    if (!mine.length) return '';
+    const cell = `background-color:${bg};padding:7px 12px;font-size:13px;font-weight:700;color:${INK};`;
+    return `<tr><td style="${cell}">${title}</td><td style="${cell}text-align:right;">${sum(mine, 'count')}</td></tr>`
+      + mine.map((r) => `<tr><td style="padding:7px 8px 7px 12px;border-bottom:1px solid #ecece7;"><div style="font-size:13px;color:${INK};">${esc(r.title)}</div><div style="font-size:12px;color:${MUTED};line-height:1.35;">${esc(r.note)}</div></td>`
+        + `<td style="width:44px;padding:7px 12px 7px 0;font-size:15px;font-weight:700;color:${INK};text-align:right;vertical-align:top;white-space:nowrap;border-bottom:1px solid #ecece7;">${r.count}</td></tr>`).join('');
+  };
+  return `<p style="font-size:14px;font-weight:700;color:${INK};margin:16px 0 6px;">Where the ${sum(rows, 'count')} open cards are</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${part(true, 'Where they should be', '#e8f6e8')}${part(false, 'Not moving', '#fdf3dc')}</table>`;
+}
+
 /** The owner-facing block. `daily` is fetchDailyFlow's days or null. */
-function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Date(), partial = false, startedIdle = null, compact = false } = {}) {
+function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Date(), partial = false, startedIdle = null, compact = false, report = null } = {}) {
   const v = boardVerdict(m, daily, { partial });
   const tone = v.tone === 'good'
     ? { bg: '#e8f6e8', dot: '#0ca30c', icon: '&#10003;' }
@@ -323,6 +367,7 @@ function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Da
 <div style="font-size:13px;color:${INK};margin-top:4px;">${esc(v.sentence)}</div></div>
 ${!compact && Array.isArray(daily) && daily.length ? renderChart(daily, esc, { now }) : ''}
 ${tiles}
+${compact ? renderCardPlacesHtml(report, esc) : ''}
 </div>`;
 }
 
@@ -381,5 +426,5 @@ ${rows}
 }
 
 module.exports = {
-  DAILY_FLOW_QUERY, localDay, dayKeys, bucketDailyFlow, fetchDailyFlow, summarizeAwaitingCheck, fetchAwaitingCheck, AWAITING_CHECK_QUERY, OVERDUE_CHECK_LIMIT, boardVerdict, tilesFor, renderBoardSummaryHtml, renderBoardCategoriesHtml,
+  DAILY_FLOW_QUERY, localDay, dayKeys, bucketDailyFlow, fetchDailyFlow, summarizeAwaitingCheck, fetchAwaitingCheck, AWAITING_CHECK_QUERY, OVERDUE_CHECK_LIMIT, boardVerdict, tilesFor, PLACES, cardPlaces, renderCardPlacesHtml, renderBoardSummaryHtml, renderBoardCategoriesHtml,
 };

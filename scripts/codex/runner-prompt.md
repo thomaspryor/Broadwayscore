@@ -50,7 +50,9 @@ The card's check on fresh main before you started:
 {{EXTRA}}
 
 Finish with a short report: what was wrong, what you changed (files), the checklist a-e answers, the exact commands you ran with pass/fail, and anything you were unsure about. Then, on lines of their own:
-- `CLASS-GUARD: <path>` (or `NO-CLASS-GUARD: <reason>`) and `COUSINS: <what the repo-wide search found and fixed>`
+- `ROOT-CAUSE: <why the defect was possible>`, `CLASS-GUARD: <path>` (or `NO-CLASS-GUARD: <reason>`), `RED-THEN-GREEN: <the guard failed with the fix reverted and passed with it, with the counts>` and `COUSINS: <what the repo-wide search found and fixed>`. A spot fix with no wider cause says `NO-ROOT-CAUSE: <reason>` instead of the first three.
+- `EFFECT: <the count on real data> <before> -> <after>, measured by `<command>`` (or `NO-EFFECT-CHECK: <reason>`). Without these lines the card cannot close, even with the fix landed. Write only what you ran and saw.
+- `INBOX-RESOLUTION: <fixed, or false alarm, and why>` when the card came from the inbox review. Omit it otherwise.
 - `REMAINING: <item>` for each card item you could not do from here (or `REMAINING: none`).
 - `ENVIRONMENT-BLOCKED: <what and the exact error>` only if this environment stopped you from making the change at all (a sandbox or guard denial, a missing file or tool), so you left no diff. Omit it otherwise.
 

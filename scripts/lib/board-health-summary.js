@@ -215,7 +215,8 @@ function renderOwnerHtml(h, esc = (s) => String(s)) {
   const INK = '#1a1a19';
   const MUTED = '#6b6b66';
   const tone = h.trend === 'shrinking' && !h.cancelShrink ? '#e8f6e8' : h.trend === 'growing' ? '#fdf3dc' : h.trend === 'flat' ? '#fdf3dc' : '#f4f4f1';
-  const [first, ...rest] = h.sentences;
+  // BRO-9895: the digest lists where every card is (board-summary.js cardPlaces); this sentence repeated it with other groupings.
+  const [first, ...rest] = h.sentences.filter((x) => !x.startsWith('Where the open cards are:'));
   const items = rest.map((x) => `<li style="margin:0 0 6px;">${esc(x)}</li>`).join('');
   return `<div style="margin:0 0 18px;">
 <p style="font-size:15px;font-weight:700;color:${INK};margin:0 0 8px;">The cards, honestly</p>

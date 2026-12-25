@@ -79,7 +79,7 @@ function lastActivityAt({ ref, sha }) {
  */
 function landRefState({ ref, sha }, nowMs = Date.now()) {
   try {
-    const { tipNeverRan } = require('./lib/linear-reclaim-abandoned.js');
+    const { tipNeverRan, tipRunFailed } = require('./lib/linear-reclaim-abandoned.js');
     const run = (gh([`repos/${repo}/actions/workflows/land.yml/runs?branch=${encodeURIComponent(ref)}&per_page=1`]).workflow_runs || [])[0];
     const commit = gh([`repos/${repo}/commits/${sha}`]);
     const committedAt = commit && commit.commit && commit.commit.committer && commit.commit.committer.date;
@@ -99,6 +99,8 @@ function landRefState({ ref, sha }, nowMs = Date.now()) {
     return {
       lastActivityAt: dates.length ? dates.sort((a, b) => Date.parse(b) - Date.parse(a))[0] : null,
       noRunForTip,
+      // A dispatched Land run lists under main: while one is live the failed tip may be landing after all.
+      failedRunForTip: tipRunFailed({ tip: sha, latestRun: run || null }) && !dispatchInFlightOnce(),
     };
   } catch (err) {
     console.log(`::warning::${ref}: age unknown (${String(err.message).split('\n')[0]}); treated as live`);

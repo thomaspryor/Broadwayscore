@@ -48,6 +48,14 @@ async function closeCardAfterPass({ identifier, cmd, sha = null, runUrl = null, 
   // First exit code wins: linear-brain wraps its update body in a catch that
   // calls process.exit(2), so a refusal (exit 5) would otherwise surface as 2.
   let firstCode = null;
+  // BRO-9895: keep the gate's verdict name, so the ledger says why a passing card stayed open.
+  let refusal = null;
+  const realError = console.error;
+  console.error = (...a) => {
+    const m = refusal === null && /REFUSED \(([^)]+)\)/.exec(a.map(String).join(' '));
+    if (m) refusal = m[1];
+    realError.apply(console, a);
+  };
   process.exit = (code) => {
     if (firstCode === null) firstCode = code == null ? 0 : code;
     throw new ExitTrap(firstCode);
@@ -70,10 +78,11 @@ async function closeCardAfterPass({ identifier, cmd, sha = null, runUrl = null, 
     return { closed: true, exitCode: 0, error: null, comment };
   } catch (err) {
     if (err instanceof ExitTrap) {
-      return { closed: err.exitCode === 0, exitCode: err.exitCode, error: err.exitCode === 0 ? null : `linear-brain update exited ${err.exitCode}`, comment };
+      return { closed: err.exitCode === 0, exitCode: err.exitCode, error: err.exitCode === 0 ? null : `linear-brain update exited ${err.exitCode}${refusal ? ` (${refusal})` : ''}`, comment };
     }
     return { closed: false, exitCode: null, error: String((err && err.message) || err).slice(0, 200), comment };
   } finally {
+    console.error = realError;
     process.exit = realExit;
   }
 }

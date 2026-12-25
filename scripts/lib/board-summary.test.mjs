@@ -36,10 +36,13 @@ test('bucketDailyFlow: buckets by New York date; closed = completed or canceled;
 
 const model = (over = {}) => ({ ...buildBoardNumbers({ data: {}, waiting: 1, stuck: 3 }), open: { total: 534, rows: [] }, ...over });
 
-test('boardVerdict: closing at least as many as added is "Keeping up"; otherwise "Falling behind", with the pile change', () => {
+test('boardVerdict: a flat pile is never green (BRO-9895); only a real drop is; more added than closed is "Falling behind"', () => {
+  const flat = boardVerdict(model(), [{ day: 'd', added: 251, closed: 251 }]);
+  assert.equal(flat.tone, 'steady');
+  assert.equal(flat.headline, 'Holding steady, not shrinking');
+  assert.equal(boardVerdict(model(), [{ day: 'd', added: 100, closed: 114 }]).tone, 'good');
   const up = boardVerdict(model(), [{ day: 'd', added: 579, closed: 587 }]);
-  assert.equal(up.tone, 'good');
-  assert.equal(up.headline, 'Keeping up');
+  assert.equal(up.tone, 'steady');
   assert.match(up.sentence, /587 cards were closed and 579 were added, so the open pile is about 8 smaller \(534 open now\)\./);
   const down = boardVerdict(model(), [{ day: 'd', added: 120, closed: 100 }]);
   assert.equal(down.tone, 'warn');
@@ -278,7 +281,7 @@ test('BRO-7595: growth made only of waiting fixes is a middle tone, never green;
   assert.equal(realGrowth.headline, 'Falling behind');
   assert.equal(boardVerdict(m(null), daily).headline, 'Falling behind', 'no awaiting data: unchanged verdict');
   assert.equal(boardVerdict(m({ waiting: 60, overdue: 0, waitingAddedInWindow: 40, truncated: true }), daily).tone, 'warn', 'a truncated read is not trusted');
-  assert.equal(boardVerdict(m({ waiting: 60, overdue: 0, waitingAddedInWindow: 40 }), [{ day: 'd', added: 5, closed: 9 }]).tone, 'good');
+  assert.equal(boardVerdict(m({ waiting: 60, overdue: 0, waitingAddedInWindow: 40 }), [{ day: 'd', added: 5, closed: 25 }]).tone, 'good');
   const html = renderBoardSummaryHtml(m({ waiting: 60, overdue: 3, waitingAddedInWindow: 40, truncated: false }), [{ ...daily[0], day: '2026-10-23' }]);
   assert.match(html, /#e8f0fa/);
 });
@@ -346,4 +349,21 @@ test('BRO-8611: a past-date card whose hand-off the recheck held (quiet window n
   assert.deepEqual([...ids], ['BRO-1']);
   assert.deepEqual(summarizeAwaitingCheck([paused('2026-10-20')], { now: NOW, earlyHeldIds: ids }), { waiting: 1, overdue: 0, parkedPastDate: 0, handedOffPastDate: 0, waitingAddedInWindow: 0 });
   assert.equal(summarizeAwaitingCheck([paused('2026-10-20')], { now: NOW }).overdue, 1);
+});
+
+test('BRO-9895: every category has exactly one place in the email list, and the rows add up to the open total', () => {
+  const { CATEGORIES } = require('./board-categories.js');
+  const { PLACES, cardPlaces, renderCardPlacesHtml, renderBoardSummaryHtml } = require('./board-summary.js');
+  assert.deepEqual(PLACES.flatMap((p) => p.keys).sort(), CATEGORIES.map((c) => c.key).sort());
+  const report = { categories: CATEGORIES.map((c, i) => ({ key: c.key, exclusive: i })) };
+  const open = CATEGORIES.reduce((a, c, i) => a + i, 0);
+  assert.equal(cardPlaces(report).reduce((a, r) => a + r.count, 0), open);
+  assert.equal(cardPlaces({ categories: [...report.categories, { key: 'brand-new', exclusive: 4 }] }).at(-1).count, 4);
+  assert.match(renderCardPlacesHtml(report), new RegExp(`Where the ${open} open cards are`));
+  assert.equal(renderCardPlacesHtml(null), '');
+  // Zero rows are left out, and the list is in the email body (compact), not repeated above the full table.
+  const one = { categories: [{ key: 'dated-future', exclusive: 7 }, { key: 'started-idle', exclusive: 0 }] };
+  assert.doesNotMatch(renderCardPlacesHtml(one), /Went quiet|Not moving/);
+  assert.match(renderBoardSummaryHtml(model(), null, undefined, { compact: true, report: one }), /Waiting for a check date/);
+  assert.doesNotMatch(renderBoardSummaryHtml(model(), null, undefined, { report: one }), /Where the/);
 });

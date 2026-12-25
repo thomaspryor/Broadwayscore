@@ -25,7 +25,17 @@
  * detonates: any test that passes at +0d and fails at +Nd is time-dependent by
  * construction. Fix by making the stamp relative to run time
  * (`daysAgoISO(1)`), not by widening the assertion.
+ *
+ * FILE TIMES (BRO-9895), opt-in with BSC_CLOCK_SHIFT_FILES=1. Files are stamped by the
+ * real system clock, so shifting Date alone makes every file look N days old here, and
+ * every mtime a test computes from Date.now() land N days in the future for the bash or
+ * git child reading it. 9 of the 10 "time bombs" filed on 2026-12-24 were only that.
+ * With it on, a stat reads N days later and a utimes writes N days earlier, so files and
+ * clock agree; audit-time-bomb-tests.js uses it to confirm what the plain run found.
  */
+
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 
 /**
  * The real system clock, immune to already running inside a process this
@@ -68,4 +78,43 @@ if (Number.isFinite(SHIFT_DAYS) && SHIFT_DAYS !== 0) {
 
   Object.defineProperty(ShiftedDate, 'name', { value: 'Date' });
   globalThis.Date = ShiftedDate;
+  if (process.env.BSC_CLOCK_SHIFT_FILES === '1') shiftFileTimes(SHIFT_MS, RealDate);
+}
+
+/** Stats read SHIFT_MS later, utimes writes SHIFT_MS earlier, for fs, its callbacks and fs.promises. */
+function shiftFileTimes(shiftMs, RealDate) {
+  const later = (st) => {
+    if (!st || typeof st !== 'object') return st;
+    const big = typeof st.mtimeMs === 'bigint';
+    for (const k of ['atime', 'mtime', 'ctime', 'birthtime']) {
+      const ms = st[`${k}Ms`];
+      if (ms === undefined) continue;
+      const v = big ? ms + BigInt(shiftMs) : ms + shiftMs;
+      Object.defineProperty(st, `${k}Ms`, { value: v, writable: true, enumerable: true, configurable: true });
+      Object.defineProperty(st, k, { value: new globalThis.Date(Number(v)), writable: true, enumerable: true, configurable: true });
+      if (st[`${k}Ns`] !== undefined) st[`${k}Ns`] += BigInt(shiftMs) * 1000000n;
+    }
+    return st;
+  };
+  // Numbers and numeric strings are seconds; anything else is a Date.
+  const earlier = (t) => (t instanceof RealDate ? new RealDate(t.getTime() - shiftMs) : Number(t) - shiftMs / 1000);
+  for (const api of [fs, fs.promises]) {
+    for (const name of ['stat', 'lstat', 'fstat', 'statSync', 'lstatSync', 'fstatSync']) {
+      const real = api[name];
+      if (typeof real !== 'function') continue;
+      if (api === fs.promises) api[name] = async (...a) => later(await real.apply(api, a));
+      else if (name.endsWith('Sync')) api[name] = (...a) => later(real.apply(api, a));
+      else {
+        api[name] = (...a) => {
+          const cb = a.pop();
+          return real.call(api, ...a, (err, st) => cb(err, later(st)));
+        };
+      }
+    }
+    for (const name of ['utimes', 'lutimes', 'futimes', 'utimesSync', 'lutimesSync', 'futimesSync']) {
+      const real = api[name];
+      if (typeof real === 'function') api[name] = (p, atime, mtime, ...rest) => real.call(api, p, earlier(atime), earlier(mtime), ...rest);
+    }
+  }
+  syncBuiltinESMExports();
 }
