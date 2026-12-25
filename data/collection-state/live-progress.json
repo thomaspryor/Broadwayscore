@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-25T18:11:27.712Z",
-  "processed": 33,
-  "failed": 11,
-  "successRate": "75.0%",
+  "updatedAt": "2026-12-25T18:13:54.632Z",
+  "processed": 103,
+  "failed": 47,
+  "successRate": "68.7%",
   "tierBreakdown": {
-    "playwright": 20,
+    "playwright": 54,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 4,
+    "scrapingdog": 19,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 4,
-    "archive": 8
+    "brightdata": 7,
+    "archiveToday": 1,
+    "archive": 21
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 4,
   "recentActivity": [
     {
       "t": "2026-12-25T17:58:08.136Z",
@@ -25,11 +25,23 @@
     {
       "t": "2026-12-25T18:01:48.610Z",
       "event": "bb-session",
-      "session": "d9398e87",
-      "url": "https://www.nytimes.com/2022/04/19/theater/punchdrunk-burnt-city-troy"
+      "session": "ae9d8d1d",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     },
     {
-      "t": "2026-12-25T18:01:48.904Z",
+      "t": "2026-12-25T18:02:07.787Z",
+      "event": "bb-session",
+      "session": "75ca267c",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-25T18:04:31.767Z",
+      "event": "bb-session",
+      "session": "15fea499",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-25T18:04:32.729Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
