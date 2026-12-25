@@ -627,6 +627,17 @@ const WP_API_CONFIG = {
     pageConfirmAll: true,
     keepCensus: true,
   },
+  // OpeningNight.Online (BRO-9900): no entry, so it was SERP-only (skipped by the opening-window runs) and the
+  // aggregator-gap sweep found Kate, Allie and the '86 Mets, Inter Alia and Rowling In It days later. The site mixes
+  // press releases and music in one feed; categories 28 Theater, 31 Off Broadway, 590 Broadway, 609 Musical Theater
+  // hold the stage reviews. Titles are the bare show title ("Rowling In It: Villain In Progress"), so no review word
+  // to filter on: every match is checked on the page.
+  openingnight: {
+    apiBase: 'https://openingnight.online/wp-json/wp/v2/posts',
+    params: 'categories=28,31,590,609&per_page=50&orderby=date&order=desc&_fields=link,date,title',
+    reviewsOnly: true,
+    pageConfirmAll: true,
+  },
   // Chicago Tribune: WP REST API, category 135 = Theater (confirmed 9000+ posts)
   chicagotribune: {
     apiBase: 'https://www.chicagotribune.com/wp-json/wp/v2/posts',

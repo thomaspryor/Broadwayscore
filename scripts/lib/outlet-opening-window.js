@@ -51,7 +51,9 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Spring Awakening (opened 2026-12-13, posted 12-17 10:02 UTC): the 10:37 and 13:05 window runs read the NYT feed with the
 // review in it, but the show had left the 3-day pool, and the sweep filed it at 15:08. Same class: The Lives of Others
 // (+4d), Blue Man Group (+6d), Now You See Me Live (+7d).
-const LATE_PUBLISHER_WINDOW_DAYS = { nytimes: 10, thestage: 10, 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14 };
+// BRO-9900: OpeningNight.Online reviews few shows, so the reviewed-this-market gate would rarely read it; listed here it is
+// read whenever a late-window show exists (Rowling In It was posted 4 days after opening).
+const LATE_PUBLISHER_WINDOW_DAYS = { nytimes: 10, thestage: 10, 'one-minute-critic': 10, londontheatre1: 10, 'front-row-center': 10, 'lighting-and-sound-america': 14, 'theater-scene': 14, openingnight: 7 };
 // BRO-8125 cousins: every other outlet's feed is read each run anyway, so its items are also matched against shows up to
 // 7 days past opening. 7 first-pass misses in 2026-11-12..12-18 at 7 other outlets (Culture Sauce, TheaterMania,
 // The Spy in the Stalls, ...) were posted on days 4-7. Shows past the normal window (lateOnlyShowIds) are always
