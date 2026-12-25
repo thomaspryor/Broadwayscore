@@ -1,23 +1,8 @@
 {
-  "generatedAt": "2026-12-24T23:09:59.129Z",
+  "generatedAt": "2026-12-25T00:02:34.817Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
-    {
-      "id": "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "title": "The Animals Come to the Table",
-      "openingDate": "2026-12-18"
-    },
-    {
-      "id": "mother-russia-off-west-end-2026",
-      "title": "Mother Russia",
-      "openingDate": "2026-12-18"
-    },
-    {
-      "id": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "openingDate": "2026-12-18"
-    },
     {
       "id": "fly-you-fools-off-broadway-2026",
       "title": "Fly, You Fools!",
@@ -44,21 +29,6 @@
       "openingDate": "2026-12-21"
     },
     {
-      "id": "rowling-in-it-villain-in-progress-off-broadway-2026",
-      "title": "Rowling In It: Villain in Progress",
-      "openingDate": "2026-12-18"
-    },
-    {
-      "id": "taylor-mac-holiday-sauce-off-west-end-2026",
-      "title": "Taylor Mac: Holiday Sauce",
-      "openingDate": "2026-12-18"
-    },
-    {
-      "id": "the-secret-diary-of-mrs-santa-off-broadway-2026",
-      "title": "The Secret Diary of Mrs. Santa",
-      "openingDate": "2026-12-18"
-    },
-    {
       "id": "west-end-does-christmas-2026-off-west-end-2026",
       "title": "West End Does: Christmas 2026",
       "openingDate": "2026-12-20"
@@ -72,6 +42,10 @@
   "skipped": [],
   "feedsChecked": 106,
   "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -91,10 +65,14 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "chicagotribune",
+      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1293,
-  "matchedGaps": 2,
+  "itemsScanned": 1267,
+  "matchedGaps": 1,
   "possibleGaps": 1,
   "gaps": [
     {
@@ -105,15 +83,6 @@
       "url": "https://www.pinkprincetheatre.com/post/review-fly-you-fools-southwark-playhouse-borough",
       "headline": "REVIEW: FLY, YOU FOOLS! @ SOUTHWARK PLAYHOUSE BOROUGH",
       "publishDate": "2026-12-22"
-    },
-    {
-      "showId": "private-jones-off-west-end-2026",
-      "title": "Private Jones",
-      "level": "matched",
-      "outletId": "musical-theatre-review",
-      "url": "https://musicaltheatrereview.com/special-feature-new-musical-private-jones-has-its-european-premiere-at-southwark-playhouse/",
-      "headline": "Special Feature: New musical Private Jones has its European premiere at Southwark Playhouse",
-      "publishDate": "2026-12-17"
     },
     {
       "showId": "odyssey-regional-2026",
