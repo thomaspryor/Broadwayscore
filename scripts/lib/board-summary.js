@@ -300,10 +300,10 @@ function tilesFor(m, { startedIdle = null, compact = false } = {}) {
     Number.isFinite(startedIdle)
       // BRO-9301: the compact note used to say "(the attached report lists them)", which the owner
       // could not place. Say what the number is.
-      ? ['Stuck', plural(startedIdle, 'card'), compact
+      ? ['Went quiet', plural(startedIdle, 'card'), compact
         ? 'cards a worker started, then went quiet on for 2+ days'
         : 'started, no update for 2+ days (the "Started, but no update" row below)']
-      : ['Stuck', m.stuckCards === null ? 'n/a' : `${m.stuckCards}${m.stuckCardsFloor ? '+' : ''} card${m.stuckCards === 1 && !m.stuckCardsFloor ? '' : 's'}`,
+      : ['Went quiet', m.stuckCards === null ? 'n/a' : `${m.stuckCards}${m.stuckCardsFloor ? '+' : ''} card${m.stuckCards === 1 && !m.stuckCardsFloor ? '' : 's'}`,
         'started, no progress in 2+ days'],
     ['Spent this week', costBig, costNote],
   ];
@@ -316,11 +316,11 @@ const PLACES = [
   { ok: true, title: 'Waiting for a check date', note: 'Mostly fixes already live. Each one is tested around its date and closed if it passes.', keys: ['dated-future', 'dated-past'] },
   { ok: true, title: 'With a worker, or in line for one', note: 'Being worked on now, or queued. Some wait a few days for their turn.', keys: ['being-worked', 'ready', 'cooling-off', 'scheduled', 'codex-bounced'] },
   { ok: true, title: 'Automatic alerts and logs', note: 'Most close once the problem clears.', keys: ['parked-automatic'] },
-  { ok: true, title: 'On hold on purpose', note: 'Waiting for something else first, such as another card or the Mac Studio.', keys: ['paused', 'parked-other', 'mac-lane'] },
+  { ok: true, title: 'On hold on purpose', note: 'Parked or paused, for example behind another card or until the Mac Studio is free.', keys: ['paused', 'parked-other', 'mac-lane'] },
   { ok: true, title: 'Waiting on your answer', note: 'Asked at the top of this email.', keys: ['waiting-owner'] },
   { ok: false, title: 'Went quiet', note: 'A worker started, then nothing for 2+ days. A daily sweep closes these or sends them back.', keys: ['started-idle'] },
   { ok: false, title: 'Failed the test on its date', note: 'The fix needs another look.', keys: ['dated-past-failed'] },
-  { ok: false, title: 'Needs an account, a password or money', note: 'Parked until that exists.', keys: ['parked-real-block'] },
+  { ok: false, title: 'Needs an account, a password or money', note: 'Parked until it is available.', keys: ['parked-real-block'] },
   { ok: false, title: 'Not ready for a worker', note: 'Missing a test, a reason or a clear question. Cleanup jobs work through these slowly.', keys: ['needs-safe-check', 'parked-no-reason', 'parked-prose-wait', 'parked-owner-wording', 'owner-question-unclear', 'owner-gated-no-question', 'other'] },
 ];
 
