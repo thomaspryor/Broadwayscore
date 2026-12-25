@@ -155,7 +155,8 @@ function checkDoneEvidence({ targetStateType, title = '', description = '', comm
   // elsewhere on a web card must not send its web VERIFY to the app clone (ship-check finding).
   if (typeof verifyCmdEvidence === 'function' && APP_REPO_EVIDENCE_RE.test(commentText || '')) {
     const runVerifyCmd = verifyCmdEvidence;
-    verifyCmdEvidence = (cmd) => runVerifyCmd(cmd, { repo: 'app' });
+    // BRO-9883: the parity check is a web script that reads the app repo itself.
+    verifyCmdEvidence = (cmd) => runVerifyCmd(cmd, WEB_SIDE_APP_CHECK_RE.test(cmd) ? undefined : { repo: 'app' });
   }
   const checks = [
     { re: /^node scripts\/lib\/ux-walkthrough-resolution\.js --key=([a-f0-9]{32})$/, name: 'ux',
@@ -317,6 +318,7 @@ function addWarning(result, w) {
 // rolls that back. Fails open: no verifier wired, a git error or no recorded check means no finding.
 const CHECK_ON_MAIN_BLOCKING_FROM = '2026-11-25';
 
+const WEB_SIDE_APP_CHECK_RE = /^node scripts\/check-app-parity-resolved\.js(?:\s|$)/;
 const APP_REPO_EVIDENCE_RE = /PR-EVIDENCE:[^\n]*github\.com\/thomaspryor\/broadwayscorecard-app\/commit\/[0-9a-f]{7,40}/i;
 
 function recordedCheckCloseCheck({ description = '', commentText = '', existingComments = [], pathsOnMain, nowMs = Date.now(), env = process.env } = {}) {

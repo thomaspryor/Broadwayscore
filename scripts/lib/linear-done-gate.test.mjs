@@ -564,6 +564,10 @@ test('BRO-9059: app-repo PR-EVIDENCE routes the recorded check to the app clone;
   // an OLD app PR-EVIDENCE line in history does not reroute a later web close
   checkLinearDoneTransition({ ...base, existingComments: ['PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/e63896025407ef04e8e9d940b18392fc26aebaf0)'], commentText: 'web fix landed' });
   assert.deepEqual(seen, ['app', undefined, undefined]);
+  // BRO-9883: the parity check is a web script; it never runs in the app clone.
+  seen.length = 0;
+  checkLinearDoneTransition({ ...base, description: 'VERIFY: node scripts/check-app-parity-resolved.js --key=BRO9731', commentText: 'PR-EVIDENCE: merged deployed checked (https://github.com/thomaspryor/BroadwayScorecard-app/commit/e63896025407ef04e8e9d940b18392fc26aebaf0)', verifyEvidence: () => ({ verified: false, reason: 'commit does not name this card' }) });
+  assert.deepEqual(seen, [undefined]);
 });
 
 test('inbox resolution uses this card and its closing comment', () => {

@@ -236,8 +236,10 @@ const CLOUD_UNRUNNABLE_VERIFY_RE = /^node\s+scripts\/run-unit-tests\.js\s*$/;
 // (2026-12-05, choice A): the Claude worker lane takes them, attaching that repo
 // with push access (pick.appRepo); Codex, unpark and resume still leave them
 // (headlessUnfitReason's default), and leaveToCodex keeps them in the Claude lane.
-// "iOS Safari ..." is a web bug, not an app card.
-const IOS_APP_CARD_RE = /^\W*(?:From the inbox:\s*)?iOS\b(?!\s+Safari)/i;
+// "iOS Safari ..." is a web bug, not an app card. BRO-9883: app-parity.js cardTitle()
+// ("App parity (KEY): bring ... to the iPhone app") and hand-filed "App: ..." cards are
+// app cards too; unmatched, their work stranded on an app branch (BRO-9636).
+const IOS_APP_CARD_RE = /^\W*(?:From the inbox:\s*)?(?:iOS\b(?!\s+Safari)|App parity\b.*\bto the iPhone app\b|App:\s)/i;
 // A paused report that names the owner's call as the blocker.
 // Comments automation posts on its own: dispatch receipts (linear-dispatch.js
 // buildDispatchComment, with or without a correlation id), auto-corrections,

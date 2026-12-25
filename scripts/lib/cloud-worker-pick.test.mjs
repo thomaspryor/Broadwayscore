@@ -1236,3 +1236,17 @@ test('a fresh CODEX-OK go note skips the 6 h idle wait for Codex only (BRO-8838)
   const mention = { body: 'Outcome: a CODEX-OK line would send it back.', createdAt: FRESH };
   assert.equal(skipReason(issue({ updatedAt: FRESH, comments: { nodes: [mention] } }), NOW, { codex: true }), 'recent-activity');
 });
+
+test('BRO-9883: every app-parity card the watcher files is an iPhone-app card', () => {
+  const { cardTitle } = require('./app-parity.js');
+  const { IOS_APP_CARD_RE } = require('./cloud-worker-pick.js');
+  const title = cardTitle({ key: 'BRO-9579', commits: [{ sha: 'a'.repeat(40), subject: 'feat: day and month headings on upcoming lists, clearer follow promise (BRO-9579)' }] });
+  for (const t of [title, `From the inbox: ${title}`, 'iOS: tab bar overlaps', "App: bring the /biz season table to the app's money screen"]) {
+    assert.equal(IOS_APP_CARD_RE.test(t), true, t);
+    assert.equal(skipReason(issue({ title: t }), NOW), null, t);
+    assert.equal(skipReason(issue({ title: t }), NOW, { codex: true }), 'ios-app-repo', t);
+  }
+  for (const t of ['Root cause: "App parity: bring to the iPhone app" keeps coming back', 'App parity watch misses badge changes', 'App Router: hydration error', 'iOS Safari: hero overflows']) {
+    assert.equal(IOS_APP_CARD_RE.test(t), false, t);
+  }
+});
