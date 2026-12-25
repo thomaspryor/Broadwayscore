@@ -1151,13 +1151,8 @@ const CORE_DATA_MERGE_REGISTRY = [
   // coverage.json (update-mezzanine.yml uses a per-run_id concurrency group
   // BY DESIGN — see that workflow's own comment; a real serializing group
   // would reintroduce the Cats 2026-04-07 dropped-dispatch incident, so this
-  // file stays genuinely concurrent and unregistered) and audit/serp-burst-
-  // ledger.json + audit/serp-session-ledger.json (opening-night-poller.yml's
-  // concurrency group is scoped per-show/market, not global, and the file
-  // itself is a single GLOBAL ledger — scripts/opening-night-poller.js's own
-  // header comment already documents this as an accepted, bounded race
-  // between concurrently-polling shows, not something this registry's
-  // per-workflow-group bar can truthfully claim safe).
+  // file stays genuinely concurrent and unregistered). The two SERP ledgers,
+  // also multi-writer, carry an apiFallbackMerge entry above (BRO-9712).
   {
     file: 'audit/broadway-source-coverage-gaps.json',
     surface: 'public-repo',
