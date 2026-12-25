@@ -26409,13 +26409,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.197Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:20.678Z",
+      "lastSeen": "2026-12-25T20:08:10.081Z",
       "lastNotifiedAt": "2026-12-25T01:58:51.197Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.197Z",
       "notifyCount": 16,
       "cardId": null,
       "linearIdentifier": "BRO-9676",
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -27767,13 +27767,13 @@
       "firstSeen": "2026-10-26T02:13:50.863Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:21.236Z",
+      "lastSeen": "2026-12-25T20:08:13.391Z",
       "lastNotifiedAt": "2026-12-25T01:58:51.926Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.926Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29675,13 +29675,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:21.265Z",
+      "lastSeen": "2026-12-25T20:08:13.422Z",
       "lastNotifiedAt": "2026-12-25T01:58:51.965Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.965Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -38235,13 +38235,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:21.038Z",
+      "lastSeen": "2026-12-25T20:08:10.478Z",
       "lastNotifiedAt": "2026-12-25T12:17:23.173Z",
       "lastSurfacedAt": "2026-12-23T01:50:03.487Z",
       "notifyCount": 32,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47201,13 +47201,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:20.739Z",
+      "lastSeen": "2026-12-25T20:08:10.172Z",
       "lastNotifiedAt": "2026-12-25T12:17:22.931Z",
       "lastSurfacedAt": "2026-12-25T12:17:22.931Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -53104,13 +53104,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:21.207Z",
+      "lastSeen": "2026-12-25T20:08:13.357Z",
       "lastNotifiedAt": "2026-12-25T01:58:51.890Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.890Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -56338,13 +56338,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-24T16:25:16.694Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:20.710Z",
+      "lastSeen": "2026-12-25T20:08:10.144Z",
       "lastNotifiedAt": "2026-12-25T16:26:26.548Z",
       "lastSurfacedAt": "2026-12-25T16:26:26.548Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -64895,18 +64895,17 @@
     },
     "live-data-test:tests/unit/skew-protection-deployment-id.test.mjs::a production build emits the same dpl ID in JavaScript and CSS URLs on every page": {
       "status": "open",
-      "disposition": "digest",
+      "disposition": "auto",
       "title": "Live-data test failing: a production build emits the same dpl ID in JavaScript and CSS URLs on every page (tests/unit/skew-protection-deployment-id.test.mjs)",
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:21.178Z",
-      "lastNotifiedAt": "2026-12-25T12:17:23.354Z",
-      "lastSurfacedAt": "2026-12-25T12:17:23.354Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-25T20:08:10.824Z",
+      "lastNotifiedAt": "2026-12-25T20:08:10.824Z",
+      "lastSurfacedAt": "2026-12-25T20:08:10.824Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 5
+      "linearIdentifier": "BRO-9924"
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
@@ -65634,13 +65633,13 @@
       "firstSeen": "2026-12-25T14:31:57.717Z",
       "incidentOpenedAt": "2026-12-25T14:31:57.717Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:20.640Z",
+      "lastSeen": "2026-12-25T20:08:10.048Z",
       "lastNotifiedAt": "2026-12-25T14:31:57.717Z",
       "lastSurfacedAt": "2026-12-25T14:31:57.717Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "cron-health-chronic:Check Cutoff Freshness": {
       "status": "open",
@@ -65702,12 +65701,13 @@
       "firstSeen": "2026-12-25T19:07:21.148Z",
       "incidentOpenedAt": "2026-12-25T19:07:21.148Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T19:07:21.148Z",
+      "lastSeen": "2026-12-25T20:08:10.634Z",
       "lastNotifiedAt": "2026-12-25T19:07:21.148Z",
       "lastSurfacedAt": "2026-12-25T19:07:21.148Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     }
   }
 }
