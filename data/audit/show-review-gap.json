@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T06:57:27.797Z",
+  "generatedAt": "2026-12-25T07:19:01.123Z",
   "windowDays": 1095,
   "targets": 25,
   "auditedThisRun": 25,
@@ -7,14 +7,14 @@
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 720,
-    "missingCurrentRun": 1873,
+    "withGap": 719,
+    "missingCurrentRun": 1871,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 896,
     "totalRecoverable": 42,
-    "totalRecovered": 122,
+    "totalRecovered": 127,
     "humanExcluded": 62,
-    "automatedExcluded": 933,
+    "automatedExcluded": 934,
     "automatedExcludedListed": 732,
     "priorProductionCitations": 9929
   },
@@ -31883,7 +31883,7 @@
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "a-view-from-the-bridge-tron-regional-2025",
@@ -85748,12 +85748,12 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 588,
+        "count": 590,
         "byReason": {
           "not-http-url": 88,
           "aggregator-internal-nav": 428,
           "aggregator-section-root": 8,
-          "non-review-host": 56,
+          "non-review-host": 58,
           "production-database-listing": 1,
           "write-path-blocked": 1,
           "no-review-evidence": 1,
@@ -85880,7 +85880,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://aroundthetownchicago.com/theatre-reviews/big-fish",
@@ -85888,14 +85888,14 @@
           "outletId": "around-the-town-chicago",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/big-fish-3\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": null,\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/big-fish\",\n  \"incomingPublishDate\": \"2013-04-20\"\n}\n\nManual remediation required: rename or clear the existing file."
+          "reason": "big-fish-regional-2026: https://aroundthetownchicago.com/theatre-reviews/big-fish has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         }
       ],
       "ingestSkippedByCap": [],
@@ -86097,7 +86097,7 @@
         "liveCount": 2,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "big-man-little-man-off-west-end-2026",
@@ -129820,7 +129820,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "crime-and-punishment-regional-2026",
@@ -155327,7 +155327,7 @@
         "liveCount": 4,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "dizzy-sheffield-regional-2024",
@@ -162588,7 +162588,7 @@
         "liveCount": 9,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "echo-and-narcissus-royal-bath-regional-2024",
@@ -188789,7 +188789,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.londonboxoffice.co.uk/month/fly-you-fools-tickets/2026/11/28",
@@ -188804,7 +188804,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=londonboxoffice.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=londonboxoffice.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         },
         {
           "url": "https://www.londonboxoffice.co.uk/month/fly-you-fools-tickets/2026/12/03",
@@ -189155,7 +189155,7 @@
         "liveCount": 24,
         "candidateCount": 30
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "flyby-off-west-end-2026",
@@ -197963,9 +197963,9 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 522,
+        "count": 521,
         "byReason": {
-          "not-http-url": 99,
+          "not-http-url": 98,
           "aggregator-internal-nav": 306,
           "aggregator-section-root": 13,
           "non-review-host": 76,
@@ -198206,7 +198206,7 @@
             "url": "https://www.nytimes.com/2026/12/03/theater/raul-esparza-galileo-broadway",
             "outletId": "nytimes.com",
             "state": "live",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://www.nytimes.com/2026/12/06/theater/galileo-review-raul-esparza",
@@ -198288,7 +198288,7 @@
         "liveCount": 26,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "galileo-berkeley-rep-regional-2024",
@@ -206489,7 +206489,7 @@
         "liveCount": 24,
         "candidateCount": 28
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "glorious-hope-mill-regional-2025",
@@ -237973,7 +237973,7 @@
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "henry-iv-off-broadway-2025",
@@ -283906,6 +283906,68 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.allthatdazzles.co.uk/post/review-kenrex-southwark-playhouse-borough",
+          "host": "allthatdazzles.co.uk",
+          "file": "all-that-dazzles-uk--daz-gale.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://theartsdesk.com/theatre/kenrex-other-palace-review-terrifying-true-crime-tale",
+          "host": "theartsdesk.com",
+          "file": "artsdesk--gary-naylor.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.broadwayworld.com/westend/article/Review-KENREX-The-Other-Palace-20251211",
+          "host": "broadwayworld.com",
+          "file": "broadwayworld--clementine-scott.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://everything-theatre.co.uk/2025/12/review-kenrex-the-other-palace/",
+          "host": "everything-theatre.co.uk",
+          "file": "everything-theatre--jane-gian.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/kenrex-review-other-palace-jack-holden-b1262410.html",
+          "host": "standard.co.uk",
+          "file": "standard--nick-curtis.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -283916,7 +283978,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "kevin-off-broadway-2026",
@@ -332350,7 +332412,7 @@
         "liveCount": 24,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "maybe-happy-ending-2024",
@@ -345360,23 +345422,10 @@
         "https://theatreandtonic.co.uk/blog/miss-bennett-christmas-at-pemberley-park-theatre-review",
         "https://ayoungishperspective.co.uk/2026/12/10/review-christmas-at-pemberley/"
       ],
-      "dirFiles": 32,
+      "dirFiles": 33,
       "dirClean": 26,
       "inReviewsJson": 27,
-      "missing": [
-        {
-          "url": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley",
-          "host": "bestoftheatre.co.uk",
-          "knownOutletId": "bestoftheatre",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "adventuresintheatreland.com",
@@ -345411,7 +345460,41 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley",
+          "host": "bestoftheatre.co.uk",
+          "knownOutletId": "bestoftheatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "bestoftheatre--arthur-fisher.json",
+              "flag": "clean",
+              "urlInDir": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 17,
@@ -345537,42 +345620,16 @@
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley",
-          "host": "bestoftheatre.co.uk",
-          "outletId": "bestoftheatre",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "bestoftheatre",
-            "outlet": "bestoftheatre",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
             "url": "https://theatresoutheast.com/miss-bennet-chistmas-at-pemberley-park-theatre-review/",
             "outletId": "theatresoutheast.com",
             "state": "live",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://loureviews.blog/2026/12/10/play-review-miss-bennet-christmas-at-pemberley-at-park-theatre/",
@@ -345699,21 +345756,20 @@
             "outletId": "ayoungishperspective.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-12T16:53:58.339Z"
-          },
-          {
-            "url": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley",
-            "outletId": "bestoftheatre",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley",
+            "host": "bestoftheatre.co.uk",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 19,
-        "candidateCount": 20
+        "candidateCount": 19
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -397993,12 +398049,13 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 305,
+        "count": 306,
         "byReason": {
           "not-http-url": 55,
-          "aggregator-internal-nav": 211,
+          "aggregator-internal-nav": 210,
           "aggregator-section-root": 4,
           "non-review-host": 33,
+          "roundup-page": 2,
           "show-listing-page": 1,
           "ticketing-listing": 1
         }
@@ -398045,7 +398102,7 @@
             "url": "https://theaterlife.com/penelope-an-epic-new-musical",
             "outletId": "theaterlife.com",
             "state": "live",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://theaterlife.com/penelope-an-epic-new-musical/",
@@ -398059,7 +398116,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "people-of-the-book-off-broadway-2024",
@@ -405997,7 +406054,7 @@
         "liveCount": 9,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "potus-off-broadway-2026",
@@ -431871,23 +431928,10 @@
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ3SIE",
         "https://stephenkearley.substack.com/p/tony-marinelli-reviews-saigon-at"
       ],
-      "dirFiles": 12,
-      "dirClean": 9,
+      "dirFiles": 13,
+      "dirClean": 10,
       "inReviewsJson": 9,
-      "missing": [
-        {
-          "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-saigon-at",
-          "host": "stephenkearley.substack.com",
-          "knownOutletId": "stephenkearley",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
           "host": "adriandimanlig.com",
@@ -432021,34 +432065,9 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
-      "ingestResults": [
-        {
-          "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-saigon-at",
-          "host": "stephenkearley.substack.com",
-          "outletId": "stephenkearley",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
-      "ingestSkippedByCap": [],
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "stephenkearley",
-            "outlet": "stephenkearley",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-saigon-at"
-          },
           {
             "outletId": "nytimes",
             "outlet": "nytimes",
@@ -432093,14 +432112,13 @@
             "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ3SIE",
             "outletId": "lightingandsoundamerica.com",
             "state": "live",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-saigon-at",
-            "outletId": "stephenkearley",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "outletId": "stephenkearley.substack.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://www.nytimes.com/theater/saigon-review-caroline-guiela-nguyen",
@@ -432112,10 +432130,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 6,
+        "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "saint-joan-citizens-regional-2026",
@@ -441405,25 +441423,25 @@
             "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
             "outletId": "musicaltheatremusings.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
             "outletId": "ayoungishperspective.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
             "outletId": "londongrip.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://www.britishtheatreguide.info/sherlock-s-last-southwark-playh-26326",
             "outletId": "britishtheatreguide.info",
             "state": "live",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
@@ -441570,7 +441588,7 @@
         "liveCount": 26,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -454521,7 +454539,7 @@
             "outletId": "chicagotribune",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           }
         ],
         "censusSchema": 4,
@@ -454529,7 +454547,7 @@
         "liveCount": 6,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "space-dogs-off-west-end-2026",
@@ -457531,7 +457549,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 53 cookies for nytimes.com from bundle\n⚠️  Cookie-plain fetch failed: HTTP 403\n⚠️  Scrapingdog failed (dynamic=false, domain=nytimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\nFetch failed: no usable HTML (260 chars); no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -457722,7 +457740,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "spring-dances-2026-off-broadway-2026",
@@ -530038,7 +530056,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "the-last-laugh-west-end-2025",
@@ -572687,7 +572705,7 @@
             "outletId": "metro-weekly",
             "state": "GAP",
             "reason": "sla-breach",
-            "firstSeenAt": "2026-12-25T06:57:27.797Z"
+            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           }
         ],
         "censusSchema": 4,
@@ -572695,7 +572713,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "the-secret-garden-royal-bath-regional-2026",
@@ -576075,7 +576093,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.theguardian.com/oct/the-snowman-reboot-raging-bull-hot-santa",
@@ -576090,7 +576108,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.islingtontribune.co.uk/article/review-the-snowman-at-peacock-theatre",
@@ -576135,7 +576153,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
         }
       ],
       "ingestSkippedByCap": [
@@ -576365,7 +576383,7 @@
         "liveCount": 11,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "the-sound-inside-2019",
@@ -585547,7 +585565,7 @@
         "liveCount": 9,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "the-very-gay-christmas-prince-off-broadway-2026",
@@ -590066,10 +590084,9 @@
         "count": 309,
         "byReason": {
           "not-http-url": 63,
-          "aggregator-internal-nav": 212,
+          "aggregator-internal-nav": 214,
           "aggregator-section-root": 4,
-          "non-review-host": 25,
-          "non-stage-review": 4,
+          "non-review-host": 27,
           "stored-date-before-production": 1
         }
       },
@@ -590333,7 +590350,7 @@
         "liveCount": 12,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "the-wind-in-the-willows-theatre-on-kew-off-west-end-2026",
@@ -595771,7 +595788,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "tim-and-scrooge-off-broadway-2026",
@@ -637667,7 +637684,7 @@
         "liveCount": 13,
         "candidateCount": 17
       },
-      "computedAt": "2026-12-25T06:57:27.797Z"
+      "computedAt": "2026-12-25T07:19:01.123Z"
     },
     {
       "showId": "wilderness-generation-regional-2026",
@@ -642903,7 +642920,7 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-25T06:57:27.797Z",
+    "at": "2026-12-25T07:19:01.122Z",
     "reserveEvery": 4,
     "reservedAttempted": [
       "tilt-an-80s-circus-thrill-ride-off-broadway-2026",
@@ -642920,7 +642937,7 @@
     "oldestDueRowAtStart": {
       "showId": "the-verge-off-broadway-2026",
       "computedAt": "2026-11-25T06:42:33.148Z",
-      "ageHours": 720
+      "ageHours": 720.4
     },
     "oldestDueRowAfterRun": null
   }
