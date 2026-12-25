@@ -418,5 +418,19 @@
       }
     ],
     "queuedAt": "2026-12-25T03:50:22.792Z"
+  },
+  {
+    "conditionKey": "review-gap:opening-window:dickens-christmas-off-west-end-2026",
+    "title": "Review gap — \"A Dickens of a Christmas\" missing 1 cited review(s)",
+    "description": "A Dickens of a Christmas (dickens-christmas-off-west-end-2026): 1 review(s) already cited by aggregators are not yet collected. node scripts/audit-show-review-gap.js --show=dickens-christmas-off-west-end-2026 --checkpoint --ingest-missing",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-25T05:04:36.873Z"
   }
 ]
