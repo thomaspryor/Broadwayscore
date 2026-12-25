@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-25T20:27:35.839Z",
+  "generatedAt": "2026-12-25T21:05:18.732Z",
   "maxAgeHours": 12,
-  "showsAffected": 1,
-  "strandedFiles": 1,
+  "showsAffected": 2,
+  "strandedFiles": 3,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 28,
-  "agedStubShows": 24,
+  "agedStubFiles": 30,
+  "agedStubShows": 25,
   "agedStubs": [
     {
       "showId": "eclipsed-2016",
@@ -16,19 +16,19 @@
           "file": "daily-mail--ross-mcdonagh.json",
           "url": "https://www.dailymail.com/tvshowbiz/article-3479976/Captivating-Lupita-Nyong-o-stuns-Eclipsed-opening-night-afterparty-following-rave-reviews-Danai-Gurira-s-play.html",
           "outlet": "Daily Mail",
-          "ageHours": 53.34166916666667
+          "ageHours": 53.97025055555556
         },
         {
           "file": "nyt-theater--jonathan-mandell.json",
           "url": "https://newyorktheater.me/2016/03/06/eclipsed-on-broadway-with-lupita-nyongo-review-pics/",
           "outlet": "New York Theater",
-          "ageHours": 53.34145777777778
+          "ageHours": 53.970039166666666
         },
         {
           "file": "rollingstone--unknown.json",
           "url": "https://www.rollingstone.com/culture/culture-features/why-eclipsed-danai-guriras-broadway-play-is-groundbreaking-180499/2/",
           "outlet": "Rolling Stone",
-          "ageHours": 53.34131583333333
+          "ageHours": 53.96989722222222
         }
       ]
     },
@@ -40,13 +40,13 @@
           "file": "guardian--unknown.json",
           "url": "https://www.theguardian.com/stage/nov/twelfth-night-richard-iii-review",
           "outlet": "The Guardian",
-          "ageHours": 53.65484166666667
+          "ageHours": 54.28342305555555
         },
         {
           "file": "theater-scene--eugene-paul.json",
           "url": "https://www.theaterscene.net/plays/offbway-plays/twelfth-night-2013/eugene-paul/",
           "outlet": "Theater Scene",
-          "ageHours": 53.65439111111111
+          "ageHours": 54.2829725
         }
       ]
     },
@@ -64,6 +64,24 @@
           "file": "vulture--jesse-green.json",
           "url": "https://www.vulture.com/2013/03/theater-review-rodgers-hammersteins-cinderella.html",
           "outlet": "Vulture",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "nysr--david-finkle.json",
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+          "outlet": "New York Stage Review",
+          "ageHours": null
+        },
+        {
+          "file": "thewrap--robert-hofler.json",
+          "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
+          "outlet": "TheWrap",
           "ageHours": null
         }
       ]
@@ -184,7 +202,7 @@
           "file": "nytg--tommy-partl.json",
           "url": "http://nytheatreguide.com/2016/02/broadway-review-the-humans-at-the-helen-hayes-theater/",
           "outlet": "New York Theatre Guide",
-          "ageHours": 53.15651166666667
+          "ageHours": 53.785093055555556
         }
       ]
     },
@@ -196,7 +214,7 @@
           "file": "american-theater-web--andy-propst.json",
           "url": "http://www.americantheaterweb.com/index.php/originals/2015/11/09/allegiance",
           "outlet": "American Theater Web",
-          "ageHours": 53.38146944444444
+          "ageHours": 54.01005083333333
         }
       ]
     },
@@ -304,7 +322,7 @@
           "file": "variety--unknown.json",
           "url": "https://variety.com/legit/reviews/jesus-christ-superstar-1117945428",
           "outlet": "Variety",
-          "ageHours": 53.492475
+          "ageHours": 54.12105638888889
         }
       ]
     },
@@ -316,7 +334,7 @@
           "file": "times-uk--unknown.json",
           "url": "https://www.thetimes.com/culture/theatre-dance/article/review-all-my-sons-at-the-old-vic-se1-ktmlghfkk",
           "outlet": "The Times (UK)",
-          "ageHours": 53.206111666666665
+          "ageHours": 53.834693055555555
         }
       ]
     }
@@ -382,9 +400,38 @@
     {
       "showId": "the-parlour-of-deceptions-off-broadway-2026",
       "usable": 1
+    },
+    {
+      "showId": "anything-goes-regional-2026",
+      "usable": 1
     }
   ],
   "findings": [
+    {
+      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater",
+      "title": "It's a Wonderful Life - A Live Radio Play",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "nysr--david-finkle.json",
+          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-its-a-generally-wonderful-show/",
+          "outlet": "New York Stage Review",
+          "ageHours": null
+        },
+        {
+          "file": "thewrap--robert-hofler.json",
+          "url": "https://www.thewrap.com/creative-content/theater/its-a-wonderful-life-broadway-review-andrew-rannells-lisa-rinna/",
+          "outlet": "TheWrap",
+          "ageHours": null
+        }
+      ],
+      "usable": 3,
+      "discovered": 5,
+      "siteCount": 7,
+      "diskNotOnSite": false,
+      "pendingCollection": 0,
+      "totalBlackout": false
+    },
     {
       "showId": "the-rocky-horror-show-2026",
       "title": "The Rocky Horror Show",
