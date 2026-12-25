@@ -1,26 +1,21 @@
 {
-  "updatedAt": "2026-12-25T15:36:49.254Z",
-  "processed": 446,
-  "failed": 228,
-  "successRate": "66.2%",
+  "updatedAt": "2026-12-25T15:54:44.072Z",
+  "processed": 452,
+  "failed": 229,
+  "successRate": "66.4%",
   "tierBreakdown": {
-    "playwright": 249,
+    "playwright": 254,
     "amp": 2,
-    "browserbase": 9,
+    "browserbase": 10,
     "directCookies": 5,
     "scrapingdog": 35,
     "scrapingbee": 0,
     "brightdata": 19,
     "archiveToday": 27,
-    "archive": 140
+    "archive": 141
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
-    {
-      "t": "2026-12-25T12:46:07.081Z",
-      "event": "bb-cookie-inject",
-      "domain": "talkinbroadway.com"
-    },
     {
       "t": "2026-12-25T12:46:20.537Z",
       "event": "bb-session",
@@ -129,6 +124,12 @@
       "event": "bb-session",
       "session": "3b79a94a",
       "url": "https://bachtrack.com/review-return-to-the-forest-theatre-rites-gregory-maqoma-s"
+    },
+    {
+      "t": "2026-12-25T15:53:19.303Z",
+      "event": "bb-session",
+      "session": "05531e5a",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
     }
   ]
 }
