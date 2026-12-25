@@ -328,6 +328,25 @@
     "queuedAt": "2026-12-25T18:36:21.341Z"
   },
   {
+    "conditionKey": "cron-fire-rate:ceo-dashboard.yml",
+    "title": "ceo-dashboard.yml is running 18% of the time it should",
+    "description": "In the last 14 days GitHub started 5 scheduled runs of ceo-dashboard.yml where its cron (23 10 * * *, 23 15 * * *) calls for 28. Reviews this workflow collects arrive late or not at all while it is skipped, and its success-age check still passes because a few runs land.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Fired / expected",
+        "value": "5 / 28 (18%)"
+      }
+    ],
+    "queuedAt": "2026-12-25T18:58:00.741Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with anot#3471ab203b",
     "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
     "description": "tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9615-jacob-marley. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51829411971",
