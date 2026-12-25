@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:18:35.516Z",
+  "generatedAt": "2026-12-25T17:24:53.189Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -26,7 +26,7 @@
     {
       "id": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
       "title": "Hairspray",
-      "openingDate": "2026-12-21"
+      "openingDate": "2026-12-19"
     },
     {
       "id": "west-end-does-christmas-2026-off-west-end-2026",
@@ -42,6 +42,10 @@
   "skipped": [],
   "feedsChecked": 107,
   "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -63,7 +67,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1292,
+  "itemsScanned": 1255,
   "matchedGaps": 1,
   "possibleGaps": 1,
   "gaps": [

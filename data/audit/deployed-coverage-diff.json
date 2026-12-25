@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-25T15:18:20.884Z",
+  "generatedAt": "2026-12-25T17:24:33.862Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 357,
+  "checked": 356,
   "clean": 356,
-  "defective": 1,
-  "byType": {
-    "unreachable": 1
-  },
-  "shows": [
-    {
-      "showId": "father-christmas-needs-a-wee-off-west-end-2026",
-      "title": "Father Christmas Needs a Wee!",
-      "openingDate": "2026-12-12",
-      "ok": false,
-      "defects": [
-        {
-          "type": "unreachable",
-          "detail": "HTTP 404"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 0,
-      "deployedCount": null,
-      "firstDefectAt": "2026-12-25T15:18:18.060Z"
-    }
-  ],
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
