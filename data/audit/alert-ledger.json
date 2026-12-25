@@ -65147,7 +65147,7 @@
       "silentRefires": 6
     },
     "time-bomb-tests:unit:scripts/auto-fix-show-data.test.mjs::daily targets include a not-yet-open show opening within the lookahead (synopsis only)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/auto-fix-show-data.test.mjs — daily targets include a not-yet-open show opening within the lookahead (synopsis only)",
       "firstSeen": "2026-12-24T08:45:55.994Z",
@@ -65157,10 +65157,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9853"
+      "linearIdentifier": "BRO-9853",
+      "resolvedAt": "2026-12-25T10:15:06.769Z"
     },
     "time-bomb-tests:unit:scripts/gc-merged-worktrees.test.mjs::gc-merged-worktrees.sh: under disk pressure an idle unpinned kept worktree loses .next (never node_modules); no pressure, fresh or pinned keeps it": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/gc-merged-worktrees.test.mjs — gc-merged-worktrees.sh: under disk pressure an idle unpinned kept worktree loses .next (never node_modules); no pressure, fresh or pinned keeps it",
       "firstSeen": "2026-12-24T08:45:57.820Z",
@@ -65170,10 +65171,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9854"
+      "linearIdentifier": "BRO-9854",
+      "resolvedAt": "2026-12-25T10:15:06.809Z"
     },
     "time-bomb-tests:unit:scripts/job-memory-cap.test.mjs::BRO-8175: a lock older than LOCK_STALE_MS is reclaimed even if its pid is (re)used by a live process": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/job-memory-cap.test.mjs — BRO-8175: a lock older than LOCK_STALE_MS is reclaimed even if its pid is (re)used by a live process",
       "firstSeen": "2026-12-24T08:45:59.188Z",
@@ -65183,10 +65185,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9855"
+      "linearIdentifier": "BRO-9855",
+      "resolvedAt": "2026-12-25T10:15:06.851Z"
     },
     "time-bomb-tests:unit:scripts/job-memory-cap.test.mjs::BRO-8175: pass lock — a live holder skips, a dead holder is reclaimed": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/job-memory-cap.test.mjs — BRO-8175: pass lock — a live holder skips, a dead holder is reclaimed",
       "firstSeen": "2026-12-24T08:46:00.087Z",
@@ -65196,10 +65199,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9856"
+      "linearIdentifier": "BRO-9856",
+      "resolvedAt": "2026-12-25T10:15:06.889Z"
     },
     "time-bomb-tests:unit:scripts/tests/gc-finished-worktree-inputs.test.mjs::detached and idle-unmerged: a file held open by a process elsewhere keeps the worktree": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/tests/gc-finished-worktree-inputs.test.mjs — detached and idle-unmerged: a file held open by a process elsewhere keeps the worktree",
       "firstSeen": "2026-12-24T08:46:01.966Z",
@@ -65209,10 +65213,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9857"
+      "linearIdentifier": "BRO-9857",
+      "resolvedAt": "2026-12-25T10:15:06.924Z"
     },
     "time-bomb-tests:unit:scripts/tests/gc-finished-worktree-inputs.test.mjs::finished worktrees go, anything with a real local file or unlanded commit stays (dry run = real run)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/tests/gc-finished-worktree-inputs.test.mjs — finished worktrees go, anything with a real local file or unlanded commit stays (dry run = real run)",
       "firstSeen": "2026-12-24T08:46:03.251Z",
@@ -65222,10 +65227,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9858"
+      "linearIdentifier": "BRO-9858",
+      "resolvedAt": "2026-12-25T10:15:06.959Z"
     },
     "time-bomb-tests:unit:scripts/tests/gc-finished-worktree-inputs.test.mjs::shallow core clone: the check only queues, GitHub answers later, a failure stays queued": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/tests/gc-finished-worktree-inputs.test.mjs — shallow core clone: the check only queues, GitHub answers later, a failure stays queued",
       "firstSeen": "2026-12-24T08:46:04.177Z",
@@ -65235,10 +65241,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9859"
+      "linearIdentifier": "BRO-9859",
+      "resolvedAt": "2026-12-25T10:15:06.998Z"
     },
     "time-bomb-tests:unit:scripts/tests/gc-reap-stale-tmp-checkout.test.mjs::dead owners and dirty idle checkouts are reaped while live, unmerged and locked trees survive": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/tests/gc-reap-stale-tmp-checkout.test.mjs — dead owners and dirty idle checkouts are reaped while live, unmerged and locked trees survive",
       "firstSeen": "2026-12-24T08:46:05.230Z",
@@ -65248,10 +65255,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9860"
+      "linearIdentifier": "BRO-9860",
+      "resolvedAt": "2026-12-25T10:15:07.034Z"
     },
     "time-bomb-tests:unit:scripts/tests/verify-edits-cloud-session-gates.test.mjs::BRO-7653: board-workers teaches a concise live-wait closing accepted by the Stop gates": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/tests/verify-edits-cloud-session-gates.test.mjs — BRO-7653: board-workers teaches a concise live-wait closing accepted by the Stop gates",
       "firstSeen": "2026-12-24T08:46:06.254Z",
@@ -65261,10 +65269,11 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9861"
+      "linearIdentifier": "BRO-9861",
+      "resolvedAt": "2026-12-25T10:15:07.071Z"
     },
     "time-bomb-tests:unit:scripts/tests/verify-edits-cloud-session-gates.test.mjs::BRO-7653: concise KEEP OPEN passes for Bash waiter": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Time-bomb test armed: scripts/tests/verify-edits-cloud-session-gates.test.mjs — BRO-7653: concise KEEP OPEN passes for Bash waiter",
       "firstSeen": "2026-12-24T08:46:07.282Z",
@@ -65274,7 +65283,8 @@
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9862"
+      "linearIdentifier": "BRO-9862",
+      "resolvedAt": "2026-12-25T10:15:07.106Z"
     },
     "slug-misroute:ead5a692446f": {
       "status": "open",
@@ -65441,6 +65451,136 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-25T08:41:16.162Z"
+    },
+    "time-bomb-tests:unit:scripts/tests/wakeless-earlier-wait.test.mjs::BRO-8335: a Monitor started in an earlier turn passes only inside its expiry window": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: scripts/tests/wakeless-earlier-wait.test.mjs — BRO-8335: a Monitor started in an earlier turn passes only inside its expiry window",
+      "firstSeen": "2026-12-25T10:15:07.142Z",
+      "incidentOpenedAt": "2026-12-25T10:15:07.142Z",
+      "lastSeen": "2026-12-25T10:15:07.142Z",
+      "lastNotifiedAt": "2026-12-25T10:15:07.142Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9904"
+    },
+    "time-bomb-tests:unit:tests/unit/audit-we-closing-dates.test.mjs::extractWestEndClosingDate: \"extended until\" beats an earlier \"until\" mention": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/audit-we-closing-dates.test.mjs — extractWestEndClosingDate: \"extended until\" beats an earlier \"until\" mention",
+      "firstSeen": "2026-12-25T10:15:08.710Z",
+      "incidentOpenedAt": "2026-12-25T10:15:08.710Z",
+      "lastSeen": "2026-12-25T10:15:08.710Z",
+      "lastNotifiedAt": "2026-12-25T10:15:08.710Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9905"
+    },
+    "time-bomb-tests:unit:tests/unit/automation-freeze.test.mjs::cron-health honors the ledger only while frozen and within 1h of expiry (the jq the workflow runs)": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/automation-freeze.test.mjs — cron-health honors the ledger only while frozen and within 1h of expiry (the jq the workflow runs)",
+      "firstSeen": "2026-12-25T10:15:09.976Z",
+      "incidentOpenedAt": "2026-12-25T10:15:09.976Z",
+      "lastSeen": "2026-12-25T10:15:09.976Z",
+      "lastNotifiedAt": "2026-12-25T10:15:09.976Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9906"
+    },
+    "time-bomb-tests:unit:tests/unit/browserbase-week-cost.test.mjs::CLI prints cost|source|days, missing file falls back": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/browserbase-week-cost.test.mjs — CLI prints cost|source|days, missing file falls back",
+      "firstSeen": "2026-12-25T10:15:11.476Z",
+      "incidentOpenedAt": "2026-12-25T10:15:11.476Z",
+      "lastSeen": "2026-12-25T10:15:11.476Z",
+      "lastNotifiedAt": "2026-12-25T10:15:11.476Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9907"
+    },
+    "time-bomb-tests:unit:tests/unit/codex-ensure-cli.test.mjs::cloud login near expiry (real loginExpiryWhy): MISSING, refresh left to the runner": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/codex-ensure-cli.test.mjs — cloud login near expiry (real loginExpiryWhy): MISSING, refresh left to the runner",
+      "firstSeen": "2026-12-25T10:15:12.689Z",
+      "incidentOpenedAt": "2026-12-25T10:15:12.689Z",
+      "lastSeen": "2026-12-25T10:15:12.689Z",
+      "lastNotifiedAt": "2026-12-25T10:15:12.689Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9908"
+    },
+    "time-bomb-tests:unit:tests/unit/hub-closing-dates-live-data.test.mjs::open hub shows are not past a sourced closing date": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/hub-closing-dates-live-data.test.mjs — open hub shows are not past a sourced closing date",
+      "firstSeen": "2026-12-25T10:15:13.826Z",
+      "incidentOpenedAt": "2026-12-25T10:15:13.826Z",
+      "lastSeen": "2026-12-25T10:15:13.826Z",
+      "lastNotifiedAt": "2026-12-25T10:15:13.826Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9909"
+    },
+    "time-bomb-tests:unit:tests/unit/land-press-window.test.mjs::behaviour: a resumed run deletes its own stale refs when landing, keeps the new one when re-parking, prunes old ones": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/land-press-window.test.mjs — behaviour: a resumed run deletes its own stale refs when landing, keeps the new one when re-parking, prunes old ones",
+      "firstSeen": "2026-12-25T10:15:15.382Z",
+      "incidentOpenedAt": "2026-12-25T10:15:15.382Z",
+      "lastSeen": "2026-12-25T10:15:15.382Z",
+      "lastNotifiedAt": "2026-12-25T10:15:15.382Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9910"
+    },
+    "time-bomb-tests:unit:tests/unit/land-press-window.test.mjs::behaviour: advisory, off, unset, expired, main-red and urgent-by-output never park": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/land-press-window.test.mjs — behaviour: advisory, off, unset, expired, main-red and urgent-by-output never park",
+      "firstSeen": "2026-12-25T10:15:17.001Z",
+      "incidentOpenedAt": "2026-12-25T10:15:17.001Z",
+      "lastSeen": "2026-12-25T10:15:17.001Z",
+      "lastNotifiedAt": "2026-12-25T10:15:17.001Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9911"
+    },
+    "time-bomb-tests:unit:tests/unit/lane-write-replacement.test.mjs::a backstop or post-deploy run that replaces a pending lane write publishes that show in its cycle": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/lane-write-replacement.test.mjs — a backstop or post-deploy run that replaces a pending lane write publishes that show in its cycle",
+      "firstSeen": "2026-12-25T10:15:18.605Z",
+      "incidentOpenedAt": "2026-12-25T10:15:18.605Z",
+      "lastSeen": "2026-12-25T10:15:18.605Z",
+      "lastNotifiedAt": "2026-12-25T10:15:18.605Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9912"
+    },
+    "time-bomb-tests:unit:tests/unit/lane-write-replacement.test.mjs::two lane writes for different shows queued behind a running run: both shows publish in the next run cycle": {
+      "status": "open",
+      "disposition": "auto",
+      "title": "Time-bomb test armed: tests/unit/lane-write-replacement.test.mjs — two lane writes for different shows queued behind a running run: both shows publish in the next run cycle",
+      "firstSeen": "2026-12-25T10:15:20.797Z",
+      "incidentOpenedAt": "2026-12-25T10:15:20.797Z",
+      "lastSeen": "2026-12-25T10:15:20.797Z",
+      "lastNotifiedAt": "2026-12-25T10:15:20.797Z",
+      "lastSurfacedAt": null,
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": "BRO-9913"
     }
   }
 }
