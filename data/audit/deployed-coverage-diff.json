@@ -1,13 +1,32 @@
 {
-  "generatedAt": "2026-12-25T00:02:23.516Z",
+  "generatedAt": "2026-12-25T01:40:31.075Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 359,
-  "clean": 359,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "clean": 358,
+  "defective": 1,
+  "byType": {
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "the-animals-come-to-the-table-globe-off-west-end-2026",
+      "title": "The Animals Come to the Table",
+      "openingDate": "2026-12-18",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 56.62 vs local 56.52 (Δ0.1)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 22,
+      "deployedCount": 22,
+      "firstDefectAt": "2026-12-25T01:40:26.346Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
