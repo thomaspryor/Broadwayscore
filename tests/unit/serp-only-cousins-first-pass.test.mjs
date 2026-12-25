@@ -3,13 +3,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const poller = require('../../scripts/outlet-listing-poller.js');
 const { windowStrategyFor } = require('../../scripts/lib/outlet-opening-window.js');
 const { decideFiling } = require('../../scripts/lib/outlet-item-filing.js');
 const { itemReadsAsReview } = require('../../scripts/lib/outlet-listing-helpers.js');
-const { loadLedger, hostOf, ledgerProblems } = require('../../scripts/lib/outlet-feed-backfill.js');
+const { isDeclaredLiveFile } = require('../../scripts/lib/live-data-paths.js');
+
+// Keep code regressions blocking; the bot-written ledger is checked separately.
+test('first-pass checks stay blocking and ledger checks run in the live-data lane', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  assert.equal(isDeclaredLiveFile('tests/unit/serp-only-cousins-first-pass.test.mjs', root), false);
+  assert.equal(isDeclaredLiveFile('tests/unit/serp-only-cousins-feed-ledger.test.mjs', root), true);
+});
 
 const MISSES = [
   ["bachtrack","Iphigenie en Tauride - English National Opera","London Coliseum","https://bachtrack.com/review-iphigenie-en-tauride-turner-bates-rice-imbrailo-english-national-opera-november-2026"],
@@ -52,15 +60,6 @@ for (const [outletId, url] of Object.entries(FEEDS)) {
     assert.equal(cfg.titleLedReviews, true, 'production confirmation alone does not reject announcements');
     assert.ok(cfg.urlFilter instanceof RegExp);
     assert.ok(!cfg.reviewsOnly, 'mixed feeds are not review-only listings');
-  });
-
-  test(outletId + ': the feed has an honest historical replay ledger entry', () => {
-    const row = loadLedger()[outletId + '|' + hostOf(url)];
-    assert.ok(row, 'record the historical replay, including unresolved live backfills');
-    assert.notEqual(row.via, 'baseline');
-    assert.match(row.note, /BRO-9903/);
-    assert.match(row.note, /replay/i);
-    assert.deepEqual(ledgerProblems({ [outletId]: poller.OUTLET_STRATEGY_CONFIG[outletId] }, { [outletId + '|' + hostOf(url)]: row }), { missing: [], malformed: [] });
   });
 
   test(outletId + ': even a title match cannot file without a confirmed production', async () => {
