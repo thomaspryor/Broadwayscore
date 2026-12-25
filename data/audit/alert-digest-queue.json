@@ -427,5 +427,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-25T22:37:07.159Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/same-title-sibling-guard.live.test.mjs::real files: no review that is still live on the Lyric show is flagged",
+    "title": "Live-data test failing: real files: no review that is still live on the Lyric show is flagged (scripts/lib/same-title-sibling-guard.live.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"real files: no review that is still live on the Lyric show is flagged\" in scripts/lib/same-title-sibling-guard.live.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'plays-international--unknown.json'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/same-title-sibling-guard.live.test.mjs::real files: no review that is still live on the Lyric show is flagged",
+    "fields": [],
+    "queuedAt": "2026-12-25T22:57:02.473Z"
   }
 ]
