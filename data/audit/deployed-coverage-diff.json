@@ -1,110 +1,37 @@
 {
-  "generatedAt": "2026-12-25T12:48:32.172Z",
+  "generatedAt": "2026-12-25T13:42:10.985Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 359,
-  "clean": 352,
-  "defective": 7,
+  "clean": 357,
+  "defective": 2,
   "byType": {
-    "score-drift": 7
+    "score-drift": 2,
+    "missing-from-prod": 1
   },
   "shows": [
     {
-      "showId": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
-      "title": "Hairspray",
-      "openingDate": "2026-12-21",
+      "showId": "rent-san-regional-2026",
+      "title": "Rent",
+      "openingDate": "2026-12-11",
       "ok": false,
       "defects": [
         {
-          "type": "score-drift",
-          "detail": "deployed cs 87.68 vs local 87.79 (Δ0.11)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 12,
-      "deployedCount": 12,
-      "firstDefectAt": "2026-12-25T12:48:23.601Z"
-    },
-    {
-      "showId": "henchmen-regional-2026",
-      "title": "Henchmen",
-      "openingDate": "2026-12-06",
-      "ok": false,
-      "defects": [
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: broadwayworld"
+        },
         {
           "type": "score-drift",
-          "detail": "deployed cs 77.46 vs local 77.81 (Δ0.35)"
+          "detail": "deployed payload has no numeric cs (local 73.13)"
         }
       ],
-      "missingFromProd": [],
-      "localCount": 4,
-      "deployedCount": 4,
-      "firstDefectAt": "2026-12-25T12:48:23.601Z"
-    },
-    {
-      "showId": "the-snowman-off-west-end-2026",
-      "title": "The Snowman",
-      "openingDate": "2026-11-28",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 81.85 vs local 82.03 (Δ0.18)"
-        }
+      "missingFromProd": [
+        "broadwayworld"
       ],
-      "missingFromProd": [],
-      "localCount": 16,
-      "deployedCount": 16,
-      "firstDefectAt": "2026-12-25T12:48:23.601Z"
-    },
-    {
-      "showId": "my-fair-lady-regional-2026",
-      "title": "My Fair Lady",
-      "openingDate": "2026-11-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 89.61 vs local 89.52 (Δ0.09)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 9,
-      "deployedCount": 9,
-      "firstDefectAt": "2026-12-25T12:48:23.601Z"
-    },
-    {
-      "showId": "waitress-tour-2026",
-      "title": "Waitress",
-      "openingDate": "2026-09-18",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 87.05 vs local 86.51 (Δ0.54)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 7,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-25T12:48:23.601Z"
-    },
-    {
-      "showId": "avenue-q-west-end-2026",
-      "title": "Avenue Q",
-      "openingDate": "2026-04-16",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 82.43 vs local 82.51 (Δ0.08)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 41,
-      "deployedCount": 42,
-      "firstDefectAt": "2026-12-25T12:48:23.601Z"
+      "localCount": 3,
+      "deployedCount": 2,
+      "firstDefectAt": "2026-12-25T13:42:07.884Z"
     },
     {
       "showId": "operation-mincemeat-west-end-2024",
@@ -114,7 +41,7 @@
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 89.7 vs local 89.47 (Δ0.23)"
+          "detail": "deployed cs 89.7 vs local 89.61 (Δ0.09)"
         }
       ],
       "missingFromProd": [],
