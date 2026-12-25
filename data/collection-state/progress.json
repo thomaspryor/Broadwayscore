@@ -29,7 +29,23 @@
     "favour-off-west-end-2022/artsdesk--helen-hawkins.json",
     "favour-off-west-end-2022/standard--elizabeth-gregory.json",
     "favour-off-west-end-2022/thestage--ella-satin.json",
-    "favour-off-west-end-2022/whatsonstage--alun-hood.json"
+    "favour-off-west-end-2022/whatsonstage--alun-hood.json",
+    "tim-and-scrooge-off-broadway-2026/nitelifeexchange-com--nitelife-exchange.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
   ],
   "failed": [
     "diva-live-from-hell-off-west-end-2022/gay-times--chris-selman.json",
@@ -71,15 +87,30 @@
       "favour-off-west-end-2022/thereviewshub--unknown.json",
       "favour-off-west-end-2022/standard--elizabeth-gregory.json",
       "favour-off-west-end-2022/thestage--ella-satin.json",
-      "favour-off-west-end-2022/whatsonstage--alun-hood.json"
+      "favour-off-west-end-2022/whatsonstage--alun-hood.json",
+      "tim-and-scrooge-off-broadway-2026/nitelifeexchange-com--nitelife-exchange.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [
       "data/review-texts/101-dalmatians-off-west-end-2022/variety--unknown.json"
     ],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
-      "the-dance-of-death-off-west-end-2022/cherylmarkosky--unknown.json"
+      "the-dance-of-death-off-west-end-2022/cherylmarkosky--unknown.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [],
@@ -98,10 +129,27 @@
       "patriots-off-west-end-2022/standard--nick-curtis.json",
       "a-typical-rainbow-off-west-end-2022/north-west-end--stewart-who.json",
       "the-dance-of-death-off-west-end-2022/artsdesk--gary-naylor.json",
-      "favour-off-west-end-2022/artsdesk--helen-hawkins.json"
+      "favour-off-west-end-2022/artsdesk--helen-hawkins.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
     ]
   },
   "startTime": "2026-12-25T19:10:01.797Z",
-  "lastProcessed": "favour-off-west-end-2022/whatsonstage--alun-hood.json",
-  "log": []
+  "lastProcessed": "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+  "log": [
+    {
+      "t": "2026-12-25T19:26:53.442Z",
+      "event": "bb-session",
+      "session": "0e66b0ec",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-25T19:29:50.983Z",
+      "event": "bb-session",
+      "session": "3c9def65",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }
