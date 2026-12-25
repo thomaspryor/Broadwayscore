@@ -1,39 +1,21 @@
 {
-  "updatedAt": "2026-12-25T13:54:11.651Z",
-  "processed": 253,
-  "failed": 125,
-  "successRate": "66.9%",
+  "updatedAt": "2026-12-25T14:25:21.660Z",
+  "processed": 335,
+  "failed": 143,
+  "successRate": "70.1%",
   "tierBreakdown": {
-    "playwright": 159,
+    "playwright": 205,
     "amp": 2,
-    "browserbase": 8,
+    "browserbase": 9,
     "directCookies": 4,
-    "scrapingdog": 20,
+    "scrapingdog": 26,
     "scrapingbee": 0,
-    "brightdata": 6,
-    "archiveToday": 17,
-    "archive": 60
+    "brightdata": 13,
+    "archiveToday": 20,
+    "archive": 83
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 7,
   "recentActivity": [
-    {
-      "t": "2026-12-25T11:57:42.206Z",
-      "event": "bb-session",
-      "session": "7ced51f9",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-25T12:02:05.714Z",
-      "event": "bb-session",
-      "session": "4bb50d0b",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
-    },
-    {
-      "t": "2026-12-25T12:18:31.829Z",
-      "event": "bb-session",
-      "session": "9a2c5cf3",
-      "url": "https://deadline.com/2026/12/downstate-broadway-closing-date-1237251802"
-    },
     {
       "t": "2026-12-25T12:46:06.434Z",
       "event": "bb-session",
@@ -130,6 +112,23 @@
       "t": "2026-12-25T13:32:23.032Z",
       "event": "bb-cookie-inject",
       "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-25T14:17:57.085Z",
+      "event": "bb-session",
+      "session": "c54fb90c",
+      "url": "https://deadline.com/2026/02/the-only-living-pickpocket-in-new-york-sony-picture"
+    },
+    {
+      "t": "2026-12-25T14:22:59.392Z",
+      "event": "bb-session",
+      "session": "a0a7a1c3",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-25T14:23:00.052Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
