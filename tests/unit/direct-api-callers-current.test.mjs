@@ -1,5 +1,6 @@
 // BRO-9875: make the legacy callers visible and prevent new unreviewed uses.
-// Remove each exception after its caller has passed the old/new comparison.
+// Remove each "Pending" exception after its caller has passed the old/new comparison.
+// "Permanent:" entries are callers with no request shape to migrate.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';

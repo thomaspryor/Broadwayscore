@@ -38,7 +38,7 @@ const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const path = require('path');
 const https = require('https');
 const { safeWriteReview, safeRenameReview, invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
-const { CLAUDE_HAIKU, CLAUDE_OPUS, GEMINI_FLASH } = require('./lib/models');
+const { CLAUDE_OPUS, GEMINI_FLASH } = require('./lib/models');
 const { mergeWriteCheckpoint, deleteCheckpointIfCaughtUp } = require('./lib/classify-checkpoint');
 const { isSameTitleDifferentYearFalsePositive, hasStrongDifferentShowSignal, hasNamedDifferentDirectorSignal } = require('./lib/review-guards');
 
