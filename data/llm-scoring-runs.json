@@ -1022389,5 +1022389,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-24T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-25T02:45:16.058Z",
+    "completedAt": "2026-12-25T02:48:43.123Z",
+    "totalReviews": 92256,
+    "processed": 53,
+    "skipped": 92196,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 262221,
+      "output": 16682,
+      "cacheRead": 189566,
+      "cacheWrite": 33881,
+      "total": 749503
+    },
+    "costUsd": 0.285345525,
+    "runId": "51711181522",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "oh-mary-tour-2026",
+        "outletId": "boston-globe",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-24T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-25T02:49:06.664Z",
+    "completedAt": "2026-12-25T02:51:44.773Z",
+    "totalReviews": 16,
+    "processed": 16,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 35076,
+      "output": 3590,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 38666
+    },
+    "costUsd": 0.0350068,
+    "runId": "51711181522",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-24T00:00:00.000Z"
   }
 ]
