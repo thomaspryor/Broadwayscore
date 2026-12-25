@@ -1,33 +1,21 @@
 {
-  "updatedAt": "2026-12-25T03:03:04.536Z",
-  "processed": 387,
-  "failed": 210,
-  "successRate": "64.8%",
+  "updatedAt": "2026-12-25T04:04:33.020Z",
+  "processed": 451,
+  "failed": 224,
+  "successRate": "66.8%",
   "tierBreakdown": {
-    "playwright": 238,
+    "playwright": 269,
     "amp": 1,
-    "browserbase": 13,
-    "directCookies": 4,
-    "scrapingdog": 29,
+    "browserbase": 15,
+    "directCookies": 5,
+    "scrapingdog": 33,
     "scrapingbee": 0,
-    "brightdata": 16,
-    "archiveToday": 17,
-    "archive": 95
+    "brightdata": 19,
+    "archiveToday": 19,
+    "archive": 119
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 0,
   "recentActivity": [
-    {
-      "t": "2026-12-25T00:14:13.054Z",
-      "event": "bb-session",
-      "session": "2319ad8c",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
-    },
-    {
-      "t": "2026-12-25T00:14:43.940Z",
-      "event": "bb-session",
-      "session": "593e22bb",
-      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
-    },
     {
       "t": "2026-12-25T00:18:13.125Z",
       "event": "bb-session",
@@ -130,6 +118,17 @@
       "event": "bb-session",
       "session": "d7401682",
       "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-25T03:08:22.126Z",
+      "event": "bb-session",
+      "session": "47db0749",
+      "url": "https://www.wsj.com/articles/degenerates-review-an-incel-drama-off-broadway-45c9"
+    },
+    {
+      "t": "2026-12-25T03:08:23.046Z",
+      "event": "bb-cookie-inject",
+      "domain": "wsj.com"
     }
   ]
 }
