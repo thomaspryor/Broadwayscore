@@ -40815,7 +40815,7 @@
       "firstSeen": "2026-11-09T20:22:26.713Z",
       "incidentOpenedAt": "2026-12-25T01:17:39.424Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T16:50:44.966Z",
+      "lastSeen": "2026-12-25T17:37:07.575Z",
       "lastNotifiedAt": "2026-12-25T01:17:39.424Z",
       "lastSurfacedAt": "2026-12-25T01:17:39.424Z",
       "notifyCount": 14,
@@ -40823,7 +40823,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-7500",
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -41820,7 +41820,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-self-contradictory-clear-drain-acceptance-test-needs-review-texts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Run self-contradictory-clear drain acceptance test (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.437Z",
@@ -41832,7 +41832,9 @@
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 13,
+      "resolvedAt": "2026-12-25T17:37:07.523Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
       "status": "resolved",
