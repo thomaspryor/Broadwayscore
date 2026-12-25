@@ -1,19 +1,44 @@
 {
-  "updatedAt": "2026-12-25T23:37:01.515Z",
-  "processed": 72,
-  "failed": 8,
-  "successRate": "90.0%",
+  "updatedAt": "2026-12-25T23:40:34.003Z",
+  "processed": 162,
+  "failed": 47,
+  "successRate": "77.5%",
   "tierBreakdown": {
-    "playwright": 40,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 109,
+    "amp": 2,
+    "browserbase": 6,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 12,
     "scrapingbee": 0,
-    "brightdata": 11,
-    "archiveToday": 6,
-    "archive": 12
+    "brightdata": 7,
+    "archiveToday": 8,
+    "archive": 31
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 4,
+  "recentActivity": [
+    {
+      "t": "2026-12-25T23:11:51.020Z",
+      "event": "bb-session",
+      "session": "799e58a5",
+      "url": "https://www.hollywoodreporter.com/review/king-kong-theater-1159078"
+    },
+    {
+      "t": "2026-12-25T23:12:50.332Z",
+      "event": "bb-session",
+      "session": "6089f5ae",
+      "url": "https://www.theaterscene.net/plays/offbway-plays/twelfth-night-2013/eugene-paul/"
+    },
+    {
+      "t": "2026-12-25T23:32:13.364Z",
+      "event": "bb-session",
+      "session": "9954ff69",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-25T23:36:46.172Z",
+      "event": "bb-session",
+      "session": "521c1d25",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }
