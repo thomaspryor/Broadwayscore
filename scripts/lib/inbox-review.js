@@ -77,6 +77,8 @@ const RULE_KEYS = Object.keys(RULES);
 // Generators that scheduled-email-count-rules.js does not know (event emails, previews,
 // drafts). First match wins after classifySubject. Each names where the fix goes.
 const EXTRA_GENERATORS = [
+  // BRO-9852: every one of these already has the watcher's own investigation card (BRO-9837).
+  { key: 'app-watch-alert', label: 'iPhone app watch alerts', script: 'scripts/app-health-watch.js', pattern: /^(?:App watch:|iPhone app: \d+ people had crashes)/i },
   // This report is produced by the private tracker.
   { key: 'private-tracker', label: 'Tracker update', location: 'the private tracker', pattern: /^Broadway tracker updated\b/i },
   { key: 'owner-decision-email', label: 'Decision emails', script: 'scripts/send-owner-decision-emails.js', pattern: /^(?:Decision needed:|\d+ decisions? (?:are|is) (?:still )?waiting on you)/i },
@@ -599,8 +601,12 @@ function fixedLine(title) {
 const ISSUE_PREFIX = `${KEY_PREFIX}:issue:`;
 const AREAS = ['money', 'traffic', 'data', 'jobs', 'site', 'reviews', 'email', 'social', 'app', 'other'];
 // Content Tom sends or posts himself, and previews of reader emails: not reports about the business.
-const NOT_REPORTS = new Set(['reader-reply-draft', 'reader-reply-notice', 'opening-broadcast-draft', 'reddit-post-ready']);
+const NOT_REPORTS = new Set(['reader-reply-draft', 'reader-reply-notice', 'opening-broadcast-draft', 'reddit-post-ready', 'app-watch-alert']);
 const PREVIEW_SUBJECT = /^\s*\[(?:test|preview|draft)\b/i;
+// BRO-9852: the sign-in round-trip page files a fix card before it emails (test-ugc-roundtrip.yml).
+// Only its "fix already started" form is skipped; "could not start a fix" is still reviewed.
+const UGC_PAGE_SUBJECT = /Urgent: signed-in users may be unable to save/i;
+const UGC_FIX_STARTED = /A\s+fix\s+has\s+already\s+been\s+started\s+automatically\s+\(BRO-\d+\)/i;
 
 // RULE21 BRO-9660: both active review stages need this evidence boundary.
 // The old wording panel's EXPECTED rules do not reach either stage.
@@ -646,6 +652,7 @@ function isReport(email) {
   if (email.kind === 'reader-draft') return false;
   const subject = String(email.subject || '');
   if (OWN_NOTE.test(subject) || PREVIEW_SUBJECT.test(subject)) return false;
+  if (UGC_PAGE_SUBJECT.test(subject) && UGC_FIX_STARTED.test(String(email.body || ''))) return false;
   return !NOT_REPORTS.has(generatorFor(email).key);
 }
 
