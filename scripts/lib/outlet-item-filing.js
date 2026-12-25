@@ -5,6 +5,7 @@
  */
 const ow = require('./outlet-opening-window');
 const censusListing = require('./outlet-listing-census');
+const { jsonLdReviewAuthor } = require('./outlet-census');
 const { laneFeedAccepts } = require('./daily-lane-feeds');
 const {
   findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
@@ -25,14 +26,9 @@ function nearOpening(show, now) {
   return days <= BARE_PAGE_DAYS_PAST && days >= -BARE_PAGE_DAYS_AHEAD;
 }
 
-/** Does the page's structured data hold a review signed by a critic? Time Out's unreviewed show pages have the Review block with no author. */
+/** Is the page's review signed? Time Out's unreviewed show pages have the Review block with no author. */
 function htmlHasBylinedReview(html) {
-  const blocks = String(html || '').match(/<script[^>]*application\/ld\+json[^>]*>[\s\S]*?<\/script>/gi) || [];
-  return blocks.some((b) => {
-    let data;
-    try { data = JSON.parse(b.replace(/^<script[^>]*>|<\/script>$/gi, '')); } catch { return false; }
-    return [].concat(data).some((d) => d && d['@type'] === 'Review' && [].concat(d.author || []).some((a) => a && a['@type'] === 'Person' && a.name));
-  });
+  return !!jsonLdReviewAuthor(html);
 }
 
 /**
@@ -51,7 +47,8 @@ async function decideFiling(item, ctx) {
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
   const basePool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool);
   // BRO-9748: a bare show page is only worth reading for a show near its opening; any other show's is an old listing.
-  const barePage = isBarePageItem(url, outletCfg);
+  // Listing items only: census and SERP items with these URLs keep their own, older rules (a late gap stays fillable).
+  const barePage = !viaCensus && !viaSerp && !itemViaSerp && isBarePageItem(url, outletCfg);
   const showPool = barePage ? basePool.filter((s) => nearOpening(s, now)) : basePool;
   const lateOnly = win ? ow.lateOnlyShowIds(outletId, activeShows, showPool, now) : new Set();
   // BRO-7402: a closed show in the pool (daily: recently closed; window: by days past opening) needs a dated

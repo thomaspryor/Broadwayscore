@@ -1431,11 +1431,11 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
     console.log(`  [page-confirm] held, page does not read as a review: ${url}`);
     return markUnreadable();
   }
-  // BRO-9748: a show's bare page is a plain listing until the outlet puts a review on it, so hold it a day, not a week.
+  // BRO-9748: a show's bare page is a plain listing until the outlet puts a review on it. Not cached: the next run
+  // must see a review posted minutes later, and the re-read is a free plain fetch of a handful of pages.
   if (htmlReadsAsReview && !htmlReadsAsReview(html)) {
     console.log(`  [page-confirm] held, page carries no review: ${url}`);
-    stats.failed++;
-    if (unconfirmedCache) for (const { show } of candidates) unconfirmedCache[heldKey(url, show.id)] = new Date().toISOString();
+    stats.unconfirmed += candidates.length;
     return [];
   }
   // Undated (listing) items: the page's own date stands in, and must be in the run.

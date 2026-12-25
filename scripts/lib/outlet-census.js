@@ -1009,6 +1009,7 @@ function writeJsonUnlessOnlyStampChanged(file, obj, indent) {
 
 module.exports = {
   resolveSameTitleByDate, inLiveWindow, dateWouldResolve,
+  jsonLdReviewAuthor,
   writeJsonUnlessOnlyStampChanged, shouldKeepPreviousReport, partFailed, mergeCompositeParts,
   itemFromSitemapEntry,
   blindOutlets,
