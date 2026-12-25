@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-25T17:16:50.063Z",
-  "processed": 20,
-  "failed": 3,
-  "successRate": "87.0%",
+  "updatedAt": "2026-12-25T17:21:06.796Z",
+  "processed": 101,
+  "failed": 49,
+  "successRate": "67.3%",
   "tierBreakdown": {
-    "playwright": 12,
+    "playwright": 54,
     "amp": 0,
     "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 20,
     "scrapingbee": 0,
-    "brightdata": 1,
+    "brightdata": 8,
     "archiveToday": 1,
-    "archive": 7
+    "archive": 18
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 5,
   "recentActivity": [
     {
       "t": "2026-12-25T17:10:24.137Z",
@@ -24,6 +24,35 @@
     },
     {
       "t": "2026-12-25T17:10:24.796Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-25T16:37:29.652Z",
+      "event": "bb-session",
+      "session": "19e6d3c2",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-25T16:39:50.847Z",
+      "event": "bb-session",
+      "session": "298e0add",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-25T17:06:42.725Z",
+      "event": "bb-session",
+      "session": "91819ad6",
+      "url": "http://www.publictheater.org/"
+    },
+    {
+      "t": "2026-12-25T17:10:13.769Z",
+      "event": "bb-session",
+      "session": "05ad7bae",
+      "url": "https://www.nytimes.com/theater/debra-winger-arliss-howard-gin-game"
+    },
+    {
+      "t": "2026-12-25T17:10:14.271Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
