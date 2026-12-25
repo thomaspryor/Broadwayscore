@@ -99,6 +99,13 @@ test('three empty runs count only when the slot was asked for enough shows', () 
   assert.equal(detectRecallRegression([...ledger, empty(6, 5), empty(7, 5), empty(8, 1)]).verdict, 'ok');
 });
 
+test('runs that could not measure a slot do not make a silent streak', () => {
+  const ledger = Array.from({ length: 4 }, (_, n) => week(n, { 'scoped-q1': 0.08 }));
+  const zero = (n, extra) => week(n, { 'scoped-q1': 0 }, extra);
+  assert.equal(detectRecallRegression([...ledger, zero(4, { unavailableArms: ['scoped-q1'] }), zero(5, { unavailableArms: ['scoped-q1'] }), zero(6)]).verdict, 'ok');
+  assert.equal(detectRecallRegression([...ledger, zero(4), zero(5), zero(6)]).verdict, 'regressed');
+});
+
 test('runs counted another way, or that could not measure an arm, are no baseline for it', () => {
   const old = Array.from({ length: 6 }, (_, n) => week(n, {}, { method: undefined, families: { scoped: 0.9 }, familyYield: { scoped: 9 } }));
   assert.equal(detectRecallRegression([...old, week(6, {})]).verdict, 'blind');

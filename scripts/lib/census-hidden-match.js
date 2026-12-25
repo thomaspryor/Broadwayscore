@@ -99,7 +99,11 @@ function matchHiddenRow(row, knownUrls, { showTitle = '', showYear = null } = {}
   if (!crumb) return null;
   const year = latestYear(`${row.title || ''} ${row.displayed_link}`);
   const stale = showYear && year && year < showYear;
-  const onHost = [...knownUrls].filter((u) => hostOf(u) === crumb.host && !(stale && !u.includes(String(year))));
+  // The breadcrumb is the page's own path, so a year in it that a dated known URL lacks is another article.
+  const pathYear = latestYear(crumb.segments.map((s) => s.text).join(' '));
+  const onHost = [...knownUrls].filter((u) => hostOf(u) === crumb.host
+    && !(stale && !u.includes(String(year)))
+    && !(pathYear && latestYear(u) && !u.includes(String(pathYear))));
   if (!onHost.length) return null;
 
   const last = crumb.segments[crumb.segments.length - 1];

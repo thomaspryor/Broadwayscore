@@ -476,7 +476,7 @@ function detectRecallRegression(entries, opts = {}) {
       }
       // The arm's own last measured runs: a run that could not measure this arm
       // (value null) must not push its real baseline out of the window.
-      const measuredEver = history.filter(e => Number.isFinite((e[level] || {})[arm]));
+      const measuredEver = history.filter(e => Number.isFinite((e[level] || {})[arm]) && !(e.unavailableArms || []).includes(arm));
       const measuredBy = armFamily(arm) === 'onDisk' ? measuredEver : measuredEver.filter(e => linksHidden(e) === linksHidden(latest));
       const armPrior = measuredBy.slice(-cfg.baselineRuns);
       const samples = armPrior.map(e => e[level][arm]);
@@ -485,7 +485,8 @@ function detectRecallRegression(entries, opts = {}) {
         continue;
       }
       const current = latestLevel[arm];
-      if (level === 'arms' && silentFor(measuredBy, arm, latest, cfg)) {
+      const unbroken = measuredEver.slice(1 - cfg.silentRuns).every(e => measuredBy.includes(e)); // no other-kind run in between
+      if (level === 'arms' && unbroken && silentFor(measuredBy, arm, latest, cfg)) {
         silent.push({
           level, arm, baseline: round3(silentBaseline(measuredBy, arm, cfg)), current: round3(current),
           drop: round3(silentBaseline(measuredBy, arm, cfg) - current), rule: 'silent-slot',

@@ -50,6 +50,7 @@ test('other pages are never credited', () => {
   assert.equal(match('https://www.theguardian.com › stage', 'The Importance of Being Earnest review', earnest, 'The Importance of Being Earnest'), earnest[0]);
   const dated = (title) => matchHiddenRow({ displayed_link: 'https://a.example › Reviews', title }, ['https://a.example/spring-awakening-review'], { showTitle: 'Spring Awakening', showYear: 2026 });
   assert.equal(dated('Spring Awakening review (2015)'), null, 'an earlier production');
+  assert.equal(matchHiddenRow({ displayed_link: 'https://a.example › 2026 › the-tempest-review', title: 'The Tempest review' }, ['https://a.example/2025/the-tempest-review'], { showTitle: 'The Tempest', showYear: 2025 }), null, 'same slug, another year');
   assert.equal(dated('Spring Awakening review (2026)'), 'https://a.example/spring-awakening-review');
   const two = ['https://nystagereview.com/2026/12/13/a-view-from-the-bridge-great-play-great-acting-great-space/', 'https://nystagereview.com/2026/12/13/a-view-from-the-bridge-an-intimate-look/'];
   assert.equal(match('https://nystagereview.com › 2026/12/13 › a-view-from-the-bridge...', 'A View from the Bridge', two, 'A View From the Bridge'), null, 'two candidates: no guess');
