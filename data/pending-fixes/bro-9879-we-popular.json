@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-we-popular",
   "planId": "b5109df2-1b87-4e3d-8278-f44d2dcaaa44",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-25T04:45:00.000Z",
   "submitter": {
     "name": null,
@@ -197,5 +197,44 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-25T06:11:52.272Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-lion-the-witch-and-the-wardrobe-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-burnt-city-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added millennials-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-last-five-years-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added kenrex-the-other-palace-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-choir-of-man-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added anything-goes-off-west-end-2022"
+    }
+  ],
+  "executedIn": "ci"
 }
