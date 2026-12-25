@@ -1,27 +1,27 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:42:02.389Z",
+  "generatedAt": "2026-12-25T07:05:16.198Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1941,
-    "inWindow": 1941,
+    "enumerated": 1963,
+    "inWindow": 1963,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1093,
-      "held": 555,
+      "not-review": 1114,
+      "held": 557,
       "held-unmatched": 12,
       "gap": 54,
       "catalog-gap": 49,
-      "held-alt-url": 160,
+      "held-alt-url": 159,
       "out-of-window": 18
     },
     "viaTitleVariant": {
@@ -35,8 +35,8 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 108,
-      "held": 108,
+      "not-review": 129,
+      "held": 109,
       "held-unmatched": 2,
       "gap": 2,
       "catalog-gap": 3,
@@ -54,10 +54,10 @@
     "2024-25": {
       "not-review": 185,
       "held-unmatched": 3,
-      "held": 93,
+      "held": 94,
       "catalog-gap": 7,
       "gap": 15,
-      "held-alt-url": 47,
+      "held-alt-url": 46,
       "out-of-window": 4
     },
     "2023-24": {
@@ -91,7 +91,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 914,
+    "rowsInWindow": 916,
     "heldExcludedRows": 0,
     "notEnumerated": 112,
     "noUrl": 0,
@@ -1570,17 +1570,6 @@
       ]
     },
     {
-      "url": "https://theaterscene.com/reviews/lowcountry/",
-      "headline": "Lowcountry",
-      "publishDate": "2025-07-07",
-      "matched": [
-        "lowcountry-off-broadway-2025"
-      ],
-      "heldUrls": [
-        "https://www.theaterscene.net/plays/offbway-plays/lowcountry/victor-gluck/"
-      ]
-    },
-    {
       "url": "https://theaterscene.com/reviews/call-me-izzy/",
       "headline": "Call Me Izzy",
       "publishDate": "2025-06-30",
@@ -1656,6 +1645,17 @@
       "heldUrls": [
         "https://www.theaterscene.net/plays/broadway-plays/purpose/victor-gluck/",
         "https://theaterscene.com/Purpose-DD.html"
+      ]
+    },
+    {
+      "url": "https://theaterscene.com/reviews/pirates-the-penzance-musical/",
+      "headline": "Pirates! The Penzance Musical",
+      "publishDate": "2025-05-05",
+      "matched": [
+        "pirates-the-penzance-musical-2025"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/musicals/broadway/pirates-the-penzance-musical/victor-gluck/"
       ]
     }
   ],

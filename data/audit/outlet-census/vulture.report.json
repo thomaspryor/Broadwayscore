@@ -1,28 +1,28 @@
 {
   "outletId": "vulture",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:35:26.139Z",
+  "generatedAt": "2026-12-25T06:58:06.325Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap-years",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 3232,
-    "inWindow": 2963,
+    "enumerated": 3240,
+    "inWindow": 2971,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 2383,
-      "held": 331,
+      "not-review": 2391,
+      "held": 332,
       "catalog-gap": 26,
       "held-unmatched": 36,
       "out-of-window": 162,
       "gap": 5,
-      "held-alt-url": 16,
+      "held-alt-url": 15,
       "misfile": 3,
       "ambiguous": 1
     },
@@ -71,11 +71,11 @@
     },
     "2024-25": {
       "not-review": 464,
-      "held": 64,
+      "held": 65,
       "out-of-window": 50,
       "gap": 2,
       "held-unmatched": 10,
-      "held-alt-url": 3,
+      "held-alt-url": 2,
       "catalog-gap": 4,
       "misfile": 1,
       "ambiguous": 1
@@ -90,7 +90,7 @@
       "gap": 1
     },
     "2026-27": {
-      "not-review": 137,
+      "not-review": 145,
       "held-unmatched": 8,
       "held": 29,
       "out-of-window": 9,
@@ -102,7 +102,7 @@
   "corpusSide": {
     "rowsInWindow": 770,
     "heldExcludedRows": 0,
-    "notEnumerated": 36,
+    "notEnumerated": 35,
     "noUrl": 4,
     "samples": [
       {
@@ -277,12 +277,6 @@
         "showId": "the-invention-of-love-off-broadway-2026",
         "url": "https://www.vulture.com/article/how-much-did-i-love-the-invention-of-love.html",
         "publishDate": "2026-09-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-last-five-years-2025",
-        "url": "https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.htmlhttps://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html",
-        "publishDate": "2025-04-07",
         "why": "not-enumerated"
       },
       {
@@ -541,17 +535,6 @@
       ],
       "heldUrls": [
         "https://www.vulture.com/article/theater-review-dead-outlaw-musical-broadway"
-      ]
-    },
-    {
-      "url": "https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html",
-      "headline": "theater review nick jonas adrienne warren last five years jason robert brown",
-      "publishDate": "2025-04-06",
-      "matched": [
-        "the-last-five-years-2025"
-      ],
-      "heldUrls": [
-        "https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.htmlhttps://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html"
       ]
     },
     {

@@ -1,44 +1,44 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:49:18.059Z",
+  "generatedAt": "2026-12-25T07:13:39.026Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 2217,
-    "inWindow": 2217,
+    "enumerated": 2229,
+    "inWindow": 2229,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 977,
-      "held": 141,
+      "not-review": 982,
+      "held-other-market": 270,
+      "held": 143,
       "catalog-gap": 86,
-      "held-other-market": 265,
       "out-of-window": 722,
       "gap": 20,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
     "viaTitleVariant": {
-      "held-other-market": 69,
+      "held-other-market": 71,
       "not-review": 75,
       "held": 9
     },
-    "recall": 0.878,
-    "recallWithCatalog": 0.576
+    "recall": 0.88,
+    "recallWithCatalog": 0.579
   },
   "seasons": {
     "2026-27": {
-      "not-review": 83,
-      "held": 40,
+      "not-review": 88,
+      "held-other-market": 90,
+      "held": 41,
       "catalog-gap": 5,
-      "held-other-market": 85,
       "out-of-window": 39,
       "gap": 2,
       "held-unmatched": 2
@@ -73,7 +73,7 @@
       "out-of-window": 80,
       "not-review": 102,
       "catalog-gap": 5,
-      "held": 1,
+      "held": 2,
       "gap": 1
     },
     "2021-22": {
@@ -89,9 +89,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 206,
+    "rowsInWindow": 207,
     "heldExcludedRows": 0,
-    "notEnumerated": 35,
+    "notEnumerated": 34,
     "noUrl": 0,
     "samples": [
       {
@@ -284,12 +284,6 @@
         "showId": "the-coast-starlight-off-broadway-2023",
         "url": "https://stageandcinema.com/2023/03/13/review-the-coast-starlight-lct/?fbclid=IwAR1UYHygzjrbsx3vaqjy0jwLLtKbYQaZkNGA_4al-sCKufpLrcejdA9_RMc",
         "publishDate": "2023-03-13",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-comeuppance-off-broadway-2026",
-        "url": "https://stageandcinema.com/2023/07/07/the-comeuppance-signature-review/",
-        "publishDate": "2023-07-07",
         "why": "not-enumerated"
       },
       {

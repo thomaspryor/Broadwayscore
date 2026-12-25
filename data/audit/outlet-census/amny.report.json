@@ -1,7 +1,7 @@
 {
   "outletId": "amny",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:48:05.760Z",
+  "generatedAt": "2026-12-25T07:12:12.664Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,11 +16,11 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 124,
+      "held": 125,
       "not-review": 302,
       "held-unmatched": 15,
       "held-alt-url": 3,
-      "gap": 5,
+      "gap": 4,
       "out-of-window": 15,
       "catalog-gap": 6
     },
@@ -29,8 +29,8 @@
       "gap": 1,
       "held": 12
     },
-    "recall": 0.962,
-    "recallWithCatalog": 0.92
+    "recall": 0.97,
+    "recallWithCatalog": 0.928
   },
   "seasons": {
     "2026-27": {
@@ -49,10 +49,9 @@
     },
     "2024-25": {
       "not-review": 59,
-      "held": 25,
+      "held": 26,
       "held-unmatched": 3,
       "catalog-gap": 1,
-      "gap": 1,
       "out-of-window": 2,
       "held-alt-url": 1
     },
@@ -86,10 +85,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 478,
+    "rowsInWindow": 480,
     "heldExcludedRows": 0,
     "notEnumerated": 46,
-    "noUrl": 3,
+    "noUrl": 4,
     "samples": [
       {
         "showId": "a-dolls-house-2023",
@@ -356,19 +355,6 @@
       ],
       "outOfWindow": [
         "cats-the-jellicle-ball-off-broadway-2024"
-      ]
-    },
-    {
-      "url": "https://www.amny.com/entertainment/theater/review-urinetown-city-center-encores/",
-      "headline": "Review | ‘Urinetown’ revival at City Center springs a leak",
-      "publishDate": "2025-02-09",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "urinetown-off-broadway-2025"
-      ],
-      "outOfWindow": [
-        "urinetown-2001"
       ]
     },
     {

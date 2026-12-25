@@ -1,7 +1,7 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:53:27.146Z",
+  "generatedAt": "2026-12-25T07:17:08.158Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -54,20 +54,20 @@
     "2024-25": {
       "out-of-window": 27,
       "catalog-gap": 11,
-      "held": 173,
+      "held": 174,
       "gap": 3,
       "held-unmatched": 5,
       "not-review": 40,
       "held-other-market": 2,
-      "held-alt-url": 3
+      "held-alt-url": 2
     },
     "2023-24": {
-      "held": 139,
+      "held": 138,
       "not-review": 30,
       "held-unmatched": 6,
       "out-of-window": 34,
       "catalog-gap": 12,
-      "held-alt-url": 3
+      "held-alt-url": 4
     },
     "2022-23": {
       "out-of-window": 45,
@@ -92,17 +92,11 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1043,
+    "rowsInWindow": 1041,
     "heldExcludedRows": 0,
-    "notEnumerated": 2,
+    "notEnumerated": 1,
     "noUrl": 2,
     "samples": [
-      {
-        "showId": "anna-christie-1977",
-        "url": "https://open.substack.com/pub/newyorknotebook/p/anna-christie?r=1gwcg&utm_campaign=post&utm_medium=web&showWelcomeOnShare=true",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
       {
         "showId": "babe-off-broadway-2024",
         "url": "https://nystagereview.com/?p=22418",
@@ -210,17 +204,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2025/02/06/urinetown-the-once-startling-musical-handily-revived/",
-      "headline": "Urinetown: The Once-Startling Musical Handily Revived",
-      "publishDate": "2025-02-06",
-      "matched": [
-        "urinetown-off-broadway-2025"
-      ],
-      "heldUrls": [
-        "https://nystagereview.com/2025/02/06/urinetown-encores-musical-minds-its-pees-cues/"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2024/11/20/babe-sex-rock-and-gen-z-in-a-tik-tok-workplace/",
       "headline": "Babe: Sex, Rock and Gen Z in a Tik-Tok Workplace",
       "publishDate": "2024-11-20",
@@ -230,6 +213,17 @@
       "heldUrls": [
         "https://nystagereview.com/2024/11/20/babe-metoo-in-the-music-biz/",
         "https://nystagereview.com/?p=22418"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2024/04/19/stereophonic-birthing-a-rock-album-with-playfulness-and-passion/",
+      "headline": "Stereophonic: Birthing a Rock Album With Playfulness and Passion",
+      "publishDate": "2024-04-19",
+      "matched": [
+        "stereophonic-2024"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2024/04/19/stereophonic-were-with-the-band/"
       ]
     },
     {

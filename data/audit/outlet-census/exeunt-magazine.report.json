@@ -1,7 +1,7 @@
 {
   "outletId": "exeunt-magazine",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:45:03.287Z",
+  "generatedAt": "2026-12-25T07:08:32.740Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -13,7 +13,7 @@
     "undated": 0,
     "meta": {
       "fetched": 571,
-      "failed": 0
+      "failed": 12
     }
   },
   "corpus": "reviews.json",
@@ -86,20 +86,14 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 457,
+    "rowsInWindow": 458,
     "heldExcludedRows": 0,
-    "notEnumerated": 14,
+    "notEnumerated": 13,
     "noUrl": 0,
     "samples": [
       {
         "showId": "allegiance-2015",
         "url": "https://exeuntmagazine.com/reviews/allegiance/",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "american-psycho-2016",
-        "url": "http://exeuntmagazine.com/reviews/review-american-psycho-at-gerald-schoenfeld-theatre/",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -230,8 +224,9 @@
     },
     {
       "url": "https://exeuntnyc.com/reviews/review-show-trial-at-the-tank/",
-      "headline": "Review: Show Trial at The Tank",
-      "publishDate": "2026-10-24",
+      "headline": "review show trial at the tank",
+      "publishDate": "2026-10-26",
+      "dateSoft": true,
       "via": "poller-matcher",
       "held": [],
       "matched": [

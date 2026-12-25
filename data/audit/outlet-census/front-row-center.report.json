@@ -1,27 +1,27 @@
 {
   "outletId": "front-row-center",
   "market": "nyc",
-  "generatedAt": "2026-12-21T21:03:38.705Z",
+  "generatedAt": "2026-12-25T07:30:57.022Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1952,
-    "inWindow": 1952,
+    "enumerated": 1953,
+    "inWindow": 1953,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "catalog-gap": 1064,
-      "held": 521,
+      "catalog-gap": 1065,
+      "held": 527,
+      "gap": 38,
       "held-alt-url": 27,
-      "out-of-window": 244,
-      "gap": 44,
-      "held-unmatched": 18,
+      "out-of-window": 243,
+      "held-unmatched": 19,
       "not-review": 32,
       "held-other-market": 2
     },
@@ -30,22 +30,22 @@
       "held": 24,
       "gap": 5
     },
-    "recall": 0.926,
-    "recallWithCatalog": 0.331
+    "recall": 0.936,
+    "recallWithCatalog": 0.334
   },
   "seasons": {
     "2026-27": {
-      "catalog-gap": 40,
-      "held": 73,
+      "catalog-gap": 41,
+      "held": 74,
+      "gap": 8,
       "held-alt-url": 3,
       "out-of-window": 9,
-      "gap": 9,
       "held-unmatched": 3
     },
     "2025-26": {
       "out-of-window": 45,
-      "gap": 15,
-      "held": 152,
+      "gap": 11,
+      "held": 156,
       "catalog-gap": 146,
       "held-alt-url": 7,
       "held-unmatched": 5,
@@ -53,12 +53,12 @@
       "held-other-market": 1
     },
     "2024-25": {
-      "out-of-window": 47,
+      "out-of-window": 46,
       "catalog-gap": 169,
-      "held": 91,
-      "held-unmatched": 2,
+      "held": 92,
+      "held-unmatched": 3,
       "not-review": 6,
-      "gap": 6,
+      "gap": 5,
       "held-alt-url": 1
     },
     "2023-24": {
@@ -96,7 +96,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 772,
+    "rowsInWindow": 778,
     "heldExcludedRows": 0,
     "notEnumerated": 2,
     "noUrl": 0,
@@ -116,6 +116,17 @@
     ]
   },
   "gaps": [
+    {
+      "url": "https://thefrontrowcenter.com/2026/12/rowling-in-it-villain-in-progress/",
+      "headline": "Rowling In It: Villain In Progress",
+      "publishDate": "2026-12-20",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "rowling-in-it-villain-in-progress-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
     {
       "url": "https://thefrontrowcenter.com/2026/12/inter-alia/",
       "headline": "Inter Alia",
@@ -146,28 +157,6 @@
       "held": [],
       "matched": [
         "kate-allie-and-the-86-mets-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/10/show-trial/",
-      "headline": "Show Trial",
-      "publishDate": "2026-10-20",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "show-trial-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/10/the-bald-soprano/",
-      "headline": "The Bald Soprano",
-      "publishDate": "2026-10-17",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-bald-soprano-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -257,17 +246,6 @@
       ]
     },
     {
-      "url": "https://thefrontrowcenter.com/2026/07/how-to-put-down-the-weight-of-your-past/",
-      "headline": "How to Put Down the Weight of Your Past",
-      "publishDate": "2026-07-25",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "how-to-put-down-the-weight-of-your-past-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
       "url": "https://thefrontrowcenter.com/2026/07/the-potluck/",
       "headline": "The Potluck",
       "publishDate": "2026-07-17",
@@ -286,17 +264,6 @@
       "held": [],
       "matched": [
         "the-taming-of-the-shrew-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/06/the-circuit-an-immersive-silent-disco-ballet/",
-      "headline": "THE CIRCUIT: An Immersive Silent Disco Ballet",
-      "publishDate": "2026-06-04",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "the-circuit-an-immersive-silent-disco-ballet-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -336,28 +303,6 @@
       "held": [],
       "matched": [
         "gobstopper-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/02/high-spirits/",
-      "headline": "High Spirits",
-      "publishDate": "2026-02-10",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "high-spirits-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2026/01/edward/",
-      "headline": "Edward",
-      "publishDate": "2026-01-31",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "edward-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -430,19 +375,6 @@
         "english-2025"
       ],
       "outOfWindow": []
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2025/02/https-www-liaromeowriter-com/",
-      "headline": "STILL",
-      "publishDate": "2025-02-06",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "still-off-broadway-2025"
-      ],
-      "outOfWindow": [
-        "still-off-broadway-2024"
-      ]
     },
     {
       "url": "https://thefrontrowcenter.com/2024/10/another-shot/",
@@ -1039,6 +971,20 @@
       "outOfWindow": []
     },
     {
+      "url": "https://thefrontrowcenter.com/2024/11/mrs-stern-wanders-the-prussian-state-library/",
+      "headline": "Mrs. Stern Wanders the Prussian State Library",
+      "publishDate": "2024-11-06",
+      "via": null,
+      "held": [
+        "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026",
+        "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
+      ]
+    },
+    {
       "url": "https://thefrontrowcenter.com/2024/08/job-3/",
       "headline": "JOB",
       "publishDate": "2024-08-05",
@@ -1162,6 +1108,15 @@
   ],
   "ambiguous": [],
   "catalogGaps": [
+    {
+      "url": "https://thefrontrowcenter.com/2026/12/norm-lewis-the-holiday-tradition-continues/",
+      "headline": "Norm Lewis: The Holiday Tradition Continues",
+      "publishDate": "2026-12-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
     {
       "url": "https://thefrontrowcenter.com/2026/12/musica-sacra-at-carnegie-hall-a-ceremony-of-carols/",
       "headline": "Musica Sacra at Carnegie Hall: A Ceremony of Carols",
@@ -11843,18 +11798,6 @@
         "king-lear-2019",
         "king-lear-2004",
         "king-lear-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://thefrontrowcenter.com/2024/11/mrs-stern-wanders-the-prussian-state-library/",
-      "headline": "Mrs. Stern Wanders the Prussian State Library",
-      "publishDate": "2024-11-06",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026",
-        "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
       ]
     },
     {

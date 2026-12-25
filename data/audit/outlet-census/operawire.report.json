@@ -1,23 +1,23 @@
 {
   "outletId": "operawire",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:52:40.273Z",
+  "generatedAt": "2026-12-25T07:16:16.036Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1551,
-    "inWindow": 1551,
+    "enumerated": 1559,
+    "inWindow": 1559,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1189,
-      "out-of-window": 269,
+      "not-review": 1196,
+      "out-of-window": 270,
       "held": 30,
       "catalog-gap": 59,
       "held-other-market": 2,
@@ -32,8 +32,8 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 111,
-      "out-of-window": 21,
+      "not-review": 118,
+      "out-of-window": 22,
       "held": 10,
       "catalog-gap": 6,
       "held-other-market": 2
@@ -646,6 +646,17 @@
   ],
   "otherMarketReviews": [],
   "outOfWindow": [
+    {
+      "url": "https://operawire.com/janacek-brno-festival-2026-27-review-oh-humanity-here-lies-the-island/",
+      "headline": "Janáček Brno Festival 2026-27 Review: Oh Humanity! / Here Lies The Island",
+      "publishDate": "2026-12-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-island-1974"
+      ]
+    },
     {
       "url": "https://operawire.com/opera-de-paris-2026-27-review-turandot/",
       "headline": "Opéra de Paris 2026-27 Review: Turandot",

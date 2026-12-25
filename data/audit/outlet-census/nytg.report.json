@@ -1,7 +1,7 @@
 {
   "outletId": "nytg",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:40:44.248Z",
+  "generatedAt": "2026-12-25T07:03:46.725Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -20,11 +20,11 @@
   "summary": {
     "counts": {
       "catalog-gap": 122,
-      "out-of-window": 38,
       "held": 514,
-      "held-alt-url": 17,
       "not-review": 9,
-      "held-unmatched": 12,
+      "out-of-window": 39,
+      "held-alt-url": 17,
+      "held-unmatched": 11,
       "gap": 5
     },
     "viaTitleVariant": {
@@ -38,18 +38,6 @@
     "undated": {
       "catalog-gap": 2
     },
-    "2025-26": {
-      "out-of-window": 2,
-      "held-alt-url": 1,
-      "held": 137,
-      "not-review": 2,
-      "catalog-gap": 9,
-      "held-unmatched": 1
-    },
-    "2026-27": {
-      "held": 63,
-      "held-unmatched": 2
-    },
     "2024-25": {
       "held": 102,
       "held-unmatched": 4,
@@ -58,27 +46,39 @@
       "gap": 1,
       "not-review": 1
     },
+    "2021-22": {
+      "held": 53,
+      "held-unmatched": 2,
+      "catalog-gap": 41,
+      "not-review": 1,
+      "out-of-window": 15,
+      "gap": 3
+    },
+    "2025-26": {
+      "not-review": 2,
+      "out-of-window": 2,
+      "held-alt-url": 1,
+      "held": 137,
+      "catalog-gap": 9,
+      "held-unmatched": 1
+    },
     "2023-24": {
       "held": 84,
       "out-of-window": 6,
       "catalog-gap": 22,
       "held-unmatched": 2,
-      "held-alt-url": 7,
-      "gap": 1
+      "gap": 1,
+      "held-alt-url": 7
     },
-    "2021-22": {
-      "held": 53,
-      "held-unmatched": 3,
-      "catalog-gap": 41,
-      "not-review": 1,
-      "out-of-window": 14,
-      "gap": 3
+    "2026-27": {
+      "held": 63,
+      "held-unmatched": 2
     },
     "2022-23": {
       "held": 74,
-      "not-review": 5,
       "held-alt-url": 9,
       "catalog-gap": 25,
+      "not-review": 5,
       "out-of-window": 9
     },
     "2020-21": {
@@ -87,9 +87,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 633,
+    "rowsInWindow": 634,
     "heldExcludedRows": 0,
-    "notEnumerated": 3,
+    "notEnumerated": 4,
     "noUrl": 1,
     "samples": [
       {
@@ -115,6 +115,12 @@
         "url": null,
         "publishDate": null,
         "why": "no-url"
+      },
+      {
+        "showId": "the-humans-2016",
+        "url": "http://nytheatreguide.com/2016/02/broadway-review-the-humans-at-the-helen-hayes-theater/",
+        "publishDate": null,
+        "why": "not-enumerated"
       }
     ]
   },
@@ -212,14 +218,25 @@
       ]
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-alex-edelman-just-for-us-on-broadway",
-      "headline": "Reasons to see 'Alex Edelman: Just For Us' on Broadway",
-      "publishDate": "2023-06-25",
+      "url": "https://www.newyorktheatreguide.com/reviews/go-inside-the-immersive-experience-of-here-lies-love-on-broadway",
+      "headline": "Go inside the immersive experience of ‘Here Lies Love’ on Broadway",
+      "publishDate": "2023-07-19",
       "matched": [
-        "just-for-us-2023"
+        "here-lies-love-2023"
       ],
       "heldUrls": [
-        "https://www.newyorktheatreguide.com/reviews/alex-edelman-just-for-us-broadway-review"
+        "https://www.newyorktheatreguide.com/reviews/here-lies-love-broadway-review-david-byrne"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-spamalot-on-broadway",
+      "headline": "Reasons to see 'Spamalot' on Broadway",
+      "publishDate": "2023-11-16",
+      "matched": [
+        "spamalot-2023"
+      ],
+      "heldUrls": [
+        "https://www.newyorktheatreguide.com/reviews/spamalot-broadway-review"
       ]
     },
     {
@@ -234,14 +251,14 @@
       ]
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/go-inside-the-immersive-experience-of-here-lies-love-on-broadway",
-      "headline": "Go inside the immersive experience of ‘Here Lies Love’ on Broadway",
-      "publishDate": "2023-07-19",
+      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-alex-edelman-just-for-us-on-broadway",
+      "headline": "Reasons to see 'Alex Edelman: Just For Us' on Broadway",
+      "publishDate": "2023-06-25",
       "matched": [
-        "here-lies-love-2023"
+        "just-for-us-2023"
       ],
       "heldUrls": [
-        "https://www.newyorktheatreguide.com/reviews/here-lies-love-broadway-review-david-byrne"
+        "https://www.newyorktheatreguide.com/reviews/alex-edelman-just-for-us-broadway-review"
       ]
     },
     {
@@ -267,14 +284,25 @@
       ]
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-spamalot-on-broadway",
-      "headline": "Reasons to see 'Spamalot' on Broadway",
-      "publishDate": "2023-11-16",
+      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-the-cottage-on-broadway",
+      "headline": "Reasons to see 'The Cottage' on Broadway",
+      "publishDate": "2023-06-25",
       "matched": [
-        "spamalot-2023"
+        "the-cottage-2023"
       ],
       "heldUrls": [
-        "https://www.newyorktheatreguide.com/reviews/spamalot-broadway-review"
+        "https://www.newyorktheatreguide.com/reviews/the-cottage-broadway-review"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-harmony-on-broadway",
+      "headline": "Reasons to see 'Harmony' on Broadway",
+      "publishDate": "2023-11-17",
+      "matched": [
+        "harmony-2023"
+      ],
+      "heldUrls": [
+        "https://www.newyorktheatreguide.com/reviews/harmony-broadway-review-barry-manilow"
       ]
     },
     {
@@ -300,25 +328,14 @@
       ]
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-harmony-on-broadway",
-      "headline": "Reasons to see 'Harmony' on Broadway",
-      "publishDate": "2023-11-17",
+      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-the-shark-is-broken-on-broadway",
+      "headline": "Reasons to see 'The Shark Is Broken' on Broadway",
+      "publishDate": "2023-08-09",
       "matched": [
-        "harmony-2023"
+        "the-shark-is-broken-2023"
       ],
       "heldUrls": [
-        "https://www.newyorktheatreguide.com/reviews/harmony-broadway-review-barry-manilow"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-the-cottage-on-broadway",
-      "headline": "Reasons to see 'The Cottage' on Broadway",
-      "publishDate": "2023-06-25",
-      "matched": [
-        "the-cottage-2023"
-      ],
-      "heldUrls": [
-        "https://www.newyorktheatreguide.com/reviews/the-cottage-broadway-review"
+        "https://www.newyorktheatreguide.com/reviews/the-shark-is-broken-broadway-review"
       ]
     },
     {
@@ -330,17 +347,6 @@
       ],
       "heldUrls": [
         "https://www.newyorktheatreguide.com/reviews/kimberly-akimbo-broadway-review-victoria-clark"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/reasons-to-see-the-shark-is-broken-on-broadway",
-      "headline": "Reasons to see 'The Shark Is Broken' on Broadway",
-      "publishDate": "2023-08-09",
-      "matched": [
-        "the-shark-is-broken-2023"
-      ],
-      "heldUrls": [
-        "https://www.newyorktheatreguide.com/reviews/the-shark-is-broken-broadway-review"
       ]
     },
     {
@@ -369,6 +375,17 @@
   "misfiles": [],
   "heldUnmatched": [
     {
+      "url": "https://www.newyorktheatreguide.com/reviews/860-broadway-review-billy-crystal",
+      "headline": "'860' Broadway review — Billy Crystal rises from the ashes of a devastating loss",
+      "publishDate": "2026-10-21",
+      "via": null,
+      "held": [
+        "billy-crystal-860-2026"
+      ],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.newyorktheatreguide.com/reviews/six-broadway-review-a-%E2%80%98one-of-a-kind-no-category%E2%80%99-musical",
       "headline": "'Six' Broadway review — a ‘one of a kind, no category’ musical",
       "publishDate": "2021-10-04",
@@ -386,17 +403,6 @@
       "via": null,
       "held": [
         "amaze-magic-off-broadway-2025"
-      ],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/860-broadway-review-billy-crystal",
-      "headline": "'860' Broadway review — Billy Crystal rises from the ashes of a devastating loss",
-      "publishDate": "2026-10-21",
-      "via": null,
-      "held": [
-        "billy-crystal-860-2026"
       ],
       "matched": [],
       "outOfWindow": []
@@ -442,19 +448,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/anna-deavere-smith-twilight-los-angeles-1992-signature-theatre-review",
-      "headline": "‘Twilight: Los Angeles, 1992’ review — Anna Deavere Smith’s seminal work remains painfully resonant",
-      "publishDate": "2021-11-01",
-      "via": null,
-      "held": [
-        "twilight-los-angeles-1992-1994"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "twilight-los-angeles-1992-1994"
-      ]
-    },
-    {
       "url": "https://www.newyorktheatreguide.com/reviews/can-i-be-frank-off-broadway-review-morgan-bassichis",
       "headline": "'Can I Be Frank?' Off-Broadway review — a delightful, insightful trip through queer comedy history",
       "publishDate": "2025-08-04",
@@ -464,6 +457,19 @@
       ],
       "matched": [],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/na-off-broadway-review-holland-taylor-ana-villafane",
+      "headline": "'N/A' review — Holland Taylor and Ana Villafañe debate politics and power",
+      "publishDate": "2024-06-27",
+      "via": null,
+      "held": [
+        "n-a-off-broadway-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "n-a-off-broadway-2024"
+      ]
     },
     {
       "url": "https://www.newyorktheatreguide.com/reviews/44-the-musical-off-broadway-review",
@@ -477,19 +483,6 @@
       "outOfWindow": [
         "song-and-dance-1985",
         "44-off-broadway-2025"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/na-off-broadway-review-holland-taylor-ana-villafane",
-      "headline": "'N/A' review — Holland Taylor and Ana Villafañe debate politics and power",
-      "publishDate": "2024-06-27",
-      "via": null,
-      "held": [
-        "n-a-off-broadway-2024"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "n-a-off-broadway-2024"
       ]
     },
     {
@@ -581,24 +574,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/the-wild-duck-off-broadway-review",
-      "headline": "'The Wild Duck' Off-Broadway review — Ibsen classic lands in Brooklyn in a rare revival",
-      "publishDate": "2025-09-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/sally-and-tom-off-broadway-review",
-      "headline": "'Sally & Tom' review — meta-theatrical play examines history, money, and power",
-      "publishDate": "2024-04-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.newyorktheatreguide.com/reviews/letters-from-max-off-broadway-review",
       "headline": "'Letters From Max' review — a poetic meditation on friendship and grief",
       "publishDate": "2023-02-27",
@@ -611,6 +586,24 @@
       "url": "https://www.newyorktheatreguide.com/reviews/romy-and-michele-the-musical-off-broadway-review",
       "headline": "'Romy & Michele: The Musical' Off-Broadway review — stage adaptation of '90s film shows friendship never goes out of style",
       "publishDate": "2025-10-28",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/help-off-broadway-review",
+      "headline": "Help Off-Broadway Review",
+      "publishDate": "2022-03-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/the-apiary-off-broadway-review",
+      "headline": "'The Apiary' review — imagining a world without honeybees",
+      "publishDate": "2024-02-13",
       "via": null,
       "held": [],
       "matched": [],
@@ -644,9 +637,18 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/cocktail-magique-off-broadway-review",
-      "headline": "'Cocktail Magique' review — cue the alcohol and the abracadabra",
-      "publishDate": "2023-02-26",
+      "url": "https://www.newyorktheatreguide.com/reviews/sally-and-tom-off-broadway-review",
+      "headline": "'Sally & Tom' review — meta-theatrical play examines history, money, and power",
+      "publishDate": "2024-04-16",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/the-wild-duck-off-broadway-review",
+      "headline": "'The Wild Duck' Off-Broadway review — Ibsen classic lands in Brooklyn in a rare revival",
+      "publishDate": "2025-09-14",
       "via": null,
       "held": [],
       "matched": [],
@@ -680,6 +682,15 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.newyorktheatreguide.com/reviews/cocktail-magique-off-broadway-review",
+      "headline": "'Cocktail Magique' review — cue the alcohol and the abracadabra",
+      "publishDate": "2023-02-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.newyorktheatreguide.com/reviews/the-ally-off-broadway-review-josh-radnor",
       "headline": "'The Ally' review — new play, starring Josh Radnor, mines political controversy",
       "publishDate": "2024-02-27",
@@ -707,6 +718,24 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.newyorktheatreguide.com/reviews/walden-off-broadway-review-emmy-rossum-zoe-winters",
+      "headline": "'Walden' review — Emmy Rossum and Zoë Winters are twins with space between them",
+      "publishDate": "2024-11-07",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/all-the-devils-are-here-off-broadway-review-patrick-page",
+      "headline": "'All the Devils Are Here' review — Patrick Page perfected the villain",
+      "publishDate": "2023-10-16",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.newyorktheatreguide.com/reviews/epiphany-off-broadway-review",
       "headline": "Epiphany Off-Broadway Review",
       "publishDate": "2022-06-23",
@@ -716,27 +745,72 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/my-broken-language-off-broadway-review",
-      "headline": "'My Broken Language' review — English, Spanish, and dance tell a vibrant family story",
-      "publishDate": "2022-11-06",
+      "url": "https://www.newyorktheatreguide.com/reviews/the-life-and-slimes-of-marc-summers-off-broadway-review",
+      "headline": "'The Life and Slimes of Marc Summers' review — tackling life one physical challenge at a time",
+      "publishDate": "2024-02-22",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/practice-off-broadway-review",
-      "headline": "'Practice' Off-Broadway review — provocative play asks where creativity ends and manipulation begins",
-      "publishDate": "2025-11-19",
+      "url": "https://www.newyorktheatreguide.com/reviews/we-had-a-world-off-broadway-review",
+      "headline": "‘We Had a World’ review — a family drama with heartache and humor",
+      "publishDate": "2025-03-19",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/hold-me-in-the-water-off-broadway-review",
-      "headline": "'Hold Me in the Water' Off-Broadway review — a heartfelt and humorous love story",
-      "publishDate": "2025-04-23",
+      "url": "https://www.newyorktheatreguide.com/reviews/americano-off-broadway-review",
+      "headline": "¡Americano! Review",
+      "publishDate": "2022-05-03",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/tambo-bones-off-broadway-review",
+      "headline": "Tambo & Bones Review",
+      "publishDate": "2022-02-08",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/american-televisions-off-broadway-review",
+      "headline": "'american (tele)visions' review — a technological marvel with a static narrative",
+      "publishDate": "2022-09-29",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/between-the-lines-review-off-broadway-jodi-picoult",
+      "headline": "Between the Lines Review",
+      "publishDate": "2022-07-11",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/my-sons-a-queer-but-what-can-you-do-review",
+      "headline": "'My Son's a Queer (But What Can You Do?)' is an explosion of pure, homegrown joy",
+      "publishDate": "2025-06-13",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/a-freeky-introduction-off-broadway-review",
+      "headline": "'A Freeky Introduction' Off-Broadway review — a multidisciplinary lesson in self-love",
+      "publishDate": "2025-06-03",
       "via": null,
       "held": [],
       "matched": [],
@@ -773,6 +847,33 @@
       "url": "https://www.newyorktheatreguide.com/reviews/manahatta-off-broadway-review",
       "headline": "'Manahatta' review — Native American family drama modernizes history",
       "publishDate": "2023-12-05",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/practice-off-broadway-review",
+      "headline": "'Practice' Off-Broadway review — provocative play asks where creativity ends and manipulation begins",
+      "publishDate": "2025-11-19",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/hold-me-in-the-water-off-broadway-review",
+      "headline": "'Hold Me in the Water' Off-Broadway review — a heartfelt and humorous love story",
+      "publishDate": "2025-04-23",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/breaking-the-fifth-wall-off-broadway-review-lou-wall",
+      "headline": "'Breaking the Fifth Wall' Off-Broadway review — Lou Wall unravels layers of comedic truth — or do they?",
+      "publishDate": "2025-09-21",
       "via": null,
       "held": [],
       "matched": [],
@@ -860,108 +961,27 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/walden-off-broadway-review-emmy-rossum-zoe-winters",
-      "headline": "'Walden' review — Emmy Rossum and Zoë Winters are twins with space between them",
-      "publishDate": "2024-11-07",
+      "url": "https://www.newyorktheatreguide.com/reviews/my-broken-language-off-broadway-review",
+      "headline": "'My Broken Language' review — English, Spanish, and dance tell a vibrant family story",
+      "publishDate": "2022-11-06",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/all-the-devils-are-here-off-broadway-review-patrick-page",
-      "headline": "'All the Devils Are Here' review — Patrick Page perfected the villain",
-      "publishDate": "2023-10-16",
+      "url": "https://www.newyorktheatreguide.com/reviews/invasive-species-off-broadway-review",
+      "headline": "'Invasive Species' review — a daring show with a shining ensemble",
+      "publishDate": "2024-05-15",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/we-had-a-world-off-broadway-review",
-      "headline": "‘We Had a World’ review — a family drama with heartache and humor",
-      "publishDate": "2025-03-19",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/the-life-and-slimes-of-marc-summers-off-broadway-review",
-      "headline": "'The Life and Slimes of Marc Summers' review — tackling life one physical challenge at a time",
-      "publishDate": "2024-02-22",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/american-televisions-off-broadway-review",
-      "headline": "'american (tele)visions' review — a technological marvel with a static narrative",
-      "publishDate": "2022-09-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/americano-off-broadway-review",
-      "headline": "¡Americano! Review",
-      "publishDate": "2022-05-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/tambo-bones-off-broadway-review",
-      "headline": "Tambo & Bones Review",
-      "publishDate": "2022-02-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/my-sons-a-queer-but-what-can-you-do-review",
-      "headline": "'My Son's a Queer (But What Can You Do?)' is an explosion of pure, homegrown joy",
-      "publishDate": "2025-06-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/between-the-lines-review-off-broadway-jodi-picoult",
-      "headline": "Between the Lines Review",
-      "publishDate": "2022-07-11",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/a-freeky-introduction-off-broadway-review",
-      "headline": "'A Freeky Introduction' Off-Broadway review — a multidisciplinary lesson in self-love",
-      "publishDate": "2025-06-03",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/cellino-v-barnes-off-broadway-review",
-      "headline": "'Cellino v. Barnes' review — quick and witty insight into the lives of legal duo",
-      "publishDate": "2024-08-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/breaking-the-fifth-wall-off-broadway-review-lou-wall",
-      "headline": "'Breaking the Fifth Wall' Off-Broadway review — Lou Wall unravels layers of comedic truth — or do they?",
-      "publishDate": "2025-09-21",
+      "url": "https://www.newyorktheatreguide.com/reviews/safety-not-guaranteed-off-broadway-review",
+      "headline": "'Safety Not Guaranteed' review — a time-traveling musical rooted in the now",
+      "publishDate": "2024-10-03",
       "via": null,
       "held": [],
       "matched": [],
@@ -986,18 +1006,27 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/invasive-species-off-broadway-review",
-      "headline": "'Invasive Species' review — a daring show with a shining ensemble",
-      "publishDate": "2024-05-15",
+      "url": "https://www.newyorktheatreguide.com/reviews/creditors-off-broadway-review-liev-schreiber-maggie-siff-justice-smith",
+      "headline": "'Creditors' Off-Broadway review — a gripping psychological thriller",
+      "publishDate": "2025-05-18",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/safety-not-guaranteed-off-broadway-review",
-      "headline": "'Safety Not Guaranteed' review — a time-traveling musical rooted in the now",
-      "publishDate": "2024-10-03",
+      "url": "https://www.newyorktheatreguide.com/reviews/drinking-in-america-off-broadway-review-andre-royo",
+      "headline": "‘Drinking in America’ review — Andre Royo’s talent outshines a dated play",
+      "publishDate": "2023-03-19",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/lucy-off-broadway-review",
+      "headline": "'Lucy' review — new thriller explores the joy, and horror, of motherhood",
+      "publishDate": "2023-02-06",
       "via": null,
       "held": [],
       "matched": [],
@@ -1031,27 +1060,45 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/creditors-off-broadway-review-liev-schreiber-maggie-siff-justice-smith",
-      "headline": "'Creditors' Off-Broadway review — a gripping psychological thriller",
-      "publishDate": "2025-05-18",
+      "url": "https://www.newyorktheatreguide.com/reviews/the-strange-undoing-of-prudencia-hart-off-broadway-review",
+      "headline": "'The Strange Undoing of Prudencia Hart' review — an enchanting, immersive experience",
+      "publishDate": "2023-03-24",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/lucy-off-broadway-review",
-      "headline": "'Lucy' review — new thriller explores the joy, and horror, of motherhood",
-      "publishDate": "2023-02-06",
+      "url": "https://www.newyorktheatreguide.com/reviews/wolf-play-off-broadway-review",
+      "headline": "'Wolf Play' review — using the abstract to portray cruel reality",
+      "publishDate": "2023-02-14",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/drinking-in-america-off-broadway-review-andre-royo",
-      "headline": "‘Drinking in America’ review — Andre Royo’s talent outshines a dated play",
-      "publishDate": "2023-03-19",
+      "url": "https://www.newyorktheatreguide.com/reviews/poor-yella-rednecks-off-broadway-review",
+      "headline": "'Poor Yella Rednecks' review — a discordant musical story of immigration",
+      "publishDate": "2023-11-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/the-best-we-could-off-broadway-review",
+      "headline": "'The Best We Could' review — a ride on the road to ruin",
+      "publishDate": "2023-03-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/jordans-off-broadway-review",
+      "headline": "'Jordans' review — a workplace drama that goes above and beyond",
+      "publishDate": "2024-04-24",
       "via": null,
       "held": [],
       "matched": [],
@@ -1094,87 +1141,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/david-byrnes-american-utopia-broadway-review",
-      "headline": "David Byrne's American Utopia on Broadway Review 2022",
-      "publishDate": "2021-10-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/melissa-etheridge-my-window-broadway-review",
-      "headline": "'Melissa Etheridge: My Window' review — a celebration of the singer's truest self",
-      "publishDate": "2023-09-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/wolf-play-off-broadway-review",
-      "headline": "'Wolf Play' review — using the abstract to portray cruel reality",
-      "publishDate": "2023-02-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/jordans-off-broadway-review",
-      "headline": "'Jordans' review — a workplace drama that goes above and beyond",
-      "publishDate": "2024-04-24",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/kristina-wong-sweatshop-overlord-off-broadway-review",
-      "headline": "'Kristina Wong: Sweatshop Overlord' review - an important collective processing of the pandemic",
-      "publishDate": "2021-11-05",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/selling-kabul-review-playwrights-horizons",
-      "headline": "'Selling Kabul' review — unrelenting tension muddies the play's 'compelling' emotional core",
-      "publishDate": "2021-12-07",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/poor-yella-rednecks-off-broadway-review",
-      "headline": "'Poor Yella Rednecks' review — a discordant musical story of immigration",
-      "publishDate": "2023-11-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/the-best-we-could-off-broadway-review",
-      "headline": "'The Best We Could' review — a ride on the road to ruin",
-      "publishDate": "2023-03-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/the-strange-undoing-of-prudencia-hart-off-broadway-review",
-      "headline": "'The Strange Undoing of Prudencia Hart' review — an enchanting, immersive experience",
-      "publishDate": "2023-03-24",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.newyorktheatreguide.com/reviews/exception-to-the-rule-off-broadway-review",
       "headline": "Exception to the Rule Review",
       "publishDate": "2022-05-17",
@@ -1202,18 +1168,36 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/the-apiary-off-broadway-review",
-      "headline": "'The Apiary' review — imagining a world without honeybees",
-      "publishDate": "2024-02-13",
+      "url": "https://www.newyorktheatreguide.com/reviews/kristina-wong-sweatshop-overlord-off-broadway-review",
+      "headline": "'Kristina Wong: Sweatshop Overlord' review - an important collective processing of the pandemic",
+      "publishDate": "2021-11-05",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": []
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/the-far-country-off-broadway-review",
-      "headline": "'The Far Country' review — found-family drama sheds light on a dark slice of American history",
-      "publishDate": "2022-12-05",
+      "url": "https://www.newyorktheatreguide.com/reviews/selling-kabul-review-playwrights-horizons",
+      "headline": "'Selling Kabul' review — unrelenting tension muddies the play's 'compelling' emotional core",
+      "publishDate": "2021-12-07",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/david-byrnes-american-utopia-broadway-review",
+      "headline": "David Byrne's American Utopia on Broadway Review 2022",
+      "publishDate": "2021-10-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/melissa-etheridge-my-window-broadway-review",
+      "headline": "'Melissa Etheridge: My Window' review — a celebration of the singer's truest self",
+      "publishDate": "2023-09-28",
       "via": null,
       "held": [],
       "matched": [],
@@ -1238,6 +1222,15 @@
       "outOfWindow": []
     },
     {
+      "url": "https://www.newyorktheatreguide.com/reviews/the-far-country-off-broadway-review",
+      "headline": "'The Far Country' review — found-family drama sheds light on a dark slice of American history",
+      "publishDate": "2022-12-05",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://www.newyorktheatreguide.com/reviews/breaking-the-story-off-broadway-review",
       "headline": "'Breaking the Story' review — a tribute to the sacrifices of war correspondents",
       "publishDate": "2024-06-04",
@@ -1250,6 +1243,15 @@
       "url": "https://www.newyorktheatreguide.com/reviews/weer-off-broadway-review-natalie-palamides",
       "headline": "'Weer' Off-Broadway review — till death do they share body parts in Natalie Palamides's solo comedy",
       "publishDate": "2025-09-28",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/cellino-v-barnes-off-broadway-review",
+      "headline": "'Cellino v. Barnes' review — quick and witty insight into the lives of legal duo",
+      "publishDate": "2024-08-01",
       "via": null,
       "held": [],
       "matched": [],
@@ -1421,15 +1423,6 @@
       "url": "https://www.newyorktheatreguide.com/reviews/beau-the-musical-off-broadway-review",
       "headline": "'Beau The Musical' Off-Broadway review — concert-style show offers an endearing message and plenty of questions",
       "publishDate": "2025-10-27",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/help-off-broadway-review",
-      "headline": "Help Off-Broadway Review",
-      "publishDate": "2022-03-23",
       "via": null,
       "held": [],
       "matched": [],
@@ -1661,6 +1654,35 @@
       ]
     },
     {
+      "url": "https://www.newyorktheatreguide.com/reviews/hamlet-off-broadway-review-shakespeare-in-the-park",
+      "headline": "'Hamlet' review — strong casting is king in this production of the classic tragedy",
+      "publishDate": "2023-06-28",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "hamlet-2009",
+        "hamlet-1995",
+        "hamlet-1975",
+        "hamlet-off-broadway-2026",
+        "hamlet-by-william-shakespeare-off-broadway-2026",
+        "hamlet-off-broadway-2024",
+        "hamlet-greenwich-house-off-broadway-2024",
+        "hamlet-off-broadway-2027"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/downstate-off-broadway-review",
+      "headline": "'Downstate' review — a provocative yet thoughtful meditation on punishment",
+      "publishDate": "2022-11-15",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "downstate-2026"
+      ]
+    },
+    {
       "url": "https://www.newyorktheatreguide.com/reviews/twelfth-night-review-shakespeare-in-the-park",
       "headline": "'Twelfth Night' review — a starry, comic romp through Shakespeare",
       "publishDate": "2025-08-20",
@@ -1686,24 +1708,6 @@
       ]
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/hamlet-off-broadway-review-shakespeare-in-the-park",
-      "headline": "'Hamlet' review — strong casting is king in this production of the classic tragedy",
-      "publishDate": "2023-06-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "hamlet-2009",
-        "hamlet-1995",
-        "hamlet-1975",
-        "hamlet-off-broadway-2026",
-        "hamlet-by-william-shakespeare-off-broadway-2026",
-        "hamlet-off-broadway-2024",
-        "hamlet-greenwich-house-off-broadway-2024",
-        "hamlet-off-broadway-2027"
-      ]
-    },
-    {
       "url": "https://www.newyorktheatreguide.com/reviews/the-night-of-the-iguana-off-broadway-review",
       "headline": "'The Night of the Iguana' review — Daphne Rubin-Vega shines in Tennessee Williams drama",
       "publishDate": "2023-12-17",
@@ -1713,17 +1717,6 @@
       "outOfWindow": [
         "the-night-of-the-iguana-1988",
         "the-night-of-the-iguana-1976"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/downstate-off-broadway-review",
-      "headline": "'Downstate' review — a provocative yet thoughtful meditation on punishment",
-      "publishDate": "2022-11-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "downstate-2026"
       ]
     },
     {
@@ -1739,14 +1732,38 @@
       ]
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/alex-edelman-just-for-us-review-cherry-lane-theatre",
-      "headline": "Alex Edelman: Just for Us review",
-      "publishDate": "2022-01-25",
+      "url": "https://www.newyorktheatreguide.com/reviews/the-merchant-of-venice-off-broadway-review",
+      "headline": "'The Merchant of Venice' review — a Jewish reclamation of Shakespeare's problem play",
+      "publishDate": "2024-11-25",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "just-for-us-2023"
+        "the-merchant-of-venice-2010",
+        "the-merchant-of-venice-1989",
+        "the-merchant-of-venice-1973"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/anna-deavere-smith-twilight-los-angeles-1992-signature-theatre-review",
+      "headline": "‘Twilight: Los Angeles, 1992’ review — Anna Deavere Smith’s seminal work remains painfully resonant",
+      "publishDate": "2021-11-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "twilight-los-angeles-1992-1994"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/hangmen-broadway-review",
+      "headline": "Hangmen Broadway review",
+      "publishDate": "2022-04-21",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "hangmen-off-broadway-2018"
       ]
     },
     {
@@ -1784,16 +1801,27 @@
       ]
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/the-merchant-of-venice-off-broadway-review",
-      "headline": "'The Merchant of Venice' review — a Jewish reclamation of Shakespeare's problem play",
-      "publishDate": "2024-11-25",
+      "url": "https://www.newyorktheatreguide.com/reviews/cyrano-de-bergerac-off-broadway-review-james-mcavoy",
+      "headline": "Cyrano de Bergerac Review",
+      "publishDate": "2022-04-13",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "the-merchant-of-venice-2010",
-        "the-merchant-of-venice-1989",
-        "the-merchant-of-venice-1973"
+        "cyrano-de-bergerac-2012",
+        "cyrano-de-bergerac-2007",
+        "cyrano-de-bergerac-1984"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/alex-edelman-just-for-us-review-cherry-lane-theatre",
+      "headline": "Alex Edelman: Just for Us review",
+      "publishDate": "2022-01-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "just-for-us-2023"
       ]
     },
     {
@@ -1805,17 +1833,6 @@
       "matched": [],
       "outOfWindow": [
         "class-off-broadway-2026"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/bus-stop-off-broadway-review",
-      "headline": "'Bus Stop' Off-Broadway review — classic play about loneliness gets a rare New York revival",
-      "publishDate": "2025-05-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "bus-stop-1996"
       ]
     },
     {
@@ -1833,27 +1850,14 @@
       ]
     },
     {
-      "url": "https://www.newyorktheatreguide.com/reviews/hangmen-broadway-review",
-      "headline": "Hangmen Broadway review",
-      "publishDate": "2022-04-21",
+      "url": "https://www.newyorktheatreguide.com/reviews/bus-stop-off-broadway-review",
+      "headline": "'Bus Stop' Off-Broadway review — classic play about loneliness gets a rare New York revival",
+      "publishDate": "2025-05-18",
       "via": null,
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "hangmen-off-broadway-2018"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/cyrano-de-bergerac-off-broadway-review-james-mcavoy",
-      "headline": "Cyrano de Bergerac Review",
-      "publishDate": "2022-04-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "cyrano-de-bergerac-2012",
-        "cyrano-de-bergerac-2007",
-        "cyrano-de-bergerac-1984"
+        "bus-stop-1996"
       ]
     },
     {
@@ -1892,6 +1896,17 @@
       ]
     },
     {
+      "url": "https://www.newyorktheatreguide.com/reviews/without-you-off-broadway-review-anthony-rapp",
+      "headline": "'Without You' review — Anthony Rapp measures a life in love and loss",
+      "publishDate": "2023-01-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "a-life-1980"
+      ]
+    },
+    {
       "url": "https://www.newyorktheatreguide.com/reviews/counting-and-cracking-off-broadway-review",
       "headline": "'Counting and Cracking' review — a Sri Lankan Australian family epic",
       "publishDate": "2024-09-12",
@@ -1900,6 +1915,39 @@
       "matched": [],
       "outOfWindow": [
         "counting-and-cracking-off-broadway-2026"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/here-there-are-blueberries-off-broadway-review",
+      "headline": "'Here There Are Blueberries' review — uncovering a lesser-known snapshot of history",
+      "publishDate": "2024-05-13",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "here-there-are-blueberries-2026"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/prayer-for-the-french-republic-review-manhattan-theatre-club",
+      "headline": "Prayer for the French Republic Review",
+      "publishDate": "2022-02-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "prayer-for-the-french-republic-2024"
+      ]
+    },
+    {
+      "url": "https://www.newyorktheatreguide.com/reviews/fat-ham-off-broadway-review",
+      "headline": "Fat Ham Off-Broadway Review",
+      "publishDate": "2022-05-25",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "fat-ham-2023"
       ]
     },
     {
@@ -1924,50 +1972,6 @@
       "outOfWindow": [
         "love-letters-2014",
         "love-letters-1989"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/prayer-for-the-french-republic-review-manhattan-theatre-club",
-      "headline": "Prayer for the French Republic Review",
-      "publishDate": "2022-02-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "prayer-for-the-french-republic-2024"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/here-there-are-blueberries-off-broadway-review",
-      "headline": "'Here There Are Blueberries' review — uncovering a lesser-known snapshot of history",
-      "publishDate": "2024-05-13",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "here-there-are-blueberries-2026"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/fat-ham-off-broadway-review",
-      "headline": "Fat Ham Off-Broadway Review",
-      "publishDate": "2022-05-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "fat-ham-2023"
-      ]
-    },
-    {
-      "url": "https://www.newyorktheatreguide.com/reviews/without-you-off-broadway-review-anthony-rapp",
-      "headline": "'Without You' review — Anthony Rapp measures a life in love and loss",
-      "publishDate": "2023-01-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-life-1980"
       ]
     },
     {

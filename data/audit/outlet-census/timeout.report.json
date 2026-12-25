@@ -1,31 +1,31 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-12-19T17:44:32.446Z",
+  "generatedAt": "2026-12-25T07:20:03.412Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1096,
-    "inWindow": 1013,
+    "enumerated": 1089,
+    "inWindow": 1006,
     "undated": 0,
     "meta": {
-      "fetched": 1096,
+      "fetched": 1089,
       "failed": 0
     }
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 689,
+      "not-review": 683,
       "catalog-gap": 122,
-      "held": 151,
+      "held": 150,
       "ambiguous": 1,
-      "held-unmatched": 9,
+      "held-unmatched": 8,
       "held-alt-url": 8,
-      "out-of-window": 30,
+      "out-of-window": 31,
       "gap": 3
     },
     "viaTitleVariant": {
@@ -33,7 +33,7 @@
       "held": 10
     },
     "recall": 0.981,
-    "recallWithCatalog": 0.56
+    "recallWithCatalog": 0.558
   },
   "seasons": {
     "2026-27": {
@@ -62,17 +62,17 @@
       "held-alt-url": 1
     },
     "2024-25": {
-      "not-review": 329,
+      "not-review": 323,
       "held-alt-url": 3,
-      "held": 44,
+      "held": 43,
       "catalog-gap": 15,
       "out-of-window": 5
     },
     "2021-22": {
-      "held-unmatched": 4,
+      "held-unmatched": 3,
       "catalog-gap": 53,
       "not-review": 43,
-      "out-of-window": 15,
+      "out-of-window": 16,
       "held": 10
     },
     "2022-23": {
@@ -89,9 +89,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 682,
+    "rowsInWindow": 678,
     "heldExcludedRows": 0,
-    "notEnumerated": 141,
+    "notEnumerated": 139,
     "noUrl": 2,
     "samples": [
       {
@@ -155,12 +155,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "arcadia-2011",
-        "url": "http://newyork.timeout.com/arts-culture/theater/1029135/review-arcadia#ixzz1GyP9B2R7",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "arcadia-off-broadway-2023",
         "url": "https://www.timeout.com/newyork/theater/arcadia-bedlam-review-tom-stoppard",
         "publishDate": "2023-11-12",
@@ -218,12 +212,6 @@
         "showId": "caroline-or-change-2021",
         "url": "https://www.timeout.com/newyork/theater/caroline-or-change-broadway-review-revival-musical",
         "publishDate": "2021-11-03",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "catch-me-if-you-can-2011",
-        "url": "http://newyork.timeout.com/arts-culture/theater/1170709/review-catch-me-if-you-can",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -332,6 +320,18 @@
         "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
         "url": "https://www.timeout.com/newyork/theater/for-colored-girls-who-have-considered-suicide-review-broadway-revival-2022",
         "publishDate": "2022-04-20",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "funny-girl-2022",
+        "url": "https://www.timeout.com/newyork/theater/funny-girl-broadway-review-revival-beanie-feldstein",
+        "publishDate": "2022-04-25",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "good-bones-off-broadway-2024",
+        "url": "https://www.timeout.com/newyork/theater/good-bones-review-public-theater-james-ijames-gentrification",
+        "publishDate": "2024-10-01",
         "why": "not-enumerated"
       }
     ]
@@ -534,19 +534,6 @@
       ],
       "matched": [],
       "outOfWindow": []
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/twilight-los-angeles-1992-review-revival-signature-theatre-anna-deavere-smith",
-      "headline": "Review: Twilight: Los Angeles, 1992 shines at the Signature",
-      "publishDate": "2021-11-01",
-      "via": null,
-      "held": [
-        "twilight-los-angeles-1992-1994"
-      ],
-      "matched": [],
-      "outOfWindow": [
-        "twilight-los-angeles-1992-1994"
-      ]
     },
     {
       "url": "https://www.timeout.com/newyork/theater/six-broadway-review-musical",
@@ -1892,6 +1879,17 @@
       "matched": [],
       "outOfWindow": [
         "peer-gynt-off-broadway-2016"
+      ]
+    },
+    {
+      "url": "https://www.timeout.com/newyork/theater/twilight-los-angeles-1992-review-revival-signature-theatre-anna-deavere-smith",
+      "headline": "Review: Twilight: Los Angeles, 1992 shines at the Signature",
+      "publishDate": "2021-11-01",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "twilight-los-angeles-1992-1994"
       ]
     },
     {

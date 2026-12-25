@@ -1,7 +1,7 @@
 {
   "outletId": "theatermania",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:34:22.650Z",
+  "generatedAt": "2026-12-25T06:56:52.944Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,10 +17,10 @@
   "summary": {
     "counts": {
       "not-review": 160,
-      "out-of-window": 280,
+      "held-other-market": 28,
       "held": 575,
-      "held-other-market": 26,
       "catalog-gap": 284,
+      "out-of-window": 278,
       "held-unmatched": 21,
       "gap": 10,
       "held-alt-url": 87
@@ -37,10 +37,10 @@
   "seasons": {
     "2026-27": {
       "not-review": 3,
-      "out-of-window": 3,
+      "held-other-market": 9,
       "held": 85,
-      "held-other-market": 8,
       "catalog-gap": 2,
+      "out-of-window": 2,
       "held-unmatched": 7,
       "gap": 1
     },
@@ -50,8 +50,8 @@
       "not-review": 15,
       "gap": 4,
       "catalog-gap": 36,
-      "held-other-market": 13,
-      "out-of-window": 32,
+      "held-other-market": 14,
+      "out-of-window": 31,
       "held-unmatched": 5
     },
     "2024-25": {
@@ -100,7 +100,7 @@
   "corpusSide": {
     "rowsInWindow": 1095,
     "heldExcludedRows": 0,
-    "notEnumerated": 102,
+    "notEnumerated": 99,
     "noUrl": 1,
     "samples": [
       {
@@ -215,12 +215,6 @@
         "showId": "chicago-1996",
         "url": "https://www.theatermania.com/broadway/reviews/review-chicago-broadway-jinkx-monsoon_94821.html",
         "publishDate": "2023-01-31",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "chinglish-2011",
-        "url": "https://www.theatermania.com/broadway/reviews/10-2011/chinglish_43496.html",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -341,6 +335,12 @@
         "showId": "friends-the-musical-parody-off-broadway-2022",
         "url": "http://www.theatermania.com/off-broadway/reviews/friends-the-musical-parody_82972.html",
         "publishDate": "2022-06-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "funny-girl-2022",
+        "url": "https://www.theatermania.com/broadway/reviews/review-lea-michele-funny-girl-broadway_94440.html",
+        "publishDate": "2022-10-19",
         "why": "not-enumerated"
       }
     ]
@@ -3951,17 +3951,6 @@
   "otherMarketReviews": [],
   "outOfWindow": [
     {
-      "url": "https://www.theatermania.com/news/review-signature-theatres-the-secret-garden-nurtured-for-growth_1862455/",
-      "headline": "Review: Signature Theatre’s The Secret Garden, Nurtured for Growth",
-      "publishDate": "2026-12-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-secret-garden-1991"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-grim-is-too-dark-for-kids-too-tame-for-grown-ups_1860633/",
       "headline": "Review: Grim Is Too Dark for Kids, Too Tame for Grown-Ups",
       "publishDate": "2026-11-23",
@@ -4208,18 +4197,6 @@
       "matched": [],
       "outOfWindow": [
         "amahl-and-the-night-visitors-1970"
-      ]
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-stereophonic-now-on-tour-is-not-not-about-fleetwood-mac_1815328/",
-      "headline": "Review: Stereophonic, Now on Tour, is Not Not About Fleetwood Mac",
-      "publishDate": "2025-12-16",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "stereophonic-2024",
-        "stereophonic-off-broadway-2023"
       ]
     },
     {

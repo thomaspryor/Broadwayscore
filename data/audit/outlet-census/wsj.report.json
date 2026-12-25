@@ -1,23 +1,23 @@
 {
   "outletId": "wsj",
   "market": "nyc",
-  "generatedAt": "2026-12-21T21:04:15.407Z",
+  "generatedAt": "2026-12-25T07:31:50.566Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1505,
-    "inWindow": 1430,
+    "enumerated": 1506,
+    "inWindow": 1431,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
+      "not-review": 1003,
       "held-unmatched": 197,
-      "not-review": 1002,
       "gap": 8,
       "held": 26,
       "held-other-market": 5,
@@ -38,8 +38,8 @@
   },
   "seasons": {
     "2025-26": {
+      "not-review": 42,
       "held-unmatched": 62,
-      "not-review": 41,
       "gap": 1,
       "held": 9,
       "held-other-market": 2,
@@ -86,9 +86,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 517,
+    "rowsInWindow": 518,
     "heldExcludedRows": 0,
-    "notEnumerated": 34,
+    "notEnumerated": 35,
     "noUrl": 1,
     "samples": [
       {
@@ -131,6 +131,12 @@
         "showId": "dead-accounts-2012",
         "url": "https://online.wsj.com/article/SB10001424127887323751104578147160020324262.html",
         "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "degenerates-dec-jan-off-broadway-2026",
+        "url": "https://www.wsj.com/articles/degenerates-review-an-incel-drama-off-broadway-45c9af65?mod=rss_artsculture",
+        "publishDate": "2026-12-24",
         "why": "not-enumerated"
       },
       {

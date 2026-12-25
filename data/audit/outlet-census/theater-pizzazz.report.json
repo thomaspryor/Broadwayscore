@@ -1,28 +1,28 @@
 {
   "outletId": "theater-pizzazz",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:47:50.574Z",
+  "generatedAt": "2026-12-25T07:11:56.463Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 423,
-    "inWindow": 423,
+    "enumerated": 424,
+    "inWindow": 424,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "gap": 34,
-      "held": 51,
+      "ambiguous": 2,
+      "gap": 32,
+      "held": 53,
       "held-other-market": 1,
       "not-review": 134,
       "out-of-window": 80,
       "catalog-gap": 109,
-      "ambiguous": 1,
       "held-alt-url": 12,
       "held-unmatched": 1
     },
@@ -31,13 +31,14 @@
       "held": 2,
       "held-alt-url": 1
     },
-    "recall": 0.649,
-    "recallWithCatalog": 0.306
+    "recall": 0.67,
+    "recallWithCatalog": 0.316
   },
   "seasons": {
     "2026-27": {
-      "gap": 3,
-      "held": 1,
+      "ambiguous": 1,
+      "gap": 1,
+      "held": 3,
       "held-other-market": 1,
       "not-review": 3
     },
@@ -82,9 +83,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 451,
+    "rowsInWindow": 454,
     "heldExcludedRows": 0,
-    "notEnumerated": 278,
+    "notEnumerated": 279,
     "noUrl": 0,
     "samples": [
       {
@@ -163,6 +164,12 @@
         "showId": "aint-no-mo-2022",
         "url": "https://www.theaterpizzazz.com/aint-no-mo-erupts-on-broadway/",
         "publishDate": "2022-12-06",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "allegiance-2015",
+        "url": "http://www.theaterpizzazz.com/allegiance/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -320,12 +327,6 @@
         "url": "https://www.theaterpizzazz.com/bite-me/",
         "publishDate": "2023-10-05",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "black-odyssey-off-broadway-2023",
-        "url": "https://www.theaterpizzazz.com/black-odyssey-a-journey-through-black-history/",
-        "publishDate": "2023-03-21",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -338,31 +339,6 @@
       "held": [],
       "matched": [
         "penelope-an-epic-new-musical-off-broadway-2026"
-      ],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterpizzazz.com/fantasma-three-generations-of-women-keep-a-family-recipe-and-a-homeland-alive/",
-      "headline": "Fantasma: Three Generations of Women Keep a Family Recipe, and a Homeland, Alive",
-      "publishDate": "2026-12-21",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "fantasma-off-broadway-2026"
-      ],
-      "outOfWindow": [
-        "the-women-2001",
-        "the-women-1973"
-      ]
-    },
-    {
-      "url": "https://theaterpizzazz.com/galileo-raul-esparza-takes-on-the-church-in-a-rock-musical-that-loses-its-orbit/",
-      "headline": "Galileo: Raúl Esparza Takes On the Church in a Rock Musical That Loses Its Orbit",
-      "publishDate": "2026-12-20",
-      "via": "poller-matcher",
-      "held": [],
-      "matched": [
-        "galileo-2026"
       ],
       "outOfWindow": []
     },
@@ -869,6 +845,20 @@
     }
   ],
   "ambiguous": [
+    {
+      "url": "https://theaterpizzazz.com/wild-rose-glasgow-heart-nashville-soul/",
+      "headline": "Wild Rose: Glasgow Heart. Nashville Soul",
+      "publishDate": "2026-12-24",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "the-heart-off-broadway-2026",
+        "wild-rose-off-broadway-2026"
+      ],
+      "outOfWindow": [
+        "the-heart-2027"
+      ]
+    },
     {
       "url": "https://theaterpizzazz.com/floyd-collins-the-american-dream-realized-for-a-price/",
       "headline": "“Floyd Collins” – The American Dream Realized for a Price",
