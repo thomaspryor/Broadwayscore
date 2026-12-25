@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-25T10:11:16.941Z",
+  "generatedAt": "2026-12-25T11:20:39.631Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 359,
-  "clean": 358,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "hamlet-hail-to-the-thief-off-west-end-2026",
-      "title": "Hamlet Hail to the Thief",
-      "openingDate": "2026-11-12",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 76.99 vs local 76.73 (Δ0.26)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 37,
-      "deployedCount": 37,
-      "firstDefectAt": "2026-12-25T10:11:08.943Z"
-    }
-  ],
+  "clean": 359,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

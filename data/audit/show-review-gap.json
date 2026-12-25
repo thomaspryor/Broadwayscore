@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-25T10:09:25.960Z",
+  "generatedAt": "2026-12-25T11:16:19.350Z",
   "windowDays": 1095,
-  "targets": 10,
-  "auditedThisRun": 10,
-  "carriedForward": 3252,
+  "targets": 18,
+  "auditedThisRun": 18,
+  "carriedForward": 3260,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 717,
-    "missingCurrentRun": 1871,
+    "withGap": 718,
+    "missingCurrentRun": 1873,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 896,
+    "totalFlaggedMisses": 894,
     "totalRecoverable": 42,
-    "totalRecovered": 126,
-    "humanExcluded": 62,
-    "automatedExcluded": 932,
-    "automatedExcludedListed": 732,
-    "priorProductionCitations": 9936
+    "totalRecovered": 136,
+    "humanExcluded": 61,
+    "automatedExcluded": 931,
+    "automatedExcludedListed": 731,
+    "priorProductionCitations": 10007
   },
   "results": [
     {
@@ -23612,6 +23612,212 @@
       "computedAt": "2026-10-25T20:06:04.714Z"
     },
     {
+      "showId": "a-midsummer-nights-dream-off-west-end-2024",
+      "title": "A Midsummer Night's Dream",
+      "openingDate": "2024-12-03",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2024-12-03",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103"
+      ],
+      "aggregatorListedUrls": [
+        "http://www.nytimes.com/2013/11/04/theater/reviews/taymors-midsummer-nights-dream-opens-brooklyn-theater.html",
+        "http://www.hollywoodreporter.com/review/a-midsummer-nights-dream-theater-652763",
+        "http://www.vulture.com/2013/11/theater-review-a-midsummer-nights-dream.html",
+        "http://nypost.com/2013/11/03/julie-taymor-storms-back-with-a-midsummer-nights-dream/",
+        "http://variety.com/2013/legit/reviews/off-broadway-review-julie-taymors-a-midsummer-nights-dream-1200785807/",
+        "http://www.newsday.com/entertainment/theater/a-midsummer-night-s-dream-review-julie-taymor-brings-magic-to-brooklyn-1.6364071",
+        "http://www.nydailynews.com/entertainment/music-arts/midsummer-night-dream-theater-review-article-1.1504232"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "http://www.nytimes.com/2013/11/04/theater/reviews/taymors-midsummer-nights-dream-opens-brooklyn-theater.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/a-midsummer-nights-dream-theater-652763",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.vulture.com/2013/11/theater-review-a-midsummer-nights-dream.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://nypost.com/2013/11/03/julie-taymor-storms-back-with-a-midsummer-nights-dream/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2013/legit/reviews/off-broadway-review-julie-taymors-a-midsummer-nights-dream-1200785807/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/a-midsummer-night-s-dream-review-julie-taymor-brings-magic-to-brooklyn-1.6364071",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/music-arts/midsummer-night-dream-theater-review-article-1.1504232",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 281,
+        "byReason": {
+          "not-http-url": 44,
+          "aggregator-internal-nav": 208,
+          "aggregator-section-root": 4,
+          "non-review-host": 25
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Julie-Taymors-A-MIDSUMMER-NIGHTS-DREAM-20131103",
+          "publishDate": "2013-11-03"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://www.nytimes.com/2013/11/04/theater/reviews/taymors-midsummer-nights-dream-opens-brooklyn-theater.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/a-midsummer-nights-dream-theater-652763",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2013/11/theater-review-a-midsummer-nights-dream.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://nypost.com/2013/11/03/julie-taymor-storms-back-with-a-midsummer-nights-dream/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2013/legit/reviews/off-broadway-review-julie-taymors-a-midsummer-nights-dream-1200785807/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/a-midsummer-night-s-dream-review-julie-taymor-brings-magic-to-brooklyn-1.6364071",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/music-arts/midsummer-night-dream-theater-review-article-1.1504232",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
+    },
+    {
       "showId": "a-midsummer-nights-dream-off-west-end-2025",
       "title": "A Midsummer Night's Dream",
       "openingDate": "2025-06-05",
@@ -30439,6 +30645,640 @@
       "computedAt": "2026-12-12T09:16:32.043Z"
     },
     {
+      "showId": "a-streetcar-named-desire-west-end-2025",
+      "title": "A Streetcar Named Desire",
+      "openingDate": null,
+      "status": "closed",
+      "category": "west-end",
+      "previewsStartDate": "2025-02-03",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312",
+        "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501",
+        "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.nytimes.com/2025/03/11/theater/streetcar-named-desire-review-mescal-ferran.html",
+        "https://www.thedailybeast.com/paul-mescal-triumphs-in-a-stunning-streetcar-named-desire/",
+        "https://www.latimes.com/entertainment-arts/story/2025-03-11/paul-mescal-patsy-ferran-streetcar-named-desire-brooklyn-academy-music",
+        "https://nypost.com/2025/03/11/entertainment/a-streetcar-named-desire-review-paul-mescal-sizzles-patsy-ferran-amazes-in-4-star-revival/",
+        "https://variety.com/2025/legit/reviews/a-streetcar-named-desire-review-paul-mescal-1236334736/",
+        "https://nystagereview.com/2025/03/11/a-streetcar-named-desire-overly-stylized-revival-goes-off-the-rails/",
+        "https://nystagereview.com/2025/03/11/a-streetcar-named-desire-a-healthy-shot-of-southern-discomfort/",
+        "https://www.vulture.com/article/theater-review-streetcar-named-desire-williams-frecknall-mescal-ferran.html",
+        "https://www.timeout.com/newyork/theater/a-streetcar-named-desire-review-paul-mescal-patsy-ferran-bam",
+        "http://www.nytimes.com/2016/05/02/theater/review-streetcar-named-desire-gillian-anderson-ben-foster.html",
+        "https://www.thewrap.com/a-streetcar-named-desire-theater-review-gillian-anderson-ben-foster-take-a-trip-to-dollywood/",
+        "http://www.amny.com/entertainment/review-gillian-anderson-amazes-in-a-streetcar-named-desire-1.11749930",
+        "http://www.hollywoodreporter.com/review/gillian-anderson-a-streetcar-named-889167",
+        "http://www.newsday.com/entertainment/theater/streetcar-named-desire-review-gillian-anderson-in-stripped-down-version-1.11745218",
+        "http://www.timeout.com/newyork/theater/a-streetcar-named-desire",
+        "http://www.ew.com/article/2016/05/01/streetcar-named-desire-gillian-anderson-review",
+        "https://www.theguardian.com/stage/2016/may/01/a-streetcar-named-desire-review-gillian-anderson-tennessee-williams",
+        "http://theater.nytimes.com/2012/04/23/theater/reviews/a-streetcar-named-desire-at-the-broadhurst-theater.html",
+        "http://www.washingtonpost.com/entertainment/theater_dance/review-broadway-revival-of-a-streetcar-named-desire-is-strong-steamy-and-sexy/2012/04/22/gIQAPLFhaT_story.html",
+        "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-streetcar-named-desire-1006840552.story",
+        "http://www.hollywoodreporter.com/review/a-streetcar-named-desire-theater-314871",
+        "http://www.variety.com/review/VE1117947418",
+        "http://www.thefastertimes.com/newyorktheater/2012/04/22/a-streetcar-named-desire-review-on-broadway-with-a-black-blanche/",
+        "http://www.northjersey.com/arts_entertainment/148472805_Theater_review__Broadway_revival_of__A_Streetcar_Named_Desire_.html",
+        "http://www.usatoday.com/life/theater/reviews/story/2012-04-19/a-streetcar-named-desire-broadway/54476174/1"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.nytimes.com/2025/03/11/theater/streetcar-named-desire-review-mescal-ferran.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "other-market-held:a-streetcar-named-desire-off-broadway-2025",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thedailybeast.com/paul-mescal-triumphs-in-a-stunning-streetcar-named-desire/",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/story/2025-03-11/paul-mescal-patsy-ferran-streetcar-named-desire-brooklyn-academy-music",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "priorRun": true,
+          "priorRunSource": "other-market-held:a-streetcar-named-desire-off-broadway-2025",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "https://nypost.com/2025/03/11/entertainment/a-streetcar-named-desire-review-paul-mescal-sizzles-patsy-ferran-amazes-in-4-star-revival/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2025/legit/reviews/a-streetcar-named-desire-review-paul-mescal-1236334736/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "other-market-held:a-streetcar-named-desire-off-broadway-2025",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2025/03/11/a-streetcar-named-desire-overly-stylized-revival-goes-off-the-rails/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "other-market-held:a-streetcar-named-desire-off-broadway-2025",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2025/03/11/a-streetcar-named-desire-a-healthy-shot-of-southern-discomfort/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "other-market-held:a-streetcar-named-desire-off-broadway-2025",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/article/theater-review-streetcar-named-desire-williams-frecknall-mescal-ferran.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "other-market-held:a-streetcar-named-desire-off-broadway-2025",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/a-streetcar-named-desire-review-paul-mescal-patsy-ferran-bam",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "other-market-held:a-streetcar-named-desire-off-broadway-2025",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Paul-Mescal-Led-A-STREETCAR-NAMED-DESIRE-at-BAM-20250312"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nytimes.com/2016/05/02/theater/review-streetcar-named-desire-gillian-anderson-ben-foster.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/a-streetcar-named-desire-theater-review-gillian-anderson-ben-foster-take-a-trip-to-dollywood/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.amny.com/entertainment/review-gillian-anderson-amazes-in-a-streetcar-named-desire-1.11749930",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/gillian-anderson-a-streetcar-named-889167",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/streetcar-named-desire-review-gillian-anderson-in-stripped-down-version-1.11745218",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/a-streetcar-named-desire",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.ew.com/article/2016/05/01/streetcar-named-desire-gillian-anderson-review",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2016/may/01/a-streetcar-named-desire-review-gillian-anderson-tennessee-williams",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://theater.nytimes.com/2012/04/23/theater/reviews/a-streetcar-named-desire-at-the-broadhurst-theater.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+            }
+          ]
+        },
+        {
+          "url": "http://www.washingtonpost.com/entertainment/theater_dance/review-broadway-revival-of-a-streetcar-named-desire-is-strong-steamy-and-sexy/2012/04/22/gIQAPLFhaT_story.html",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-streetcar-named-desire-1006840552.story",
+          "host": "backstage.com",
+          "knownOutletId": "backstage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/a-streetcar-named-desire-theater-314871",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.variety.com/review/VE1117947418",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+            }
+          ]
+        },
+        {
+          "url": "http://www.thefastertimes.com/newyorktheater/2012/04/22/a-streetcar-named-desire-review-on-broadway-with-a-black-blanche/",
+          "host": "thefastertimes.com",
+          "knownOutletId": "faster-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.northjersey.com/arts_entertainment/148472805_Theater_review__Broadway_revival_of__A_Streetcar_Named_Desire_.html",
+          "host": "northjersey.com",
+          "knownOutletId": "northjerseycom",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+            }
+          ]
+        },
+        {
+          "url": "http://www.usatoday.com/life/theater/reviews/story/2012-04-19/a-streetcar-named-desire-broadway/54476174/1",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 869,
+        "byReason": {
+          "not-http-url": 138,
+          "aggregator-internal-nav": 637,
+          "aggregator-section-root": 12,
+          "non-review-host": 77,
+          "non-stage-review": 5
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-St-Anns-Warehouses-A-STREETCAR-NAMED-DESIRE-with-Gillian-Anderson-Ben-Foster-20160501",
+          "publishDate": "2016-05-01"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-A-STREETCAR-NAMED-DESIRE-Returns-to-Broadway-Updating-LIVE-20120422",
+          "publishDate": "2012-04-22"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.nytimes.com/2025/03/11/theater/streetcar-named-desire-review-mescal-ferran.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment-arts/story/2025-03-11/paul-mescal-patsy-ferran-streetcar-named-desire-brooklyn-academy-music",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2025/legit/reviews/a-streetcar-named-desire-review-paul-mescal-1236334736/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2025/03/11/a-streetcar-named-desire-overly-stylized-revival-goes-off-the-rails/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2025/03/11/a-streetcar-named-desire-a-healthy-shot-of-southern-discomfort/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/article/theater-review-streetcar-named-desire-williams-frecknall-mescal-ferran.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/a-streetcar-named-desire-review-paul-mescal-patsy-ferran-bam",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nytimes.com/2016/05/02/theater/review-streetcar-named-desire-gillian-anderson-ben-foster.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/a-streetcar-named-desire-theater-review-gillian-anderson-ben-foster-take-a-trip-to-dollywood/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/entertainment/review-gillian-anderson-amazes-in-a-streetcar-named-desire-1.11749930",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/gillian-anderson-a-streetcar-named-889167",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/streetcar-named-desire-review-gillian-anderson-in-stripped-down-version-1.11745218",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/a-streetcar-named-desire",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.ew.com/article/2016/05/01/streetcar-named-desire-gillian-anderson-review",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2016/may/01/a-streetcar-named-desire-review-gillian-anderson-tennessee-williams",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://theater.nytimes.com/2012/04/23/theater/reviews/a-streetcar-named-desire-at-the-broadhurst-theater.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.washingtonpost.com/entertainment/theater_dance/review-broadway-revival-of-a-streetcar-named-desire-is-strong-steamy-and-sexy/2012/04/22/gIQAPLFhaT_story.html",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-streetcar-named-desire-1006840552.story",
+          "host": "backstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/a-streetcar-named-desire-theater-314871",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.variety.com/review/VE1117947418",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.thefastertimes.com/newyorktheater/2012/04/22/a-streetcar-named-desire-review-on-broadway-with-a-black-blanche/",
+          "host": "thefastertimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.northjersey.com/arts_entertainment/148472805_Theater_review__Broadway_revival_of__A_Streetcar_Named_Desire_.html",
+          "host": "northjersey.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.usatoday.com/life/theater/reviews/story/2012-04-19/a-streetcar-named-desire-broadway/54476174/1",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [
+        {
+          "url": "https://www.thedailybeast.com/paul-mescal-triumphs-in-a-stunning-streetcar-named-desire/",
+          "host": "thedailybeast.com",
+          "outletId": "dailybeast",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://nypost.com/2025/03/11/entertainment/a-streetcar-named-desire-review-paul-mescal-sizzles-patsy-ferran-amazes-in-4-star-revival/",
+          "host": "nypost.com",
+          "outletId": "nypost",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "cross-market",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "a-streetcar-named-desire-west-end-2025: https://nypost.com/2025/03/11/entertainment/a-streetcar-named-desire-review-paul-mescal-sizzles-patsy-ferran-amazes-in-4-star-revival/ was refused by the cross-market guard — expected rejection, no action needed unless this outlet really does cover this market (then fix its region in data/outlet-registry.json)."
+        }
+      ],
+      "ingestSkippedByCap": [],
+      "censusVerdict": {
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "dailybeast",
+            "outlet": "dailybeast",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thedailybeast.com/paul-mescal-triumphs-in-a-stunning-streetcar-named-desire/"
+          },
+          {
+            "outletId": "nypost",
+            "outlet": "nypost",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://nypost.com/2025/03/11/entertainment/a-streetcar-named-desire-review-paul-mescal-sizzles-patsy-ferran-amazes-in-4-star-revival/"
+          }
+        ],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://www.thedailybeast.com/paul-mescal-triumphs-in-a-stunning-streetcar-named-desire/",
+            "outletId": "dailybeast",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-25T11:16:19.350Z"
+          },
+          {
+            "url": "https://nypost.com/2025/03/11/entertainment/a-streetcar-named-desire-review-paul-mescal-sizzles-patsy-ferran-amazes-in-4-star-revival/",
+            "outletId": "nypost",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-25T11:16:19.350Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 2
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
+    },
+    {
       "showId": "a-tale-of-two-cities-regional-2025",
       "title": "A Tale of Two Cities",
       "openingDate": "2025-04-27",
@@ -33120,14 +33960,12 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-        "https://www.theatreinla.com/a-wonderful-life",
-        "https://stageraw.com/its-a-wonderful-life-a-live-radio-play",
-        "https://colinthomas.ca/wonderful-life",
         "https://stageraw.com/stage-raw-review-a-wonderful-life",
         "https://stageraw.com/stage-raw-review-a-wonderful-life/",
+        "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://alangodwin.substack.com/a-wonderful-life",
+        "https://www.theatreinla.com/a-wonderful-life",
         "https://mickeyjotheatre.substack.com/p/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://www.marinij.com/2026/11/28/theater-review-ross-valley-players-its-a-wonderful-life-is-simply-wonderful/"
       ],
@@ -33209,35 +34047,6 @@
           "reverify": true
         },
         {
-          "url": "https://colinthomas.ca/wonderful-life",
-          "host": "colinthomas.ca",
-          "knownOutletId": "colin-thomas",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "colin-thomas--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://colinthomas.ca/wonderful-life"
-            }
-          ],
-          "exclusion": "humanExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://mickeyjotheatre.substack.com/p/its-a-wonderful-life-a-live-radio-e6cc2647",
           "host": "mickeyjotheatre.substack.com",
           "knownOutletId": "mickeyjotheatre",
@@ -33299,87 +34108,14 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Wonderful Life\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Wonderful Life\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Wonderful Life\" review ruskin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 6,
-          "show-listing-page": 1,
-          "live-under-other-show": 1,
-          "bare-host": 1,
-          "static-asset": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://stageraw.com/its-a-wonderful-life-a-live-radio-play",
-          "host": "stageraw.com",
-          "knownOutletId": "stage-raw",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2018-12-18"
-        }
-      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
@@ -33420,7 +34156,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -33528,22 +34264,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://stageraw.com/its-a-wonderful-life-a-live-radio-play",
-            "host": "stageraw.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://colinthomas.ca/wonderful-life",
-            "host": "colinthomas.ca",
-            "reason": "collected-and-excluded"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-24T14:49:00.199Z"
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -63410,7 +64135,6 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/san-diego/article/Review-ARROWHEAD-at-Diversionary-Theatre-20261125",
-        "https://www.sandiegouniontribune.com/2026/11/19",
         "https://fromanother0.com/diversionarys-san-diego-premiere-of-arrowhead",
         "https://timesofsandiego.com/arts/2026/11/25/review-a-shining-ensemble-cast-mines-angst-for-laughs-in-diversionarys-arrowhead/",
         "https://www.sandiegouniontribune.com/2026/11/19/in-diversionary-theatres-arrowhead-who-we-love-and-how-we-live-is-complicated/",
@@ -63435,35 +64159,6 @@
       ],
       "dirOnly": [],
       "flaggedMisses": [
-        {
-          "url": "https://www.sandiegouniontribune.com/2026/11/19",
-          "host": "sandiegouniontribune.com",
-          "knownOutletId": "san-diego-union-tribune",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "san-diego-union-tribune--unknown.json",
-              "flag": "emptyBody",
-              "urlInDir": "https://www.sandiegouniontribune.com/2026/11/19/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "noTextOrScoreSignal"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        },
         {
           "url": "https://www.sandiegouniontribune.com/2026/11/23/review-arrowhead-a-wacky-look-at-identity-and-modern-relationships/",
           "host": "sandiegouniontribune.com",
@@ -63497,77 +64192,15 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Arrowhead\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Arrowhead\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Arrowhead\" review diversionary",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Arrowhead Diversionary Theatre, San Diego, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Arrowhead Diversionary Theatre, San Diego, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Arrowhead Diversionary Theatre, San Diego, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 3,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "aggregator-internal-nav": 1,
-          "non-review-host": 3,
-          "census-junk-host": 2,
-          "no-review-evidence": 3
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 2,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
         {
@@ -63596,13 +64229,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.sandiegouniontribune.com/2026/11/19/in-diversionary-theatres-arrowhead-who-we-love-and-how-we-live-is-complicated/"
-          },
-          {
-            "outletId": "san-diego-union-tribune",
-            "outlet": "san-diego-union-tribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.sandiegouniontribune.com/2026/11/19"
           },
           {
             "outletId": "san-diego-union-tribune",
@@ -63640,13 +64266,6 @@
             "firstSeenAt": "2026-11-27T10:09:46.659Z"
           },
           {
-            "url": "https://www.sandiegouniontribune.com/2026/11/19",
-            "outletId": "san-diego-union-tribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-09T06:58:23.446Z"
-          },
-          {
             "url": "https://www.sandiegouniontribune.com/2026/11/23/review-arrowhead-a-wacky-look-at-identity-and-modern-relationships/",
             "outletId": "san-diego-union-tribune",
             "state": "GAP",
@@ -63659,7 +64278,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-11T11:06:19.644Z"
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "art-2025",
@@ -99076,6 +99695,45 @@
         "candidateCount": 1
       },
       "computedAt": "2026-11-10T21:24:39.946Z"
+    },
+    {
+      "showId": "cable-street-off-west-end-2024",
+      "title": "Cable Street",
+      "openingDate": null,
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2024-09-06",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "cable-street-off-west-end-2026",
@@ -283813,6 +284471,45 @@
       "computedAt": "2026-11-01T04:55:45.004Z"
     },
     {
+      "showId": "kenrex-off-west-end-2025",
+      "title": "Kenrex",
+      "openingDate": null,
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-02-14",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
+    },
+    {
       "showId": "kenrex-sheffield-regional-2024",
       "title": "Kenrex",
       "openingDate": "2024-11-01",
@@ -315455,6 +316152,45 @@
       "computedAt": "2026-10-30T08:33:49.733Z"
     },
     {
+      "showId": "london-road-west-end-2025",
+      "title": "London Road",
+      "openingDate": "2025-06-12",
+      "status": "closed",
+      "category": "west-end",
+      "previewsStartDate": "2025-06-05",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
+    },
+    {
       "showId": "london-tide-west-end-2024",
       "title": "London Tide",
       "openingDate": "2024-04-17",
@@ -316690,6 +317426,45 @@
         "candidateCount": 21
       },
       "computedAt": "2026-11-01T21:24:31.355Z"
+    },
+    {
+      "showId": "look-back-in-anger-off-west-end-2024",
+      "title": "Look Back in Anger",
+      "openingDate": null,
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2024-09-20",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "looking-for-justice-in-all-the-wrong-places-regional-2026",
@@ -321627,6 +322402,575 @@
         "candidateCount": 0
       },
       "computedAt": "2026-10-31T22:30:56.337Z"
+    },
+    {
+      "showId": "macbeth-west-end-2024",
+      "title": "Macbeth",
+      "openingDate": null,
+      "status": "closed",
+      "category": "west-end",
+      "previewsStartDate": "2024-10-01",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429",
+        "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.nytimes.com/2022/04/29/theater/macbeth-review-broadway.html",
+        "https://www.timeout.com/newyork/theater/macbeth-broadway-review-daniel-craig-ruth-negga",
+        "https://nystagereview.com/2022/04/29/macbeth-have-you-heard-the-one-about-the-scottish-play/",
+        "https://nystagereview.com/2022/04/29/macbeth-loud-sound-intermittent-fury-signifying-nothing/",
+        "https://observer.com/2022/04/review-daniel-craig-and-ruth-neggas-macbeth-is-chic-but-incomprehensible/",
+        "https://deadline.com/2022/04/macbeth-broadway-review-daniel-craig-ruth-negga-1235011369/",
+        "https://nypost.com/2022/04/29/macbeth-broadway-review-daniel-craig-play-is-a-disaster/",
+        "https://variety.com/2022/legit/reviews/macbeth-review-daniel-craig-ruth-negga-broadway-1235254654/",
+        "https://www.amny.com/entertainment/broadway/review-macbeth-hits-broadway-with-daniel-craig-and-weird-direction/",
+        "https://www.theatrely.com/post/toil-and-trouble-in-chilled-out-macbeth-review",
+        "https://newyorktheater.me/2022/04/30/macbeth-review-daniel-craig/",
+        "https://www.vulture.com/2022/04/theater-review-daniel-craig-and-ruth-negga-in-macbeth.html",
+        "http://www.nytimes.com/2013/11/22/theater/reviews/macbeth-with-ethan-hawke-at-the-vivian-beaumont.html",
+        "http://www.washingtonpost.com/entertainment/theater_dance/review-hawke-is-a-broody-monarch-in-macbeth/2013/11/21/4ece31fe-531b-11e3-9ee6-2580086d8254_story.html",
+        "http://www.hollywoodreporter.com/review/macbeth-theater-review-658859",
+        "http://www.usatoday.com/story/life/theater/2013/11/21/broadway-review-macbeth/3641633/",
+        "http://www.newsday.com/entertainment/theater/macbeth-review-witches-outshine-ethan-hawke-1.6470795",
+        "http://www.amny.com/urbanite-1.812039/theater-review-macbeth-1-star-1.6476856",
+        "http://www.chicagotribune.com/entertainment/theater/sc-ent-1121-macbeth-broadway-review-20131121,0,3454739.column",
+        "http://www.nydailynews.com/entertainment/music-arts/macbeth-theater-review-article-1.1523606",
+        "http://www.vulture.com/2013/11/theater-review-macbeth-ethan-hawke-commons-pensacola.html",
+        "http://www.northjersey.com/arts_entertainment/theater/232960531_Theater_review___Macbeth__with_Ethan_Hawke_at_its_center__little_fury_.html",
+        "http://nypost.com/2013/11/22/ethan-hawke-underwhelming-in-macbeth/",
+        "http://www.timeout.com/newyork/theater/macbeth-22"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.nytimes.com/2022/04/29/theater/macbeth-review-broadway.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/macbeth-broadway-review-daniel-craig-ruth-negga",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2022/04/29/macbeth-have-you-heard-the-one-about-the-scottish-play/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2022/04/29/macbeth-loud-sound-intermittent-fury-signifying-nothing/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://observer.com/2022/04/review-daniel-craig-and-ruth-neggas-macbeth-is-chic-but-incomprehensible/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://deadline.com/2022/04/macbeth-broadway-review-daniel-craig-ruth-negga-1235011369/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://nypost.com/2022/04/29/macbeth-broadway-review-daniel-craig-play-is-a-disaster/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2022/legit/reviews/macbeth-review-daniel-craig-ruth-negga-broadway-1235254654/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://www.amny.com/entertainment/broadway/review-macbeth-hits-broadway-with-daniel-craig-and-weird-direction/",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theatrely.com/post/toil-and-trouble-in-chilled-out-macbeth-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2022/04/30/macbeth-review-daniel-craig/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "https://www.vulture.com/2022/04/theater-review-daniel-craig-and-ruth-negga-in-macbeth.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429"
+            }
+          ]
+        },
+        {
+          "url": "http://www.nytimes.com/2013/11/22/theater/reviews/macbeth-with-ethan-hawke-at-the-vivian-beaumont.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ]
+        },
+        {
+          "url": "http://www.washingtonpost.com/entertainment/theater_dance/review-hawke-is-a-broody-monarch-in-macbeth/2013/11/21/4ece31fe-531b-11e3-9ee6-2580086d8254_story.html",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/macbeth-theater-review-658859",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ]
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/theater/2013/11/21/broadway-review-macbeth/3641633/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ]
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/macbeth-review-witches-outshine-ethan-hawke-1.6470795",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ]
+        },
+        {
+          "url": "http://www.amny.com/urbanite-1.812039/theater-review-macbeth-1-star-1.6476856",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/sc-ent-1121-macbeth-broadway-review-20131121,0,3454739.column",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/music-arts/macbeth-theater-review-article-1.1523606",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ]
+        },
+        {
+          "url": "http://www.vulture.com/2013/11/theater-review-macbeth-ethan-hawke-commons-pensacola.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ]
+        },
+        {
+          "url": "http://www.northjersey.com/arts_entertainment/theater/232960531_Theater_review___Macbeth__with_Ethan_Hawke_at_its_center__little_fury_.html",
+          "host": "northjersey.com",
+          "knownOutletId": "northjerseycom",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://nypost.com/2013/11/22/ethan-hawke-underwhelming-in-macbeth/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ]
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/macbeth-22",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 662,
+        "byReason": {
+          "not-http-url": 177,
+          "aggregator-internal-nav": 422,
+          "aggregator-section-root": 8,
+          "non-review-host": 52,
+          "tag-index-page": 3
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-On-Broadway-Starring-Daniel-Craig-and-Ruth-Negg-20220429",
+          "publishDate": "2022-04-29"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-MACBETH-Opens-on-Broadway-All-the-Reviews-20131121",
+          "publishDate": "2013-11-21"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.nytimes.com/2022/04/29/theater/macbeth-review-broadway.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/macbeth-broadway-review-daniel-craig-ruth-negga",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2022/04/29/macbeth-have-you-heard-the-one-about-the-scottish-play/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2022/04/29/macbeth-loud-sound-intermittent-fury-signifying-nothing/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2022/04/review-daniel-craig-and-ruth-neggas-macbeth-is-chic-but-incomprehensible/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2022/04/macbeth-broadway-review-daniel-craig-ruth-negga-1235011369/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2022/04/29/macbeth-broadway-review-daniel-craig-play-is-a-disaster/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2022/legit/reviews/macbeth-review-daniel-craig-ruth-negga-broadway-1235254654/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.amny.com/entertainment/broadway/review-macbeth-hits-broadway-with-daniel-craig-and-weird-direction/",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/toil-and-trouble-in-chilled-out-macbeth-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2022/04/30/macbeth-review-daniel-craig/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/2022/04/theater-review-daniel-craig-and-ruth-negga-in-macbeth.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nytimes.com/2013/11/22/theater/reviews/macbeth-with-ethan-hawke-at-the-vivian-beaumont.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.washingtonpost.com/entertainment/theater_dance/review-hawke-is-a-broody-monarch-in-macbeth/2013/11/21/4ece31fe-531b-11e3-9ee6-2580086d8254_story.html",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/macbeth-theater-review-658859",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/theater/2013/11/21/broadway-review-macbeth/3641633/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/macbeth-review-witches-outshine-ethan-hawke-1.6470795",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.amny.com/urbanite-1.812039/theater-review-macbeth-1-star-1.6476856",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/sc-ent-1121-macbeth-broadway-review-20131121,0,3454739.column",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/music-arts/macbeth-theater-review-article-1.1523606",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2013/11/theater-review-macbeth-ethan-hawke-commons-pensacola.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.northjersey.com/arts_entertainment/theater/232960531_Theater_review___Macbeth__with_Ethan_Hawke_at_its_center__little_fury_.html",
+          "host": "northjersey.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://nypost.com/2013/11/22/ethan-hawke-underwhelming-in-macbeth/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.timeout.com/newyork/theater/macbeth-22",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "machinal-west-end-2024",
@@ -354675,6 +356019,45 @@
       "computedAt": "2026-10-31T21:45:18.470Z"
     },
     {
+      "showId": "mrs-president-off-west-end-2025",
+      "title": "Mrs President",
+      "openingDate": "2025-01-31",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-01-31",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
+    },
+    {
       "showId": "mrs-stern-wanders-the-prussian-state-library-luna-stage-off-broadway-2026",
       "title": "Mrs. Stern Wanders the Prussian State Library",
       "openingDate": "2026-09-12",
@@ -370928,6 +372311,107 @@
       "computedAt": "2026-10-25T20:06:04.714Z"
     },
     {
+      "showId": "noughts-and-crosses-off-west-end-2025",
+      "title": "Noughts and Crosses",
+      "openingDate": "2025-06-28",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-06-28",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.allthatdazzles.co.uk/post/review-noughts-crosses-regent-s-park-open-air-theatre",
+          "host": "allthatdazzles.co.uk",
+          "file": "all-that-dazzles-uk--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.broadwayworld.com/westend/article/Review-NOUGHTS-CROSSES-Regents-Park-Open-Air-Theatre-20250709",
+          "host": "broadwayworld.com",
+          "file": "broadwayworld--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2025/jul/09/noughts-crosses-review-malorie-blackman-racism-regents-park-open-air-theatre",
+          "host": "theguardian.com",
+          "file": "guardian--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.londonboxoffice.co.uk/news/post/noughts-and-crosses-review",
+          "host": "londonboxoffice.co.uk",
+          "file": "london-box-office--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/noughts-and-crosses-review-regents-park-open-air-theatre",
+          "host": "londontheatre.co.uk",
+          "file": "london-theatre--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
+    },
+    {
       "showId": "noughts-and-crosses-off-west-end-2026",
       "title": "Noughts and Crosses",
       "openingDate": null,
@@ -372257,6 +373741,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-01T20:47:07.485Z"
+    },
+    {
+      "showId": "nye-west-end-2025",
+      "title": "Nye",
+      "openingDate": "2025-07-10",
+      "status": "closed",
+      "category": "west-end",
+      "previewsStartDate": "2025-07-03",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "oak-regional-2025",
@@ -404768,6 +406291,45 @@
       "computedAt": "2026-11-10T06:28:29.441Z"
     },
     {
+      "showId": "play-on-off-west-end-2025",
+      "title": "Play On!",
+      "openingDate": "2025-01-31",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-01-28",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
+    },
+    {
       "showId": "play-on-regional-2026",
       "title": "Play On!",
       "openingDate": "2026-09-19",
@@ -433938,6 +435500,45 @@
       "computedAt": "2026-11-09T01:31:32.334Z"
     },
     {
+      "showId": "saving-mozart-off-west-end-2025",
+      "title": "Saving Mozart",
+      "openingDate": "2025-08-05",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-07-28",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
+    },
+    {
       "showId": "scabmuggers-regional-2026",
       "title": "Scabmuggers",
       "openingDate": "2026-07-03",
@@ -442882,6 +444483,516 @@
         "candidateCount": 29
       },
       "computedAt": "2026-11-01T15:05:11.876Z"
+    },
+    {
+      "showId": "shucked-off-west-end-2025",
+      "title": "Shucked",
+      "openingDate": "2025-05-10",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-05-10",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.nytimes.com/2023/04/04/theater/shucked-review-broadway.html",
+        "https://www.timeout.com/newyork/theater/shucked-broadway-musical-review",
+        "https://ew.com/theater/theater-reviews/shucked-broadway-review-cute-corny-musical/",
+        "https://nypost.com/2023/04/04/shucked-review-broadways-best-new-musical/",
+        "https://deadline.com/2023/04/shucked-broadway-review-1235317096/",
+        "https://www.theguardian.com/stage/2023/apr/04/shucked-review-corny-musical-broadway",
+        "https://www.thedailybeast.com/review-shucked-on-broadway-serves-up-so-much-delicious-corn",
+        "https://www.thewrap.com/shucked-broadway-review-musical-that-doesnt-suck/",
+        "https://nystagereview.com/2023/04/04/shucked-cornpone-hilarity/",
+        "https://nystagereview.com/2023/04/04/shucked-salty-corn-on-the-musical-cob/",
+        "https://newyorktheater.me/2023/04/04/shucked-broadway-review/",
+        "https://www.amny.com/entertainment/theater/corn-and-corny-at-shucked/",
+        "https://www.theatrely.com/post/shucked-stalks-a-great-musical-claim-review",
+        "https://www.villagevoice.com/2023/04/04/review-shucked-brings-the-cornpone-home/",
+        "https://broadwaynews.com/2023/04/04/review-shucked-is-an-original-broadway-musical-ripe-with-laughter/",
+        "https://www.nydailynews.com/entertainment/broadway/ny-shucked-broadway-review-20230405-z6r2nucbvzforbpdfk2admyljq-story.html",
+        "https://www.queerty.com/can-alex-newell-save-shucked-broadways-high-fructose-corn-syrupy-new-musical-20230404",
+        "https://www.newyorktheatreguide.com/reviews/shucked-broadway-review",
+        "https://observer.com/2023/04/review-shucked-pops-loudly-on-broadway-despite-some-empty-calories/"
+      ],
+      "dirFiles": 7,
+      "dirClean": 6,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.nytimes.com/2023/04/04/theater/shucked-review-broadway.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://ew.com/theater/theater-reviews/shucked-broadway-review-cute-corny-musical/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://nypost.com/2023/04/04/shucked-review-broadways-best-new-musical/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://deadline.com/2023/04/shucked-broadway-review-1235317096/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-shucked-on-broadway-serves-up-so-much-delicious-corn",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/shucked-broadway-review-musical-that-doesnt-suck/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/04/04/shucked-cornpone-hilarity/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/04/04/shucked-salty-corn-on-the-musical-cob/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2023/04/04/shucked-broadway-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://www.amny.com/entertainment/theater/corn-and-corny-at-shucked/",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatrely.com/post/shucked-stalks-a-great-musical-claim-review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.villagevoice.com/2023/04/04/review-shucked-brings-the-cornpone-home/",
+          "host": "villagevoice.com",
+          "knownOutletId": "village-voice",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://broadwaynews.com/2023/04/04/review-shucked-is-an-original-broadway-musical-ripe-with-laughter/",
+          "host": "broadwaynews.com",
+          "knownOutletId": "broadwaynews",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nydailynews.com/entertainment/broadway/ny-shucked-broadway-review-20230405-z6r2nucbvzforbpdfk2admyljq-story.html",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.queerty.com/can-alex-newell-save-shucked-broadways-high-fructose-corn-syrupy-new-musical-20230404",
+          "host": "queerty.com",
+          "knownOutletId": "queerty",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/shucked-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "knownOutletId": "nytg",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        },
+        {
+          "url": "https://observer.com/2023/04/review-shucked-pops-loudly-on-broadway-despite-some-empty-calories/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "independent.co.uk",
+          "count": 1
+        },
+        {
+          "host": "standard.co.uk",
+          "count": 1
+        },
+        {
+          "host": "thestage.co.uk",
+          "count": 1
+        },
+        {
+          "host": "whatsonstage.com",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 287,
+        "byReason": {
+          "not-http-url": 52,
+          "aggregator-internal-nav": 206,
+          "aggregator-section-root": 4,
+          "non-review-host": 25
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-SHUCKED-Opens-On-Broadway-The-Critics-Weigh-In-20230404",
+          "publishDate": "2023-04-04"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.nytimes.com/2023/04/04/theater/shucked-review-broadway.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/theater/theater-reviews/shucked-broadway-review-cute-corny-musical/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2023/04/04/shucked-review-broadways-best-new-musical/",
+          "host": "nypost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2023/04/shucked-broadway-review-1235317096/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-shucked-on-broadway-serves-up-so-much-delicious-corn",
+          "host": "thedailybeast.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/shucked-broadway-review-musical-that-doesnt-suck/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/04/04/shucked-cornpone-hilarity/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/04/04/shucked-salty-corn-on-the-musical-cob/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2023/04/04/shucked-broadway-review/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.amny.com/entertainment/theater/corn-and-corny-at-shucked/",
+          "host": "amny.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/shucked-stalks-a-great-musical-claim-review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.villagevoice.com/2023/04/04/review-shucked-brings-the-cornpone-home/",
+          "host": "villagevoice.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://broadwaynews.com/2023/04/04/review-shucked-is-an-original-broadway-musical-ripe-with-laughter/",
+          "host": "broadwaynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nydailynews.com/entertainment/broadway/ny-shucked-broadway-review-20230405-z6r2nucbvzforbpdfk2admyljq-story.html",
+          "host": "nydailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.queerty.com/can-alex-newell-save-shucked-broadways-high-fructose-corn-syrupy-new-musical-20230404",
+          "host": "queerty.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/shucked-broadway-review",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2023/04/review-shucked-pops-loudly-on-broadway-despite-some-empty-calories/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.theguardian.com/stage/2025/may/21/shucked-review-regents-park-open-air-theatre-london",
+          "host": "theguardian.com",
+          "file": "guardian--chris-wiegand.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/shucked-musical-tickets-b2755070.html",
+          "host": "independent.co.uk",
+          "file": "independent--alice-saville.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/shucked-review-regents-park-open-air-theatre",
+          "host": "londontheatre.co.uk",
+          "file": "london-theatre--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/shucked-review-regents-park-open-air-theatre-london-jack-obrien",
+          "host": "thestage.co.uk",
+          "file": "thestage--sam-marlowe.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/shucked-review",
+          "host": "timeout.com",
+          "file": "timeout-london--andrzej-lukowski.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
+      "censusVerdict": {
+        "verdict": "complete",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://www.timeout.com/newyork/theater/shucked-broadway-musical-review",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-25T11:16:19.350Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2023/apr/04/shucked-review-corny-musical-broadway",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-25T11:16:19.350Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 2,
+        "candidateCount": 2
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "shucked-tour-2024",
@@ -463607,6 +465718,45 @@
         "candidateCount": 10
       },
       "computedAt": "2026-12-24T20:47:21.803Z"
+    },
+    {
+      "showId": "stiletto-off-west-end-2025",
+      "title": "Stiletto",
+      "openingDate": null,
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2025-03-24",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "still-off-broadway-2024",
@@ -495638,6 +497788,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-10-31T18:47:32.823Z"
+    },
+    {
+      "showId": "the-choir-of-man-west-end-2025",
+      "title": "The Choir of Man",
+      "openingDate": null,
+      "status": "closed",
+      "category": "west-end",
+      "previewsStartDate": "2025-03-12",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "the-christmas-schooner-regional-2026",
@@ -568713,6 +570902,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-01T10:24:15.703Z"
+    },
+    {
+      "showId": "the-rocky-horror-show-west-end-2024",
+      "title": "The Rocky Horror Show",
+      "openingDate": "2024-09-06",
+      "status": "closed",
+      "category": "west-end",
+      "previewsStartDate": "2024-09-06",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-25T11:16:19.350Z"
     },
     {
       "showId": "the-roommate-2024",
@@ -642803,21 +645031,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-25T10:09:25.960Z",
+    "at": "2026-12-25T11:16:19.350Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "kevin-off-broadway-2026",
-      "odyssey-regional-2026"
+      "arrowhead-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "a-christmas-carol-off-broadway-2026"
+      "london-road-west-end-2025",
+      "cable-street-off-west-end-2024"
     ],
-    "neverAuditedDueAtStart": 0,
+    "neverAuditedDueAtStart": 16,
     "oldestDueRowAtStart": {
-      "showId": "cirque-alice-west-end-2026",
-      "computedAt": "2026-12-24T13:13:23.020Z",
-      "ageHours": 20.8
+      "showId": "arrowhead-regional-2026",
+      "computedAt": "2026-12-11T11:06:19.644Z",
+      "ageHours": 336.1
     },
     "oldestDueRowAfterRun": null
   }
