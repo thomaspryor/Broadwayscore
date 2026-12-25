@@ -26400,21 +26400,18 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
-      "incidentOpenedAt": "2026-12-19T16:20:14.007Z",
+      "incidentOpenedAt": "2026-12-25T01:58:51.197Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-20T23:00:29.714Z",
-      "lastNotifiedAt": "2026-12-20T17:05:39.959Z",
-      "lastSurfacedAt": "2026-12-20T17:05:39.959Z",
-      "notifyCount": 15,
+      "lastSeen": "2026-12-25T01:58:51.197Z",
+      "lastNotifiedAt": "2026-12-25T01:58:51.197Z",
+      "lastSurfacedAt": "2026-12-25T01:58:51.197Z",
+      "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-9676",
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-21T02:30:30.593Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-9676"
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -27760,20 +27757,18 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a synopsis, or is a documented gap": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: every national tour has a synopsis, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
       "firstSeen": "2026-10-26T02:13:50.863Z",
-      "incidentOpenedAt": "2026-10-26T02:13:50.863Z",
-      "lastSeen": "2026-10-28T00:28:21.406Z",
-      "lastNotifiedAt": "2026-10-27T05:05:22.854Z",
-      "lastSurfacedAt": "2026-10-27T05:05:22.854Z",
-      "notifyCount": 2,
+      "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-25T01:58:51.926Z",
+      "lastNotifiedAt": "2026-12-25T01:58:51.926Z",
+      "lastSurfacedAt": "2026-12-25T01:58:51.926Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 14,
-      "resolvedAt": "2026-10-28T01:28:37.666Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29669,21 +29664,18 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/venue-complex-live-data.test.mjs::no West End venue-complex has an unlinked bare-form/keyword-overlap sub-venue slug": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "Live-data test failing: no West End venue-complex has an unlinked bare-form/keyword-overlap sub-venue slug (tests/unit/venue-complex-live-data.test.mjs)",
       "firstSeen": "2026-10-28T10:58:13.736Z",
-      "incidentOpenedAt": "2026-11-12T18:06:57.835Z",
+      "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-21T05:50:43.458Z",
-      "lastNotifiedAt": "2026-11-20T13:18:48.291Z",
-      "lastSurfacedAt": "2026-11-20T13:18:48.291Z",
-      "notifyCount": 10,
+      "lastSeen": "2026-12-25T01:58:51.965Z",
+      "lastNotifiedAt": "2026-12-25T01:58:51.965Z",
+      "lastSurfacedAt": "2026-12-25T01:58:51.965Z",
+      "notifyCount": 11,
       "cardId": null,
-      "linearIdentifier": "BRO-7455",
-      "silentRefires": 4,
-      "resolvedAt": "2026-11-21T06:33:45.470Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -38237,13 +38229,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T16:25:16.932Z",
+      "lastSeen": "2026-12-25T01:58:51.704Z",
       "lastNotifiedAt": "2026-12-24T02:09:36.472Z",
       "lastSurfacedAt": "2026-12-23T01:50:03.487Z",
       "notifyCount": 31,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -47199,13 +47191,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T16:25:16.730Z",
+      "lastSeen": "2026-12-25T01:58:51.554Z",
       "lastNotifiedAt": "2026-12-24T02:09:36.288Z",
       "lastSurfacedAt": "2026-12-18T11:30:46.529Z",
       "notifyCount": 16,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -53098,21 +53090,18 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: every national tour has a runtime, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
       "firstSeen": "2026-11-29T01:27:34.166Z",
-      "incidentOpenedAt": "2026-11-29T01:27:34.166Z",
+      "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-29T14:27:26.369Z",
-      "lastNotifiedAt": "2026-11-29T01:27:34.166Z",
-      "lastSurfacedAt": "2026-11-29T01:27:34.166Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-25T01:58:51.890Z",
+      "lastNotifiedAt": "2026-12-25T01:58:51.890Z",
+      "lastSurfacedAt": "2026-12-25T01:58:51.890Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3,
-      "resolvedAt": "2026-11-29T17:41:21.288Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -56340,12 +56329,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-24T16:25:16.694Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T16:25:16.694Z",
+      "lastSeen": "2026-12-25T01:58:51.517Z",
       "lastNotifiedAt": "2026-12-24T16:25:16.694Z",
       "lastSurfacedAt": "2026-12-24T16:25:16.694Z",
       "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -64881,13 +64871,13 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T16:25:17.103Z",
+      "lastSeen": "2026-12-25T01:58:51.850Z",
       "lastNotifiedAt": "2026-12-24T07:47:37.247Z",
       "lastSurfacedAt": "2026-12-24T07:47:37.247Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
