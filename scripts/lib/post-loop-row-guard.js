@@ -49,7 +49,7 @@ function sourceRecordOf(row, records, canonicalizeUrl) {
   const sameOutlet = (d) => String(d.outletId || '').toLowerCase() === String(row.outletId || '').toLowerCase();
   const pick = (hits) => hits.find((d) => sameOutlet(d) && sameCritic(row, d)) || hits.find(sameOutlet) || hits[0] || null;
   return pick(records.filter((d) => d && same(d.url)))
-    || pick(records.filter((d) => d && (same(d.previousUrl) || same(d.urlCorrectedFrom))));
+    || pick(records.filter((d) => d && (same(d.previousUrl) || same(d.urlCorrectedFrom) || same(d._urlChangedClear?.from))));
 }
 
 function urlGuardStandsDown(row, record, show) {

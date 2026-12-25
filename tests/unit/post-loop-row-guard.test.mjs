@@ -43,6 +43,8 @@ test('a url the file moved away from never refuses a row, but still finds its fi
   const record = { url: OWN_URL, previousUrl: OLD_URL, urlCorrectedFrom: OLD_URL, outletId: 'guardian' };
   assert.equal(postLoopRowExclusion(row({ url: OWN_URL }), show, { record }), null);
   assert.equal(sourceRecordOf(row(), [{ url: 'https://x.test/a' }, record], (u) => u), record);
+  const invariantOnly = { url: OWN_URL, _urlChangedClear: { from: OLD_URL }, outletId: 'guardian' };
+  assert.equal(sourceRecordOf(row(), [invariantOnly], (u) => u), invariantOnly);
 });
 
 test("an excluded copy of the same url under another critic never drops the real critic's row", () => {
