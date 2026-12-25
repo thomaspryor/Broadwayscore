@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9615b",
   "planId": "d0212400-ca85-4e81-9259-3a5fd84712f5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-25T19:51:42.967Z",
   "submitter": {
     "name": null,
@@ -274,5 +274,136 @@
         "description": "BRO-9615: reviews the 2025 Globe production"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-25T20:38:06.345Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mrs-president-off-west-end-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json → mrs-president-off-west-end-2026/all-that-dazzles-uk--daz-gale.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/everything-theatre--alex-finch.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/everything-theatre--alex-finch.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/everything-theatre--alex-finch.json → mrs-president-off-west-end-2026/everything-theatre--alex-finch.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json → mrs-president-off-west-end-2026/london-theatre--aliya-al-hassan.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/timeout-london--nina-culley.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/timeout-london--nina-culley.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/timeout-london--nina-culley.json → mrs-president-off-west-end-2026/timeout-london--nina-culley.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json → mrs-president-off-west-end-2026/whatsonstage--rachel-agyekum.json",
+      "cleared": []
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added romeo-and-juliet-globe-off-west-end-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json publishDate: null -> \"2025-05-04\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json → romeo-and-juliet-globe-off-west-end-2025/liamodell--liam-odell.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json → romeo-and-juliet-globe-off-west-end-2025/telegraph--fiona-mountford.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
