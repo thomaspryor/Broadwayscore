@@ -1,13 +1,55 @@
 {
-  "generatedAt": "2026-12-25T13:41:25.929Z",
+  "generatedAt": "2026-12-25T15:17:46.511Z",
   "maxAgeHours": 12,
   "showsAffected": 0,
   "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 16,
-  "agedStubShows": 15,
+  "agedStubFiles": 24,
+  "agedStubShows": 20,
   "agedStubs": [
+    {
+      "showId": "eclipsed-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "daily-mail--ross-mcdonagh.json",
+          "url": "https://www.dailymail.com/tvshowbiz/article-3479976/Captivating-Lupita-Nyong-o-stuns-Eclipsed-opening-night-afterparty-following-rave-reviews-Danai-Gurira-s-play.html",
+          "outlet": "Daily Mail",
+          "ageHours": 48.17796694444444
+        },
+        {
+          "file": "nyt-theater--jonathan-mandell.json",
+          "url": "https://newyorktheater.me/2016/03/06/eclipsed-on-broadway-with-lupita-nyongo-review-pics/",
+          "outlet": "New York Theater",
+          "ageHours": 48.17775555555556
+        },
+        {
+          "file": "rollingstone--unknown.json",
+          "url": "https://www.rollingstone.com/culture/culture-features/why-eclipsed-danai-guriras-broadway-play-is-groundbreaking-180499/2/",
+          "outlet": "Rolling Stone",
+          "ageHours": 48.17761361111111
+        }
+      ]
+    },
+    {
+      "showId": "twelfth-night-2013",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "guardian--unknown.json",
+          "url": "https://www.theguardian.com/stage/nov/twelfth-night-richard-iii-review",
+          "outlet": "The Guardian",
+          "ageHours": 48.49113944444444
+        },
+        {
+          "file": "theater-scene--eugene-paul.json",
+          "url": "https://www.theaterscene.net/plays/offbway-plays/twelfth-night-2013/eugene-paul/",
+          "outlet": "Theater Scene",
+          "ageHours": 48.49068888888889
+        }
+      ]
+    },
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
       "status": "closed",
@@ -123,6 +165,18 @@
       ]
     },
     {
+      "showId": "allegiance-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "american-theater-web--andy-propst.json",
+          "url": "http://www.americantheaterweb.com/index.php/originals/2015/11/09/allegiance",
+          "outlet": "American Theater Web",
+          "ageHours": 48.21776722222222
+        }
+      ]
+    },
+    {
       "showId": "jesus-christ-superstar-2012",
       "status": "closed",
       "stubs": [
@@ -193,6 +247,30 @@
           "ageHours": null
         }
       ]
+    },
+    {
+      "showId": "jesus-christ-superstar-1971",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "variety--unknown.json",
+          "url": "https://variety.com/legit/reviews/jesus-christ-superstar-1117945428",
+          "outlet": "Variety",
+          "ageHours": 48.32877277777778
+        }
+      ]
+    },
+    {
+      "showId": "all-my-sons-west-end-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "times-uk--unknown.json",
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/review-all-my-sons-at-the-old-vic-se1-ktmlghfkk",
+          "outlet": "The Times (UK)",
+          "ageHours": 48.042409444444445
+        }
+      ]
     }
   ],
   "siteCountsLoaded": true,
@@ -244,10 +322,6 @@
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
       "usable": 2
-    },
-    {
-      "showId": "cygnets-a-magical-holiday-regional-2026",
-      "usable": 1
     },
     {
       "showId": "a-christmas-story-regional-2026",
