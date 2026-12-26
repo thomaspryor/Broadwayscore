@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9974",
   "planId": "b228729d-1dbd-44e2-8b5a-72b58d019c9e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T08:04:31.330Z",
   "submitter": {
     "name": null,
@@ -64,5 +64,34 @@
         "description": "shows.json: the-rocky-horror-show-2026.ageRecommendation"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T08:29:07.648Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for downstate-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for galileo-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for inter-alia-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for much-ado-about-nothing-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for the-rocky-horror-show-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
