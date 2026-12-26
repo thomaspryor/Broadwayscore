@@ -42,6 +42,9 @@ const GUIDE_SHOWS = [
   { id: 'luckyseat', title: 'Lucky Seat show', platform: 'LuckySeat', url: 'https://www.luckyseat.com/shows/test' },
   { id: 'no-url', title: 'No online entry', platform: 'Box Office' },
 ].map(s => ({ ...s, slug: s.id, venue: 'Test Theatre', status: 'open' }));
+const STAND_IN_DATA = {
+  'west-end-venues': [], 'curated-historical-shows': [], 'score-gate-overrides': {}, 'city-hubs': { hubs: {} },
+};
 function renderGuide() {
   const Module = require('node:module');
   const originalLoad = Module._load;
@@ -54,6 +57,10 @@ function renderGuide() {
         getLotteryShowCount: () => GUIDE_SHOWS.length,
         getRushShowCount: () => 0,
       };
+      // Shared modules the page imports (score badge, markets) read data/*.json.
+      // A small stand-in keeps a data commit from changing this test's result.
+      const json = /\bdata\/([\w-]+)\.json$/.exec(id)?.[1];
+      if (json in STAND_IN_DATA) return STAND_IN_DATA[json];
       return originalLoad.call(this, id, ...args);
     };
     Guide = require('../../src/app/guides/cheap-broadway-tickets/page.tsx').default;
