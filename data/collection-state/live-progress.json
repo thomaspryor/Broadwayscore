@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-26T12:41:24.105Z",
-  "processed": 205,
-  "failed": 103,
-  "successRate": "66.6%",
+  "updatedAt": "2026-12-26T13:15:04.285Z",
+  "processed": 248,
+  "failed": 113,
+  "successRate": "68.7%",
   "tierBreakdown": {
-    "playwright": 120,
-    "amp": 0,
-    "browserbase": 7,
-    "directCookies": 2,
-    "scrapingdog": 17,
+    "playwright": 150,
+    "amp": 2,
+    "browserbase": 6,
+    "directCookies": 3,
+    "scrapingdog": 22,
     "scrapingbee": 0,
     "brightdata": 4,
-    "archiveToday": 8,
-    "archive": 57
+    "archiveToday": 15,
+    "archive": 64
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 5,
   "recentActivity": [
     {
       "t": "2026-12-26T11:26:42.708Z",
@@ -75,10 +75,44 @@
       "domain": "northjersey.com"
     },
     {
-      "t": "2026-12-26T12:40:01.853Z",
+      "t": "2026-12-26T12:50:06.840Z",
       "event": "bb-session",
-      "session": "054696ff",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+      "session": "22266a92",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-26T12:50:18.568Z",
+      "event": "bb-session",
+      "session": "0ace8c62",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-26T12:50:19.115Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-26T12:50:35.720Z",
+      "event": "bb-session",
+      "session": "1c82ec88",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-26T12:51:58.369Z",
+      "event": "bb-session",
+      "session": "fc6365ec",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-26T12:53:27.859Z",
+      "event": "bb-session",
+      "session": "037df886",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-26T12:53:28.443Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
