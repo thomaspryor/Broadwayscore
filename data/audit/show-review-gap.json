@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-26T17:04:43.482Z",
+  "generatedAt": "2026-12-26T17:20:08.005Z",
   "windowDays": 21,
-  "targets": 11,
-  "auditedThisRun": 11,
-  "carriedForward": 3329,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3334,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 721,
-    "missingCurrentRun": 1877,
+    "missingCurrentRun": 1876,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 895,
     "totalRecoverable": 42,
     "totalRecovered": 259,
     "humanExcluded": 62,
-    "automatedExcluded": 932,
+    "automatedExcluded": 933,
     "automatedExcludedListed": 730,
     "priorProductionCitations": 10059
   },
@@ -70199,9 +70199,9 @@
         "https://www.theupcoming.co.uk/2026/04/17/avenue-q-at-shaftesbury-theatre-theatre-review/",
         "https://valentinedsides.com/2026/04/17/avenue-q/"
       ],
-      "dirFiles": 63,
-      "dirClean": 40,
-      "inReviewsJson": 41,
+      "dirFiles": 64,
+      "dirClean": 41,
+      "inReviewsJson": 42,
       "missing": [],
       "dirOnly": [
         {
@@ -70242,6 +70242,10 @@
         },
         {
           "host": "musicaltheatrereview.com",
+          "count": 1
+        },
+        {
+          "host": "onceaweektheatre.com",
           "count": 1
         },
         {
@@ -70287,6 +70291,7 @@
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -70448,7 +70453,7 @@
         "liveCount": 25,
         "candidateCount": 25
       },
-      "computedAt": "2026-12-22T14:30:55.008Z"
+      "computedAt": "2026-12-26T17:20:08.005Z"
     },
     {
       "showId": "awake-and-sing-2026",
@@ -116931,7 +116936,7 @@
         "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review",
         "https://www.thetimes.com/culture/theatre-dance/article/cinderella-review-french-saunders-london-palladium-panto-xhg53gfdn"
       ],
-      "dirFiles": 82,
+      "dirFiles": 83,
       "dirClean": 9,
       "inReviewsJson": 8,
       "missing": [
@@ -117283,7 +117288,7 @@
         "liveCount": 8,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-26T17:04:43.482Z"
+      "computedAt": "2026-12-26T17:20:08.005Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -304354,7 +304359,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -304851,7 +304857,7 @@
         "liveCount": 41,
         "candidateCount": 46
       },
-      "computedAt": "2026-12-26T10:54:13.002Z"
+      "computedAt": "2026-12-26T17:20:08.005Z"
     },
     {
       "showId": "lear-pitlochry-festival-regional-2026",
@@ -442427,9 +442433,9 @@
         "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html"
       ],
-      "dirFiles": 3,
-      "dirClean": 1,
-      "inReviewsJson": 1,
+      "dirFiles": 4,
+      "dirClean": 2,
+      "inReviewsJson": 2,
       "missing": [
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
@@ -442599,9 +442605,9 @@
         "count": 8,
         "byReason": {
           "non-review-host": 3,
-          "no-review-evidence": 1,
-          "bare-host": 1,
           "ticket-seller-product-page": 1,
+          "bare-host": 1,
+          "no-review-evidence": 1,
           "census-junk-host": 1,
           "ticketing-listing": 1
         }
@@ -442624,21 +442630,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
-          "host": "allthatdazzles.co.uk",
-          "outletId": "all-that-dazzles-uk",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
           "host": "number9reviews.blogspot.com",
@@ -442700,6 +442691,12 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T17:20:08.005Z"
+          },
+          {
             "url": "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
             "outletId": "beyondthecurtain.co.uk",
             "state": "live",
@@ -442729,10 +442726,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 1,
+        "liveCount": 2,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-26T17:04:43.482Z"
+      "computedAt": "2026-12-26T17:20:08.005Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -559639,8 +559636,8 @@
         "count": 9,
         "byReason": {
           "non-review-host": 5,
-          "venue-production-page": 1,
-          "bare-host": 3
+          "bare-host": 3,
+          "venue-production-page": 1
         }
       },
       "dedupedVariants": [],
@@ -559670,7 +559667,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-26T17:04:43.482Z"
+      "computedAt": "2026-12-26T17:20:08.005Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -559687,7 +559684,7 @@
         "https://www.ladancechronicle.com/dorrance-dance-the-nutcracker-suite-amazing-syncopated-footwork-and-rhythmic-perfection/",
         "https://www.theaterscene.net/dance/dorrance-dance-the-nutcracker-suite/sheila-kogan/"
       ],
-      "dirFiles": 0,
+      "dirFiles": 1,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
@@ -559753,7 +559750,41 @@
         }
       ],
       "dirOnly": [],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball",
+          "host": "newsbreak.com",
+          "knownOutletId": "newsbreak",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "newsbreak--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
@@ -559821,10 +559852,10 @@
         "count": 8,
         "byReason": {
           "non-review-host": 2,
-          "write-path-blocked": 1,
           "no-review-evidence": 1,
           "ticketing-listing": 2,
           "institutional-press-release": 1,
+          "write-path-blocked": 1,
           "show-hub": 1
         }
       },
@@ -559978,13 +560009,13 @@
           {
             "url": "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball",
             "host": "newsbreak.com",
-            "reason": "syndication-portal"
+            "reason": "confirmed-non-review"
           }
         ],
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-26T17:04:43.482Z"
+      "computedAt": "2026-12-26T17:20:08.005Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
