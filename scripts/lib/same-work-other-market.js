@@ -21,7 +21,7 @@
  *   4. the page's own publish date (scoped metadata only) is inside this opening's window.
  */
 
-const { coreTitle, phraseNorm, defaultShows } = require('./title-containment');
+const { coreTitle, phraseNorm, defaultShows, containsAsWords, maskLongerTitles, findContainingTitleSibling } = require('./title-containment');
 const { detectPageMarketSignal } = require('./page-market-qualifier');
 const { isLondonMarket } = require('./venue-classification');
 
@@ -51,7 +51,10 @@ function headline(pageTitle) {
 function pageNamesMarket(html, pageTitle, category, sibling) {
   const text = headline(pageTitle);
   if (/\b(?:tour|touring|tryout|pre broadway|broadway bound|before|ahead of)\b/.test(text)) return false;
+  if (!containsAsWords(text, sibling)) return false; // sibling came from an h1/h2, title is about something else
   const signal = detectPageMarketSignal(html, pageTitle);
+  // Names another market as well ("X, Off-Broadway Hit, Opens on Broadway").
+  if (signal && signal.category !== category) return false;
   if (category === 'broadway' || category === 'off-broadway') {
     const market = category === 'broadway' ? '(?<!off )broadway' : 'off broadway';
     const link = category === 'broadway' ? 'on ' : '';
@@ -61,9 +64,9 @@ function pageNamesMarket(html, pageTitle, category, sibling) {
     const label = category === 'broadway' ? /\(broadway\)/i : /\(off[\s-]?broadway\)/i;
     if (label.test(String(pageTitle || ''))) return true;
     // Not 'canonical-path': Show Score's /broadway-shows/ bucket also holds Off-Broadway pages.
-    return !!signal && signal.category === category && signal.strength === 'jsonld-location';
+    return !!signal && signal.strength === 'jsonld-location';
   }
-  return !!signal && signal.category === category;
+  return !!signal;
 }
 
 /**
@@ -78,13 +81,20 @@ function findTargetShow(title, { category, openingYear, shows } = {}) {
   return hits.length === 1 ? hits[0] : null;
 }
 
-function isSameWorkOtherMarketPage({ html, pageTitle, show, sibling, shows } = {}) {
+/**
+ * @param {string} [headingText] everything the caller searched for `sibling` (title + h1 + h2);
+ *   defaults to the page title.
+ */
+function isSameWorkOtherMarketPage({ html, pageTitle, headingText, show, sibling, shows } = {}) {
   if (!html || !show || !show.title || !show.category || show.type !== 'musical' || !sibling) return false;
   const siblings = (shows || defaultShows()).filter((s) => s && typeof s.title === 'string' && coreTitle(s.title) === sibling);
   if (!siblings.length || siblings.some((s) => !s.category || s.category === show.category)) return false;
   if (isLondonMarket(show.category) && siblings.some((s) => isLondonMarket(s.category))) return false;
   if (!siblings.every((s) => isMusicalSubtitleForm(s.title, show.title))) return false;
   if (!pageNamesMarket(html, pageTitle, show.category, sibling)) return false;
+  // The guard reports only the longest hit; any other longer title still rejects the page.
+  const rest = maskLongerTitles(headingText || pageTitle, coreTitle(show.title), [sibling], phraseNorm);
+  if (findContainingTitleSibling(rest, show.title, shows ? { shows } : {})) return false;
   const opening = Date.parse(show.openingDate || show.previewsStartDate);
   const published = Date.parse(require('./article-extractor').extractPublishDate(html, undefined, { strictMetadata: true }));
   return Number.isFinite(opening) && Number.isFinite(published)

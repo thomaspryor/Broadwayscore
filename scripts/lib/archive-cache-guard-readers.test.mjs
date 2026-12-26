@@ -74,7 +74,7 @@ test('checkArchivePageIdentity also enforces validatePageMatchesShow (year / pro
     { validatePage: async (html, title, opts) => { seen.push({ title, opts }); return { valid: false, reason: 'year mismatch' }; } },
   );
   assert.deepEqual(r, { ok: false, reason: 'year mismatch' });
-  assert.deepEqual(seen, [{ title: 'Little Bear Ridge Road', opts: { openingYear: 2025, category: 'broadway' } }]);
+  assert.deepEqual(seen, [{ title: 'Little Bear Ridge Road', opts: { targetShow: SHOWS[1], openingYear: 2025, category: 'broadway' } }]);
 });
 
 test('checkArchivePageIdentity accepts the right page once both checks pass', async () => {

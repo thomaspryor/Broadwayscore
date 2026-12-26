@@ -335,7 +335,7 @@ async function validatePageMatchesShow(html, showTitle, options = {}) {
   // BRO-9865: unless the longer title is only another market's run of the same work
   // and this page is dated inside, and names the market of, the target's own run.
   if (containing && !isSameWorkOtherMarketPage({
-    html, pageTitle, show: options.targetShow || options.show || findTargetShow(showTitle, options), sibling: containing.sibling, shows: options.shows,
+    html, pageTitle, headingText, show: options.targetShow || options.show || findTargetShow(showTitle, options), sibling: containing.sibling, shows: options.shows,
   })) {
     return { valid: false, confidence: 0, reason: `containing-title sibling: headings name "${containing.sibling}", a different show containing "${showTitle}"` };
   }

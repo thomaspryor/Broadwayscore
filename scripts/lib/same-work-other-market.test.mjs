@@ -25,7 +25,8 @@ const OTHELLO = { id: 'othello-2025', title: 'Othello', type: 'play', category: 
 const REMIX = { id: 'othello-the-remix-off-broadway-2016', title: 'Othello: The Remix', category: 'off-broadway', openingDate: '2016-11-16' };
 const OBAMA = { id: '44-off-broadway-2025', title: '44', type: 'musical', category: 'off-broadway', openingDate: '2025-11-06' };
 const OBAMA_REG = { id: '44-the-obama-musical-regional-2024', title: '44: The Obama Musical', category: 'regional', openingDate: '2024-03-01' };
-const shows = [OBAMA, OBAMA_REG, THIEF, THIEF_LONDON, THIEF_OB, CAROL, CAROL_WRONG, CATS, CATS_BALL, DIRTY, DIRTY_OWE, OTHELLO, REMIX];
+const THIEF_RETURNS = { id: 'the-lightning-thief-returns-regional-2022', title: 'The Lightning Thief Returns', category: 'regional', openingDate: '2022-03-01' };
+const shows = [THIEF_RETURNS, OBAMA, OBAMA_REG, THIEF, THIEF_LONDON, THIEF_OB, CAROL, CAROL_WRONG, CATS, CATS_BALL, DIRTY, DIRTY_OWE, OTHELLO, REMIX];
 const { useShowsFixture } = require_('./shows-json-fixture.js');
 process.on('exit', useShowsFixture(shows));
 
@@ -52,6 +53,15 @@ test('numeric apostrophe entities and Off-Broadway wording are read too', async 
     assert.equal(reason(page(t, '2025-11-07'), OBAMA), 'ok', t);
     assert.equal(quickTitleCheck(page(t, '2025-11-07'), '44', { log() {}, shows, showId: OBAMA.id }), true, t);
   }
+});
+
+test('another title or another market on the page still rejects it', async () => {
+  const both = page('Review Roundup: 44: THE OBAMA MUSICAL, Off-Broadway Hit, Opens on Broadway', '2025-12-20');
+  assert.equal(reason(both, OBAMA), 'containing-title-sibling');
+  const valid = async (title, h2) => (await validatePageMatchesShow(page(title, '2019-10-16').replace('<body>', `<body><h2>${h2}</h2>`), THIEF.title, { targetShow: THIEF, shows, skipLlm: true })).valid;
+  assert.equal(await valid('Some Other Show (Broadway) Reviews', 'The Lightning Thief: The Percy Jackson Musical'), false);
+  assert.equal(await valid(PLAYBILL, 'The Lightning Thief Returns'), false);
+  assert.equal(await valid(PLAYBILL, 'Read the reviews'), true);
 });
 
 test('targetShow settles a title that repeats within one year', async () => {
