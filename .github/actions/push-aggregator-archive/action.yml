@@ -88,7 +88,19 @@ runs:
         MAX=$(node "${GITHUB_WORKSPACE}/scripts/lib/push-aggregator-archive.js" max 2>/dev/null) || MAX=10
         DEADLINE_S=900
         START_S=$SECONDS
+        # The budget admits new operations. The git_net limits still apply
+        # to a push or pull already in flight.
+        within_budget() {
+          if [ $((SECONDS - START_S + ${1:-0})) -ge "$DEADLINE_S" ]; then
+            echo "Aggregator archive retry would exceed the ${DEADLINE_S}s budget"
+            return 1
+          fi
+        }
+
+        pushes=0
         for i in $(seq 1 "$MAX"); do
+          within_budget || break
+          pushes=$i
           PUSH_STDERR_FILE=$(mktemp)
           if git_net 120 push origin main 2>"$PUSH_STDERR_FILE"; then
             cat "$PUSH_STDERR_FILE" >&2
@@ -97,33 +109,14 @@ runs:
             exit 0
           fi
           cat "$PUSH_STDERR_FILE" >&2
-
-          echo "Push attempt $i failed, pulling and rebasing..."
-          # Separate temp file for the pull — a successful pull (rebase applies
-          # cleanly) must NOT clobber the push's stderr with its own empty/benign
-          # output before the rate-limit decision below reads it (that emptied
-          # the actual rate-limit signal in an earlier version of this fix).
-          PULL_STDERR_FILE=$(mktemp)
-          # keep-run-ok: rebases the separate aggregator-archive repo (cd /tmp/aggregator-archive-checkout); it has no autostash=regenerated paths (BRO-5552)
-          if ! git_net 300 pull --rebase -X theirs origin main 2>"$PULL_STDERR_FILE"; then
-            cat "$PULL_STDERR_FILE" >&2
-            git rebase --abort 2>/dev/null || true
-          else
-            cat "$PULL_STDERR_FILE" >&2
+          echo "Push attempt $i failed"
+          if [ "$i" -ge "$MAX" ] || ! within_budget; then
+            rm -f "$PUSH_STDERR_FILE"
+            break
           fi
 
-          # BRO-66 sibling (card #1850): the decision is always based on the
-          # PUSH's stderr — that's the call being retried, and a rate-limited
-          # push means the shared PAT is throttled regardless of whether the
-          # recovery pull that follows happens to succeed. A rate-limit-shaped
-          # failure gets exponential backoff instead of the flat jitter sleep;
-          # a real conflict (non-rate-limit stderr) falls through unchanged.
-          # Guarded with `|| DECISION=stop:decision-error`: this step runs
-          # under bash -e, and an unguarded command substitution assigned to
-          # a variable trips errexit if the inner node -e throws — killing
-          # the whole retry loop on attempt 1 instead of falling through to
-          # the existing flat-jitter retry below. Same bug/fix as
-          # push-core-data/action.yml (task #1911).
+          # BRO-66: classify the failed push, not the recovery pull. On a
+          # classifier error use ordinary contention jitter even under bash -e.
           DECISION=$(PUSH_STDERR_FILE="$PUSH_STDERR_FILE" ATTEMPT="$i" node -e "
             const fs = require('fs');
             const { shouldRetry, retryDelayMs } = require('${GITHUB_WORKSPACE}/scripts/lib/github-rate-limit-retry.js');
@@ -132,26 +125,47 @@ runs:
             const r = shouldRetry({ attempt, exitCode: 1, stderr, maxAttempts: 5 });
             console.log(r.retry ? ('retry:' + retryDelayMs(attempt)) : ('stop:' + r.reason));
           ") || DECISION="stop:decision-error"
-          rm -f "$PUSH_STDERR_FILE" "$PULL_STDERR_FILE"
-
+          rm -f "$PUSH_STDERR_FILE"
           case "$DECISION" in
             retry:*)
               DELAY_MS="${DECISION#retry:}"
               DELAY_S=$(( (DELAY_MS + 999) / 1000 ))
               echo "::warning::Aggregator archive push hit a GitHub API rate limit (attempt $i/$MAX) — backing off ${DELAY_S}s before retry"
-              sleep "$DELAY_S"
               ;;
             *)
               DELAY_S=$(node "${GITHUB_WORKSPACE}/scripts/lib/push-aggregator-archive.js" delay "$i" 2>/dev/null) || DELAY_S=$((RANDOM % 10 + 5))
-              sleep "$DELAY_S"
               ;;
           esac
-          if [ "$i" -ge "$MAX" ]; then break; fi
-          if [ $((SECONDS - START_S)) -ge "$DEADLINE_S" ]; then
-            echo "Aggregator archive push deadline (${DEADLINE_S}s) reached after attempt $i"
-            break
+
+          # BRO-9999: space out contenders BEFORE refreshing. Waiting after
+          # a successful rebase lets the next writer invalidate it again.
+          within_budget "$DELAY_S" || break
+          sleep "$DELAY_S"
+          within_budget || break
+
+          PULL_STDERR_FILE=$(mktemp)
+          # keep-run-ok: separate aggregator-archive clone, no regenerated paths (BRO-5552)
+          if git_net 300 pull --rebase -X theirs origin main 2>"$PULL_STDERR_FILE"; then
+            cat "$PULL_STDERR_FILE" >&2
+            rm -f "$PULL_STDERR_FILE"
+          else
+            cat "$PULL_STDERR_FILE" >&2
+            rm -f "$PULL_STDERR_FILE"
+            # A network error need not start a rebase. Never push a partially
+            # replayed commit or continue after an unsuccessful abort.
+            git_dir=$(git rev-parse --absolute-git-dir)
+            if [ -d "$git_dir/rebase-merge" ] || [ -d "$git_dir/rebase-apply" ]; then
+              git rebase --abort || exit 1
+            fi
+            branch=$(git symbolic-ref -q HEAD)
+            if [ "$branch" != refs/heads/main ] || [ -d "$git_dir/rebase-merge" ] ||
+               [ -d "$git_dir/rebase-apply" ] ||
+               ! git diff --quiet -- || ! git diff --cached --quiet HEAD --; then
+              echo "::error::Unsafe checkout after failed archive refresh"
+              exit 1
+            fi
           fi
         done
 
-        echo "WARNING: Failed to push aggregator-archive after $i attempts"
+        echo "WARNING: Failed to push aggregator-archive after $pushes attempts"
         exit 1

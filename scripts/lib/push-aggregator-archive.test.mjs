@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { spawn, spawnSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -37,51 +37,149 @@ test('the action loop uses the shared budget and jitter, not a hardcoded 5', () 
   assert.match(y, /push-aggregator-archive\.js" delay|push-aggregator-archive\.js delay/);
 });
 
-// Real git contention: N clones push to one bare repo at once, using the same
-// loop shape as the action (push, on reject pull --rebase -X theirs, jittered
-// sleep from the lib). Sleeps are scaled 1/40 so the test takes seconds.
-function sh(cmd, cwd) {
-  const r = spawnSync('bash', ['-c', cmd], { cwd, encoding: 'utf8' });
-  assert.equal(r.status, 0, `${cmd}\n${r.stderr}`);
-  return r.stdout;
-}
+// Run the retry block from the action itself. A copy of that loop used to
+// pass even if a new commit invalidated every refresh during the next wait.
+const { run } = require('js-yaml').load(fs.readFileSync(ACTION, 'utf8')).runs.steps[0];
+const start = run.search(/^MAX=/m);
+assert.ok(start > 0);
+const retry = run.slice(start);
 
-function pusher(dir, id, attempts) {
-  const script = `
-    set -u
-    git config user.name t; git config user.email t@t
-    echo "payload-${id}" > "aggregator-archive/file-${id}.html"
-    git add aggregator-archive && git commit -qm "shard ${id}"
-    for i in $(seq 1 ${attempts}); do
-      if git push -q origin main 2>/dev/null; then echo "OK:$i"; exit 0; fi
-      git pull -q --rebase -X theirs origin main >/dev/null 2>&1 || git rebase --abort 2>/dev/null
-      d=$(node "${path.resolve(import.meta.dirname, 'push-aggregator-archive.js')}" delay "$i")
-      sleep "$(awk -v d="$d" 'BEGIN{printf "%.3f", d/40}')"
-    done
-    echo FAIL; exit 1`;
-  return new Promise(resolve => {
-    let out = '';
-    const p = spawn('bash', ['-c', script], { cwd: dir });
-    p.stdout.on('data', d => (out += d));
-    p.on('close', code => resolve({ id, code, out: out.trim() }));
-  });
-}
-
-test('6 concurrent shards all land within the budget (5 attempts would not be enough)', async () => {
+function sandbox(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'agg-push-'));
-  try {
-    const bare = path.join(root, 'remote.git');
-    sh(`git init -q --bare -b main "${bare}"`, root);
-    const seed = path.join(root, 'seed');
-    sh(`git clone -q "${bare}" seed && cd seed && git checkout -qb main && mkdir aggregator-archive && echo x > aggregator-archive/seed.html && git add . && git -c user.name=t -c user.email=t@t commit -qm seed && git push -q origin main`, root);
-    const N = 6;
-    for (let i = 0; i < N; i++) sh(`git clone -q "${bare}" c${i} && cd c${i} && git checkout -q main`, root);
-    const results = await Promise.all(Array.from({ length: N }, (_, i) => pusher(path.join(root, `c${i}`), i, MAX_ATTEMPTS)));
-    const failed = results.filter(r => r.code !== 0);
-    assert.deepEqual(failed, [], JSON.stringify(failed));
-    const files = sh(`git --git-dir="${bare}" ls-tree -r --name-only main | wc -l`, root).trim();
-    assert.equal(Number(files), N + 1, 'every shard file plus the seed is in the remote');
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
+  const env = {
+    PATH: process.env.PATH, HOME: root, TMPDIR: root,
+    GITHUB_WORKSPACE: path.resolve(import.meta.dirname, '../..'),
+    GIT_ALLOW_PROTOCOL: 'file', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_AUTHOR_NAME: 'test', GIT_AUTHOR_EMAIL: 'test@example.invalid',
+    GIT_COMMITTER_NAME: 'test', GIT_COMMITTER_EMAIL: 'test@example.invalid',
+  };
+  const git = (dir, ...args) => execFileSync('git', args, { cwd: path.join(root, dir), env, encoding: 'utf8', stdio: 'pipe' }).trim();
+  git('.', 'init', '-q', '--bare', '-b', 'main', 'remote.git');
+  // This fixture ignores global Git settings, including CI's maintenance guard.
+  git('remote.git', 'config', 'gc.auto', '0');
+  git('remote.git', 'config', 'gc.autoDetach', 'false');
+  git('remote.git', 'config', 'maintenance.auto', 'false');
+  git('remote.git', 'config', 'receive.autogc', 'false');
+  git('.', 'clone', '-q', 'remote.git', 'seed');
+  const commit = (dir, file, text) => {
+    const folder = path.join(root, dir, 'aggregator-archive');
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, file), text);
+    git(dir, 'add', 'aggregator-archive');
+    git(dir, 'commit', '-qm', text);
+  };
+  commit('seed', 'seed.html', 'original');
+  git('seed', 'push', '-q', 'origin', 'main');
+  function writer(id, file = id + '.html') {
+    git('.', 'clone', '-q', 'remote.git', id);
+    commit(id, file, id);
+    return (setup = '') => {
+      const script = `
+        set -eo pipefail
+        git_net() { shift; git "$@"; }
+        sleep() { :; }
+        ${setup}
+        ${retry}`;
+      return new Promise((resolve, reject) => {
+        execFile('bash', ['-c', script], { cwd: path.join(root, id), env, timeout: 30000 }, (error, stdout, stderr) => {
+          if (error && error.code !== 1) return reject(error);
+          resolve({ code: error?.code ?? 0, stdout, stderr });
+        });
+      });
+    };
+  }
+  return { root, git, commit, writer };
+}
+
+test('six concurrent shards publish every file through the actual action', async t => {
+  const { git, writer } = sandbox(t);
+  const writers = Array.from({ length: 6 }, (_, i) => writer('shard' + i));
+  const results = await Promise.all(writers.map(push => push()));
+  for (const r of results) assert.equal(r.code, 0, r.stderr);
+  assert.equal(git('remote.git', 'ls-tree', '-r', '--name-only', 'main').split('\n').length, writers.length + 1);
+});
+
+test('another writer during every backoff cannot invalidate the following refresh', async t => {
+  const { git, commit, writer } = sandbox(t);
+  const push = writer('local', 'seed.html');
+  commit('seed', 'seed.html', 'upstream');
+  git('seed', 'push', '-q', 'origin', 'main');
+  const result = await push(`
+    sleep() {
+      echo "$i" >> ../seed/aggregator-archive/concurrent.html
+      git -C ../seed add aggregator-archive
+      git -C ../seed commit -qm "during wait $i"
+      git -C ../seed push -q origin main
+    }`);
+  assert.equal(result.code, 0, result.stdout);
+  assert.match(result.stdout, /pushed successfully \(attempt 2\)/);
+  assert.equal(git('remote.git', 'show', 'main:aggregator-archive/concurrent.html'), '1');
+  assert.equal(git('remote.git', 'show', 'main:aggregator-archive/seed.html'), 'local');
+  assert.equal(git('remote.git', 'rev-list', '--count', 'main'), '4');
+});
+
+test('rate limit is read from push stderr, with no sleep or pull after the final rejection', async t => {
+  const { root, writer } = sandbox(t);
+  const result = await writer('busy')(`
+    git_net() {
+      echo "$1 $2"
+      if [ "$2" = push ]; then echo "API rate limit exceeded" >&2; return 1; fi
+    }
+    sleep() { echo wait; }`);
+  assert.equal(result.code, 1);
+  assert.match(result.stdout, /rate limit \(attempt 1\/10\)/);
+  assert.match(result.stdout, /Failed to push aggregator-archive after 10 attempts/);
+  const events = result.stdout.match(/^(?:120 push|300 pull|wait)$/gm);
+  assert.deepEqual(events, [...Array(MAX_ATTEMPTS - 1).fill(['120 push', 'wait', '300 pull']).flat(), '120 push']);
+  assert.deepEqual(fs.readdirSync(root).filter(x => x.startsWith('tmp.')), []);
+});
+
+test('time spent waiting or refreshing counts against the retry budget', async t => {
+  const { writer } = sandbox(t);
+  const push = writer('slow');
+  for (const phase of ['push', 'wait', 'pull']) {
+    const r = await push(`
+      tick() { echo "$1"; if [ "$1" = "${phase}" ]; then SECONDS=$((START_S+DEADLINE_S)); fi; }
+      git_net() { tick "$2"; [ "$2" = pull ]; }
+      sleep() { tick wait; }`);
+    assert.equal(r.code, 1);
+    assert.match(r.stdout, /Failed to push aggregator-archive after 1 attempt/);
+    const steps = ['push', 'wait', 'pull'];
+    assert.deepEqual(r.stdout.match(/^(?:push|wait|pull)$/gm), steps.slice(0, steps.indexOf(phase) + 1));
+  }
+});
+
+test('a failed pull with unresolved rebase state never leads to a second push', async t => {
+  const { writer } = sandbox(t);
+  const r = await writer('blocked')(`
+    git_net() {
+      echo "$2"
+      if [ "$2" = pull ]; then mkdir -p .git/rebase-apply; fi
+      return 1
+    }`);
+  assert.equal(r.code, 1);
+  assert.deepEqual(r.stdout.match(/^(?:push|pull)$/gm), ['push', 'pull']);
+});
+
+test('a clean transient fetch error can retry, but a dirty index or wrong branch cannot', async t => {
+  const { writer } = sandbox(t);
+  for (const [id, setup, canRetry] of [
+    ['clean', ':', true],
+    ['untracked', 'echo ignored > other', true],
+    ['dirty', 'echo changed >> aggregator-archive/seed.html', false],
+    ['added', 'echo changed > added; git add added', false],
+    ['staged', 'echo changed > staged; git add staged; rm staged', false],
+    ['detached', 'git checkout -q --detach', false],
+  ]) {
+    const result = await writer(id)(`
+      git_net() {
+        echo "$2"
+        if [ "$2" = pull ]; then ${setup}; return 1; fi
+        [ "$i" = 2 ]
+      }`);
+    assert.equal(result.code, canRetry ? 0 : 1, id);
+    assert.deepEqual(result.stdout.match(/^(?:push|pull)$/gm),
+      canRetry ? ['push', 'pull', 'push'] : ['push', 'pull'], id);
   }
 });
