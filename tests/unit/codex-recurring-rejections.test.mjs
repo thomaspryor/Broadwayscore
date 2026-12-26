@@ -63,6 +63,17 @@ test('a name that could close the comment early, or holds odd characters, surviv
   assert.deepEqual(R.landFailureNames(`${R.BOUNCED_MARKER}\n<!-- codex-land-failures: [not json] -->`), []);
 });
 
+test('the runner hands the full failing-check list to the note, and only for a land-check rejection', () => {
+  const src = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
+  // The one place a land-check rejection is built carries the names, taken from the uncut report.
+  const built = src.split('\n').filter((l) => /check = \{ verdict: 'REJECT'/.test(l) && l.includes('R.LAND_CHECKS_HEADING'));
+  assert.equal(built.length, 1);
+  assert.match(built[0], /landFailures: R\.landFailureNamesIn\(landFails\)/);
+  // No other rejection (blocked, held, build failure, reviewer) sets them.
+  assert.equal((src.match(/landFailures:/g) || []).length, 2, 'one where the rejection is built, one where the note is written');
+  assert.match(src, /R\.handBackFindings\(\{ report, verdict: check\.verdict, checkText: check\.text, landFailures: check\.landFailures \}\)/);
+});
+
 test('a note written before the names line existed is still read from its check block', () => {
   const failures = [{ file: 'lint-workflows', name: 'live-data-lane' }, { file: 'tests/unit/t.test.mjs', name: 'x [testCodeFailure]' }];
   const body = note({ failures, legacy: true });
