@@ -103,12 +103,10 @@ const MEZZANINE_OVERRIDES = {
   // revival, 2023 Classic Stage Co., 2026 Shakespeare in the Park, a Columbia
   // University student show). Venue pin restricts to our Circle in the Square run.
   'romeo-juliet-2024': { name: 'Romeo and Juliet', venue: 'Circle in the Square' },
-  // Mezzanine's bare "Hot Mess" is a low-confidence prefix match against our
-  // "Hot Mess: A New Musical" (normalizes to "hot mess a new") because the show
-  // has no openingDate yet (only previewsStartDate), so year-verification can't
-  // promote it past 'low' confidence and it gets dropped. Covers both the
-  // Southwark Playhouse Elephant tryout and The Other Palace transfer.
-  'hot-mess-a-new-musical-off-west-end-2026': 'Hot Mess',
+  // BRO-9987: the tryout and transfer now have separate rows. A partial
+  // feed can leave just one production, so pin both even on prefix matches.
+  'hot-mess-off-west-end-2025': { name: 'Hot Mess', venue: 'Southwark Playhouse Elephant', requireSameHouse: true },
+  'hot-mess-a-new-musical-off-west-end-2026': { name: 'Hot Mess', venue: 'The Other Palace - Main Theatre', requireSameHouse: true },
 };
 
 // Paths
@@ -520,6 +518,10 @@ function matchProductions(productions, shows) {
     const override = MEZZANINE_OVERRIDES[show.id];
     const overrideName = typeof override === 'string' ? override : (override && override.name);
     const overrideVenue = (override && typeof override === 'object') ? override.venue : null;
+    const requireSameHouse = override?.requireSameHouse === true;
+    // A short feed label can match two rooms. Check the pin against the
+    // catalogue directly, even when both would match that short label.
+    if (requireSameHouse && !venuesMatch(show.venue, overrideVenue)) continue;
     const normOverride = overrideName ? normalize(overrideName) : null;
     const aliases = aliasNorms(show);
     const siblings = siblingsByNormTitle.get(normTitle) || [];
@@ -530,6 +532,20 @@ function matchProductions(productions, shows) {
     let earlierRunDrops = 0;
 
     for (const p of productions) {
+      // BRO-9987: all strategies (including prefix and exact title) need
+      // evidence of the right room. Reject conflicting provider fields.
+      if (requireSameHouse) {
+        const houses = [p.theater?.name, p.theaterName].filter(Boolean);
+        if (!houses.length || !houses.every(house => typeof house === 'string' &&
+            venuesMatch(overrideVenue, house) && venuesMatch(show.venue, house))) continue;
+        // Both pins are short, single-year runs. Refuse conflicting dates
+        // even at the same venue. Undated rows still need the right house.
+        const starts = [parseDate(p.opened), parseDate(p.firstPreview)].filter(Boolean);
+        const end = parseDate(p.closed);
+        if (openYear && [...starts, end].some(d => /^\d{4}/.test(d) && Number(d.slice(0, 4)) !== openYear)) continue;
+        if (isEarlierClosedRun(end, show) ||
+            starts.some(openingDate => isEarlierClosedRun(show.closingDate, { openingDate }))) continue;
+      }
       const mName = normalize(p.show?.name || p.showName || '');
       const mYear = parseInt(parseDate(p.opened || p.firstPreview).substring(0, 4));
       let confidence = 'none';
@@ -539,7 +555,7 @@ function matchProductions(productions, shows) {
       // bare-title override (e.g. "La Cage aux Folles") selects ONE of several
       // same-named NYC productions that Mezzanine can't separate by year.
       if (normOverride && mName === normOverride) {
-        if (overrideVenue) {
+        if (overrideVenue && !requireSameHouse) {
           const tName = (p.theater?.name || '').toLowerCase();
           if (tName.includes(overrideVenue.toLowerCase())) confidence = 'high';
         } else {
@@ -556,7 +572,9 @@ function matchProductions(productions, shows) {
       // the 2005 Virginia Theatre Broadway run instead of our small revival).
       // Without this guard Strategy 1 fires unconditionally and bypasses the
       // pin entirely, since it runs independent of MEZZANINE_OVERRIDES.
-      if (confidence === 'none' && !overrideVenue && mName === normTitle) {
+      // The strict house check above protects both the full and abbreviated
+      // titles. Keep the exact title eligible for those runs.
+      if (confidence === 'none' && (!overrideVenue || requireSameHouse) && mName === normTitle) {
         confidence = 'high';
       }
 
