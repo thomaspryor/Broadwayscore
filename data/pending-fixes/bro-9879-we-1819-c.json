@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-we-1819-c",
   "planId": "222f71c1-d7ab-4a5f-8dcd-58b266ec1b68",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T21:51:27.591Z",
   "submitter": {
     "name": null,
@@ -418,5 +418,79 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T02:32:18.160Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added europe-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rust-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jesus-christ-superstar-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blues-in-the-night-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-view-upstairs-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-colours-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-doctor-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added warheads-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-weatherman-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added queen-of-the-mist-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added appropriate-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added torch-song-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added falsettos-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added chiaroscuro-off-west-end-2019"
+    }
+  ],
+  "executedIn": "ci"
 }
