@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-26T13:58:50.453Z",
-    "totalFlagged": 31,
+    "generatedAt": "2026-12-26T14:29:21.783Z",
+    "totalFlagged": 35,
     "reasons": {
       "originalScore-llm-conflict": 6,
       "possible-tour-fulltext": 8,
-      "venue-url-mismatch": 11,
+      "venue-url-mismatch": 15,
       "aggregatorStars-excerpt-mismatch": 2,
       "borderline-rave": 1,
       "aggregator-thumb-contradicts-llm": 2,
@@ -25,7 +25,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:06:01.614Z"
+      "flaggedAt": "2026-12-26T14:22:21.780Z"
     },
     {
       "showId": "beautiful-thing-off-west-end-2023",
@@ -39,7 +39,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:06:09.413Z"
+      "flaggedAt": "2026-12-26T14:22:50.986Z"
     },
     {
       "showId": "blackbird-2016",
@@ -53,7 +53,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:15:09.361Z"
+      "flaggedAt": "2026-12-26T14:22:59.798Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -67,7 +67,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-26T09:15:24.961Z"
+      "flaggedAt": "2026-12-26T14:23:12.729Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -81,21 +81,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:31:43.499Z"
-    },
-    {
-      "showId": "duet-for-one-off-west-end-2023",
-      "outletId": "independent",
-      "criticName": "Unknown",
-      "reason": "venue-url-mismatch",
-      "detail": "URL mentions Almeida Theatre but show venue is Orange Tree Theatre",
-      "llmScore": null,
-      "llmBucket": null,
-      "llmConfidence": null,
-      "dtliThumb": null,
-      "bwwThumb": null,
-      "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:31:43.626Z"
+      "flaggedAt": "2026-12-26T14:23:40.291Z"
     },
     {
       "showId": "east-is-east-west-end-2021",
@@ -109,7 +95,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:15:59.783Z"
+      "flaggedAt": "2026-12-26T14:23:41.672Z"
     },
     {
       "showId": "far-away-off-west-end-2020",
@@ -123,7 +109,21 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T11:06:05.200Z"
+      "flaggedAt": "2026-12-26T14:23:50.563Z"
+    },
+    {
+      "showId": "happy-days-off-west-end-2021",
+      "outletId": "a-younger-theatre",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Young Vic but show venue is Riverside Studios",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-26T14:24:17.574Z"
     },
     {
       "showId": "kiss-me-kate-off-west-end-2024",
@@ -137,7 +137,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:17:25.770Z"
+      "flaggedAt": "2026-12-26T14:24:54.057Z"
     },
     {
       "showId": "les-miserables-west-end-2021",
@@ -151,7 +151,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:06:51.074Z"
+      "flaggedAt": "2026-12-26T14:25:01.191Z"
     },
     {
       "showId": "modest-off-west-end-2023",
@@ -165,7 +165,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:18:03.902Z"
+      "flaggedAt": "2026-12-26T14:25:26.543Z"
     },
     {
       "showId": "modest-off-west-end-2023",
@@ -179,7 +179,63 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:18:03.924Z"
+      "flaggedAt": "2026-12-26T14:25:26.563Z"
+    },
+    {
+      "showId": "my-night-with-reg-off-west-end-2021",
+      "outletId": "britishtheatrecom",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Donmar Warehouse but show venue is The Turbine Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-26T14:25:35.574Z"
+    },
+    {
+      "showId": "my-night-with-reg-off-west-end-2021",
+      "outletId": "daily-mail",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Donmar Warehouse but show venue is The Turbine Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-26T14:25:35.574Z"
+    },
+    {
+      "showId": "my-night-with-reg-off-west-end-2021",
+      "outletId": "independent",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Royal Court but show venue is The Turbine Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-26T14:25:35.576Z"
+    },
+    {
+      "showId": "my-night-with-reg-off-west-end-2021",
+      "outletId": "telegraph",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Donmar Warehouse but show venue is The Turbine Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-26T14:25:35.579Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -193,7 +249,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:18:21.644Z"
+      "flaggedAt": "2026-12-26T14:25:41.664Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -207,7 +263,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:18:25.008Z"
+      "flaggedAt": "2026-12-26T14:25:44.710Z"
     },
     {
       "showId": "play-on-off-west-end-2025",
@@ -221,7 +277,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:07:11.788Z"
+      "flaggedAt": "2026-12-26T14:26:04.193Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -235,7 +291,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:18:56.041Z"
+      "flaggedAt": "2026-12-26T14:26:12.170Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -249,7 +305,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:18:56.053Z"
+      "flaggedAt": "2026-12-26T14:26:12.179Z"
     },
     {
       "showId": "romeo-juliet-2024",
@@ -263,7 +319,7 @@
       "dtliThumb": "Up",
       "bwwThumb": "Up",
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:19:09.093Z"
+      "flaggedAt": "2026-12-26T14:26:22.923Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -277,7 +333,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:19:10.106Z"
+      "flaggedAt": "2026-12-26T14:26:23.800Z"
     },
     {
       "showId": "skylight-west-end-2014",
@@ -291,7 +347,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:19:25.227Z"
+      "flaggedAt": "2026-12-26T14:26:36.396Z"
     },
     {
       "showId": "something-rotten-2015",
@@ -305,7 +361,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:19:29.039Z"
+      "flaggedAt": "2026-12-26T14:26:39.703Z"
     },
     {
       "showId": "sweat-2017",
@@ -319,7 +375,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:19:44.682Z"
+      "flaggedAt": "2026-12-26T14:26:52.927Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -333,7 +389,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:07:32.339Z"
+      "flaggedAt": "2026-12-26T14:27:18.235Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -347,7 +403,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-26T12:54:36.745Z"
+      "flaggedAt": "2026-12-26T14:27:30.874Z"
     },
     {
       "showId": "the-lion-king-1997",
@@ -361,7 +417,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:32:10.224Z"
+      "flaggedAt": "2026-12-26T14:27:43.160Z"
     },
     {
       "showId": "the-lion-the-witch-and-the-wardrobe-west-end-2022",
@@ -375,7 +431,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T09:20:40.953Z"
+      "flaggedAt": "2026-12-26T14:27:44.263Z"
     },
     {
       "showId": "the-ocean-at-the-end-of-the-lane-west-end-2023",
@@ -389,7 +445,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:07:40.646Z"
+      "flaggedAt": "2026-12-26T14:27:55.607Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -403,7 +459,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T13:58:28.647Z"
+      "flaggedAt": "2026-12-26T14:27:57.494Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -417,7 +473,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:32:14.499Z"
+      "flaggedAt": "2026-12-26T14:28:00.569Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -431,7 +487,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T12:07:43.315Z"
+      "flaggedAt": "2026-12-26T14:28:06.155Z"
     },
     {
       "showId": "wit-2012",
@@ -445,7 +501,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-26T09:22:08.638Z"
+      "flaggedAt": "2026-12-26T14:29:03.425Z"
     }
   ]
 }
