@@ -188,12 +188,13 @@
       "firstSeen": "2026-07-24T07:50:35.775Z",
       "incidentOpenedAt": "2026-12-23T17:15:35.209Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-23T17:15:35.209Z",
+      "lastSeen": "2026-12-26T08:46:14.422Z",
       "lastNotifiedAt": "2026-12-23T17:15:35.209Z",
       "lastSurfacedAt": "2026-12-23T17:15:35.209Z",
       "notifyCount": 17,
       "cardId": null,
-      "linearIdentifier": "BRO-9829"
+      "linearIdentifier": "BRO-9829",
+      "silentRefires": 1
     },
     "health-check:Quality: corpus drift": {
       "status": "resolved",
@@ -807,19 +808,17 @@
       "silentRefires": 1
     },
     "affiliate:bot-divergence": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Affiliate revenue: Bot click divergence — anomaly",
       "firstSeen": "2026-08-09T07:42:19.544Z",
-      "incidentOpenedAt": "2026-12-24T00:15:19.520Z",
-      "lastSeen": "2026-12-24T08:50:36.151Z",
-      "lastNotifiedAt": "2026-12-24T00:15:19.520Z",
-      "lastSurfacedAt": "2026-12-24T00:15:19.520Z",
-      "notifyCount": 8,
+      "incidentOpenedAt": "2026-12-26T08:40:30.441Z",
+      "lastSeen": "2026-12-26T08:40:30.441Z",
+      "lastNotifiedAt": "2026-12-26T08:40:30.441Z",
+      "lastSurfacedAt": "2026-12-26T08:40:30.441Z",
+      "notifyCount": 9,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 4,
-      "resolvedAt": "2026-12-25T09:02:10.171Z"
+      "linearIdentifier": null
     },
     "health-check:Revenue: affiliate health": {
       "status": "open",
@@ -828,13 +827,13 @@
       "firstSeen": "2026-08-09T07:42:46.513Z",
       "incidentOpenedAt": "2026-12-21T08:57:30.651Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T08:57:03.274Z",
+      "lastSeen": "2026-12-26T08:46:14.500Z",
       "lastNotifiedAt": "2026-12-24T00:21:17.412Z",
       "lastSurfacedAt": "2026-12-24T00:21:17.412Z",
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-9845",
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "health-check:Cron failed: Reverse Discovery": {
       "status": "resolved",
@@ -17079,13 +17078,13 @@
       "firstSeen": "2026-10-13T09:28:34.744Z",
       "incidentOpenedAt": "2026-12-17T08:30:33.433Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-22T09:05:53.534Z",
+      "lastSeen": "2026-12-26T08:46:14.913Z",
       "lastNotifiedAt": "2026-12-20T08:10:26.126Z",
       "lastSurfacedAt": "2026-12-20T08:10:26.126Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": "BRO-9511",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "health-check:Data quality: fulltext-mentions-show lifetime sweep": {
       "status": "resolved",
@@ -17276,13 +17275,13 @@
       "firstSeen": "2026-10-13T09:28:34.841Z",
       "incidentOpenedAt": "2026-10-13T09:28:34.841Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T09:08:51.709Z",
+      "lastSeen": "2026-12-26T08:46:15.066Z",
       "lastNotifiedAt": "2026-12-23T08:53:43.258Z",
       "lastSurfacedAt": "2026-12-23T08:53:43.258Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": "BRO-7976",
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "health-check:Feedback: needs-manual-review backlog": {
       "status": "resolved",
@@ -17794,20 +17793,18 @@
       "resolvedAt": "2026-10-14T03:36:20.654Z"
     },
     "health-check:Quality: opening date vs review dates": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "BSC Daily: Quality: opening date vs review dates",
       "firstSeen": "2026-10-14T02:45:33.530Z",
-      "incidentOpenedAt": "2026-12-14T17:28:17.139Z",
+      "incidentOpenedAt": "2026-12-26T08:46:14.449Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-14T17:28:17.139Z",
-      "lastNotifiedAt": "2026-12-14T17:28:17.139Z",
-      "lastSurfacedAt": "2026-12-14T17:28:17.139Z",
-      "notifyCount": 7,
+      "lastSeen": "2026-12-26T08:46:14.449Z",
+      "lastNotifiedAt": "2026-12-26T08:46:14.449Z",
+      "lastSurfacedAt": "2026-12-26T08:46:14.449Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": "BRO-9324",
-      "resolvedAt": "2026-12-19T08:00:05.384Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "health-check:Quality: standingCoverage drift": {
       "status": "resolved",
@@ -35288,20 +35285,18 @@
       "resolveReason": "health-check row passing"
     },
     "health-check:Data: UK regional opening dates": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "BSC Daily: Data: UK regional opening dates",
       "firstSeen": "2026-11-01T09:17:31.009Z",
-      "incidentOpenedAt": "2026-12-18T08:19:01.506Z",
+      "incidentOpenedAt": "2026-12-26T08:46:14.862Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-18T08:19:01.506Z",
-      "lastNotifiedAt": "2026-12-18T08:19:01.506Z",
-      "lastSurfacedAt": "2026-12-18T08:19:01.506Z",
-      "notifyCount": 6,
+      "lastSeen": "2026-12-26T08:46:14.862Z",
+      "lastNotifiedAt": "2026-12-26T08:46:14.862Z",
+      "lastSurfacedAt": "2026-12-26T08:46:14.862Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-22T09:05:50.350Z",
-      "resolveReason": "health-check row passing"
+      "linearIdentifier": null
     },
     "coverage-holes:a-few-good-men-2026": {
       "status": "resolved",
@@ -37465,7 +37460,7 @@
       "resolveReason": "job-green"
     },
     "outlet-ground-truth:king-lear-off-broadway-2026:https://www.theatermania.com/news/review-anon-the-one-about-the-maga-neighbor-and-the-ugly-flag_1857163/": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Missing review from a tracked outlet: king-lear-off-broadway-2026 — theatermania",
       "firstSeen": "2026-11-04T06:41:38.163Z",
@@ -37476,7 +37471,9 @@
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-8322",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-26T08:46:15.332Z",
+      "resolveReason": "absent"
     },
     "land:land/bro-4315-image-gate-renames": {
       "status": "resolved",
@@ -52031,13 +52028,13 @@
       "firstSeen": "2026-11-26T11:05:47.950Z",
       "incidentOpenedAt": "2026-11-26T11:05:47.950Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T09:08:51.502Z",
+      "lastSeen": "2026-12-26T08:46:14.732Z",
       "lastNotifiedAt": "2026-12-21T08:57:30.797Z",
       "lastSurfacedAt": "2026-12-21T08:57:30.797Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-8432",
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "express-retry-still-thin:hole-off-broadway-2026": {
       "status": "resolved",
@@ -53659,13 +53656,13 @@
     "url-place-included:contradicted": {
       "status": "open",
       "disposition": "auto",
-      "title": "7 included reviews whose url names another place need a person's look",
+      "title": "9 included reviews whose url names another place need a person's look",
       "firstSeen": "2026-11-30T11:45:11.173Z",
       "incidentOpenedAt": "2026-12-19T07:55:50.792Z",
-      "lastSeen": "2026-12-25T09:04:22.365Z",
-      "lastNotifiedAt": "2026-12-25T09:04:22.365Z",
+      "lastSeen": "2026-12-26T08:42:32.861Z",
+      "lastNotifiedAt": "2026-12-26T08:42:32.861Z",
       "lastSurfacedAt": null,
-      "notifyCount": 15,
+      "notifyCount": 16,
       "cardId": null,
       "linearIdentifier": "BRO-9606"
     },
@@ -62694,7 +62691,7 @@
       "resolveReason": "absent"
     },
     "ob-venue-go-live:twelfth-night-off-broadway-2027": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Twelfth Night @ The Players Theatre — off-Broadway show added",
       "firstSeen": "2026-12-18T09:14:42.023Z",
@@ -62704,10 +62701,12 @@
       "lastSurfacedAt": "2026-12-18T09:14:42.023Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-26T08:46:15.332Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-t1-missing:cinderella-west-end-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Auto-remediation gave up on cinderella-west-end-2026",
       "firstSeen": "2026-12-18T09:47:00.747Z",
@@ -62718,7 +62717,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 4,
+      "resolvedAt": "2026-12-26T08:46:15.332Z",
+      "resolveReason": "absent"
     },
     "live-data-test:scripts/closing-watch-breakeven.test.mjs::backtest: no regression from the reconstructed baseline (54/79 in window, 3 false alarms)": {
       "status": "resolved",
@@ -63094,7 +63095,7 @@
       "resolvedAt": "2026-12-19T05:41:26.798Z"
     },
     "express-retry-still-thin:montgomery-an-american-musical-off-broadway-2026": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Opening Night Express retry still found thin review coverage for montgomery-an-american-musical-off-broadway-2026",
       "firstSeen": "2026-12-19T06:03:42.203Z",
@@ -63104,7 +63105,9 @@
       "lastSurfacedAt": "2026-12-19T06:03:42.203Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-26T08:46:15.332Z",
+      "resolveReason": "absent"
     },
     "opening-night-remediation-exhausted-empty-cast:taylor-mac-holiday-sauce-off-west-end-2026": {
       "status": "open",
@@ -65860,6 +65863,20 @@
       "cardId": null,
       "linearIdentifier": null,
       "silentRefires": 1
+    },
+    "health-check:Commercial model: Boring Waltz fit": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "BSC Daily: Commercial model: Boring Waltz fit",
+      "firstSeen": "2026-12-26T08:46:14.687Z",
+      "incidentOpenedAt": "2026-12-26T08:46:14.687Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-26T08:46:14.687Z",
+      "lastNotifiedAt": "2026-12-26T08:46:14.687Z",
+      "lastSurfacedAt": "2026-12-26T08:46:14.687Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
