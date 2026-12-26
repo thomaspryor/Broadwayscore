@@ -575,6 +575,37 @@
     "queuedAt": "2026-12-26T01:36:57.665Z"
   },
   {
+    "conditionKey": "land:land/bro-9936-pinned-extension",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9936-pinned-extension",
+    "description": "land.yml did not land land/bro-9936-pinned-extension: the unit-tests-node gate went red at 32b6014810. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51876674379",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9936-pinned-extension"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "32b60148108c1c2535d9e77d2b4ce5661adb92e7"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51876674379"
+      }
+    ],
+    "queuedAt": "2026-12-26T01:39:02.555Z"
+  },
+  {
     "conditionKey": "land:land/pending-fix-bro-9936",
     "title": "Landing blocked: e2e-local red on land/pending-fix-bro-9936",
     "description": "land.yml did not land land/pending-fix-bro-9936: the e2e-local gate went red at a339d6d44c. The branch ref was left in place and nothing was pushed to main. First failure: land/pending-fix-bro-9936 was NOT landed — e2e-local: its browser E2E did not reach a verdict (job result: cancelled; crashed, timed out or cancelled). The failing tests are in the 'E2E on a local build' job's summary and annotations (artifact e2e-local-51877183743). Fix the UI or the stale spec, then push again. Kill switch: repo variable LAND_E2E_BROWSER_BLOCKING. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51877183743",
