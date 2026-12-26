@@ -13,12 +13,12 @@ const bc = require('./lib/board-categories.js');
 const M = require('./lib/mac-only-marker.js');
 
 /** PURE. issues = raw open board, categoryOf = Map id -> category. */
-function planMacLane(issues, categoryOf) {
+function planMacLane(issues, categoryOf, nowMs) {
   const lane = M.orderMacQueue((issues || []).filter((i) => categoryOf.get(i.identifier) === 'mac-lane'));
   const rows = lane.map((i) => ({ identifier: i.identifier, priority: i.priority, title: String(i.title || '').slice(0, 80), ...M.macLaneVerdict(i) }));
   // BRO-9993: every open card, not just the 'mac-lane' category: some refused cards are filed elsewhere.
   const D = require('./lib/linear-drain-parked.js');
-  const refused = (issues || []).map((i) => ({ identifier: i.identifier, title: String(i.title || '').slice(0, 80), reason: D.macOnlyRefusalReason(i) })).filter((r) => r.reason);
+  const refused = (issues || []).map((i) => ({ identifier: i.identifier, title: String(i.title || '').slice(0, 80), reason: D.macOnlyRefusalReason(i, nowMs) })).filter((r) => r.reason);
   return { refused, total: rows.length, macQueue: rows.filter((r) => r.verdict === 'mac-queue'), cloudFit: rows.filter((r) => r.verdict === 'cloud-fit') };
 }
 
@@ -36,7 +36,7 @@ async function main() {
   const now = new Date();
   const issues = await bc.fetchOpenBoard({ graphql });
   const board = bc.categorizeBoard(issues, { now, secret: process.env.APPROVAL_HMAC_SECRET || null });
-  const plan = planMacLane(issues, new Map(board.cards.map((c) => [c.identifier, c.category])));
+  const plan = planMacLane(issues, new Map(board.cards.map((c) => [c.identifier, c.category])), now.getTime());
   if (process.argv.includes('--json')) { console.log(JSON.stringify(plan, null, 2)); return; }
   const text = render(plan, now.getTime());
   console.log(text);
