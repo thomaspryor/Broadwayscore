@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-26T04:12:07.403Z",
+  "generatedAt": "2026-12-26T05:42:25.264Z",
   "windowDays": 1095,
-  "targets": 10,
-  "auditedThisRun": 10,
-  "carriedForward": 3311,
+  "targets": 4,
+  "auditedThisRun": 4,
+  "carriedForward": 3317,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -16,7 +16,7 @@
     "humanExcluded": 61,
     "automatedExcluded": 934,
     "automatedExcludedListed": 734,
-    "priorProductionCitations": 9914
+    "priorProductionCitations": 9954
   },
   "results": [
     {
@@ -12157,6 +12157,7 @@
         "https://www.newyorktheatreguide.com/reviews/a-christmas-carol-off-broadway-review",
         "https://1minutecritic.com/michael-cerveris-christmas-carol-pac-nyc-review/",
         "https://www.nytimes.com/2025/12/05/theater/christmas-carol-review.html",
+        "https://theorangecurtainrev.com/a-christmas-carol-south-coast-repertory-review-2",
         "https://stageraw.com/stage-raw-review-a-christmas-carol-6-2",
         "https://www.onthereels.com/after-46-years-a-christmas-carol",
         "https://www.onthereels.com/p/after-46-years-a-christmas-carol",
@@ -12165,7 +12166,7 @@
         "https://www.theatrebythelake.com/2026/11/18/bah-humbug-a-christmas-carol-review-by-keith-richardson/",
         "https://laexcites.com/2026/11/16/a-christmas-carol-south-coast-repertory-costa-mesa/"
       ],
-      "dirFiles": 9,
+      "dirFiles": 10,
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
@@ -12319,18 +12320,76 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Christmas Carol\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Christmas Carol\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Christmas Carol\" review coast",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Christmas Carol South Coast Repertory, Costa Mesa, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 420,
+        "count": 433,
         "byReason": {
-          "non-review-host": 46,
           "not-http-url": 74,
           "production-database-listing": 11,
           "aggregator-section-root": 8,
-          "aggregator-internal-nav": 279,
-          "non-stage-review": 2
+          "aggregator-internal-nav": 281,
+          "non-review-host": 56,
+          "non-stage-review": 2,
+          "show-hub": 1
         }
       },
       "dedupedVariants": [],
@@ -12342,6 +12401,16 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-Michael-Cerveris-Stars-in-A-CHRISTMAS-CAROL-at-Perelman-Performing-Arts-Center-20251204",
           "publishDate": "2025-12-04"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://theorangecurtainrev.com/a-christmas-carol-south-coast-repertory-review-2",
+          "host": "theorangecurtainrev.com",
+          "knownOutletId": "theorangecurtainrev",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2024-12-10"
         }
       ],
       "automatedExcludedListed": 1,
@@ -12430,6 +12499,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -12512,11 +12582,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://theorangecurtainrev.com/a-christmas-carol-south-coast-repertory-review-2",
+            "host": "theorangecurtainrev.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 2,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-25T17:19:00.408Z"
+      "computedAt": "2026-12-26T05:42:25.264Z"
     },
     {
       "showId": "a-christmas-carol-the-musical-off-broadway-2026",
@@ -221510,8 +221586,53 @@
       "openingDate": "2017-12-21",
       "status": "open",
       "category": "west-end",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806",
+        "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+      ],
       "aggregatorListedUrls": [
+        "http://www.nytimes.com/2015/08/07/theater/review-hamilton-young-rebels-changing-history-and-theater.html",
+        "http://www.bnd.com/entertainment/article30362823.html",
+        "http://www.hollywoodreporter.com/review/lin-manuel-mirandas-hamilton-theater-813145",
+        "http://variety.com/2015/legit/reviews/hamilton-review-broadway-1201557679/",
+        "http://www.wsj.com/articles/hamilton-review-the-revolution-moves-uptown-1438907400",
+        "http://www.timeout.com/newyork/theater/hamilton-1",
+        "http://www.newsday.com/entertainment/theater/hamilton-review-even-better-on-broadway-1.10711524",
+        "http://www.usatoday.com/story/life/theater/2015/08/06/hamilton-win-hearts-and-minds/31104087/",
+        "http://www.nbcnewyork.com/entertainment/the-scene/Hamilton-Miranda-Review-320828191.html",
+        "http://www.nydailynews.com/entertainment/theater-arts/hamilton-musical-mint-condition-broadway-article-1.2316761",
+        "http://nypost.com/2015/08/06/hamilton-isnt-quite-revolutionary/",
+        "http://www.amny.com/entertainment/hamilton-review-lin-manuel-miranda-alexander-hamilton-musical-inventive-1.10715576",
+        "http://deadline.com/2015/08/hamilton-broadway-opening-review-1201492933/",
+        "http://www.vulture.com/2015/08/theater-review-hamilton.html",
+        "http://www.chicagotribune.com/entertainment/theater/broadway/sc-hamilton-broadway-review-20150806-column.html",
+        "http://dctheatrescene.com/2015/08/06/hamilton-broadway-review-revolutionary/",
+        "http://www.thewrap.com/hamilton-broadway-review-the-founding-fathers-never-looked-or-sounded-so-cool/",
+        "http://www.ew.com/article/2015/08/06/hamilton-ew-stage-review",
+        "https://coolcleveland.com/2018/07/theater-review-hamilton-playhouse-square-roy-berko/",
+        "https://www.cleveland.com/onstage/2018/07/hamilton.html",
+        "https://www.cleveland.com/onstage/index.ssf/2018/07/hamilton_the_revolutionary_bou.html",
+        "https://www.news-herald.com/news/ohio/hamilton-tour-at-playhouse-square-confirms-all-the-great-things/article_23da2c9e-93e8-5988-87b8-3b20fa9d68d0.html",
+        "https://www.clevelandjewishnews.com/columnists/bob_abelman/hamilton-on-tour-yes-it-is-and-yes-it-does/article_f14825c0-8b74-11e8-a78f-a7b8fee02fa0.html",
+        "https://www.the-review.com/entertainmentlife/20180719/hamilton-mind-blowing-mix-of-history-hip-hop-and-theatrics",
+        "https://www.orlandosentinel.com/entertainment/arts-and-theater/os-et-hamilton-review-orlando-20190123-story.html",
+        "https://ocsaledger.com/5743/features/hamilton-at-the-dr-phillips-center-in-orlando-review/",
+        "https://www.orlandoweekly.com/orlando/im-here-to-say-that-hamilton-is-the-rare-phenom-that-lives-up-to-all-the-accolades/Content",
+        "https://www.cincinnati.com/story/entertainment/theater/2019/02/21/review-hamilton-cincinnati-everything-hype-suggested/2939142002/",
+        "https://www.citybeat.com/arts-culture/theater/article/21048364/the-hamilton-cincinnati-staging-is-on-par-with-broadways-original",
+        "https://www.bizjournals.com/cincinnati/news/2019/02/21/review-masterful-hamilton-production-dazzles-at.html",
+        "https://www.westsideseattle.com/ballard-news-tribune/2018/02/21/review-hamilton-seattle",
+        "https://www.seattlemag.com/arts-and-culture/hamilton-seattle-review-and-primer-will-you-be-room-where-it-happens",
+        "https://www.seattletimes.com/entertainment/theater/can-hamilton-at-seattles-paramount-theatre-possibly-live-up-to-the-hype-yup/",
+        "https://www.freep.com/story/entertainment/2019/03/14/hamilton-review-detroit-fisher-theatre/3158485002/",
+        "https://americajr.com/news/2019/03/16/musical-review-hamilton-romps-into-detroit/",
+        "https://www.encoremichigan.com/2019/03/hamilton-rocks-the-ages-at-the-fisher-theatre/",
+        "http://www.theaterjones.com/ntx/reviews/20190409081442/2019-04-10/Dallas-Summer-Musicals/Hamilton",
+        "https://www.dallasobserver.com/arts/review-hamilton-at-music-hall-at-fair-park-delivers-11634300",
+        "https://www.dallasvoice.com/review-hamilton/",
+        "https://www.democratandchronicle.com/story/lifestyle/theater/2019/04/26/review-hamilton-rochester-brilliant/3574366002/",
+        "https://www.rochestercitynewspaper.com/rochester/theater-review-hamilton/Content",
+        "https://wham1180.iheart.com/content/2019-04-25-lonsberry-a-review-hamilton-in-rochester/",
         "https://www.timeout.com/london/theatre/hamilton-review",
         "https://www.telegraph.co.uk/theatre/what-to-see/hamilton-west-end-review-believe-every-single-word-hype/",
         "https://www.whatsonstage.com/london-theatre/reviews/hamilton-victoria-palace-theatre-lin-manuel-miranda_45423.html",
@@ -221521,7 +221642,6 @@
         "https://www.standard.co.uk/go/london/theatre/hamilton-review-believe-the-hype-linmanuel-mirandas-musical-is-a-knockout-a3725301.html",
         "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/hamilton-victoria-palace-theatre-london-review-a-magnificent-achievement-thomas-kail-the-book-of-a8122091.html",
         "https://www.thetimes.co.uk/edition/news/theatre-review-hamilton-at-victoria-palace-sw1-xdshn0nhs",
-        "http://www.hollywoodreporter.com/review/lin-manuel-mirandas-hamilton-theater-813145",
         "https://www.timeout.com/sydney/theatre/hamilton",
         "https://www.hollywoodreporter.com/review/hamilton-theater-1069614",
         "http://metro.co.uk/2017/12/21/hamilton-london-review-a-bravely-rule-breaking-new-musical-with-a-near-perfect-score-7172695/",
@@ -221532,10 +221652,400 @@
         "http://variety.com/2017/legit/reviews/hamilton-review-london-west-end-1202647480/",
         "https://www.independent.ie/entertainment/hamilton-dazzles-london-with-west-end-debut-36429030.html"
       ],
-      "dirFiles": 71,
+      "dirFiles": 72,
       "dirClean": 26,
       "inReviewsJson": 29,
       "missing": [
+        {
+          "url": "http://www.nytimes.com/2015/08/07/theater/review-hamilton-young-rebels-changing-history-and-theater.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ]
+        },
+        {
+          "url": "http://variety.com/2015/legit/reviews/hamilton-review-broadway-1201557679/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ]
+        },
+        {
+          "url": "http://www.wsj.com/articles/hamilton-review-the-revolution-moves-uptown-1438907400",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ]
+        },
+        {
+          "url": "http://deadline.com/2015/08/hamilton-broadway-opening-review-1201492933/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ]
+        },
+        {
+          "url": "http://www.vulture.com/2015/08/theater-review-hamilton.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ]
+        },
+        {
+          "url": "http://dctheatrescene.com/2015/08/06/hamilton-broadway-review-revolutionary/",
+          "host": "dctheatrescene.com",
+          "knownOutletId": "dctheatrescene",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ]
+        },
+        {
+          "url": "https://coolcleveland.com/2018/07/theater-review-hamilton-playhouse-square-roy-berko/",
+          "host": "coolcleveland.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cleveland.com/onstage/2018/07/hamilton.html",
+          "host": "cleveland.com",
+          "knownOutletId": "cleveland-plain-dealer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cleveland.com/onstage/index.ssf/2018/07/hamilton_the_revolutionary_bou.html",
+          "host": "cleveland.com",
+          "knownOutletId": "cleveland-plain-dealer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.news-herald.com/news/ohio/hamilton-tour-at-playhouse-square-confirms-all-the-great-things/article_23da2c9e-93e8-5988-87b8-3b20fa9d68d0.html",
+          "host": "news-herald.com",
+          "knownOutletId": "the-news-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.clevelandjewishnews.com/columnists/bob_abelman/hamilton-on-tour-yes-it-is-and-yes-it-does/article_f14825c0-8b74-11e8-a78f-a7b8fee02fa0.html",
+          "host": "clevelandjewishnews.com",
+          "knownOutletId": "cleveland-jewish-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.the-review.com/entertainmentlife/20180719/hamilton-mind-blowing-mix-of-history-hip-hop-and-theatrics",
+          "host": "the-review.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.orlandosentinel.com/entertainment/arts-and-theater/os-et-hamilton-review-orlando-20190123-story.html",
+          "host": "orlandosentinel.com",
+          "knownOutletId": "orlando-sentinel",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ocsaledger.com/5743/features/hamilton-at-the-dr-phillips-center-in-orlando-review/",
+          "host": "ocsaledger.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.orlandoweekly.com/orlando/im-here-to-say-that-hamilton-is-the-rare-phenom-that-lives-up-to-all-the-accolades/Content",
+          "host": "orlandoweekly.com",
+          "knownOutletId": "orlando-weekly",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.cincinnati.com/story/entertainment/theater/2019/02/21/review-hamilton-cincinnati-everything-hype-suggested/2939142002/",
+          "host": "cincinnati.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.citybeat.com/arts-culture/theater/article/21048364/the-hamilton-cincinnati-staging-is-on-par-with-broadways-original",
+          "host": "citybeat.com",
+          "knownOutletId": "city-beat",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.bizjournals.com/cincinnati/news/2019/02/21/review-masterful-hamilton-production-dazzles-at.html",
+          "host": "bizjournals.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.westsideseattle.com/ballard-news-tribune/2018/02/21/review-hamilton-seattle",
+          "host": "westsideseattle.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.seattlemag.com/arts-and-culture/hamilton-seattle-review-and-primer-will-you-be-room-where-it-happens",
+          "host": "seattlemag.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.seattletimes.com/entertainment/theater/can-hamilton-at-seattles-paramount-theatre-possibly-live-up-to-the-hype-yup/",
+          "host": "seattletimes.com",
+          "knownOutletId": "seattle-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.freep.com/story/entertainment/2019/03/14/hamilton-review-detroit-fisher-theatre/3158485002/",
+          "host": "freep.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://americajr.com/news/2019/03/16/musical-review-hamilton-romps-into-detroit/",
+          "host": "americajr.com",
+          "knownOutletId": "americajr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.encoremichigan.com/2019/03/hamilton-rocks-the-ages-at-the-fisher-theatre/",
+          "host": "encoremichigan.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.theaterjones.com/ntx/reviews/20190409081442/2019-04-10/Dallas-Summer-Musicals/Hamilton",
+          "host": "theaterjones.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dallasobserver.com/arts/review-hamilton-at-music-hall-at-fair-park-delivers-11634300",
+          "host": "dallasobserver.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dallasvoice.com/review-hamilton/",
+          "host": "dallasvoice.com",
+          "knownOutletId": "dallasvoice",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.democratandchronicle.com/story/lifestyle/theater/2019/04/26/review-hamilton-rochester-brilliant/3574366002/",
+          "host": "democratandchronicle.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.rochestercitynewspaper.com/rochester/theater-review-hamilton/Content",
+          "host": "rochestercitynewspaper.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://wham1180.iheart.com/content/2019-04-25-lonsberry-a-review-hamilton-in-rochester/",
+          "host": "iheart.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.thestage.co.uk/reviews/2017/hamilton-review-victoria-palace-lin-manuel-miranda-theatre-london/",
           "host": "thestage.co.uk",
@@ -221602,6 +222112,306 @@
       ],
       "flaggedMisses": [
         {
+          "url": "http://www.bnd.com/entertainment/article30362823.html",
+          "host": "bnd.com",
+          "knownOutletId": "belleville-news-democrat",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "ap--mark-kennedy.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.bnd.com/entertainment/article30362823.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "http://www.newsday.com/entertainment/theater/hamilton-review-even-better-on-broadway-1.10711524",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "newsday--linda-winer.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.newsday.com/entertainment/theater/hamilton-review-even-better-on-broadway-1.10711524"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "http://www.usatoday.com/story/life/theater/2015/08/06/hamilton-win-hearts-and-minds/31104087/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "usatoday--elysa-gardner.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.usatoday.com/story/life/theater/2015/08/06/hamilton-win-hearts-and-minds/31104087/?utm_source=feedblitz&utm_medium=FeedBlitzRss&utm_campaign=usatoday-lifetopstories"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "http://www.nbcnewyork.com/entertainment/the-scene/Hamilton-Miranda-Review-320828191.html",
+          "host": "nbcnewyork.com",
+          "knownOutletId": "nbcny",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nbcny--robert-kahn.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.nbcnewyork.com/entertainment/the-scene/Hamilton-Miranda-Review-320828191.html"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "http://www.nydailynews.com/entertainment/theater-arts/hamilton-musical-mint-condition-broadway-article-1.2316761",
+          "host": "nydailynews.com",
+          "knownOutletId": "nydailynews",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nydailynews--joe-dziemianowicz.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.nydailynews.com/entertainment/theater-arts/hamilton-musical-mint-condition-broadway-article-1.2316761"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "http://nypost.com/2015/08/06/hamilton-isnt-quite-revolutionary/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "nypost--elisabeth-vincentelli.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://nypost.com/2015/08/06/hamilton-isnt-quite-revolutionary/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "http://www.amny.com/entertainment/hamilton-review-lin-manuel-miranda-alexander-hamilton-musical-inventive-1.10715576",
+          "host": "amny.com",
+          "knownOutletId": "amny",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "amny--matt-windman.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.amny.com/entertainment/hamilton-review-lin-manuel-miranda-alexander-hamilton-musical-inventive-1.10715576"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/theater/broadway/sc-hamilton-broadway-review-20150806-column.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicagotribune--chris-jones.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.chicagotribune.com/entertainment/theater/broadway/sc-hamilton-broadway-review-20150806-column.html#page=1"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "http://www.thewrap.com/hamilton-broadway-review-the-founding-fathers-never-looked-or-sounded-so-cool/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "thewrap--robert-hofler.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.thewrap.com/hamilton-broadway-review-the-founding-fathers-never-looked-or-sounded-so-cool/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
+          "url": "http://www.ew.com/article/2015/08/06/hamilton-ew-stage-review",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "ew--leah-greenblatt.json",
+              "flag": "wrongProduction",
+              "urlInDir": "http://www.ew.com/article/2015/08/06/hamilton-ew-stage-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806"
+            }
+          ],
+          "reverify": false
+        },
+        {
           "url": "https://www.thetimes.co.uk/edition/news/theatre-review-hamilton-at-victoria-palace-sw1-xdshn0nhs",
           "host": "thetimes.co.uk",
           "knownOutletId": "sunday-times",
@@ -221643,13 +222453,240 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 656,
+        "byReason": {
+          "not-http-url": 160,
+          "aggregator-section-root": 8,
+          "aggregator-internal-nav": 430,
+          "non-review-host": 55,
+          "non-stage-review": 2,
+          "non-review-path": 1
+        }
       },
       "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-Opens-on-Broadway-Updating-LIVE-20150806",
+          "publishDate": "2015-08-06"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-HAMILTON-AN-AMERICAN-MUSICAL-on-Tour-What-Did-Critics-Think-20190514",
+          "publishDate": "2019-05-14"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "http://www.nytimes.com/2015/08/07/theater/review-hamilton-young-rebels-changing-history-and-theater.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2015/legit/reviews/hamilton-review-broadway-1201557679/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.wsj.com/articles/hamilton-review-the-revolution-moves-uptown-1438907400",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://deadline.com/2015/08/hamilton-broadway-opening-review-1201492933/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.vulture.com/2015/08/theater-review-hamilton.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://dctheatrescene.com/2015/08/06/hamilton-broadway-review-revolutionary/",
+          "host": "dctheatrescene.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://coolcleveland.com/2018/07/theater-review-hamilton-playhouse-square-roy-berko/",
+          "host": "coolcleveland.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cleveland.com/onstage/2018/07/hamilton.html",
+          "host": "cleveland.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cleveland.com/onstage/index.ssf/2018/07/hamilton_the_revolutionary_bou.html",
+          "host": "cleveland.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.news-herald.com/news/ohio/hamilton-tour-at-playhouse-square-confirms-all-the-great-things/article_23da2c9e-93e8-5988-87b8-3b20fa9d68d0.html",
+          "host": "news-herald.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.clevelandjewishnews.com/columnists/bob_abelman/hamilton-on-tour-yes-it-is-and-yes-it-does/article_f14825c0-8b74-11e8-a78f-a7b8fee02fa0.html",
+          "host": "clevelandjewishnews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.the-review.com/entertainmentlife/20180719/hamilton-mind-blowing-mix-of-history-hip-hop-and-theatrics",
+          "host": "the-review.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.orlandosentinel.com/entertainment/arts-and-theater/os-et-hamilton-review-orlando-20190123-story.html",
+          "host": "orlandosentinel.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ocsaledger.com/5743/features/hamilton-at-the-dr-phillips-center-in-orlando-review/",
+          "host": "ocsaledger.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.orlandoweekly.com/orlando/im-here-to-say-that-hamilton-is-the-rare-phenom-that-lives-up-to-all-the-accolades/Content",
+          "host": "orlandoweekly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.cincinnati.com/story/entertainment/theater/2019/02/21/review-hamilton-cincinnati-everything-hype-suggested/2939142002/",
+          "host": "cincinnati.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.citybeat.com/arts-culture/theater/article/21048364/the-hamilton-cincinnati-staging-is-on-par-with-broadways-original",
+          "host": "citybeat.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.bizjournals.com/cincinnati/news/2019/02/21/review-masterful-hamilton-production-dazzles-at.html",
+          "host": "bizjournals.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.westsideseattle.com/ballard-news-tribune/2018/02/21/review-hamilton-seattle",
+          "host": "westsideseattle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.seattlemag.com/arts-and-culture/hamilton-seattle-review-and-primer-will-you-be-room-where-it-happens",
+          "host": "seattlemag.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.seattletimes.com/entertainment/theater/can-hamilton-at-seattles-paramount-theatre-possibly-live-up-to-the-hype-yup/",
+          "host": "seattletimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.freep.com/story/entertainment/2019/03/14/hamilton-review-detroit-fisher-theatre/3158485002/",
+          "host": "freep.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://americajr.com/news/2019/03/16/musical-review-hamilton-romps-into-detroit/",
+          "host": "americajr.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.encoremichigan.com/2019/03/hamilton-rocks-the-ages-at-the-fisher-theatre/",
+          "host": "encoremichigan.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.theaterjones.com/ntx/reviews/20190409081442/2019-04-10/Dallas-Summer-Musicals/Hamilton",
+          "host": "theaterjones.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dallasobserver.com/arts/review-hamilton-at-music-hall-at-fair-park-delivers-11634300",
+          "host": "dallasobserver.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dallasvoice.com/review-hamilton/",
+          "host": "dallasvoice.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.democratandchronicle.com/story/lifestyle/theater/2019/04/26/review-hamilton-rochester-brilliant/3574366002/",
+          "host": "democratandchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.rochestercitynewspaper.com/rochester/theater-review-hamilton/Content",
+          "host": "rochestercitynewspaper.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://wham1180.iheart.com/content/2019-04-25-lonsberry-a-review-hamilton-in-rochester/",
+          "host": "iheart.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.independent.ie/entertainment/hamilton-dazzles-london-with-west-end-debut-36429030.html",
           "host": "independent.ie",
@@ -221672,10 +222709,14 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 6 cookies for thestage.co.uk from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=web.archive.org): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nArchive snapshot 20190922061607 holds no review body (0 chars extracted); refusing to write"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 6 cookies for thestage.co.uk from bundle\nArchive snapshot 20190922061607 holds no review body (0 chars extracted); refusing to write"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://www.thestage.co.uk/reviews/2017/hamilton-review-victoria-palace-lin-manuel-miranda-theatre-london/": "2026-12-19T05:43:27.190Z",
+        "https://www.thetimes.co.uk/edition/news/theatre-review-hamilton-at-victoria-palace-sw1-xdshn0nhs": "2026-12-19T05:43:27.190Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -221703,6 +222744,18 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "http://www.hollywoodreporter.com/review/lin-manuel-mirandas-hamilton-theater-813145",
+            "outletId": "hollywoodreporter.com",
+            "state": "live",
+            "firstSeenAt": "2026-11-03T22:38:02.538Z"
+          },
+          {
+            "url": "http://www.timeout.com/newyork/theater/hamilton-1",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T05:42:25.264Z"
+          },
           {
             "url": "https://www.timeout.com/london/theatre/hamilton-review",
             "outletId": "timeout.com",
@@ -221744,12 +222797,6 @@
             "outletId": "independent.co.uk",
             "state": "live",
             "firstSeenAt": "2026-10-11T22:49:53.446Z"
-          },
-          {
-            "url": "http://www.hollywoodreporter.com/review/lin-manuel-mirandas-hamilton-theater-813145",
-            "outletId": "hollywoodreporter.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-03T22:38:02.538Z"
           },
           {
             "url": "https://www.timeout.com/sydney/theatre/hamilton",
@@ -221826,7 +222873,7 @@
         "liveCount": 13,
         "candidateCount": 16
       },
-      "computedAt": "2026-12-19T05:43:27.190Z"
+      "computedAt": "2026-12-26T05:42:25.264Z"
     },
     {
       "showId": "hamlet-by-william-shakespeare-off-broadway-2026",
@@ -486320,62 +487367,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"That Tap Dance Show\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "That Tap Dance Show Theater 555 review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 6,
-          "aggregator-internal-nav": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -486394,10 +487391,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=true, domain=theatermania.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -486430,7 +487428,7 @@
         "liveCount": 1,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-25T17:19:00.408Z"
+      "computedAt": "2026-12-26T05:42:25.264Z"
     },
     {
       "showId": "thats-what-friends-are-for-gladys-dionne-and-patti-regional-2025",
@@ -571537,8 +572535,6 @@
       "aggregatorListedUrls": [
         "https://playsinternational.org.uk/the-rise-and-fall-of-little-voice-dorfman-national-theatre/",
         "https://www.thereviewshub.com/the-rise-and-fall-of-little-voice-national-theatre-london/",
-        "https://northernartsreview.co.uk/central-north/the-national-theatres-brand-new-production-of-jim-cartwrights-the-rise-and-fall-of-little-voice-to-play-at-lowry-salford/",
-        "https://www.alledinburghtheatre.com/review-the-rise-and-fall-of-little-voice",
         "https://loureviews.blog/2026/12/13/play-review-the-rise-and-fall-of-little-voice-at-national-theatre/",
         "https://monstagigz.com/2026/12/21/theatre-review-the-rise-and-fall-of-little-voice-at-the-dorfman-at-the-national-theatre/",
         "https://www.jonathanbaz.com/2026/12/the-rise-and-fall-of-little-voice-review",
@@ -571770,7 +572766,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -571813,102 +572810,16 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Rise and Fall of Little Voice\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Rise and Fall of Little Voice\" review dorfman",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Rise and Fall of Little Voice\" Hastie review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Rise and Fall of Little Voice Dorfman Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 9,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 3,
+        "count": 1,
         "byReason": {
-          "write-path-blocked": 1,
-          "non-review-host": 2
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://northernartsreview.co.uk/central-north/the-national-theatres-brand-new-production-of-jim-cartwrights-the-rise-and-fall-of-little-voice-to-play-at-lowry-salford/",
-          "host": "northernartsreview.co.uk",
-          "knownOutletId": "northernartsreview",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-07-16"
-        },
-        {
-          "url": "https://www.alledinburghtheatre.com/review-the-rise-and-fall-of-little-voice",
-          "host": "alledinburghtheatre.com",
-          "knownOutletId": "alledinburghtheatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2012-10-20"
-        }
-      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
@@ -571945,6 +572856,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -572217,22 +573129,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://northernartsreview.co.uk/central-north/the-national-theatres-brand-new-production-of-jim-cartwrights-the-rise-and-fall-of-little-voice-to-play-at-lowry-salford/",
-            "host": "northernartsreview.co.uk",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.alledinburghtheatre.com/review-the-rise-and-fall-of-little-voice",
-            "host": "alledinburghtheatre.com",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 23,
         "candidateCount": 29
       },
-      "computedAt": "2026-12-25T17:19:00.408Z"
+      "computedAt": "2026-12-26T05:42:25.264Z"
     },
     {
       "showId": "the-roaring-girl-regional-2026",
@@ -647435,20 +648336,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-26T04:12:07.403Z",
+    "at": "2026-12-26T05:42:25.264Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "monument-west-end-2026",
-      "penelope-an-epic-new-musical-off-broadway-2026",
-      "how-to-write-a-holiday-regional-2026"
+      "a-christmas-carol-regional-2026-south-coast-repertory"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "sherlocks-last-tape-off-west-end-2026",
-      "computedAt": "2026-12-25T07:19:01.123Z",
-      "ageHours": 20.8
+      "showId": "hamilton-west-end-2021",
+      "computedAt": "2026-12-19T05:43:27.190Z",
+      "ageHours": 167.9
     },
     "oldestDueRowAfterRun": null
   }
