@@ -1,19 +1,26 @@
 {
-  "updatedAt": "2026-12-26T19:26:42.117Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-26T19:47:32.715Z",
+  "processed": 81,
+  "failed": 15,
+  "successRate": "84.4%",
   "tierBreakdown": {
-    "playwright": 1,
+    "playwright": 61,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 1,
+    "archiveToday": 2,
+    "archive": 12
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 1,
+  "recentActivity": [
+    {
+      "t": "2026-12-26T19:44:02.329Z",
+      "event": "bb-session",
+      "session": "48b2c7c6",
+      "url": "https://www.express.co.uk/entertainment/theatre/1589388/Clybourne-Park-review-Ro"
+    }
+  ]
 }
