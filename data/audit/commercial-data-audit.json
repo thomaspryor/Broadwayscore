@@ -1,12 +1,12 @@
 {
   "_meta": {
     "description": "Commercial data audit report",
-    "generatedAt": "2026-12-19T21:35:21.443Z",
+    "generatedAt": "2026-12-26T18:13:54.309Z",
     "scriptVersion": "1.0.0"
   },
   "summary": {
     "totalEntries": 484,
-    "totalShowsInShowsJson": 6532,
+    "totalShowsInShowsJson": 6912,
     "matchStats": {
       "matchedBySlug": 484,
       "matchedById": 0,
@@ -56,10 +56,10 @@
       "staleExplanations": []
     },
     "dataCompleteness": {
-      "hasCapitalization": 309,
+      "hasCapitalization": 310,
       "hasWeeklyRunningCost": 118,
       "hasCostMethodology": 165,
-      "hasSources": 436,
+      "hasSources": 437,
       "hasDeepResearch": 161
     },
     "openShowCoverage": {
@@ -69,18 +69,18 @@
       "coveragePct": 100
     },
     "issuesSummary": {
-      "total": 335,
+      "total": 337,
       "bySeverity": {
         "high": 2,
-        "medium": 9,
-        "low": 324
+        "medium": 10,
+        "low": 325
       },
       "byType": {
         "designation-logic": 3,
-        "source-quality": 260,
+        "source-quality": 261,
         "methodology": 23,
         "stale-data": 2,
-        "no-data-placeholder-note": 4,
+        "no-data-placeholder-note": 5,
         "closed-show-tbd": 4,
         "nonprofit-classification": 26,
         "recoupment-pct": 1,
@@ -165,13 +165,13 @@
       "type": "source-quality",
       "severity": "low",
       "showId": "the-great-gatsby",
-      "detail": "sources[2] missing date."
+      "detail": "sources[3] missing date."
     },
     {
       "type": "source-quality",
       "severity": "low",
       "showId": "the-great-gatsby",
-      "detail": "sources[3] missing date."
+      "detail": "sources[4] missing date."
     },
     {
       "type": "source-quality",
@@ -722,6 +722,12 @@
     {
       "type": "source-quality",
       "severity": "low",
+      "showId": "small-mouth-sounds",
+      "detail": "sources[16] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
       "showId": "grey-house",
       "detail": "sources[0] missing date."
     },
@@ -1150,6 +1156,12 @@
       "severity": "low",
       "showId": "now-you-see-me-live",
       "detail": "sources[5] missing date."
+    },
+    {
+      "type": "source-quality",
+      "severity": "low",
+      "showId": "now-you-see-me-live",
+      "detail": "sources[11] missing date."
     },
     {
       "type": "source-quality",
@@ -1662,12 +1674,6 @@
       "detail": "sources[1] missing date."
     },
     {
-      "type": "source-quality",
-      "severity": "low",
-      "showId": "the-heart",
-      "detail": "Has financial data (capitalization/weeklyRunningCost) but no structured sources array."
-    },
-    {
       "type": "methodology",
       "severity": "low",
       "showId": "hells-kitchen",
@@ -1809,13 +1815,13 @@
       "type": "stale-data",
       "severity": "low",
       "showId": "the-great-gatsby",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (325 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-01-28\" (332 days ago)."
     },
     {
       "type": "stale-data",
       "severity": "low",
       "showId": "buena-vista-social-club",
-      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (304 days ago)."
+      "detail": "TBD show with stale recoupment estimate: estimatedRecoupmentDate is \"2026-02-18\" (311 days ago)."
     },
     {
       "type": "no-data-placeholder-note",
@@ -1838,6 +1844,12 @@
     {
       "type": "no-data-placeholder-note",
       "severity": "medium",
+      "showId": "now-you-see-me-live",
+      "detail": "Show is open but its note is a \"No verified capitalization, weekly running cost, or recoupment disclosure found\" research placeholder with no figures. Rewrite or clear it."
+    },
+    {
+      "type": "no-data-placeholder-note",
+      "severity": "medium",
       "showId": "blue-man-group-a-new-holiday-surprise",
       "detail": "Show is open but its note is a \"No verified capitalization, weekly running cost, or recoupment announcement was found\" research placeholder with no figures. Rewrite or clear it."
     },
@@ -1845,25 +1857,25 @@
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "two-strangers",
-      "detail": "Show is closed (closed 20 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 27 days ago on 2026-11-29) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "parade-2023",
-      "detail": "Show is closed (closed 1231 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 1238 days ago on 2023-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "low",
       "showId": "indecent-2017",
-      "detail": "Show is closed (closed 3422 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
+      "detail": "Show is closed (closed 3429 days ago on 2017-08-06) and designated \"TBD\" under a human review lock (humanReviewedDesignation). Revisit only if a recoupment or loss is reported."
     },
     {
       "type": "closed-show-tbd",
       "severity": "medium",
       "showId": "springsteen-on-broadway-2021",
-      "detail": "Show is closed (closed 1932 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
+      "detail": "Show is closed (closed 1939 days ago on 2021-09-04) but still designated \"TBD\". Should be resolved to a designation (Miracle/Windfall/Easy Winner/Trickle/Fizzle/Flop/Did Not Recoup); use our model or analyst estimate (designationBasis model-estimate) when nothing is announced."
     },
     {
       "type": "nonprofit-classification",
@@ -2031,13 +2043,13 @@
       "type": "model-false-negative",
       "severity": "high",
       "showId": "buena-vista-social-club",
-      "detail": "Announced recouped (2026-12) but modelRecouped=false (range 36.9–66.3–104.1%). Undiagnosed: 2 vs baseline 0. Diagnose the model inputs, then add the reason to scripts/lib/model-false-negative-explanations.js."
+      "detail": "Announced recouped (2026-12) but modelRecouped=false (range 37.2–66.7–104.6%). Undiagnosed: 2 vs baseline 0. Diagnose the model inputs, then add the reason to scripts/lib/model-false-negative-explanations.js."
     },
     {
       "type": "model-false-negative",
       "severity": "high",
       "showId": "paranormal-activity",
-      "detail": "Announced recouped (2026-12) but modelRecouped=false (range 40.8–61.5–85.4%). Undiagnosed: 2 vs baseline 0. Diagnose the model inputs, then add the reason to scripts/lib/model-false-negative-explanations.js."
+      "detail": "Announced recouped (2026-12) but modelRecouped=false (range 41.3–62.2–86.6%). Undiagnosed: 2 vs baseline 0. Diagnose the model inputs, then add the reason to scripts/lib/model-false-negative-explanations.js."
     },
     {
       "type": "model-false-negative",
