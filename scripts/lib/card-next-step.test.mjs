@@ -63,16 +63,17 @@ test('idle count: no worker for 7 days and nothing scheduled', () => {
     card({ identifier: 'BRO-11', comments: { nodes: [c('Claimed by x', 2)] } }),
     card({ identifier: 'BRO-12', comments: { nodes: [c('NEXT: looked at this, still relevant', 1)] } }), // talk is not work
     card({ identifier: 'BRO-13', comments: { nodes: [c('RECHECK-AFTER: 2027-01-10', 9)] } }),
-    card({ identifier: 'BRO-14', comments: { nodes: [c('RECHECK-AFTER: 2027-05-10', 9)] } }), // further off than the cap
+    card({ identifier: 'BRO-14', comments: { nodes: [c('RECHECK-AFTER: 2027-05-10', 9)] } }), // far off: counted apart
     card({ identifier: 'BRO-15', comments: { nodes: [c('RECHECK-AFTER: 2027-01-10', 12), c('RECHECK-AFTER: 2026-12-12', 11)] } }), // newest date wins
     card({ identifier: 'BRO-16' }),
     card({ identifier: 'BRO-4799' }),
   ];
   const r = I.idleCounts(issues, { nowMs: NOW, waitingOwnerIds: new Set(['BRO-16']) });
-  assert.deepEqual(r.ids.sort(), ['BRO-10', 'BRO-12', 'BRO-14', 'BRO-15']);
-  assert.equal(r.count, 4);
+  assert.deepEqual(r.ids.sort(), ['BRO-10', 'BRO-12', 'BRO-15']);
+  assert.equal(r.count, 3);
   assert.equal(r.oldestDays, 20);
-  assert.equal(r.dated, 1);
+  assert.equal(r.dated, 2);
+  assert.equal(r.far, 1);
 });
 
 test('claiming and pausing a card takes it out of idle but not out of aged', () => {

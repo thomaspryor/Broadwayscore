@@ -11,8 +11,8 @@
  * Two ways to make `idle` look good without doing the work, and the count that shows each:
  *   - claim a card and pause it again: `aged` counts cards open AGED_DAYS with no date and no
  *     question, however often someone touched them;
- *   - put a date on it: a date only counts for MAX_DATE_AHEAD_DAYS, and `dated` counts the cards
- *     it takes out of `idle`.
+ *   - put a date on it: `dated` counts the cards a date takes out of `idle`, and `far` those whose
+ *     date is more than MAX_DATE_AHEAD_DAYS off (four real ones on 2026-12-26, all Tony season 2027).
  * Recorded nightly on the board-targets ledger row (scripts/board-targets-check.js --record), shown
  * with its trend in the morning email (board-summary.js renderIdleHtml).
  */
@@ -48,14 +48,14 @@ function lastWorkedMs(issue) {
   return Math.max(...[Date.parse(issue.createdAt), ...times].filter(Number.isFinite));
 }
 
-/** PURE. The card's newest written date is still ahead (or just passed) and not further off than the cap. */
-function hasDateAhead(issue, nowMs) {
+/** PURE. The card's newest written date that is still ahead (or just passed), or null. */
+function dateAheadMs(issue, nowMs) {
   const { parseRecheckAfter } = require('./recheck-stamp.js');
   const { parseNotBeforeMs } = require('./card-not-before.js');
   const newestFirst = commentsOf(issue).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).map((c) => c.body);
   const recheck = [...newestFirst, issue.description].map((t) => parseRecheckAfter(t)).find((d) => d != null);
-  return [parseNotBeforeMs(issue.description), recheck]
-    .some((d) => d != null && d > nowMs - DATE_SLACK_DAYS * DAY_MS && d <= nowMs + MAX_DATE_AHEAD_DAYS * DAY_MS);
+  const ahead = [parseNotBeforeMs(issue.description), recheck].filter((d) => d != null && d > nowMs - DATE_SLACK_DAYS * DAY_MS);
+  return ahead.length ? Math.min(...ahead) : null;
 }
 
 /**
@@ -67,15 +67,20 @@ function idleCounts(issues, { nowMs, waitingOwnerIds = new Set() }) {
   const idle = [];
   let aged = 0;
   let dated = 0;
+  let far = 0;
   for (const issue of issues || []) {
     if (!issue || STANDING_CARDS[issue.identifier] || waitingOwnerIds.has(issue.identifier)) continue;
     const idleDays = (nowMs - lastWorkedMs(issue)) / DAY_MS;
-    if (hasDateAhead(issue, nowMs)) { if (idleDays >= IDLE_DAYS) dated++; continue; }
+    const date = dateAheadMs(issue, nowMs);
+    if (date != null) {
+      if (idleDays >= IDLE_DAYS) { dated++; if (date > nowMs + MAX_DATE_AHEAD_DAYS * DAY_MS) far++; }
+      continue;
+    }
     if ((nowMs - Date.parse(issue.createdAt)) / DAY_MS >= AGED_DAYS) aged++;
     if (idleDays >= IDLE_DAYS) idle.push({ id: issue.identifier, days: Math.floor(idleDays) });
   }
   idle.sort((a, b) => b.days - a.days || a.id.localeCompare(b.id));
-  return { count: idle.length, oldestDays: idle.length ? idle[0].days : 0, aged, dated, ids: idle.map((c) => c.id) };
+  return { count: idle.length, oldestDays: idle.length ? idle[0].days : 0, aged, dated, far, ids: idle.map((c) => c.id) };
 }
 
 /** PURE. Board-targets ledger rows -> the newest reading per date, oldest first, last `days`. A night with no reading is absent, never 0. */
@@ -85,4 +90,4 @@ function idleTrend(rows, days = 21) {
   return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-days);
 }
 
-module.exports = { IDLE_DAYS, AGED_DAYS, MAX_DATE_AHEAD_DAYS, GOOD_DAY_MAX, STANDING_CARDS, isWorkComment, lastWorkedMs, hasDateAhead, idleCounts, idleTrend };
+module.exports = { IDLE_DAYS, AGED_DAYS, MAX_DATE_AHEAD_DAYS, GOOD_DAY_MAX, STANDING_CARDS, isWorkComment, lastWorkedMs, dateAheadMs, idleCounts, idleTrend };

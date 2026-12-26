@@ -363,7 +363,7 @@ function renderCardPlacesHtml(report, esc = (s) => String(s)) {
  * idleTrend(); '' until the first reading.
  */
 function renderIdleHtml(trend, esc = (s) => String(s), { now = new Date(), days = 21 } = {}) {
-  const { GOOD_DAY_MAX, IDLE_DAYS, AGED_DAYS } = require('./idle-cards.js');
+  const { GOOD_DAY_MAX, IDLE_DAYS, AGED_DAYS, MAX_DATE_AHEAD_DAYS } = require('./idle-cards.js');
   if (!Array.isArray(trend) || !trend.length) return '';
   const last = trend[trend.length - 1];
   const DAY = 86_400_000;
@@ -386,7 +386,7 @@ function renderIdleHtml(trend, esc = (s) => String(s), { now = new Date(), days 
   const extra = [
     last.count ? `Oldest: ${last.oldestDays} days.` : '',
     last.aged ? `${last.aged} have been open ${AGED_DAYS}+ days with no date, even if someone touched them.` : '',
-    last.dated ? `${last.dated} more are quiet but have a check date.` : '',
+    last.dated ? `${last.dated} more are quiet but have a check date${last.far ? `, ${last.far} of them over ${MAX_DATE_AHEAD_DAYS} days away` : ''}.` : '',
   ].filter(Boolean).join(' ');
   return `<p style="font-size:14px;font-weight:700;color:${INK};margin:16px 0 6px;">Stuck: nobody on it for ${IDLE_DAYS}+ days, nothing scheduled</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>
