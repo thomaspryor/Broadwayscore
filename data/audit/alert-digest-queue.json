@@ -380,20 +380,6 @@
     "queuedAt": "2026-12-26T17:34:34.230Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-26.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-26T20:58:27.523Z"
-  },
-  {
     "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
     "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 16 closed shows without scored reviews (max 5): grease-west-end-2023, the-trick-off-west-end-2019, the-phlebotomist-off-west-end-2019, cry-havoc-off-west-end-2019, intra-muros-off-west-end-2019, sweet-charity-off-west-end-2019, three-sisters-off-west-end-2019, jude-off-west-end-2019, out-of-water-off-west-end-2019, the-glass-menagerie-off-west-end-2019, wife-off-west-end-2019, while-the-sun-shines-off-west-end-2019, napoli-brooklyn-off-west-end-2019, the-hunt-off-west-end-2019, eugenius-off-west-end-2018, heathers-the-musical-west-end-2018",
@@ -438,5 +424,19 @@
       }
     ],
     "queuedAt": "2026-12-26T21:15:12.683Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-26.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T21:36:57.190Z"
   }
 ]
