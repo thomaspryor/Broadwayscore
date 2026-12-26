@@ -27,11 +27,12 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
   let stuck = N.strandedCards(issues, report, { nowMs: now.getTime(), recurrence: N.readRecurrence(), grace: !ids });
   if (ids) {
     stuck = stuck.filter((c) => ids.includes(c.identifier));
-    for (const id of ids) if (!stuck.some((c) => c.identifier === id)) log(`${id}: has a next step or is closed`);
+    const open = new Set(issues.map((i) => i.identifier));
+    for (const id of ids) if (!stuck.some((c) => c.identifier === id)) log(open.has(id) ? `${id}: has a next step` : `${id}: not on the open board (closed, or a wrong id)`);
   }
   if (argv.includes('--json')) log(JSON.stringify(stuck, null, 2));
   else {
-    for (const c of stuck) log(`${c.identifier} | P${Number(c.priority) - 1} | quiet ${c.quietDays}d | ${c.category} | ${c.why} | ${String(c.title).slice(0, 90)}`);
+    for (const c of stuck) log(`${c.identifier} | ${Number(c.priority) ? `P${c.priority - 1}` : 'no priority'} | quiet ${c.quietDays}d | ${c.category} | ${c.why} | ${String(c.title).slice(0, 90)}`);
     if (!ids) log(`${stuck.length} of ${issues.length} open cards have nothing lined up to move them`);
   }
   return ids && stuck.length ? 1 : 0;

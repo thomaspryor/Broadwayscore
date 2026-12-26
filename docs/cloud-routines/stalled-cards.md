@@ -10,7 +10,7 @@ cards on 2026-12-26).
 
 ## 0. Setup
 
-In /home/user/Broadwayscore: `git fetch -q origin main && git checkout -q --detach origin/main`, then
+Each run has its own fresh container, so the checkout is yours. In /home/user/Broadwayscore: `git fetch -q origin main && git checkout -q --detach origin/main`, then
 `npm ci --no-audit --no-fund --ignore-scripts` if node_modules is missing. Read the newest BRO-9530 comments first.
 
 ## 1. Site fix tickets first
@@ -55,8 +55,8 @@ data/audit/board-targets.jsonl), fix the code that strands them instead of only 
 
 ## 3. Read the score
 
-The newest `idle` in data/audit/board-targets.jsonl counts cards nobody worked for 7 days with nothing
-scheduled. It does not read the list above, so it can disagree with it. When it is above 5, or has risen
+The newest `idle` in data/audit/board-targets.jsonl counts cards nobody worked for 7 days, or
+open for 21, with nothing scheduled. It does not read the list above, so it can disagree with it. When it is above 5, or has risen
 for 3 nights, find the cards in `idle.ids` that `stuck-cards.js` does not list, work out which rule in
 scripts/lib/card-next-step.js wrongly calls them fine, and fix that rule with a test.
 

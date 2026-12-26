@@ -32,3 +32,15 @@ test('exemptions: workflow filers, real-block parks, owner-judgment marker, --no
 test('a takeable park reason does not exempt a vague card', () => {
   assert.ok(missingVerifyReason({ source: 'session', mode: 'park', parkReason: 'needs its own session', body: VAGUE }));
 });
+
+test('BRO-10028: a card handed to a worker with no runnable check is refused; a session\'s own card is not', () => {
+  const { refusesMissingVerify } = require('../lib/linear-issue-create.js');
+  // The shape that stranded 11 cards: a real check, in a form no worker may run.
+  const missing = missingVerifyReason({ source: 'session', mode: 'dispatch', body: 'VERIFY: node -e "process.exit(require(\'fs\').existsSync(\'x\')?0:1)"' });
+  assert.ok(missing);
+  assert.equal(refusesMissingVerify({ missing, mode: 'dispatch', enforce: true }), true);
+  assert.equal(refusesMissingVerify({ missing, mode: 'park', enforce: true }), true);
+  assert.equal(refusesMissingVerify({ missing, mode: 'self', enforce: true }), false);
+  assert.equal(refusesMissingVerify({ missing: null, mode: 'dispatch', enforce: true }), false);
+  assert.equal(refusesMissingVerify({ missing, mode: 'dispatch', enforce: false }), false);
+});

@@ -191,9 +191,19 @@ function effectiveCreatePriority({ priority, mode, title }) {
 // BRO-5626 step 6: a session card with no safe acceptance command is the vague
 // card nobody can verify or pick. Advisory first (CLAUDE.md 19): measured
 // 2026-10-18, 12 of 75 session cards filed in 7 days had none (a floor: some
-// were armed later). LINEAR_CREATE_VERIFY_ENFORCE=1 refuses instead of warning.
-const VERIFY_GATE_ENFORCE = process.env.LINEAR_CREATE_VERIFY_ENFORCE === '1';
+// were armed later). The warning changed nothing in two months: 42 of 240 session
+// cards filed Dec 5-26 had none, and 11 of the 35 cards found stuck on Dec 26 came
+// from them (BRO-10028). So a card filed for a worker is now refused; one a session
+// files for itself (--self, --child) still only warns, since that session can fix it.
+// LINEAR_CREATE_VERIFY_ENFORCE=0 goes back to warning.
+const VERIFY_GATE_ENFORCE = process.env.LINEAR_CREATE_VERIFY_ENFORCE !== '0';
 const MISSING_VERIFY_MESSAGE = 'add a VERIFY: <safe command> or mark it as an owner/access card';
+const VERIFY_HOW_TO = 'No worker takes a card whose check it may not run (node -e, gh, cd, pipes and grep are refused). Write the condition as a test the work will add, on two lines: "CREATES: tests/unit/<name>.test.mjs" and "VERIFY: node --test tests/unit/<name>.test.mjs"';
+
+/** PURE. Refuse this filing for its missing check? Only a card handed to a worker. */
+function refusesMissingVerify({ missing, mode, enforce = VERIFY_GATE_ENFORCE }) {
+  return !!missing && enforce && (mode === 'dispatch' || mode === 'park');
+}
 
 /**
  * PURE. Why a new card fails the front-door VERIFY rule, or null. Only session
@@ -562,8 +572,8 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
   } catch (e) {
     console.warn(`[linear-issue-create] VERIFY check failed open: ${e.message}`);
   }
-  if (missingVerify && VERIFY_GATE_ENFORCE) {
-    const err = new Error(`Card refused: ${missingVerify}. Or pass --no-verify "<reason>". Nothing was filed.`);
+  if (refusesMissingVerify({ missing: missingVerify, mode: selfFiled ? 'self' : mode })) {
+    const err = new Error(`Card refused: ${missingVerify}. ${VERIFY_HOW_TO}. Or pass --no-verify "<reason>". Nothing was filed.`);
     err.missingVerify = true;
     throw err;
   }
@@ -999,6 +1009,7 @@ async function applyConditionKey({ conditionKey, title, body, client, mode = 'pa
 }
 
 module.exports = {
+  refusesMissingVerify,
   createLinearIssue, reuseOpenTwin, reuseNearDuplicate, rollUpFlood, defaultFindOpenIssueByTitle, twinServes, pausedDecisionTwinAbsorbs, pickStateForMode, isUsageLimitExceeded, USAGE_LIMIT_MESSAGE,
   applyConditionKey, keyLookupFailureCount: () => keyLookupFailures,
   effectiveCreatePriority, priorityFromTitle, missingVerifyReason, missingVerifyPathWarning, vacuousVerifyReason, MISSING_VERIFY_MESSAGE, PARKED_MAX_PRIORITY, PARKED_CLAMP_MARKER, DEFAULT_CREATE_PRIORITY,
