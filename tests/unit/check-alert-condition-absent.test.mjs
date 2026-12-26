@@ -394,3 +394,22 @@ test('replay: every ok a replayed check returns without looking is worded so the
     }
   }
 });
+
+test('BRO-7700: a key only the machine-local ledger knows is answered from it; tracked keys never are', async () => {
+  const { createRequire } = await import('node:module');
+  const fsm = await import('node:fs');
+  const osm = await import('node:os');
+  const pathm = await import('node:path');
+  const { ledgersForKey } = createRequire(import.meta.url)('../../scripts/check-alert-condition-absent.js');
+  const dir = fsm.mkdtempSync(pathm.join(osm.tmpdir(), 'bro7700-'));
+  const tracked = pathm.join(dir, 'tracked.json');
+  const local = pathm.join(dir, 'local.json');
+  const row = { status: 'open', lastSeen: new Date().toISOString() };
+  fsm.writeFileSync(tracked, JSON.stringify({ conditions: { shared: row } }));
+  fsm.writeFileSync(local, JSON.stringify({ conditions: { shared: row, 'mac-only': row } }));
+  const opts = { paths: [tracked], localPath: local };
+  assert.equal(ledgersForKey('mac-only', opts)[0].path, local);
+  assert.equal(ledgersForKey('shared', opts)[0].path, tracked);
+  assert.equal(ledgersForKey('nowhere', opts)[0].path, tracked);
+  assert.throws(() => ledgersForKey('mac-only', { paths: [pathm.join(dir, 'missing.json')], localPath: local }));
+});

@@ -29,7 +29,8 @@
  * loadLedger/persist paths write), it only JSON.parses the files.
  *
  * Ledger read: ALERT_LEDGER_PATH when set (the router's own override; tests point
- * it at a fixture), otherwise the git-tracked CI ledger data/audit/alert-ledger.json.
+ * it at a fixture), otherwise the git-tracked CI ledger data/audit/alert-ledger.json,
+ * falling back to the machine-local ledger for keys only it knows (ledgersForKey).
  *
  * The key travels as base64url (--key-b64) for the same reason as
  * check-health-row-absent.js: the check runner splits on whitespace with no
@@ -44,6 +45,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { rootCauseIssueNumber, replayCase: replayRootCauseCase } = require('./lib/feedback-rootcause-cases.js');
 const { earliestPass: computeEarliestPass, matchingRows, ledgerIsStale, newestActivity, ts, LEDGER_MAX_AGE_H } = require('./lib/earliest-pass.js');
 const { undecoratedDigestTitle, digestKeyMatchesTitle } = require('./lib/digest-condition-title.js');
@@ -225,6 +227,21 @@ function ledgerPaths() {
   return [TRACKED_LEDGER];
 }
 
+/**
+ * BRO-7700: a Mac launchd alert (dispatch watchdog) is only ever written to the
+ * machine-local ledger, so its card could never pass. Fallback ONLY when the
+ * tracked ledger has no row for the key, and then the local ledger alone is
+ * judged (its own staleness). userInfo().homedir ignores the verify runner's
+ * throwaway $HOME.
+ */
+function ledgersForKey(key, { paths = ledgerPaths(), localPath = process.env.ALERT_LEDGER_PATH ? null : path.join(os.userInfo().homedir, '.broadwayscore-state', 'alert-ledger.json') } = {}) {
+  const ledgers = loadLedgers(paths);
+  if (!localPath || matchingRows(ledgers, key).size || !fs.existsSync(localPath)) return ledgers;
+  let local;
+  try { local = loadLedgers([localPath]); } catch { return ledgers; }
+  return matchingRows(local, key).size ? local : ledgers;
+}
+
 /** Loads every ledger that exists. Throws only if NONE is readable. */
 function loadLedgers(paths) {
   const out = [];
@@ -280,7 +297,7 @@ function earliestPassForArgv(argv, nowMs = Date.now()) {
   const key = keyFromArgs(argv);
   if (!key) return null;
   let ledgers;
-  try { ledgers = loadLedgers(ledgerPaths()); } catch { return null; }
+  try { ledgers = ledgersForKey(key); } catch { return null; }
   return earliestPass(ledgers, key, nowMs);
 }
 
@@ -343,7 +360,7 @@ function main(argv) {
   }
   let ledgers;
   try {
-    ledgers = loadLedgers(ledgerPaths());
+    ledgers = ledgersForKey(key);
   } catch (err) {
     console.error(`[check-alert-condition-absent] CANNOT TELL: alert ledger unreadable — ${err.message}`);
     return 3;
@@ -361,4 +378,4 @@ if (require.main === module) {
     process.exit(3);
   }
 }
-module.exports = { main, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, NOT_REPLAYABLE, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };
+module.exports = { main, ledgersForKey, decide, earliestPass, earliestPassForArgv, matchingRows, classifyEntry, replayOpeningNightCheck, replayTarget, REPLAYABLE_OPENING_NIGHT_CHECKS, NOT_REPLAYABLE, EXHAUSTED_REPLAYS, undecoratedDigestTitle, digestKeyMatchesTitle, QUIET_WINDOW_H, LEDGER_MAX_AGE_H };

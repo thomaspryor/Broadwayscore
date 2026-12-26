@@ -1453,7 +1453,8 @@ async function health() {
         } catch (e) { hlog(`[watchdog] queue-depth check skipped (${e.message})`, 'error'); }
       }
       const claimWindowH = Math.round(flowHealth.CLAIM_WINDOW_MS / 3600000);
-      if (flowHealth.isDispatchFlowDead({ liveAutoWorkspaces, launchesLast45m, eligibleQueueDepth, dispatchPaused, claimsLastWindow, dispatchableDepth })) {
+      const flowInput = { liveAutoWorkspaces, launchesLast45m, eligibleQueueDepth, dispatchPaused, claimsLastWindow, dispatchableDepth };
+      if (flowHealth.isDispatchFlowDead(flowInput)) {
         pageOwner({
           conditionKey: 'dispatch-flow-dead',
           title: 'Dispatch flow is DEAD — heartbeat is fine but nothing is being dispatched',
@@ -1463,6 +1464,11 @@ async function health() {
         });
         hlog(`watchdog: heartbeat healthy but dispatch flow DEAD (claims${claimWindowH}h=${claimsLastWindow}, dispatchable=${dispatchableDepth}, queueDepth=${eligibleQueueDepth}, live=${liveAutoWorkspaces}, launches45m=${launchesLast45m}) — owner paged`);
         return 1;
+      }
+      // BRO-7700: close the open incident, else its card reads "still firing" for
+      // the router's 168h quiet window.
+      if (flowHealth.isDispatchFlowProvenHealthy(flowInput)) {
+        try { require('./lib/owner-alert-router.js').resolveCondition('dispatch-flow-dead', { reason: 'flow check healthy' }); } catch { /* alerting must never break the sweep */ }
       }
       flowSuffix = ` (flow: claims${claimWindowH}h=${claimsLastWindow}, dispatchable=${dispatchableDepth}, queueDepth=${eligibleQueueDepth}, live=${liveAutoWorkspaces === null ? 'unobservable' : liveAutoWorkspaces}, launches45m=${launchesLast45m}${linearNote})`;
     } catch (e) {

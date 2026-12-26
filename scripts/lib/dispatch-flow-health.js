@@ -64,7 +64,15 @@
  * BRO-5596 — the opposite error: the legacy tab-count term paged "DEAD" on a
  * DRAINED queue (13 claims in 6h, eligible and dispatchable depth both 0, 1 tab,
  * 0 launches). Recent claims + two proven-empty depths now mean "nothing to
- * dispatch", not a stall; any unknown (-1) depth or zero claims still pages.
+ * dispatch", not a stall.
+ *
+ * BRO-7700 — the same error, two more shapes. All 11 pages of 20-26 Dec 2026
+ * were false: headless jobs have no cmux tab, so liveAutoWorkspaces was always
+ * 0 and any 45 quiet minutes paged. Either (a) one card had just arrived and was
+ * claimed within 2 min, or (b) the board was empty overnight (0 claims, both
+ * depths 0). Now: both depths proven 0 is never dead; recent claims with both
+ * depths known and no deep queue is pacing, not a stall (the claims path still
+ * catches a sweep that stops claiming). Unknown (-1) depths still page.
  */
 'use strict';
 
@@ -136,16 +144,28 @@ function isDispatchFlowDead({ liveAutoWorkspaces, launchesLast45m, eligibleQueue
   if (launchesLast45m === -1) return false;
   if (launchesLast45m !== 0) return false;
   if (dispatchPaused) return false;
-  // BRO-5596: a drained queue is not a stall. The sweep claimed new work inside
-  // the claims window AND both depths are real zeros (-1 = unknown never
-  // matches; eligibleQueueDepth is also -1 under any hold), so few tabs + zero
-  // launches just means there is nothing left to dispatch. Without this the
-  // tab-count term paged "DEAD" with 13 claims in 6h and an empty queue.
-  if (claimsLastWindow > 0 && dispatchableDepth === 0 && eligibleQueueDepth === 0) return false;
-  if (liveAutoWorkspaces < MIN_LIVE_AUTO_WORKSPACES) return true;
-  return eligibleQueueDepth !== -1 && eligibleQueueDepth > STALL_QUEUE_DEPTH_THRESHOLD;
+  if (eligibleQueueDepth > STALL_QUEUE_DEPTH_THRESHOLD) return true;
+  // BRO-5596 / BRO-7700: nothing to dispatch is not a stall (-1 = unknown never
+  // matches; eligibleQueueDepth is also -1 under any hold).
+  if (dispatchableDepth === 0 && eligibleQueueDepth === 0) return false;
+  // BRO-7700: the sweep took on new work inside the claims window and the
+  // backlog is shallow, so 45 quiet minutes is pacing.
+  if (claimsLastWindow > 0 && dispatchableDepth !== -1 && eligibleQueueDepth !== -1) return false;
+  return liveAutoWorkspaces < MIN_LIVE_AUTO_WORKSPACES;
+}
+
+// BRO-7700: "not dead" also covers "could not tell", so resolving the open
+// alert needs positive proof: everything observable, no unlaunched deep queue,
+// and either recent claims or a proven-empty board.
+function isDispatchFlowProvenHealthy(input) {
+  const { liveAutoWorkspaces, launchesLast45m, eligibleQueueDepth = -1, claimsLastWindow = -1, dispatchableDepth = -1 } = input;
+  if (isDispatchFlowDead(input)) return false;
+  if (liveAutoWorkspaces === null || liveAutoWorkspaces === undefined) return false;
+  if (launchesLast45m === -1) return false;
+  if (launchesLast45m === 0 && eligibleQueueDepth > STALL_QUEUE_DEPTH_THRESHOLD) return false;
+  return claimsLastWindow > 0 || (dispatchableDepth === 0 && eligibleQueueDepth === 0);
 }
 
 module.exports = {
-  isDispatchFlowDead, MIN_LIVE_AUTO_WORKSPACES, FLOW_WINDOW_MS, STALL_QUEUE_DEPTH_THRESHOLD, CLAIM_WINDOW_MS,
+  isDispatchFlowDead, isDispatchFlowProvenHealthy, MIN_LIVE_AUTO_WORKSPACES, FLOW_WINDOW_MS, STALL_QUEUE_DEPTH_THRESHOLD, CLAIM_WINDOW_MS,
 };
