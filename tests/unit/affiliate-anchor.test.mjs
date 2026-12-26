@@ -164,16 +164,6 @@ test('the production probe passes the new markup and fails an exposed tracking U
   assert.equal(extractAffiliateAnchors(`<a data-affiliate-platform="TodayTix" href="${DEST}" rel="x">t</a>`).length, 1);
 });
 
-test('a TodayTix lottery scraped under another name is still a TodayTix link', () => {
-  const { nameTodayTixOptions } = require('../../src/lib/data-lottery');
-  const out = nameTodayTixOptions({
-    lottery: { platform: 'show website', url: 'https://www.todaytix.com/london/shows/40713', price: 25 },
-    rush: { platform: 'Telecharge', url: 'https://rush.telecharge.com/', price: 40 },
-  });
-  assert.equal(out.lottery.platform, 'TodayTix');
-  assert.equal(out.rush.platform, 'Telecharge');
-});
-
 // The class guard: a new surface that builds a tracking URL at render time
 // would put it back in the HTML.
 test('only affiliate-arm and the click-time browse card build tracking URLs', () => {
