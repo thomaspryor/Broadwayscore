@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-we-2223-b",
   "planId": "6abb6698-bc9a-4c23-8e0b-884d050a5aac",
-  "status": "applied",
+  "status": "partial",
   "createdAt": "2026-12-24T21:51:42.292Z",
   "submitter": {
     "name": null,
@@ -739,132 +739,132 @@
       }
     ]
   },
-  "executedAt": "2026-12-26T10:59:09.682Z",
+  "executedAt": "2026-12-26T11:05:25.039Z",
   "results": [
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added a-streetcar-named-desire-off-west-end-2022"
+      "ok": false,
+      "reason": "add-show: id \"a-streetcar-named-desire-off-west-end-2022\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added the-art-of-illusion-off-west-end-2022"
+      "ok": false,
+      "reason": "add-show: id \"the-art-of-illusion-off-west-end-2022\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added on-the-ropes-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"on-the-ropes-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added george-takeis-allegiance-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"george-takeis-allegiance-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added the-elephant-song-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"the-elephant-song-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added linck-and-mulhahn-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"linck-and-mulhahn-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added winners-curse-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"winners-curse-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added akedah-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"akedah-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added trouble-in-butetown-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"trouble-in-butetown-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added women-beware-the-devil-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"women-beware-the-devil-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added duet-for-one-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"duet-for-one-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added the-beach-house-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"the-beach-house-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added bat-out-of-hell-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"bat-out-of-hell-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added the-walworth-farce-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"the-walworth-farce-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added sleepova-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"sleepova-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added brilliant-jerks-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"brilliant-jerks-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added drive-your-plow-over-the-bones-of-the-dead-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"drive-your-plow-over-the-bones-of-the-dead-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added eugenius-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"eugenius-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added killing-the-cat-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"killing-the-cat-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added berlusconi-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"berlusconi-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added private-lives-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"private-lives-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added worth-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"worth-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added the-secret-life-of-bees-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"the-secret-life-of-bees-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added animal-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"animal-off-west-end-2023\" already exists"
     },
     {
       "action": "add-show",
-      "ok": true,
-      "msg": "shows.json: added retrograde-off-west-end-2023"
+      "ok": false,
+      "reason": "add-show: id \"retrograde-off-west-end-2023\" already exists"
     }
   ],
   "executedIn": "ci"
