@@ -11,4 +11,11 @@ function hasSkipCiMarker(message) {
   return SKIP_MARKER.test(String(message || ''));
 }
 
-module.exports = { SKIP_MARKER, hasSkipCiMarker };
+// Replacing with a space also prevents fragments on either side joining into a new marker.
+function neutralizeSkipCiMarkers(message) {
+  let result = String(message || '');
+  while (hasSkipCiMarker(result)) result = result.replace(SKIP_MARKER, ' ');
+  return result;
+}
+
+module.exports = { SKIP_MARKER, hasSkipCiMarker, neutralizeSkipCiMarkers };
