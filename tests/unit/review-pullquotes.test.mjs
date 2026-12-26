@@ -3,6 +3,10 @@ import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -214,10 +218,33 @@ test('BRO-7505: both roundup merges in gather-reviews stamp the file they rewrit
   assert.match(src, /data\.bwwExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
   assert.match(src, /data\.lboRoundupExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
   assert.match(src, /stub\.excerptAddedAt = new Date[^\n]+\n\s*safeWriteReview\(filePath, preserveFlaggedFields\(filePath, stub\)\)/);
-  const sweep = fs.readFileSync(new URL('../../scripts/sweep-we-aggregators.js', import.meta.url), 'utf8');
-  assert.match(sweep, /!== excerptsBefore\) data\.excerptAddedAt = new Date/);
   // A duplicate folded into another file must carry the stamp along with the excerpt.
   assert.equal(require('../../scripts/lib/merge-review-fields.js').isTransferableField('excerptAddedAt'), true);
+});
+
+test('BRO-7505: the London roundup sweep stamps an added excerpt once, not on every sweep', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sweep-stamp-'));
+  const code = `
+    const fs = require('fs'), path = require('path');
+    const { writeReview } = require('./scripts/sweep-we-aggregators.js');
+    const id = 'falsettos-off-west-end-2019', dir = path.join(process.env.REVIEW_TEXTS_DIR, id);
+    const row = { source: 'stagedoor', outlet: 'The Stage', outletId: 'thestage', critic: 'David Benedict', excerpt: 'Placeholder words.', url: 'https://www.thestage.co.uk/reviews/x' };
+    const read = () => { const f = path.join(dir, fs.readdirSync(dir)[0]); return [f, JSON.parse(fs.readFileSync(f, 'utf8'))]; };
+    writeReview(row, id);
+    const [f, first] = read();
+    fs.writeFileSync(f, JSON.stringify({ ...first, excerptAddedAt: '2020-01-01T00:00:00.000Z' }));
+    writeReview(row, id);
+    console.log('RESULT ' + JSON.stringify([first.excerptAddedAt, read()[1].excerptAddedAt]));`;
+  try {
+    const r = spawnSync('node', ['-e', code], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8', timeout: 60000, env: { ...process.env, REVIEW_TEXTS_DIR: dir } });
+    const m = r.stdout.match(/RESULT (.*)/);
+    assert.ok(m, r.stderr);
+    const [added, repeated] = JSON.parse(m[1]);
+    assert.ok(Date.parse(added) > Date.parse('2026-01-01'), 'a new excerpt is stamped');
+    assert.equal(repeated, '2020-01-01T00:00:00.000Z', 'the same excerpt again keeps the old stamp');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('BRO-7505: mergeReviews stamps a file only when it adds an excerpt', () => {
