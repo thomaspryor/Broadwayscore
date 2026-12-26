@@ -216,7 +216,8 @@ function buildShowSnapshot(show) {
 
 // BRO-7252: closingExtensions value check. An array (oldest first) of
 // {announcedAt: YYYY-MM-DD|null, from: YYYY-MM-DD|null, to: YYYY-MM-DD, source: string|null};
-// each `to` is later than its `from` and than the previous entry's `to`.
+// each `to` is later than its `from` and than the previous entry's `to`, unless the run was cut
+// short in between (`from` is before that previous `to`) and then extended again (BRO-9963).
 function closingExtensionsValueProblem(v) {
   if (!Array.isArray(v)) return 'closingExtensions: newValue must be an array';
   const iso = (x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -229,7 +230,7 @@ function closingExtensionsValueProblem(v) {
     if (e.from != null && !iso(e.from)) return `closingExtensions[${i}].from: must be YYYY-MM-DD or null`;
     if (!iso(e.to)) return `closingExtensions[${i}].to: must be YYYY-MM-DD`;
     if (e.from != null && e.to <= e.from) return `closingExtensions[${i}]: to (${e.to}) must be later than from (${e.from})`;
-    if (prevTo && e.to <= prevTo) return `closingExtensions[${i}]: to (${e.to}) must be later than the previous entry's to (${prevTo})`;
+    if (prevTo && e.to <= prevTo && !(e.from != null && e.from < prevTo)) return `closingExtensions[${i}]: to (${e.to}) must be later than the previous entry's to (${prevTo})`;
     if (e.source != null && typeof e.source !== 'string') return `closingExtensions[${i}].source: must be a string or null`;
     prevTo = e.to;
   }

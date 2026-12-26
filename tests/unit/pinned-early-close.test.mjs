@@ -5,7 +5,9 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { decidePinnedExtension, settlePinnedExtensions } = require('../../scripts/lib/pinned-closing-extension.js');
-const { shortenPinnedClosingDate } = require('../../scripts/lib/closing-date-guard.js');
+const { shortenPinnedClosingDate, extendPinnedClosingDate, writeClosingDate, canWriteClosingDate } = require('../../scripts/lib/closing-date-guard.js');
+
+const { closingExtensionsValueProblem } = require('../../scripts/lib/feedback-pipeline-fields.js');
 
 const TODAY = '2026-12-18';
 const page = (url, published, headline, body) => ({
@@ -41,6 +43,8 @@ test('a newer extension, or a newer closing story with another date, stops it; a
   assert.equal(decide([A, B, ext]).apply, false);
   const other = page('https://variety.com/d', '2026-12-18', 'Downstate Will Now Close Sooner', 'The final performance is January 3.');
   assert.equal(decide([A, B, other]).apply, false);
+  const off = page('https://variety.com/f', '2026-12-18', 'Downstate Closing Called Off', 'It plays at the Booth Theatre through February 14, 2027 as planned.');
+  assert.equal(decide([A, B, off]).apply, false, 'a correction that restates our date');
   const why = page('https://variety.com/e', '2026-12-18', 'Why Downstate Is Closing', 'Producers cite weak holiday sales.');
   assert.equal(decide([A, B, why]).date, '2027-01-10');
 });
@@ -72,6 +76,28 @@ test('the date moves earlier, stays pinned, records no extension, and needs ever
   const s2 = downstate();
   await run(s2, {}, [{ url: 'https://variety.com/y', title: 'Downstate Posts Closing Notice' }]);
   assert.equal(s2.closingDate, '2027-01-10');
+  // Five closing notices must not crowd out the extension that undoes them.
+  const s3 = downstate();
+  const pile = ['1', '2', '3', '4', '5'].map(n => ({ url: `https://variety.com/${n}`, title: 'Downstate Posts Closing Notice' }));
+  assert.match((await run(s3, {}, [...pile, { url: 'https://variety.com/x', title: 'Downstate Extends Broadway Run' }])).failed[0].reason, /could not read/);
+  // The first two searches miss the later extension; the one made before writing finds it.
+  const s6 = downstate();
+  const saved = page('https://variety.com/z', '2026-12-18', 'Downstate Extends Broadway Run After All', 'Now at the Booth Theatre through January 24, 2027.');
+  await run(s6, {
+    serpQuery: async (q, o) => (/reprieve/.test(q) ? (assert.equal(o.dateRange.dateMin.toISOString().slice(0, 10), '2026-12-17'), [{ url: saved.url, title: 'Downstate Extends Broadway Run After All' }]) : rows),
+    fetchPage: async url => ({ content: url === saved.url ? saved.html : html[url] }),
+  });
+  assert.equal(s6.closingDate, '2027-02-14');
+  assert.equal(show.closingDateUpdatedAt, '2026-12-17', 'stamped with the newest story read, so a missed later one is still seen tomorrow');
+  // Refused by the guard: reported, not counted as moved.
+  const s4 = { ...downstate(), openingDate: '2027-01-20' };
+  const r4 = await run(s4);
+  assert.deepEqual([r4.moved.length, r4.failed.length, s4.closingDate], [0, 1, '2027-02-14']);
+  // Both stories carry a stray earlier date: the models pick the real one.
+  const s5 = downstate();
+  const stray = p => p.html.replace('</p>', ' The digital lottery runs through December 27.</p>');
+  await run(s5, { fetchPage: async url => ({ content: stray(url === A.url ? A : B) }) });
+  assert.equal(s5.closingDate, '2027-01-10');
 });
 
 test('the guard only moves earlier, never before opening', () => {
@@ -79,4 +105,30 @@ test('the guard only moves earlier, never before opening', () => {
   assert.equal(shortenPinnedClosingDate(s, '2027-03-01', 'x', { todayStr: TODAY }), false);
   assert.equal(shortenPinnedClosingDate(s, '2026-11-01', 'x', { todayStr: TODAY }), false);
   assert.equal(s.closingDate, '2027-02-14');
+});
+
+test('ticket sites cannot put the cancelled weeks back, and a later reprieve is valid data', () => {
+  const s = { ...downstate(), humanCorrectedClosingDate: undefined };
+  shortenPinnedClosingDate(s, '2027-01-10', '2026-12-16 (x)', { todayStr: TODAY });
+  assert.equal(canWriteClosingDate(s, '2027-02-14'), false);
+  assert.equal(writeClosingDate(s, '2027-02-14', 'TodayTix', { log: () => {} }), false);
+  assert.equal(s.closingDate, '2027-01-10');
+  assert.equal(extendPinnedClosingDate(s, '2027-01-24', 'new closing date, extension announced', { todayStr: TODAY }), true);
+  assert.equal(closingExtensionsValueProblem(s.closingExtensions), null);
+  assert.equal(canWriteClosingDate(s, '2027-02-14'), true, 'back to normal once extended');
+  assert.match(closingExtensionsValueProblem([{ from: '2027-01-10', to: '2027-02-14' }, { from: '2027-02-14', to: '2027-02-14' }]), /later/);
+});
+
+test('"West End" before a date is not an ending', () => {
+  const { laterRunEnds } = require('../../scripts/lib/pinned-closing-extension.js');
+  assert.deepEqual(laterRunEnds('It opens in the West End on January 10. Closing night is February 6.', { after: TODAY, publishedAt: TODAY, london: true }), ['2027-02-06']);
+});
+
+test('notice, then a partial reprieve, both still earlier than our date: the reprieve is the answer', () => {
+  const ext = h => page(`https://${h}/r`, '2026-12-18', 'Downstate Extends Broadway Run After All', 'It would have closed January 10. It now plays the Booth Theatre through January 24, 2027.');
+  const d = decide([A, B, ext('variety.com'), ext('broadway.com')]);
+  assert.deepEqual(d.options.map(o => o.date), ['2027-01-24']);
+  // An older extension that leads to the date we hold says nothing about an early close.
+  const same = h => page(`https://${h}/r`, '2026-12-18', 'Downstate Extends Broadway Run', 'It was to be closing January 10. It now plays the Booth Theatre through February 14, 2027.');
+  assert.equal(decide([same('variety.com'), same('broadway.com')]).apply, false);
 });

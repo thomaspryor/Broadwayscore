@@ -24,13 +24,21 @@
  * correcting the field.
  */
 
+// Starts the source text of an early close; "closing date" also makes it an announced one (isAnnouncedClose).
+const EARLY_CLOSE = 'new closing date, early close announced';
+const EARLY_CLOSE_SOURCE = new RegExp(`^${EARLY_CLOSE}\\b`);
+
 /**
  * Returns true if it is safe to programmatically write closingDate on this
  * show. False means a human-correction guard is set and the auto-write
- * should be skipped (callers should log + continue).
+ * should be skipped (callers should log + continue). Pass newDate to also
+ * refuse putting back the date an announced early close cancelled.
  */
-function canWriteClosingDate(show) {
+function canWriteClosingDate(show, newDate = null) {
   if (!show) return false;
+  // BRO-9963: ticket sites keep the cancelled weeks on sale for a while after an early close. The
+  // daily press check wrote that date and is the one that moves it later again.
+  if (newDate && show.closingDate && newDate > show.closingDate && EARLY_CLOSE_SOURCE.test(show.closingDateSource || '')) return false;
   return show.humanCorrectedClosingDate !== true;
 }
 
@@ -50,8 +58,8 @@ function canWriteClosingDate(show) {
 function writeClosingDate(show, newDate, source, opts = {}) {
   const log = opts.log || console.log;
   if (!show) return false;
-  if (!opts.force && !canWriteClosingDate(show)) {
-    log(`[closing-date-guard] skipping write to ${show.id || '(unknown)'}: humanCorrectedClosingDate=true (preserving ${show.closingDate})`);
+  if (!opts.force && !canWriteClosingDate(show, newDate)) {
+    log(`[closing-date-guard] skipping write to ${show.id || '(unknown)'}: ${show.humanCorrectedClosingDate === true ? 'humanCorrectedClosingDate=true' : 'an early close was announced'} (preserving ${show.closingDate})`);
     return false;
   }
   if (!opts.force && opts.recordExtension !== false) {
@@ -115,7 +123,7 @@ function extendPinnedClosingDate(show, newDate, source, opts = {}) {
 function shortenPinnedClosingDate(show, newDate, source, opts = {}) {
   if (!show || !ISO_DATE.test(newDate || '') || !show.closingDate || newDate >= show.closingDate) return false;
   if (show.openingDate && newDate < show.openingDate) return false;
-  return writeClosingDate(show, newDate, source, { force: true, todayStr: opts.todayStr, log: opts.log });
+  return writeClosingDate(show, newDate, `${EARLY_CLOSE} ${source}`, { force: true, todayStr: opts.todayStr, log: opts.log });
 }
 
 module.exports = {

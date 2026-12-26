@@ -347,8 +347,8 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
         // Compare dates: only update if TodayTix date is LATER (extension)
         if (match.closingDate && ttEndDate > match.closingDate) {
           const oldDate = match.closingDate;
-          if (!canWriteClosingDate(match)) {
-            console.log(`  🔒 ${match.title}: humanCorrectedClosingDate=true — skipping TodayTix extension ${oldDate} → ${ttEndDate}`);
+          if (!canWriteClosingDate(match, ttEndDate)) {
+            console.log(`  🔒 ${match.title}: closing date set by hand or cut short by an announced early close — skipping TodayTix extension ${oldDate} → ${ttEndDate}`);
           } else {
             console.log(`  📅 ${match.title}: closing date extended ${oldDate} → ${ttEndDate}`);
             if (!dryRun) {
