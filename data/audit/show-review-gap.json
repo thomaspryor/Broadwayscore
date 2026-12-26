@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-26T15:09:09.056Z",
+  "generatedAt": "2026-12-26T16:15:16.475Z",
   "windowDays": 1095,
-  "targets": 24,
-  "auditedThisRun": 24,
-  "carriedForward": 3316,
+  "targets": 9,
+  "auditedThisRun": 9,
+  "carriedForward": 3331,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 720,
-    "missingCurrentRun": 1877,
+    "missingCurrentRun": 1876,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 894,
     "totalRecoverable": 42,
     "totalRecovered": 259,
-    "humanExcluded": 60,
-    "automatedExcluded": 933,
-    "automatedExcludedListed": 732,
-    "priorProductionCitations": 10062
+    "humanExcluded": 61,
+    "automatedExcluded": 932,
+    "automatedExcludedListed": 730,
+    "priorProductionCitations": 10058
   },
   "results": [
     {
@@ -31563,72 +31563,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Very Scrumpy Holiday Carol\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Very Scrumpy Holiday Carol\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Very Scrumpy Holiday Carol\" review marsh",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Very Scrumpy Holiday Carol The Marsh, San Francisco, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Very Scrumpy Holiday Carol The Marsh, San Francisco, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Very Scrumpy Holiday Carol The Marsh, San Francisco, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
-        "byReason": {
-          "aggregator-internal-nav": 2,
-          "non-review-host": 9
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -31643,7 +31583,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-25T19:11:38.904Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "a-view-from-the-bridge-off-broadway-2026",
@@ -318635,7 +318575,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -318662,73 +318603,12 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" review lyric",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 6,
-          "non-stage-review": 1,
-          "no-review-evidence": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -318743,7 +318623,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-25T19:11:38.904Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "lizzie-the-musical-hope-mill-regional-2024",
@@ -376903,12 +376783,72 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Nut/Cracked\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Nut/Cracked\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Nut/Cracked\" review 92nd",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Nut/Cracked 92nd Street Y review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Nut/Cracked 92nd Street Y review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Nut/Cracked 92nd Street Y review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "non-review-host": 8,
+          "aggregator-internal-nav": 3
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -376942,7 +376882,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -376987,7 +376927,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-25T19:11:38.904Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "nutcracker-west-end-2026",
@@ -448560,13 +448500,17 @@
         "https://www.thestage.co.uk/reviews/showstopper-the-improvised-musical-review-at-the-other-palace-london--hugely-entertaining",
         "https://www.standard.co.uk/culture/theatre/showstopper-the-improvised-musical-review-audience-make-this-off-the-cuff-show-sing-with-illicit-romance-a4047516.html"
       ],
-      "dirFiles": 17,
-      "dirClean": 3,
-      "inReviewsJson": 8,
+      "dirFiles": 18,
+      "dirClean": 4,
+      "inReviewsJson": 11,
       "missing": [],
       "dirOnly": [
         {
           "host": "allthatdazzles.co.uk",
+          "count": 1
+        },
+        {
+          "host": "ft.com",
           "count": 1
         },
         {
@@ -448591,11 +448535,17 @@
               "urlInDir": "https://www.londontheatre.co.uk/reviews/review-showstoppers-the-improvised-musical-celebrates-1000-performances-at-the-other-palace"
             }
           ],
-          "exclusion": "automatedExcluded",
+          "exclusion": "humanExcluded",
           "basis": [
             "wrongProduction"
           ],
-          "reverify": true
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/showstopper-the-improvised-musical-london"
+            }
+          ],
+          "reverify": false
         },
         {
           "url": "https://www.timeout.com/london/theatre/showstopper-the-improvised-musical",
@@ -448616,6 +448566,16 @@
           "exclusion": "automatedExcluded",
           "basis": [
             "fabricatedEntry"
+          ],
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/showstopper-the-improvised-musical-london"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
           ],
           "reverify": true
         },
@@ -448639,6 +448599,18 @@
           "basis": [
             "wrongProduction"
           ],
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/showstopper-the-improvised-musical-london"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "listingDate": "2015-10-01",
+          "listingSource": "show-score",
           "reverify": true
         },
         {
@@ -448661,7 +448633,18 @@
           "basis": [
             "contentTierInvalid"
           ],
-          "reverify": true
+          "liveInReviews": true,
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/uk/london/west-end-shows/showstopper-the-improvised-musical-london"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "reverify": false
         }
       ],
       "citedNoUrl": [],
@@ -448675,18 +448658,15 @@
         "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 4,
+      "automatedExcludedListed": 2,
       "unextractable": [],
+      "listedGapSince": {
+        "https://www.timeout.com/london/theatre/showstopper-the-improvised-musical": "2026-10-25T14:53:08.167Z",
+        "https://www.telegraph.co.uk/theatre/what-to-see/showstopper-the-improvised-musical-review/": "2026-10-25T14:53:08.167Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "london-theatre",
-            "outlet": "london-theatre",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.londontheatre.co.uk/reviews/review-showstoppers-the-improvised-musical-celebrates-1000-performances-at-the-other-palace"
-          },
           {
             "outletId": "timeout-london",
             "outlet": "timeout-london",
@@ -448700,13 +448680,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.telegraph.co.uk/theatre/what-to-see/showstopper-the-improvised-musical-review/"
-          },
-          {
-            "outletId": "thestage",
-            "outlet": "thestage",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thestage.co.uk/reviews/showstopper-the-improvised-musical-review-at-the-other-palace-london--hugely-entertaining"
           }
         ],
         "suppressedMissing": [],
@@ -448715,13 +448688,6 @@
             "url": "https://www.standard.co.uk/culture/theatre/showstopper-the-improvised-musical-review-audience-make-this-off-the-cuff-show-sing-with-illicit-romance-a4047516.html",
             "outletId": "standard.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-10-25T14:53:08.167Z"
-          },
-          {
-            "url": "https://www.londontheatre.co.uk/reviews/review-showstoppers-the-improvised-musical-celebrates-1000-performances-at-the-other-palace",
-            "outletId": "london-theatre",
-            "state": "GAP",
-            "reason": "sla-breach",
             "firstSeenAt": "2026-10-25T14:53:08.167Z"
           },
           {
@@ -448737,21 +448703,25 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-10-25T14:53:08.167Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/showstopper-the-improvised-musical-review-at-the-other-palace-london--hugely-entertaining",
-            "outletId": "thestage",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-25T14:53:08.167Z"
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.londontheatre.co.uk/reviews/review-showstoppers-the-improvised-musical-celebrates-1000-performances-at-the-other-palace",
+            "host": "londontheatre.co.uk",
+            "reason": "collected-and-excluded"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/showstopper-the-improvised-musical-review-at-the-other-palace-london--hugely-entertaining",
+            "host": "thestage.co.uk",
+            "reason": "live-in-reviews"
+          }
+        ],
         "liveCount": 1,
-        "candidateCount": 5
+        "candidateCount": 3
       },
-      "computedAt": "2026-10-25T14:53:08.167Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "showstopper-the-kids-show-off-west-end-2026",
@@ -487857,16 +487827,16 @@
       "previewsStartDate": "2026-12-17",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://rolandcat.substack.com/review-taylor-mac-holiday-sauce-soho",
-        "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
-        "https://www.timeout.com/london/theatre/taylor-mac-holiday-sauce-review",
         "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
-        "https://www.theguardian.com/stage/dec/taylor-mac-holiday-sauce-review",
-        "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho",
         "https://www.thestage.co.uk/reviews/taylor-mac-holiday-sauce-review-soho-theatre-walthamstow",
-        "https://www.timeout.com/london/theatre/taylor-mac-holiday-sauce",
-        "https://theatreweekly.com/review-taylor-mac-holiday-sauce-at-soho-theatre-walthamstow/",
         "https://www.theguardian.com/2026/dec/taylor-mac-holiday-sauce-review",
+        "https://www.timeout.com/london/theatre/taylor-mac-holiday-sauce-review",
+        "https://rolandcat.substack.com/review-taylor-mac-holiday-sauce-soho",
+        "https://www.theguardian.com/stage/dec/taylor-mac-holiday-sauce-review",
+        "https://theatreweekly.com/review-taylor-mac-holiday-sauce-at-soho-theatre-walthamstow/",
+        "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
+        "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho",
+        "https://www.timeout.com/london/theatre/taylor-mac-holiday-sauce",
         "https://ayoungishperspective.co.uk/2026/12/19/review-holiday-sauce/"
       ],
       "dirFiles": 11,
@@ -487891,8 +487861,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -487927,13 +487896,72 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Taylor Mac: Holiday Sauce\" review soho",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 8,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 11,
         "byReason": {
-          "non-review-host": 2
+          "non-review-host": 8,
+          "venue-production-page": 1,
+          "ticketing-listing": 2
         }
       },
       "dedupedVariants": [],
@@ -487946,13 +487974,19 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://rolandcat.substack.com/review-taylor-mac-holiday-sauce-soho",
-            "outletId": "rolandcat.substack.com",
+            "url": "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
+            "outletId": "theatreandtonic.co.uk",
             "state": "live",
-            "firstSeenAt": "2026-12-18T19:47:42.691Z"
+            "firstSeenAt": "2026-12-22T06:39:10.098Z"
           },
           {
-            "url": "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
+            "url": "https://www.thestage.co.uk/reviews/taylor-mac-holiday-sauce-review-soho-theatre-walthamstow",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T18:13:40.513Z"
+          },
+          {
+            "url": "https://www.theguardian.com/2026/dec/taylor-mac-holiday-sauce-review",
             "outletId": "theguardian.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T19:47:42.691Z"
@@ -487964,10 +487998,10 @@
             "firstSeenAt": "2026-12-22T02:59:18.023Z"
           },
           {
-            "url": "https://theatreandtonic.co.uk/blog/taylor-mac-holiday-sauce-at-soho-theatre-walthamstow-review",
-            "outletId": "theatreandtonic.co.uk",
+            "url": "https://rolandcat.substack.com/review-taylor-mac-holiday-sauce-soho",
+            "outletId": "rolandcat.substack.com",
             "state": "live",
-            "firstSeenAt": "2026-12-22T06:39:10.098Z"
+            "firstSeenAt": "2026-12-18T19:47:42.691Z"
           },
           {
             "url": "https://www.theguardian.com/stage/dec/taylor-mac-holiday-sauce-review",
@@ -487976,34 +488010,28 @@
             "firstSeenAt": "2026-12-24T21:50:32.465Z"
           },
           {
-            "url": "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho",
-            "outletId": "rolandcat.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-19T08:34:55.542Z"
-          },
-          {
-            "url": "https://www.thestage.co.uk/reviews/taylor-mac-holiday-sauce-review-soho-theatre-walthamstow",
-            "outletId": "thestage.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-22T18:13:40.513Z"
-          },
-          {
-            "url": "https://www.timeout.com/london/theatre/taylor-mac-holiday-sauce",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-22T02:59:18.023Z"
-          },
-          {
             "url": "https://theatreweekly.com/review-taylor-mac-holiday-sauce-at-soho-theatre-walthamstow/",
             "outletId": "theatreweekly.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T19:47:42.691Z"
           },
           {
-            "url": "https://www.theguardian.com/2026/dec/taylor-mac-holiday-sauce-review",
+            "url": "https://www.theguardian.com/stage/2026/dec/18/taylor-mac-holiday-sauce-review",
             "outletId": "theguardian.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T19:47:42.691Z"
+          },
+          {
+            "url": "https://rolandcat.substack.com/p/review-taylor-mac-holiday-sauce-soho",
+            "outletId": "rolandcat.substack.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-19T08:34:55.542Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/taylor-mac-holiday-sauce",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T02:59:18.023Z"
           },
           {
             "url": "https://ayoungishperspective.co.uk/2026/12/19/review-holiday-sauce/",
@@ -488017,7 +488045,7 @@
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-25T19:11:38.904Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "ted-talks-and-talks-regional-2026",
@@ -503150,19 +503178,8 @@
       ],
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
-        "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
-        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
-        "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
-        "https://bradeymillsshow.substack.com/the-choir-of-man-review",
-        "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
-        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
-        "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
-        "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
         "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch",
         "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
-        "https://www.timeout.com/london/theatre/the-choir-of-man",
-        "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
         "https://www.curtaincallreviews.co.uk/the-choir-of-man-5",
         "https://www.allthatdazzles.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch",
         "https://www.harrytheatrelife.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch-london",
@@ -503188,26 +503205,15 @@
         "https://northwestend.com/the-choir-of-man-the-arts-at-marble-arch/",
         "https://theatrevibe.co.uk/2026/12/22/review-the-choir-of-man-arts-marble-arch-2026/",
         "https://www.theatre-news.com/review/UK/6772/Theatre/The-Choir-of-Man",
+        "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
         "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
         "https://www.londonboxoffice.co.uk/news/post/review-choir-of-man-arts-theatre",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30112"
       ],
-      "dirFiles": 40,
-      "dirClean": 29,
-      "inReviewsJson": 27,
+      "dirFiles": 41,
+      "dirClean": 30,
+      "inReviewsJson": 28,
       "missing": [
-        {
-          "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
-          "host": "thereviewshub.com",
-          "knownOutletId": "thereviewshub",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
           "host": "fringereview.co.uk",
@@ -503240,130 +503246,6 @@
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatreandtonic--emmie-newitt.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-10",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
-          "host": "alwaystimefortheatre.com",
-          "knownOutletId": "always-time-for-theatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "always-time-for-theatre--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-01",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
-          "host": "enjoy-things.com",
-          "knownOutletId": "enjoy-things",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "enjoy-things--kyle-pedley.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://enjoy-things.com/the-choir-of-man-uk-tour-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-14",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
-          "host": "alwaystimefortheatre.com",
-          "knownOutletId": "always-time-for-theatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "always-time-for-theatre--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-01",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://www.londonboxoffice.co.uk/news/post/review-choir-of-man-arts-theatre",
           "host": "londonboxoffice.co.uk",
@@ -503449,153 +503331,19 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Choir of Man\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Choir of Man\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Choir of Man\" review marble",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Choir of Man\" Doodson review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 5,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 14,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
+        "count": 2,
         "byReason": {
-          "non-review-host": 5,
           "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
-        },
-        {
-          "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
-          "host": "londontheatre1.com",
-          "knownOutletId": "londontheatre1",
-          "publishDate": "2025-10-08",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-10-08"
-        },
-        {
-          "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
-          "host": "lisainthetheatre.com",
-          "knownOutletId": "lisa-in-the-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-04-29"
-        },
-        {
-          "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
-          "host": "bradeymillsshow.substack.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-10-19"
-        },
-        {
-          "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
-          "host": "theatreweekly.com",
-          "knownOutletId": "theatre-weekly",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-11-09"
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "publishDate": "2022-02-20",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2022-02-20"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
-          "host": "thereviewshub.com",
-          "outletId": "thereviewshub",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
           "host": "fringereview.co.uk",
@@ -503609,7 +503357,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -503617,13 +503365,6 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "thereviewshub",
-            "outlet": "thereviewshub",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/"
-          },
           {
             "outletId": "fringereview",
             "outlet": "fringereview",
@@ -503797,17 +503538,16 @@
             "firstSeenAt": "2026-12-23T13:00:41.770Z"
           },
           {
+            "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
+          },
+          {
             "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30112",
             "outletId": "londontheatrereviews.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-23T13:00:41.770Z"
-          },
-          {
-            "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
-            "outletId": "thereviewshub",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
             "url": "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
@@ -503818,42 +503558,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
-          },
-          {
-            "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
-            "host": "londontheatre1.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
-            "host": "lisainthetheatre.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
-            "host": "bradeymillsshow.substack.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
-            "host": "theatreweekly.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
-            "host": "theatreandtonic.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 23,
-        "candidateCount": 25
+        "candidateCount": 24
       },
-      "computedAt": "2026-12-26T04:12:07.403Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "the-choir-of-man-off-west-end-2026",
@@ -571383,6 +571092,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -571487,7 +571197,7 @@
         "liveCount": 13,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-19T15:28:35.412Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "the-prince-part-2-regional-2026",
@@ -592728,6 +592438,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -592738,7 +592449,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-19T15:58:52.941Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "the-unbelievers-off-broadway-2026",
@@ -601415,7 +601126,7 @@
         "https://www.chicago-theater.com/reviews/theater-of-the-mind",
         "https://www.chicago-theater.com/reviews/customer-reviews/theater-of-the-mind"
       ],
-      "dirFiles": 7,
+      "dirFiles": 8,
       "dirClean": 3,
       "inReviewsJson": 3,
       "missing": [
@@ -601513,7 +601224,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=aroundthetownchicago.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=aroundthetownchicago.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://chicagoreader.com/theater-of-the-mind-david-byrne-goodman-theatre",
@@ -601532,6 +601243,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -601624,7 +601336,7 @@
         "liveCount": 3,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-19T15:28:35.412Z"
+      "computedAt": "2026-12-26T16:15:16.475Z"
     },
     {
       "showId": "theatre-people-or-the-angel-next-door-regional-2026",
@@ -651314,24 +651026,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-26T15:09:09.056Z",
+    "at": "2026-12-26T16:15:16.475Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-parlour-of-deceptions-off-broadway-2026",
-      "bill-bailey-vaudevillean-off-west-end-2026",
-      "flying-monkeys-regional-2026",
-      "kilgallen-off-broadway-2026"
+      "showstopper-the-improvised-musical-west-end-2023"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-little-match-girl-off-west-end-2026",
-      "fourteen-again-off-west-end-2026"
+      "theater-of-the-mind-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "finn-off-broadway-2026",
-      "computedAt": "2026-12-26T02:09:40.300Z",
-      "ageHours": 12.8
+      "showId": "showstopper-the-improvised-musical-west-end-2023",
+      "computedAt": "2026-10-25T14:53:08.167Z",
+      "ageHours": 1489.3
     },
     "oldestDueRowAfterRun": null
   }
