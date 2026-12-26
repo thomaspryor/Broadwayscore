@@ -50,7 +50,7 @@ const LINK_RE = /--(?:fixes=(?:BRO-\d+|[0-9a-f]{7,40})|no-action=\S)/;
 const CODE_TOKEN = String.raw`(?:src/|scripts/|\.github/|\.claude/(?:hooks|commands|skills|agents)/|\.claude/[\w.-]+\.json\b)`;
 const B = String.raw`(?:^|[\s'"=(<>])`; // a path starts at a boundary (after normalizing, absolute repo paths start bare)
 const TARGET_RE = new RegExp(`${B}['"]?${CODE_TOKEN}`);
-const SCRIPT_WRITE_RE = /open\([^)]*,\s*['"][wa]|writeFileSync|appendFileSync|write_text|(?<!std(?:out|err))\.write\(/;
+const SCRIPT_WRITE_RE = /open\([^)]*,\s*['"][wa]|writeFileSync|appendFileSync|write_text|os\.(?:remove|unlink)\(|\b(?:rmSync|unlinkSync|rmtree)\(|(?<!std(?:out|err))\.write\(/;
 /** Absolute or ./ paths into the repo or a worktree become repo-relative. Token by token with indexOf: linear on any input. */
 const ROOT_RE = /^\/(?:home\/user|repo|workspace)\/Broadwayscore\//i; // another repo's scripts/ is not this repo's code
 function normalizeToken(tok) {
@@ -68,7 +68,7 @@ function splitClauses(c) {
     const ch = c[i];
     if (q) { cur += ch; if (ch === q) q = ''; continue; }
     if (ch === "'" || ch === '"') { q = ch; cur += ch; continue; }
-    if (ch === ';' || ch === '\n' || (ch === '|' && c[i - 1] !== '>') || (ch === '&' && c[i + 1] === '&')) { out.push(cur); cur = ''; if (c[i + 1] === ch) i++; continue; }
+    if (ch === ';' || ch === '\n' || (ch === '|' && c[i - 1] !== '>') || (ch === '&' && c[i - 1] !== '>' && c[i + 1] !== '>')) { out.push(cur); cur = ''; if (c[i + 1] === ch) i++; continue; }
     cur += ch;
   }
   out.push(cur);
@@ -142,7 +142,7 @@ function callArgs(c, open) {
  */
 export function scriptWriteTargets(command) {
   const c = String(command || '');
-  if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|cpSync|truncate(?:Sync)?|openSync|writeSync|outputFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run)\s*\(/.test(c.replace(/(?<!\bos)\.replace\s*\(/g, ''))) return null;
+  if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|cpSync|truncate(?:Sync)?|openSync|writeSync|outputFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run|remove|unlink(?:Sync)?|rm(?:Sync)?|rmtree)\s*\(/.test(c.replace(/(?<!\bos)\.replace\s*\(/g, ''))) return null;
   // Writers whose target this reader does not follow: keep the broad read.
   if (/\bfileinput\b|\.to_[a-z]+\s*\(/.test(c)) return null;
   const found = new Set();
@@ -240,7 +240,10 @@ function clauseWrites(clause, resolve) {
     if (args[0] === 'mv') { name = 'mv'; args = args.slice(1); } else if (args[0] === 'apply') name = 'patch';
   }
   const inPlace = (list) => list.some((x) => /^(?:-[nrEszplw0]*i.*|--in-place(?:=.*)?)$/.test(x));
-  if (name === 'tee') args.filter((x) => !x.startsWith('-')).forEach(add);
+  if (name === 'rm') args.filter((x) => !x.startsWith('-')).forEach(add);
+  // Restoring an older version changes the file; checking out origin/main or HEAD is a sync.
+  else if (name === 'git' && args[0] === 'checkout' && /[~^]|^[0-9a-f]{7,40}$/.test(args[1] || '')) args.slice(2).filter((x) => x !== '--').forEach(add);
+  else if (name === 'tee') args.filter((x) => !x.startsWith('-')).forEach(add);
   else if ((name === 'sed' || name === 'perl') && inPlace(args)) {
     // Every operand that is not a script: guessing which one is the script dropped the first file when the script was
     // blanked (it held spaces) or attached to its flag. A stray script word is harmless, a dropped file is not.
@@ -293,6 +296,8 @@ export function writtenPathText(command) {
     const value = m[2] ?? m[3] ?? m[4];
     vars.set(m[1], vars.has(m[1]) && vars.get(m[1]) !== value ? null : value);
   }
+  // `sudo -u x tee f` and `x=$(sed -i ...)` hide the command name from the clause reader: keep the broad read.
+  if (/\bsudo\s+(?:-\S+\s+)*-u\b|\w="?\$\(\s*(?:sed|perl|tee|cp|mv|rm)\b/.test(norm)) return editPathText(raw);
   const resolve = (w) => String(w).replace(/\$\{(\w+)\}|\$(\w+)/g, (all, a, b) => {
     const v = vars.get(a || b);
     return v && !/[$`]/.test(v) ? v : all;

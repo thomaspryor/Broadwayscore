@@ -117,3 +117,19 @@ test('a real write is never dropped: continuation lines and writers the reader d
     assert.ok(writtenPathText(command).includes(file), command);
   }
 });
+
+test('a real change beside another recognised write is still listed', () => {
+  const file = 'scripts/zz-mine.js';
+  const other = "sed -i.bak 's/a/b/' scripts/zz-other.js";
+  for (const command of [
+    `echo hi | sudo -u x tee ${file}`,
+    `${other}; x=$(sed -i.bak s/a/b/ ${file})`,
+    `${other}; rm ${file}`,
+    `${other}; python3 - <<'PY'\nimport os\nos.remove("${file}")\nPY`,
+    `node -e "const fs=require('fs'); fs.writeFileSync('/tmp/x','x'); fs.rmSync('${file}')"`,
+    `echo y > scripts/zz-other.js; git checkout HEAD~1 -- ${file}`,
+    `${other}; ls & cp /tmp/n.js ${file}`,
+  ]) {
+    assert.ok(writtenPathText(command).includes(file), command);
+  }
+});
