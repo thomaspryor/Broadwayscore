@@ -683,7 +683,7 @@ const WRONG_PRODUCTION_CLEAR_MARKERS = [
  */
 // One-shot batch clears stamp their script's bare name or a dated label instead of
 // "<file>.js" (BRO-5239): both are machine clears, so a later human flag must win.
-const { isUnstampedScriptClear, backfillClearCompanions } = require('./unstamped-script-clear');
+const { isUnstampedScriptClear, backfillClearCompanions, isVouchedBackfillRecord } = require('./unstamped-script-clear');
 const SCRIPT_CLEAR_SET_BY = new Set([
   'clear-own-venue-tour-fps-2026-10',
   'reverify-era-venue-wrongprod',
@@ -693,7 +693,7 @@ const SCRIPT_CLEAR_SET_BY = new Set([
 function isScriptWrongProductionClear(d) {
   if (!d) return false;
   const by = typeof d.wrongProductionOverrideSetBy === 'string' ? d.wrongProductionOverrideSetBy.trim() : '';
-  if (by) return /\.js\b/.test(by) || SCRIPT_CLEAR_SET_BY.has(by);
+  if (by) return (/\.js\b/.test(by) || SCRIPT_CLEAR_SET_BY.has(by)) && !isVouchedBackfillRecord(d);
   // BRO-9994: two scripts wrote ManualClear before they signed it; each is recognisable.
   return d.wrongProductionManualClear !== true || isUnstampedScriptClear(d);
 }
@@ -713,12 +713,14 @@ function retractScriptWrongProductionClear(d) {
   const present = [...WRONG_PRODUCTION_CLEAR_MARKERS.filter((k) => !_isEmptyValue(d && d[k])), ...companions];
   if (present.length === 0) return { retracted: [], blockedByHumanClear: false };
   if (!isScriptWrongProductionClear(d)) return { retracted: [], blockedByHumanClear: true };
+  // A later retraction must not forget companions an earlier one dropped (_companionRetracted reads them).
+  const retractedCompanions = Array.from(new Set([...((d._previousWrongProductionClear || {}).companions || []), ...companions]));
   d._previousWrongProductionClear = {
     by: d.wrongProductionOverrideSetBy,
     at: d.wrongProductionOverrideSetAt || null,
     reason: d.wrongProductionOverrideReason || d.wrongProductionClearedNote || null,
     retractedAt: new Date().toISOString().split('T')[0],
-    ...(companions.length ? { companions } : {}),
+    ...(retractedCompanions.length ? { companions: retractedCompanions } : {}),
   };
   for (const k of present) delete d[k];
   _recordClearBreadcrumbRetraction(d, present, 'retracted script wrongProduction clear: later human flag (BRO-5000)');

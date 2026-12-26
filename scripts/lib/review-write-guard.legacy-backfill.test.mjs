@@ -57,6 +57,7 @@ test('an unsigned clear carrying the sweep script\'s own note yields to a flag',
 for (const [name, record] of Object.entries({
   'an unsigned clear with no script mark': { ...legacy(), ingestSource: undefined },
   'a person\'s setBy': { ...legacy(), wrongProductionOverrideSetBy: 'owner' },
+  'a manual ingest over a signed backfill record': { ...legacy(), wrongProductionOverrideSetBy: 'backfill-outlet-from-sitemap.js', wrongProductionOverride: true, allowCrossMarket: true, nonReviewManualClear: true },
   'a hand-written note (the-history-boys-2006)': { ...legacy(), wrongProductionClearedNote: 'BRO-8673: audit flag wrong (review inside this production window)' },
   'a later manual ingest': { ...legacy(), ...require('./manual-review-fields.js').buildManualReviewFields({}) },
   'an approved clear plan': { ...legacy(), approvedFixes: [{ fixId: 'x', field: 'wrongProductionManualClear', newValue: true, at: '2026-12-01' }] },
@@ -108,6 +109,19 @@ test('a stale copy that won a rebase is healed by the rebuild: approved flag + s
   guard.retractScriptWrongProductionClear(stale);
   assert.equal(isEffectivelyWrongProductionOrShow(stale).effectivelyWrongProduction, true);
   assert.equal(shouldSkipWrongProductionAudit(stale), false);
+});
+
+test('a sweep clear signed over a backfill record still yields, companions included', () => {
+  const next = flagged({ ...legacy(), wrongProductionOverride: true, wrongProductionOverrideSetBy: 'clear-stale-wrong-production-flags.js', wrongProductionClearedNote: SWEEP_NOTE });
+  assert.equal(shouldSkipWrongProductionAudit(next), false);
+  assert.equal(isEffectivelyWrongProductionOrShow(next).effectivelyWrongProduction, true);
+});
+
+test('a second retraction keeps the first one\'s companion protection', () => {
+  const again = { ...flagged(legacy()), wrongProductionManualClear: true, clearBreadcrumbRetractedAt: '2020-01-01' };
+  guard.retractScriptWrongProductionClear(again);
+  again.clearBreadcrumbRetractedAt = '2020-01-01';
+  assert.equal(guard.isIntentionalClear('allowEarlyDate', again, legacy()), true);
 });
 
 test('losing the companions without a retraction is still treated as data loss', () => {

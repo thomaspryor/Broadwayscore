@@ -28,15 +28,20 @@ const isSweepNote = (d) => typeof d.wrongProductionClearedNote === 'string' && S
  */
 function hasPersonClearSignal(d) {
   if (!d) return false;
-  if (d.wrongProductionOverride === true || d.allowCrossMarket === true
+  // On a clear a script signed, the override and the note are that script's own.
+  const scriptSigned = /\.js\b/.test(String(d.wrongProductionOverrideSetBy || ''));
+  if ((d.wrongProductionOverride === true && !scriptSigned) || d.allowCrossMarket === true
     || d.nonReviewManualClear === true || d.humanReviewedWrongProduction === true
     || d.humanReviewScore != null || d.manualReviewedBy || d.manuallyVerified === true
     || d.humanReviewedEarlyPublish === true) return true;
-  if (typeof d.wrongProductionClearedNote === 'string' && d.wrongProductionClearedNote.trim() && !isSweepNote(d)) return true;
+  if (!scriptSigned && typeof d.wrongProductionClearedNote === 'string' && d.wrongProductionClearedNote.trim() && !isSweepNote(d)) return true;
   return (Array.isArray(d.approvedFixes) ? d.approvedFixes : []).some((f) => f
     && ((f.field === 'wrongProductionManualClear' && f.newValue === true)
       || (f.field === 'wrongProduction' && f.newValue !== true)));
 }
+
+/** A backfill record a person vouched for later: manual ingest leaves the script's signature in place. */
+const isVouchedBackfillRecord = (d) => isBackfillRecord(d) && hasPersonClearSignal(d);
 
 /** True when an unsigned wrongProductionManualClear is provably one of the two scripts' own. */
 function isUnstampedScriptClear(d) {
@@ -60,4 +65,4 @@ function backfillClearCompanions(d) {
   return out;
 }
 
-module.exports = { isUnstampedScriptClear, backfillClearCompanions, hasPersonClearSignal };
+module.exports = { isUnstampedScriptClear, backfillClearCompanions, isVouchedBackfillRecord };
