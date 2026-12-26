@@ -52,6 +52,7 @@ function resolveShowTitle(showId) {
  * @param {object} opts
  * @param {string} opts.url - BWW Review Roundup article URL (required)
  * @param {string} [opts.title] - Show title override
+ * @param {string} [opts.reviewTextsDir] - Override the review directory for isolated fixtures
  * @param {boolean} [opts.dryRun]
  * @param {boolean} [opts.verbose]
  * @param {Function} [opts.fetchPage] - Injected for testing
@@ -61,7 +62,7 @@ function resolveShowTitle(showId) {
 async function enrichBwwThumbsForShow(showId, opts = {}) {
   const { url: bwwUrl, dryRun = false, verbose = false } = opts;
   if (!bwwUrl) throw new Error('url is required');
-  const showDir = path.join(ROOT, 'data', 'review-texts', showId);
+  const showDir = path.join(opts.reviewTextsDir ?? path.join(ROOT, 'data', 'review-texts'), showId);
   if (!fs.existsSync(showDir)) {
     throw new Error(`No review-texts dir for show: ${showDir}`);
   }

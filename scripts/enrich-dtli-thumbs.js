@@ -144,6 +144,7 @@ function buildDtliUrlCandidates(showId, overrideUrl) {
  * @param {string} showId
  * @param {object} opts
  * @param {string} [opts.url] - Override DTLI page URL (if not in slug map)
+ * @param {string} [opts.reviewTextsDir] - Override the review directory for isolated fixtures
  * @param {boolean} [opts.dryRun]
  * @param {boolean} [opts.verbose]
  * @param {object} [opts.show] - shows.json record; injected for testing, defaults to the shows.json lookup
@@ -153,7 +154,7 @@ function buildDtliUrlCandidates(showId, overrideUrl) {
 async function enrichDtliThumbsForShow(showId, opts = {}) {
   const { url: overrideUrl, dryRun = false, verbose = false } = opts;
   const fetchPage = opts.fetchPage || require('./lib/scraper').fetchPage;
-  const showDir = path.join(ROOT, 'data', 'review-texts', showId);
+  const showDir = path.join(opts.reviewTextsDir ?? path.join(ROOT, 'data', 'review-texts'), showId);
   if (!fs.existsSync(showDir)) {
     throw new Error(`No review-texts dir for show: ${showDir}`);
   }
