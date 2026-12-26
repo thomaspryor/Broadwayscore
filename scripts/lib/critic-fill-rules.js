@@ -20,4 +20,16 @@ function shouldFillDefaultCritic(outletEntry) {
   return true;
 }
 
-module.exports = { shouldFillDefaultCritic };
+/**
+ * True when a stored byline names nobody, so an outlet's defaultCritic may stand in (BRO-9989).
+ * A byline that is only the outlet's own name counts: the published row would drop it to null anyway.
+ *
+ * @param {string|null|undefined} criticName
+ * @param {boolean} isPlaceholder the caller's placeholder test (critic-display-name's isPlaceholderCritic)
+ */
+function needsDefaultCriticFill(criticName, isPlaceholder) {
+  const crit = String(criticName || '').trim().toLowerCase();
+  return !crit || crit === 'unknown' || crit === 'unnamed' || isPlaceholder === true;
+}
+
+module.exports = { shouldFillDefaultCritic, needsDefaultCriticFill };

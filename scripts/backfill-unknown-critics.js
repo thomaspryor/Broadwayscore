@@ -32,6 +32,7 @@ const { safeWriteReview, safeRenameReview, safeUnlinkReview, shouldSkipLockedEnr
 const { mergeUniqueReviewFields } = require('./lib/merge-review-fields');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { pageReaderVersion } = require('./lib/outlet-page-author');
+const { createFetchErrorBreaker } = require('./lib/fetch-error-breaker');
 
 let lockedSkipCount = 0;
 
@@ -340,10 +341,9 @@ const CRITIC_RETRY_DAYS = 14;
 // generation whose text now names the critic skip the cooldown once. 3 = The 100 Word Review sign-off.
 const STORED_TEXT_VERSION = 4;
 // A fetch error says nothing about the page (scraper outage, credits out),
-// so it cools down for a day, not two weeks, and a run stops after this many
-// in a row instead of stamping its whole batch.
+// so it cools down for a day, not two weeks. fetch-error-breaker.js stops a run
+// whose failures span several sites instead of stamping its whole batch.
 const FETCH_ERROR_RETRY_DAYS = 1;
-const MAX_CONSECUTIVE_FETCH_ERRORS = 10;
 
 /**
  * Pure: which Unknown-critic entries to try this run, in order.
@@ -443,9 +443,9 @@ async function phaseB(unknownCritics) {
   const toProcess = limit ? ordered.slice(0, limit) : ordered;
   console.log(`Found ${unknownCritics.length} files with unknown or junk critic, ${ordered.length} due (not flagged, not tried in ${CRITIC_RETRY_DAYS}d), processing ${toProcess.length}`);
 
-  const counts = { applied: 0, refused: 0, noAuthor: 0, fetchError: 0, skippedHttp: 0 };
+  const counts = { applied: 0, refused: 0, noAuthor: 0, fetchError: 0, skippedHttp: 0, siteFailing: 0 };
   const refusals = {};
-  let consecutiveFetchErrors = 0;
+  const breaker = createFetchErrorBreaker();
 
   for (let i = 0; i < toProcess.length; i++) {
     if (timeBudget.exceeded()) {
@@ -495,19 +495,20 @@ async function phaseB(unknownCritics) {
     // chain, and the opening-night poller kills this script at 90s; without this the file was
     // never stamped and every poll refetched it. The real result overwrites the stamp below.
     stampAttempt(u, 'fetch-error');
+    if (breaker.skipHost(u.url)) { counts.siteFailing++; continue; }
     const result = await withSpendShow(u.dir, () => fetchHtml(u.url)); // BRO-8325: u.dir is the show id
     await new Promise(r => setTimeout(r, 1000));
     if (!result.html) {
       counts.fetchError++;
-      consecutiveFetchErrors++;
+      breaker.error(u.url);
       stampAttempt(u, 'fetch-error');
-      if (consecutiveFetchErrors >= MAX_CONSECUTIVE_FETCH_ERRORS) {
-        console.log(`\n  ⛔ ${consecutiveFetchErrors} fetch errors in a row — scraper likely down; stopping Phase B (${toProcess.length - i - 1} file(s) left for the next run).`);
+      if (breaker.scraperDown()) {
+        console.log(`\n  ⛔ ${breaker.consecutive} fetch errors in a row across several sites — scraper likely down; stopping Phase B (${toProcess.length - i - 1} file(s) left for the next run).`);
         break;
       }
       continue;
     }
-    consecutiveFetchErrors = 0;
+    breaker.success(u.url);
     let text = null;
     try { text = extractArticleTextFromUrl(result.html, u.url) || null; } catch { text = null; }
     // BRO-7792: the shared reader (outlet rules, printed credit), not extractAuthorFromHtml directly.
@@ -528,6 +529,7 @@ async function phaseB(unknownCritics) {
   console.log(`  Refused by guards: ${counts.refused} ${JSON.stringify(refusals)}`);
   console.log(`  No author on page: ${counts.noAuthor}`);
   console.log(`  Fetch errors: ${counts.fetchError}`);
+  if (counts.siteFailing) console.log(`  Skipped (site kept failing this run): ${counts.siteFailing}`);
   if (counts.skippedHttp) console.log(`  Skipped (--skip-http): ${counts.skippedHttp}`);
   return counts;
 }

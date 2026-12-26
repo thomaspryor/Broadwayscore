@@ -100,7 +100,7 @@ const { ownShowTextEvidence } = require('./lib/own-show-text-evidence');
 const { cvWrongProductionPromotion } = require('./lib/cv-wrongproduction-promotion'); // BRO-7894
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isSoft404Body } = require('./lib/soft-404-body');
-const { shouldFillDefaultCritic } = require('./lib/critic-fill-rules');
+const { shouldFillDefaultCritic, needsDefaultCriticFill } = require('./lib/critic-fill-rules');
 const { extractBylineFromText, otherNamedCriticAtOutlet, printedBylineOverride } = require('./lib/byline-from-text');
 const { isPlaceholderByline } = require('./lib/placeholder-byline');
 const { isBylineAttestedInText } = require('./lib/byline-attestation');
@@ -5699,7 +5699,8 @@ const processShowBody = (showId) => {
       {
         const oid = normalizeOutletCanonical(data.outletId || data.outlet);
         const crit = (data.criticName || '').trim().toLowerCase();
-        if (!crit || crit === 'unknown' || crit === 'unnamed') {
+        // BRO-9989: the site's own name is no critic either ("Interested Bystander" on 69 live reviews).
+        if (needsDefaultCriticFill(crit, isPlaceholderBylineFor(data.criticName, oid))) {
           const outletEntry = outletRegistry.outlets[oid];
           // Same outlet-split guard as the text-byline fill above (BRO-3919
           // ship-check cousin): never name an Unknown file into a second critic
