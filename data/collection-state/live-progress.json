@@ -1,19 +1,32 @@
 {
-  "updatedAt": "2026-12-26T16:13:10.217Z",
-  "processed": 97,
+  "updatedAt": "2026-12-26T16:25:36.132Z",
+  "processed": 112,
   "failed": 53,
-  "successRate": "64.7%",
+  "successRate": "67.9%",
   "tierBreakdown": {
-    "playwright": 85,
+    "playwright": 91,
     "amp": 0,
-    "browserbase": 0,
+    "browserbase": 4,
     "directCookies": 3,
-    "scrapingdog": 4,
+    "scrapingdog": 9,
     "scrapingbee": 0,
-    "brightdata": 3,
+    "brightdata": 4,
     "archiveToday": 1,
-    "archive": 1
+    "archive": 2
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-26T16:21:19.612Z",
+      "event": "bb-session",
+      "session": "1f2d06cb",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-26T16:25:22.724Z",
+      "event": "bb-session",
+      "session": "c08445bb",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }
