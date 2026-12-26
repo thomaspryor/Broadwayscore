@@ -34,7 +34,8 @@ const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { readEnvKeys } = require('./load-env.js');
+const { readEnvKeys, readEnvFile } = require('./load-env.js');
+const { MAIN_REPO_ROOT } = require('./repo-root.js');
 const { DISPATCH_OPUS } = require('./models.js');
 const memCap = require('./job-memory-cap.js'); // BRO-8167
 
@@ -76,11 +77,25 @@ const AUTH_KEYS = ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'];
  * scraper secrets into any later non-stripped spawn in the same process, which
  * is precisely the containment strippedEnv exists to provide (Codex P0).
  *
- * @returns {Record<string,string>} the auth keys .env supplies that the
- *   environment did not already carry — often empty (interactive shell, CI).
+ * CLAUDE_CODE_OAUTH_TOKEN is the exception to "the environment wins" (BRO-9927):
+ * the saved value in the main checkout's .env beats an inherited one. The key is
+ * replaced in .env while long-lived dispatchers keep the old one in memory; on
+ * 2026-12-25 a watchdog started 8 days earlier handed a revoked key to a job
+ * spawned after the new one was saved. Same rule as relaunch-claude-tab.sh. Only
+ * the main checkout's .env counts, so a stale copy in a worktree can't win. In
+ * GitHub Actions an injected secret stays authoritative.
+ *
+ * @param {string} [repoRoot] directory holding .env, for tests
+ * @returns {Record<string,string>} the auth keys to layer above process.env —
+ *   often empty (CI, no .env).
  */
-function resolveAuthEnv() {
-  return readEnvKeys(AUTH_KEYS);
+function resolveAuthEnv(repoRoot) {
+  const out = readEnvKeys(AUTH_KEYS, repoRoot);
+  if (!process.env.GITHUB_ACTIONS) {
+    const saved = readEnvFile(repoRoot || MAIN_REPO_ROOT).values.CLAUDE_CODE_OAUTH_TOKEN;
+    if (saved) out.CLAUDE_CODE_OAUTH_TOKEN = saved;
+  }
+  return out;
 }
 
 // Absolute-path candidates for the `claude` binary, in preference order —
@@ -198,10 +213,10 @@ function strippedEnv(extra = {}) {
   // also resolves under the same minimal-PATH parent.
   env.PATH = pathWithClaudeBinDir(env.PATH);
   // Precedence, weakest first: process.env < .env top-up < caller's `extra`.
-  // The top-up sits ABOVE `env` on purpose: readEnvKeys only returns keys the
-  // environment left absent OR EMPTY, and an inherited `FOO=` empty string
-  // copied into `env` above would otherwise shadow the real .env value — the
-  // exact silent-no-credential shape #713 is about.
+  // The top-up sits ABOVE `env` on purpose: it holds keys the environment left
+  // absent OR EMPTY (an inherited `FOO=` copied into `env` above would otherwise
+  // shadow the real .env value, the silent-no-credential shape #713 is about),
+  // plus the saved CLAUDE_CODE_OAUTH_TOKEN, which must beat a stale inherited one.
   // `extra` still wins outright: preflightAuth proves the oauth path by
   // spawning with ANTHROPIC_API_KEY:'' and the real spawn has to reproduce that
   // exact shape, so a .env key can never re-populate it.
