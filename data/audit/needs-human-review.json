@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-26T18:09:22.748Z",
-    "totalFlagged": 30,
+    "generatedAt": "2026-12-26T18:37:38.463Z",
+    "totalFlagged": 32,
     "reasons": {
       "originalScore-llm-conflict": 6,
-      "venue-url-mismatch": 14,
+      "venue-url-mismatch": 16,
       "possible-tour-fulltext": 4,
       "aggregatorStars-excerpt-mismatch": 2,
       "borderline-rave": 1,
@@ -67,7 +67,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T18:08:42.443Z"
+      "flaggedAt": "2026-12-26T18:36:59.154Z"
     },
     {
       "showId": "clybourne-park-off-west-end-2022",
@@ -81,7 +81,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T18:08:42.461Z"
+      "flaggedAt": "2026-12-26T18:36:59.167Z"
     },
     {
       "showId": "clybourne-park-off-west-end-2022",
@@ -95,7 +95,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T18:08:42.462Z"
+      "flaggedAt": "2026-12-26T18:36:59.169Z"
     },
     {
       "showId": "dirty-dancing-west-end-2022",
@@ -109,7 +109,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T18:08:43.654Z"
+      "flaggedAt": "2026-12-26T18:37:00.743Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -322,6 +322,20 @@
       "flaggedAt": "2026-12-26T17:24:02.513Z"
     },
     {
+      "showId": "the-glass-menagerie-off-west-end-2019",
+      "outletId": "all-that-dazzles-uk",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Rose Theatre Kingston but show venue is Arcola Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-26T18:37:19.504Z"
+    },
+    {
       "showId": "the-heiress-2012",
       "outletId": "ew",
       "criticName": "Thom Geier",
@@ -347,7 +361,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T18:09:03.895Z"
+      "flaggedAt": "2026-12-26T18:37:20.346Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -361,7 +375,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-26T18:09:04.065Z"
+      "flaggedAt": "2026-12-26T18:37:20.513Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -418,6 +432,20 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-26T17:34:19.492Z"
+    },
+    {
+      "showId": "three-sisters-off-west-end-2019",
+      "outletId": "independent",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Young Vic but show venue is Almeida Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-26T18:37:22.179Z"
     },
     {
       "showId": "wit-2012",
