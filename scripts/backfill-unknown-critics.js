@@ -440,14 +440,17 @@ async function phaseB(unknownCritics) {
     } catch { return false; }
   };
   const ordered = orderCriticCandidates(unknownCritics, { openShowIds: loadOpenShowIds(), hasFreeName: freeName });
-  const toProcess = limit ? ordered.slice(0, limit) : ordered;
-  console.log(`Found ${unknownCritics.length} files with unknown or junk critic, ${ordered.length} due (not flagged, not tried in ${CRITIC_RETRY_DAYS}d), processing ${toProcess.length}`);
+  // The limit counts files tried; ones skipped because their site kept failing do not use it up.
+  const toProcess = ordered;
+  const maxTried = limit || ordered.length;
+  console.log(`Found ${unknownCritics.length} files with unknown or junk critic, ${ordered.length} due (not flagged, not tried in ${CRITIC_RETRY_DAYS}d), processing up to ${Math.min(maxTried, ordered.length)}`);
 
   const counts = { applied: 0, refused: 0, noAuthor: 0, fetchError: 0, skippedHttp: 0, siteFailing: 0 };
   const refusals = {};
   const breaker = createFetchErrorBreaker();
 
   for (let i = 0; i < toProcess.length; i++) {
+    if (i - counts.siteFailing >= maxTried) break;
     if (timeBudget.exceeded()) {
       console.log(`\n  ⏱ Time budget (${timeBudget.minutes} min) reached — ${toProcess.length - i} file(s) deferred to next run.`);
       break;
@@ -491,11 +494,12 @@ async function phaseB(unknownCritics) {
 
     // Strategy 2: fetch the page (Bright Data → ScrapingBee → Playwright).
     if (skipHttp) { counts.skippedHttp++; continue; }
+    // Before the stamp: a page never requested must not cool down as a failed fetch.
+    if (breaker.skipHost(u.url)) { counts.siteFailing++; continue; }
     // BRO-9413: stamp before fetching. One blocked page can take minutes across the provider
     // chain, and the opening-night poller kills this script at 90s; without this the file was
     // never stamped and every poll refetched it. The real result overwrites the stamp below.
     stampAttempt(u, 'fetch-error');
-    if (breaker.skipHost(u.url)) { counts.siteFailing++; continue; }
     const result = await withSpendShow(u.dir, () => fetchHtml(u.url)); // BRO-8325: u.dir is the show id
     await new Promise(r => setTimeout(r, 1000));
     if (!result.html) {
