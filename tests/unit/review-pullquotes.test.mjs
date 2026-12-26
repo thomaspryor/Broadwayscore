@@ -2,6 +2,7 @@
 import '../../scripts/lib/skip-file-unless-core-data.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -180,7 +181,7 @@ test('BRO-7505: changedSinceRebuildScan sees a post-scan rewrite whatever field 
   assert.equal(changedSinceRebuildScan(meteor, '2026-11-25T07:00:00Z', now), true);
   assert.equal(changedSinceRebuildScan({ contentVerification: { someFutureWriterAt: '2026-11-25T07:02:59Z' } }, '2026-11-25T07:00:00Z', now), true);
   // Unchanged since the scan: still a real gap.
-  assert.equal(changedSinceRebuildScan(mermaid, '2026-11-24T21:00:00Z', now), false);
+  assert.equal(changedSinceRebuildScan(mermaid, '2026-11-25T03:00:00Z', now), false);
   // A date-only value (publishDate) is not a change stamp.
   assert.equal(changedSinceRebuildScan({ publishDate: '2026-11-30' }, '2026-11-24T21:00:00Z', now), false);
   // A stamp in the future (a scheduled retry) cannot hold the exemption open.
@@ -194,6 +195,24 @@ test('BRO-7505: changedSinceRebuildScan sees a post-scan rewrite whatever field 
   assert.equal(changedSinceRebuildScan({ wrongShowRetryAt: '2026-11-25T12:00:00Z', serpRetryAfter: '2026-11-25T12:00:00Z' }, scan, now), false);
   // Text that merely starts with a datetime inside fullText-like prose does not match mid-string.
   assert.equal(changedSinceRebuildScan({ fullText: 'Reviewed 2026-11-25T08:00:00Z by ...' }, '2026-11-25T07:00:00Z', now), false);
+});
+
+// 2026-12-26 falsettos-off-west-end-2019/times-uk--dominic-maxwell.json: stamped 03:24, pushed 03:37, and a roundup
+// merge pushed a usable excerpt at 03:48 with no new stamp. No stamp was later than the scan, so the lag read as a gap.
+test('BRO-7505: a file stamped just before the scan is push lag, an older one is a real gap', () => {
+  const { changedSinceRebuildScan } = require('../../scripts/backfill-missing-pullquotes.js');
+  const now = Date.parse('2026-12-26T04:34:00Z');
+  const falsettos = { firstSeenAt: '2026-12-26T03:24:00.578Z', bwwExcerpt: 'x', sources: ['show-score-playwright', 'bww-roundup'] };
+  assert.equal(changedSinceRebuildScan(falsettos, '2026-12-26T03:57:43.644Z', now), true);
+  // The window closes: a gap that is still there two hours on turns the check red.
+  assert.equal(changedSinceRebuildScan(falsettos, '2026-12-26T05:24:00Z', now), false);
+});
+
+// Rewriting an existing file is invisible to the check above unless the writer stamps it.
+test('BRO-7505: both roundup merges in gather-reviews stamp the file they rewrite', () => {
+  const src = fs.readFileSync(new URL('../../scripts/gather-reviews.js', import.meta.url), 'utf8');
+  assert.match(src, /data\.bwwExcerpt = [^\n]+\n\s*data\.roundupExcerptAddedAt = new Date/);
+  assert.match(src, /data\.lboRoundupExcerpt = [^\n]+\n\s*data\.roundupExcerptAddedAt = new Date/);
 });
 
 // BRO-7127: garbageFullText quarantined as another show's article is never recovered into fullText.

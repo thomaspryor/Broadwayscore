@@ -109,7 +109,9 @@ function shaLookbackStartFor(lib, auditDay, prefixes) {
   const days = prefixes.map((p) => commitDay(p));
   let shallow = false;
   try { shallow = git(['rev-parse', '--is-shallow-repository']).trim() === 'true'; } catch { /* not a git repo: readCommits fails loudly */ }
-  if (shallow && prefixes.some((p) => !local(p))) {
+  // LANDED_PROOF_NO_DEEPEN=1 (the CLI smoke test): a made-up sha is never in history, and fetching weeks of it on a
+  // shallow CI checkout ran past the test's time cap, which read as a product failure (BRO-8432).
+  if (shallow && process.env.LANDED_PROOF_NO_DEEPEN !== '1' && prefixes.some((p) => !local(p))) {
     // A sha whose day nobody could tell (no API) may be as old as the cap: fetch that far rather than the 14-day floor.
     const since = lib.dayMinus(days.some((d) => !d) ? lib.shaLookbackStart(auditDay, [], { minDays: 60 }) : lib.shaLookbackStart(auditDay, days), 2);
     console.error(`[landed-proof] shallow clone: fetching main's history since ${since} (blobless) to find ${prefixes.filter((p) => !local(p)).join(', ')}`);

@@ -6143,6 +6143,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
 
           if (!data.bwwExcerpt) {
             data.bwwExcerpt = bwwReview.bwwExcerpt;
+            data.roundupExcerptAddedAt = new Date().toISOString(); // BRO-7505: an unstamped rewrite reads as a wiring gap
             data.bwwRoundupUrl = bwwReview.bwwRoundupUrl;
             if (bwwReview.bwwThumb) data.bwwThumb = bwwReview.bwwThumb;
             if (!data.sources) data.sources = [];
@@ -6234,6 +6235,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
 
           if (!data.lboRoundupExcerpt) {
             data.lboRoundupExcerpt = lboReview.excerpt;
+            data.roundupExcerptAddedAt = new Date().toISOString(); // BRO-7505: an unstamped rewrite reads as a wiring gap
             if (lboReview.score !== null && lboReview.score !== undefined && !data.originalScore && !data.aggregatorStars) {
               data.aggregatorStars = lboReview.score;
               data.scoreSource = 'lbo-star-rating';

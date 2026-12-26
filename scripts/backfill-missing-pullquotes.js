@@ -101,6 +101,11 @@ function recoverableQuote(data, showTitle, showStatus, exclusion) {
 const ISO_DATETIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const NON_CHANGE_KEY_RE = /checked|retry|attempt|rejected|asked|queued|after$|publi(?:sh|cation)date/i;
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
+// A stamp shortly BEFORE the scan is still lag. The gather job stamps a file, then pushes it 10+ minutes later, and a
+// roundup merge can add an excerpt to that file after the scan without a new stamp (falsettos-off-west-end-2019 /
+// times-uk, 2026-12-26: stamped 03:24, pushed 03:37, excerpt pushed 03:48, red until the 04:28 scan). A real wiring gap
+// outlives this window, so it still turns red, 90 minutes later.
+const PUSH_LAG_MS = 90 * 60 * 1000;
 
 function latestFileStamp(data, nowMs) {
   let latest = -Infinity;
@@ -121,15 +126,16 @@ function latestFileStamp(data, nowMs) {
 }
 
 /**
- * True when this review-texts file changed after the rebuild that produced
- * reviews.json scanned review-texts (`_meta.reviewTextsScannedAt`). A missing
+ * True when this review-texts file changed after (or up to PUSH_LAG_MS before)
+ * the rebuild that produced reviews.json scanned review-texts
+ * (`_meta.reviewTextsScannedAt`). A missing
  * or unparseable scan time returns false, so the check never goes quiet on a
  * reviews.json that lacks the stamp.
  */
 function changedSinceRebuildScan(data, reviewTextsScannedAt, nowMs = Date.now()) {
   const scanned = Date.parse(reviewTextsScannedAt || '');
   if (!data || !Number.isFinite(scanned)) return false;
-  return latestFileStamp(data, nowMs) > scanned;
+  return latestFileStamp(data, nowMs) > scanned - PUSH_LAG_MS;
 }
 
 function main() {
