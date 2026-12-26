@@ -54,7 +54,7 @@ const { findSiblingProductionCastMismatch } = require('./sibling-production-cast
 const { findSameTitleSiblingMismatch } = require('./same-title-sibling-guard'); // BRO-9342
 const { printedBylineOverride } = require('./byline-from-text');
 const { isStaleScoreInput, markRescoreNeeded } = require('./rescore-flagging');
-const { capturePublishedStar } = require('./published-star-capture');
+const { captureStarFromTextOrPage, capturePublishedStar } = require('./published-star-capture');
 const { isHumanClearedWrongProduction: _isHumanClearedWrongProduction, neutralizeStaleFlagsOnBodyReplacement } = require('./stale-flag-neutralization');
 const { detectRoundupDigest, detectPullQuoteCompilation } = require('./roundup-digest');
 const { isBroadwayUrl, isLondonMarket } = require('./venue-classification');
@@ -1845,8 +1845,8 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     newReview.contentTier = tierResult.contentTier;
   }
 
-  // BRO-4486: a star printed in the text anchors the first scoring.
-  capturePublishedStar(newReview, { show: _getShowById(showId) || undefined, filePath: filepath });
+  // BRO-4486: a star printed in the text anchors the first scoring. BRO-10032: or on the page itself.
+  captureStarFromTextOrPage(newReview, input.html, { show: _getShowById(showId) || undefined, filePath: filepath, sectionOfPage: input.sectionOfPage === true });
 
   // Immutable creation clock — stamped here so it lands in the written JSON.
   stampFirstSeen(newReview);
@@ -2630,6 +2630,11 @@ function _mergeIntoExisting(filepath, existing, ctx) {
       changed = true;
     }
   }
+
+  // BRO-10032: the caller's page can print the star only as images, which no text read sees. Outside the
+  // body-changed block above: a same-text refetch still brings the page. Only this record's own page counts.
+  if (input.html && _sameUrl()
+      && captureStarFromTextOrPage(existing, input.html, { show: _getShowById(showId) || undefined, filePath: filepath, sectionOfPage: input.sectionOfPage === true })) changed = true;
 
   // A same-body refetch still needs to persist newly observed wall evidence.
   if (require('./paywall-detector').stampSubscriberPaywall(existing, input.html, input.url, fields.fullText)) changed = true;

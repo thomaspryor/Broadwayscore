@@ -277,6 +277,7 @@ function processRecoveredText(candidate, rawText, labels, opts = {}) {
     headline: opts.headline || null,
     // BRO-9312: the logged-in page prints the review's date; without it the text landed undated.
     pageDate: pagePublishDate(opts.html, candidate.url),
+    pageHtml: opts.html || null, // BRO-10032: its printed star
     // The browser fetched candidate.url: refuse if another writer moved the
     // record's url meanwhile, so old-page text never lands under a new url.
     expectUrl: candidate.url || null,

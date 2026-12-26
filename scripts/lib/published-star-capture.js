@@ -41,13 +41,10 @@ function hasRealExtractor(outletId) {
 }
 
 /**
- * @param {object} data - review-text record
- * @param {object} [ctx]
- * @param {object} [ctx.show] - { title } from shows.json; data.showTitle is often empty
- * @param {string} [ctx.filePath] - forwarded to the inclusion gate's path checks
- * @returns {{ originalScore: string, originalScoreSource: string, originalScoreNormalized: number } | null}
+ * May a star read off this review's own text or page be stored on it? Shared by both readers below.
+ * @returns {{show: object|undefined, outletId: string}|null}
  */
-function findPublishedStarInText(data, ctx = {}) {
+function starCaptureTarget(data, ctx = {}) {
   if (!data || typeof data !== 'object') return null;
   if (data.originalScore != null && String(data.originalScore).trim() !== '') return null;
   // A cleared rating was a deliberate verdict (FP extraction, wrong element);
@@ -62,8 +59,21 @@ function findPublishedStarInText(data, ctx = {}) {
   // John Gabriel Borkman's ★★★). Only text the rebuild would use counts.
   const show = ctx.show || (data.showTitle ? { title: data.showTitle } : undefined);
   if (!isIncludable(data, show, ctx.filePath)) return null;
-  const outletId = data.outletId;
-  if (!outletId) return null;
+  if (!data.outletId) return null;
+  return { show, outletId: data.outletId };
+}
+
+/**
+ * @param {object} data - review-text record
+ * @param {object} [ctx]
+ * @param {object} [ctx.show] - { title } from shows.json; data.showTitle is often empty
+ * @param {string} [ctx.filePath] - forwarded to the inclusion gate's path checks
+ * @returns {{ originalScore: string, originalScoreSource: string, originalScoreNormalized: number } | null}
+ */
+function findPublishedStarInText(data, ctx = {}) {
+  const target = starCaptureTarget(data, ctx);
+  if (!target) return null;
+  const { show, outletId } = target;
   const text = typeof data.fullText === 'string' ? data.fullText : '';
   if (text.length < MIN_TEXT_LENGTH) return null;
   // A star-emoji verdict under the headline ("⭐⭐⭐⭐") is deliberate at any outlet, so it is read
@@ -107,4 +117,65 @@ function capturePublishedStar(data, ctx) {
   return true;
 }
 
-module.exports = { findPublishedStarInText, capturePublishedStar };
+/**
+ * BRO-10032: a star many outlets print only as page images or icons (WhatsOnStage, Time Out London,
+ * The Stage) never reaches the extracted text, so a writer that saved the text alone left the review
+ * scored from words only: Hamilton UK tour's 5/5 showed as 79. Every writer that still holds the
+ * fetched page passes it here. The caller must know `html` is this review's own page.
+ *
+ * @param {object} data - review-text record
+ * @param {string|null|undefined} html - the page the text came from
+ * @param {{show?: {title: string}, filePath?: string, sectionOfPage?: boolean}} [ctx] sectionOfPage: the
+ *   stored text is one show's section of this page (writers that isolate without stamping the record)
+ * @returns {{originalScore: string, normalizedScore: number, source: string}|null}
+ */
+function findPublishedStarInPage(data, html, ctx = {}) {
+  if (!html || typeof html !== 'string') return null;
+  const target = starCaptureTarget(data, ctx);
+  if (!target) return null;
+  // One section of a multi-show page: the page's star may be another show's.
+  if (ctx.sectionOfPage || require('./gap-acceptance').sectionRecordKind(data)) return null;
+  // The extractors read the whole page, so its headline or article must name this show, not just a sidebar.
+  const title = target.show && target.show.title;
+  const { pageMentionsShowTitle, pageIsAboutShow } = require('./submission-show-match');
+  if (!title || !pageMentionsShowTitle(html, title) || !pageIsAboutShow(html, data.fullText, title)) return null;
+  let found;
+  try {
+    found = require('./ingest-html-score').recoverScoreFromHtml(html, data.fullText || '', target.outletId, title);
+  } catch {
+    return null;
+  }
+  if (!found || AGGREGATOR_SCORE_SOURCES.has(found.source)) return null;
+  const n = found.normalizedScore;
+  if (!Number.isFinite(n) || n < 1 || n > 100) return null;
+  return found;
+}
+
+/**
+ * Mutates `data` when its text or its own page prints a star. Returns true when it changed.
+ */
+function captureStarFromTextOrPage(data, html, ctx) {
+  let found;
+  try {
+    if (capturePublishedStar(data, ctx)) return true;
+    found = findPublishedStarInPage(data, html, ctx);
+  } catch (e) {
+    // The star is an extra: failing to read one must never cost the caller the review text it is saving.
+    console.warn(`  ⚠ star not read for ${(ctx && ctx.filePath) || data.outletId}: ${e.message}`);
+    return false;
+  }
+  if (!found) return false;
+  const { field } = require('./score-routing').setExtractedScore(data, {
+    value: found.originalScore, normalizedValue: found.normalizedScore, source: found.source,
+  });
+  if (field !== 'originalScore') return false;
+  data.scoreExtractedFrom = 'scraped-html';
+  data.scoreRecoveredAt = new Date().toISOString();
+  return true;
+}
+
+/** Every field captureStarFromTextOrPage may set, for a writer that has to undo a write. */
+const STAR_CAPTURE_FIELDS = Object.freeze(['originalScore', 'originalScoreNormalized', 'originalScoreSource',
+  'originalScoreCapturedFrom', 'scoreExtractedFrom', 'scoreRecoveredAt']);
+
+module.exports = { findPublishedStarInText, capturePublishedStar, findPublishedStarInPage, captureStarFromTextOrPage, STAR_CAPTURE_FIELDS };

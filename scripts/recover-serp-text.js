@@ -263,6 +263,7 @@ async function processRecovered(candidate, text, html, newUrl, method) {
     rawText: text,
     url,
     pageDate: require('./lib/gap-acceptance').pagePublishDate(html, url), // BRO-9312
+    pageHtml: html || null, // BRO-10032: its printed star
     // The record must still carry the url this candidate was built from; a
     // concurrent writer that moved it wins and this recovery is refused.
     expectUrl: candidate.url || null,
@@ -278,6 +279,7 @@ async function processRecovered(candidate, text, html, newUrl, method) {
       } catch { /* score is optional */ }
       if (!scoreResult) return null;
       return (data) => {
+        if (data.originalScore && (data.scoreExtractedFrom === 'scraped-html' || data.originalScoreCapturedFrom)) return; // the printed star wins
         const { field } = setExtractedScore(data, {
           value: scoreResult.originalScore,
           normalizedValue: scoreResult.normalizedScore,

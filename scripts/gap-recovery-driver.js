@@ -994,7 +994,7 @@ async function runLive({ dir, cands, rows, ledgerPath, serpKeys, gui, runGates =
       const r = await recoverReviewTextVerified({
         filePath: c.filePath, rawText: got.rawText, url: got.url, expectUrl: c.url || null,
         headline: require('./lib/gap-acceptance').pageHeadline(got.html), pageDate: require('./lib/gap-acceptance').pagePublishDate(got.html, got.url || c.url), pageByline: require('./lib/gap-acceptance').pageByline(got.html, c.outletId),
-        via: got.via || null,
+        via: got.via || null, pageHtml: got.html || null,
         labels, tracker, ctxOpts: { reviewTextsDir: dir }, show: c.show,
       });
       if (!r.ok) {

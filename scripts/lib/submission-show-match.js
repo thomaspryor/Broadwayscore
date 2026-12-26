@@ -139,6 +139,18 @@ function pageMentionsShowTitle(html, title) {
   return Boolean(main) && main !== full && specificEnough(main) && wordContains(page, main);
 }
 
+/**
+ * True when the page is about this show: its headline, page title or the article text names it. A name that
+ * appears only in a sidebar or "related" list does not count, because the page's star is then another show's
+ * (BRO-10032). Pure.
+ */
+function pageIsAboutShow(html, articleText, title) {
+  const heads = String(html || '').match(/<title\b[^>]*>[^<]*|<h1\b[\s\S]*?<\/h1>|<meta\b[^>]*og:title[^>]*>/gi) || [];
+  // The og:title value sits in an attribute, which the tag strip would drop.
+  const head = heads.map((h) => (/^<meta/i.test(h) ? (h.match(/content=(["'])([\s\S]*?)\1/i) || [])[2] || '' : `${h} `)).join(' | ');
+  return pageMentionsShowTitle(head, title) || pageMentionsShowTitle(articleText, title);
+}
+
 // Deliberately NOT normalizeTitle(): that drops a leading "The" and
 // parenthesized text, so "The Audience" became "audience" and matched any
 // page saying "its audience" (Codex review). Keep every word; only fold
@@ -149,4 +161,4 @@ function strictNorm(s) {
     .replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-module.exports = { findMatchingShows, pageMentionsShowTitle, preferProductionByDate, reviewDateFitsShow };
+module.exports = { findMatchingShows, pageMentionsShowTitle, pageIsAboutShow, preferProductionByDate, reviewDateFitsShow };

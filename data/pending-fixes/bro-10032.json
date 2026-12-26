@@ -1,0 +1,108 @@
+{
+  "issueNumber": "bro-10032",
+  "planId": "a47fae63-10ff-451c-a015-f412d9457c17",
+  "status": "pending",
+  "createdAt": "2026-12-27T00:02:21.792Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Store the star rating printed on ten review pages (BRO-10032)",
+    "steps": [
+      "hamilton-uk-tour-regional-2023/whatsonstage--matt-barton.json: originalScore",
+      "the-little-mermaid-bristol-old-vic-regional-2025/whatsonstage--kris-hallett.json: originalScore",
+      "othello-west-end-2022/whatsonstage--sarah-crompton.json: originalScore",
+      "everybodys-talking-about-jamie-west-end-2017/whatsonstage--daisy-bowie-sell.json: originalScore",
+      "monty-pythons-spamalot-west-end-2012/whatsonstage--michael-coveney.json: originalScore",
+      "my-brilliant-friend-part-1-part-2-west-end-2019/whatsonstage--sarah-crompton.json: originalScore",
+      "ruthless-the-musical-west-end-2018/whatsonstage--daisy-bowie-sell.json: originalScore",
+      "killing-the-cat-off-west-end-2023/all-that-dazzles-uk--daz-gale.json: originalScore",
+      "affluenza-off-west-end-2026/all-that-dazzles-uk--all-that-dazzles.json: originalScore",
+      "opening-night-west-end-2024/all-that-dazzles-uk--all-that-dazzles.json: originalScore"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-uk-tour-regional-2023/whatsonstage--matt-barton.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "5/5 stars",
+        "description": "hamilton-uk-tour-regional-2023/whatsonstage--matt-barton.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-little-mermaid-bristol-old-vic-regional-2025/whatsonstage--kris-hallett.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "3/5 stars",
+        "description": "the-little-mermaid-bristol-old-vic-regional-2025/whatsonstage--kris-hallett.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "othello-west-end-2022/whatsonstage--sarah-crompton.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "5/5 stars",
+        "description": "othello-west-end-2022/whatsonstage--sarah-crompton.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "everybodys-talking-about-jamie-west-end-2017/whatsonstage--daisy-bowie-sell.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "5/5 stars",
+        "description": "everybodys-talking-about-jamie-west-end-2017/whatsonstage--daisy-bowie-sell.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "monty-pythons-spamalot-west-end-2012/whatsonstage--michael-coveney.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "3/5 stars",
+        "description": "monty-pythons-spamalot-west-end-2012/whatsonstage--michael-coveney.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "my-brilliant-friend-part-1-part-2-west-end-2019/whatsonstage--sarah-crompton.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "3/5 stars",
+        "description": "my-brilliant-friend-part-1-part-2-west-end-2019/whatsonstage--sarah-crompton.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ruthless-the-musical-west-end-2018/whatsonstage--daisy-bowie-sell.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "3/5 stars",
+        "description": "ruthless-the-musical-west-end-2018/whatsonstage--daisy-bowie-sell.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "killing-the-cat-off-west-end-2023/all-that-dazzles-uk--daz-gale.json",
+        "field": "originalScore",
+        "oldValue": "5/5",
+        "newValue": "1/5 stars",
+        "description": "killing-the-cat-off-west-end-2023/all-that-dazzles-uk--daz-gale.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "affluenza-off-west-end-2026/all-that-dazzles-uk--all-that-dazzles.json",
+        "field": "originalScore",
+        "oldValue": "3/5",
+        "newValue": "2/5 stars",
+        "description": "affluenza-off-west-end-2026/all-that-dazzles-uk--all-that-dazzles.json: originalScore"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "opening-night-west-end-2024/all-that-dazzles-uk--all-that-dazzles.json",
+        "field": "originalScore",
+        "oldValue": null,
+        "newValue": "1/5 stars",
+        "description": "opening-night-west-end-2024/all-that-dazzles-uk--all-that-dazzles.json: originalScore"
+      }
+    ]
+  }
+}

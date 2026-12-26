@@ -1301,6 +1301,7 @@ async function recoverAndRecord(candidate, text, html, archiveData) {
 async function processRecoveredText(candidate, text, html, archiveData) {
   delete candidate._notAnUpgrade; // per copy: a later snapshot may be the fuller one
   // Clean the text
+  let sectionOfPage = false; // the text kept is one section of the archived page
   let cleanedText = cleanText(text);
   cleanedText = stripTrailingJunk(cleanedText, candidate.outletId);
   // Multi-show posts: isolate before the length/upgrade guards below.
@@ -1308,6 +1309,7 @@ async function processRecoveredText(candidate, text, html, archiveData) {
     const iso = isolateMultiShowSectionForShowId(candidate.url, cleanedText, candidate.showId);
     if (iso.action === 'refuse') { console.log('    Multi-show post: no unique section for this show, skip'); return false; }
     cleanedText = iso.text;
+    sectionOfPage = iso.action === 'isolated';
   }
 
   if (cleanedText.length < CONFIG.minTextLength) {
@@ -1451,8 +1453,15 @@ async function processRecoveredText(candidate, text, html, archiveData) {
     return false;
   }
 
+  // BRO-10032: the star the text or the archived page itself prints. The LLM reader below never saw
+  // image stars (Guardian, The Stage, WhatsOnStage recoveries were scored without them).
+  const starCaptured = require('./lib/published-star-capture').captureStarFromTextOrPage(data, html, {
+    show: showMetaFor(candidate.showId) || undefined, filePath: candidate.filePath, sectionOfPage,
+  });
+  if (starCaptured) console.log(`    Found printed rating: ${data.originalScore} (${data.originalScoreNormalized}/100)`);
+
   // Score extraction from recovered HTML via LLM
-  if (html || cleanedText) {
+  if (!starCaptured && (html || cleanedText)) {
     try {
       const scoreResult = await extractExplicitScore({
         text: cleanedText || '',
