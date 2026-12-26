@@ -13540,26 +13540,23 @@
       "resolveReason": "audit-tour-pages: no longer reported"
     },
     "tour-page-audit:poster-missing": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "National tour pages show wrong information: 8 page problem(s) (poster-missing)",
+      "title": "National tour pages show wrong information: 1 page problem(s) (poster-missing)",
       "firstSeen": "2026-10-08T18:00:17.152Z",
-      "incidentOpenedAt": "2026-10-08T18:00:17.152Z",
-      "lastSeen": "2026-10-17T14:21:14.570Z",
-      "lastNotifiedAt": "2026-10-16T15:28:48.438Z",
+      "incidentOpenedAt": "2026-12-26T16:58:05.850Z",
+      "lastSeen": "2026-12-26T16:58:05.850Z",
+      "lastNotifiedAt": "2026-12-26T16:58:05.850Z",
       "lastSurfacedAt": null,
-      "notifyCount": 2,
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-5491",
+      "linearIdentifier": "BRO-10009",
       "dispatch": {
-        "requestedAt": "2026-10-16T15:28:48.438Z",
+        "requestedAt": "2026-12-26T16:58:05.850Z",
         "mode": "dispatch-at-filing",
-        "runId": "38923703242",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/38923703242"
-      },
-      "silentRefires": 1,
-      "resolvedAt": "2026-10-18T10:17:51.184Z",
-      "resolveReason": "audit-tour-pages: no longer reported"
+        "runId": "51978450349",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51978450349"
+      }
     },
     "tour-page-audit:schedule-orphan": {
       "status": "resolved",
