@@ -65905,13 +65905,13 @@
       "title": "Test red on main: no truncated critic name is left unmapped in reviews.json [testCodeFailure]",
       "firstSeen": "2026-12-26T12:52:33.097Z",
       "incidentOpenedAt": "2026-12-26T12:52:33.097Z",
-      "lastSeen": "2026-12-26T15:06:25.443Z",
+      "lastSeen": "2026-12-26T15:29:36.708Z",
       "lastNotifiedAt": "2026-12-26T12:52:33.097Z",
       "lastSurfacedAt": "2026-12-26T12:52:33.097Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "live-data-test:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json": {
       "status": "open",
@@ -65949,13 +65949,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-26T15:06:25.367Z",
+      "lastSeen": "2026-12-26T15:29:36.661Z",
       "lastNotifiedAt": "2026-12-26T14:15:14.993Z",
       "lastSurfacedAt": "2026-12-26T14:15:14.993Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65963,13 +65963,26 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-26T15:06:25.408Z",
+      "lastSeen": "2026-12-26T15:29:36.687Z",
       "lastNotifiedAt": "2026-12-26T14:15:15.037Z",
       "lastSurfacedAt": "2026-12-26T14:15:15.037Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
+    },
+    "land:land/bro-9914-continuations": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-9914-continuations",
+      "firstSeen": "2026-12-26T15:29:36.405Z",
+      "incidentOpenedAt": "2026-12-26T15:29:36.405Z",
+      "lastSeen": "2026-12-26T15:29:36.405Z",
+      "lastNotifiedAt": "2026-12-26T15:29:36.405Z",
+      "lastSurfacedAt": "2026-12-26T15:29:36.405Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
