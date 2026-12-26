@@ -1,32 +1,43 @@
 {
-  "updatedAt": "2026-12-26T15:28:24.359Z",
-  "processed": 83,
-  "failed": 42,
-  "successRate": "66.4%",
+  "updatedAt": "2026-12-26T15:25:31.173Z",
+  "processed": 90,
+  "failed": 40,
+  "successRate": "69.2%",
   "tierBreakdown": {
-    "playwright": 67,
-    "amp": 0,
+    "playwright": 76,
+    "amp": 1,
     "browserbase": 4,
-    "directCookies": 1,
-    "scrapingdog": 9,
+    "directCookies": 0,
+    "scrapingdog": 2,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 0,
-    "archive": 2
+    "brightdata": 6,
+    "archiveToday": 5,
+    "archive": 1
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2026-12-26T15:23:45.756Z",
+      "t": "2026-12-26T14:20:59.910Z",
       "event": "bb-session",
-      "session": "6109a1d3",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+      "session": "549f3120",
+      "url": "https://www.express.co.uk/entertainment/theatre/1763552/the-secret-life-of-bees-"
     },
     {
-      "t": "2026-12-26T15:28:11.138Z",
+      "t": "2026-12-26T14:33:09.486Z",
       "event": "bb-session",
-      "session": "11420c2c",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+      "session": "6f9f3e37",
+      "url": "https://www.express.co.uk/entertainment/theatre/1812731/private-lives-noel-cowar"
+    },
+    {
+      "t": "2026-12-26T14:41:16.648Z",
+      "event": "bb-session",
+      "session": "b7ac3eb4",
+      "url": "https://www.nytimes.com/2023/04/04/theater/berlusconi-a-new-musical-review.html"
+    },
+    {
+      "t": "2026-12-26T14:41:16.947Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
