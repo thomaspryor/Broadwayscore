@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-7976-t1226b",
   "planId": "144c2416-fd2b-4048-a3b8-d3fc88618973",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T14:02:16.985Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: anything-goes-regional-2026.officialUrl"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T14:15:18.698Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for anything-goes-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
