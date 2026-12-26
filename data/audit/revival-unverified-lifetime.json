@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-25T09:01:22.741Z",
-  "scanned": 5326,
-  "showsWithViolations": 10,
-  "totalViolations": 10,
+  "updatedAt": "2026-12-26T08:40:07.834Z",
+  "scanned": 5534,
+  "showsWithViolations": 11,
+  "totalViolations": 11,
   "newSinceLastRun": 1,
   "newViolationKeys": [
-    "a-clockwork-orange-a-play-with-music-regional-2026"
+    "the-lives-of-others-west-end-2026"
   ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
@@ -16,6 +16,7 @@
   "violationKeys": [
     "book-of-mormon-2011",
     "galileo-2026",
+    "the-lives-of-others-west-end-2026",
     "matthew-bournes-cinderella-off-west-end-2026",
     "annie-regional-2026-drury-lane-oakbrook",
     "a-midsummer-nights-dream-jentes-regional-2026",
@@ -47,6 +48,18 @@
         {
           "titleMatch": false,
           "mentionCount": 7
+        }
+      ]
+    },
+    {
+      "showId": "the-lives-of-others-west-end-2026",
+      "title": "The Lives of Others",
+      "openingDate": "2026-10-29",
+      "message": "the-lives-of-others-west-end-2026 review text mentions \"revival\" 6x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 6
         }
       ]
     },
