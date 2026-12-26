@@ -2078,7 +2078,7 @@ function firingThroughput(comments) {
  *  - 2+ cards crashed mid-card, at least as many as landed (disk-stopped runs excluded: lane alarm) -> warn
  * -> { status: 'pass'|'warn'|'error', message }
  */
-function runnerHealth(comments, nowMs, { windowMs = 24 * 3600_000 } = {}) {
+function runnerHealth(comments, nowMs, { windowMs = 24 * 3600_000, shared = false } = {}) {
   const recent = (Array.isArray(comments) ? comments : [])
     .filter((c) => c && /^## Codex runner \d{4}-\d{2}-\d{2}:/.test(String(c.body || ''))
       && Number.isFinite(Date.parse(c.createdAt)) && Date.parse(c.createdAt) <= nowMs && nowMs - Date.parse(c.createdAt) <= windowMs);
@@ -2101,10 +2101,10 @@ function runnerHealth(comments, nowMs, { windowMs = 24 * 3600_000 } = {}) {
     const ms = Date.parse(c.createdAt);
     if (runStoppedForDisk(f.stop) && laneOfSummary(c.body, ms) === 'cloud' && nowMs - ms <= DISK_ALARM_WINDOW_MS) diskCrashed += f.crashed; else crashed += f.crashed;
     checkUsd += f.checkUsd;
-    if (/lock/i.test(f.stop)) lockStops.push(String(c.createdAt).slice(0, 16));
+    if (/lock/i.test(f.stop)) lockStops.push(shared ? new Date(ms).toISOString().slice(0, 16) : String(c.createdAt).slice(0, 16));
   }
   // The Claude spend the Codex lane costs (its check), per card it landed (BRO-5384 savings line).
-  const spend = `, Claude check $${checkUsd.toFixed(2)}${landed ? ` ($${(checkUsd / landed).toFixed(2)} per landed card)` : ''}`;
+  const spend = shared ? '' : `, Claude check $${checkUsd.toFixed(2)}${landed ? ` ($${(checkUsd / landed).toFixed(2)} per landed card)` : ''}`;
   const facts = `${recent.length} run(s), ${landed} card(s) landed, ${crashed} crashed mid-card${diskCrashed ? ` (${diskCrashed} more on runs that stopped for disk: the lane alarm's disk-low)` : ''}${spend} in the last 24h`;
   if (lockStops.length) return { status: 'error', message: `Codex runner stopped on its run lock (${lockStops.join(', ')}): ${facts}.` };
   if (!landed) return { status: 'error', message: `Codex runner landed nothing: ${facts}.` };

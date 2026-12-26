@@ -1097,6 +1097,8 @@ jobs:
       # continue-on-error: a crash here must not block the snapshot commits;
       # a stuck producer shows as stale.
       # hygiene-run-budget-ok: local file reads only, no network loop.
+      # BRO-9992: at the three financial checks, keep both output streams
+      # private. bash enables pipefail. If both fail, keep the producer status.
       - name: Spend guard audit
         if: always()
         continue-on-error: true
@@ -1105,7 +1107,12 @@ jobs:
           BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-        run: node scripts/guard-audit.js
+        shell: bash
+        run: |
+          node scripts/guard-audit.js 2>&1 | node scripts/lib/shared-spend-log.js guards || {
+            codes=("${PIPESTATUS[@]}")
+            exit "$(( codes[0] ? codes[0] : codes[1] ))"
+          }
 
       # BRO-7780: once a month (the 3rd), read each tier-1/2 outlet's byline fixture page live
       # with the shared byline reader; an outlet whose page no longer names the expected critic
@@ -1163,7 +1170,12 @@ jobs:
           # BRO-8330: read-only /usage meter (0 credits). Stays live while SCRAPINGBEE_API_KEY is
           # blanked, so the trial can prove the ledger is near 0.
           SCRAPINGBEE_USAGE_KEY: ${{ secrets.SCRAPINGBEE_API_KEY }}
-        run: node scripts/check-provider-spend.js
+        shell: bash
+        run: |
+          node scripts/check-provider-spend.js 2>&1 | node scripts/lib/shared-spend-log.js providers || {
+            codes=("${PIPESTATUS[@]}")
+            exit "$(( codes[0] ? codes[0] : codes[1] ))"
+          }
 
       # BRO-3317: the write above (fs.writeFileSync in check-provider-spend.js)
       # lands in the working tree UNCOMMITTED. Every later commit checkpoint
@@ -2364,7 +2376,12 @@ jobs:
       # in the first week of the month. Observation only (exit 0).
       - name: Reconcile LLM spend ledger vs receipts
         continue-on-error: true
-        run: node scripts/reconcile-llm-spend.js
+        shell: bash
+        run: |
+          node scripts/reconcile-llm-spend.js 2>&1 | node scripts/lib/shared-spend-log.js invoices || {
+            codes=("${PIPESTATUS[@]}")
+            exit "$(( codes[0] ? codes[0] : codes[1] ))"
+          }
 
       # BRO-7521: persist this job's LLM usage rows (data/audit/gemini-usage-ledger.jsonl)
       - name: Commit LLM usage ledger

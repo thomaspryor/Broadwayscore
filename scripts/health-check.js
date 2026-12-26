@@ -3039,15 +3039,17 @@ async function checkAlertRouterDeadman(isCI) {
 // Rules live in scripts/lib/codex-runner.js runnerHealth (unit-tested); this is the I/O.
 async function checkCodexRunner() {
   const NAME = 'Codex runner: landing cards';
+  // The health history and Actions console are both public (BRO-9992).
+  const shared = Boolean(process.env.GITHUB_ACTIONS || process.env.CI);
   if (!process.env.LINEAR_API_KEY) return [{ name: NAME, status: 'warn', message: 'Skipped: no LINEAR_API_KEY to read the runner summaries' }];
   try {
     // BRO-9058: the runner's log card rotates (Linear caps a card at 2000 comments), so read by title, windowed, never one fixed card.
     const { graphql } = require('./lib/linear-client.js');
     const comments = await require('./lib/codex-runner-card.js').readRunnerComments(graphql, { sinceIso: new Date(Date.now() - 3 * 86400_000).toISOString() });
-    const row = require('./lib/codex-runner.js').runnerHealth(comments, Date.now());
+    const row = require('./lib/codex-runner.js').runnerHealth(comments, Date.now(), { shared });
     return [{ name: NAME, ...row, ...(row.status !== 'pass' && { hint: 'Read the newest "## Codex runner" summaries on the newest "Codex runner log" card (a post that failed is in the run log: "RUN SUMMARY NOT POSTED") and the run log in that firing\'s Board workers session (the lock body names it: node scripts/codex/daily-runner.js --lock-status).' }) }];
   } catch (err) {
-    return [{ name: NAME, status: 'warn', message: `Could not read the runner summaries: ${err.message}` }];
+    return [{ name: NAME, status: 'warn', message: shared ? 'Could not read the runner summaries.' : `Could not read the runner summaries: ${err.message}` }];
   }
 }
 
@@ -4136,7 +4138,7 @@ function checkDeployFreshness() {
 
 // --- Category J: API Credits ---
 
-function checkAPICredits() {
+function checkAPICredits({ shared = false } = {}) {
   const apiKey = process.env.SCRAPINGBEE_API_KEY;
   const results = [];
 
@@ -4177,6 +4179,7 @@ function checkAPICredits() {
       const remainingK = Math.round(remaining / 1000);
 
       // Project exhaustion date from burn rate
+      let projected = false;
       let exhaustionMsg = '';
       if (usage.renewalAt && usage.used > 0) {
         const renewalDate = new Date(usage.renewalAt);
@@ -4197,6 +4200,7 @@ function checkAPICredits() {
           const daysUntilExhaustion = remaining / dailyBurnRate;
           exhaustionMsg = ` · ${Math.round(dailyBurnRate / 1000)}k/day burn · `;
           if (daysUntilExhaustion < daysUntilRenewal) {
+            projected = true;
             exhaustionMsg += `exhausts in ~${Math.round(daysUntilExhaustion)}d (renews ${renewalStr})`;
           } else {
             exhaustionMsg += `lasts until renewal ${renewalStr}`;
@@ -4204,24 +4208,28 @@ function checkAPICredits() {
         }
       }
 
+      const usageMessage = shared
+        ? remaining <= 0 ? 'Credits exhausted.' : projected ? 'Credits may run out before renewal.'
+          : pctRemaining <= 15 ? 'Credits low.' : 'Credit check passed.'
+        : `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}`;
       // BRO-7568: under the ride-out policy a low or empty pack is an acknowledged
       // warning, never "upgrade plan" (digest-autofix skips acknowledged rows).
       if (pctRemaining <= 15 && isScrapingBeeRideOut()) {
-        return { name: 'Credits: ScrapingBee', status: 'warn', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg} — acknowledged: ScrapingBee is a fallback; ride out until renewal (owner rule 2026-08-03) [${scrapingBeeAckTag()}]` };
+        return { name: 'Credits: ScrapingBee', status: 'warn', message: `${usageMessage} — acknowledged: ${shared ? 'Fallback until renewal' : 'ScrapingBee is a fallback; ride out until renewal (owner rule 2026-08-03)'} [${scrapingBeeAckTag()}]` };
       }
       if (pctRemaining <= 5) {
         if (remaining <= 0) {
           const ack = SCRAPINGBEE_ACKNOWLEDGED_EXHAUSTION;
           if (isScrapingBeeExhaustionAcknowledged()) {
-            return { name: 'Credits: ScrapingBee', status: 'warn', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg} — acknowledged: ${ack.reason} [${scrapingBeeAckTag()}]` };
+            return { name: 'Credits: ScrapingBee', status: 'warn', message: `${usageMessage} — acknowledged: ${shared ? 'Awaiting renewal' : ack.reason} [${scrapingBeeAckTag()}]` };
           }
         }
-        return { name: 'Credits: ScrapingBee', status: 'error', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}`, hint: 'Upgrade plan or reduce scraping.' };
+        return { name: 'Credits: ScrapingBee', status: 'error', message: usageMessage, hint: 'Upgrade plan or reduce scraping.' };
       }
       if (pctRemaining <= 15) {
-        return { name: 'Credits: ScrapingBee', status: 'warn', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}`, hint: 'Monitor usage — may run out before renewal.' };
+        return { name: 'Credits: ScrapingBee', status: 'warn', message: usageMessage, hint: 'Monitor usage — may run out before renewal.' };
       }
-      return { name: 'Credits: ScrapingBee', status: 'pass', message: `${remainingK}k credits left (${pctRemaining}%)${exhaustionMsg}` };
+      return { name: 'Credits: ScrapingBee', status: 'pass', message: usageMessage };
     } catch {
       return { name: 'Credits: ScrapingBee', status: 'warn', message: requestFailed };
     }
@@ -4260,7 +4268,7 @@ function checkAPICredits() {
       }
       // Pure decision lives in scripts/lib/scrapingdog-ack.js (§15 extraction)
       // so the ack downgrade is unit-testable; this call site only fetches.
-      const { status, message: msg } = evaluateScrapingdogCredits(acct);
+      const { status, message: msg } = evaluateScrapingdogCredits(acct, undefined, { shared });
       return { name: 'Credits: ScrapingDog', status, message: msg, hint: status !== 'pass' ? 'If SD runs dry, all traffic silently falls back to BD/SB. Upgrade plan or reduce scraping.' : undefined };
     }));
   } else {
@@ -4338,7 +4346,7 @@ function checkAPICredits() {
       if (!usage || !Number.isFinite(usage.browserMinutes)) {
         return { name: 'Credits: Browserbase', status: 'warn', message: invalidUsage };
       }
-      return { name: 'Credits: Browserbase', status: 'pass', message: `${usage.browserMinutes} browser minutes used (cumulative)` };
+      return { name: 'Credits: Browserbase', status: 'pass', message: shared ? 'Browser usage checked.' : `${usage.browserMinutes} browser minutes used (cumulative)` };
     }));
   }
 
@@ -6676,7 +6684,8 @@ async function computeCoreHealthResults(isCI, { dryRun = false } = {}) {
     ...checkCiGreenRate(isCI),
     ...checkCiMidSetupCancels(),
     ...checkSecretsHealth(),
-    ...checkAPICredits(),
+    // CI='false' still means a shared job. Keep the public form even in a dry-run.
+    ...checkAPICredits({ shared: Boolean(process.env.CI || process.env.GITHUB_ACTIONS) }),
     ...checkDeployFreshness(),
     ...(await checkAlertRouterDeadman(isCI)),
     ...(await checkCodexRunner()),
@@ -6930,3 +6939,4 @@ if (require.main === module) {
 }
 
 module.exports = { backlogForecastResults, checkBacklogForecast, checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };
+module.exports.checkCodexRunner = checkCodexRunner;

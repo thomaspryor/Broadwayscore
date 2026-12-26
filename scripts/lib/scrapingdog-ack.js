@@ -44,14 +44,14 @@ function isScrapingdogBurnAcknowledged(today) {
  * @param {string} [today] YYYY-MM-DD override for tests
  * @returns {{status:'pass'|'warn'|'error', message:string}}
  */
-function evaluateScrapingdogCredits(acct, today) {
+function evaluateScrapingdogCredits(acct, today, { shared = false } = {}) {
   // Contract guard (ship-check 2026-07-26): a malformed account response
   // (missing/non-numeric fields) previously produced NaN math that fell
   // through as a quiet 'pass'. Surface it as the same 'warn' the caller uses
   // for an unexpected response instead.
   if (!acct || !Number.isFinite(acct.requestLimit) || acct.requestLimit <= 0
       || !Number.isFinite(acct.requestUsed) || acct.requestUsed < 0) {
-    return { status: 'warn', message: `Unexpected account response: ${JSON.stringify(acct ?? null).slice(0, 80)}` };
+    return { status: 'warn', message: shared ? 'Unexpected account response.' : `Unexpected account response: ${JSON.stringify(acct ?? null).slice(0, 80)}` };
   }
   const remaining = acct.requestLimit - acct.requestUsed;
   const pctRemaining = Math.round((remaining / acct.requestLimit) * 100);
@@ -62,6 +62,7 @@ function evaluateScrapingdogCredits(acct, today) {
     ? acct.validity : null;
   let msg = `${Math.round(remaining / 1000)}k credits left (${pctRemaining}%)`;
   let status = 'pass';
+  let projected = false;
   if (daysToRenewal !== null && daysToRenewal > 30) {
     // BRO-8795: the projection assumes a 30-day cycle. A longer one (annual
     // plan) would read as day 1 forever, so fall back to the pct thresholds.
@@ -83,6 +84,7 @@ function evaluateScrapingdogCredits(acct, today) {
     msg += ` · ${Math.round(dailyBurn / 1000)}k/day burn${earlyCycle ? ' (early-cycle estimate)' : ''} · renews in ${daysToRenewal}d`;
     if (remaining <= 0) { status = 'error'; msg += ' · EXHAUSTED'; }
     else if (daysUntilExhaustion < daysToRenewal) {
+      projected = true;
       // Acknowledged burn spike (SB-exhaustion fallthrough, task #418):
       // downgrade ONLY a non-imminent projection to 'warn'. Near-dry (<=5%)
       // or exhausting within 3 days stays 'error' even while acknowledged —
@@ -98,6 +100,15 @@ function evaluateScrapingdogCredits(acct, today) {
     else if (pctRemaining <= 15) { status = 'warn'; }
   } else if (pctRemaining <= 5) { status = 'error'; }
   else if (pctRemaining <= 15) { status = 'warn'; }
+  if (shared) {
+    // Only the acknowledged projection can warn instead of erroring here.
+    // Retain the digest expiry token but never the usage or free-form reason.
+    if (remaining <= 0) msg = 'Credits exhausted.';
+    else if (projected) {
+      msg = 'Credits may run out before renewal.';
+      if (status === 'warn') msg += ` — acknowledged: Temporary usage spike [expires ${SCRAPINGDOG_ACKNOWLEDGED_BURN.expires}]`;
+    } else msg = status === 'pass' ? 'Credit check passed.' : 'Credits low.';
+  }
   return { status, message: msg };
 }
 

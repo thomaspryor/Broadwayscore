@@ -87,6 +87,65 @@ for (const [provider, keys, prefix, healthy] of [
   });
 }
 
+// BRO-9992: the job prints these results and copies message into tracked history.
+test('shared credit rows keep the local decisions and hints without quantities', () => {
+  const { formatResultLine } = require('./health-check.js');
+  const { isRowAcknowledged } = require('./lib/digest-autofix.js');
+  const day = new Date().toISOString().slice(0, 10);
+  const shared = { shared: true };
+  assert.deepEqual(checkAPICredits(shared), checkAPICredits());
+  _enableScrapingBeeForTests(true);
+  for (const key of envKeys.filter(k => !k.startsWith('BRIGHTDATA'))) process.env[key] = 'test-only';
+  for (const used of [100, 900, 990, 1000, 1001]) {
+    response = JSON.stringify({
+      requestLimit: 1000, requestUsed: used, max_api_credit: 1000, used_api_credit: used, browserMinutes: 98765,
+    });
+    const raw = checkAPICredits();
+    const rows = checkAPICredits(shared);
+    assert.equal(rows.length, 3);
+    for (const [i, row] of rows.entries()) {
+      assert.deepEqual({ ...row, message: raw[i].message }, raw[i]);
+      assert.ok(row.message.length > 5);
+      assert.equal(isRowAcknowledged(row.message, day), isRowAcknowledged(raw[i].message, day));
+      const history = { name: row.name, status: row.status, message: row.message };
+      assert.doesNotMatch((formatResultLine(row) + JSON.stringify(history)).replace(/\[expires \d{4}-\d\d-\d\d\]/g, ''), /\d|%|\/day|PRIVATE/);
+    }
+  }
+  response = '{"untrusted":"PRIVATE"}';
+  assert.deepEqual(checkAPICredits(shared), checkAPICredits());
+  failure = new Error('PRIVATE');
+  assert.deepEqual(checkAPICredits(shared), checkAPICredits());
+});
+
+test('a shared shortage stays acknowledged only until its original expiry', () => {
+  const { evaluateScrapingdogCredits, shouldSkipScrapingdogAtRuntime } = require('./lib/scrapingdog-ack.js');
+  const { isRowAcknowledged } = require('./lib/digest-autofix.js');
+  const shared = { shared: true };
+  const account = { requestLimit: 1000, requestUsed: 600, validity: 20 };
+  const before = '2026-08-05', expiry = '2026-08-06';
+  const ack = evaluateScrapingdogCredits(account, before, shared);
+  assert.equal(ack.status, 'warn');
+  assert.match(ack.message, /acknowledged: [^\d%]+ \[expires 2026-08-06\]$/);
+  assert.equal(isRowAcknowledged(ack.message, before), true);
+  assert.equal(isRowAcknowledged(ack.message, expiry), false);
+  const overdue = evaluateScrapingdogCredits(account, expiry, shared);
+  assert.equal(overdue.status, 'error');
+  assert.match(overdue.message, /before renewal/i);
+  assert.doesNotMatch(overdue.message, /acknowledged|\d|%/);
+  assert.doesNotMatch(evaluateScrapingdogCredits({ other: 'PRIVATE' }, expiry, shared).message, /PRIVATE/);
+  // The separate scraper's pace log may warn early, but never skips for projected usage.
+  for (const validity of [29, 28, 27, 26]) {
+    const early = { ...account, requestUsed: 130, validity };
+    assert.equal(shouldSkipScrapingdogAtRuntime(early).skip, false);
+    assert.equal(evaluateScrapingdogCredits(early, expiry, shared).status, 'pass');
+  }
+  for (const validity of [undefined, 10, 60]) {
+    const empty = { ...account, requestUsed: 1001, validity };
+    assert.equal(shouldSkipScrapingdogAtRuntime(empty).skip, true);
+    assert.match(evaluateScrapingdogCredits(empty, before, shared).message, /exhausted/i);
+  }
+});
+
 test('ScrapingDog: exhausted credits still report error', () => {
   process.env.SCRAPINGDOG_API_KEY = 'test-only';
   response = JSON.stringify({ requestLimit: 1000, requestUsed: 1000 });
