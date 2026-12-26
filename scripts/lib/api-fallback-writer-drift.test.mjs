@@ -342,6 +342,66 @@ test('sanity: CORE_DATA_MERGE_REGISTRY has exactly the seeded apiFallbackSafe en
     assert.deepEqual(findCDW('grosses.json', { 'g.yml': wf('npx tsx scripts/scrape-grosses.ts') }, readFile), { 'g.yml': ['scripts/scrape-grosses.ts'] });
   });
 
+  test('reuse source analysis across entries without sharing depth, cycles or reachability', () => {
+    const sources = {
+      'scripts/deep.js': "require('./mid')",
+      'scripts/mid.js': "require('./store')",
+      'scripts/short.js': "require('./store')",
+      'scripts/store.js': "require('./mid'); require('./write')",
+      'scripts/write.js': "const file = path.join(root, 'x.json');\nwriteJsonAtomic(file, x)",
+      'scripts/other/store.js': "require('./write')",
+      'scripts/other/write.js': "fs.writeFileSync('y.json', data)",
+    };
+    const rows = [
+      ['deep', wf('node scripts/deep.js')],
+      ['short', wf('node scripts/short.js')],
+      ['root', wf('node scripts/store.js && node scripts/other/store.js')],
+    ];
+    for (const order of [rows, [...rows].reverse()]) {
+      const reads = [];
+      const found = findCDW('x.json', Object.fromEntries(order), p => {
+        reads.push(p);
+        return sources[p];
+      });
+      assert.deepEqual(found, { short: ['scripts/short.js'], root: ['scripts/store.js'] });
+      assert.deepEqual(Object.keys(found), order.map(([name]) => name).filter(name => name !== 'deep'));
+      assert.equal(reads.filter(p => p === 'scripts/store.js').length, 1);
+      assert.equal(reads.filter(p => p === 'scripts/write.js').length, 1);
+    }
+  });
+
+  test('writer facts belong to one basename and one invocation', () => {
+    const jobs = { a: wf('node scripts/a.js'), b: wf('node scripts/a.js') };
+    let writes = 'x.json';
+    let reads = 0;
+    const load = () => {
+      reads++;
+      return "writeFileSync('data/" + writes + "', payload)";
+    };
+    const both = { a: ['scripts/a.js'], b: ['scripts/a.js'] };
+    assert.deepEqual(findCDW('x.json', jobs, load), both);
+    assert.deepEqual(findCDW('y.json', jobs, load), {});
+    writes = 'y.json';
+    assert.deepEqual(findCDW('x.json', jobs, load), {});
+    assert.deepEqual(findCDW('y.json', jobs, load), both);
+    assert.equal(reads, 4);
+  });
+
+  test('never reuse an unavailable or empty source, and propagate reader exceptions', () => {
+    const jobs = { a: wf('node scripts/a.js'), b: wf('node scripts/b.js') };
+    for (const empty of [null, '']) {
+      let reads = 0;
+      const found = findCDW('x.json', jobs, p => {
+        if (p !== 'scripts/store.js') return "require('./store')";
+        return ++reads === 1 ? empty : "fs.writeFileSync('x.json', data)";
+      });
+      assert.deepEqual(found, { b: ['scripts/b.js'] });
+      assert.equal(reads, 2);
+    }
+    const error = new Error('cannot read');
+    assert.throws(() => findCDW('x.json', jobs, () => { throw error; }), e => e === error);
+  });
+
   test('checkCoreDataEntry: an undocumented extra writer is drift (the critic-consensus.json shape BRO-3514 found)', () => {
     const workflows = { 'update-critic-consensus.yml': wf('node scripts/generate-critic-consensus.js', 'a'), 'recreate-broadcast-draft.yml': wf('node scripts/generate-critic-consensus.js', 'b') };
     const derived = findCDW('critic-consensus.json', workflows, readFile);
