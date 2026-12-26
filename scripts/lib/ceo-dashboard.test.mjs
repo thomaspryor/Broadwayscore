@@ -105,7 +105,7 @@ test('a missing required source publishes nothing', async (t) => {
   const dir = makeTmpDir(t, 'ceo-'); fs.writeFileSync(path.join(dir, 'shows.json'), JSON.stringify({ shows: SHOWS })); const f = fixture();
   const ok = { ...S, gatherUsers: async () => ({ users: f.users, ownerIds: [] }), gatherOrders: async () => f.orders, gatherSite: async () => f.site, runQueries: async (q) => (q.soFar ? { soFar: span(9, (p) => [p, 100, 8]) } : q.days ? { days: [], counts: [], launch: [], cold: [] } : f.funnel), gatherScores: async () => ({}) };
   for (const k of ['gatherSearch', 'gatherEmailClicks', 'gatherSocial', 'gatherSubscribers', 'gatherAppStore']) ok[k] = async () => { throw new Error('HTTP 500'); };
-  const run = (src) => B.build({ now: new Date('2026-12-22T10:23:00Z'), dataDir: dir, src, log: () => {} });
+  const run = (src) => B.build({ now: new Date('2026-12-22T10:23:00Z'), dataDir: dir, auditDir: dir, src, log: () => {} });
   const good = await run(ok); const p = JSON.parse(good.text); assert.equal(p.day, '2026-12-22'); assert.equal(p.view.sections.length, 10, 'every optional source down still gives a page');
   await assert.rejects(run({ ...ok, gatherSite: async () => ({ error: 'x' }) }), /required source: website/); await assert.rejects(run({ ...ok, gatherOrders: async () => { throw new Error('no orders'); } }), /required source: orders/);
 });
@@ -168,4 +168,282 @@ test('a month with both kinds of commission is split, not labelled by the bigger
 test('six months on, the sign-ups chart still shows its weeks', () => {
   const END2 = '2027-06-06'; const f = fixture(); const site = { ...f.site, end: END2 };
   const v = view(M.buildModel({ ...f, end: END2, today: '2027-06-07', site })); const c = v.sections.flatMap((s) => s.cards).find((x) => x.id === 'signups'); assert.equal(c.blocks[0].series[0].d.length, 26);
+});
+
+// The dashboard is the only output. Never add estimates to receipt totals
+// or return the private run IDs, model responses or review content.
+function meterFixture(t) {
+  const data = makeTmpDir(t, 'dashboard-usage-');
+  const put = (key, obj, rows, folder = '2026-12') => {
+    const root = path.join(data, 'analytics', 'show-takes', folder);
+    fs.mkdirSync(root, { recursive: true });
+    if (obj) fs.writeFileSync(path.join(root, key + '.json'), JSON.stringify(obj));
+    if (rows) fs.writeFileSync(path.join(root, key + '.jsonl'), rows.map(JSON.stringify).join('\n') + '\n');
+  };
+  const log = (run = '123', opts = {}) => ({
+    run, attempt: '1', recordedAt: '2026-12-18T16:00:00Z', complete: true, mode: 'observe', model: 'fixture-model',
+    usage: { calls: 2, metered: 2, inTok: 100, outTok: 48 }, unmeteredAttempts: 0, made: 1, failed: 0,
+    decisions: { critic: { matched: 1, skipped: 0 }, audience: { matched: 0, skipped: 0 } },
+    ...opts,
+  });
+  const price = (runId = '123', opts = {}) => ({
+    ts: '2026-12-18T16:00:00Z', runId, provider: 'openai', kind: 'api', script: 'scripts/generate-show-takes.js', model: 'fixture-model',
+    calls: 2, unknownCalls: 0, inputTokens: 100, outputTokens: 48, costUsd: 0.8, ...opts,
+  });
+  return { data, put, log, price };
+}
+
+test('private usage reconciles provider rows and counts observation separately from reuse', async t => {
+  const { data, put, log, price } = meterFixture(t);
+  const { readTakesUsage } = require('./ceo-dashboard/show-takes-usage');
+  assert.equal(readTakesUsage(data, '2026-12-21'), null);
+  const part = { calls: 1, inputTokens: 50, outputTokens: 24, costUsd: 0.4 };
+  put('123-1', log(), [price('123', part), price('123', part)]);
+  put('123-2', log('123', { attempt: '2', mode: 'reuse', made: 0,
+    usage: { calls: 0, metered: 0, inTok: 0, outTok: 0 },
+    decisions: { critic: { matched: 1, skipped: 1 }, audience: { matched: 2, skipped: 2 } } }));
+  const summary = readTakesUsage(data, '2026-12-21');
+  assert.deepEqual(summary, { from: '2026-12-15', to: '2026-12-21', days: 1, jobs: 2, priced: 2, calls: 2, made: 1,
+    matched: 1, skipped: 3, failed: 0, gaps: 0, usd: 0.8 });
+  const m = M.buildModel(fixture());
+  const page = args => V.buildView({ m, aux: {}, scores: {}, shows: SHOWS, updated: '2026-12-22T12:00:00Z', ...args });
+  const before = page({});
+  const after = page({ takes: summary });
+  const money = after.sections.find(s => s.id === 'money');
+  const card = money.cards.find(c => c.id === 'money-takes');
+  assert.match(text(card), /\$0\.80/);
+  assert.match(text(card), /Reused/);
+  assert.match(text(card), /Matching lists selected for refresh/);
+  assert.doesNotMatch(text(card), /123|saved \$|\.js/);
+  money.cards = money.cards.filter(c => c.id !== 'money-takes');
+  assert.deepEqual(after, before, 'neither receipts nor any other figures change');
+  // Run the actual build with the ordinary inputs stubbed. It must not put
+  // any private raw values in either the view or the carry-forward cache.
+  const f = fixture();
+  fs.writeFileSync(path.join(data, 'shows.json'), JSON.stringify({ shows: SHOWS }));
+  const src = { ...S, gatherUsers: async () => ({ users: f.users, ownerIds: [] }),
+    gatherOrders: async () => f.orders, gatherSite: async () => f.site,
+    runQueries: async q => q.soFar ? { soFar: [] } : f.funnel };
+  for (const k of ['gatherSearch', 'gatherEmailClicks', 'gatherSocial', 'gatherSubscribers', 'gatherAppStore']) {
+    src[k] = async () => { throw new Error('HTTP 500'); };
+  }
+  const full = await B.build({ now: new Date('2026-12-22T10:00:00Z'), dataDir: data, auditDir: data, src, log: () => {} });
+  assert.match(full.text, /money-takes/);
+  assert.doesNotMatch(full.text, /"runId"|"usage"|"decisions"|"attempt"|generate-show-takes/);
+});
+
+test('empty reporting folders and non-report files do not imply free usage', t => {
+  const { data, put } = meterFixture(t);
+  put('not-a-run', { malformed: true }, []);
+  assert.equal(require('./ceo-dashboard/show-takes-usage').readTakesUsage(data, '2026-12-21'), null);
+  for (const invalid of ['2026-02-30', '../2026-12', undefined]) {
+    assert.equal(require('./ceo-dashboard/show-takes-usage').readTakesUsage(data, invalid), null);
+  }
+});
+
+test('unknown price, orphan, canceled run, duplicate meter or token mismatch never becomes a zero bill', t => {
+  const { readTakesUsage } = require('./ceo-dashboard/show-takes-usage');
+  for (const mode of ['unpriced', 'partial', 'missing', 'orphan', 'duplicate', 'wrong ID', 'drift', 'missing call',
+    'wrong model', 'no usage', 'bad decisions', 'wrong date', 'no date', 'negative', 'in flight', 'duplicate month']) {
+    const { data, put, log, price } = meterFixture(t);
+    const manifest = log();
+    let rows = [price()];
+    if (mode === 'unpriced') rows[0].costUsd = null;
+    if (mode === 'partial') manifest.complete = false;
+    if (mode === 'missing') rows = undefined;
+    if (mode === 'duplicate') rows.push(price());
+    if (mode === 'wrong ID') rows[0].runId = '456';
+    if (mode === 'drift') rows[0].inputTokens++;
+    if (mode === 'missing call') { manifest.usage.metered--; manifest.unmeteredAttempts++; }
+    if (mode === 'wrong model') rows[0].model = 'other';
+    if (mode === 'no usage') delete manifest.usage;
+    if (mode === 'bad decisions') manifest.decisions.critic.matched = 20;
+    if (mode === 'wrong date') rows[0].ts = '2026-09-21T12:02:00Z';
+    if (mode === 'no date') rows[0].ts = null;
+    if (mode === 'negative') rows[0].costUsd = -0.01;
+    if (mode === 'in flight') manifest.inFlight = 1;
+    put('123-1', mode === 'orphan' ? null : manifest, rows);
+    if (mode === 'duplicate month') {
+      const ts = '2026-12-31T04:59:59Z';
+      put('123-1', log('123', { recordedAt: ts }), [price('123', { ts })]);
+      put('123-1', log('123', { recordedAt: ts }), null, '2027-01');
+    }
+    const summary = readTakesUsage(data, mode === 'duplicate month' ? '2026-12-31' : '2026-12-21');
+    assert.equal(summary.gaps, 1, mode);
+    assert.equal(summary.usd, null, mode);
+    assert.equal(summary.priced, 0, mode);
+    assert.equal(summary.calls, 0, mode);
+    assert.equal(summary.matched, 0, mode);
+    const view = V.buildView({ m: M.buildModel(fixture()), aux: {}, scores: {}, shows: SHOWS,
+      updated: '2026-12-22T12:00:00Z', takes: summary });
+    const card = view.sections.find(s => s.id === 'money').cards.find(c => c.id === 'money-takes');
+    assert.match(text(card), /cost is unknown/i);
+    assert.doesNotMatch(text(card), /\$0|estimated usage for 0/i);
+  }
+});
+
+test('meter accepts only the requested model or its dated snapshot within the job and final flush', t => {
+  const { readTakesUsage } = require('./ceo-dashboard/show-takes-usage');
+  const alias = 'fixture-model';
+  const snapshot = alias + '-2026-02-28';
+  for (const [requested, resolved, ts, valid] of [
+    [alias, snapshot, '16:00:00.001', true],
+    [alias, alias, '16:00:30.000', true],
+    [snapshot, snapshot, '15:40:00.000', true],
+    [alias, snapshot, '16:00:30.001', false],
+    [alias, alias, '15:39:59.999', false],
+    [alias, alias + '-2026-02-29', '16:00:00', false],
+    [alias, alias + '-mini-2026-02-28', '16:00:00', false],
+    [snapshot, alias + '-2026-03-01', '16:00:00', false],
+    [snapshot, snapshot + '-2026-03-01', '16:00:00', false],
+    [alias, null, '16:00:00', false],
+  ]) {
+    const { data, put, log, price } = meterFixture(t);
+    put('123-1', log('123', { model: requested }), [price('123', { model: resolved, ts: '2026-12-18T' + ts + 'Z' })]);
+    const summary = readTakesUsage(data, '2026-12-21');
+    assert.equal(summary.usd, valid ? 0.8 : null, [requested, resolved, ts].join(' '));
+    assert.equal(summary.gaps, valid ? 0 : 1);
+  }
+});
+
+test('report uses complete New York days across UTC month changes and excludes older runs', t => {
+  const { readTakesUsage } = require('./ceo-dashboard/show-takes-usage');
+  const { data, put, log, price } = meterFixture(t);
+  for (const [key, ts] of [['1', '2026-12-25T04:59:59Z'], ['2', '2026-12-25T05:00:00Z'],
+    ['3', '2027-01-01T04:59:59Z'], ['4', '2027-01-01T05:00:00Z']]) {
+    put(key + '-1', log(key, { recordedAt: ts }), [price(key, { ts })], ts.slice(0, 7));
+  }
+  // Shell starts in December, process reports in January.
+  put('5-1', null, [price('5', { ts: '2027-01-01T00:00:04Z' })]);
+  put('5-1', log('5', { recordedAt: '2027-01-01T00:00:04Z' }), null, '2027-01');
+  const summary = readTakesUsage(data, '2026-12-31');
+  assert.equal(summary.jobs, 3);
+  assert.equal(summary.days, 2);
+  assert.equal(summary.gaps, 0);
+  assert.equal(summary.usd, 2.4);
+});
+
+test('private dashboard counts linked usage once and distinguishes incomplete readings from zero', t => {
+  const { sessionCoverage, readSessionCoverage } = require('./ceo-dashboard/session-coverage');
+  const id = n => 'session_' + String(n).padStart(24, 'A');
+  const changes = (i, n, date = END) => ({ sha: String(i).padStart(40, 'a'), landedDay: date,
+    source: 'cloud', session: n == null ? null : 'https://claude.ai/code/' + id(n) });
+  const price = (n, costUsd, date = END) => ({ session: id(n), costUsd, date, model: 'opus', cards: ['BRO-11111'], origin: 'private-string' });
+  const lines = values => values.map(v => JSON.stringify(v)).join('\n');
+  const merges = lines([
+    changes(1, 1), changes(2, 1, iso(6)), changes(1, 1), changes(3, 2), changes(4, 3),
+    changes(5, 4), changes(6, null), changes(7, 5, iso(7)), changes(8, 6, iso(-1)),
+    { ...changes(9, 7), source: 'mac' }, { marker: 'audit-ran', auditDay: iso(-1) },
+  ]);
+  const prices = lines([
+    price(1, 4, iso(7)), price(1, 9, iso(6)), price(1, 10, iso(2)), price(1, 9, iso(2)),
+    price(1, 150, iso(-1)), price(2, 0), price(3, 32, iso(7)), price(4, 44, iso(-1)), price(7, 40),
+  ]);
+  const actual = sessionCoverage(merges, prices, END);
+  assert.deepEqual(actual, { from: '2026-12-14', to: '2026-12-20', sessions: 4, priced: 2, changes: 6,
+    unlinked: 1, never: 1, older: 2, daysWithAudit: 1, usd: 6 });
+  const dir = makeTmpDir(t, 'coverage-');
+  const write = (changeRows, ledger) => {
+    fs.writeFileSync(path.join(dir, 'landed-change-proof.jsonl'), changeRows);
+    fs.writeFileSync(path.join(dir, 'claude-session-cost.jsonl'), ledger);
+    return readSessionCoverage(dir, END);
+  };
+  assert.equal(readSessionCoverage(dir, END).unavailable, true);
+  assert.equal(write(merges, '').usd, null);
+  assert.equal(write(merges, lines([price(2, 0)])).usd, 0);
+  assert.deepEqual(write(merges, prices), actual);
+  const link = path.join(makeTmpDir(t, 'dashboard-link-'), 'audit');
+  fs.symlinkSync(dir, link, 'dir');
+  assert.deepEqual(readSessionCoverage(link, END), { unavailable: true });
+  assert.equal(write(merges, lines([price(1, 1, iso(7)), price(1, 3, iso(6)), price(1, 4, END), price(1, 10, iso(-1))])).usd, 3);
+  assert.deepEqual(write(merges + '\n' + lines([changes(1, 2)]), prices), { unavailable: true, conflict: true });
+  assert.deepEqual(write(merges, prices + '\n{"private":"not complete"'), { unavailable: true });
+  assert.deepEqual(write(merges, lines([price(1, 23, '2026-02-30')])), { unavailable: true });
+  const m = M.buildModel(fixture());
+  const page = args => V.buildView({ m, aux: {}, scores: {}, shows: SHOWS, updated: '2026-12-22T12:00:00Z', ...args });
+  const before = page({});
+  const after = page({ coverage: actual });
+  const money = after.sections.find(s => s.id === 'money');
+  const card = money.cards.find(c => c.id === 'money-sessions');
+  assert.match(text(card), /2 of 4/);
+  assert.match(text(card), /\$6\.00/);
+  assert.match(text(card), /Credit purchases stay separate/);
+  assert.doesNotMatch(text(after), /session_|claude\.ai|private-string|BRO-11111|aaaaaaa/);
+  money.cards = money.cards.filter(c => c.id !== 'money-sessions');
+  assert.deepEqual(before, after);
+});
+
+test('private traffic check compares like weekdays, requires two days and withholds groups with ticket interest', async () => {
+  const { trafficQuery, trafficWatch, readTrafficWatch } = require('./ceo-dashboard/traffic-watch');
+  const daily = () => span(35, i => [D.addDays(END, i - 34), 2000, 2000, 0, 0, 0, 240]);
+  const flag = (rows, i, count = 100) => { rows[i][3] = count; rows[i][4] = 60; };
+  const rows = daily(); flag(rows, 31);
+  assert.equal(trafficWatch(rows, END).latest, null);
+  flag(rows, 33);
+  assert.equal(trafficWatch(rows, END).latest, null, 'separated spikes');
+  flag(rows, 32);
+  rows[34][5] = 150;
+  const result = trafficWatch(rows, END);
+  assert.deepEqual(result, { from: iso(6), to: END, latest: { from: iso(3), to: iso(1) },
+    checked: 7, total: 14000, measured: 14000, flagged: 300, spread: 60, withheld: 150 });
+  const gap = structuredClone(rows); gap[32][6] = 0;
+  assert.equal(trafficWatch(gap, END).checked, 6);
+  assert.equal(trafficWatch(gap, END).flagged, 200);
+  assert.equal(trafficWatch(gap, END).latest, null);
+  const historic = structuredClone(rows); historic[4][2] = 850;
+  assert.deepEqual(trafficWatch(historic, END), result);
+  historic[11][2] = 850;
+  assert.equal(trafficWatch(historic, END).latest, null, 'only two previous weekdays with enough detail');
+  for (const i of [4, 11, 18]) flag(rows, i);
+  assert.equal(trafficWatch(rows, END).latest, null, 'normal for this weekday');
+  const sql = trafficQuery(END);
+  assert.match(sql, /America\/New_York/);
+  assert.match(sql, /2026-11-16 00:00:00/);
+  assert.match(sql, /2026-12-21 00:00:00/);
+  assert.match(sql, /LIMIT 36$/);
+  assert.match(sql, /visits>=75/);
+  assert.match(sql, /routes>=30/);
+  assert.match(sql, /pattern AND active=0/);
+  assert.match(sql, /ticket_click' AND domain\(properties\.\$current_url\)/);
+  assert.match(sql, /PARTITION BY distinct_id, dt/);
+  assert.match(sql, /properties\.is_owner/);
+  assert.doesNotMatch(sql.split('FROM')[0], /user_agent|session_id|os|width|route,|distinct_id/);
+  assert.throws(() => trafficQuery("2027-02-26'"), /invalid/);
+  assert.deepEqual(await readTrafficWatch(END, async () => { throw new Error('provider returned sensitive information'); }), { unavailable: true });
+  assert.deepEqual(await readTrafficWatch(END, async () => ({ watch: rows })), trafficWatch(rows, END));
+  const withRunner = results => readTrafficWatch(END, queries =>
+    S.runQueries(queries, { phQuery: async () => ({ results }) }));
+  assert.deepEqual(await withRunner(rows), trafficWatch(rows, END));
+  assert.deepEqual(await withRunner([...rows, rows[0]]), { unavailable: true });
+  for (const invalid of [undefined, null, { watch: null }, { watch: { results: rows } },
+    { watch: rows.map(r => ({ date: r[0] })) }]) {
+    assert.deepEqual(await readTrafficWatch(END, async () => invalid), { unavailable: true });
+  }
+  for (const end of ['2026-03-09', '2026-11-02']) {
+    const dates = rows.map((r, i) => [D.addDays(end, i - 34), ...r.slice(1)]);
+    const query = input => S.runQueries(input, { phQuery: async () => ({ results: dates }) });
+    assert.equal((await readTrafficWatch(end, query)).checked, 7);
+    dates[32][0] = dates[31][0];
+    assert.deepEqual(await readTrafficWatch(end, query), { unavailable: true });
+  }
+  for (const damage of [
+    a => a.pop(), a => a.push(a[34]), a => { a[3] = a[2]; }, a => { a[5][1] = 'bad'; },
+    a => a.slice(-3).forEach(row => { row[6] = 0; }), a => { a[32][3] = 74; },
+    a => { a[33][4] = 29; }, a => a[0].push('secret'), a => a.forEach(row => { row[1] = row[2] = 400; }),
+  ]) {
+    const bad = structuredClone(rows); damage(bad);
+    assert.deepEqual(trafficWatch(bad, END), { unavailable: true });
+  }
+  const m = M.buildModel(fixture());
+  const page = watch => V.buildView({ m, aux: {}, scores: {}, shows: SHOWS, updated: '2026-12-22T12:00:00Z', watch });
+  const baseline = page();
+  const after = page({ ...result, user_agent: 'secret', estimateRevenue: 123456.7 });
+  const traffic = after.sections.find(s => s.id === 'traffic');
+  const report = traffic.cards.find(c => c.id === 'traffic-watch');
+  assert.match(text(report), /Check hosting logs/);
+  assert.match(text(report), /blocks nobody/);
+  assert.doesNotMatch(text(report), /123456|secret|revenue|user_agent|distinct_id|\$/);
+  traffic.cards = traffic.cards.filter(c => c !== report);
+  assert.deepEqual(after, baseline, 'all other metrics and wording are unchanged');
+  assert.match(text(page({ unavailable: true })), /No comparison/);
 });

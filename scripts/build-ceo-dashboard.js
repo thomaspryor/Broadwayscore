@@ -53,7 +53,7 @@ async function refresh(jobs, cache, today, log) {
 }
 const staleSources = (kept, today) => Object.entries(kept).filter(([, k]) => k.since && dayIndex(today) - dayIndex(k.since) >= STALE_DAYS).map(([n]) => n);
 
-async function build({ now = new Date(), dataDir, prev = null, log = console.log, src = S }) {
+async function build({ now = new Date(), dataDir, auditDir = path.join(__dirname, '../data/audit'), prev = null, log = console.log, src = S }) {
   const win = windowFor(now); const { today, end, yesterday, soFar } = win;
   const raw = readJson(path.join(dataDir, 'shows.json')); const shows = raw.shows || Object.values(raw);
   const owners = [process.env.OWNER_EMAIL, ...readJson(path.join(dataDir, 'analytics/owner-emails.json'), [])].filter((x) => typeof x === 'string');
@@ -80,7 +80,12 @@ async function build({ now = new Date(), dataDir, prev = null, log = console.log
   }, (prev && prev.cache) || {}, today, log);
   const scores = await src.gatherScores(m.shows.low.map((r) => r.id));
 
-  const view = buildView({ m, aux, scores, shows, updated: now.toISOString() });
+  // Aggregate locally. Keep operational run data out of public logs, email
+  // and the financial ledger, and never carry a stale estimate to a new week.
+  const takes = require('./lib/ceo-dashboard/show-takes-usage').readTakesUsage(dataDir, yesterday);
+  const coverage = require('./lib/ceo-dashboard/session-coverage').readSessionCoverage(auditDir, yesterday);
+  const watch = await require('./lib/ceo-dashboard/traffic-watch').readTrafficWatch(yesterday, src.runQueries);
+  const view = buildView({ m, aux, scores, shows, updated: now.toISOString(), takes, coverage, watch });
   const text = JSON.stringify({ version: 1, day: today, generatedAt: now.toISOString(), view, cache: kept }, (k, v) => (typeof v === 'number' && !Number.isInteger(v) ? +v.toFixed(5) : v));
   const problem = privacyProblem(text); if (problem) throw new Error(`refused: the page would hold ${problem}`);
   return { text, stale: staleSources(kept, today), view };

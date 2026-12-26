@@ -55,7 +55,7 @@ function optional(id, title, source, build) {
   return !c || c.missing ? card(id, title, '', [note('This source has not answered yet, so there is nothing to show.')]) : c;
 }
 
-function buildView({ m, aux, scores, shows, updated }) {
+function buildView({ m, aux, scores, shows, updated, takes, coverage, watch }) {
   const ctx = { m, aux, scores, pageName: pageNamer(shows) }; const K = m.k; const x = m.starts.map(day); const fn = m.funnel; const { now, was } = fn; const C = m.customers;
   const bar = (s, fmt, label, extra) => chart('bar', x, [[label, s]], fmt, label, extra);
   const P = fn.periods; const px = P.map((p) => day(p.end)); const per28 = { xn: '28 days to' };
@@ -134,6 +134,8 @@ function buildView({ m, aux, scores, shows, updated }) {
 
   // ---- 4 money
   const money = moneySection(m, aux.money, K);
+  if (takes) money.cards.push(takesCard(takes));
+  if (coverage) money.cards.push(usageCoverageCard(coverage));
 
   // ---- 5 shows
   const g = m.shows.groups; const cellOf = (k) => { const t = g[k]; return t && t.viewers >= 100 ? { v: n1(100 * div(t.tapped, t.viewers)), s: `${n0(t.viewers)} viewers` } : few; };
@@ -144,7 +146,7 @@ function buildView({ m, aux, scores, shows, updated }) {
   ] };
 
   const view = { version: 1, end: m.end, today: m.today, updated, sub: `Week of ${dayLong(addDays(m.end, -6))} to ${dayLong(m.end)}, ${m.end.slice(0, 4)}. “Usual” is the 8 weeks before. You and test accounts are left out.`,
-    sections: [score, funnel, customers, money, showsSec, activeSection(m, aux), trafficSection(m, aux, ctx, x), accountsSection(m, x), appSection(m, aux), aboutSection(m, aux)].filter(Boolean) };
+    sections: [score, funnel, customers, money, showsSec, activeSection(m, aux), trafficSection(m, aux, ctx, x, watch), accountsSection(m, x), appSection(m, aux), aboutSection(m, aux)].filter(Boolean) };
   return view;
 }
 
@@ -176,6 +178,46 @@ function coveredKpi(m, src) {
   if (!src || !src.data) return null;
   const L = lastMonth(m, src.data); const full = src.data.months.slice(0, -1); if (!L.cost) return null; const name = monLong(`${L.month}-01`);
   return card('kpi-covered', null, null, [kpi('Running costs covered by commission', pc(L.covered, 0), 'pct0', { x: full.map((t) => mon(`${t.month}-01`)), xn: 'Month', d: full.map((t) => div((m.months[t.month] || { pay: 0 }).pay, t.cost)) }, [pill(name)], [L.gap > 0 ? `${usd(L.gap)} short` : `${usd(-L.gap)} over`, `${pc(L.coveredAll, 0)} with Anthropic overage. Bars are months`])], { stale: src.fresh ? undefined : `From ${day(src.asOf)}` });
+}
+
+function usageCoverageCard(g) {
+  const name = 'Claude usage for merged work';
+  if (g.unavailable) return card('money-sessions', name, '', [note(g.conflict
+    ? 'Two records disagree about the same change. Usage is unknown.'
+    : 'Usage records are missing or could not be checked.')]);
+  const range = day(g.from) + ' to ' + day(g.to) + ' by the dates in the work and usage records.';
+  return card('money-sessions', name, range, [
+    g.sessions > 0 && table(['Cloud sessions', 'Recorded'], [
+      ['With a price that week', n0(g.priced) + ' of ' + n0(g.sessions)],
+      ['No reading by the end of the week', n0(g.never)],
+      ['Last reading before the last merge day', n0(g.older)],
+      ['Usage recorded that week', g.usd == null ? 'Unknown' : usd2(g.usd)],
+    ]),
+    g.sessions > 0 && note('One session can land several changes. Usage comes from increases in cumulative session readings and can include work from earlier days. Missing or early readings can understate it. Credit purchases stay separate.'),
+    g.unlinked > 0 && note(n0(g.unlinked) + ' of ' + n0(g.changes) + ' cloud changes could not be linked to a session.'),
+    g.daysWithAudit < 7 && note('Merge checks covered ' + g.daysWithAudit + ' of 7 days.'),
+    !g.sessions && note('No linked sessions found. Usage is unknown.'),
+  ]);
+}
+
+function takesCard(t) {
+  const range = day(t.from) + ' to ' + day(t.to);
+  if (!t.priced) return card('money-takes', 'Critic and audience lists', range, [
+    note('No runs had complete usage and price records. Weekly cost is unknown.'),
+  ]);
+  const price = t.usd > 0 && t.usd < 0.01 ? 'Under $0.01' : usd2(t.usd);
+  return card('money-takes', 'What the critic and audience lists cost',
+    range + '. Only runs with complete records count here. Credit purchases stay separate.', [
+      table(['Measure', 'Recorded'], [
+        ['Days with complete records', t.days + ' of 7'], ['Model requests', n0(t.calls)], ['Lists written', n0(t.made)],
+        ['Matching lists selected for refresh', n0(t.matched)],
+        ['Reused without a model call', n0(t.skipped)],
+        ['Estimated usage for ' + n0(t.priced) + (t.priced === 1 ? ' run' : ' runs'), price],
+      ]),
+      t.gaps > 0 && note(n0(t.gaps) + (t.gaps === 1 ? ' run has' : ' runs have') +
+        ' incomplete records. All figures exclude them.'),
+      t.failed > 0 && note(n0(t.failed) + (t.failed === 1 ? ' list could not be generated.' : ' lists could not be generated.')),
+    ]);
 }
 
 function moneySection(m, src, K) {
@@ -217,7 +259,28 @@ function activeSection(m, aux) {
   ].filter(Boolean) };
 }
 
-function trafficSection(m, aux, ctx, x) {
+function trafficWatchCard(w) {
+  const title = 'Unusual browsing';
+  if (w.unavailable) return card('traffic-watch', title, '', [note('Too little traffic, missing dates or incomplete page and ticket tracking. No comparison this week.')]);
+  const dates = day(w.from) + ' to ' + day(w.to) + ' in New York. Measured before the usual traffic filters, excluding visits tagged as the owner.';
+  const result = w.latest
+    ? 'Last sustained rise in this window ran from ' + day(w.latest.from) + ' to ' + day(w.latest.to) + '. Check hosting logs for those dates.'
+    : 'No sustained rise on the days checked.';
+  return card('traffic-watch', title, dates, [
+    note(result),
+    w.checked < 7 && note('Only ' + w.checked + ' of 7 days had enough traffic, ticket tracking and comparable weekdays. Totals exclude the other days.'),
+    table(['Page views', w.checked + ' days checked'], [
+      ['Enough detail to check', n0(w.measured) + ' of ' + n0(w.total)],
+      ['Unusual browsing pattern', n0(w.flagged) + ' (' + pc(div(w.flagged, w.measured), 1) + ')'],
+      ['Set aside because of ticket interest', n0(w.withheld)],
+    ]),
+    w.spread > 0 && note('One group reached ' + n0(w.spread) + ' different pages in a day.'),
+    note('The check looks for groups with mostly direct, single-page visits across many pages. It sets aside any group with a ticket tap from the same browser that day. A rise must last two days and at least double the usual share for those weekdays in the prior four weeks, up at least two percentage points.'),
+    note('Page tracking can miss readers, clicks and automated downloads. It cannot prove scraping or show the load on the server. This check blocks nobody.'),
+  ]);
+}
+
+function trafficSection(m, aux, ctx, x, watch) {
   const T = m.traffic; const tot = [sumLast(T.visits), sumPrev(T.visits)]; const secTot = [sumLast(T.sectionTotal), sumPrev(T.sectionTotal)];
   const mix = (group, total, min, name = (k) => k, dim) => Object.entries(group).filter(([, r]) => sumLast(r.s) >= min).sort((a, b) => sumLast(b[1].s) - sumLast(a[1].s)).map(([k, { s, v }]) => {
     const a = sumLast(s); const b = sumPrev(s); const d = div(a, total[0]) < 0.1 ? 1 : 0; const why = v && v.recent && T.why[`${dim}:${k}`] ? driver(T.why[`${dim}:${k}`], v.recent) : null;
@@ -228,6 +291,7 @@ function trafficSection(m, aux, ctx, x) {
   return { id: 'traffic', nav: 'Traffic', title: 'Where visitors come from', sub: 'Visits over 28 days beside the 28 before. “Was” is the 28 days before. The label under each name is the longer trend: whether its share of the total has really moved.', cards: [
     card('visits-by-source', 'Visits by source each week', '', [chart('stack', x, [...main.map((k, i) => [k, src[k].s, `c${i + 1}`]), ['Everything else', rest, 'gray']], 'int', 'Visits by source each week')]),
     card('sources', 'Sources', '', [table(['Source', 'Visits', 'Share'], mix(src, tot, 60, sourceName, 'sources'))]),
+    ...(watch ? [trafficWatchCard(watch)] : []),
     card('visitors-monthly', 'Visitors each month', partial ? `${monLong(m.end)} is the 1st to the ${lastDay}${lastDay % 10 === 1 && lastDay !== 11 ? 'st' : lastDay % 10 === 2 && lastDay !== 12 ? 'nd' : lastDay % 10 === 3 && lastDay !== 13 ? 'rd' : 'th'} only.` : '', [chart('bar', months.map((t) => mon(`${t.month}-01`)), [['Visitors', months.map((t) => t.visitors)]], 'int', 'Visitors each month', { xn: 'Month', partialLast: partial })]),
     optional('search-clicks', 'Google search clicks each week', aux.search, (d) => { const c = d.weeks.map((w) => w.clicks); const k = level(c); return card('search-clicks', 'Google search clicks each week', `Google finishes counting a few days late, so these weeks end on ${dayLong(d.end)}. The latest had ${n0(k.last)} clicks, usual ${n0(k.usual)}. Average position ${n1(d.weeks[LAST].position)}, was ${n1(mean(d.weeks.slice(17, 25).map((w) => w.position)))}. Lower is better.`, [chart('bar', d.weeks.map((w) => day(w.end)), [['Clicks', c]], 'int', 'Google clicks each week', { xn: 'Week to' })]); }),
     card('sections', 'What people read', 'Page views.', [table(['Section', 'Views', 'Share'], mix(T.sections, secTot, 300, (k) => (k === 'Best-of and browse lists' ? 'Best-of lists' : k), 'sections'))]),
