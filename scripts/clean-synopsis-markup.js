@@ -54,9 +54,10 @@ function main() {
       fixed = trimToSynopsis(fixed, show.title);
     }
 
-    if (hasWikiMarkup(fixed)) {
+    // No whole sentence survives the clean-up: treat it like leftover markup.
+    if (!fixed || hasWikiMarkup(fixed)) {
       stillDirty++;
-      changes.push({ id: show.id, status: 'STILL DIRTY', snippet: fixed.substring(0, 80) });
+      changes.push({ id: show.id, status: 'STILL DIRTY', snippet: (fixed || original).substring(0, 80) });
       if (!DRY_RUN) {
         clearSynopsis(show, '');
       }

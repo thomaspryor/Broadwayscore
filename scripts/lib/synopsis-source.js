@@ -11,14 +11,14 @@ const SYNOPSIS_SOURCES = ['show-score', 'todaytix', 'wikipedia', 'llm', 'manual'
 
 // Markup a source page leaves in otherwise good copy (BRO-10025): "&mdash;",
 // TodayTix's __bold__, an emptied pronunciation "()", "The Dog Show , actors".
-const ENTITIES = { mdash: '\u2014', ndash: '\u2013', amp: '&', nbsp: ' ', thinsp: ' ', hellip: '\u2026', quot: '"', apos: "'", lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201C', rdquo: '\u201D' };
+const ENTITIES = { __proto__: null, mdash: '\u2014', ndash: '\u2013', amp: '&', nbsp: ' ', thinsp: ' ', hellip: '\u2026', quot: '"', apos: "'", lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201C', rdquo: '\u201D' };
 function tidySynopsisText(text) {
   if (typeof text !== 'string') return text;
   return text
     .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name.toLowerCase()] ?? m)
     .replace(/&#0?39;/g, "'")
     .replace(/__/g, '')
-    .replace(/\(\s*[,;]?\s*\)/g, '')
+    .replace(/[^\S\n]*\(\s*[,;]?\s*\)/g, '')
     .replace(/\(\s*[,;]\s*/g, '(')
     .replace(/(\p{L})[^\S\n]+([,;])(?=\s|$)/gu, '$1$2')
     .replace(/[^\S\n]{2,}/g, ' ')
@@ -30,7 +30,7 @@ function setSynopsis(show, text, source) {
     throw new Error(`setSynopsis: unknown synopsis source "${source}" (expected one of ${SYNOPSIS_SOURCES.join(', ')})`);
   }
   show.synopsis = source === 'manual' ? text : tidySynopsisText(text);
-  if (text) show.synopsisSource = source;
+  if (show.synopsis) show.synopsisSource = source;
   else delete show.synopsisSource;
   return show;
 }

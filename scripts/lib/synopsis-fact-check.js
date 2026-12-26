@@ -21,6 +21,7 @@
 
 const { SCRAPED_PAGE_CHROME_RE } = require('./synopsis-validation');
 const { foldDiacritics } = require('./title-match');
+const { tidySynopsisText } = require('./synopsis-source');
 
 // Longest alternatives first so "Play Revival" is not read as plain "Play".
 const CATEGORY_SRC =
@@ -298,7 +299,9 @@ function loadAwardsByShow() {
  */
 function gateScrapedSynopsis(show, candidate, ctx) {
   const { classifyBadSynopsis } = require('./synopsis-validation');
-  const shape = classifyBadSynopsis({ synopsis: candidate, status: show && show.status });
+  // Judge the text setSynopsis will save, not the raw scrape: "by the&hellip;" only shows as cut once decoded.
+  candidate = tidySynopsisText(candidate);
+  const shape = classifyBadSynopsis({ title: show && show.title, synopsis: candidate, status: show && show.status });
   if (shape.bad) return { ok: false, reason: shape.reason };
   const probe = { ...show, synopsis: candidate };
   const lede = ledeTitleMismatch(probe);

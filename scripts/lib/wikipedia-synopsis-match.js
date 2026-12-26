@@ -156,13 +156,15 @@ function extractPlotSection(content) {
  * characters, max 500. Sentences come from storySentences, which keeps "T. S.
  * Eliot", "Mr. Bumble" and a title such as "Disaster!" whole; splitting at
  * every full stop produced most of the fragments in BRO-10025. Returns '' when
- * the first sentence alone is over the limit, so a cut text is never saved.
+ * the first sentence alone is over the limit, and stops before a last piece
+ * that has no end punctuation, so a cut text is never saved.
  * @param {string} text
  * @param {string} [title]
  */
 function trimToSynopsis(text, title) {
   let synopsis = '';
   for (const sentence of storySentences(text, title)) {
+    if (!/[.!?]['"\u2019\u201D)\]]*$/.test(sentence)) break;
     const next = synopsis ? `${synopsis} ${sentence}` : sentence;
     if (next.length > (synopsis ? 450 : 500)) break;
     synopsis = next;

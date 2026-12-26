@@ -157,11 +157,18 @@ const DANGLING_OPENER_RE = /^(?:Plus|And|Also|But|Or)\b/;
 // A lone initial or a courtesy title cannot end a synopsis. "D.C." has no space
 // before its C; "World War I." and "Act V." are numerals, not initials;
 // "detective L." is a character's whole name (Death Note).
-const ABBREV_CUT_RE = /(?:\b(?:Mr|Mrs|Ms|Dr|St|Prof)|(?<!\bdetective)\s(?![IVX]\.)[A-Z])\.$/;
+const ABBREV_CUT_RE = /(?:\b(?:Mr|Mrs|Ms|Dr|St|Prof|Capt|Gen|Lt|Col|Maj|Sgt|Cpl|Rev|Gov|Sen|Mt|vs)|(?<!\bdetective)\s(?![IVX]\.)[A-Z])\.$/;
 // "... the [...]", "read more", or an ellipsis straight after a joining word.
-const TEASER_CUT_RE = /(?:\[\s*(?:\.\.\.|\u2026)\s*\]|\bread more\b\W*(?:&raquo;)?|\b(?:a|an|the|and|or|of|by|to|in|with|for|into|from)\s*(?:\.\.\.|\u2026))$/i;
+const TEASER_CUT_RE = /(?:\[\s*(?:\.\.\.|\u2026)\s*\]|(?:[.!?\u2026]['\"\u2019\u201D)\]]?\s+)read more\W*(?:&raquo;)?|\b(?:a|an|the|and|or|of|by|to|in|with|for|into|from)\s*(?:\.\.\.|\u2026))$/i;
 // Event-calendar boilerplate ("When: December 3 ... Listed admission: $35").
 const LISTING_BOILERPLATE_RE = /\bListed admission:|\bCheck current availability\b/i;
+
+/** True when the text stops at an abbreviation, unless that is the show's own title ("Dana H."). */
+function cutAtAbbreviation(text, title) {
+  if (!ABBREV_CUT_RE.test(text)) return false;
+  const name = String(title || '').trim();
+  return !(name.endsWith('.') && text.endsWith(name));
+}
 
 const foldTitle = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
@@ -179,7 +186,7 @@ function synopsisFragmentReason(text, title) {
   const name = foldTitle(title);
   if ((LOWERCASE_OPENER_RE.test(t) || DANGLING_OPENER_RE.test(t))
     && !(name && `${foldTitle(t)} `.startsWith(`${name} `))) return 'fragment-opener';
-  if (ABBREV_CUT_RE.test(t) && !(/\.$/.test(String(title || '').trim()) && t.endsWith(String(title).trim()))) return 'cut-at-abbreviation';
+  if (cutAtAbbreviation(t, title)) return 'cut-at-abbreviation';
   if (TEASER_CUT_RE.test(t)) return 'teaser-cut';
   if (LISTING_BOILERPLATE_RE.test(t)) return 'listing-boilerplate';
   return null;
@@ -385,16 +392,17 @@ function isValidSynopsis(text, { title } = {}) {
  * isValidSynopsis and were dropped). Returns '' when no sentence ends.
  *
  * @param {string} text
+ * @param {string} [title]
  * @returns {string}
  */
-function cutToLastSentence(text) {
+function cutToLastSentence(text, title) {
   if (!text || typeof text !== 'string') return '';
   const trimmed = text.trim();
-  if (/[.!?]['"\u2019\u201D)\]]?$/.test(trimmed) && !ABBREV_CUT_RE.test(trimmed)) return trimmed;
+  if (/[.!?]['"\u2019\u201D)\]]?$/.test(trimmed) && !cutAtAbbreviation(trimmed, title)) return trimmed;
   let end = -1;
   for (const m of trimmed.matchAll(/[.!?]['"\u2019\u201D)\]]?(?=\s)/g)) {
     const upTo = m.index + m[0].length;
-    if (!ABBREV_CUT_RE.test(trimmed.slice(0, upTo))) end = upTo;
+    if (!cutAtAbbreviation(trimmed.slice(0, upTo), title)) end = upTo;
   }
   return end > 0 ? trimmed.slice(0, end) : '';
 }

@@ -33,7 +33,7 @@ const {
   selectSynopsisTargets,
 } = require('./lib/wikipedia-synopsis-match');
 const { cleanSearchTitle } = require('./lib/title-normalization');
-const { setSynopsis } = require('./lib/synopsis-source');
+const { setSynopsis, tidySynopsisText } = require('./lib/synopsis-source');
 const { isValidSynopsis, synopsisAuthorMismatch } = require('./lib/synopsis-validation');
 const { verifyProductionMatch } = require('./lib/synopsis-production-match');
 const { CLAUDE_OPUS } = require('./lib/models');
@@ -289,7 +289,7 @@ async function main() {
       continue;
     }
 
-    const synopsis = trimToSynopsis(stripLeadingJunk(plotText), show.title);
+    const synopsis = tidySynopsisText(trimToSynopsis(stripLeadingJunk(plotText), show.title));
     if (synopsis.length < 20 || hasBadSynopsisContent(synopsis) || !isValidSynopsis(synopsis, { title: show.title })) {
       console.log('synopsis too short or invalid');
       noPlot++;

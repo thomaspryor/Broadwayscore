@@ -347,14 +347,14 @@ async function generateSynopsisWithLLM(show, { foundPage = null, fetchHtml = fet
   // after a bare "Generating via Claude..." with no reason (BRO-4884).
   const usable = (t, model) => {
     let why = null;
-    if (reviews.length && copies(cutToLastSentence((t || '').trim()), show)) {
+    if (reviews.length && copies(cutToLastSentence((t || '').trim(), show.title), show)) {
       console.log(`    · ${model}: dropped, repeats review wording`);
       return null;
     }
     // UNKNOWN has no sentence end, so test it before the cut (run 37868803406
     // logged bare UNKNOWN replies as "no text returned").
     const raw = (t || '').trim();
-    t = cutToLastSentence(raw);
+    t = cutToLastSentence(raw, show.title);
     if (!raw) why = 'no text returned';
     else if (/^UNKNOWN\.?$/i.test(raw)) why = 'replied UNKNOWN';
     else if (!t) why = `no complete sentence: "${raw.slice(0, 120)}"`;

@@ -87,3 +87,18 @@ test('setSynopsis tidies scraped markup and leaves hand-written text alone', () 
   setSynopsis(show, 'Two  friends &amp; a dog.', 'wikipedia');
   assert.equal(show.synopsis, 'Two friends & a dog.');
 });
+
+test('review fixes: titles reach the shared gate, more abbreviations, no saved cut', () => {
+  const { gateScrapedSynopsis } = require('./synopsis-fact-check');
+  const ctx = { awardsByShow: {}, showsById: {} };
+  assert.equal(gateScrapedSynopsis({ title: 'yo ho.' }, `yo ho. is a play about two pirates.${PAD}`, ctx).ok, true);
+  assert.equal(gateScrapedSynopsis({ title: 'X' }, 'Three sisters go home to the family farm and are met by the&hellip;', ctx).reason, 'invalid');
+  assert.equal(synopsisFragmentReason('He serves under Col.'), 'cut-at-abbreviation');
+  assert.equal(synopsisFragmentReason('The father wants his children to read more.'), null);
+  assert.equal(synopsisFragmentReason('Three sisters go home. Read more &raquo;'), 'teaser-cut');
+  assert.equal(cutToLastSentence('Lucas Hnath tells the true story of Dana H.', 'Dana H.'), 'Lucas Hnath tells the true story of Dana H.');
+  const army = `${'A family gathers at the old house and learns a secret. '.repeat(5)}He serves under Col. Nathan Jessup at the base.`;
+  assert.doesNotMatch(trimToSynopsis(army, 'X'), /Col\.$/);
+  assert.equal(trimToSynopsis('A family discovers a secret. Their father tells them that', 'X'), 'A family discovers a secret.');
+  assert.equal(tidySynopsisText('A new staging of Macbeth ().'), 'A new staging of Macbeth.');
+});
