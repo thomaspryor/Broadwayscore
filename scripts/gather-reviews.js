@@ -160,6 +160,7 @@ function saveAggregatorStub(filePath, stub) {
     console.log(`    ✗ Skipping stub ${path.basename(filePath)}: ${rejection}`);
     return false;
   }
+  if (!stub.excerptAddedAt) stub.excerptAddedAt = new Date().toISOString(); // BRO-7505: a stub carries no other stamp
   safeWriteReview(filePath, preserveFlaggedFields(filePath, stub));
   return true;
 }

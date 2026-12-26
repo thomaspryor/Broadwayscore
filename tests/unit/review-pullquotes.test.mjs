@@ -213,6 +213,7 @@ test('BRO-7505: both roundup merges in gather-reviews stamp the file they rewrit
   const src = fs.readFileSync(new URL('../../scripts/gather-reviews.js', import.meta.url), 'utf8');
   assert.match(src, /data\.bwwExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
   assert.match(src, /data\.lboRoundupExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
+  assert.match(src, /stub\.excerptAddedAt = new Date[^\n]+\n\s*safeWriteReview\(filePath, preserveFlaggedFields\(filePath, stub\)\)/);
   // A duplicate folded into another file must carry the stamp along with the excerpt.
   assert.equal(require('../../scripts/lib/merge-review-fields.js').isTransferableField('excerptAddedAt'), true);
 });
