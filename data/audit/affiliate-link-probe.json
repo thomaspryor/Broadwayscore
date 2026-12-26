@@ -16,14 +16,13 @@
       "url": "https://broadwayscorecard.com/show/a-few-good-men",
       "verdict": "pass",
       "linksFound": 10,
-      "clientOnly": false,
       "problems": [],
       "destinations": [
         "https://www.todaytix.com/nyc/shows/47264-a-few-good-men",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546074",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546075",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546076",
-        "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546077",
+        "https://www.todaytix.com/nyc/shows/47264-a-few-good-men",
+        "https://www.todaytix.com/nyc/shows/47264-a-few-good-men",
+        "https://www.todaytix.com/nyc/shows/47264-a-few-good-men",
+        "https://www.todaytix.com/nyc/shows/47264-a-few-good-men",
         "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546078",
         "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546079",
         "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546080",
@@ -40,14 +39,13 @@
       "url": "https://broadwayscorecard.com/show/aladdin",
       "verdict": "pass",
       "linksFound": 10,
-      "clientOnly": false,
       "problems": [],
       "destinations": [
         "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470401",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470403",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470402",
-        "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470404",
+        "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway",
+        "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway",
+        "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway",
+        "https://www.todaytix.com/nyc/shows/105-aladdin-on-broadway",
         "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470405",
         "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470406",
         "https://www.todaytix.com/booking/seating-plan?showId=105&showtimeId=2470408",
@@ -63,10 +61,12 @@
       "expectLinks": true,
       "url": "https://broadwayscorecard.com/show/a-christmas-carol-west-end",
       "verdict": "pass",
-      "linksFound": 1,
-      "clientOnly": false,
+      "linksFound": 4,
       "problems": [],
       "destinations": [
+        "https://www.todaytix.com/london/shows/48583-a-christmas-carol",
+        "https://www.todaytix.com/booking/seating-plan?showId=48583&showtimeId=2589935",
+        "https://www.todaytix.com/booking/seating-plan?showId=48583&showtimeId=2589936",
         "https://www.todaytix.com/london/shows/48583-a-christmas-carol"
       ]
     },
@@ -78,23 +78,26 @@
       "expectLinks": true,
       "url": "https://broadwayscorecard.com/show/222-a-ghost-story-off-broadway",
       "verdict": "pass",
-      "linksFound": 1,
-      "clientOnly": false,
+      "linksFound": 6,
       "problems": [],
       "destinations": [
+        "https://www.todaytix.com/nyc/shows/47218-2-22-a-ghost-story",
+        "https://www.todaytix.com/booking/seating-plan?showId=47218&showtimeId=2500551",
+        "https://www.todaytix.com/booking/seating-plan?showId=47218&showtimeId=2500552",
+        "https://www.todaytix.com/booking/seating-plan?showId=47218&showtimeId=2500553",
+        "https://www.todaytix.com/booking/seating-plan?showId=47218&showtimeId=2500554",
         "https://www.todaytix.com/nyc/shows/47218-2-22-a-ghost-story"
       ]
     },
     {
-      "id": "balkan-erotic-epic-off-broadway-2026",
-      "slug": "balkan-erotic-epic-off-broadway",
+      "id": "father-christmas-needs-a-wee-off-west-end-2026",
+      "slug": "father-christmas-needs-a-wee-off-west-end",
       "status": "closed",
-      "todaytixId": 48035,
+      "todaytixId": 48433,
       "expectLinks": false,
-      "url": "https://broadwayscorecard.com/show/balkan-erotic-epic-off-broadway",
+      "url": "https://broadwayscorecard.com/show/father-christmas-needs-a-wee-off-west-end",
       "verdict": "pass",
       "linksFound": 0,
-      "clientOnly": false,
       "problems": [],
       "destinations": []
     }
@@ -106,15 +109,15 @@
       "detail": "HTTP 200"
     },
     {
-      "dest": "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546074",
+      "dest": "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546078",
       "verdict": "ok",
       "detail": "HTTP 200"
     },
     {
-      "dest": "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546075",
+      "dest": "https://www.todaytix.com/booking/seating-plan?showId=47264&showtimeId=2546079",
       "verdict": "ok",
       "detail": "HTTP 200"
     }
   ],
-  "updatedAt": "2026-12-21T21:23:28.052Z"
+  "updatedAt": "2026-12-26T04:49:33.104Z"
 }
