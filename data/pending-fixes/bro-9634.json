@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9634",
   "planId": "63b99a73-322c-4472-a9ec-ff8f7fdee52f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T19:17:10.082Z",
   "submitter": {
     "name": null,
@@ -42,5 +42,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T19:35:15.197Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added charles-dickens-a-christmas-carol-tour-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
