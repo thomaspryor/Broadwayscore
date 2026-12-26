@@ -38,7 +38,7 @@ const loginOutage = require('./login-outage.js'); // BRO-9199
 // from inside worktrees, and leases/logs must be one canonical set.
 const { MAIN_REPO_ROOT: REPO } = require('./repo-root');
 const { jobToWaitFor } = require('./mac-job-limit.js');
-const LEASE_ROOT = path.join(REPO, 'data', 'audit', 'job-leases');
+const LEASE_ROOT = process.env.BSC_JOB_LEASE_ROOT || path.join(REPO, 'data', 'audit', 'job-leases'); // same override the lease readers take
 const LOG_ROOT = path.join(os.homedir(), 'Library', 'Logs', 'bsc-jobs');
 
 function leaseDir(taskId) { return path.join(LEASE_ROOT, String(taskId)); }
