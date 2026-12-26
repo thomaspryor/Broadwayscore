@@ -58,6 +58,8 @@ function pageNamesMarket(html, pageTitle, category, sibling) {
   const onBroadway = isBroadwayCategory({ category });
   if (onBroadway || category === 'off-broadway') {
     if (/\b(?:west end|london|uk)\b/.test(text)) return false; // "..., Now in the West End"
+    // Any mention of the other New York market: "Opens Off-Broadway", "Transfers to Broadway".
+    if ((onBroadway ? /\boff broadway\b/ : /(?<!off )\bbroadway\b/).test(text)) return false;
     const market = onBroadway ? '(?<!off )broadway' : 'off broadway';
     const link = onBroadway ? 'on ' : '';
     if (new RegExp(`\\b${market} s (?:new )?(?:the |a |an )?${sibling}\\b`).test(text)) return true;

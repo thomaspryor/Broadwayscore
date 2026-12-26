@@ -334,9 +334,13 @@ async function validatePageMatchesShow(html, showTitle, options = {}) {
   const containing = findContainingTitleSibling(headingText, showTitle, { shows: options.shows });
   // BRO-9865: unless the longer title is only another market's run of the same work
   // and this page is dated inside, and names the market of, the target's own run.
-  if (containing && !isSameWorkOtherMarketPage({
-    html, pageTitle, headingText, show: options.targetShow || options.show || findTargetShow(showTitle, options), sibling: containing.sibling, shows: options.shows,
-  })) {
+  if (containing) {
+    if (isSameWorkOtherMarketPage({
+      html, pageTitle, headingText, show: options.targetShow || options.show || findTargetShow(showTitle, options), sibling: containing.sibling, shows: options.shows,
+    })) {
+      // Stronger evidence than the word match below, which sends one-word titles to an LLM that knows nothing of the longer name.
+      return { valid: true, confidence: 1, reason: `headings name "${containing.sibling}", this show's title in another market` };
+    }
     return { valid: false, confidence: 0, reason: `containing-title sibling: headings name "${containing.sibling}", a different show containing "${showTitle}"` };
   }
 

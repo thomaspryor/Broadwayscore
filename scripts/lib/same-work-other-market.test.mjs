@@ -52,10 +52,13 @@ test('numeric apostrophe entities and Off-Broadway wording are read too', async 
   for (const t of ['Review Roundup: 44: THE OBAMA MUSICAL Opens Off-Broadway', 'Read Reviews for Off-Broadway’s 44: The Obama Musical | Playbill']) {
     assert.equal(reason(page(t, '2025-11-07'), OBAMA), 'ok', t);
     assert.equal(quickTitleCheck(page(t, '2025-11-07'), '44', { log() {}, shows, showId: OBAMA.id }), true, t);
+    const v = await validatePageMatchesShow(page(t, '2025-11-07'), '44', { targetShow: OBAMA, shows, skipLlm: true });
+    assert.deepEqual([v.valid, v.confidence], [true, 1], 'decided without the LLM tiebreaker');
   }
 });
 
 test('another title or another market on the page still rejects it', async () => {
+  assert.equal(reason(page('Off-Broadway’s 44: The Obama Musical Transfers to Broadway', '2025-12-20'), OBAMA), 'containing-title-sibling');
   const both = page('Review Roundup: 44: THE OBAMA MUSICAL, Off-Broadway Hit, Opens on Broadway', '2025-12-20');
   assert.equal(reason(both, OBAMA), 'containing-title-sibling');
   const valid = async (title, h2) => (await validatePageMatchesShow(page(title, '2019-10-16').replace('<body>', `<body><h2>${h2}</h2>`), THIEF.title, { targetShow: THIEF, shows, skipLlm: true })).valid;
@@ -79,6 +82,7 @@ test('each missing signal keeps the page rejected', async () => {
     'Off-Broadway named': page(PLAYBILL.replace('Broadway’s', 'Off-Broadway’s'), '2019-10-16'),
     'possessive names a performer': page('Reviews of The Lightning Thief: The Percy Jackson Musical, Starring Broadway’s Jane Doe | Playbill', '2019-10-16'),
     'tour headed to Broadway': page('Review Roundup: The Lightning Thief: The Percy Jackson Musical National Tour, Before It Lands on Broadway', '2019-09-01'),
+    'moved Off-Broadway': page(PLAYBILL.replace(' | Playbill', ' Opens Off-Broadway'), '2019-12-01'),
     'also names London': page(PLAYBILL.replace(' | Playbill', ', Now in the West End | Playbill'), '2019-10-17'),
     'Show Score /broadway-shows/ URL only': page('The Lightning Thief: The Percy Jackson Musical', '2019-10-16').replace('</head>', '<link rel="canonical" href="https://www.show-score.com/broadway-shows/the-lightning-thief"></head>'),
     'page-type boilerplate only': page('The Lightning Thief: The Percy Jackson Musical Broadway Reviews', '2019-10-16'),
