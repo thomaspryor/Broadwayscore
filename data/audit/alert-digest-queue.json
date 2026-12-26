@@ -167,20 +167,6 @@
     "queuedAt": "2026-12-26T12:52:33.098Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-26.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-26T13:19:43.072Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json",
     "title": "Live-data test failing: no truncated critic name is left unmapped in reviews.json (scripts/lib/critic-truncated-name.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no truncated critic name is left unmapped in reviews.json\" in scripts/lib/critic-truncated-name.test.mjs is red against the live corpus.\n\nmap each truncated name in scripts/lib/critic-name-fixes.json\n+ actual - expected\n\n+ [\n+   'gauravnijjer: \"Gaurav Singh\" (1) vs \"Gaurav Singh Nijjer\" (2)'\n+ ]\n- []\n",
@@ -208,5 +194,19 @@
     "tracked": "BRO-9034",
     "fields": [],
     "queuedAt": "2026-12-26T13:38:41.824Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-26.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T13:55:55.939Z"
   }
 ]
