@@ -6,6 +6,7 @@ import { generateBreadcrumbSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { ScoreBadge } from '@/components/show-cards';
 import ShowImage from '@/components/ShowImage';
+import TicketLink from '@/components/TicketLink';
 import { featureFlags } from '@/config/feature-flags';
 import Breadcrumb from '@/components/Breadcrumb';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
@@ -658,7 +659,8 @@ export default function CheapBroadwayTicketsGuide() {
                       <p className="mb-1">
                         <strong className="text-gray-300">Lottery:</strong> {lr.lottery.platform} • {lr.lottery.time}
                         {lr.lottery.url && (
-                          <> • <a href={lr.lottery.url} target="_blank" rel="noopener noreferrer" className="text-brand hover:text-brand-hover">Enter lottery →</a></>
+                          <> • {/* linkPosition 1: position 0 is styled as the gold primary button */}
+                            <TicketLink showName={show.title} showId={show.id} showSlug={show.slug} showStatus={show.status} platform={lr.lottery.platform} url={lr.lottery.url} pageType="guide" linkPosition={1} placement="lottery" className="text-brand hover:text-brand-hover">Enter lottery →</TicketLink></>
                         )}
                       </p>
                     )}

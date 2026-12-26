@@ -154,3 +154,23 @@ test('an auth incident left open by the old single-key code resolves once a late
   assert.equal(ledger()['affiliate:provider-fetch:impact'].disposition, 'digest');
   assert.equal(sent.length, emailsBefore, 'no new email for the outage');
 });
+
+// BRO-9845: once crawlers stop opening our links, Impact's own peak is mostly
+// clicks nobody made. The fall must not page as a broken redirect while Impact
+// still counts what real visitors click; a real break still does.
+test('a fall in Impact clicks is an outage only when Impact also trails real site clicks', (t) => {
+  const { runChecks } = loadWithFakes(t);
+  const day = (i) => new Date(Date.UTC(2026, 10, 22) - i * 86400000).toISOString().slice(0, 10);
+  const run = (recentImpact) => runChecks({
+    impactDaily: Array.from({ length: 60 }, (_, i) => ({ date: day(i), clicks: i < 14 ? recentImpact : 300 })),
+    posthogDaily: Array.from({ length: 60 }, (_, i) => ({ date: day(i), clicks: 60, ttClicks: 40 })),
+    actions: [], errors: [], asOf: day(0),
+  });
+  const verdict = (checks, key) => checks.find((c) => c.key === key).verdict;
+  const crawlersGone = run(40);
+  assert.equal(verdict(crawlersGone, 'affiliate:impact-click-collapse'), 'pass');
+  assert.equal(verdict(crawlersGone, 'affiliate:bot-divergence'), 'pass');
+  const redirectBroken = run(4);
+  assert.equal(verdict(redirectBroken, 'affiliate:impact-click-collapse'), 'critical');
+  assert.equal(verdict(redirectBroken, 'affiliate:handoff-break'), 'critical');
+});

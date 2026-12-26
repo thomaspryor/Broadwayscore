@@ -295,20 +295,28 @@ function runChecks({ impactDaily, posthogDaily, actions, errors, asOf }) {
   }
 
   // 6. Impact-side click collapse (redirect chain, judged on Impact's own numbers).
+  //    The peak can be crawler traffic, so a fall is only an outage when Impact
+  //    is not keeping up with real site clicks either (BRO-9845: ending the
+  //    crawler clicks must not read as a broken redirect for the next 60 days).
+  const handoff = !impactDead && !posthogDead
+    ? checkHandoffBreak({ impactClicksByDay, posthogTTClicksByDay: ttClicksByDay, asOf })
+    : null;
   if (!impactDead) {
     const collapse = computeCollapseState(impactClicksByDay, { asOf });
+    const collapsed = collapse.verdict === 'collapsed' && handoff?.verdict !== 'healthy';
     checks.push({
       key: 'affiliate:impact-click-collapse',
       label: 'Impact click ingestion',
-      verdict: collapse.verdict === 'collapsed' ? 'critical' : 'pass',
-      reason: collapse.reason,
+      verdict: collapsed ? 'critical' : 'pass',
+      reason: collapse.verdict === 'collapsed' && !collapsed
+        ? `${collapse.reason}; but Impact still matches real site clicks, so the drop is non-human traffic ending`
+        : collapse.reason,
       wantsPage: false,
     });
   }
 
   // 7-8. Cross-source ratios (need both providers).
-  if (!impactDead && !posthogDead) {
-    const handoff = checkHandoffBreak({ impactClicksByDay, posthogTTClicksByDay: ttClicksByDay, asOf });
+  if (handoff) {
     checks.push({
       key: 'affiliate:handoff-break',
       label: 'Click → Impact handoff',
