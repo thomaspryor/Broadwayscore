@@ -66,6 +66,24 @@ test('a dark old show (scored reviews on disk, none published) fails the strict 
   } finally { f.cleanup(); }
 });
 
+test('a show the rebuild skips whole (Broadway previews, upcoming) is not an offender until its opening date (BRO-9673)', () => {
+  const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
+  const review = { ...REVIEW, publishDate: day(-2) };
+  const run = (category, status, openingDate) => {
+    const f = fixture({
+      shows: [{ id: 'old-show-2020', category, status, previewsStartDate: day(-30), openingDate }],
+      files: { 'old-show-2020': [[HIDDEN_FILE, review]] },
+    });
+    try { return f.run('--strict').status; } finally { f.cleanup(); }
+  };
+  assert.equal(run('broadway', 'previews', day(30)), 0);
+  assert.equal(run('broadway', 'upcoming', day(30)), 0);
+  // Off-Broadway previews are rebuilt, so a hidden review there still alerts.
+  assert.equal(run('off-broadway', 'previews', day(30)), 2);
+  // Status never flipped after opening: that stall must still alert.
+  assert.equal(run('broadway', 'previews', day(-10)), 2);
+});
+
 test('a baselined suppression does not alert, and a different hidden file is not covered by it', () => {
   const f = fixture({ baseline: { 'old-show-2020': [HIDDEN_FILE] } });
   try {

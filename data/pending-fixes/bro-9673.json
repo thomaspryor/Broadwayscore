@@ -1,0 +1,27 @@
+{
+  "issueNumber": "bro-9673",
+  "planId": "d727d5b4-6d3f-4037-9040-683a57d9bd06",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:09:34.669Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Variety 1994-03-25 Twilight review is of the Public Theater staging (says it moves to Broadway next month); restore wrongProduction and remove the mistaken override",
+    "steps": [
+      "twilight-los-angeles-1992-1994/variety--greg-evans.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "twilight-los-angeles-1992-1994/variety--greg-evans.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "twilight-los-angeles-1992-1994/variety--greg-evans.json: wrongProduction"
+      }
+    ]
+  }
+}

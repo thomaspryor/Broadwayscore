@@ -63,6 +63,8 @@ const { isIncludableForRebuild, isReviewWithinOwnProductionWindow, hasValidScore
 const { generateReviewFilename } = require('./lib/review-normalization');
 const { unwrapRedirectUrl } = require('./lib/scraper');
 const { isCoveredByPublishedDuplicate } = require('./lib/published-duplicate-coverage');
+const { wholeShowSkipReason } = require('./lib/scored-absent');
+const { isHeldBeforeOpening } = require('./lib/stage-latency');
 
 // CLI ---------------------------------------------------------
 const args = process.argv.slice(2);
@@ -417,7 +419,11 @@ function main() {
   // The per-show broadcast gate (--show) never consults the baseline, so a broken baseline file
   // cannot turn that gate into an exit-1 "cannot run" that the workflow treats as non-blocking.
   const baseline = showFilter ? { shows: {} } : loadSuppressionBaseline();
-  const outOfWindowRows = showFilter ? [] : perShow.filter((r) => !windowIds.has(r.showDir));
+  // BRO-9673: a show the rebuild skips whole (Broadway in previews, any market upcoming) is held on
+  // purpose, not suppressed. Same decision the rebuild calls; --show and the window threshold are unchanged.
+  // A show still marked previews/upcoming on or after its opening date is a stall, so it still alerts.
+  const isHeld = (s) => { const why = wholeShowSkipReason(s); return Boolean(why) && isHeldBeforeOpening(why, s.openingDate, new Date(now)); };
+  const outOfWindowRows = showFilter ? [] : perShow.filter((r) => !windowIds.has(r.showDir) && !isHeld(showById[r.showDir]));
   let newOffenders = findNewOffenders(outOfWindowRows, baseline, SHOW_DELTA_THRESHOLD);
   if (updateBaseline) {
     const accepted = findNewOffenders(outOfWindowRows, { shows: {} }, SHOW_DELTA_THRESHOLD);
