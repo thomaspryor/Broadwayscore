@@ -1,0 +1,1424 @@
+{
+  "schemaVersion": 1,
+  "showId": "penelope-an-epic-new-musical-off-broadway-2026",
+  "night": "2026-12-11",
+  "market": "off-broadway",
+  "embargoAt": "2026-12-12T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-12T02:30:03.862Z",
+    "endedAt": "2026-12-12T09:01:02.370Z",
+    "intervalMin": 5,
+    "samples": 78,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-12T08:59:53.651Z",
+    "lastOkSampleAt": "2026-12-12T08:59:53.651Z"
+  },
+  "firstLiveAt": "2026-12-12T08:14:46.260Z",
+  "firstLiveBaseline": false,
+  "lastLiveAt": "2026-12-12T08:14:46.260Z",
+  "liveCount": 1,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": 0,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-12T04:00:20.378Z",
+    "2h": "2026-12-12T05:04:13.709Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-12-11",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "any"
+  },
+  "perReview": [
+    {
+      "key": "culture sauce|thom geier",
+      "outlet": "Culture Sauce",
+      "critic": "Thom Geier",
+      "tier": 3,
+      "publishAt": "2026-12-11",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-12T08:14:46.260Z",
+      "prevOkSampleAt": "2026-12-12T08:09:45.423Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-12T08:21:55.387Z"
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-12T05:00:32.387Z",
+      "censusNote": "no BWW roundup found"
+    },
+    "end": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 1,
+      "fetchedAt": "2026-12-12T09:00:52.801Z",
+      "censusNote": "no BWW roundup found"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-48893674687",
+    "stoodDownSeenAt": "2026-12-12T05:00:32.451Z",
+    "checks": [
+      {
+        "at": "2026-12-12T05:00:32.451Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-48893674687 holds penelope-an-epic-new-musical-off-broadway-2026 2026-12-11",
+        "holder": "gha-48893674687"
+      },
+      {
+        "at": "2026-12-12T09:00:52.883Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "no live lane lease"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-12T09:00:54.462Z",
+    "files": [
+      {
+        "file": "culturesauce--thom-geier.json",
+        "outletId": "culturesauce",
+        "outlet": "Culture Sauce",
+        "critic": "Thom Geier",
+        "firstSeenAt": "2026-12-12T07:46:47.488Z",
+        "scoredAt": "2026-12-12T08:21:55.387Z",
+        "publishDate": "2026-12-11",
+        "url": "culturesauce.com/penelope-musical-grace-mclean-off-broadway-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-12T09:01:02.310Z",
+    "window": {
+      "from": "2026-12-12T01:00:00Z",
+      "to": "2026-12-12T06:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-11T21:43:26Z",
+        "updatedAt": "2026-12-12T01:28:07Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted penelope-an-epic-new-musical-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-11T22:30:06Z",
+        "updatedAt": "2026-12-12T01:02:35Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48882052510-4-4] — auto",
+        "startedAt": "2026-12-12T00:39:12Z",
+        "updatedAt": "2026-12-12T01:17:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T00:47:14Z",
+        "updatedAt": "2026-12-12T01:02:11Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted penelope-an-epic-new-musical-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-12T01:00:05Z",
+        "updatedAt": "2026-12-12T05:16:40Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-1-1] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T01:01:29Z",
+        "updatedAt": "2026-12-12T01:09:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:02:28Z",
+        "updatedAt": "2026-12-12T01:03:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:02:48Z",
+        "updatedAt": "2026-12-12T01:03:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:07:14Z",
+        "updatedAt": "2026-12-12T01:23:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:09:03Z",
+        "updatedAt": "2026-12-12T01:22:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:14:36Z",
+        "updatedAt": "2026-12-12T01:29:48Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-12T01:21:20Z",
+        "updatedAt": "2026-12-12T01:28:07Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Poller [o48912234723-1-1] — auto",
+        "startedAt": "2026-12-12T01:22:32Z",
+        "updatedAt": "2026-12-12T01:28:07Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-2-2] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T01:25:25Z",
+        "updatedAt": "2026-12-12T01:35:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:29:43Z",
+        "updatedAt": "2026-12-12T01:30:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:30:41Z",
+        "updatedAt": "2026-12-12T01:31:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:39:34Z",
+        "updatedAt": "2026-12-12T01:40:29Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-12T01:49:04Z",
+        "updatedAt": "2026-12-12T06:23:09Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-12T01:49:06Z",
+        "updatedAt": "2026-12-12T06:30:13Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-12T01:49:07Z",
+        "updatedAt": "2026-12-12T02:15:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:49:37Z",
+        "updatedAt": "2026-12-12T01:50:31Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48915266116-1-1] — auto",
+        "startedAt": "2026-12-12T01:50:14Z",
+        "updatedAt": "2026-12-12T02:19:48Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48915263612-1-1] — auto",
+        "startedAt": "2026-12-12T01:50:38Z",
+        "updatedAt": "2026-12-12T03:36:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "skipped",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:51:04Z",
+        "updatedAt": "2026-12-12T01:51:11Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-3-3] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T01:51:36Z",
+        "updatedAt": "2026-12-12T01:56:33Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T01:54:00Z",
+        "updatedAt": "2026-12-12T02:02:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:54:26Z",
+        "updatedAt": "2026-12-12T01:55:27Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-12T01:54:32Z",
+        "updatedAt": "2026-12-12T01:57:40Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-12T01:54:36Z",
+        "updatedAt": "2026-12-12T02:01:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T01:59:40Z",
+        "updatedAt": "2026-12-12T02:00:34Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-12T02:00:06Z",
+        "updatedAt": "2026-12-12T02:00:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:00:48Z",
+        "updatedAt": "2026-12-12T02:01:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:02:00Z",
+        "updatedAt": "2026-12-12T02:10:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:02:20Z",
+        "updatedAt": "2026-12-12T02:15:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:07:08Z",
+        "updatedAt": "2026-12-12T02:18:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:10:36Z",
+        "updatedAt": "2026-12-12T02:22:55Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-12T02:10:42Z",
+        "updatedAt": "2026-12-12T02:13:29Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-4-4] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T02:11:59Z",
+        "updatedAt": "2026-12-12T02:17:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:16:10Z",
+        "updatedAt": "2026-12-12T02:16:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:17:02Z",
+        "updatedAt": "2026-12-12T02:18:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:18:29Z",
+        "updatedAt": "2026-12-12T02:19:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:26:19Z",
+        "updatedAt": "2026-12-12T02:27:12Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-12T02:26:25Z",
+        "updatedAt": "2026-12-12T02:30:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:29:47Z",
+        "updatedAt": "2026-12-12T02:30:40Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-5-5] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T02:32:12Z",
+        "updatedAt": "2026-12-12T02:37:03Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-regional-2026-goodman-theatre",
+        "startedAt": "2026-12-12T02:33:46Z",
+        "updatedAt": "2026-12-12T02:43:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:33:56Z",
+        "updatedAt": "2026-12-12T02:34:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48915266116-2-2] — auto",
+        "startedAt": "2026-12-12T02:35:01Z",
+        "updatedAt": "2026-12-12T02:57:23Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-regional-2026-goodman-theatre",
+        "startedAt": "2026-12-12T02:36:06Z",
+        "updatedAt": "2026-12-12T02:47:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:38:02Z",
+        "updatedAt": "2026-12-12T02:38:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:39:51Z",
+        "updatedAt": "2026-12-12T02:40:44Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T02:43:34Z",
+        "updatedAt": "2026-12-12T02:52:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48920905711)",
+        "startedAt": "2026-12-12T02:44:41Z",
+        "updatedAt": "2026-12-12T02:52:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:49:54Z",
+        "updatedAt": "2026-12-12T02:50:45Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-and-his-cat-off-west-end-2026",
+        "startedAt": "2026-12-12T02:51:26Z",
+        "updatedAt": "2026-12-12T03:00:40Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-regional-2026-goodman-theatre",
+        "startedAt": "2026-12-12T02:51:34Z",
+        "updatedAt": "2026-12-12T02:55:36Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-and-his-cat-off-west-end-2026",
+        "startedAt": "2026-12-12T02:51:35Z",
+        "updatedAt": "2026-12-12T03:05:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:52:05Z",
+        "updatedAt": "2026-12-12T02:53:04Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-6-6] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T02:52:28Z",
+        "updatedAt": "2026-12-12T02:56:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:55:14Z",
+        "updatedAt": "2026-12-12T02:56:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:56:29Z",
+        "updatedAt": "2026-12-12T02:57:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T02:59:56Z",
+        "updatedAt": "2026-12-12T03:01:04Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T03:00:37Z",
+        "updatedAt": "2026-12-12T03:07:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48922566636)",
+        "startedAt": "2026-12-12T03:01:26Z",
+        "updatedAt": "2026-12-12T03:20:26Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-regional-2026-goodman-theatre",
+        "startedAt": "2026-12-12T03:08:32Z",
+        "updatedAt": "2026-12-12T03:17:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:09:59Z",
+        "updatedAt": "2026-12-12T03:19:43Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48915266116-3-3] — auto",
+        "startedAt": "2026-12-12T03:12:35Z",
+        "updatedAt": "2026-12-12T03:46:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-7-7] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T03:12:46Z",
+        "updatedAt": "2026-12-12T03:18:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:12:56Z",
+        "updatedAt": "2026-12-12T03:21:40Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T03:17:10Z",
+        "updatedAt": "2026-12-12T03:24:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48924198886)",
+        "startedAt": "2026-12-12T03:18:07Z",
+        "updatedAt": "2026-12-12T03:24:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:19:11Z",
+        "updatedAt": "2026-12-12T03:19:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:20:52Z",
+        "updatedAt": "2026-12-12T03:21:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:21:09Z",
+        "updatedAt": "2026-12-12T03:21:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:24:15Z",
+        "updatedAt": "2026-12-12T03:25:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:26:18Z",
+        "updatedAt": "2026-12-12T03:27:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:30:03Z",
+        "updatedAt": "2026-12-12T03:30:54Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-12T03:31:13Z",
+        "updatedAt": "2026-12-12T03:39:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:34:20Z",
+        "updatedAt": "2026-12-12T03:35:10Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-8-8] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T03:34:30Z",
+        "updatedAt": "2026-12-12T03:39:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:40:06Z",
+        "updatedAt": "2026-12-12T03:41:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:43:06Z",
+        "updatedAt": "2026-12-12T03:44:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:45:04Z",
+        "updatedAt": "2026-12-12T03:46:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:48:09Z",
+        "updatedAt": "2026-12-12T03:48:58Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-12T03:48:16Z",
+        "updatedAt": "2026-12-12T03:51:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:50:09Z",
+        "updatedAt": "2026-12-12T03:50:59Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48915263612-3-2] — auto",
+        "startedAt": "2026-12-12T03:52:18Z",
+        "updatedAt": "2026-12-12T05:12:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T03:55:24Z",
+        "updatedAt": "2026-12-12T03:56:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-9-9] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T03:55:37Z",
+        "updatedAt": "2026-12-12T04:00:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T04:00:27Z",
+        "updatedAt": "2026-12-12T04:15:24Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48915266116-4-4] — auto",
+        "startedAt": "2026-12-12T04:01:48Z",
+        "updatedAt": "2026-12-12T05:10:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-10-10] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T04:15:47Z",
+        "updatedAt": "2026-12-12T04:20:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T04:19:44Z",
+        "updatedAt": "2026-12-12T04:20:32Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-12T04:19:49Z",
+        "updatedAt": "2026-12-12T04:23:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T04:20:27Z",
+        "updatedAt": "2026-12-12T04:21:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T04:27:12Z",
+        "updatedAt": "2026-12-12T04:28:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T04:30:35Z",
+        "updatedAt": "2026-12-12T04:31:27Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-11-11] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T04:36:46Z",
+        "updatedAt": "2026-12-12T04:41:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T04:40:38Z",
+        "updatedAt": "2026-12-12T04:41:33Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator targeted penelope-an-epic-new-musical-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-12T04:50:04Z",
+        "updatedAt": "2026-12-12T08:49:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T04:50:43Z",
+        "updatedAt": "2026-12-12T04:51:29Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48932894386-1-1] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T04:50:57Z",
+        "updatedAt": "2026-12-12T04:56:53Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — maria-stuarda-off-broadway-2026",
+        "startedAt": "2026-12-12T04:56:28Z",
+        "updatedAt": "2026-12-12T05:05:42Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48909789629-12-12] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T04:56:58Z",
+        "updatedAt": "2026-12-12T05:00:59Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — matthew-bournes-cinderella-off-west-end-2026",
+        "startedAt": "2026-12-12T05:00:11Z",
+        "updatedAt": "2026-12-12T05:09:01Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — ebony-scrooge-off-west-end-2026",
+        "startedAt": "2026-12-12T05:00:12Z",
+        "updatedAt": "2026-12-12T05:11:01Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — club-nvrlnd-off-west-end-2026",
+        "startedAt": "2026-12-12T05:00:14Z",
+        "updatedAt": "2026-12-12T05:10:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:00:46Z",
+        "updatedAt": "2026-12-12T05:13:26Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:05:39Z",
+        "updatedAt": "2026-12-12T05:15:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48934313147)",
+        "startedAt": "2026-12-12T05:06:27Z",
+        "updatedAt": "2026-12-12T05:15:22Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — one-day-the-musical-west-end-2026",
+        "startedAt": "2026-12-12T05:07:16Z",
+        "updatedAt": "2026-12-12T05:17:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:08:25Z",
+        "updatedAt": "2026-12-12T05:18:31Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:08:59Z",
+        "updatedAt": "2026-12-12T05:10:32Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — one-day-the-musical-west-end-2026",
+        "startedAt": "2026-12-12T05:09:42Z",
+        "updatedAt": "2026-12-12T05:21:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:10:03Z",
+        "updatedAt": "2026-12-12T05:17:46Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:10:29Z",
+        "updatedAt": "2026-12-12T05:11:01Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:10:58Z",
+        "updatedAt": "2026-12-12T05:24:38Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48932894386-2-2] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T05:12:10Z",
+        "updatedAt": "2026-12-12T05:16:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:15:05Z",
+        "updatedAt": "2026-12-12T05:16:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48934802135)",
+        "startedAt": "2026-12-12T05:16:25Z",
+        "updatedAt": "2026-12-12T05:24:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:17:13Z",
+        "updatedAt": "2026-12-12T05:17:59Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:17:20Z",
+        "updatedAt": "2026-12-12T05:32:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:17:56Z",
+        "updatedAt": "2026-12-12T05:18:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:20:50Z",
+        "updatedAt": "2026-12-12T05:21:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:21:54Z",
+        "updatedAt": "2026-12-12T05:22:50Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48915263612-4-3] — auto",
+        "startedAt": "2026-12-12T05:22:40Z",
+        "updatedAt": "2026-12-12T06:06:55Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-regional-2026-olney-theatre-center",
+        "startedAt": "2026-12-12T05:23:38Z",
+        "updatedAt": "2026-12-12T05:33:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — flying-monkeys-regional-2026",
+        "startedAt": "2026-12-12T05:23:39Z",
+        "updatedAt": "2026-12-12T05:34:01Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — tropical-secrets-regional-2026",
+        "startedAt": "2026-12-12T05:23:40Z",
+        "updatedAt": "2026-12-12T05:32:24Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — one-day-the-musical-west-end-2026",
+        "startedAt": "2026-12-12T05:23:49Z",
+        "updatedAt": "2026-12-12T05:28:17Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — tropical-secrets-regional-2026",
+        "startedAt": "2026-12-12T05:23:50Z",
+        "updatedAt": "2026-12-12T05:31:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:24:26Z",
+        "updatedAt": "2026-12-12T05:25:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48935385734)",
+        "startedAt": "2026-12-12T05:25:24Z",
+        "updatedAt": "2026-12-12T05:32:45Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48915266116-5-5] — auto",
+        "startedAt": "2026-12-12T05:26:23Z",
+        "updatedAt": "2026-12-12T06:13:49Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "startedAt": "2026-12-12T05:29:16Z",
+        "updatedAt": "2026-12-12T05:41:44Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — souvenir-regional-2026",
+        "startedAt": "2026-12-12T05:29:17Z",
+        "updatedAt": "2026-12-12T05:39:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:30:47Z",
+        "updatedAt": "2026-12-12T05:31:36Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — flying-monkeys-regional-2026",
+        "startedAt": "2026-12-12T05:31:35Z",
+        "updatedAt": "2026-12-12T05:31:57Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-regional-2026-olney-theatre-center",
+        "startedAt": "2026-12-12T05:31:36Z",
+        "updatedAt": "2026-12-12T05:31:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — tropical-secrets-regional-2026",
+        "startedAt": "2026-12-12T05:31:39Z",
+        "updatedAt": "2026-12-12T05:37:53Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48932894386-3-3] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T05:31:47Z",
+        "updatedAt": "2026-12-12T05:36:27Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-regional-2026-olney-theatre-center",
+        "startedAt": "2026-12-12T05:31:53Z",
+        "updatedAt": "2026-12-12T05:38:45Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — flying-monkeys-regional-2026",
+        "startedAt": "2026-12-12T05:31:54Z",
+        "updatedAt": "2026-12-12T05:36:53Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:32:20Z",
+        "updatedAt": "2026-12-12T05:41:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:32:35Z",
+        "updatedAt": "2026-12-12T05:33:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48936739490)",
+        "startedAt": "2026-12-12T05:33:25Z",
+        "updatedAt": "2026-12-12T05:40:56Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:33:28Z",
+        "updatedAt": "2026-12-12T05:33:59Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:33:56Z",
+        "updatedAt": "2026-12-12T05:39:01Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:38:58Z",
+        "updatedAt": "2026-12-12T05:47:58Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — souvenir-regional-2026",
+        "startedAt": "2026-12-12T05:39:21Z",
+        "updatedAt": "2026-12-12T05:43:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:40:41Z",
+        "updatedAt": "2026-12-12T05:41:33Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-12T05:41:41Z",
+        "updatedAt": "2026-12-12T05:54:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48937327973)",
+        "startedAt": "2026-12-12T05:41:46Z",
+        "updatedAt": "2026-12-12T05:48:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:43:52Z",
+        "updatedAt": "2026-12-12T05:44:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:48:01Z",
+        "updatedAt": "2026-12-12T05:49:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 48937575977)",
+        "startedAt": "2026-12-12T05:48:45Z",
+        "updatedAt": "2026-12-12T05:54:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:50:21Z",
+        "updatedAt": "2026-12-12T05:51:15Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-12T05:50:29Z",
+        "updatedAt": "2026-12-12T05:54:07Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o48932894386-4-4] — penelope-an-epic-new-musical-off-broadway-2026",
+        "startedAt": "2026-12-12T05:52:01Z",
+        "updatedAt": "2026-12-12T05:56:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:54:16Z",
+        "updatedAt": "2026-12-12T06:10:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:56:26Z",
+        "updatedAt": "2026-12-12T06:05:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-12T05:57:55Z",
+        "updatedAt": "2026-12-12T06:06:04Z"
+      }
+    ]
+  }
+}

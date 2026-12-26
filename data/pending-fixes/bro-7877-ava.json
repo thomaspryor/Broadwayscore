@@ -1,0 +1,34 @@
+{
+  "issueNumber": "bro-7877-ava",
+  "planId": "34392a44-d988-498f-84e6-00d98e07ac48",
+  "status": "applied",
+  "createdAt": "2026-12-08T16:28:50.295Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7877: queue the Ava Vulture column (Ava / Can I Be Frank? / Well, I'll Let You Go) for a rescore on its own section; it was scored 65 on the whole 13,304-char page",
+    "steps": [
+      "Set needsRescore (reason multi-show column) on the Ava Vulture column row; the script now also accepts a 3+ show Vulture/WaPo column the scorer reads by section (BRO-7877), and refuses anything not complete, scored and unlocked."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "Set needsRescore (reason multi-show column) on the Ava Vulture column row; the script now also accepts a 3+ show Vulture/WaPo column the scorer reads by section (BRO-7877), and refuses anything not complete, scored and unlocked.",
+        "script": "flag-multishow-column-rescore.js",
+        "args": "--file=ava-the-secret-conversations-off-broadway-2025/vulture--jackson-mchenry.json"
+      }
+    ]
+  },
+  "executedAt": "2026-12-08T18:52:45.356Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran flag-multishow-column-rescore.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}

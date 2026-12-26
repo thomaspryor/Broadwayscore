@@ -1,0 +1,94 @@
+{
+  "issueNumber": "bro-9764",
+  "planId": "fdbe307a-92f6-4cb7-a0ae-99abb65ee26c",
+  "status": "applied",
+  "createdAt": "2026-12-22T18:36:27.483Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9764: DC hub W52: Entre Dos Sombras run is Nov 13-15 (GALA page; 11-22 was the Fuego festival end); delete Utah (The Ruth, Orem) Christmas Carol review attached to Olney",
+    "steps": [
+      "shows.json: entre-dos-sombras-regional-2026.openingDate",
+      "shows.json: entre-dos-sombras-regional-2026.openingDateSource",
+      "shows.json: entre-dos-sombras-regional-2026.closingDate",
+      "shows.json: entre-dos-sombras-regional-2026.closingDateSource",
+      "BRO-9764: review is of The Ruth (Orem, Utah) A Christmas Carol, not Olney Theatre Center (dual-model audit matchesProduction=no)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "entre-dos-sombras-regional-2026",
+        "field": "openingDate",
+        "oldValue": "2026-11-16",
+        "newValue": "2026-11-13",
+        "description": "shows.json: entre-dos-sombras-regional-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "entre-dos-sombras-regional-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "venue-page",
+        "description": "shows.json: entre-dos-sombras-regional-2026.openingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "entre-dos-sombras-regional-2026",
+        "field": "closingDate",
+        "oldValue": "2026-11-22",
+        "newValue": "2026-11-15",
+        "description": "shows.json: entre-dos-sombras-regional-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "entre-dos-sombras-regional-2026",
+        "field": "closingDateSource",
+        "oldValue": "bww-review-text",
+        "newValue": "venue-page",
+        "description": "shows.json: entre-dos-sombras-regional-2026.closingDateSource"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "a-christmas-carol-regional-2026-olney-theatre-center/rachelsreviewstheatre--unknown.json",
+        "description": "BRO-9764: review is of The Ruth (Orem, Utah) A Christmas Carol, not Olney Theatre Center (dual-model audit matchesProduction=no)"
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T18:53:07.920Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for entre-dos-sombras-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for entre-dos-sombras-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for entre-dos-sombras-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for entre-dos-sombras-regional-2026"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-regional-2026-olney-theatre-center/rachelsreviewstheatre--unknown.json"
+    }
+  ],
+  "executedIn": "ci"
+}

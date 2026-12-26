@@ -1,0 +1,358 @@
+{
+  "issueNumber": "bro-8593",
+  "planId": "ac43e919-dc3c-4f52-bd1c-f1b7b67f42c2",
+  "status": "applied",
+  "createdAt": "2026-12-01T21:06:14.373Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8593 batch 1: flag 25 unscored aggregator-url files as non-reviews. Each holds a ticket seller, venue what's-on or event-listing page submitted through the reader form before the ingest guards existed (text read per file: booking info, synopsis, marketing quotes; no critic, no review). None carries a score, so no score changes. (part 1 of 3)",
+    "steps": [
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "a-month-in-the-country-off-west-end-2026/donmarwarehouse--unknown.json: isNonReview. Read the stored text: it is a venue booking page (dates, running time, synopsis) on donmarwarehouse.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "a-month-in-the-country-off-west-end-2026/thelondoner--unknown.json: isNonReview. Read the stored text: it is a members ticket-offer page on thelondoner.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "a-month-in-the-country-off-west-end-2026/tickpick--tickpick.json: isNonReview. Read the stored text: it is a ticket reseller listing for one performance on tickpick.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "allegra-west-end-2026/lovetheatre--unknown.json: isNonReview. Read the stored text: it is a ticket seller show page (blurb and booking) on lovetheatre.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "an-american-daughter-off-broadway-2026/tickpick--tickpick.json: isNonReview. Read the stored text: it is a ticket reseller listing for one performance on tickpick.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "anansi-the-spider-off-west-end-2026/birmingham-rep--unknown.json: isNonReview. Read the stored text: it is a venue what's-on page (synopsis plus marketing pull quotes) on birmingham-rep.co.uk, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "anansi-the-spider-off-west-end-2026/openairtheatre--unknown.json: isNonReview. Read the stored text: it is a venue production page (synopsis and booking) on openairtheatre.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "as-you-like-it-globe-off-west-end-2026/shakespearesglobe--unknown.json: isNonReview. Read the stored text: it is a venue what's-on page (prices, synopsis, booking) on shakespearesglobe.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "blood-of-my-blood-west-end-2026/eventslist--unknown.json: isNonReview. Read the stored text: it is a event listings aggregator page on eventslist.co.uk, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "burning-leaves-off-broadway-2026/zeffy--zeffy.json: isNonReview. Read the stored text: it is a donation and ticketing page on zeffy.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "cats-off-west-end-2026/openairtheatre--unknown.json: isNonReview. Read the stored text: it is a venue production page (synopsis and booking) on openairtheatre.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "death-note-the-musical-off-west-end-2026/barbican--unknown.json: isNonReview. Read the stored text: it is a venue what's-on page (dates and synopsis) on barbican.org.uk, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-month-in-the-country-off-west-end-2026/donmarwarehouse--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): venue booking page (dates, running time, synopsis) on donmarwarehouse.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-month-in-the-country-off-west-end-2026/donmarwarehouse--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-month-in-the-country-off-west-end-2026/donmarwarehouse--unknown.json: isNonReview. Read the stored text: it is a venue booking page (dates, running time, synopsis) on donmarwarehouse.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-month-in-the-country-off-west-end-2026/thelondoner--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): members ticket-offer page on thelondoner.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-month-in-the-country-off-west-end-2026/thelondoner--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-month-in-the-country-off-west-end-2026/thelondoner--unknown.json: isNonReview. Read the stored text: it is a members ticket-offer page on thelondoner.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-month-in-the-country-off-west-end-2026/tickpick--tickpick.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): ticket reseller listing for one performance on tickpick.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-month-in-the-country-off-west-end-2026/tickpick--tickpick.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-month-in-the-country-off-west-end-2026/tickpick--tickpick.json: isNonReview. Read the stored text: it is a ticket reseller listing for one performance on tickpick.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "allegra-west-end-2026/lovetheatre--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): ticket seller show page (blurb and booking) on lovetheatre.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "allegra-west-end-2026/lovetheatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "allegra-west-end-2026/lovetheatre--unknown.json: isNonReview. Read the stored text: it is a ticket seller show page (blurb and booking) on lovetheatre.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-daughter-off-broadway-2026/tickpick--tickpick.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): ticket reseller listing for one performance on tickpick.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-american-daughter-off-broadway-2026/tickpick--tickpick.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "an-american-daughter-off-broadway-2026/tickpick--tickpick.json: isNonReview. Read the stored text: it is a ticket reseller listing for one performance on tickpick.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anansi-the-spider-off-west-end-2026/birmingham-rep--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): venue what's-on page (synopsis plus marketing pull quotes) on birmingham-rep.co.uk, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anansi-the-spider-off-west-end-2026/birmingham-rep--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "anansi-the-spider-off-west-end-2026/birmingham-rep--unknown.json: isNonReview. Read the stored text: it is a venue what's-on page (synopsis plus marketing pull quotes) on birmingham-rep.co.uk, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anansi-the-spider-off-west-end-2026/openairtheatre--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): venue production page (synopsis and booking) on openairtheatre.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "anansi-the-spider-off-west-end-2026/openairtheatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "anansi-the-spider-off-west-end-2026/openairtheatre--unknown.json: isNonReview. Read the stored text: it is a venue production page (synopsis and booking) on openairtheatre.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "as-you-like-it-globe-off-west-end-2026/shakespearesglobe--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): venue what's-on page (prices, synopsis, booking) on shakespearesglobe.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "as-you-like-it-globe-off-west-end-2026/shakespearesglobe--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "as-you-like-it-globe-off-west-end-2026/shakespearesglobe--unknown.json: isNonReview. Read the stored text: it is a venue what's-on page (prices, synopsis, booking) on shakespearesglobe.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "blood-of-my-blood-west-end-2026/eventslist--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): event listings aggregator page on eventslist.co.uk, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "blood-of-my-blood-west-end-2026/eventslist--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "blood-of-my-blood-west-end-2026/eventslist--unknown.json: isNonReview. Read the stored text: it is a event listings aggregator page on eventslist.co.uk, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "burning-leaves-off-broadway-2026/zeffy--zeffy.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): donation and ticketing page on zeffy.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "burning-leaves-off-broadway-2026/zeffy--zeffy.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "burning-leaves-off-broadway-2026/zeffy--zeffy.json: isNonReview. Read the stored text: it is a donation and ticketing page on zeffy.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-off-west-end-2026/openairtheatre--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): venue production page (synopsis and booking) on openairtheatre.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-off-west-end-2026/openairtheatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cats-off-west-end-2026/openairtheatre--unknown.json: isNonReview. Read the stored text: it is a venue production page (synopsis and booking) on openairtheatre.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-note-the-musical-off-west-end-2026/barbican--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): venue what's-on page (dates and synopsis) on barbican.org.uk, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-note-the-musical-off-west-end-2026/barbican--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "death-note-the-musical-off-west-end-2026/barbican--unknown.json: isNonReview. Read the stored text: it is a venue what's-on page (dates and synopsis) on barbican.org.uk, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      }
+    ]
+  },
+  "executedAt": "2026-12-01T21:55:16.659Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-month-in-the-country-off-west-end-2026/donmarwarehouse--unknown.json isNonReviewReason: null -> \"manual (not a review): venue booking page (dates, running time, synopsis) on donmarwarehouse.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-month-in-the-country-off-west-end-2026/donmarwarehouse--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-month-in-the-country-off-west-end-2026/thelondoner--unknown.json isNonReviewReason: null -> \"manual (not a review): members ticket-offer page on thelondoner.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-month-in-the-country-off-west-end-2026/thelondoner--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-month-in-the-country-off-west-end-2026/tickpick--tickpick.json isNonReviewReason: null -> \"manual (not a review): ticket reseller listing for one performance on tickpick.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-month-in-the-country-off-west-end-2026/tickpick--tickpick.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "allegra-west-end-2026/lovetheatre--unknown.json isNonReviewReason: null -> \"manual (not a review): ticket seller show page (blurb and booking) on lovetheatre.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "allegra-west-end-2026/lovetheatre--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "an-american-daughter-off-broadway-2026/tickpick--tickpick.json isNonReviewReason: null -> \"manual (not a review): ticket reseller listing for one performance on tickpick.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "an-american-daughter-off-broadway-2026/tickpick--tickpick.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anansi-the-spider-off-west-end-2026/birmingham-rep--unknown.json isNonReviewReason: null -> \"manual (not a review): venue what's-on page (synopsis plus marketing pull quotes) on birmingham-rep.co.uk, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anansi-the-spider-off-west-end-2026/birmingham-rep--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anansi-the-spider-off-west-end-2026/openairtheatre--unknown.json isNonReviewReason: null -> \"manual (not a review): venue production page (synopsis and booking) on openairtheatre.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "anansi-the-spider-off-west-end-2026/openairtheatre--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "as-you-like-it-globe-off-west-end-2026/shakespearesglobe--unknown.json isNonReviewReason: null -> \"manual (not a review): venue what's-on page (prices, synopsis, booking) on shakespearesglobe.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "as-you-like-it-globe-off-west-end-2026/shakespearesglobe--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-of-my-blood-west-end-2026/eventslist--unknown.json isNonReviewReason: null -> \"manual (not a review): event listings aggregator page on eventslist.co.uk, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-of-my-blood-west-end-2026/eventslist--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "burning-leaves-off-broadway-2026/zeffy--zeffy.json isNonReviewReason: null -> \"manual (not a review): donation and ticketing page on zeffy.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "burning-leaves-off-broadway-2026/zeffy--zeffy.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-off-west-end-2026/openairtheatre--unknown.json isNonReviewReason: null -> \"manual (not a review): venue production page (synopsis and booking) on openairtheatre.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-off-west-end-2026/openairtheatre--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-note-the-musical-off-west-end-2026/barbican--unknown.json isNonReviewReason: null -> \"manual (not a review): venue what's-on page (dates and synopsis) on barbican.org.uk, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-note-the-musical-off-west-end-2026/barbican--unknown.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

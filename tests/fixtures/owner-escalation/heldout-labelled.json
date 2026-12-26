@@ -1,0 +1,1153 @@
+[
+  {
+    "n": 1,
+    "id": "BRO-825",
+    "createdAt": "",
+    "ownerAnswered": true,
+    "question": "Does the change to the Commercial page, with a new This week on Broadway section and a Now health label under each runn look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself in about 20 minutes / if something looks off, it stays live until it is fixed",
+      "B: Reject: nothing changes on the site / the fix waits until the work is redone"
+    ],
+    "recommendation": "Approve, because the automatic visual check passed at phone, tablet and desktop widths.",
+    "default": "Nothing ships; the change waits.",
+    "label": "A",
+    "labelReason": "Visual approval of a changed public page (product)."
+  },
+  {
+    "n": 2,
+    "id": "BRO-457",
+    "createdAt": "2026-08-19",
+    "ownerAnswered": false,
+    "question": "which shape should \"PR reference recorded on the issue\" take? (b) is the most automatic but needs confirming Linear's GitHub integration is live for this team and exposes merge state; (c) is more work but ties into infra already built (check-prod-deploy.js) with no new Linear-side schema.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Technical design choice for recording PR references."
+  },
+  {
+    "n": 3,
+    "id": "BRO-524",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "Do you still want a launch post for the West End on the r/TheWestEnd subreddit?",
+    "why": "",
+    "options": [
+      "A: Post one launch post now with current numbers",
+      "B: Skip the launch post and only post individual openings",
+      "C: Skip Reddit for the West End"
+    ],
+    "recommendation": "Post one launch post with current numbers, because the data accuracy blocker was cleared on 2026-03-29.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Public Reddit launch post."
+  },
+  {
+    "n": 4,
+    "id": "BRO-534",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": false,
+    "question": "Your Global Entry account has an expired passport on file. This is personal, not Broadway Scorecard work. Do you want it kept on this board?",
+    "why": "",
+    "options": [
+      "A: Remove from the board, you handle it yourself",
+      "B: Keep as a reminder"
+    ],
+    "recommendation": "Remove it from the board, because it is not project work.",
+    "default": "",
+    "label": "B",
+    "labelReason": "Board housekeeping about whether a personal reminder stays on the board; Claude can remove it."
+  },
+  {
+    "n": 5,
+    "id": "BRO-539",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "Should we email journalists and newsletters (for example Ken Davenport, Philip Boroff, OnStage) to ask for coverage and links to the site?",
+    "why": "",
+    "options": [
+      "A: Approve a short list, drafts reviewed by you before sending",
+      "B: Do not do journalist outreach"
+    ],
+    "recommendation": "Approve a short list with drafts reviewed by you, because backlinks help search traffic and nothing is sent without your OK.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Outbound email to journalists."
+  },
+  {
+    "n": 6,
+    "id": "BRO-567",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "Do you want to ask your contact Scotty to review the West End section of the site?",
+    "why": "",
+    "options": [
+      "A: Ask Scotty now",
+      "B: Drop it"
+    ],
+    "recommendation": "Ask him with one specific question, since it is a personal favor only you can request.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Personal message to an outside contact."
+  },
+  {
+    "n": 7,
+    "id": "BRO-570",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": false,
+    "question": "A Broadway industry contact (<email>) replied to a newsletter sign-up confirmation in March. Do you want to reply to him?",
+    "why": "",
+    "options": [
+      "A: Send a short reply asking what broadwayand.com is",
+      "B: Ignore"
+    ],
+    "recommendation": "Send a short friendly reply, because he is an industry contact and it costs one email.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Reply to a real outside industry contact."
+  },
+  {
+    "n": 8,
+    "id": "BRO-634",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "For the paid commercial scorecard, which parts are free and which are behind the paywall?",
+    "why": "",
+    "options": [
+      "A: Free: status badges only; paid: money details (budget, weekly costs, break-even, trends)",
+      "B: Free: badges plus a teaser percentage; paid: full detail",
+      "C: Make everything free for now"
+    ],
+    "recommendation": "Free badges plus a teaser percentage, paid full detail, because the teaser number drives sign-ups without giving the whole picture away.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Paywall split is a money and product decision."
+  },
+  {
+    "n": 9,
+    "id": "BRO-789",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "Should we reach out to Matt Koplik (Broadway Breakdown podcast) to thank him for the shout-out and propose more collaboration?",
+    "why": "",
+    "options": [
+      "A: Send a short thank-you plus a link",
+      "B: Send thank-you plus a pitch for a recurring data segment",
+      "C: Do nothing"
+    ],
+    "recommendation": "Send a short thank-you plus one small ask, because he already praised the site publicly.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Outreach message to a podcaster."
+  },
+  {
+    "n": 10,
+    "id": "BRO-855",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "Should we send the Fantasy League prototype to Broadway Ben (TikTok creator) and ask him to help promote it?",
+    "why": "",
+    "options": [
+      "A: Send it with a specific ask (promotion)",
+      "B: Hold until Fantasy League is closer to launch"
+    ],
+    "recommendation": "Send it with one clear ask, because he already liked the video critics work and is a key promotion partner.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Outreach message to a creator."
+  },
+  {
+    "n": 11,
+    "id": "BRO-953",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "Instagram and Threads are disconnected from the social scheduling tool (Buffer). Do you want to log back in to reconnect them, or drop those two channels?",
+    "why": "",
+    "options": [
+      "A: Reconnect Instagram and Threads (needs your Meta login)",
+      "B: Drop Instagram and Threads from scheduled posting"
+    ],
+    "recommendation": "Reconnect them, since the other social queue cards depend on it, but it needs you to log in.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Needs the owner's own Meta login."
+  },
+  {
+    "n": 12,
+    "id": "BRO-958",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "Do you want a separate Reddit account for the Broadway Scorecard brand, instead of posting from your personal account?",
+    "why": "",
+    "options": [
+      "A: Create a brand account (u/bwayscorecard or similar)",
+      "B: Keep posting from your personal account"
+    ],
+    "recommendation": "Create the brand account, because it keeps the brand and your personal account separate and matches the other social handles.",
+    "default": "",
+    "label": "A",
+    "labelReason": "New public brand account."
+  },
+  {
+    "n": 13,
+    "id": "BRO-990",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": true,
+    "question": "Do you want to stop posting to Reddit yourself and instead have creators and partners post about the Broadway Scorecard?",
+    "why": "",
+    "options": [
+      "A: Yes, pivot to creator partners",
+      "B: No, keep posting from your own account",
+      "C: Do both at lower volume"
+    ],
+    "recommendation": "Option 1, because the card notes your account's self-promo pattern is a structural problem even after its reputation score recovers.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Public presence and promotion strategy."
+  },
+  {
+    "n": 14,
+    "id": "BRO-1093",
+    "createdAt": "2026-08-20",
+    "ownerAnswered": false,
+    "question": "Users say scores feel too low and a West End critic asked us to stop showing star ratings. Do you want to change how scores read or drop extracted stars?",
+    "why": "",
+    "options": [
+      "A: Keep scores and stars as they are",
+      "B: Change score labels/thresholds only (numbers stay), and show raw stars only where the outlet gives them",
+      "C: Raise the scale itself so good reviews land in the 80s-90s"
+    ],
+    "recommendation": "Option 2, because it addresses the 'feels low' complaint and the critic's concern without rewriting historical scores.",
+    "default": "",
+    "label": "A",
+    "labelReason": "How scores read to readers is a product call."
+  },
+  {
+    "n": 15,
+    "id": "BRO-2393",
+    "createdAt": "2026-08-26",
+    "ownerAnswered": true,
+    "question": "Do you want to add more ticket sellers besides TodayTix, which means signing up with other partners?",
+    "why": "",
+    "options": [
+      "A: Add a second ticket partner",
+      "B: Keep TodayTix only for now"
+    ],
+    "recommendation": "Keep TodayTix only for now unless a second partner offers clearly better payouts.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Signing up with new business partners (owner accounts, business)."
+  },
+  {
+    "n": 16,
+    "id": "BRO-2401",
+    "createdAt": "2026-08-26",
+    "ownerAnswered": false,
+    "question": "Do you still want a Reddit post about Paranormal Activity opening on Broadway, given the opening was six weeks ago?",
+    "why": "",
+    "options": [
+      "A: Drop it",
+      "B: Post it now with refreshed numbers",
+      "C: Fold it into the creator-partner Reddit plan"
+    ],
+    "recommendation": "Drop it, because the news is stale and you already said you cannot reliably carry Reddit posting yourself.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Whether to make a public Reddit post."
+  },
+  {
+    "n": 17,
+    "id": "BRO-2422",
+    "createdAt": "2026-08-26",
+    "ownerAnswered": false,
+    "question": "OK to delete the 12 unused Bright Data scraping zones and keep only the two in use?",
+    "why": "it changes a paid account, and deleting a zone cannot be undone.",
+    "options": [
+      "A: Delete the 12 idle zones: a tidy account / if one were secretly in use, that fetch would fail until recreated.",
+      "B: Leave them: nothing can break / the clutter stays (they cost nothing while idle)."
+    ],
+    "recommendation": "A because the 12 were made by a bug in early April and are idle.",
+    "default": "the zones stay as they are.",
+    "label": "B",
+    "labelReason": "Tidying idle, free, recreatable scraping zones; safe default exists."
+  },
+  {
+    "n": 18,
+    "id": "BRO-2453",
+    "createdAt": "2026-08-26",
+    "ownerAnswered": true,
+    "question": "Should a worker rebuild how the review rules are shared between two scripts, as one larger change?",
+    "why": "it is a large change to the scoring pipeline, and big changes need your yes before they start.",
+    "options": [
+      "A: Do step 2: the two copies can no longer drift / a large change that gets a review plan first.",
+      "B: Stop at step 1: no big change / the two copies can still drift, though the new guard catches the worst case."
+    ],
+    "recommendation": "B for now, because step 1's guard already catches the failure that hurt us.",
+    "default": "the card stays parked after step 1.",
+    "label": "B",
+    "labelReason": "Refactor gated only by a rule requiring a yes; technical."
+  },
+  {
+    "n": 19,
+    "id": "BRO-3028",
+    "createdAt": "2026-09-08",
+    "ownerAnswered": true,
+    "question": "Google Cloud is charging about $368 a month for Gemini with repeated auto top-ups; do you want to cap or switch it off?",
+    "why": "",
+    "options": [
+      "A: Set a hard monthly cap",
+      "B: Switch Gemini usage off",
+      "C: Leave as is"
+    ],
+    "recommendation": "Set a hard monthly cap, then pull the billing breakdown so we can see which job is driving it.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Recurring spend of about $368 a month."
+  },
+  {
+    "n": 20,
+    "id": "BRO-3483",
+    "createdAt": "2026-09-15",
+    "ownerAnswered": false,
+    "question": "Should we pay for a small re-fetch of about 12 review pages to fill in missing pull quotes?",
+    "why": "it is paid spend.",
+    "options": [
+      "A: Pay for the re-fetch: about 12 more reviews get their quote / a small scraping bill.",
+      "B: Wait: nothing is spent / those 12 reviews keep showing no quote."
+    ],
+    "recommendation": "A because it is a small one-time cost for visible quotes on top reviews.",
+    "default": "nothing is spent and the quotes stay missing.",
+    "label": "B",
+    "labelReason": "Small one-off scrape spend under $25 in a paid plan."
+  },
+  {
+    "n": 21,
+    "id": "BRO-3604",
+    "createdAt": "2026-09-16",
+    "ownerAnswered": false,
+    "question": "Should browse-list show cards show a Tickets button on phones, even though it makes each card busier?",
+    "why": "",
+    "options": [
+      "A: Show it on phones",
+      "B: Keep it hidden on phones"
+    ],
+    "recommendation": "Show it on phones, since phones are most visitors and the button is the only revenue path.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Visual/product choice of what phone cards show."
+  },
+  {
+    "n": 22,
+    "id": "BRO-3624",
+    "createdAt": "2026-09-16",
+    "ownerAnswered": true,
+    "question": "The email sign-up pop-up only gets 1.4% of visitors to enter an email and most people close it. Do you want to keep it, make it gentler, or remove it?",
+    "why": "",
+    "options": [
+      "A: Make it gentler (a dismissible banner or inline prompt shown later in the visit)",
+      "B: Keep the current pop-up and just rewrite the wording",
+      "C: Remove the pop-up entirely"
+    ],
+    "recommendation": "Option 1, because a hard pop-up with 65% dismissals likely costs visitors, and a softer prompt can be tested against it.",
+    "default": "",
+    "label": "A",
+    "labelReason": "How pushy the sign-up pop-up is (product)."
+  },
+  {
+    "n": 23,
+    "id": "BRO-4813",
+    "createdAt": "2026-10-06",
+    "ownerAnswered": false,
+    "question": "Keep \"Triage 24 stranded land/** refs that name no card (interactive-session branches)\" waiting for you, or close it?",
+    "why": "it waits on something only you can give (needs a Mac session to delete the 27 stranded land/ refs listed in docs/bro-4813-stranded-land; cloud cannot delete refs.).",
+    "options": [],
+    "recommendation": "A if you plan to do the step this month, otherwise B.",
+    "default": "it stays parked.",
+    "label": "C",
+    "labelReason": "Machine-templated keep-waiting-or-close question."
+  },
+  {
+    "n": 24,
+    "id": "BRO-4897",
+    "createdAt": "2026-10-08",
+    "ownerAnswered": false,
+    "question": "Should the email-only 'Follow {show}' banner on show pages stay, become 'Email me about {show}', or be replaced by the account watchlist (sign in to follow)?",
+    "why": "",
+    "options": [],
+    "recommendation": "A now, B only if watchlist notifications ship.",
+    "default": "",
+    "label": "A",
+    "labelReason": "Product choice of the follow banner wording and mechanism."
+  },
+  {
+    "n": 25,
+    "id": "BRO-4939",
+    "createdAt": "2026-10-09",
+    "ownerAnswered": false,
+    "question": "Should the Heathers, Mexodus, Charlie Brown Christmas and Spamilton tours be listed on the site?",
+    "why": "which shows the site covers is an editorial choice.",
+    "options": [
+      "A: List them by the rule: multi-city tours go in as tours, the holiday show as an event / a few more pages to keep up.",
+      "B: Leave all four off: the tours list stays smaller / readers looking for them find nothing."
+    ],
+    "recommendation": "A because the rule already says how each one should be listed.",
+    "default": "all four stay off the site.",
+    "label": "B",
+    "labelReason": "An existing listing rule already says how to list them; apply it."
+  },
+  {
+    "n": 26,
+    "id": "BRO-5103",
+    "createdAt": "2026-10-12",
+    "ownerAnswered": false,
+    "question": "Where should UK shows outside London (RSC As You Like It, RSC Game of Thrones) appear on the site? Today they sit on the home-page shelf and /browse page titled 'Pre-Broadway: Out-of-Town Shows', whose copy describes Broadway-bound US tryouts.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "A",
+    "labelReason": "Where shows appear and how sections read to readers (product)."
+  },
+  {
+    "n": 27,
+    "id": "BRO-5107",
+    "createdAt": "2026-10-12",
+    "ownerAnswered": true,
+    "question": "Should the 351 reviews whose score came from text the old search step made up be taken out of show scores until their real review text is fetched?",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Data-quality call to exclude fabricated review text; technical with safe answer."
+  },
+  {
+    "n": 28,
+    "id": "BRO-5247",
+    "createdAt": "2026-10-13",
+    "ownerAnswered": false,
+    "question": "On weeks with many shows opening, should bulk (non-opening-night) scraping be fully paused on Bright Data, or keep a small daily allowance?",
+    "why": "",
+    "options": [],
+    "recommendation": "B, because A moves bulk load onto the ScrapingBee pack that already runs out early, and B removes the off-switch cliff while keeping a hard daily cap.",
+    "default": "",
+    "label": "B",
+    "labelReason": "Scraping throttle setting is technical."
+  },
+  {
+    "n": 29,
+    "id": "BRO-5256",
+    "createdAt": "2026-10-13",
+    "ownerAnswered": true,
+    "question": "Should the unused \"approve broadcast\" web link be removed from the site?",
+    "why": "",
+    "options": [],
+    "recommendation": "A, because it does nothing today and a working version would need a confirmation step anyway.",
+    "default": "",
+    "label": "B",
+    "labelReason": "Remove an unused dead link; technical cleanup."
+  },
+  {
+    "n": 30,
+    "id": "BRO-5303",
+    "createdAt": "2026-10-14",
+    "ownerAnswered": false,
+    "question": "Should we run one full re-sync of past newsletter and follow signups, to restore anyone the old sync bug may have dropped?",
+    "why": "",
+    "options": [
+      "B: do nothing. Any dropped signups stay dropped; new signups are safe now."
+    ],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Technical re-sync of signups, no emails sent."
+  },
+  {
+    "n": 31,
+    "id": "BRO-5687",
+    "createdAt": "2026-10-19",
+    "ownerAnswered": false,
+    "question": "Angel's Bone (ENO opera, London Coliseum, opened Oct 17 2026) premiered at Aviva Studios, Manchester on May 12-16 2026. Two May reviews (British Theatre Guide, Theatre Reviews North) sit in review-texts flagged wrongProduction by the date guard, so the show shows 7 reviews. Option A: count them (same ENO production; opera critics usually review the first run; adds 2, more as Arts Desk / Northern Soul / Bachtrack Manchester pieces are found). Option B: keep excluded (the West End score reflects only London press). Recommendation: A, because it is one production and Broadway prior-run reviews already count (illinoise-2024). Default: B, nothing changes. Mechanics if A: shows.json priorRuns cannot be added by an approved-fix plan (feedback-pipeline-fields.js priorRunsValueProblem refuses adds), so it needs a small script or a new plan action.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Data inclusion call with an existing precedent (prior-run reviews count)."
+  },
+  {
+    "n": 32,
+    "id": "BRO-6278",
+    "createdAt": "2026-10-26",
+    "ownerAnswered": false,
+    "question": "Does the change to Homepage and show page payload trim, markup unchanged. Visual-qa verdict pass on / and /show/hamilto look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself within about 20 minutes / nothing else for you to do",
+      "B: Reject: the change is not shipped and goes back to be reworked / tell me what is wrong in your own words"
+    ],
+    "recommendation": "Approve, because the automatic visual checks passed.",
+    "default": "Nothing ships; the change waits.",
+    "label": "B",
+    "labelReason": "Payload trim with markup unchanged; no visual change to judge."
+  },
+  {
+    "n": 33,
+    "id": "BRO-6335",
+    "createdAt": "2026-10-26",
+    "ownerAnswered": false,
+    "question": "Does the change to Season by Season table gets an Est. money back so far column; season pages get a payback card with a look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself within about 20 minutes / nothing else for you to do",
+      "B: Reject: the change is not shipped and goes back to be reworked / tell me what is wrong in your own words"
+    ],
+    "recommendation": "Approve, because the automatic visual checks passed.",
+    "default": "Nothing ships; the change waits.",
+    "label": "A",
+    "labelReason": "Visual approval of new page column and card."
+  },
+  {
+    "n": 34,
+    "id": "BRO-6339",
+    "createdAt": "2026-10-26",
+    "ownerAnswered": false,
+    "question": "Does the change to Money gate error + typo-suggestion states no mail server, disposable, junk, did-you-mean look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself within about 20 minutes / nothing else for you to do",
+      "B: Reject: the change is not shipped and goes back to be reworked / tell me what is wrong in your own words"
+    ],
+    "recommendation": "Approve, because the automatic visual checks passed.",
+    "default": "Nothing ships; the change waits.",
+    "label": "A",
+    "labelReason": "Visual approval of form error states."
+  },
+  {
+    "n": 35,
+    "id": "BRO-6354",
+    "createdAt": "2026-10-26",
+    "ownerAnswered": false,
+    "question": "Does the change to the Money Scorecard season table and the 2016-17 season page look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself within about 20 minutes / nothing else for you to do",
+      "B: Reject: the change is not shipped and goes back to be reworked / tell me what is wrong in your own words"
+    ],
+    "recommendation": "Approve, because Season by Season gains the 2014-15 row, and recoup counts such as 2016-17 now read 8 of 22 with a known outcome, 12 unknown, instead of counting the model's gue.",
+    "default": "Nothing ships; the change waits.",
+    "label": "A",
+    "labelReason": "Visual approval of changed page."
+  },
+  {
+    "n": 36,
+    "id": "BRO-6362",
+    "createdAt": "2026-10-26",
+    "ownerAnswered": false,
+    "question": "Does the change to Season by Season on /biz now lists every season back to the oldest with enough tracked data 2014-15 look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself within about 20 minutes / nothing else for you to do",
+      "B: Reject: the change is not shipped and goes back to be reworked / tell me what is wrong in your own words"
+    ],
+    "recommendation": "Approve, because the automatic visual checks passed.",
+    "default": "Nothing ships; the change waits.",
+    "label": "A",
+    "labelReason": "Visual approval of changed page."
+  },
+  {
+    "n": 37,
+    "id": "BRO-825",
+    "createdAt": "2026-10-29",
+    "ownerAnswered": true,
+    "question": "Should the Commercial page get a weekly \"movers and fallers\" module and a single market-health score, with a mover defined as a week-over-week change in grosses?",
+    "why": "it is a design and product choice for a public page, and the card has been paused twice waiting on it.",
+    "options": [
+      "A: Build both on the Commercial page (the biz components), mover = largest week-over-week gross change. Upside: the page gets the weekly hook the inspiration site has. Downside: a new module to keep fed each week.",
+      "B: Do not build them; close the card. Upside: nothing new to maintain. Downside: the page stays as it is."
+    ],
+    "recommendation": "A, because the weekly grosses data is already on hand and movers are the most-read part of comparable pages.",
+    "default": "if you do not answer, nothing is built and the card stays parked.",
+    "label": "B",
+    "labelReason": "Permission to build a module the owner can judge once built."
+  },
+  {
+    "n": 38,
+    "id": "BRO-2857",
+    "createdAt": "2026-10-29",
+    "ownerAnswered": false,
+    "question": "Where should paused work live in Linear?",
+    "why": "it changes the board's columns.",
+    "options": [
+      "A: real Paused state: clearest column / one more state to maintain.",
+      "B: Todo plus a paused label and RECHECK-AFTER stamp: no board change / paused cards mix with Todo."
+    ],
+    "recommendation": "B because the picker already reads pause history from comments.",
+    "default": "nothing changes; cards stay in their current states.",
+    "label": "B",
+    "labelReason": "Board process/structure choice."
+  },
+  {
+    "n": 39,
+    "id": "BRO-518",
+    "createdAt": "2026-10-31",
+    "ownerAnswered": true,
+    "question": "Approve a force-push history rewrite (git filter-repo) of the public Broadwayscore repo to drop the old PII commits for data/archive/notion-card-history.jsonl? Why owner: irreversible, rewrites every collaborator checkout and parallel worktree, so a worker will not run it. Row audit half is done (0 emails, 0 phones, tests/unit/pii-scrub.test.mjs passes). Option A: rewrite in a quiet window the owner names (removes residual exposure; breaks open worktrees/PRs). Option B: keep accepting the residual exposure as decided 2026-08-19 and cancel the card (no risk of breakage; old commits stay public). Recommendation: B unless the exposed person asks for removal. Default: stays paused, no rewrite.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "C",
+    "labelReason": "States the owner already decided on 2026-08-19 to accept the exposure."
+  },
+  {
+    "n": 40,
+    "id": "BRO-5075",
+    "createdAt": "2026-11-02",
+    "ownerAnswered": true,
+    "question": "code fix landed on main (3d738b048). Six data plans (bro-5075, -b..-f: 37 url repairs, 90 review-file deletes incl. 67 /people/ stubs, 19 duplicates, 4 fragments) are on main but NOT applied: the auto-mode permission classifier denied the bulk apply of private-data deletes. Needs owner OK to run execute-approved-fix.yml mode=apply for each plan id, then node scripts/lib/audit-relative-review-urls.js --strict (expect 0). Card VERIFY path is wrong; use node --test scripts/lib/audit-relative-review-urls.test.mjs.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Classifier refusal on applying landed plans; deletions recoverable from git history."
+  },
+  {
+    "n": 41,
+    "id": "BRO-6463",
+    "createdAt": "2026-11-02",
+    "ownerAnswered": true,
+    "question": "allow the weekly NYC Theatre/Playbill/BWW discovery to search recently closed Broadway shows (90-day window, like regional)? Root cause: 12 of 28 shows opened 2025Q4-2026Q2 have no NYC Theatre archive, 10 of them closed limited runs that closed before the weekly batch reached them, because scripts/lib/discovery-eligibility.js excludes every closed non-regional show (a deliberate rule, locked in by scripts/lib/aggregator-serp.test.mjs 'no closed non-regional show is ever batch-searched'). Changing it adds SERP spend on three scrapers. Recommendation: yes, 90-day post-close window for category broadway only, since the gap is real missing reviews. Default if no answer: leave as is and the row stays.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Small SERP spend inside paid scrapers; technical eligibility rule."
+  },
+  {
+    "n": 42,
+    "id": "BRO-6844",
+    "createdAt": "2026-11-02",
+    "ownerAnswered": false,
+    "question": "Do you want a second promo spot further down the homepage?",
+    "why": "it changes what visitors see on the homepage, which is a product and taste choice.",
+    "options": [
+      "A: Add a second spot: more people see a promo / the homepage gets a little busier.",
+      "B: Keep one spot: the homepage stays as it is / nothing below the top is promoted."
+    ],
+    "recommendation": "B for now, because the top box is the only one we measure and a second one needs a mockup first.",
+    "default": "nothing changes; the homepage keeps one promo spot.",
+    "label": "A",
+    "labelReason": "Homepage layout and busyness is a taste choice."
+  },
+  {
+    "n": 43,
+    "id": "BRO-2453",
+    "createdAt": "2026-11-05",
+    "ownerAnswered": false,
+    "question": "part 2 (extract the whole per-review inclusion chain from the 6000-line rebuild-all-reviews.js into one shared function) is a Substantial change under CLAUDE.md rules 18 and 20, so it needs a plan-review and OWNER-PLAN-APPROVED before any build. Three earlier worker attempts stalled. Part 1 (audit the 68 bare returns) should be split into its own card once the plan is approved. Not built.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "A rule requires a yes for a refactor; technical."
+  },
+  {
+    "n": 44,
+    "id": "BRO-3483",
+    "createdAt": "2026-11-06",
+    "ownerAnswered": false,
+    "question": "approve a small paid scrape pass (about 12 articles through fetchPage, Bright Data/ScrapingBee credits) to recover pull quotes for 12 low-priority reviews?",
+    "why": "",
+    "options": [
+      "A: approve, worker runs it and backfills (about 12 quotes, small spend).",
+      "B: leave parked until BRO-3482 and #876 land, then do all 38 in one pass."
+    ],
+    "recommendation": "B, the quotes are P4 cosmetic and one combined pass is cheaper.",
+    "default": "stays parked (B).",
+    "label": "B",
+    "labelReason": "Small scrape spend under $25 in a paid plan."
+  },
+  {
+    "n": 45,
+    "id": "BRO-7114",
+    "createdAt": "2026-11-08",
+    "ownerAnswered": false,
+    "question": "Should the system spend 14 days quietly logging which broken updates it would have automatically undone, without undoing anything?",
+    "why": "it adds a new automated check on the shared build pipeline, and project rules ask for your yes before adding that. A worker found the card assumed this logging already exists. It does not, so it has to be built first.",
+    "options": [
+      "A: Yes, log only: no risk to the site, and after 14 days we see whether automatic undo would ever have been wrong. A past 30-day replay found 63 red builds and 0 wrong undos. / Takes two weeks before automatic undo can be switched on.",
+      "B: No: nothing new runs. / Broken updates keep waiting for a person to undo them."
+    ],
+    "recommendation": "A, because it cannot change anything on the site.",
+    "default": "nothing is built and the card stays paused.",
+    "label": "B",
+    "labelReason": "Free advisory log-only check."
+  },
+  {
+    "n": 46,
+    "id": "BRO-6298",
+    "createdAt": "2026-11-08",
+    "ownerAnswered": true,
+    "question": "May West End 2015-16 closing dates be estimated from the last Theatre Record A-Z issue that lists each show? Why this is your call: it breaks the standing rule that run dates come only from Theatre Record and are never guessed, and it affects the published data.",
+    "why": "",
+    "options": [
+      "A: Allow estimates (flagged as estimated, within one fortnightly issue, about 158 titles within 16 days): unblocks promotion of roughly 46 real shows and the 2015-16 pipeline (~$40) / dates are approximate and could be wrong by up to two weeks.",
+      "B: Keep the rule, skip closing dates: no guessed data / only 2 shows (Groundhog Day, Breakfast at Tiffany's) can be promoted, season stays SEASON FAIL."
+    ],
+    "recommendation": "Option A, with the estimate flagged on each row, because season coverage matters more than a two-week date error on closed shows.",
+    "default": "nothing changes; the card stays paused. Six earlier attempts all stopped at this same block (promotion dry run: 2 promotable, 202 OCR-garbled titles unmatched, 46 TR-matched with no dates).",
+    "label": "B",
+    "labelReason": "Data-handling rule with flagged estimates; technical with safe default."
+  },
+  {
+    "n": 47,
+    "id": "BRO-7249",
+    "createdAt": "2026-11-09",
+    "ownerAnswered": false,
+    "question": "Tap <url> and press Allow to reconnect Gmail.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "A",
+    "labelReason": "Owner must tap to reconnect their own Gmail account."
+  },
+  {
+    "n": 48,
+    "id": "BRO-7267",
+    "createdAt": "2026-11-10",
+    "ownerAnswered": true,
+    "question": "Does the change to gold buttons across the site now use a near-black label instead of white look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself within about 20 minutes / nothing else for you to do",
+      "B: Reject: the change is not shipped and goes back to be reworked / tell me what is wrong in your own words"
+    ],
+    "recommendation": "Approve, because the automatic visual checks passed.",
+    "default": "Nothing ships; the change waits.",
+    "label": "A",
+    "labelReason": "Visual approval of button colors."
+  },
+  {
+    "n": 49,
+    "id": "BRO-5455",
+    "createdAt": "2026-11-13",
+    "ownerAnswered": false,
+    "question": "should a small UK fringe/regional show with no bookable third-party listing use its venue's own booking page as its ticket link (or be exempt from the 'missing tickets' health row until a listing exists)?",
+    "why": "it changes what buy buttons readers see and what the health row counts as a gap.",
+    "options": [
+      "A: Venue page as ticket link: every show gets a working buy button / links go to venue pages, not affiliate platforms.",
+      "B: Exempt until listed: health row clears and no unverified links appear / readers see no buy button on these shows."
+    ],
+    "recommendation": "A because the venue page is the real place to book and the link source is already stored as officialUrl.",
+    "default": "card stays paused and the daily health row keeps listing these shows.",
+    "label": "A",
+    "labelReason": "What buy buttons readers see and where they link (product)."
+  },
+  {
+    "n": 50,
+    "id": "BRO-518",
+    "createdAt": "2026-11-14",
+    "ownerAnswered": true,
+    "question": "Rewrite the public repo's git history to remove the old contest-entrant email from a few past commits?",
+    "why": "it force-pushes main of a public repo, invalidates every open branch and worktree, and cannot be undone; on 2026-08-19 you chose to accept the residual exposure instead.",
+    "options": [
+      "A: Rewrite in a quiet window: removes the email from history / needs all sessions paused and every worktree re-cloned.",
+      "B: Leave history as is: no disruption / the email stays readable in a few old commits."
+    ],
+    "recommendation": "B unless that person asks for removal, because the tip is clean, the exposure is a few old commits, and the rewrite risks the whole workflow.",
+    "default": "Option B, card stays Paused.",
+    "label": "C",
+    "labelReason": "States the owner already chose on 2026-08-19 to accept the exposure."
+  },
+  {
+    "n": 51,
+    "id": "BRO-5075",
+    "createdAt": "2026-11-14",
+    "ownerAnswered": true,
+    "question": "apply the six already-landed data plans (bro-5075, -b..-f) via execute-approved-fix.yml mode=apply? They repair 37 review urls in place and delete 90 private review files (67 /people/ critic-profile stubs, 19 duplicates, 4 fragments with no fullText; none are live today). Why this is the owner's call: bulk deletes of private review data are irreversible from here and an earlier session's apply was refused by the permission classifier. Option A, apply all six: audit goes to 0 (verify: node scripts/lib/audit-relative-review-urls.js --strict) / 90 files removed from the private repo (git history keeps them). Option B, apply only the 37 repairs and keep the 90 files: nothing deleted / audit stays nonzero and the card stays open. My recommendation: A, because none of the 90 is live and the rebuild already excludes them. Default: nothing is applied and the card stays paused. Re-verified today: audit test passes 9/9, audit still reports 122 non-absolute urls.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Applying landed plans; deletes recoverable from git history, none live."
+  },
+  {
+    "n": 52,
+    "id": "BRO-7285",
+    "createdAt": "2026-11-14",
+    "ownerAnswered": false,
+    "question": "how to stop the Bright Data web_unlocker2 breaker from tripping most days (today 1942 requests vs the effective 1750 ceiling). Why this is the owner's call: the ceiling is a spend bound, and scripts/lib/brightdata-caps.js (BRO-7202) says raising it is a money decision. This health row is already the designed single weekly rollup of a chronic trip, not a new bug. 14 shows are in opening windows, and the top callers today were opening-night-lane-shadow.js (766) and opening-night-poller.js (569). Option A, raise the per-zone ceiling or shrink the opening-window reserve: alert clears, opening-night coverage kept / daily spend rises (roughly 4600+3900 requests cost 13.48 USD on the incident day). Option B, cut the shadow lane's Bright Data use (766 requests, shadow-only evaluation): lowers spend, keeps the ceiling / less shadow comparison data during openings. Option C, accept the weekly alert as is: no spend change / the row keeps showing in the digest. My recommendation: B, because the shadow lane is the largest caller and does not publish scores. Default: nothing changes and the card stays paused.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Recommended option needs no new spend; technical breaker tuning."
+  },
+  {
+    "n": 53,
+    "id": "BRO-7576",
+    "createdAt": "2026-11-16",
+    "ownerAnswered": false,
+    "question": "LLM scoring really costs about $15-20 a day against a $10 daily line. Raise the line, or score fewer reviews per day?",
+    "why": "it is a spending choice.",
+    "options": [],
+    "recommendation": "A, because cost per review is stable and the volume is deliberate; the loop alarms still guard against runaway spend.",
+    "default": "the line stays at $10 and the alarm stays on as one decision row (BRO-6732).",
+    "label": "A",
+    "labelReason": "Raising a recurring daily spend line (money)."
+  },
+  {
+    "n": 54,
+    "id": "BRO-5123",
+    "createdAt": "2026-11-20",
+    "ownerAnswered": false,
+    "question": "keep Music Man, Hell's Kitchen and Gypsy held as 'star deal unknown' at the sourcedStarDeals switch (Hell's Kitchen 91% to 128% on inference truth), or reclassify Hell's Kitchen as not star-driven. Recommendation: keep them held; the switch itself waits on that ruling plus the BRO-4989 checker.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Technical data classification with safe default (keep held)."
+  },
+  {
+    "n": 55,
+    "id": "BRO-7817",
+    "createdAt": "2026-11-21",
+    "ownerAnswered": false,
+    "question": "the 47 reviews that exist in storage but do not show on the site, and the 128 front-row-center URLs. Why this is your call: surfacing them means clearing wrongProduction flags and removing a bogus record, which the card said not to do in bulk. Option A: clear flags show by show with a check each, upside is more reviews live, downside is slow and risks restoring wrong-show reviews. Option B: leave them excluded, upside is no wrong-show risk, downside is the gaps stay. My recommendation: B for now, because wrong-show reviews hurt scores more than the missing ones. Default: B.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Data-quality call with a safe default."
+  },
+  {
+    "n": 56,
+    "id": "BRO-7817",
+    "createdAt": "2026-11-21",
+    "ownerAnswered": false,
+    "question": "fix the 14 real held-out reviews one at a time? Why this is your call: the card said no bulk flag clearing and it changes live scores. Option A: fix the 14 individually (about 30 to 45 min, small re-fetch spend) / Option B: change nothing. My recommendation: A, each was read and is a real review of the right show. Default: B.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Fixing 14 verified reviews is technical data work."
+  },
+  {
+    "n": 57,
+    "id": "BRO-6463",
+    "createdAt": "2026-11-23",
+    "ownerAnswered": true,
+    "question": "allow the weekly NYC Theatre/Playbill/BWW discovery to search recently closed Broadway shows (90-day post-close window, category broadway only)? Why owner: adds SERP spend on three scrapers and reverses a deliberate rule in scripts/lib/discovery-eligibility.js. Recommendation: yes, the gap is real missing reviews (12 of 28 recent openings have no NYC Theatre archive). Default: leave as is. Note: the card's VERIFY now passes vacuously because the health row was renamed (nyc-theatre now 52% vs 76% baseline, still FLAGGED by audit-aggregator-health.js); do not close on it.",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Small SERP spend inside paid scrapers; technical eligibility rule."
+  },
+  {
+    "n": 58,
+    "id": "BRO-8153",
+    "createdAt": "2026-11-23",
+    "ownerAnswered": false,
+    "question": "Fixture question for BRO-8152, please ignore?",
+    "why": "",
+    "options": [],
+    "recommendation": "ignore.",
+    "default": "",
+    "label": "C",
+    "labelReason": "Fixture question that says to ignore it."
+  },
+  {
+    "n": 59,
+    "id": "BRO-5123",
+    "createdAt": "2026-11-23",
+    "ownerAnswered": false,
+    "question": "no citable source exists for the 3 star deals (re-confirmed by Codex 2026-11-20), and the BRO-4989 checker ruling is still not posted. Keep Music Man, Hell's Kitchen, Gypsy held as star-deal-unknown at the sourcedStarDeals switch, or reclassify Hell's Kitchen as not star-driven. Recommendation: keep held. Also the VERIFY test tests/unit/star-deals-sourced.test.mjs is not on main, so the card needs a real VERIFY once decided. RECHECK-AFTER: 2026-12-07 ; recheck: node --test tests/unit/gross-participation.test.mjs",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "C",
+    "labelReason": "Waits on a checker ruling not yet posted and carries a RECHECK-AFTER stamp."
+  },
+  {
+    "n": 60,
+    "id": "BRO-8241",
+    "createdAt": "2026-11-24",
+    "ownerAnswered": true,
+    "question": "Let the fast publishing path handle Off-Broadway opening nights.",
+    "why": "the lane runbook says your hold on the fast path stands until you lift it.",
+    "options": [
+      "A: Fast path for Off-Broadway: reviews go live in about 10 minutes / the fast path has been proven mostly on Broadway shows.",
+      "B: Keep the older path: nothing changes / late reviews on Off-Broadway nights keep missing midnight."
+    ],
+    "recommendation": "Option A because 20 older-path nights show 18-35 minutes versus 9-14 on the fast path.",
+    "default": "nothing changes.",
+    "label": "B",
+    "labelReason": "Technical rollout of a proven fast path; process hold."
+  },
+  {
+    "n": 61,
+    "id": "BRO-8176",
+    "createdAt": "2026-11-25",
+    "ownerAnswered": true,
+    "question": "show a small 'being updated' note on a show's reviews list when its data changed while the page was open?",
+    "why": "visual changes need the owner's approval.",
+    "options": [
+      "A: Approve with the flip: readers see the note when the list is stale / one more visible UI element.",
+      "B: Skip the note: nothing new on screen / a stale list gives no warning."
+    ],
+    "recommendation": "A because the code is ready and the flag is off until the flip.",
+    "default": "stays paused, nothing changes on the site.",
+    "label": "B",
+    "labelReason": "Built and flagged UI note; show the picture rather than ask permission."
+  },
+  {
+    "n": 62,
+    "id": "BRO-7285",
+    "createdAt": "2026-11-26",
+    "ownerAnswered": false,
+    "question": "raise the Bright Data web_unlocker2 daily request ceiling?",
+    "why": "brightdata-caps.js records the spend bound as the owner's money decision. Real daily use is 1,761-2,683 requests, the breaker tripped 11/22, 11/23, 11/24 and 11/26 against an effective ceiling of 1750 (opening-window reserve), so it is mis-sized rather than catching runaways.",
+    "options": [
+      "A: raise effective ceiling to ~3000: stops the weekly alert / roughly +$2-3/day worst case.",
+      "B: keep 1750: no added spend / the weekly alert keeps firing."
+    ],
+    "recommendation": "A because usage is steadily above 1750 on normal days.",
+    "default": "stays as is, card stays paused. (Earlier 'x' summary on this pause was a placeholder; this comment is the real one.)",
+    "label": "A",
+    "labelReason": "Recurring added spend of roughly $2-3 a day (over $25/month)."
+  },
+  {
+    "n": 63,
+    "id": "BRO-8056",
+    "createdAt": "2026-11-27",
+    "ownerAnswered": true,
+    "question": "turn on page-by-page updating for show pages once the last pieces land?",
+    "why": "it switches how every show page gets its data in production; earlier you asked to approve this step yourself.",
+    "options": [
+      "A: Turn it on: show pages update within a few minutes of new reviews or scores, and builds (the main cost) drop toward 10 a day / if something breaks, one switch puts the old way back within minutes.",
+      "B: Wait: nothing changes; updates keep arriving with the regular builds (up to about 45 minutes) and costs stay where they are now."
+    ],
+    "recommendation": "A, once the reviews-list change and BRO-8397 have landed, because everything else is live and tested and there is a tested off switch.",
+    "default": "stays off; nothing changes on the site.",
+    "label": "B",
+    "labelReason": "Technical production switch with a tested off switch."
+  },
+  {
+    "n": 64,
+    "id": "BRO-8433",
+    "createdAt": "2026-11-28",
+    "ownerAnswered": false,
+    "question": "Should Australian shows use an 85 Critical Gold bar like West End instead of 83?",
+    "why": "it changes which AU shows display Critical Gold, a product call.",
+    "options": [
+      "A: 85 bar: Beautiful Noise (83.5) and Fiddler (84.2) lose gold, scores look less uniform / needs a venue-aware key in scoring code and a scoring-delta run.",
+      "B: keep 83: no code change / every scored AU show stays gold."
+    ],
+    "recommendation": "B because only 4 shows are scored and mainstream reviews are still sparse, so a new bar would rest on thin data.",
+    "default": "B, nothing changes.",
+    "label": "A",
+    "labelReason": "Which shows display Critical Gold is a product call."
+  },
+  {
+    "n": 65,
+    "id": "BRO-7668",
+    "createdAt": "2026-11-30",
+    "ownerAnswered": false,
+    "question": "should localOnly regional shows count as critical-data gaps in the daily health row, or do we build a regional venue-page scraper?",
+    "why": "what the row counts is a product call, and a scraper adds a new pipeline.",
+    "options": [
+      "A: Build venue-page scraper: fills og:image and og:description from the venue URL (37 of 64 flagged shows have one), no new spend / new script to maintain.",
+      "B: Exclude localOnly regional from the row: row clears at once / regional pages stay thin."
+    ],
+    "recommendation": "A because it fixes the data, not the check.",
+    "default": "stays paused.",
+    "label": "B",
+    "labelReason": "Technical choice between a scraper and a check change."
+  },
+  {
+    "n": 66,
+    "id": "BRO-8526",
+    "createdAt": "2026-11-30",
+    "ownerAnswered": true,
+    "question": "Can I delete the Claude desktop app's 11 GB virtual-machine download on the Mac Studio?",
+    "why": "it belongs to an app you use personally, not to the project, and I cannot tell whether you rely on that feature.",
+    "options": [
+      "A: Delete it: frees about 11 GB right away, enough to clear the 40 GB target / the app re-downloads it if you use its workspace feature.",
+      "B: Keep it: nothing changes / the disk stays near 30 GB free until running jobs finish and are cleaned up."
+    ],
+    "recommendation": "Option A because it is the only large safe item left and it comes back on its own if needed.",
+    "default": "keep it; the hourly cleanup keeps working and the card is rechecked on 2026-12-06.",
+    "label": "A",
+    "labelReason": "Concerns the owner's personal device and app."
+  },
+  {
+    "n": 67,
+    "id": "BRO-518",
+    "createdAt": "2026-12-01",
+    "ownerAnswered": true,
+    "question": "Rewrite git history to drop an old email, or leave it?",
+    "why": "it force-pushes public main, invalidates every branch and worktree, and cannot be undone.",
+    "options": [
+      "A: Rewrite in a quiet window: email gone from history / all sessions paused, every worktree re-cloned.",
+      "B: Leave history as is: no disruption / the email stays readable in a few old commits."
+    ],
+    "recommendation": "B because the tip is clean and the rewrite risks the whole workflow.",
+    "default": "Option B, card stays Paused.",
+    "label": "A",
+    "labelReason": "Irreversible force-push history rewrite of public repo."
+  },
+  {
+    "n": 68,
+    "id": "BRO-8650",
+    "createdAt": "2026-12-02",
+    "ownerAnswered": false,
+    "question": "Does the change to the show cards on the rush and lottery pages falling back to the show hero image when a show has no look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself in about 20 minutes / if something looks off, it stays live until it is fixed",
+      "B: Reject: nothing changes on the site / the fix waits until the work is redone"
+    ],
+    "recommendation": "Approve, because the automatic visual check passed at phone, tablet and desktop widths.",
+    "default": "Nothing ships; the change waits.",
+    "label": "A",
+    "labelReason": "Visual approval of changed show cards."
+  },
+  {
+    "n": 69,
+    "id": "BRO-8567",
+    "createdAt": "2026-12-02",
+    "ownerAnswered": true,
+    "question": "Lower the UK regional founding rule from 2 outlets to 1 to reach about 480 rows?",
+    "why": "it trades coverage count against score quality (single-review shows rarely reach a scoreable critic score).",
+    "options": [
+      "A: keep 2 outlets: add the 4 safe productions only / total stays near 331, short of 450.",
+      "B: allow 1 outlet: about +153 rows, past 450 / many will show no score and the scoreable share (now 82%) drops."
+    ],
+    "recommendation": "A now, and add only the 1-outlet productions that gain a second outlet later, because unscoreable rows dilute the hub.",
+    "default": "A, no change.",
+    "label": "B",
+    "labelReason": "Data coverage threshold with a safe no-change default."
+  },
+  {
+    "n": 70,
+    "id": "BRO-8270",
+    "createdAt": "2026-12-04",
+    "ownerAnswered": true,
+    "question": "the WSJ login cookies fail the live access check, so WSJ reviews would score on paywall-truncated text. Only you can fix it.",
+    "why": "WSJ is not in the Mac's automatic cookie renewal (scripts/renew-cookies.js covers thestage, nytimes, newyorker, wapo, thetimes, ft, telegraph), and a WSJ login needs your account and a one-time code in a real browser.",
+    "options": [
+      "A: log in to WSJ once in Safari so the cookies can be re-exported: fixes it / about 2 minutes of your time.",
+      "B: ask me to add WSJ to the automatic renewal on the Mac Studio: no manual step later / needs your Keychain credentials and a build."
+    ],
+    "recommendation": "A now, then B if it expires again.",
+    "default": "nothing changes; WSJ reviews keep scoring on truncated text.",
+    "label": "A",
+    "labelReason": "Needs the owner's own WSJ login and one-time code."
+  },
+  {
+    "n": 71,
+    "id": "BRO-8767",
+    "createdAt": "2026-12-04",
+    "ownerAnswered": false,
+    "question": "Send subscriber emails for 3 qualifying shows that never got their own broadcast (now-you-see-me-live-2026, blue-man-group-a-new-holiday-surprise-2026, the-jungle-book-west-end-2026 has an unsent draft)? 7 others are covered by the West End round-up and are not counted as missed.",
+    "why": "email to real subscribers is irreversible and board workers may never send broadcasts.",
+    "options": [
+      "A: Send Jungle Book only: timely / the other two stay listed.",
+      "B: Send all three: row clears / two are 17-18 days old news."
+    ],
+    "recommendation": "Option A because the other two are too old to be useful.",
+    "default": "the row stays in the daily digest.",
+    "label": "A",
+    "labelReason": "Emails to real subscribers."
+  },
+  {
+    "n": 72,
+    "id": "BRO-8796",
+    "createdAt": "2026-12-05",
+    "ownerAnswered": false,
+    "question": "app-repo lane. A cloud worker can read the iPhone-app repo but its push is refused, so cards for the app cannot be worked from the cloud picker. Options: A, give cloud sessions push to the app repo (cards get done automatically; app changes land without the Mac); B, keep app cards for Mac sessions (no permission change; they wait for you at the Mac). Recommendation: A. Default: B (the gap stays listed, armBy 2026-12-19).",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "A worker cannot reach a repo; platform permission to route."
+  },
+  {
+    "n": 73,
+    "id": "BRO-8809",
+    "createdAt": "2026-12-05",
+    "ownerAnswered": true,
+    "question": "archive.org already has an account under the owner's Gmail, so a new one cannot be created with it.",
+    "why": "approval covered creating a new account, not logging into an existing one or using another email.",
+    "options": [
+      "A: Log into existing account: I use the emailed login code (read-only Gmail), get S3 keys, write .env and GH secrets / fastest, uses an account you may not remember.",
+      "B: New account on a different email: clean separate account / needs you to name an email."
+    ],
+    "recommendation": "A because it is your own account and the keys are revocable.",
+    "default": "card stays blocked, Wayback prefix CDX stays 403.",
+    "label": "A",
+    "labelReason": "Using the owner's own archive.org account and Gmail."
+  },
+  {
+    "n": 74,
+    "id": "BRO-7565",
+    "createdAt": "2026-12-06",
+    "ownerAnswered": false,
+    "question": "should 37 review publishDates be changed to the URL permalink date, or should the audit stop flagging a 1-day UTC offset?",
+    "why": "CLAUDE.md rule 3 forbids deriving metadata from URLs, and the audit target is the URL date; 7 earlier attempts stalled here.",
+    "options": [
+      "A: Fix from permalink dates via an approved-fix plan: clears the alert / some dates may become wrong.",
+      "B: Keep stored dates, make the audit tolerate a 1-day UTC offset: no data edits / alert stops catching real truncation bugs."
+    ],
+    "recommendation": "B, unless the page own timestamp (not the URL) proves the earlier date.",
+    "default": "stays paused, alert keeps firing.",
+    "label": "B",
+    "labelReason": "Technical audit tolerance with a safe default."
+  },
+  {
+    "n": 75,
+    "id": "BRO-5075",
+    "createdAt": "2026-12-07",
+    "ownerAnswered": true,
+    "question": "apply six plans that delete about 90 private review files (67 /people/ profile stubs, 19 duplicates, 4 fragments)?",
+    "why": "bulk deletion of review data, no human present to approve.",
+    "options": [
+      "A: apply all six plans: clears all 119 violations / deletes files that need a restore from private repo history if wrong.",
+      "B: split the plans so only url repairs apply first: reversible and safer / slower, needs a re-cut of the plans."
+    ],
+    "recommendation": "B then A, because repairs are reversible and the deletes can follow once the repairs are checked.",
+    "default": "nothing is applied.",
+    "label": "B",
+    "labelReason": "Applying plans; deletes recoverable from git history."
+  },
+  {
+    "n": 76,
+    "id": "BRO-8774",
+    "createdAt": "2026-12-07",
+    "ownerAnswered": true,
+    "question": "If a question has waited three weeks and you have been reminded twice, should Claude settle it for you?",
+    "why": "",
+    "options": [],
+    "recommendation": "",
+    "default": "",
+    "label": "B",
+    "labelReason": "Process meta-question about escalation handling, no owner category."
+  }
+]

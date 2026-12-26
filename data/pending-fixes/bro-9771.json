@@ -1,0 +1,78 @@
+{
+  "issueNumber": "bro-9771",
+  "planId": "3860cd6b-753a-4054-8bb3-5d41acda6d1e",
+  "status": "applied",
+  "createdAt": "2026-12-22T23:38:02.394Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9771: flag UK reviews wrongProduction on San Diego Cygnet A Christmas Carol",
+    "steps": [
+      "London Jack Studio Theatre review, not Cygnet San Diego (BRO-9771)",
+      "reason",
+      "Theatre by the Lake (UK) review, not Cygnet San Diego (BRO-9771)",
+      "reason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/plays-to-see--jad-adams.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "London Jack Studio Theatre review, not Cygnet San Diego (BRO-9771)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/plays-to-see--jad-adams.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "London Jack Studio Theatre production (Plays To See UK reviews/london), not Cygnet Theatre San Diego. BRO-9771",
+        "description": "reason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/north-west-end--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Theatre by the Lake (UK) review, not Cygnet San Diego (BRO-9771)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-christmas-carol-regional-2026/north-west-end--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Theatre by the Lake (Keswick UK) production, not Cygnet Theatre San Diego. BRO-9771",
+        "description": "reason"
+      }
+    ]
+  },
+  "executedAt": "2026-12-23T00:00:18.823Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/plays-to-see--jad-adams.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/plays-to-see--jad-adams.json wrongProductionReason: null -> \"London Jack Studio Theatre production (Plays To See UK reviews/london), not Cygnet Theatre San Diego. BRO-9771\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/north-west-end--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-christmas-carol-regional-2026/north-west-end--unknown.json wrongProductionReason: null -> \"Theatre by the Lake (Keswick UK) production, not Cygnet Theatre San Diego. BRO-9771\""
+    }
+  ],
+  "executedIn": "ci"
+}

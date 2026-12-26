@@ -1,0 +1,186 @@
+{
+  "issueNumber": "bro-7250-d261203-r30",
+  "planId": "2e6ca2b8-e809-48c1-83c0-cfa36c81f59f",
+  "status": "partial",
+  "createdAt": "2026-12-03T13:06:52.409Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 5 local productions from theatre season pages",
+    "steps": [
+      "add festival-of-christmas-regional-2026",
+      "add godspell-regional-2027",
+      "add bandstand-regional-2027",
+      "add its-a-wonderful-life-a-live-radio-play-regional-2026",
+      "add websters-bitch-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add festival-of-christmas-regional-2026",
+        "show": {
+          "id": "festival-of-christmas-regional-2026",
+          "title": "Festival of Christmas",
+          "slug": "festival-of-christmas-regional-2026",
+          "venue": "Lamb's Players Theatre, Coronado, CA",
+          "status": "open",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-20",
+          "openingDateSource": "production page \"ambsplayers.org/new-page-5-2) Nov 20 - Dec 27 A Delight\" (https://www.lambsplayers.org/fargo-north-of-normal-description)",
+          "closingDate": "2026-12-27",
+          "closingDateSource": "production page \"ambsplayers.org/new-page-5-2) Nov 20 - Dec 27 A Delight\" (https://www.lambsplayers.org/fargo-north-of-normal-description)",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-12-03",
+          "evidenceUrls": [
+            "https://www.lambsplayers.org/fargo-north-of-normal-description"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add godspell-regional-2027",
+        "show": {
+          "id": "godspell-regional-2027",
+          "title": "Godspell",
+          "slug": "godspell-regional-2027",
+          "venue": "Lamb's Players Theatre, Coronado, CA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-06",
+          "openingDateSource": "production page \"Book by John-Michael Tebelak Jan 6 - Feb 21, 2027 TICKETS (\" (https://www.lambsplayers.org/godspell-description)",
+          "closingDate": "2027-02-21",
+          "closingDateSource": "production page \"Book by John-Michael Tebelak Jan 6 - Feb 21, 2027 TICKETS (\" (https://www.lambsplayers.org/godspell-description)",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-12-03",
+          "evidenceUrls": [
+            "https://www.lambsplayers.org/godspell-description"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add bandstand-regional-2027",
+        "show": {
+          "id": "bandstand-regional-2027",
+          "title": "Bandstand",
+          "slug": "bandstand-regional-2027",
+          "venue": "Lamb's Players Theatre, Coronado, CA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-10",
+          "openingDateSource": "production page \"-2) regional premiere musical MARCH 10 - APRIL 25, 2027 BANDSTAND\" (https://www.lambsplayers.org/bandstand)",
+          "closingDate": "2027-04-25",
+          "closingDateSource": "production page \"-2) regional premiere musical MARCH 10 - APRIL 25, 2027 BANDSTAND\" (https://www.lambsplayers.org/bandstand)",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-12-03",
+          "evidenceUrls": [
+            "https://www.lambsplayers.org/bandstand"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add its-a-wonderful-life-a-live-radio-play-regional-2026",
+        "show": {
+          "id": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+          "title": "It’s a Wonderful Life: A Live Radio Play",
+          "slug": "its-a-wonderful-life-a-live-radio-play-regional-2026",
+          "venue": "Greater Boston Stage Company, Stoneham, MA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-27",
+          "openingDateSource": "production page \"and a touch of vintage charm. NOVEMBER 27 – DECEMBER 20, 2026 Adapted b\" (https://www.greaterbostonstage.org/shows-tickets/mainstage/wonderful-life-live/)",
+          "closingDate": "2026-12-20",
+          "closingDateSource": "production page \"and a touch of vintage charm. NOVEMBER 27 – DECEMBER 20, 2026 Adapted b\" (https://www.greaterbostonstage.org/shows-tickets/mainstage/wonderful-life-live/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-03",
+          "evidenceUrls": [
+            "https://www.greaterbostonstage.org/shows-tickets/mainstage/wonderful-life-live/"
+          ],
+          "images": {
+            "poster": "/images/shows/its-a-wonderful-life-a-live-radio-play-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/its-a-wonderful-life-a-live-radio-play-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add websters-bitch-regional-2027",
+        "show": {
+          "id": "websters-bitch-regional-2027",
+          "title": "Webster’s Bitch",
+          "slug": "websters-bitch-regional-2027",
+          "venue": "Greater Boston Stage Company, Stoneham, MA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-26",
+          "openingDateSource": "production page \"Higher stakes. Bigger words. FEBRUARY 26 – MARCH 14, 2027 By Jacque\" (https://www.greaterbostonstage.org/shows-tickets/mainstage/websters-bitch/)",
+          "closingDate": "2027-03-14",
+          "closingDateSource": "production page \"Higher stakes. Bigger words. FEBRUARY 26 – MARCH 14, 2027 By Jacque\" (https://www.greaterbostonstage.org/shows-tickets/mainstage/websters-bitch/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-03",
+          "evidenceUrls": [
+            "https://www.greaterbostonstage.org/shows-tickets/mainstage/websters-bitch/"
+          ],
+          "images": {
+            "poster": "/images/shows/websters-bitch-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/websters-bitch-regional-2027/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-03T13:11:48.129Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "lambs-festival-of-christmas-regional-2026",
+      "reason": "add-show: \"festival-of-christmas-regional-2026\" duplicates existing \"lambs-festival-of-christmas-regional-2026\" (\"festival-of-christmas-regional-2026\" and \"lambs-festival-of-christmas-regional-2026\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"lambs-festival-of-christmas-regional-2026\" in the action's distinctFrom"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added godspell-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bandstand-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added its-a-wonderful-life-a-live-radio-play-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added websters-bitch-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
+}

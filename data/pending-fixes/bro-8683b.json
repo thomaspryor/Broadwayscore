@@ -1,0 +1,141 @@
+{
+  "issueNumber": "bro-8683b",
+  "planId": "fbcd834b-1fc5-455c-91bd-74988360d56a",
+  "status": "applied",
+  "createdAt": "2026-12-02T19:23:47.853Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Resolve five London twin show rows: merge four duplicates into the row holding the ticket link, close the 2026 Death Note season (2027 return stays its own row). Replaces bro-8683 (its venue edits tripped the new-duplicate write guard).",
+    "steps": [
+      "Carry the twin's opening date onto the kept row",
+      "Retire twin without ticket link",
+      "Barbican 2026 season closed 12 Sep 2026; 2027 return is its own row",
+      "2026 season ended",
+      "Retire phantom second run",
+      "Booking end date carried from the twin",
+      "Retire twin without ticket link",
+      "Retire undated stray"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-dancer-a-new-musical-west-end-2027",
+        "field": "openingDate",
+        "oldValue": null,
+        "newValue": "2027-02-18",
+        "description": "Carry the twin's opening date onto the kept row"
+      },
+      {
+        "type": "retire-show",
+        "description": "Retire twin without ticket link",
+        "id": "little-dancer-off-west-end-2027",
+        "expectTitle": "Little Dancer",
+        "duplicateOf": "little-dancer-a-new-musical-west-end-2027",
+        "reason": "Same Haymarket run listed twice (same previews 2027-02-15, same close 2027-03-27); kept row holds TodayTix 48252 (BRO-8683)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-note-the-musical-off-west-end-2026",
+        "field": "closingDate",
+        "oldValue": "2027-05-15",
+        "newValue": "2026-09-12",
+        "description": "Barbican 2026 season closed 12 Sep 2026; 2027 return is its own row"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-note-the-musical-off-west-end-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "2026 season ended"
+      },
+      {
+        "type": "retire-show",
+        "description": "Retire phantom second run",
+        "id": "sacrilegious-off-west-end-2027",
+        "expectTitle": "Sacrilegious",
+        "duplicateOf": "sacrilegious-off-west-end-2026",
+        "reason": "One Riverside Studios run, 5 Dec 2026 to 23 Jan 2027 (Riverside/Mainstage season); the Apr-May 2027 dates came from a single inconsistent ticket listing (BRO-8683)",
+        "phantomReturnRun": true,
+        "evidenceUrl": "https://mainstageseason.com/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-notebook-off-west-end-2027",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2027-12-11",
+        "description": "Booking end date carried from the twin"
+      },
+      {
+        "type": "retire-show",
+        "description": "Retire twin without ticket link",
+        "id": "the-notebook-a-new-musical-west-end-2027",
+        "expectTitle": "The Notebook – A New Musical",
+        "duplicateOf": "the-notebook-off-west-end-2027",
+        "reason": "One UK premiere at the Shaftesbury (Judi Dench) Theatre, previews 10 Mar 2027; kept row holds TodayTix 48434 (BRO-8683)"
+      },
+      {
+        "type": "retire-show",
+        "description": "Retire undated stray",
+        "id": "feeling-afraid-off-west-end-2026",
+        "expectTitle": "Feeling Afraid",
+        "duplicateOf": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+        "reason": "Short-title listing of the Other Palace run already held by the long-title row (TodayTix 47411) (BRO-8683)",
+        "evidenceUrl": "https://www.todaytix.com/london/shows/47411-feeling-afraid-as-if-something-terrible-is-going-to-happen"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T20:15:20.619Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for little-dancer-a-new-musical-west-end-2027"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired little-dancer-off-west-end-2027 (\"Little Dancer\" @ Haymarket, Theatre Royal)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for death-note-the-musical-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for death-note-the-musical-off-west-end-2026"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired sacrilegious-off-west-end-2027 (\"Sacrilegious\" @ Riverside Studios)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for the-notebook-off-west-end-2027"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-notebook-a-new-musical-west-end-2027 (\"The Notebook – A New Musical\" @ Shaftesbury Theatre)"
+    },
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired feeling-afraid-off-west-end-2026 (\"Feeling Afraid\" @ The Other Palace)"
+    }
+  ],
+  "executedIn": "ci"
+}

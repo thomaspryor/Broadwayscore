@@ -1,0 +1,2170 @@
+{
+  "schemaVersion": 1,
+  "showId": "inter-alia-2026",
+  "night": "2026-12-01",
+  "market": "broadway",
+  "embargoAt": "2026-12-02T03:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-02T02:30:04.784Z",
+    "endedAt": "2026-12-02T09:00:54.548Z",
+    "intervalMin": 5,
+    "samples": 77,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-02T08:56:33.800Z",
+    "lastOkSampleAt": "2026-12-02T08:56:33.800Z"
+  },
+  "firstLiveAt": "2026-12-02T04:40:26.787Z",
+  "firstLiveBaseline": false,
+  "lastLiveAt": "2026-12-02T06:31:12.286Z",
+  "liveCount": 20,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": 17,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-02T04:00:20.440Z",
+    "2h": "2026-12-02T05:05:58.903Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-12-01",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "T1-T2"
+  },
+  "perReview": [
+    {
+      "key": "new york theater|jonathan mandell",
+      "outlet": "New York Theater",
+      "critic": "Jonathan Mandell",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T04:40:26.787Z",
+      "prevOkSampleAt": "2026-12-02T04:35:25.959Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:27:58.089Z"
+    },
+    {
+      "key": "talkin' broadway|howard miller",
+      "outlet": "Talkin' Broadway",
+      "critic": "Howard Miller",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T04:55:28.854Z",
+      "prevOkSampleAt": "2026-12-02T04:50:28.134Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:30:15.638Z"
+    },
+    {
+      "key": "new york daily news|chris jones",
+      "outlet": "New York Daily News",
+      "critic": "Chris Jones",
+      "tier": 1,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:49:27.483Z"
+    },
+    {
+      "key": "new york post|johnny oleksinski",
+      "outlet": "New York Post",
+      "critic": "Johnny Oleksinski",
+      "tier": 1,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:32:52.890Z"
+    },
+    {
+      "key": "deadline|greg evans",
+      "outlet": "Deadline",
+      "critic": "Greg Evans",
+      "tier": 1,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:32:46.942Z"
+    },
+    {
+      "key": "the new york times|helen shaw",
+      "outlet": "The New York Times",
+      "critic": "Helen Shaw",
+      "tier": 1,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:35:44.871Z"
+    },
+    {
+      "key": "vulture|sara holdren",
+      "outlet": "Vulture",
+      "critic": "Sara Holdren",
+      "tier": 1,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:38:00.286Z"
+    },
+    {
+      "key": "the new york sun|elysa gardner",
+      "outlet": "The New York Sun",
+      "critic": "Elysa Gardner",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:40:29.741Z"
+    },
+    {
+      "key": "theater life|samuel l. leiter",
+      "outlet": "Theater Life",
+      "critic": "Samuel L. Leiter",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:40:35.347Z"
+    },
+    {
+      "key": "new york stage review|frank scheck",
+      "outlet": "New York Stage Review",
+      "critic": "Frank Scheck",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:40:18.299Z"
+    },
+    {
+      "key": "new york stage review|david finkle",
+      "outlet": "New York Stage Review",
+      "critic": "David Finkle",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:40:24.772Z"
+    },
+    {
+      "key": "cititour|brian scott lipton",
+      "outlet": "Cititour",
+      "critic": "Brian Scott Lipton",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:40:13.484Z"
+    },
+    {
+      "key": "new york theatre guide|joe dziemianowicz",
+      "outlet": "New York Theatre Guide",
+      "critic": "Joe Dziemianowicz",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:32:31.333Z"
+    },
+    {
+      "key": "theatermania|hayley levitt",
+      "outlet": "TheaterMania",
+      "critic": "Hayley Levitt",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:32:58.062Z"
+    },
+    {
+      "key": "exeunt magazine|loren noveck",
+      "outlet": "Exeunt Magazine",
+      "critic": "Loren Noveck",
+      "tier": 2,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:35:33.356Z"
+    },
+    {
+      "key": "1 minute critic|emily chackerian",
+      "outlet": "1 Minute Critic",
+      "critic": "Emily Chackerian",
+      "tier": 3,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:35:25.843Z"
+    },
+    {
+      "key": "culture sauce|thom geier",
+      "outlet": "Culture Sauce",
+      "critic": "Thom Geier",
+      "tier": 3,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:05:58.903Z",
+      "prevOkSampleAt": "2026-12-02T04:55:28.854Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T04:32:40.363Z"
+    },
+    {
+      "key": "chicago tribune|chris jones",
+      "outlet": "Chicago Tribune",
+      "critic": "Chris Jones",
+      "tier": 1,
+      "publishAt": "2026-12-01",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T05:31:02.607Z",
+      "prevOkSampleAt": "2026-12-02T05:26:01.827Z",
+      "baseline": false,
+      "liveNow": false,
+      "scoredAt": "2026-12-02T04:35:37.960Z"
+    },
+    {
+      "key": "the intelligent showmosexual's guide to theatergoing|sloan ciccone",
+      "outlet": "The Intelligent Showmosexual's Guide to Theatergoing",
+      "critic": "Sloan Ciccone",
+      "tier": 3,
+      "publishAt": "2026-12-02",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T06:01:07.762Z",
+      "prevOkSampleAt": "2026-12-02T05:56:07.043Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T05:48:45.193Z"
+    },
+    {
+      "key": "bob's theater blog|robert sholiton",
+      "outlet": "Bob's Theater Blog",
+      "critic": "Robert Sholiton",
+      "tier": 4,
+      "publishAt": "2026-11-25",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T06:31:12.286Z",
+      "prevOkSampleAt": "2026-12-02T06:26:11.787Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-11-26T04:26:18.654Z"
+    },
+    {
+      "key": "times square chronicles|suzanna bowling",
+      "outlet": "Times Square Chronicles",
+      "critic": "Suzanna Bowling",
+      "tier": 3,
+      "publishAt": "2026-12-02",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-02T08:26:28.865Z",
+      "prevOkSampleAt": "2026-12-02T08:21:28.182Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-02T08:04:32.000Z"
+    }
+  ],
+  "dropped": [
+    {
+      "key": "chicago tribune|chris jones",
+      "outlet": "Chicago Tribune",
+      "critic": "Chris Jones",
+      "firstLiveAt": "2026-12-02T05:31:02.607Z",
+      "droppedAt": "2026-12-02T08:26:28.865Z",
+      "restoredAt": null
+    }
+  ],
+  "reference": {
+    "2h": {
+      "status": "incomplete",
+      "source": [
+        "playbill-verdict",
+        "bww-roundup-live"
+      ],
+      "count": 11,
+      "covered": 1,
+      "coverage": 0.091,
+      "missing": [
+        "one-minute-critic",
+        "cititour",
+        "culturesauce",
+        "deadline",
+        "exeunt-magazine",
+        "nytimes",
+        "nytg",
+        "nypost",
+        "nysr",
+        "theatermania"
+      ],
+      "suppressedMissing": [],
+      "liveCount": 2,
+      "fetchedAt": "2026-12-02T09:00:40.943Z",
+      "asOf": "2026-12-02T05:00:00.000Z",
+      "method": "timeline",
+      "notYetPublished": [],
+      "discoveredAfter": [],
+      "excluded": [
+        {
+          "outletId": "chicagotribune",
+          "reason": "isSyndicatedDuplicate"
+        }
+      ],
+      "censusNote": "archive + live BWW roundup (13 rows): https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201"
+    },
+    "end": {
+      "status": "complete",
+      "source": [
+        "playbill-verdict",
+        "bww-roundup-live"
+      ],
+      "count": 11,
+      "covered": 11,
+      "coverage": 1,
+      "missing": [],
+      "suppressedMissing": [],
+      "liveCount": 20,
+      "fetchedAt": "2026-12-02T09:00:40.943Z",
+      "censusNote": "archive + live BWW roundup (13 rows): https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201",
+      "excluded": [
+        {
+          "outletId": "chicagotribune",
+          "reason": "isSyndicatedDuplicate"
+        }
+      ]
+    },
+    "2h-live": {
+      "status": "incomplete",
+      "source": [
+        "bww-roundup-live"
+      ],
+      "count": 12,
+      "covered": 1,
+      "coverage": 0.083,
+      "missing": [
+        "nytimes",
+        "chicagotribune",
+        "deadline",
+        "nypost",
+        "one-minute-critic",
+        "culturesauce",
+        "nytg",
+        "theatermania",
+        "nysr",
+        "cititour",
+        "exeunt-magazine"
+      ],
+      "suppressedMissing": [],
+      "liveCount": 2,
+      "fetchedAt": "2026-12-02T05:00:23.035Z",
+      "censusNote": "archive + live BWW roundup (13 rows): https://www.broadwayworld.com/article/Review-Roundup-Rosamund-Pike-Stars-in-INTER-ALIA-on-Broadway-20261201"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "lane",
+    "method": "lane-only-decision",
+    "holder": "gha-46760713246",
+    "stoodDownSeenAt": "2026-12-02T05:00:23.131Z",
+    "checks": [
+      {
+        "at": "2026-12-02T05:00:23.131Z",
+        "label": "2h",
+        "standDown": true,
+        "reason": "lane gha-46760713246 holds inter-alia-2026 2026-12-01",
+        "holder": "gha-46760713246"
+      },
+      {
+        "at": "2026-12-02T09:00:41.040Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "no live lane lease"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-02T09:00:42.870Z",
+    "files": [
+      {
+        "file": "bobs-theater-blog--unknown.json",
+        "outletId": "bobs-theater-blog",
+        "outlet": "Bob's Theater Blog",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-11-25T20:33:07.736Z",
+        "scoredAt": "2026-11-26T04:26:18.654Z",
+        "publishDate": "2026-11-25",
+        "url": "gotham-playgoer.blogspot.com/2026/11/inter-alia.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "chicagotribune--chris-jones--on-2026-12-01.json",
+        "outletId": "chicagotribune",
+        "outlet": "Chicago Tribune",
+        "critic": "Chris Jones",
+        "firstSeenAt": "2026-12-02T04:35:20.758Z",
+        "scoredAt": "2026-12-02T04:35:37.960Z",
+        "publishDate": "2026-12-01",
+        "url": "chicagotribune.com/2026/12/01/review-inter-alia-broadway",
+        "includable": false,
+        "reason": "isSyndicatedDuplicate",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "cititour--brian-scott-lipton--on-2026-12-01.json",
+        "outletId": "cititour",
+        "outlet": "Cititour",
+        "critic": "Brian Scott Lipton",
+        "firstSeenAt": "2026-12-02T04:40:08.129Z",
+        "scoredAt": "2026-12-02T04:40:13.484Z",
+        "publishDate": "2026-12-01",
+        "url": "cititour.com/nyc_broadway/inter-alia/1416",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "culturesauce--thom-geier--on-2026-12-01.json",
+        "outletId": "culturesauce",
+        "outlet": "Culture Sauce",
+        "critic": "Thom Geier",
+        "firstSeenAt": "2026-12-02T04:32:24.860Z",
+        "scoredAt": "2026-12-02T04:32:40.363Z",
+        "publishDate": "2026-12-01",
+        "url": "culturesauce.com/rosamund-pike-inter-alia-broadway-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "deadline--greg-evans--on-2026-12-01.json",
+        "outletId": "deadline",
+        "outlet": "Deadline",
+        "critic": "Greg Evans",
+        "firstSeenAt": "2026-12-02T04:32:24.860Z",
+        "scoredAt": "2026-12-02T04:32:46.942Z",
+        "publishDate": "2026-12-01",
+        "url": "deadline.com/2026/12/inter-alia-broadway-review-rosamund-pike-1237233295",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "exeunt-magazine--loren-noveck--on-2026-12-01.json",
+        "outletId": "exeunt-magazine",
+        "outlet": "Exeunt Magazine",
+        "critic": "Loren Noveck",
+        "firstSeenAt": "2026-12-02T04:35:20.758Z",
+        "scoredAt": "2026-12-02T04:35:33.356Z",
+        "publishDate": "2026-12-01",
+        "url": "exeuntnyc.com/reviews/review-inter-alia-at-the-music-box-theatre",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "new-york-sun--elysa-gardner--on-2026-12-01.json",
+        "outletId": "new-york-sun",
+        "outlet": "The New York Sun",
+        "critic": "ELYSA GARDNER",
+        "firstSeenAt": "2026-12-02T04:40:08.129Z",
+        "scoredAt": "2026-12-02T04:40:29.741Z",
+        "publishDate": "2026-12-01",
+        "url": "nysun.com/article/rosamund-pike-commandingly-holds-court-in-inter-alia",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nydailynews--chris-jones--on-2026-12-01.json",
+        "outletId": "nydailynews",
+        "outlet": "New York Daily News",
+        "critic": "Chris Jones",
+        "firstSeenAt": "2026-12-02T04:49:18.771Z",
+        "scoredAt": "2026-12-02T04:49:27.483Z",
+        "publishDate": "2026-12-01",
+        "url": "nydailynews.com/2026/12/01/broadway-review-inter-alia-rosamund-pike",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nypost--johnny-oleksinski.json",
+        "outletId": "nypost",
+        "outlet": "New York Post",
+        "critic": "Johnny Oleksinski",
+        "firstSeenAt": "2026-12-02T04:32:24.860Z",
+        "scoredAt": "2026-12-02T04:32:52.890Z",
+        "publishDate": "2026-12-01",
+        "url": "nypost.com/2026/12/01/entertainment/inter-alia-review-rosamund-pike-scorches-in-legal-drama-on-broadway",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nysr--david-finkle--on-2026-12-01.json",
+        "outletId": "nysr",
+        "outlet": "New York Stage Review",
+        "critic": "David Finkle",
+        "firstSeenAt": "2026-12-02T04:40:08.129Z",
+        "scoredAt": "2026-12-02T04:40:24.772Z",
+        "publishDate": "2026-12-01",
+        "url": "nystagereview.com/2026/12/01/inter-alia-rosamund-pike-tour-de-forces-like-a-banshee",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nysr--frank-scheck--on-2026-12-01.json",
+        "outletId": "nysr",
+        "outlet": "New York Stage Review",
+        "critic": "Frank Scheck",
+        "firstSeenAt": "2026-12-02T04:40:08.129Z",
+        "scoredAt": "2026-12-02T04:40:18.299Z",
+        "publishDate": "2026-12-01",
+        "url": "nystagereview.com/2026/12/01/inter-alia-a-great-performance-beyond-a-reasonable-doubt",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nyt-theater--jonathan-mandell--on-2026-12-01.json",
+        "outletId": "nyt-theater",
+        "outlet": "New York Theater",
+        "critic": "Jonathan Mandell",
+        "firstSeenAt": "2026-12-02T04:27:52.602Z",
+        "scoredAt": "2026-12-02T04:27:58.089Z",
+        "publishDate": "2026-12-01",
+        "url": "newyorktheater.me/2026/12/01/inter-alia-broadway-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nytg--joe-dziemianowicz--on-2026-12-01.json",
+        "outletId": "nytg",
+        "outlet": "New York Theatre Guide",
+        "critic": "Joe Dziemianowicz",
+        "firstSeenAt": "2026-12-02T04:32:24.860Z",
+        "scoredAt": "2026-12-02T04:32:31.333Z",
+        "publishDate": "2026-12-01",
+        "url": "newyorktheatreguide.com/reviews/inter-alia-broadway-review-rosamund-pike",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "nytimes--helen-shaw--on-2026-12-01.json",
+        "outletId": "nytimes",
+        "outlet": "The New York Times",
+        "critic": "Helen Shaw",
+        "firstSeenAt": "2026-12-02T04:35:20.758Z",
+        "scoredAt": "2026-12-02T04:35:44.871Z",
+        "publishDate": "2026-12-01",
+        "url": "nytimes.com/2026/12/01/theater/inter-alia-review-rosamund-pike.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "one-minute-critic--emily-chackerian--on-2026-12-01.json",
+        "outletId": "one-minute-critic",
+        "outlet": "1 Minute Critic",
+        "critic": "Emily Chackerian",
+        "firstSeenAt": "2026-12-02T04:35:20.758Z",
+        "scoredAt": "2026-12-02T04:35:25.843Z",
+        "publishDate": "2026-12-01",
+        "url": "1minutecritic.com/inter-alia-rosamund-pike-broadway-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "showmosexualsguide--sloan-ciccone--on-2026-12-01.json",
+        "outletId": "showmosexualsguide",
+        "outlet": "The Intelligent Showmosexual's Guide to Theatergoing",
+        "critic": "Sloan Ciccone",
+        "firstSeenAt": "2026-12-02T05:48:39.381Z",
+        "scoredAt": "2026-12-02T05:48:45.193Z",
+        "publishDate": "2026-12-02",
+        "url": "showmosexualsguide.com/p/inter-alia",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "talkinbroadway--howard-miller--on-2026-12-01.json",
+        "outletId": "talkinbroadway",
+        "outlet": "Talkin' Broadway",
+        "critic": "Howard Miller",
+        "firstSeenAt": "2026-12-02T04:30:10.975Z",
+        "scoredAt": "2026-12-02T04:30:15.638Z",
+        "publishDate": "2026-12-01",
+        "url": "talkinbroadway.com/page/world/interalia.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "theater-life--samuel-l-leiter--on-2026-12-01.json",
+        "outletId": "theater-life",
+        "outlet": "Theater Life",
+        "critic": "Samuel L. Leiter",
+        "firstSeenAt": "2026-12-02T04:40:08.129Z",
+        "scoredAt": "2026-12-02T04:40:35.347Z",
+        "publishDate": "2026-12-01",
+        "url": "theaterlife.com/inter-alia",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "theatermania--hayley-levitt--on-2026-12-01.json",
+        "outletId": "theatermania",
+        "outlet": "TheaterMania",
+        "critic": "Hayley Levitt",
+        "firstSeenAt": "2026-12-02T04:32:24.860Z",
+        "scoredAt": "2026-12-02T04:32:58.062Z",
+        "publishDate": "2026-12-01",
+        "url": "theatermania.com/news/review-in-inter-alia-rosamund-pike-releases-the-shrapnel-of-a-mothers-conscience_1861028",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "times-square-chronicles--suzanna-bowling.json",
+        "outletId": "times-square-chronicles",
+        "outlet": "Times Square Chronicles",
+        "critic": "Suzanna Bowling",
+        "firstSeenAt": "2026-12-02T07:50:13.756Z",
+        "scoredAt": "2026-12-02T08:04:32.000Z",
+        "publishDate": "2026-12-02",
+        "url": "t2conline.com/inter-alia-rosamund-pike-delivers-a-masterclass-in-the-art-of-acting",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "vulture--sara-holdren--on-2026-12-01.json",
+        "outletId": "vulture",
+        "outlet": "Vulture",
+        "critic": "Sara Holdren",
+        "firstSeenAt": "2026-12-02T04:37:55.140Z",
+        "scoredAt": "2026-12-02T04:38:00.286Z",
+        "publishDate": "2026-12-01",
+        "url": "vulture.com/article/theater-review-suzie-miller-ad-infinitum-in-inter-alia.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-02T09:00:54.479Z",
+    "window": {
+      "from": "2026-12-02T01:00:00Z",
+      "to": "2026-12-02T06:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted inter-alia-2026 (broadway)",
+        "startedAt": "2026-12-01T22:30:06Z",
+        "updatedAt": "2026-12-02T01:12:55Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-dead-1904-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-01T22:30:11Z",
+        "updatedAt": "2026-12-02T01:30:25Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-01T23:29:38Z",
+        "updatedAt": "2026-12-02T04:12:25Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T00:41:58Z",
+        "updatedAt": "2026-12-02T01:24:27Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T00:46:10Z",
+        "updatedAt": "2026-12-02T01:00:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — my-fair-lady-regional-2026",
+        "startedAt": "2026-12-02T00:47:12Z",
+        "updatedAt": "2026-12-02T01:01:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T00:48:42Z",
+        "updatedAt": "2026-12-02T01:03:31Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T00:51:49Z",
+        "updatedAt": "2026-12-02T01:14:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T00:55:54Z",
+        "updatedAt": "2026-12-02T01:06:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T00:56:26Z",
+        "updatedAt": "2026-12-02T01:10:23Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T00:57:07Z",
+        "updatedAt": "2026-12-02T01:09:43Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T00:57:45Z",
+        "updatedAt": "2026-12-02T01:00:34Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46783203106)",
+        "startedAt": "2026-12-02T00:58:02Z",
+        "updatedAt": "2026-12-02T01:10:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T00:59:27Z",
+        "updatedAt": "2026-12-02T01:09:32Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted inter-alia-2026 (broadway)",
+        "startedAt": "2026-12-02T01:00:06Z",
+        "updatedAt": "2026-12-02T05:18:09Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-dead-1904-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-02T01:00:13Z",
+        "updatedAt": "2026-12-02T05:27:16Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T01:00:29Z",
+        "updatedAt": "2026-12-02T01:21:18Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T01:01:24Z",
+        "updatedAt": "2026-12-02T01:18:03Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T01:01:37Z",
+        "updatedAt": "2026-12-02T01:31:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:03:27Z",
+        "updatedAt": "2026-12-02T01:19:38Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-jungle-book-west-end-2026",
+        "startedAt": "2026-12-02T01:08:13Z",
+        "updatedAt": "2026-12-02T01:19:52Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — the-jungle-book-west-end-2026",
+        "startedAt": "2026-12-02T01:08:26Z",
+        "updatedAt": "2026-12-02T01:16:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:09:43Z",
+        "updatedAt": "2026-12-02T01:53:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46783670355)",
+        "startedAt": "2026-12-02T01:10:53Z",
+        "updatedAt": "2026-12-02T01:21:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:13:10Z",
+        "updatedAt": "2026-12-02T01:17:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:15:46Z",
+        "updatedAt": "2026-12-02T01:19:40Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-jungle-book-west-end-2026",
+        "startedAt": "2026-12-02T01:16:05Z",
+        "updatedAt": "2026-12-02T01:25:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:18:46Z",
+        "updatedAt": "2026-12-02T01:22:13Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T01:19:49Z",
+        "updatedAt": "2026-12-02T01:37:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:21:19Z",
+        "updatedAt": "2026-12-02T01:22:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:21:58Z",
+        "updatedAt": "2026-12-02T01:28:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46786326595)",
+        "startedAt": "2026-12-02T01:22:17Z",
+        "updatedAt": "2026-12-02T01:38:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:27:44Z",
+        "updatedAt": "2026-12-02T01:31:47Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T01:29:36Z",
+        "updatedAt": "2026-12-02T01:32:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:30:54Z",
+        "updatedAt": "2026-12-02T01:32:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:31:29Z",
+        "updatedAt": "2026-12-02T01:39:02Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T01:34:21Z",
+        "updatedAt": "2026-12-02T01:38:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:35:09Z",
+        "updatedAt": "2026-12-02T01:49:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:38:13Z",
+        "updatedAt": "2026-12-02T01:49:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:38:15Z",
+        "updatedAt": "2026-12-02T01:39:14Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T01:39:35Z",
+        "updatedAt": "2026-12-02T02:27:43Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T01:46:51Z",
+        "updatedAt": "2026-12-02T01:59:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:49:12Z",
+        "updatedAt": "2026-12-02T02:36:27Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T01:49:19Z",
+        "updatedAt": "2026-12-02T01:52:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:53:38Z",
+        "updatedAt": "2026-12-02T01:57:58Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T01:54:20Z",
+        "updatedAt": "2026-12-02T01:58:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T01:57:08Z",
+        "updatedAt": "2026-12-02T02:26:27Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-02T02:00:04Z",
+        "updatedAt": "2026-12-02T05:46:33Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T02:01:21Z",
+        "updatedAt": "2026-12-02T03:26:51Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T02:01:30Z",
+        "updatedAt": "2026-12-02T02:09:50Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T02:13:59Z",
+        "updatedAt": "2026-12-02T02:17:39Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — annie-off-broadway-2026",
+        "startedAt": "2026-12-02T02:14:43Z",
+        "updatedAt": "2026-12-02T02:26:23Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T02:14:45Z",
+        "updatedAt": "2026-12-02T02:24:36Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — annie-off-broadway-2026",
+        "startedAt": "2026-12-02T02:14:46Z",
+        "updatedAt": "2026-12-02T02:30:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T02:14:48Z",
+        "updatedAt": "2026-12-02T02:29:45Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T02:15:23Z",
+        "updatedAt": "2026-12-02T02:25:40Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T02:24:32Z",
+        "updatedAt": "2026-12-02T02:37:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46794800756)",
+        "startedAt": "2026-12-02T02:25:26Z",
+        "updatedAt": "2026-12-02T02:46:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T02:25:37Z",
+        "updatedAt": "2026-12-02T02:42:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T02:25:47Z",
+        "updatedAt": "2026-12-02T02:30:39Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T02:26:19Z",
+        "updatedAt": "2026-12-02T02:47:52Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T02:32:48Z",
+        "updatedAt": "2026-12-02T02:37:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T02:36:24Z",
+        "updatedAt": "2026-12-02T02:43:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T02:38:10Z",
+        "updatedAt": "2026-12-02T02:48:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46795033001)",
+        "startedAt": "2026-12-02T02:38:16Z",
+        "updatedAt": "2026-12-02T02:48:08Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T02:38:18Z",
+        "updatedAt": "2026-12-02T02:42:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T02:41:41Z",
+        "updatedAt": "2026-12-02T02:53:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T02:42:45Z",
+        "updatedAt": "2026-12-02T02:53:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T02:43:18Z",
+        "updatedAt": "2026-12-02T03:56:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T02:43:21Z",
+        "updatedAt": "2026-12-02T02:56:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T02:45:20Z",
+        "updatedAt": "2026-12-02T03:29:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T02:45:59Z",
+        "updatedAt": "2026-12-02T02:48:48Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T02:46:21Z",
+        "updatedAt": "2026-12-02T02:51:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T02:47:52Z",
+        "updatedAt": "2026-12-02T03:00:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T02:53:00Z",
+        "updatedAt": "2026-12-02T02:57:45Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T02:59:18Z",
+        "updatedAt": "2026-12-02T03:10:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:00:06Z",
+        "updatedAt": "2026-12-02T03:05:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:04:57Z",
+        "updatedAt": "2026-12-02T03:17:39Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T03:06:46Z",
+        "updatedAt": "2026-12-02T03:11:32Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T03:08:15Z",
+        "updatedAt": "2026-12-02T03:20:11Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T03:10:27Z",
+        "updatedAt": "2026-12-02T03:22:36Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T03:11:02Z",
+        "updatedAt": "2026-12-02T03:33:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46800586789)",
+        "startedAt": "2026-12-02T03:11:23Z",
+        "updatedAt": "2026-12-02T03:22:51Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T03:12:02Z",
+        "updatedAt": "2026-12-02T03:15:37Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T03:14:01Z",
+        "updatedAt": "2026-12-02T03:18:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:16:49Z",
+        "updatedAt": "2026-12-02T03:23:31Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T03:16:56Z",
+        "updatedAt": "2026-12-02T03:20:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:22:35Z",
+        "updatedAt": "2026-12-02T03:23:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:22:59Z",
+        "updatedAt": "2026-12-02T03:24:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46800661833)",
+        "startedAt": "2026-12-02T03:23:25Z",
+        "updatedAt": "2026-12-02T03:33:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:24:06Z",
+        "updatedAt": "2026-12-02T03:44:25Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — miss-julie-off-broadway-2026",
+        "startedAt": "2026-12-02T03:25:53Z",
+        "updatedAt": "2026-12-02T03:30:26Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T03:26:55Z",
+        "updatedAt": "2026-12-02T04:16:16Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T03:27:04Z",
+        "updatedAt": "2026-12-02T03:31:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:29:05Z",
+        "updatedAt": "2026-12-02T03:30:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:29:11Z",
+        "updatedAt": "2026-12-02T03:34:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:33:39Z",
+        "updatedAt": "2026-12-02T03:50:02Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T03:34:11Z",
+        "updatedAt": "2026-12-02T03:39:13Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T03:36:03Z",
+        "updatedAt": "2026-12-02T03:46:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:44:23Z",
+        "updatedAt": "2026-12-02T03:52:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:45:20Z",
+        "updatedAt": "2026-12-02T03:55:58Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T03:45:28Z",
+        "updatedAt": "2026-12-02T03:48:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T03:47:34Z",
+        "updatedAt": "2026-12-02T03:52:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:49:59Z",
+        "updatedAt": "2026-12-02T03:59:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:53:02Z",
+        "updatedAt": "2026-12-02T04:00:38Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T03:54:54Z",
+        "updatedAt": "2026-12-02T03:59:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:55:03Z",
+        "updatedAt": "2026-12-02T04:39:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T03:58:56Z",
+        "updatedAt": "2026-12-02T04:01:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:00:12Z",
+        "updatedAt": "2026-12-02T04:07:26Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T04:02:56Z",
+        "updatedAt": "2026-12-02T04:15:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:06:17Z",
+        "updatedAt": "2026-12-02T04:07:30Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T04:06:23Z",
+        "updatedAt": "2026-12-02T04:09:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:06:38Z",
+        "updatedAt": "2026-12-02T04:13:32Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T04:07:18Z",
+        "updatedAt": "2026-12-02T04:11:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:12:41Z",
+        "updatedAt": "2026-12-02T04:15:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:13:27Z",
+        "updatedAt": "2026-12-02T04:16:34Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T04:14:52Z",
+        "updatedAt": "2026-12-02T04:20:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:15:23Z",
+        "updatedAt": "2026-12-02T04:34:04Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T04:24:07Z",
+        "updatedAt": "2026-12-02T04:35:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46809583490)",
+        "startedAt": "2026-12-02T04:24:57Z",
+        "updatedAt": "2026-12-02T04:35:29Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T04:27:17Z",
+        "updatedAt": "2026-12-02T05:05:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T04:27:26Z",
+        "updatedAt": "2026-12-02T04:31:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:28:10Z",
+        "updatedAt": "2026-12-02T04:39:12Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T04:31:03Z",
+        "updatedAt": "2026-12-02T04:42:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:33:06Z",
+        "updatedAt": "2026-12-02T04:36:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:35:12Z",
+        "updatedAt": "2026-12-02T04:42:30Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T04:36:28Z",
+        "updatedAt": "2026-12-02T04:41:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:38:13Z",
+        "updatedAt": "2026-12-02T04:51:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:39:10Z",
+        "updatedAt": "2026-12-02T05:24:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:42:27Z",
+        "updatedAt": "2026-12-02T04:43:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:42:47Z",
+        "updatedAt": "2026-12-02T05:09:59Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T04:47:41Z",
+        "updatedAt": "2026-12-02T04:51:57Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted inter-alia-2026 (broadway)",
+        "startedAt": "2026-12-02T04:50:07Z",
+        "updatedAt": "2026-12-02T05:14:43Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator targeted the-dead-1904-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-02T04:50:12Z",
+        "updatedAt": "2026-12-02T04:50:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:50:38Z",
+        "updatedAt": "2026-12-02T05:04:41Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T04:51:09Z",
+        "updatedAt": "2026-12-02T04:57:49Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T04:51:12Z",
+        "updatedAt": "2026-12-02T04:59:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T04:55:58Z",
+        "updatedAt": "2026-12-02T05:08:50Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T04:57:19Z",
+        "updatedAt": "2026-12-02T05:02:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T04:57:45Z",
+        "updatedAt": "2026-12-02T05:11:35Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T05:00:26Z",
+        "updatedAt": "2026-12-02T05:03:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:03:41Z",
+        "updatedAt": "2026-12-02T05:16:35Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T05:08:20Z",
+        "updatedAt": "2026-12-02T05:46:33Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T05:08:29Z",
+        "updatedAt": "2026-12-02T05:12:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:09:19Z",
+        "updatedAt": "2026-12-02T05:14:49Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — purpose-geffen-regional-2026",
+        "startedAt": "2026-12-02T05:12:30Z",
+        "updatedAt": "2026-12-02T05:22:59Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — purpose-geffen-regional-2026",
+        "startedAt": "2026-12-02T05:12:32Z",
+        "updatedAt": "2026-12-02T05:20:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:13:28Z",
+        "updatedAt": "2026-12-02T05:15:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:13:38Z",
+        "updatedAt": "2026-12-02T05:20:43Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T05:15:16Z",
+        "updatedAt": "2026-12-02T05:28:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:16:51Z",
+        "updatedAt": "2026-12-02T05:28:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:19:52Z",
+        "updatedAt": "2026-12-02T05:22:33Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T05:20:19Z",
+        "updatedAt": "2026-12-02T05:35:19Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — purpose-geffen-regional-2026",
+        "startedAt": "2026-12-02T05:20:49Z",
+        "updatedAt": "2026-12-02T05:27:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46816370285)",
+        "startedAt": "2026-12-02T05:21:13Z",
+        "updatedAt": "2026-12-02T05:45:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:21:47Z",
+        "updatedAt": "2026-12-02T06:02:14Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T05:22:55Z",
+        "updatedAt": "2026-12-02T05:26:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:24:51Z",
+        "updatedAt": "2026-12-02T05:27:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:26:22Z",
+        "updatedAt": "2026-12-02T05:33:59Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T05:26:36Z",
+        "updatedAt": "2026-12-02T05:50:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T05:27:39Z",
+        "updatedAt": "2026-12-02T05:32:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:33:12Z",
+        "updatedAt": "2026-12-02T05:38:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46817138399)",
+        "startedAt": "2026-12-02T05:36:09Z",
+        "updatedAt": "2026-12-02T06:00:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:37:12Z",
+        "updatedAt": "2026-12-02T05:50:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:37:35Z",
+        "updatedAt": "2026-12-02T05:46:28Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-02T05:37:47Z",
+        "updatedAt": "2026-12-02T05:46:34Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T05:39:05Z",
+        "updatedAt": "2026-12-02T05:47:38Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — inter-alia-2026",
+        "startedAt": "2026-12-02T05:39:14Z",
+        "updatedAt": "2026-12-02T05:47:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:39:23Z",
+        "updatedAt": "2026-12-02T05:46:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:39:51Z",
+        "updatedAt": "2026-12-02T05:47:09Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T05:39:59Z",
+        "updatedAt": "2026-12-02T05:46:22Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T05:43:51Z",
+        "updatedAt": "2026-12-02T06:01:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:44:52Z",
+        "updatedAt": "2026-12-02T06:48:38Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T05:46:56Z",
+        "updatedAt": "2026-12-02T05:47:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:48:57Z",
+        "updatedAt": "2026-12-02T06:04:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:53:32Z",
+        "updatedAt": "2026-12-02T06:09:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:56:33Z",
+        "updatedAt": "2026-12-02T06:08:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:57:23Z",
+        "updatedAt": "2026-12-02T06:05:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T05:58:57Z",
+        "updatedAt": "2026-12-02T06:09:45Z"
+      }
+    ]
+  }
+}

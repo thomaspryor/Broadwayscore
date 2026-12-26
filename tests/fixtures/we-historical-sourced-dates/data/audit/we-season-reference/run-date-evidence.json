@@ -1,0 +1,35 @@
+{
+  "issue": "BRO-6298",
+  "checkedOn": "2026-12-14",
+  "description": "Verified production dates, separate from regenerated reference lists. Match the reference title, venue, start and URL exactly. National Theatre Opening Night means first performance; Press Night supplies openingDate. Closing Night is the archived final performance, not an advance booking date.",
+  "seasons": {
+    "2015-2016": [
+      {
+        "title": "People, Places and Things",
+        "venue": "Dorfman Theatre",
+        "referenceStart": "2015-09-01",
+        "referenceUrl": "https://theatricalia.com/play/fwt/people-places-and-things/production/10z0",
+        "previewsStartDate": "2015-08-25",
+        "openingDate": "2015-09-01",
+        "closingDate": "2015-11-04",
+        "source": "national-theatre-archive",
+        "evidenceUrls": [
+          "https://catalogue.nationaltheatre.org.uk/CalmView/Record.aspx?id=PERF9976&src=CalmView.Performance"
+        ]
+      },
+      {
+        "title": "Here We Go",
+        "venue": "Lyttelton Theatre",
+        "referenceStart": "2015-12-01",
+        "referenceUrl": "https://theatricalia.com/play/kjw/here-we-go/production/1efp",
+        "previewsStartDate": "2015-11-25",
+        "openingDate": "2015-11-27",
+        "closingDate": "2015-12-19",
+        "source": "national-theatre-archive",
+        "evidenceUrls": [
+          "https://catalogue.nationaltheatre.org.uk/CalmView/Record.aspx?id=PERF10038&src=CalmView.Performance"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "issueNumber": "bro-7250-d261216-r39",
+  "planId": "3fb95f8f-c2bc-43fe-a416-c8bd82fdc0ee",
+  "status": "partial",
+  "createdAt": "2026-12-16T07:06:17.291Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 1 local productions from theatre season pages",
+    "steps": [
+      "add king-philips-head-is-still-on-that-pike-just-down-the-road-by-daniel-glenn-regional-2026"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add king-philips-head-is-still-on-that-pike-just-down-the-road-by-daniel-glenn-regional-2026",
+        "show": {
+          "id": "king-philips-head-is-still-on-that-pike-just-down-the-road-by-daniel-glenn-regional-2026",
+          "title": "King Philip's Head is Still on that Pike Just Down the Road by Daniel Glenn",
+          "slug": "king-philips-head-is-still-on-that-pike-just-down-the-road-by-daniel-glenn-regional-2026",
+          "venue": "Apollinaire Theatre Company, Chelsea, MA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-11",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-01-17",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-16",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/regional/King-Philip-s-Head-is-Still-on-that-Pike-Just-Down-the-Road-by-Daniel-Glenn-4428626"
+          ],
+          "images": {
+            "poster": "/images/shows/king-philips-head-is-still-on-that-pike-just-down-the-road-by-daniel-glenn-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/king-philips-head-is-still-on-that-pike-just-down-the-road-by-daniel-glenn-regional-2026/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-16T07:12:19.522Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
+      "reason": "add-show: \"king-philips-head-is-still-on-that-pike-just-down-the-road-by-daniel-glenn-regional-2026\" duplicates existing \"king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026\" (\"king-philips-head-is-still-on-that-pike-just-down-the-road-by-daniel-glenn-regional-2026\" and \"king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026\" in the action's distinctFrom"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,106 @@
+{
+  "issueNumber": "bro-7565-h",
+  "planId": "19e4bb0a-0095-4edb-918e-744bef6861e5",
+  "status": "applied",
+  "createdAt": "2026-12-09T06:34:01.490Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct 3 publishDates stored one day late (2026-12-08 recurrence: Central-time WordPress stamp, Wayback capture fallback, Globe print date), permalink date evidence",
+    "steps": [
+      "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json: publishDate",
+      "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json: dateSource",
+      "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json: publishDate",
+      "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json: dateSource",
+      "the-columnist-2012/boston-globe--unknown.json: publishDate",
+      "the-columnist-2012/boston-globe--unknown.json: dateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json",
+        "field": "publishDate",
+        "oldValue": "2025-07-10",
+        "newValue": "2025-07-09",
+        "description": "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json",
+        "field": "dateSource",
+        "oldValue": null,
+        "newValue": "permalink-corrected-utc-shift",
+        "description": "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json: dateSource"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json",
+        "field": "publishDate",
+        "oldValue": "2026-11-22",
+        "newValue": "2026-11-21",
+        "description": "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json",
+        "field": "dateSource",
+        "oldValue": "archive-first-capture",
+        "newValue": "permalink-corrected-utc-shift",
+        "description": "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json: dateSource"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-columnist-2012/boston-globe--unknown.json",
+        "field": "publishDate",
+        "oldValue": "2012-04-26",
+        "newValue": "2012-04-25",
+        "description": "the-columnist-2012/boston-globe--unknown.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-columnist-2012/boston-globe--unknown.json",
+        "field": "dateSource",
+        "oldValue": "html-page",
+        "newValue": "permalink-corrected-utc-shift",
+        "description": "the-columnist-2012/boston-globe--unknown.json: dateSource"
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T08:57:50.473Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json publishDate: \"2025-07-10\" -> \"2025-07-09\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kimberly-akimbo-tour-2024/thestagesofmn--rob-dunkelberger.json dateSource: null -> \"permalink-corrected-utc-shift\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json publishDate: \"2026-11-22\" -> \"2026-11-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-geffen-regional-2026/daily-bruin--julia-kinion.json dateSource: \"archive-first-capture\" -> \"permalink-corrected-utc-shift\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-columnist-2012/boston-globe--unknown.json publishDate: \"2012-04-26\" -> \"2012-04-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-columnist-2012/boston-globe--unknown.json dateSource: \"html-page\" -> \"permalink-corrected-utc-shift\""
+    }
+  ],
+  "executedIn": "ci"
+}

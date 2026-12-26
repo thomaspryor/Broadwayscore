@@ -1,0 +1,496 @@
+{
+  "issueNumber": "bro-9879-we-1819-c",
+  "planId": "222f71c1-d7ab-4a5f-8dcd-58b266ec1b68",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:27.591Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 14 closed West End production(s) for 2018-2019 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append europe-off-west-end-2019 (Donmar Warehouse, 2019-06-20 to 2019-08-10)",
+      "Append rust-off-west-end-2019 (Bush Theatre, 2019-06-26 to 2019-07-27)",
+      "Append jesus-christ-superstar-off-west-end-2019 (Barbican Centre, 2019-07-04 to 2019-08-24)",
+      "Append blues-in-the-night-off-west-end-2019 (Kiln Theatre, 2019-07-18 to 2019-09-07)",
+      "Append the-view-upstairs-off-west-end-2019 (Soho Theatre, 2019-07-18 to 2019-08-24)",
+      "Append the-colours-off-west-end-2019 (Soho Theatre, 2019-07-30 to 2019-08-17)",
+      "Append the-doctor-off-west-end-2019 (Almeida Theatre, 2019-08-10 to 2019-09-28)",
+      "Append warheads-off-west-end-2019 (Park Theatre, 2019-08-15 to 2019-09-07)",
+      "Append the-weatherman-off-west-end-2019 (Park Theatre, 2019-08-15 to 2019-09-14)",
+      "Append queen-of-the-mist-off-west-end-2019 (Charing Cross Theatre, 2019-08-15 to 2019-10-05)",
+      "Append appropriate-off-west-end-2019 (Donmar Warehouse, 2019-08-16 to 2019-10-05)",
+      "Append torch-song-off-west-end-2019 (The Turbine Theatre, 2019-08-22 to 2019-10-13)",
+      "Append falsettos-off-west-end-2019 (The Other Palace, 2019-08-30 to 2019-11-23)",
+      "Append chiaroscuro-off-west-end-2019 (Bush Theatre, 2019-08-31 to 2019-10-05)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "europe-off-west-end-2019",
+          "title": "Europe",
+          "slug": "europe-off-west-end-2019",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2019-06-20",
+          "openingDate": "2019-06-20",
+          "closingDate": "2019-08-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.738Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/europe_195017/",
+            "https://www.whatsonstage.com/news/review-europe-donmar-warehouse_49360/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "rust-off-west-end-2019",
+          "title": "Rust",
+          "slug": "rust-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-06-26",
+          "openingDate": "2019-06-26",
+          "closingDate": "2019-07-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.785Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/rust_180952/",
+            "https://www.whatsonstage.com/news/review-rust-bush-theatre_49400/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "jesus-christ-superstar-off-west-end-2019",
+          "title": "Jesus Christ Superstar",
+          "slug": "jesus-christ-superstar-off-west-end-2019",
+          "venue": "Barbican Centre",
+          "previewsStartDate": "2019-07-04",
+          "openingDate": "2019-07-04",
+          "closingDate": "2019-08-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.846Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/jesus-christ-superstar_180811/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "blues-in-the-night-off-west-end-2019",
+          "title": "Blues in the Night",
+          "slug": "blues-in-the-night-off-west-end-2019",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2019-07-18",
+          "openingDate": "2019-07-18",
+          "closingDate": "2019-09-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.902Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/blues-in-the-night_164427/",
+            "https://www.whatsonstage.com/news/review-blues-in-the-night-kiln-theatre_49548/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-view-upstairs-off-west-end-2019",
+          "title": "The View UpStairs",
+          "slug": "the-view-upstairs-off-west-end-2019",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2019-07-18",
+          "openingDate": "2019-07-18",
+          "closingDate": "2019-08-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:26.958Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-view-upstairs_188960/",
+            "https://www.whatsonstage.com/news/review-the-view-upstairs-soho-theatre_49514/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-colours-off-west-end-2019",
+          "title": "The Colours",
+          "slug": "the-colours-off-west-end-2019",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2019-07-30",
+          "openingDate": "2019-07-30",
+          "closingDate": "2019-08-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.017Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-colours_202909/",
+            "https://www.whatsonstage.com/news/review-the-colours-soho-theatre_49594/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-doctor-off-west-end-2019",
+          "title": "The Doctor",
+          "slug": "the-doctor-off-west-end-2019",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2019-08-10",
+          "openingDate": "2019-08-10",
+          "closingDate": "2019-09-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.091Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-doctor_198559/",
+            "https://www.whatsonstage.com/news/review-the-doctor-almeida-theatre_49719/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "warheads-off-west-end-2019",
+          "title": "Warheads",
+          "slug": "warheads-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-08-15",
+          "openingDate": "2019-08-15",
+          "closingDate": "2019-09-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.139Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/warheads_195286/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-weatherman-off-west-end-2019",
+          "title": "The Weatherman",
+          "slug": "the-weatherman-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-08-15",
+          "openingDate": "2019-08-15",
+          "closingDate": "2019-09-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.208Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-weatherman_195289/",
+            "https://www.whatsonstage.com/news/review-the-weatherman-park-theatre_49732/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "queen-of-the-mist-off-west-end-2019",
+          "title": "Queen of the Mist",
+          "slug": "queen-of-the-mist-off-west-end-2019",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2019-08-15",
+          "openingDate": "2019-08-15",
+          "closingDate": "2019-10-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.269Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/queen-of-the-mist_199605/",
+            "https://www.whatsonstage.com/news/review-queen-of-the-mist-charing-cross-theatre_49715/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "appropriate-off-west-end-2019",
+          "title": "Appropriate",
+          "slug": "appropriate-off-west-end-2019",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2019-08-16",
+          "openingDate": "2019-08-16",
+          "closingDate": "2019-10-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.337Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/appropriate_195019/",
+            "https://www.whatsonstage.com/news/review-appropriate-donmar-warehouse_49741/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "torch-song-off-west-end-2019",
+          "title": "Torch Song",
+          "slug": "torch-song-off-west-end-2019",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2019-08-22",
+          "openingDate": "2019-08-22",
+          "closingDate": "2019-10-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.388Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/torch-song_203975/",
+            "https://www.whatsonstage.com/news/review-torch-song-turbine-theatre_49839/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "falsettos-off-west-end-2019",
+          "title": "Falsettos",
+          "slug": "falsettos-off-west-end-2019",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2019-08-30",
+          "openingDate": "2019-08-30",
+          "closingDate": "2019-11-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.437Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/falsettos_195665/",
+            "https://www.whatsonstage.com/news/review-falsettos-the-other-palace_49833/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "chiaroscuro-off-west-end-2019",
+          "title": "Chiaroscuro",
+          "slug": "chiaroscuro-off-west-end-2019",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2019-08-31",
+          "openingDate": "2019-08-31",
+          "closingDate": "2019-10-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:27.488Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/chiaroscuro_202284/",
+            "https://www.whatsonstage.com/news/review-chiaroscuro-bush-theatre_49840/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T02:32:18.160Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added europe-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rust-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jesus-christ-superstar-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blues-in-the-night-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-view-upstairs-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-colours-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-doctor-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added warheads-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-weatherman-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added queen-of-the-mist-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added appropriate-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added torch-song-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added falsettos-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added chiaroscuro-off-west-end-2019"
+    }
+  ],
+  "executedIn": "ci"
+}

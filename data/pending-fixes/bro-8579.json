@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-8579",
+  "planId": "0d86a383-b081-4718-9eb9-ebafa069657b",
+  "status": "applied",
+  "createdAt": "2026-12-03T22:57:18.552Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Set the Islington Tribune Cloud 9 review date to 2026-11-19, as stated in the article and corroborated by the publisher’s November 2026 listing.",
+    "steps": [
+      "cloud-9-west-end-2026/islingtontribune--lucy-popescu.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cloud-9-west-end-2026/islingtontribune--lucy-popescu.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-11-19",
+        "description": "cloud-9-west-end-2026/islingtontribune--lucy-popescu.json: publishDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-03T23:58:34.177Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cloud-9-west-end-2026/islingtontribune--lucy-popescu.json publishDate: null -> \"2026-11-19\""
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,80 @@
+{
+  "asOf": "2026-12-24",
+  "shadow": false,
+  "checks": [
+    {
+      "key": "affiliate:provider-auth:impact",
+      "label": "impact API login",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:provider-fetch:impact",
+      "label": "impact API reachable",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:provider-auth:posthog",
+      "label": "posthog API login",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:provider-fetch:posthog",
+      "label": "posthog API reachable",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:dead-man",
+      "label": "Dead-man (both click signals)",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:conversions-flatline",
+      "label": "Conversions flatline",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:zero-conversions",
+      "label": "7-day zero-conversion ceiling",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:click-flow-collapse",
+      "label": "Site ticket-click flow",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:impact-click-collapse",
+      "label": "Impact click ingestion",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:handoff-break",
+      "label": "Click → Impact handoff",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    },
+    {
+      "key": "affiliate:bot-divergence",
+      "label": "Bot click divergence",
+      "verdict": "warn",
+      "reason": "Network clicks are high relative to site activity. Compare partner and site reports."
+    },
+    {
+      "key": "affiliate:payout-anomaly",
+      "label": "Payout economics",
+      "verdict": "pass",
+      "reason": "No alert triggered."
+    }
+  ],
+  "failingCount": 1,
+  "updatedAt": "2026-12-26T08:40:30.492Z"
+}

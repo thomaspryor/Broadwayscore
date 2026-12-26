@@ -1,0 +1,409 @@
+{
+  "issueNumber": "bro-9615b",
+  "planId": "d0212400-ca85-4e81-9259-3a5fd84712f5",
+  "status": "applied",
+  "createdAt": "2026-12-25T19:51:42.967Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9615: add three missing productions (Mrs President 2026, Globe Romeo and Juliet 2025, Anything Goes at The Mill at Sonning 2026) and move their reviews (part 1 of 2)",
+    "steps": [
+      "BRO-9615: the January 2026 return of Mrs President (Keala Settle) at Charing Cross Theatre, 23 Jan to 8 Mar 2026 (londontheatre.co.uk)",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one",
+      "BRO-9615: Shakespeare's Globe summer 2025 Romeo and Juliet (dir. Sean Holmes), 25 April to 2 August 2025",
+      "BRO-9615: reviews the 2025 Globe production",
+      "BRO-9615: reviews the 2025 Globe production",
+      "BRO-9615: date printed on the review page",
+      "BRO-9615: reviews the 2025 Globe production",
+      "BRO-9615: reviews the 2025 Globe production",
+      "BRO-9615: reviews the 2025 Globe production",
+      "BRO-9615: reviews the 2025 Globe production"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-9615: the January 2026 return of Mrs President (Keala Settle) at Charing Cross Theatre, 23 Jan to 8 Mar 2026 (londontheatre.co.uk)",
+        "distinctFrom": [
+          "mrs-president-off-west-end-2025"
+        ],
+        "show": {
+          "id": "mrs-president-off-west-end-2026",
+          "slug": "mrs-president-off-west-end-2026",
+          "discoverySource": "manual-user-request",
+          "openingDateSource": "venue-listing",
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "cast": [],
+          "creativeTeam": [],
+          "tags": [],
+          "title": "Mrs President",
+          "venue": "Charing Cross Theatre",
+          "openingDate": "2026-01-23",
+          "closingDate": "2026-03-08",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "evidenceUrls": [
+            "https://www.londontheatre.co.uk/reviews/mrs-president-review-charing-cross-theatre"
+          ],
+          "images": {
+            "thumbnail": "/images/shows/mrs-president-off-west-end-2026/thumbnail.jpg",
+            "poster": "/images/shows/mrs-president-off-west-end-2026/poster.jpg"
+          }
+        }
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json",
+        "destPath": "mrs-president-off-west-end-2026/all-that-dazzles-uk--daz-gale.json",
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/everything-theatre--alex-finch.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/everything-theatre--alex-finch.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-president-off-west-end-2025/everything-theatre--alex-finch.json",
+        "destPath": "mrs-president-off-west-end-2026/everything-theatre--alex-finch.json",
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json",
+        "destPath": "mrs-president-off-west-end-2026/london-theatre--aliya-al-hassan.json",
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/timeout-london--nina-culley.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/timeout-london--nina-culley.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-president-off-west-end-2025/timeout-london--nina-culley.json",
+        "destPath": "mrs-president-off-west-end-2026/timeout-london--nina-culley.json",
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json",
+        "destPath": "mrs-president-off-west-end-2026/whatsonstage--rachel-agyekum.json",
+        "description": "BRO-9615: reviews the January 2026 Charing Cross run, not the 2025 one"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9615: Shakespeare's Globe summer 2025 Romeo and Juliet (dir. Sean Holmes), 25 April to 2 August 2025",
+        "distinctFrom": [
+          "romeo-and-juliet-off-west-end-2023",
+          "romeo-and-juliet-west-end-2024",
+          "romeo-and-juliet-west-end-2026"
+        ],
+        "show": {
+          "id": "romeo-and-juliet-globe-off-west-end-2025",
+          "slug": "romeo-and-juliet-globe-off-west-end-2025",
+          "discoverySource": "manual-user-request",
+          "openingDateSource": "venue-listing",
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "cast": [],
+          "creativeTeam": [],
+          "tags": [],
+          "title": "Romeo and Juliet",
+          "venue": "Shakespeare's Globe",
+          "openingDate": "2025-04-25",
+          "closingDate": "2025-08-02",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "evidenceUrls": [
+            "https://cdn.shakespearesglobe.com/uploads/2025/04/Shakespeares-Globe-Summer-25-Season-Announcement.pdf",
+            "https://liamodell.com/2025/05/04/romeo-and-juliet-the-globe-theatre-review-2025-william-shakespeare/"
+          ]
+        }
+      },
+      {
+        "type": "review-field-edit",
+        "file": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the 2025 Globe production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the 2025 Globe production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-04",
+        "description": "BRO-9615: date printed on the review page"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json",
+        "destPath": "romeo-and-juliet-globe-off-west-end-2025/liamodell--liam-odell.json",
+        "description": "BRO-9615: reviews the 2025 Globe production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-9615: reviews the 2025 Globe production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9615: reviews the 2025 Globe production"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json",
+        "destPath": "romeo-and-juliet-globe-off-west-end-2025/telegraph--fiona-mountford.json",
+        "description": "BRO-9615: reviews the 2025 Globe production"
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T20:38:06.345Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mrs-president-off-west-end-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/all-that-dazzles-uk--daz-gale.json → mrs-president-off-west-end-2026/all-that-dazzles-uk--daz-gale.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/everything-theatre--alex-finch.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/everything-theatre--alex-finch.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/everything-theatre--alex-finch.json → mrs-president-off-west-end-2026/everything-theatre--alex-finch.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/london-theatre--aliya-al-hassan.json → mrs-president-off-west-end-2026/london-theatre--aliya-al-hassan.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/timeout-london--nina-culley.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/timeout-london--nina-culley.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/timeout-london--nina-culley.json → mrs-president-off-west-end-2026/timeout-london--nina-culley.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mrs-president-off-west-end-2025/whatsonstage--rachel-agyekum.json → mrs-president-off-west-end-2026/whatsonstage--rachel-agyekum.json",
+      "cleared": []
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added romeo-and-juliet-globe-off-west-end-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json publishDate: null -> \"2025-05-04\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved romeo-and-juliet-off-west-end-2023/liamodell--liam-odell.json → romeo-and-juliet-globe-off-west-end-2025/liamodell--liam-odell.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved romeo-and-juliet-west-end-2026/telegraph--fiona-mountford.json → romeo-and-juliet-globe-off-west-end-2025/telegraph--fiona-mountford.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

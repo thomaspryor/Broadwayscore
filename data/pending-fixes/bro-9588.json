@@ -1,0 +1,45 @@
+{
+  "issueNumber": "bro-9588",
+  "planId": "435ecd45-f369-4315-b5a8-6fa58a28d012",
+  "status": "applied",
+  "createdAt": "2026-12-19T07:42:03.976Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Declare the July Cell production of Big Feelings as a prior run of its September return; preserve the verified return opening and venue.",
+    "steps": [
+      "shows.json: big-feelings-off-broadway-2026.priorRuns"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "big-feelings-off-broadway-2026",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "openingDate": "2026-07-02",
+            "closingDate": "2026-07-24",
+            "venue": "The Cell Theatre",
+            "source": "https://www.broadwayworld.com/off-broadway/article/BIG-FEELINGS-by-Ryan-Drake-to-Adds-Performances-at-the-Cell-20260708 ; https://www.theatrely.com/post/a-wild-big-feelings-brings-us-back-to-first-grade-review",
+            "note": "Same Ryan Drake / Sammy Zeisel / Julia Greer production returns September 13: https://www.theatermania.com/news/immersive-solo-show-big-feelings-announces-return-engagement_1849972/"
+          }
+        ],
+        "description": "shows.json: big-feelings-off-broadway-2026.priorRuns"
+      }
+    ]
+  },
+  "executedAt": "2026-12-19T10:41:21.678Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for big-feelings-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

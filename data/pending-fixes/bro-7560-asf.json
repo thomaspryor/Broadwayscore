@@ -1,0 +1,41 @@
+{
+  "issueNumber": "bro-7560-asf",
+  "planId": "8796717b-ae73-4410-9954-3314d60cab3b",
+  "status": "applied",
+  "createdAt": "2026-12-16T20:58:42.377Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Mark Absolutely Science Fiction after repeated unsuccessful image fetches",
+    "steps": [
+      "shows.json: absolutely-science-fiction-regional-2026.noReliableArt"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "absolutely-science-fiction-regional-2026",
+        "field": "noReliableArt",
+        "oldValue": null,
+        "newValue": {
+          "at": "2026-12-16",
+          "reason": "No verified art after six image fetch attempts through 2026-12-16",
+          "key": "absolutely science fiction!|z space, san francisco, ca|2026-06-27"
+        },
+        "description": "shows.json: absolutely-science-fiction-regional-2026.noReliableArt"
+      }
+    ]
+  },
+  "executedAt": "2026-12-17T06:24:39.352Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: noReliableArt updated for absolutely-science-fiction-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

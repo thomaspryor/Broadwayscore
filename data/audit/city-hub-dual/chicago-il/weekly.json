@@ -1,0 +1,48 @@
+{
+ "city": "chicago-il",
+ "week": "2026-W52",
+ "today": "2026-12-22",
+ "findings": 4,
+ "byClass": {
+  "1": 0,
+  "2": 0,
+  "3": 3,
+  "4": 0,
+  "6": 1
+ },
+ "newFindings": 1,
+ "newByClass": {
+  "1": 0,
+  "2": 0,
+  "3": 1,
+  "4": 0,
+  "6": 0
+ },
+ "provenance": 0,
+ "newProvenance": 0,
+ "plan": null,
+ "card": "BRO-9763",
+ "findingKeys": [
+  "review:1619-the-journey-of-a-people-regional-2024|https://buzznews.net/theatre/theatre-reviews/item/5571-review-1619-the-journey-of-a-people-by-ted-williams-iii-at-fleetwood-jourdain-theatre.html|sarz maxwell:wrong-production",
+  "review:a-christmas-carol-regional-2026-paramount-theatre|https://chicagoreader.com/performing-arts/theater/theater-review/christmas-carol-goodman-theatre-paramount-theatre-2026|kerry reid:non-review:roundup",
+  "show:a-clockwork-orange-a-play-with-music-regional-2026:venue-contradicted",
+  "show:little-bear-ridge-road-regional-2024:opening-date"
+ ],
+ "fresh": [
+  {
+   "key": "review:a-christmas-carol-regional-2026-paramount-theatre|https://chicagoreader.com/performing-arts/theater/theater-review/christmas-carol-goodman-theatre-paramount-theatre-2026|kerry reid:non-review:roundup",
+   "cls": 3,
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026-paramount-theatre|https://chicagoreader.com/performing-arts/theater/theater-review/christmas-carol-goodman-theatre-paramount-theatre-2026|kerry reid",
+   "label": "A Christmas Carol | Chicago Reader / Kerry Reid",
+   "code": "non-review:roundup",
+   "detail": "This article is a roundup reviewing two different productions of A Christmas Carol, including the one at Paramount Theatre.",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  }
+ ],
+ "provenanceRows": []
+}

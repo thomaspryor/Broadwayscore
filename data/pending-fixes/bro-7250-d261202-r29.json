@@ -1,0 +1,115 @@
+{
+  "issueNumber": "bro-7250-d261202-r29",
+  "planId": "72b515ff-ebe3-4443-8594-a96a2bf04054",
+  "status": "applied",
+  "createdAt": "2026-12-02T08:36:17.717Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 3 local productions from theatre season pages",
+    "steps": [
+      "add tuck-everlasting-regional-2027",
+      "add extraordinary-nutcrackers-regional-2026",
+      "add finding-neverland-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add tuck-everlasting-regional-2027",
+        "show": {
+          "id": "tuck-everlasting-regional-2027",
+          "title": "Tuck Everlasting",
+          "slug": "tuck-everlasting-regional-2027",
+          "venue": "San Diego Musical Theatre, San Diego, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-12",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-03-21",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-12-02",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/regional/Tuck-Everlasting-4417371"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add extraordinary-nutcrackers-regional-2026",
+        "show": {
+          "id": "extraordinary-nutcrackers-regional-2026",
+          "title": "Extraordinary Nutcrackers",
+          "slug": "extraordinary-nutcrackers-regional-2026",
+          "venue": "Arlekin Players Theatre, Boston, MA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-05",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-06",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-02",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/regional/Extraordinary-Nutcrackers"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add finding-neverland-regional-2027",
+        "show": {
+          "id": "finding-neverland-regional-2027",
+          "title": "Finding Neverland",
+          "slug": "finding-neverland-regional-2027",
+          "venue": "The Company Theatre, Norwell, MA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-12",
+          "openingDateSource": "theatre-season-page",
+          "closingDate": "2027-03-28",
+          "closingDateSource": "theatre-season-page",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-02",
+          "evidenceUrls": [
+            "https://ci.ovationtix.com/35067/production/1285108"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T08:41:27.792Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tuck-everlasting-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added extraordinary-nutcrackers-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added finding-neverland-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
+}

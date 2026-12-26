@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8710-recovery-t",
+  "planId": "68d58073-2c18-430d-a943-b9acfbc16813",
+  "status": "applied",
+  "createdAt": "2026-12-07T05:02:46.839Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Backfill local publication dates from matching WordPress posts and article metadata (BRO-8710) (part 20 of 26)",
+    "steps": [
+      "BRO-8710: WordPress post 46923, date 2025-11-04T06:22:17; matching link https://aroundthetownchicago.com/theatre-reviews/the-house-that-will-not-stand/",
+      "BRO-8710: WordPress post 36992, date 2023-09-07T12:59:00; matching link https://aroundthetownchicago.com/theatre-reviews/the-innocence-of-seduction-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/the-four-color-trilogy-part-two/",
+      "BRO-8710: WordPress post 48164, date 2026-02-07T23:52:43; matching link https://aroundthetownchicago.com/theatre-reviews/the-irish-and-how-they-got-that-way-and-a-second-review-by-paul-lisnek/",
+      "BRO-8710: WordPress post 33847, date 2022-11-20T23:37:14; matching link https://aroundthetownchicago.com/theatre-reviews/the-island-reviewed-by-frank-meccia/",
+      "BRO-8710: WordPress post 35235, date 2023-03-12T04:07:59; matching link https://aroundthetownchicago.com/theatre-reviews/the-kelly-girls-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 35817, date 2023-05-03T03:29:44; matching link https://aroundthetownchicago.com/theatre-reviews/the-language-archive-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 50085, date 2026-06-07T03:50:36; matching link https://aroundthetownchicago.com/theatre-reviews/the-last-5-years/",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/10/live-ammunition/",
+      "BRO-8710: WordPress post 35411, date 2023-03-28T20:31:46; matching link https://aroundthetownchicago.com/theatre-reviews/last-queen-of-camelot-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 38012, date 2023-11-21T18:54:11; matching link https://aroundthetownchicago.com/theatre-reviews/the-lifespan-of-a-fact-reviewed-by-paul-lisnek/",
+      "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5327-as-journalist-wrestles-fact-from-truth-lifespan-of-a-fact-skips-the-emotion-of-a-tragic-story.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/11/a-can-of-worms/",
+      "BRO-8710: WordPress post 36698, date 2023-08-08T03:38:03; matching link https://aroundthetownchicago.com/theatre-reviews/the-light-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 37854, date 2023-11-13T21:30:35; matching link https://aroundthetownchicago.com/theatre-reviews/the-lion-in-winter-reviewed-by-julia-w-rath/",
+      "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5328-review-the-lion-in-winter-at-court-theatre.html",
+      "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/11/every-family-has-its-ups-and-downs/",
+      "BRO-8710: WordPress post 33493, date 2022-10-25T13:36:38; matching link https://aroundthetownchicago.com/theatre-reviews/the-locusts/",
+      "BRO-8710: WordPress post 47457, date 2025-12-05T23:15:17; matching link https://aroundthetownchicago.com/theatre-reviews/the-long-christmas-dinner-reviewed-by-julia-w-rath-2/",
+      "BRO-8710: WordPress post 41961, date 2024-10-20T03:42:49; matching link https://aroundthetownchicago.com/theatre-reviews/the-love-object/",
+      "BRO-8710: WordPress post 31548, date 2022-05-10T03:46:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-luckiest/",
+      "BRO-8710: WordPress post 40918, date 2024-07-18T12:59:52; matching link https://aroundthetownchicago.com/theatre-reviews/the-mad-ones-reviewed-by-juli-w-rath/",
+      "BRO-8710: WordPress post 33399, date 2022-10-17T14:30:01; matching link https://aroundthetownchicago.com/theatre-reviews/the-malignant-ampersands-reviewed-by-julia-w-rath/",
+      "BRO-8710: WordPress post 51278, date 2026-09-11T13:49:41; matching link https://aroundthetownchicago.com/theatre-reviews/the-man-who-fell-with-the-rain-reviewed-by-jacob-davis/",
+      "BRO-8710: WordPress post 43291, date 2025-02-02T02:27:43; matching link https://aroundthetownchicago.com/theatre-reviews/the-mannequins-ball-reviewed-by-jacob-davis/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-house-that-will-not-stand-regional-2025/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-11-04",
+        "description": "BRO-8710: WordPress post 46923, date 2025-11-04T06:22:17; matching link https://aroundthetownchicago.com/theatre-reviews/the-house-that-will-not-stand/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-innocence-of-seduction-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-07",
+        "description": "BRO-8710: WordPress post 36992, date 2023-09-07T12:59:00; matching link https://aroundthetownchicago.com/theatre-reviews/the-innocence-of-seduction-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-innocence-of-seduction-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-05",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/09/the-four-color-trilogy-part-two/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-irish-and-how-they-got-that-way-regional-2026/around-the-town-chicago--paul-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-07",
+        "description": "BRO-8710: WordPress post 48164, date 2026-02-07T23:52:43; matching link https://aroundthetownchicago.com/theatre-reviews/the-irish-and-how-they-got-that-way-and-a-second-review-by-paul-lisnek/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-island-regional-2022/around-the-town-chicago--frank-meccia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-11-20",
+        "description": "BRO-8710: WordPress post 33847, date 2022-11-20T23:37:14; matching link https://aroundthetownchicago.com/theatre-reviews/the-island-reviewed-by-frank-meccia/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-kelly-girls-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-12",
+        "description": "BRO-8710: WordPress post 35235, date 2023-03-12T04:07:59; matching link https://aroundthetownchicago.com/theatre-reviews/the-kelly-girls-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-language-archive-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-03",
+        "description": "BRO-8710: WordPress post 35817, date 2023-05-03T03:29:44; matching link https://aroundthetownchicago.com/theatre-reviews/the-language-archive-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-last-5-years-regional-2026/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-06-07",
+        "description": "BRO-8710: WordPress post 50085, date 2026-06-07T03:50:36; matching link https://aroundthetownchicago.com/theatre-reviews/the-last-5-years/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-last-living-gun-regional-2023/chicago-theatre-review--michael-antman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-10-02",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/10/live-ammunition/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-last-queen-of-camelot-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-28",
+        "description": "BRO-8710: WordPress post 35411, date 2023-03-28T20:31:46; matching link https://aroundthetownchicago.com/theatre-reviews/last-queen-of-camelot-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lifespan-of-a-fact-regional-2023/around-the-town-chicago--paul-lisnek.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-21",
+        "description": "BRO-8710: WordPress post 38012, date 2023-11-21T18:54:11; matching link https://aroundthetownchicago.com/theatre-reviews/the-lifespan-of-a-fact-reviewed-by-paul-lisnek/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lifespan-of-a-fact-regional-2023/buzznews--susan-lieberman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-11",
+        "description": "BRO-8710: publication metadata from https://www.buzznews.net/theatre/theatre-reviews/item/5327-as-journalist-wrestles-fact-from-truth-lifespan-of-a-fact-skips-the-emotion-of-a-tragic-story.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lifespan-of-a-fact-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-12",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/11/a-can-of-worms/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-light-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-08-08",
+        "description": "BRO-8710: WordPress post 36698, date 2023-08-08T03:38:03; matching link https://aroundthetownchicago.com/theatre-reviews/the-light-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-in-winter-regional-2023/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-13",
+        "description": "BRO-8710: WordPress post 37854, date 2023-11-13T21:30:35; matching link https://aroundthetownchicago.com/theatre-reviews/the-lion-in-winter-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-in-winter-regional-2023/buzznews--betsy-schmitt.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-12",
+        "description": "BRO-8710: publication metadata from https://buzznews.net/theatre/theatre-reviews/item/5328-review-the-lion-in-winter-at-court-theatre.html"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-in-winter-regional-2023/chicago-theatre-review--colin-douglas.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-12",
+        "description": "BRO-8710: publication metadata from https://www.chicagotheatrereview.com/2023/11/every-family-has-its-ups-and-downs/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-locusts-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-10-25",
+        "description": "BRO-8710: WordPress post 33493, date 2022-10-25T13:36:38; matching link https://aroundthetownchicago.com/theatre-reviews/the-locusts/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-long-christmas-dinner-regional-2025/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-12-05",
+        "description": "BRO-8710: WordPress post 47457, date 2025-12-05T23:15:17; matching link https://aroundthetownchicago.com/theatre-reviews/the-long-christmas-dinner-reviewed-by-julia-w-rath-2/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-love-object-regional-2024/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-10-20",
+        "description": "BRO-8710: WordPress post 41961, date 2024-10-20T03:42:49; matching link https://aroundthetownchicago.com/theatre-reviews/the-love-object/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-luckiest-regional-2022/around-the-town-chicago--alan-bresloff.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-05-10",
+        "description": "BRO-8710: WordPress post 31548, date 2022-05-10T03:46:23; matching link https://aroundthetownchicago.com/theatre-reviews/the-luckiest/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mad-ones-regional-2024/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-07-18",
+        "description": "BRO-8710: WordPress post 40918, date 2024-07-18T12:59:52; matching link https://aroundthetownchicago.com/theatre-reviews/the-mad-ones-reviewed-by-juli-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-malignant-ampersands-regional-2022/around-the-town-chicago--julia-w-rath.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-10-17",
+        "description": "BRO-8710: WordPress post 33399, date 2022-10-17T14:30:01; matching link https://aroundthetownchicago.com/theatre-reviews/the-malignant-ampersands-reviewed-by-julia-w-rath/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-man-who-fell-with-the-rain-regional-2026/around-the-town-chicago--jacob-davis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-09-11",
+        "description": "BRO-8710: WordPress post 51278, date 2026-09-11T13:49:41; matching link https://aroundthetownchicago.com/theatre-reviews/the-man-who-fell-with-the-rain-reviewed-by-jacob-davis/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mannequins-ball-regional-2025/around-the-town-chicago--jacob-davis.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-02",
+        "description": "BRO-8710: WordPress post 43291, date 2025-02-02T02:27:43; matching link https://aroundthetownchicago.com/theatre-reviews/the-mannequins-ball-reviewed-by-jacob-davis/"
+      }
+    ]
+  },
+  "executedAt": "2026-12-07T08:02:04.293Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-house-that-will-not-stand-regional-2025/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2025-11-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-innocence-of-seduction-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-09-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-innocence-of-seduction-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-09-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-irish-and-how-they-got-that-way-regional-2026/around-the-town-chicago--paul-lisnek.json publishDate: null -> \"2026-02-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-island-regional-2022/around-the-town-chicago--frank-meccia.json publishDate: null -> \"2022-11-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-kelly-girls-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-03-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-language-archive-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-05-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-5-years-regional-2026/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2026-06-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-living-gun-regional-2023/chicago-theatre-review--michael-antman.json publishDate: null -> \"2023-10-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-queen-of-camelot-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-03-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lifespan-of-a-fact-regional-2023/around-the-town-chicago--paul-lisnek.json publishDate: null -> \"2023-11-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lifespan-of-a-fact-regional-2023/buzznews--susan-lieberman.json publishDate: null -> \"2023-11-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lifespan-of-a-fact-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-11-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-light-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-08-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-in-winter-regional-2023/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2023-11-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-in-winter-regional-2023/buzznews--betsy-schmitt.json publishDate: null -> \"2023-11-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-in-winter-regional-2023/chicago-theatre-review--colin-douglas.json publishDate: null -> \"2023-11-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-locusts-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-10-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-long-christmas-dinner-regional-2025/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2025-12-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-love-object-regional-2024/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2024-10-20\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-luckiest-regional-2022/around-the-town-chicago--alan-bresloff.json publishDate: null -> \"2022-05-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mad-ones-regional-2024/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2024-07-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-malignant-ampersands-regional-2022/around-the-town-chicago--julia-w-rath.json publishDate: null -> \"2022-10-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-man-who-fell-with-the-rain-regional-2026/around-the-town-chicago--jacob-davis.json publishDate: null -> \"2026-09-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mannequins-ball-regional-2025/around-the-town-chicago--jacob-davis.json publishDate: null -> \"2025-02-02\""
+    }
+  ],
+  "executedIn": "ci"
+}

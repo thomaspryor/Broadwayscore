@@ -1,0 +1,146 @@
+{
+  "issueNumber": "bro-7250-d261221-r44",
+  "planId": "e2ce8455-e6b9-4cfa-a396-767a4a685af1",
+  "status": "applied",
+  "createdAt": "2026-12-21T22:13:42.126Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 4 local productions from theatre season pages",
+    "steps": [
+      "add houdinis-last-escape-regional-2027",
+      "add the-art-of-the-oud-regional-2027",
+      "add afterlands-regional-2027",
+      "add coriolanus-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add houdinis-last-escape-regional-2027",
+        "show": {
+          "id": "houdinis-last-escape-regional-2027",
+          "title": "Houdini's Last Escape",
+          "slug": "houdinis-last-escape-regional-2027",
+          "venue": "Magic Theatre, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-18",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-01-18",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-21",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Houdini-s-Last-Escape"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-art-of-the-oud-regional-2027",
+        "show": {
+          "id": "the-art-of-the-oud-regional-2027",
+          "title": "The Art of the Oud",
+          "slug": "the-art-of-the-oud-regional-2027",
+          "venue": "The Freight, Berkeley, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-30",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-01-30",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-21",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/The-Art-of-the-Oud"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add afterlands-regional-2027",
+        "show": {
+          "id": "afterlands-regional-2027",
+          "title": "Afterlands",
+          "slug": "afterlands-regional-2027",
+          "venue": "Z Space, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-26",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-02-28",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-21",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Afterlands"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add coriolanus-regional-2027",
+        "show": {
+          "id": "coriolanus-regional-2027",
+          "title": "Coriolanus",
+          "slug": "coriolanus-regional-2027",
+          "venue": "Magic Theatre, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-31",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-04-18",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-21",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Coriolanus"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T22:18:41.384Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added houdinis-last-escape-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-art-of-the-oud-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added afterlands-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added coriolanus-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
+}

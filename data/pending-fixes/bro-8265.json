@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-8265",
+  "planId": "275f14ff-2012-427c-b9d5-498911695a22",
+  "status": "applied",
+  "createdAt": "2026-12-04T01:17:29.433Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Held-out NYT Othello review under othello-bedlam-off-broadway-2026 stands: dated 2026-05-06, before that entry's 2026-11-07 opening, and the same review is already on bedlams-othello-off-broadway-2026",
+    "steps": [
+      "othello-bedlam-off-broadway-2026/nytimes--helen-shaw.json: heldOutFlagStands"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "othello-bedlam-off-broadway-2026/nytimes--helen-shaw.json",
+        "field": "heldOutFlagStands",
+        "oldValue": null,
+        "newValue": true,
+        "description": "othello-bedlam-off-broadway-2026/nytimes--helen-shaw.json: heldOutFlagStands"
+      }
+    ]
+  },
+  "executedAt": "2026-12-04T02:41:13.400Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "othello-bedlam-off-broadway-2026/nytimes--helen-shaw.json heldOutFlagStands: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

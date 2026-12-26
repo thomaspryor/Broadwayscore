@@ -1,0 +1,97 @@
+{
+  "issueNumber": "bro-9974",
+  "planId": "b228729d-1dbd-44e2-8b5a-72b58d019c9e",
+  "status": "applied",
+  "createdAt": "2026-12-26T08:04:31.330Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Broadway age guidance, verified on 2026-12-26 against each production at TodayTix (47978, 46289, 46738, 46347, 43905) and Broadway.com (downstate, galileo, inter-alia, much-ado-about-nothing, the-rocky-horror-show). Suitability only.",
+    "steps": [
+      "shows.json: downstate-2026.ageRecommendation",
+      "shows.json: galileo-2026.ageRecommendation",
+      "shows.json: inter-alia-2026.ageRecommendation",
+      "shows.json: much-ado-about-nothing-2026.ageRecommendation",
+      "shows.json: the-rocky-horror-show-2026.ageRecommendation"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "downstate-2026",
+        "field": "ageRecommendation",
+        "oldValue": "Ages 12+",
+        "newValue": "Ages 17+",
+        "description": "shows.json: downstate-2026.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "galileo-2026",
+        "field": "ageRecommendation",
+        "oldValue": null,
+        "newValue": "Ages 10+",
+        "description": "shows.json: galileo-2026.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "inter-alia-2026",
+        "field": "ageRecommendation",
+        "oldValue": null,
+        "newValue": "Ages 14+",
+        "description": "shows.json: inter-alia-2026.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "much-ado-about-nothing-2026",
+        "field": "ageRecommendation",
+        "oldValue": null,
+        "newValue": "Ages 12+",
+        "description": "shows.json: much-ado-about-nothing-2026.ageRecommendation"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-rocky-horror-show-2026",
+        "field": "ageRecommendation",
+        "oldValue": null,
+        "newValue": "Ages 14+",
+        "description": "shows.json: the-rocky-horror-show-2026.ageRecommendation"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T08:29:07.648Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for downstate-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for galileo-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for inter-alia-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for much-ado-about-nothing-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: ageRecommendation updated for the-rocky-horror-show-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,190 @@
+{
+  "issueNumber": "bro-9440",
+  "planId": "2705b9ac-e5e5-4832-ac99-0718ee76885f",
+  "status": "applied",
+  "createdAt": "2026-12-20T00:02:45.548Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Flag six wrong-production reviews on US regional shows (Canadian/UK outlets reviewing other productions), found by the san-diego-ca hub audit and the new country-domain wrong-city guard (BRO-9440).",
+    "steps": [
+      "the-cottage-regional-2026/12thnight--liz-nicholls.json: wrongProduction",
+      "the-cottage-regional-2026/12thnight--liz-nicholls.json: wrongProductionReason",
+      "a-wonderful-life-regional-2026/colin-thomas--unknown.json: wrongProduction",
+      "a-wonderful-life-regional-2026/colin-thomas--unknown.json: wrongProductionReason",
+      "alice-in-wonderland-regional-2026/telegraph--dominic-cavendish.json: wrongProduction",
+      "alice-in-wonderland-regional-2026/telegraph--dominic-cavendish.json: wrongProductionReason",
+      "julius-caesar-regional-2026/telegraph--dominic-cavendish.json: wrongProduction",
+      "julius-caesar-regional-2026/telegraph--dominic-cavendish.json: wrongProductionReason",
+      "dear-evan-hansen-la-regional-2026/rhombus-rota--unknown.json: wrongProduction",
+      "dear-evan-hansen-la-regional-2026/rhombus-rota--unknown.json: wrongProductionReason",
+      "the-complete-works-of-jane-austen-abridged-regional-2026/voice-magazine--max-partridge.json: wrongProduction",
+      "the-complete-works-of-jane-austen-abridged-regional-2026/voice-magazine--max-partridge.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-cottage-regional-2026/12thnight--liz-nicholls.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-cottage-regional-2026/12thnight--liz-nicholls.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cottage-regional-2026/12thnight--liz-nicholls.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Review of the Teatro Live! production at the Varscona Theatre, Edmonton AB (12thNight.ca), not North Coast Repertory Theatre, Solana Beach CA (BRO-9440)",
+        "description": "the-cottage-regional-2026/12thnight--liz-nicholls.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-wonderful-life-regional-2026/colin-thomas--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "a-wonderful-life-regional-2026/colin-thomas--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-wonderful-life-regional-2026/colin-thomas--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "2018 review of the Gateway Theatre (Richmond BC) musical It's a Wonderful Life (colinthomas.ca, Vancouver), not Ruskin Group Theatre, Santa Monica CA (BRO-9440)",
+        "description": "a-wonderful-life-regional-2026/colin-thomas--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "alice-in-wonderland-regional-2026/telegraph--dominic-cavendish.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "alice-in-wonderland-regional-2026/telegraph--dominic-cavendish.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "alice-in-wonderland-regional-2026/telegraph--dominic-cavendish.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Telegraph review of Cirque Alice at the Royal Festival Hall, London, not Presidio Theatre, San Francisco CA (BRO-9440)",
+        "description": "alice-in-wonderland-regional-2026/telegraph--dominic-cavendish.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "julius-caesar-regional-2026/telegraph--dominic-cavendish.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "julius-caesar-regional-2026/telegraph--dominic-cavendish.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "julius-caesar-regional-2026/telegraph--dominic-cavendish.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Telegraph review of the RSC Julius Caesar (Stratford-upon-Avon), not Marin Shakespeare Company, San Rafael CA (BRO-9440)",
+        "description": "julius-caesar-regional-2026/telegraph--dominic-cavendish.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-evan-hansen-la-regional-2026/rhombus-rota--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "dear-evan-hansen-la-regional-2026/rhombus-rota--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dear-evan-hansen-la-regional-2026/rhombus-rota--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "UK blog analysis of the Dear Evan Hansen score/cast album (rhombusrota.co.uk), not a review of the La Mirada Theatre production (BRO-9440)",
+        "description": "dear-evan-hansen-la-regional-2026/rhombus-rota--unknown.json: wrongProductionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-complete-works-of-jane-austen-abridged-regional-2026/voice-magazine--max-partridge.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-complete-works-of-jane-austen-abridged-regional-2026/voice-magazine--max-partridge.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-complete-works-of-jane-austen-abridged-regional-2026/voice-magazine--max-partridge.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Voice Magazine (UK) review of a 2025 UK production (Theatre Severn, Walker Theatre, Shrewsbury), not Merrimack Repertory Theatre, Lowell MA (BRO-9440)",
+        "description": "the-complete-works-of-jane-austen-abridged-regional-2026/voice-magazine--max-partridge.json: wrongProductionReason"
+      }
+    ]
+  },
+  "executedAt": "2026-12-20T00:58:34.336Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cottage-regional-2026/12thnight--liz-nicholls.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cottage-regional-2026/12thnight--liz-nicholls.json wrongProductionReason: null -> \"Review of the Teatro Live! production at the Varscona Theatre, Edmonton AB (12thNight.ca), not North Coast Repertory Theatre, Solana Beach CA (BRO-9440)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-wonderful-life-regional-2026/colin-thomas--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-wonderful-life-regional-2026/colin-thomas--unknown.json wrongProductionReason: null -> \"2018 review of the Gateway Theatre (Richmond BC) musical It's a Wonderful Life (colinthomas.ca, Vancouver), not Ruskin Group Theatre, Santa Monica CA (BRO-9440)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "alice-in-wonderland-regional-2026/telegraph--dominic-cavendish.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "alice-in-wonderland-regional-2026/telegraph--dominic-cavendish.json wrongProductionReason: null -> \"Telegraph review of Cirque Alice at the Royal Festival Hall, London, not Presidio Theatre, San Francisco CA (BRO-9440)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "julius-caesar-regional-2026/telegraph--dominic-cavendish.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "julius-caesar-regional-2026/telegraph--dominic-cavendish.json wrongProductionReason: null -> \"Telegraph review of the RSC Julius Caesar (Stratford-upon-Avon), not Marin Shakespeare Company, San Rafael CA (BRO-9440)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-evan-hansen-la-regional-2026/rhombus-rota--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dear-evan-hansen-la-regional-2026/rhombus-rota--unknown.json wrongProductionReason: null -> \"UK blog analysis of the Dear Evan Hansen score/cast album (rhombusrota.co.uk), not a review of the La Mirada Theatre production (BRO-9440)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-complete-works-of-jane-austen-abridged-regional-2026/voice-magazine--max-partridge.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-complete-works-of-jane-austen-abridged-regional-2026/voice-magazine--max-partridge.json wrongProductionReason: null -> \"Voice Magazine (UK) review of a 2025 UK production (Theatre Severn, Walker Theatre, Shrewsbury), not Merrimack Repertory Theatre, Lowell MA (BRO-9440)\""
+    }
+  ],
+  "executedIn": "ci"
+}

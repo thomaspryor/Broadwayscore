@@ -1,0 +1,848 @@
+{
+  "issueNumber": "bro-9879-we-2324-b",
+  "planId": "8b54ebb7-2d18-4428-8bbc-bed37ee4f8b9",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:46.819Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2023-2024 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append cold-war-off-west-end-2023 (Almeida Theatre, 2023-11-30 to 2024-01-27)",
+      "Append ulster-american-off-west-end-2023 (Riverside Studios, 2023-12-04 to 2024-01-27)",
+      "Append the-homecoming-off-west-end-2023 (Young Vic, 2023-11-27 to 2024-01-27)",
+      "Append the-time-machine-a-comedy-off-west-end-2023 (Park Theatre, 2023-11-30 to 2023-12-30)",
+      "Append unfortunate-the-untold-story-of-ursula-the-sea-witch-off-west-end-2023 (Southwark Playhouse Elephant, 2023-12-08 to 2024-02-17)",
+      "Append macbeth-off-west-end-2023 (Donmar Warehouse, 2023-12-08 to 2024-02-10)",
+      "Append dont-destroy-me-off-west-end-2024 (Arcola Theatre, 2024-01-10 to 2024-02-03)",
+      "Append kims-convenience-off-west-end-2024 (Park Theatre, 2024-01-08 to 2024-02-10)",
+      "Append the-unfriend-west-end-2024 (Wyndham's Theatre, 2024-01-15 to 2024-03-09)",
+      "Append before-after-off-west-end-2024 (Southwark Playhouse Borough, 2024-02-07 to 2024-03-02)",
+      "Append the-merchant-of-venice-1936-west-end-2024 (Criterion Theatre, 2024-02-15 to 2024-03-23)",
+      "Append king-lear-off-west-end-2024 (Almeida Theatre, 2024-02-08 to 2024-03-30)",
+      "Append the-human-body-off-west-end-2024 (Donmar Warehouse, 2024-02-16 to 2024-04-13)",
+      "Append nachtland-off-west-end-2024 (Young Vic, 2024-02-20 to 2024-04-20)",
+      "Append police-cops-the-musical-off-west-end-2024 (Southwark Playhouse Elephant, 2024-03-02 to 2024-04-20)",
+      "Append mind-mangler-member-of-the-tragic-circle-west-end-2024 (Apollo Theatre, 2024-03-14 to 2024-04-28)",
+      "Append the-comeuppance-off-west-end-2024 (Almeida Theatre, 2024-04-06 to 2024-05-18)",
+      "Append the-ballad-of-hattie-and-james-off-west-end-2024 (Kiln Theatre, 2024-04-11 to 2024-05-18)",
+      "Append testmatch-off-west-end-2024 (Orange Tree Theatre, 2024-04-20 to 2024-05-18)",
+      "Append the-cherry-orchard-off-west-end-2024 (Donmar Warehouse, 2024-04-26 to 2024-06-22)",
+      "Append passing-strange-off-west-end-2024 (Young Vic, 2024-05-14 to 2024-07-06)",
+      "Append a-song-of-songs-off-west-end-2024 (Park Theatre, 2024-05-09 to 2024-06-15)",
+      "Append jerrys-girls-off-west-end-2024 (Menier Chocolate Factory, 2024-05-18 to 2024-06-29)",
+      "Append fun-at-the-beach-romp-bomp-a-lomp-off-west-end-2024 (Southwark Playhouse Borough, 2024-05-24 to 2024-06-22)",
+      "Append closer-to-heaven-off-west-end-2024 (The Turbine Theatre, 2024-05-31 to 2024-07-27)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "cold-war-off-west-end-2023",
+          "title": "Cold War",
+          "slug": "cold-war-off-west-end-2023",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2023-11-30",
+          "openingDate": null,
+          "closingDate": "2024-01-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.190Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/cold-war_2110560/",
+            "https://www.whatsonstage.com/news/cold-war-at-the-almeida-theatre-review_1558165/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ulster-american-off-west-end-2023",
+          "title": "Ulster American",
+          "slug": "ulster-american-off-west-end-2023",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2023-12-04",
+          "openingDate": null,
+          "closingDate": "2024-01-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.250Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ulster-american_492003400/",
+            "https://www.whatsonstage.com/news/ulster-american-review-woody-harrelson-andy-serkis-and-louisa-harland-lead-a-five-star-revival_1558307/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-homecoming-off-west-end-2023",
+          "title": "The Homecoming",
+          "slug": "the-homecoming-off-west-end-2023",
+          "venue": "Young Vic",
+          "previewsStartDate": "2023-11-27",
+          "openingDate": "2023-12-05",
+          "closingDate": "2024-01-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.306Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-homecoming_987881123/",
+            "https://www.whatsonstage.com/news/the-homecoming-at-the-young-vic-review_1556277/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-time-machine-a-comedy-off-west-end-2023",
+          "title": "The Time Machine – A Comedy",
+          "slug": "the-time-machine-a-comedy-off-west-end-2023",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2023-11-30",
+          "openingDate": "2023-12-05",
+          "closingDate": "2023-12-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.357Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/the-time-machine-a-comedy_1552670410/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "unfortunate-the-untold-story-of-ursula-the-sea-witch-off-west-end-2023",
+          "title": "Unfortunate: The Untold Story of Ursula the Sea Witch",
+          "slug": "unfortunate-the-untold-story-of-ursula-the-sea-witch-off-west-end-2023",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2023-12-08",
+          "openingDate": null,
+          "closingDate": "2024-02-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.409Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/unfortunate-the-untold-story-of-ursula-the-sea-witch_2000807559/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "macbeth-off-west-end-2023",
+          "title": "Macbeth",
+          "slug": "macbeth-off-west-end-2023",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2023-12-08",
+          "openingDate": null,
+          "closingDate": "2024-02-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.476Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/macbeth_301737/",
+            "https://www.whatsonstage.com/news/macbeth-review-david-tennant-and-cush-jumbo-in-a-scottish-play-for-the-digital-age_1558775/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "dont-destroy-me-off-west-end-2024",
+          "title": "Don't Destroy Me",
+          "slug": "dont-destroy-me-off-west-end-2024",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2024-01-10",
+          "openingDate": null,
+          "closingDate": "2024-02-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.531Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/dont-destroy-me_157816499/",
+            "https://www.whatsonstage.com/news/dont-destroy-me-at-the-arcola-theatre-review_1563436/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "kims-convenience-off-west-end-2024",
+          "title": "Kim's Convenience",
+          "slug": "kims-convenience-off-west-end-2024",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2024-01-08",
+          "openingDate": "2024-01-12",
+          "closingDate": "2024-02-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.583Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/kims-convenience_541909247/",
+            "https://www.whatsonstage.com/news/kims-convenience-at-the-park-theatre-review_1562990/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-unfriend-west-end-2024",
+          "title": "The Unfriend",
+          "slug": "the-unfriend-west-end-2024",
+          "venue": "Wyndham's Theatre",
+          "previewsStartDate": "2024-01-15",
+          "openingDate": null,
+          "closingDate": "2024-03-09",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.636Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-unfriend_1854180072/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "before-after-off-west-end-2024",
+          "title": "Before After",
+          "slug": "before-after-off-west-end-2024",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2024-02-07",
+          "openingDate": null,
+          "closingDate": "2024-03-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.688Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/before-after_1546522174/",
+            "https://www.whatsonstage.com/news/before-after-at-southwark-playhouse-borough-review_1570515/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-merchant-of-venice-1936-west-end-2024",
+          "title": "The Merchant of Venice 1936",
+          "slug": "the-merchant-of-venice-1936-west-end-2024",
+          "venue": "Criterion Theatre",
+          "previewsStartDate": "2024-02-15",
+          "openingDate": null,
+          "closingDate": "2024-03-23",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.743Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-merchant-of-venice-1936_1028843453/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "king-lear-off-west-end-2024",
+          "title": "King Lear",
+          "slug": "king-lear-off-west-end-2024",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2024-02-08",
+          "openingDate": "2024-02-15",
+          "closingDate": "2024-03-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.806Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/king-lear_624625158/",
+            "https://www.whatsonstage.com/news/king-lear-at-the-almeida-theatre-review_1577655/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-human-body-off-west-end-2024",
+          "title": "The Human Body",
+          "slug": "the-human-body-off-west-end-2024",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2024-02-16",
+          "openingDate": null,
+          "closingDate": "2024-04-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.867Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-human-body_1520988216/",
+            "https://www.whatsonstage.com/news/the-human-body-review-keeley-hawes-and-jack-davenport-at-the-dawn-of-the-nhs_1579457/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "nachtland-off-west-end-2024",
+          "title": "Nachtland",
+          "slug": "nachtland-off-west-end-2024",
+          "venue": "Young Vic",
+          "previewsStartDate": "2024-02-20",
+          "openingDate": "2024-02-27",
+          "closingDate": "2024-04-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.920Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/nachtland_1549244136/",
+            "https://www.whatsonstage.com/news/nachtland-at-the-young-vic-review-an-intriguing-blend-of-german-experimentalism-and-british-farce_1579478/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "police-cops-the-musical-off-west-end-2024",
+          "title": "Police Cops The Musical",
+          "slug": "police-cops-the-musical-off-west-end-2024",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2024-03-02",
+          "openingDate": null,
+          "closingDate": "2024-04-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:44.976Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/police-cops-the-musical_240994980/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "mind-mangler-member-of-the-tragic-circle-west-end-2024",
+          "title": "Mind Mangler: Member of the Tragic Circle",
+          "slug": "mind-mangler-member-of-the-tragic-circle-west-end-2024",
+          "venue": "Apollo Theatre",
+          "previewsStartDate": "2024-03-14",
+          "openingDate": null,
+          "closingDate": "2024-04-28",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.062Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/mind-mangler-member-of-the-tragic-circle_973223936/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-comeuppance-off-west-end-2024",
+          "title": "The Comeuppance",
+          "slug": "the-comeuppance-off-west-end-2024",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2024-04-06",
+          "openingDate": null,
+          "closingDate": "2024-05-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.180Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-comeuppance_26627983/",
+            "https://www.whatsonstage.com/news/the-comeuppance-at-the-almeida-theatre-review_1592306/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-ballad-of-hattie-and-james-off-west-end-2024",
+          "title": "The Ballad of Hattie and James",
+          "slug": "the-ballad-of-hattie-and-james-off-west-end-2024",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2024-04-11",
+          "openingDate": "2024-04-18",
+          "closingDate": "2024-05-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.236Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-ballad-of-hattie-and-james_1420243394/",
+            "https://www.whatsonstage.com/news/the-ballad-of-hattie-and-james-at-the-kiln-theatre-review_1593674/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "testmatch-off-west-end-2024",
+          "title": "Testmatch",
+          "slug": "testmatch-off-west-end-2024",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2024-04-20",
+          "openingDate": null,
+          "closingDate": "2024-05-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.287Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/testmatch_12273536/",
+            "https://www.whatsonstage.com/news/testmatch-at-the-orange-tree-theatre-review_1595135/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-cherry-orchard-off-west-end-2024",
+          "title": "The Cherry Orchard",
+          "slug": "the-cherry-orchard-off-west-end-2024",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2024-04-26",
+          "openingDate": null,
+          "closingDate": "2024-06-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.347Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-cherry-orchard_437503365/",
+            "https://www.whatsonstage.com/news/the-cherry-orchard-at-donmar-warehouse-review-like-hearing-a-puccini-aria-played-by-slipknot_1597698/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "passing-strange-off-west-end-2024",
+          "title": "Passing Strange",
+          "slug": "passing-strange-off-west-end-2024",
+          "venue": "Young Vic",
+          "previewsStartDate": "2024-05-14",
+          "openingDate": null,
+          "closingDate": "2024-07-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.499Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/passing-strange_808414370/",
+            "https://www.whatsonstage.com/news/passing-strange-at-the-young-vic-review_1602336/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-song-of-songs-off-west-end-2024",
+          "title": "A Song of Songs",
+          "slug": "a-song-of-songs-off-west-end-2024",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2024-05-09",
+          "openingDate": "2024-05-14",
+          "closingDate": "2024-06-15",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.552Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/a-song-of-songs_1771209256/",
+            "https://www.whatsonstage.com/news/a-song-of-songs-at-the-park-theatre-review_1600393/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "jerrys-girls-off-west-end-2024",
+          "title": "Jerry's Girls",
+          "slug": "jerrys-girls-off-west-end-2024",
+          "venue": "Menier Chocolate Factory",
+          "previewsStartDate": "2024-05-18",
+          "openingDate": "2024-05-22",
+          "closingDate": "2024-06-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.611Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/jerrys-girls_1635828389/",
+            "https://www.whatsonstage.com/news/jerrys-girls-at-the-menier-chocolate-factory-review_1602640/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "fun-at-the-beach-romp-bomp-a-lomp-off-west-end-2024",
+          "title": "Fun at the Beach Romp-Bomp-a-Lomp!!",
+          "slug": "fun-at-the-beach-romp-bomp-a-lomp-off-west-end-2024",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2024-05-24",
+          "openingDate": null,
+          "closingDate": "2024-06-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.667Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/fun-at-the-beach-romp-bomp-a-lomp_1919352979/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "closer-to-heaven-off-west-end-2024",
+          "title": "Closer to Heaven",
+          "slug": "closer-to-heaven-off-west-end-2024",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2024-05-31",
+          "openingDate": null,
+          "closingDate": "2024-07-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2023-2024",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:45.721Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/closer-to-heaven_1990925233/",
+            "https://www.whatsonstage.com/news/closer-to-heaven-musical-at-the-turbine-theatre-review_1604372/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T05:54:18.702Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cold-war-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ulster-american-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-homecoming-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-time-machine-a-comedy-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added unfortunate-the-untold-story-of-ursula-the-sea-witch-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added macbeth-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dont-destroy-me-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added kims-convenience-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-unfriend-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added before-after-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-merchant-of-venice-1936-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added king-lear-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-human-body-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added nachtland-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added police-cops-the-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mind-mangler-member-of-the-tragic-circle-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-comeuppance-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-ballad-of-hattie-and-james-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added testmatch-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-cherry-orchard-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added passing-strange-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-song-of-songs-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jerrys-girls-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fun-at-the-beach-romp-bomp-a-lomp-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added closer-to-heaven-off-west-end-2024"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,1334 @@
+{
+  "generatedAt": "2026-12-25T06:53:04.132Z",
+  "naivePages": 2,
+  "settlingHours": 24,
+  "totals": {
+    "shows": 5,
+    "excluded": [],
+    "undatedCandidates": 6,
+    "truthUrls": 23,
+    "scopedUrls": 5,
+    "naiveUrls": 8,
+    "onDiskUrls": 21,
+    "newFromNaive": 2,
+    "perArm": {
+      "naive-p0": {
+        "found": 5,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.217
+      },
+      "naive-p1": {
+        "found": 3,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.13
+      },
+      "onDisk": {
+        "found": 21,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.913
+      },
+      "scoped-q0": {
+        "found": 0,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0
+      },
+      "scoped-q1": {
+        "found": 5,
+        "queries": 5,
+        "failed": 0,
+        "recall": 0.217
+      }
+    },
+    "perFamily": {
+      "naive": {
+        "found": 8,
+        "arms": 2,
+        "failed": 0,
+        "recall": 0.348
+      },
+      "onDisk": {
+        "found": 21,
+        "arms": 1,
+        "failed": 0,
+        "recall": 0.913
+      },
+      "scoped": {
+        "found": 5,
+        "arms": 2,
+        "failed": 0,
+        "recall": 0.217
+      }
+    },
+    "byCategory": {
+      "off-broadway": {
+        "shows": 1,
+        "truthUrls": 6,
+        "families": {
+          "naive": {
+            "found": 2,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.333
+          },
+          "onDisk": {
+            "found": 6,
+            "arms": 1,
+            "failed": 0,
+            "recall": 1
+          },
+          "scoped": {
+            "found": 0,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0
+          }
+        }
+      },
+      "off-west-end": {
+        "shows": 2,
+        "truthUrls": 4,
+        "families": {
+          "naive": {
+            "found": 3,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.75
+          },
+          "onDisk": {
+            "found": 2,
+            "arms": 1,
+            "failed": 0,
+            "recall": 0.5
+          },
+          "scoped": {
+            "found": 1,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.25
+          }
+        }
+      },
+      "regional": {
+        "shows": 2,
+        "truthUrls": 13,
+        "families": {
+          "naive": {
+            "found": 3,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.231
+          },
+          "onDisk": {
+            "found": 13,
+            "arms": 1,
+            "failed": 0,
+            "recall": 1
+          },
+          "scoped": {
+            "found": 4,
+            "arms": 2,
+            "failed": 0,
+            "recall": 0.308
+          }
+        }
+      }
+    },
+    "scopedRecall": 0.217,
+    "naiveRecall": 0.348
+  },
+  "shows": [
+    {
+      "showId": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+      "title": "The Nutcracker And The Mouse King",
+      "market": "off-west-end",
+      "openingDate": "2026-12-23",
+      "sampleState": "measured",
+      "sampleReason": "opened 1d ago",
+      "geo": "gb",
+      "naiveQuery": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+      "counts": {
+        "truth": 3,
+        "scoped": 1,
+        "naive": 2,
+        "onDisk": 2,
+        "offShowOnDisk": 1
+      },
+      "recall": {
+        "scoped": 0.333,
+        "naive": 0.667,
+        "onDisk": 0.667,
+        "censusPlusDisk": 0.667
+      },
+      "newFromNaive": [
+        "https://theatreweekly.com/little-bulbs-olivier-nominated-the-nutcracker-and-the-mouse-king-comes-to-soho-theatre-walthamstow-for-christmas/"
+      ],
+      "missedByCensus": [
+        "https://theatreweekly.com/little-bulbs-olivier-nominated-the-nutcracker-and-the-mouse-king-comes-to-soho-theatre-walthamstow-for-christmas/",
+        "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/"
+      ],
+      "supports": {
+        "hasVenue": true,
+        "hasPeople": false
+      },
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 3,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "REVIEW ROUND UP ▪   It's our last round up of 2026 Thanks for ...",
+              "displayed_link": "https://www.instagram.com › reel"
+            },
+            {
+              "title": "Mini reviews back log from spring to summer of 2026. I can only ...",
+              "displayed_link": "https://www.instagram.com › ..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"The Nutcracker And The Mouse King\" review soho",
+          "page": 0,
+          "geo": null,
+          "raw": 3,
+          "accepted": 1,
+          "urls": [
+            "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/"
+          ],
+          "hidden": [
+            {
+              "title": "No tutus. Just total mousey mayhem (and a live band) The ...",
+              "displayed_link": "https://www.facebook.com › ... › Performance Art Theatre › Soho Theatre › Videos"
+            },
+            {
+              "title": "No tutus. Just total mousey mayhem (and a live band ... - Facebook",
+              "displayed_link": "https://www.facebook.com › sohotheatre › posts › no-tutus-just-total-mousey-may..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p0",
+          "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "theatre - A Young(ish) Perspective",
+              "displayed_link": "https://ayoungishperspective.co.uk › tag › theatre"
+            },
+            {
+              "title": "Musical Theatre Review",
+              "displayed_link": "https://musicaltheatrereview.com › page"
+            },
+            {
+              "title": "London Theatre Reviews",
+              "displayed_link": "https://www.officialtheatre.com › reviews"
+            },
+            {
+              "title": "The Nutcracker review – cheeky, wild and warm-hearted… - inkl",
+              "displayed_link": "https://www.inkl.com › news › the-nutcracker-review-cheeky-wild-and-warm-hea..."
+            },
+            {
+              "title": "18 - Musical Theatre Review",
+              "displayed_link": "https://musicaltheatrereview.com › page"
+            },
+            {
+              "title": "Musical Theatre Musings: Home",
+              "displayed_link": "https://musicaltheatremusings.co.uk"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p1",
+          "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+          "page": 1,
+          "geo": "gb",
+          "raw": 9,
+          "accepted": 3,
+          "urls": [
+            "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/",
+            "https://theatreweekly.com/little-bulbs-olivier-nominated-the-nutcracker-and-the-mouse-king-comes-to-soho-theatre-walthamstow-for-christmas/"
+          ],
+          "hidden": [
+            {
+              "title": "The Reviews Hub - X",
+              "displayed_link": "https://x.com › @TheReviewsHub"
+            },
+            {
+              "title": "The Nutcracker and The Mouse King - London - Ents24",
+              "displayed_link": "https://www.ents24.com › london-events › soho-theatre-walthamstow › the-nutcra..."
+            },
+            {
+              "title": "The kids have spoken, The Nutcracker & The Mouse King at Soho ...",
+              "displayed_link": "https://www.facebook.com › sohotheatre › posts › the-kids-have-spoken-the-nutcr..."
+            },
+            {
+              "title": "The Nutcracker and the Mouse King - Discover Waltham Forest",
+              "displayed_link": "https://www.discoverwalthamforest.co.uk › Event"
+            },
+            {
+              "title": "The Nutcracker & Mouse King Rehearse at Soho Theatre ... - TikTok",
+              "displayed_link": "https://www.tiktok.com › Soho Theatre (@sohotheatre) | TikTok"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 2,
+          "accepted": 2,
+          "urls": [
+            "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/",
+            "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+      "title": "Hairspray",
+      "market": "regional",
+      "openingDate": "2026-12-21",
+      "sampleState": "measured",
+      "sampleReason": "opened 3d ago",
+      "geo": "us",
+      "naiveQuery": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+      "counts": {
+        "truth": 12,
+        "scoped": 3,
+        "naive": 3,
+        "onDisk": 12,
+        "offShowOnDisk": 0
+      },
+      "recall": {
+        "scoped": 0.25,
+        "naive": 0.25,
+        "onDisk": 1,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [
+        "https://buzznews.net/theatre/theatre-reviews/item/6920-big-hair-bold-moves-and-a-bigger-message-music-theater-works-hairspray.html",
+        "https://www.chicagotheatrereview.com/2026/12/welcome-to-the-sixties/",
+        "https://www.chicagostageandscreen.com/post/inspiring-hairspray-at-music-theatre-works",
+        "https://paullisnek.com/ccc-hairspray-12-16-26",
+        "https://entertainingchicago.com/music-theater-works-hairspray-is-a-colorful-celebration-of-acceptance-and-individuality/",
+        "https://evanstonroundtable.com/2026/12/20/theater-review-hairspray-music-theater-works/",
+        "https://peopleandplacesnewspaper.com/music-theater-works-uplifts-with-hairspray/",
+        "https://splashmags.com/2026/12/hairspray-delivers-big-hair-big-laughs-and-a-powerful-message-at-north-shore-center-for-the-performing-arts/",
+        "https://thefourthwalsh.com/2026/12/review-hairspray-music-theater-works-bodacious-bouffants-and-talent/"
+      ],
+      "supports": {
+        "hasVenue": true,
+        "hasPeople": false
+      },
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Hairspray\" Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Hairspray\" review shore",
+          "page": 0,
+          "geo": null,
+          "raw": 10,
+          "accepted": 2,
+          "urls": [
+            "https://aroundthetownchicago.com/theatre-reviews/hairspray-3/",
+            "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
+            "https://thirdcoastreview.com/stages/2026/12/21/review-music-theater-works-hairspray"
+          ],
+          "hidden": [
+            {
+              "title": "Music Theater Works' Hairspray Has a Beat That Cannot Be Stopped",
+              "displayed_link": "https://thirdcoastreview.com › stages › 2026/12/21 › review-music-theater-works-..."
+            },
+            {
+              "title": "Theater review: 'Hairspray' is a rollicking antidote to winter doldrums",
+              "displayed_link": "https://evanstonroundtable.com › Archives"
+            },
+            {
+              "title": "Big Hair, Bold Moves, and a Bigger Message: Music Theater Works ...",
+              "displayed_link": "https://buzznews.net › Theatre › Theatre in Review"
+            },
+            {
+              "title": "Music Theater Works on Instagram: \"   READER RECOMMENDED ...",
+              "displayed_link": "https://www.instagram.com › DhQonnIHExm"
+            },
+            {
+              "title": "Hairspray at Short North Stage Garden Theatre: Audience Reactions ...",
+              "displayed_link": "https://www.facebook.com › ShortNorthStage › posts › hairspray-will-get-you-da..."
+            },
+            {
+              "title": "Music Theater Works Presents: Hairspray Tickets Sat, Dec 26, 2026 ...",
+              "displayed_link": "https://www.ticketmaster.com › ... › Music Theater Works Presents: Hairspray"
+            },
+            {
+              "title": "Welcome to the Sixties! | Chicago Theatre Review",
+              "displayed_link": "https://www.chicagotheatrereview.com › News & Reviews › Reviews"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 1,
+          "hiddenUnknown": 1
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+          "page": 0,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 1,
+          "urls": [
+            "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
+            "https://thirdcoastreview.com/stages/2026/12/21/review-music-theater-works-hairspray"
+          ],
+          "hidden": [
+            {
+              "title": "Music Theater Works' Hairspray Has a Beat That Cannot Be Stopped",
+              "displayed_link": "https://thirdcoastreview.com › stages › 2026/12/21 › review-music-theater-works-..."
+            },
+            {
+              "title": "Hairspray · North Shore Center Skokie, IL - Chicago Theater",
+              "displayed_link": "https://www.chicago-theater.com › shows › north-shore-center › hairspray"
+            },
+            {
+              "title": "North Shore Center for the Performing Arts Photos - Yelp",
+              "displayed_link": "https://www.yelp.com › Skokie, IL › Arts & Entertainment › Performing Arts"
+            },
+            {
+              "title": "Music Theater Works on Instagram: \"   HIGHLY RECOMMENDED ...",
+              "displayed_link": "https://www.instagram.com › DhVlPPfii_u"
+            },
+            {
+              "title": "Big Hair, Bold Moves, and a Bigger Message: Music Theater Works ...",
+              "displayed_link": "https://buzznews.net › Theatre › Theatre in Review"
+            },
+            {
+              "title": "Hairspray - North Shore Center for the Performing Arts",
+              "displayed_link": "https://www.northshorecenter.org › events › hairspray"
+            },
+            {
+              "title": "Hairspray-North Shore Center for the Performing Arts- Chicago",
+              "displayed_link": "https://www.theatreinchicago.com › hairspray"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 1,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+          "page": 1,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 1,
+          "urls": [
+            "https://aroundthetownchicago.com/theatre-reviews/hairspray-3/"
+          ],
+          "hidden": [
+            {
+              "title": "Music Theater Works presents Hairspray - Chicago's North Shore CVB",
+              "displayed_link": "https://www.visitchicagonorthshore.com › events › music-theater-works-presents-..."
+            },
+            {
+              "title": "Theater review: 'Hairspray' is a rollicking antidote to winter doldrums",
+              "displayed_link": "https://evanstonroundtable.com › Archives"
+            },
+            {
+              "title": "Hairspray - Music Theater Works",
+              "displayed_link": "https://www.musictheaterworks.com › 2026 Season"
+            },
+            {
+              "title": "North Shore Center for the Performing Arts in Skokie - Tripadvisor",
+              "displayed_link": "https://www.tripadvisor.com › ... › Illinois (IL) › Skokie › Things to Do in Skokie"
+            },
+            {
+              "title": "Music Theater Works Presents: Hairspray Tickets Sat, Dec 26, 2026 ...",
+              "displayed_link": "https://www.ticketmaster.com › ... › Music Theater Works Presents: Hairspray"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 1
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 12,
+          "accepted": 12,
+          "urls": [
+            "https://aroundthetownchicago.com/theatre-reviews/hairspray-3/",
+            "https://buzznews.net/theatre/theatre-reviews/item/6920-big-hair-bold-moves-and-a-bigger-message-music-theater-works-hairspray.html",
+            "https://chicagoreader.com/performing-arts/theater/theater-review/hairspray-music-theater-works/",
+            "https://www.chicagotheatrereview.com/2026/12/welcome-to-the-sixties/",
+            "https://www.chicagostageandscreen.com/post/inspiring-hairspray-at-music-theatre-works",
+            "https://paullisnek.com/ccc-hairspray-12-16-26",
+            "https://entertainingchicago.com/music-theater-works-hairspray-is-a-colorful-celebration-of-acceptance-and-individuality/",
+            "https://evanstonroundtable.com/2026/12/20/theater-review-hairspray-music-theater-works/",
+            "https://peopleandplacesnewspaper.com/music-theater-works-uplifts-with-hairspray/",
+            "https://splashmags.com/2026/12/hairspray-delivers-big-hair-big-laughs-and-a-powerful-message-at-north-shore-center-for-the-performing-arts/",
+            "https://thefourthwalsh.com/2026/12/review-hairspray-music-theater-works-bodacious-bouffants-and-talent/",
+            "https://thirdcoastreview.com/stages/2026/12/21/review-music-theater-works-hairspray"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "tim-and-scrooge-off-broadway-2026",
+      "title": "Tim and Scrooge",
+      "market": "off-broadway",
+      "openingDate": "2026-12-21",
+      "sampleState": "measured",
+      "sampleReason": "opened 3d ago",
+      "geo": "us",
+      "naiveQuery": "Tim and Scrooge 59E59 Theaters review",
+      "counts": {
+        "truth": 6,
+        "scoped": 0,
+        "naive": 2,
+        "onDisk": 6,
+        "offShowOnDisk": 1
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 0.333,
+        "onDisk": 1,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [
+        "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
+        "https://www.the100wordreview.com/tim-and-scrooge-at-59e59-theaters-review",
+        "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
+        "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
+        "https://stageandcinema.com/2026/12/20/tim-and-scrooge-musical-radio-play-review-59e59/",
+        "https://theaterpizzazz.com/tim-and-scrooge-a-lovely-holiday-bonbon-not-too-too-sweet/"
+      ],
+      "supports": {
+        "hasVenue": true,
+        "hasPeople": false
+      },
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 4,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "\"Congrats to our Tim & Scrooge team! I don't seek out reviews, but ...",
+              "displayed_link": "https://www.instagram.com › DhQQwAPDeBm"
+            },
+            {
+              "title": "Off-Off-Broadway News",
+              "displayed_link": "https://news.frombroadway.com › News From Broadway"
+            },
+            {
+              "title": "Tim and Scrooge NYC off Broadway premiere Dec 2026 - Facebook",
+              "displayed_link": "https://www.facebook.com › posts › christmas-eve-was-only-the-beginning-what-..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 1
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Tim and Scrooge\" review 59e59",
+          "page": 0,
+          "geo": null,
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Having a lovely holiday season with this group of fine humans ...",
+              "displayed_link": "https://www.instagram.com › DhGfHSxkVCy"
+            },
+            {
+              "title": "The wonderful cast of: TIM AND SCROOGE: A HOLIDAY MUSICAL ...",
+              "displayed_link": "https://www.instagram.com › ..."
+            },
+            {
+              "title": "“Tim & Scrooge” debuts at the Schorr Family Firehouse Stage this ...",
+              "displayed_link": "https://www.facebook.com › posts › tim-scrooge-debuts-at-the-schorr-family-fire..."
+            },
+            {
+              "title": "Happy Opening tonight (December 16th) to the Cast and Creative ...",
+              "displayed_link": "https://www.instagram.com › DhBOPbFjiVu"
+            },
+            {
+              "title": "Tim and Scrooge musical radio play at 59E59 Theaters (December ...",
+              "displayed_link": "https://www.facebook.com › christopher.cayaba › posts › 59e59-theaters-theater-..."
+            },
+            {
+              "title": "A Holiday Musical Radio Play. This was such a fun show to learn all ...",
+              "displayed_link": "https://www.facebook.com › stagewhisperpod › posts › for-the-latest-whisper-in-t..."
+            },
+            {
+              "title": "The wonderful cast of: TIM AND SCROOGE - Facebook",
+              "displayed_link": "https://www.facebook.com › neil.berg.7 › posts › the-wonderful-cast-of-tim-and-s..."
+            },
+            {
+              "title": "Tim and Scrooge NYC off Broadway premiere Dec 2026 - Facebook",
+              "displayed_link": "https://www.facebook.com › posts › christmas-eve-was-only-the-beginning-what-..."
+            },
+            {
+              "title": "Tim & Scrooge musical opens in Johnson City, NY this weekend",
+              "displayed_link": "https://www.facebook.com › ... › Rockland County Communities Unite | Facebook"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Tim and Scrooge 59E59 Theaters review",
+          "page": 0,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [
+            "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
+            "https://www.the100wordreview.com/tim-and-scrooge-at-59e59-theaters-review"
+          ],
+          "hidden": [
+            {
+              "title": "Tim and Scrooge Review - TheaterScene.net",
+              "displayed_link": "https://www.theaterscene.net › Musicals"
+            },
+            {
+              "title": "Thank you for the great review! Still time to see the show! Ticket link ...",
+              "displayed_link": "https://www.instagram.com › ..."
+            },
+            {
+              "title": "Tim and Scrooge Off-Broadway Musical: Tickets & Info",
+              "displayed_link": "https://www.broadwayworld.com › Shows"
+            },
+            {
+              "title": "Review Roundup: TIM AND SCROOGE at 59E59 Theaters",
+              "displayed_link": "https://news.frombroadway.com › News From Broadway › Reviews & Roundups"
+            },
+            {
+              "title": "\"Tim and Scrooge\" at 59E59 Theaters - The 100 Word Review",
+              "displayed_link": "https://synthesizer-accordion-e2w3.squarespace.com › tim-and-scrooge-at-59e59-t..."
+            },
+            {
+              "title": "Tim and Scrooge Holiday Musical Radio Play Opening Night at ...",
+              "displayed_link": "https://www.facebook.com › neil.berg.7 › videos › opening-night-of-tim-and-scr..."
+            },
+            {
+              "title": "I rated Tim and Scrooge 6/10 - Facebook",
+              "displayed_link": "https://www.facebook.com › christopher.cayaba › posts › i-rated-tim-and-scrooge..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 2,
+          "hiddenUnknown": 1
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Tim and Scrooge 59E59 Theaters review",
+          "page": 1,
+          "geo": "us",
+          "raw": 9,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Tim and Scrooge tickets | New York - TodayTix",
+              "displayed_link": "https://www.todaytix.com › New York › Musicals"
+            },
+            {
+              "title": "Tim and Scrooge: A Holiday Musical Radio Play on Off-Broadway",
+              "displayed_link": "https://www.theatermania.com › Listings › Musical"
+            },
+            {
+              "title": "“A Christmas Carol” Goodman Theatre",
+              "displayed_link": "https://aroundthetownchicago.com › theatre-reviews › a-christmas-carol-goodman..."
+            },
+            {
+              "title": "Jack Quinn reviews Tim and Scrooge, an earnest musical that ...",
+              "displayed_link": "https://www.instagram.com › ..."
+            },
+            {
+              "title": "Tim and Scrooge - TDF",
+              "displayed_link": "https://www.tdf.org › On Stage › Show Finder"
+            },
+            {
+              "title": "NEWS & REVIEWS: TIM & SCROOGE – A HOLIDAY MUSICAL ...",
+              "displayed_link": "https://gurmanagency.com › musicals › news-reviews-tim-scrooge-a-holiday-musi..."
+            },
+            {
+              "title": "I rated Tim and Scrooge 6/10 - Facebook",
+              "displayed_link": "https://www.facebook.com › christopher.cayaba › posts › i-rated-tim-and-scrooge..."
+            },
+            {
+              "title": "Tim and Scrooge - 10/03/04 - Talkin' Broadway Off-Broadway",
+              "displayed_link": "https://www.talkinbroadway.com › ..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 2
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 6,
+          "accepted": 6,
+          "urls": [
+            "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
+            "https://nitelifeexchange.com/tim-and-scrooge-a-holiday-musical-radio-play-runs-from-wednesday-december-16-through-sunday-december-27-at-59e59-theaters/",
+            "https://stageandcinema.com/2026/12/20/tim-and-scrooge-musical-radio-play-review-59e59/",
+            "https://www.the100wordreview.com/tim-and-scrooge-at-59e59-theaters-review",
+            "https://theaterpizzazz.com/tim-and-scrooge-a-lovely-holiday-bonbon-not-too-too-sweet/",
+            "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "odyssey-regional-2026",
+      "title": "Odyssey",
+      "market": "regional",
+      "openingDate": "2026-12-20",
+      "sampleState": "measured",
+      "sampleReason": "opened 4d ago",
+      "geo": "us",
+      "naiveQuery": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
+      "counts": {
+        "truth": 1,
+        "scoped": 1,
+        "naive": 0,
+        "onDisk": 1,
+        "offShowOnDisk": 0
+      },
+      "recall": {
+        "scoped": 1,
+        "naive": 0,
+        "onDisk": 1,
+        "censusPlusDisk": 1
+      },
+      "newFromNaive": [],
+      "missedByCensus": [],
+      "supports": {
+        "hasVenue": true,
+        "hasPeople": false
+      },
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"Odyssey\" Broadway review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"Odyssey\" review kreeger",
+          "page": 0,
+          "geo": null,
+          "raw": 10,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/washington-dc/article/Review-ODYSSEY-at-Washington-National-Opera-at-Arenas-Kreeger-20261220"
+          ],
+          "hidden": [
+            {
+              "title": "LIMITED RUN! Washington National Opera continues its journey of ...",
+              "displayed_link": "https://www.instagram.com › ..."
+            },
+            {
+              "title": "Odyssey family-friendly opera at Arena Stage - Facebook",
+              "displayed_link": "https://www.facebook.com › washingtonparent › posts › an-epic-family-adventur..."
+            },
+            {
+              "title": "Theatre Review: 'The Odyssey' presented by the Washington ...",
+              "displayed_link": "https://mdtheatreguide.com › 2026/12 › theatre-review-the-odyssey-presented-by-..."
+            },
+            {
+              "title": "WNO's family-friendly 'Odyssey' at Arena is a total delight",
+              "displayed_link": "https://dctheaterarts.org › DC"
+            },
+            {
+              "title": "Zenon Writer Stu Krieger & Protozoa Reunion Part 2: Kids Movie Talk",
+              "displayed_link": "https://www.facebook.com › Pages › Public figure › Writer › Stu Krieger › Videos"
+            },
+            {
+              "title": "Our community, and especially the youngest among us, deserve art ...",
+              "displayed_link": "https://www.instagram.com › reel"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 1
+        },
+        {
+          "arm": "naive-p0",
+          "query": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
+          "page": 0,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Unconventional DC theater reviews: Handle with Care and Oedipus ...",
+              "displayed_link": "https://www.facebook.com › ... › All Things DMV Theater Community | Facebook"
+            },
+            {
+              "title": "Wonderful theater - not a bad seat in the house! - Review of Arena ...",
+              "displayed_link": "https://www.tripadvisor.com › ... › Washington DC - Things to Do › Arena Stage"
+            },
+            {
+              "title": "Washington DC Theatre reviews - Facebook",
+              "displayed_link": "https://www.facebook.com › groups › posts"
+            },
+            {
+              "title": "Review: Chez Joey, Starring Myles Frost, Brings High Energy and ...",
+              "displayed_link": "https://www.theatermania.com › News › Reviews"
+            },
+            {
+              "title": "Washington, DC Theater Reviews - Broadway World",
+              "displayed_link": "https://www.broadwayworld.com › Washington, DC"
+            },
+            {
+              "title": "DC Metro Area Reviews | Maryland Theatre Guide | Page 86",
+              "displayed_link": "https://mdtheatreguide.com › category › review › dc-metro-area-reviews › page"
+            },
+            {
+              "title": "Washington, DC Theater Reviews - BroadwayWorld",
+              "displayed_link": "https://www.broadwayworld.com › Washington, DC"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p1",
+          "query": "Odyssey Kreeger Theater at Arena Stage at the Mead Center for American Theater, Washington, DC review",
+          "page": 1,
+          "geo": "us",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Odyssey Opera - Reviews | Archive, Performances, Tickets & Video",
+              "displayed_link": "https://www.operabase.com › Arts Organisations › Odyssey Opera"
+            },
+            {
+              "title": "Show review from the Washington Post - Facebook",
+              "displayed_link": "https://www.facebook.com › Facebook Groups › Misfits | Facebook"
+            },
+            {
+              "title": "Theater Review: The Odyssey at American Repertory Theater",
+              "displayed_link": "https://othemts.wordpress.com › 2025/03/07 › theater-review-the-odyssey-at-amer..."
+            },
+            {
+              "title": "Washington, DC Theater Reviews - Broadway World",
+              "displayed_link": "https://www.broadwayworld.com › Washington, DC"
+            },
+            {
+              "title": "Reviews – Page 3 - Odyssey Opera",
+              "displayed_link": "https://odysseyopera.org › category › review › page"
+            },
+            {
+              "title": "Enemy of the People at the Odyssey Theatre Ensemble - YouTube",
+              "displayed_link": "https://www.youtube.com › watch"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 3
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 1,
+          "accepted": 1,
+          "urls": [
+            "https://www.broadwayworld.com/washington-dc/article/Review-ODYSSEY-at-Washington-National-Opera-at-Arenas-Kreeger-20261220"
+          ],
+          "ok": true,
+          "error": null
+        }
+      ]
+    },
+    {
+      "showId": "west-end-does-christmas-2026-off-west-end-2026",
+      "title": "West End Does: Christmas 2026",
+      "market": "off-west-end",
+      "openingDate": "2026-12-20",
+      "sampleState": "measured",
+      "sampleReason": "opened 4d ago",
+      "geo": "gb",
+      "naiveQuery": "West End Does: Christmas 2026 St Marylebone Church review",
+      "counts": {
+        "truth": 1,
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0,
+        "offShowOnDisk": 1
+      },
+      "recall": {
+        "scoped": 0,
+        "naive": 1,
+        "onDisk": 0,
+        "censusPlusDisk": 0
+      },
+      "newFromNaive": [
+        "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
+      ],
+      "missedByCensus": [
+        "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
+      ],
+      "supports": {
+        "hasVenue": true,
+        "hasPeople": false
+      },
+      "arms": [
+        {
+          "arm": "scoped-q0",
+          "query": "\"West End Does: Christmas 2026\" West End review 2026",
+          "page": 0,
+          "geo": null,
+          "raw": 2,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "scoped-q1",
+          "query": "\"West End Does: Christmas 2026\" review marylebone",
+          "page": 0,
+          "geo": null,
+          "raw": 5,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "Well, the West End certainly did Christmas last night ... - Instagram",
+              "displayed_link": "https://www.instagram.com › ..."
+            },
+            {
+              "title": "@westenddoes Christmas concert at St. Marylebone church was so ...",
+              "displayed_link": "https://www.instagram.com › ..."
+            },
+            {
+              "title": "Not your average Sunday service. West End Does Christmas ...",
+              "displayed_link": "https://www.facebook.com › victoriadaviesphotography › posts › not-your-avera..."
+            },
+            {
+              "title": "Which west end or broadway show would you choose for christmas",
+              "displayed_link": "https://www.facebook.com › Boulevardshowbar › posts › dear-santa-forget-the-pr..."
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p0",
+          "query": "West End Does: Christmas 2026 St Marylebone Church review",
+          "page": 0,
+          "geo": "gb",
+          "raw": 10,
+          "accepted": 1,
+          "urls": [
+            "https://www.bestoftheatre.co.uk/blog/post/west-end-does-christmas-2026-line-up-st-marylebone-church"
+          ],
+          "hidden": [
+            {
+              "title": "West End Does: Christmas - St Marylebone Church",
+              "displayed_link": "https://makeitmarylebone.co.uk › Events"
+            },
+            {
+              "title": "West End Does: Christmas 2026 Tickets",
+              "displayed_link": "https://www.westendtheatre.com › Shows"
+            },
+            {
+              "title": "Join us this Christmas for our annual festive concert, this year at the ...",
+              "displayed_link": "https://www.facebook.com › westenddoes › posts › join-us-this-christmas-for-our-..."
+            },
+            {
+              "title": "West End Does: Christmas 2026 - London - Ents24",
+              "displayed_link": "https://www.ents24.com › london-events › st-marylebone-parish-church › west-en..."
+            },
+            {
+              "title": "@westenddoes Christmas concert at St. Marylebone church was so ...",
+              "displayed_link": "https://www.instagram.com › ..."
+            },
+            {
+              "title": "West End Does: Christmas Live in London | Halibuts",
+              "displayed_link": "https://halibuts.com › events › eventdetail › 161907-359690-west_end_does:_chri..."
+            },
+            {
+              "title": "West End Does: Christmas 2026 - Ticketline",
+              "displayed_link": "https://www.ticketline.co.uk › west-end-does:-christmas-2026-1-tickets › tour"
+            },
+            {
+              "title": "A little Christmas magic at St Marylebone Church. Have ... - Instagram",
+              "displayed_link": "https://www.instagram.com › reel"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "naive-p1",
+          "query": "West End Does: Christmas 2026 St Marylebone Church review",
+          "page": 1,
+          "geo": "gb",
+          "raw": 10,
+          "accepted": 0,
+          "urls": [],
+          "hidden": [
+            {
+              "title": "West End Does: Christmas 2026, St Marylebone Church - Penchant",
+              "displayed_link": "https://www.getpenchant.com › London › St Marylebone Church"
+            },
+            {
+              "title": "Magic Radio's West End Christmas – London Palladium",
+              "displayed_link": "https://musicaltheatrereview.com › magic-radios-west-end-christmas-london-palla..."
+            },
+            {
+              "title": "'It's Beginning to Look a Lot Like Christmas' – West End Does ...",
+              "displayed_link": "https://musicaltheatrelivesinmesite.wordpress.com › Archive"
+            },
+            {
+              "title": "West End Does: Christmas tickets at Other Venue, London. 2026.",
+              "displayed_link": "https://www.uktw.co.uk › London › General › Concert › West-End-Does-Christmas"
+            },
+            {
+              "title": "Music for Change at St Marylebone Parish Church review",
+              "displayed_link": "https://www.flickermagazine.art › post › music-for-change-review-st-marylebone-..."
+            },
+            {
+              "title": "Review: West End Musical Christmas (Lyric Theatre) - All That Dazzles",
+              "displayed_link": "https://www.allthatdazzles.co.uk › post › review-west-end-musical-christmas-lyric-..."
+            },
+            {
+              "title": "Reviews | West End Best Friend",
+              "displayed_link": "https://www.westendbestfriend.co.uk › reviews"
+            },
+            {
+              "title": "West End Does: Christmas 2026, Sun 20 Dec | What's Going On",
+              "displayed_link": "https://whatsgoingon.london › Westminster › Concert / Gig"
+            }
+          ],
+          "ok": true,
+          "error": null,
+          "hiddenMatched": 0,
+          "hiddenUnknown": 0
+        },
+        {
+          "arm": "onDisk",
+          "query": null,
+          "page": null,
+          "geo": null,
+          "raw": 0,
+          "accepted": 0,
+          "urls": [],
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "providerOutage": false,
+  "onDiskUnavailable": false,
+  "trend": {
+    "entry": {
+      "date": "2026-12-25",
+      "generatedAt": "2026-12-25T06:53:04.132Z",
+      "method": 2,
+      "naivePages": 2,
+      "shows": 5,
+      "informativeShows": 5,
+      "excluded": {},
+      "truthUrls": 23,
+      "onDiskUrls": 21,
+      "newFromNaive": 2,
+      "offShowOnDisk": 3,
+      "hiddenResults": {
+        "raw": 145,
+        "hidden": 100,
+        "matched": 4,
+        "unknown": 10
+      },
+      "families": {
+        "naive": 0.348,
+        "onDisk": 0.913,
+        "scoped": 0.217
+      },
+      "arms": {
+        "naive-p0": 0.217,
+        "naive-p1": 0.13,
+        "onDisk": 0.913,
+        "scoped-q0": 0,
+        "scoped-q1": 0.217
+      },
+      "combinedRecall": 0.913,
+      "familyYield": {
+        "naive": 1.6,
+        "onDisk": 4.2,
+        "scoped": 1
+      },
+      "armYield": {
+        "naive-p0": 1,
+        "naive-p1": 0.6,
+        "onDisk": 4.2,
+        "scoped-q0": 0,
+        "scoped-q1": 1
+      },
+      "armsFailed": {
+        "naive-p0": 0,
+        "naive-p1": 0,
+        "onDisk": 0,
+        "scoped-q0": 0,
+        "scoped-q1": 0
+      },
+      "armQueries": {
+        "naive-p0": 5,
+        "naive-p1": 5,
+        "onDisk": 5,
+        "scoped-q0": 5,
+        "scoped-q1": 5
+      },
+      "slotSupport": {
+        "scoped-q1": 5,
+        "scoped-q2": 0
+      },
+      "unavailableArms": [],
+      "byCategory": {
+        "off-broadway": {
+          "shows": 1,
+          "truthUrls": 6,
+          "families": {
+            "naive": 0.333,
+            "onDisk": 1,
+            "scoped": 0
+          }
+        },
+        "off-west-end": {
+          "shows": 2,
+          "truthUrls": 4,
+          "families": {
+            "naive": 0.75,
+            "onDisk": 0.5,
+            "scoped": 0.25
+          }
+        },
+        "regional": {
+          "shows": 2,
+          "truthUrls": 13,
+          "families": {
+            "naive": 0.231,
+            "onDisk": 1,
+            "scoped": 0.308
+          }
+        }
+      },
+      "sampleIds": [
+        "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+        "tim-and-scrooge-off-broadway-2026",
+        "odyssey-regional-2026",
+        "west-end-does-christmas-2026-off-west-end-2026"
+      ]
+    },
+    "judgement": {
+      "verdict": "ok",
+      "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+      "regressions": [],
+      "dips": [],
+      "latest": {
+        "date": "2026-12-25",
+        "generatedAt": "2026-12-25T06:53:04.132Z",
+        "method": 2,
+        "naivePages": 2,
+        "shows": 5,
+        "informativeShows": 5,
+        "excluded": {},
+        "truthUrls": 23,
+        "onDiskUrls": 21,
+        "newFromNaive": 2,
+        "offShowOnDisk": 3,
+        "hiddenResults": {
+          "raw": 145,
+          "hidden": 100,
+          "matched": 4,
+          "unknown": 10
+        },
+        "families": {
+          "naive": 0.348,
+          "onDisk": 0.913,
+          "scoped": 0.217
+        },
+        "arms": {
+          "naive-p0": 0.217,
+          "naive-p1": 0.13,
+          "onDisk": 0.913,
+          "scoped-q0": 0,
+          "scoped-q1": 0.217
+        },
+        "combinedRecall": 0.913,
+        "familyYield": {
+          "naive": 1.6,
+          "onDisk": 4.2,
+          "scoped": 1
+        },
+        "armYield": {
+          "naive-p0": 1,
+          "naive-p1": 0.6,
+          "onDisk": 4.2,
+          "scoped-q0": 0,
+          "scoped-q1": 1
+        },
+        "armsFailed": {
+          "naive-p0": 0,
+          "naive-p1": 0,
+          "onDisk": 0,
+          "scoped-q0": 0,
+          "scoped-q1": 0
+        },
+        "armQueries": {
+          "naive-p0": 5,
+          "naive-p1": 5,
+          "onDisk": 5,
+          "scoped-q0": 5,
+          "scoped-q1": 5
+        },
+        "slotSupport": {
+          "scoped-q1": 5,
+          "scoped-q2": 0
+        },
+        "unavailableArms": [],
+        "byCategory": {
+          "off-broadway": {
+            "shows": 1,
+            "truthUrls": 6,
+            "families": {
+              "naive": 0.333,
+              "onDisk": 1,
+              "scoped": 0
+            }
+          },
+          "off-west-end": {
+            "shows": 2,
+            "truthUrls": 4,
+            "families": {
+              "naive": 0.75,
+              "onDisk": 0.5,
+              "scoped": 0.25
+            }
+          },
+          "regional": {
+            "shows": 2,
+            "truthUrls": 13,
+            "families": {
+              "naive": 0.231,
+              "onDisk": 1,
+              "scoped": 0.308
+            }
+          }
+        },
+        "sampleIds": [
+          "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+          "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+          "tim-and-scrooge-off-broadway-2026",
+          "odyssey-regional-2026",
+          "west-end-does-christmas-2026-off-west-end-2026"
+        ]
+      },
+      "comparedArms": 3,
+      "skipped": []
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-8626-lear",
+  "planId": "c3ffb4c1-1cb4-41a3-b2be-794137135f10",
+  "status": "applied",
+  "createdAt": "2026-12-02T09:17:10.578Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8626 cousin: flag 2016 King Lear WeekendNotes review (consent-wall text stored as complete) wrongProduction",
+    "steps": [
+      "king-lear-royal-exchange-regional-2026/weekendnotes--unknown.json: wrongProduction",
+      "king-lear-royal-exchange-regional-2026/weekendnotes--unknown.json: wrongProductionReason"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "king-lear-royal-exchange-regional-2026/weekendnotes--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "king-lear-royal-exchange-regional-2026/weekendnotes--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "king-lear-royal-exchange-regional-2026/weekendnotes--unknown.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "BRO-8626: WeekendNotes review posted 2016-04-11 of the 2016 Don Warrington Royal Exchange run, not the 2026 production; stored text was a cookie-consent wall",
+        "description": "king-lear-royal-exchange-regional-2026/weekendnotes--unknown.json: wrongProductionReason"
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T09:55:39.852Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "king-lear-royal-exchange-regional-2026/weekendnotes--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "king-lear-royal-exchange-regional-2026/weekendnotes--unknown.json wrongProductionReason: null -> \"BRO-8626: WeekendNotes review posted 2016-04-11 of the 2016 Don Warrington Royal Exchange run, not the 2026 production; stored text was a cookie-consent wall\""
+    }
+  ],
+  "executedIn": "ci"
+}

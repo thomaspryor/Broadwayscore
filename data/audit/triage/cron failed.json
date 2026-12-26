@@ -1,0 +1,15 @@
+{
+  "system": "cron failed",
+  "status": "warn",
+  "lastChecked": "2026-12-22T09:05:48.496Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "monitoring",
+  "details": [
+    {
+      "name": "Cron failed: Test Suite",
+      "status": "warn",
+      "message": "Last run inconclusive: failure (1h ago), no success in 48h"
+    }
+  ]
+}

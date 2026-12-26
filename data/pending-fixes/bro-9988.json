@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9988",
+  "planId": "23ec3b63-8b74-4fbb-a77e-363049ddc26f",
+  "status": "applied",
+  "createdAt": "2026-12-26T13:00:04.640Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Stereophonic tour: WBUR review of the Emerson Colonial (Boston) tour stop is this production",
+    "steps": [
+      "stereophonic-tour-2025/wbur--jacquinn-sinclair.json: wrongProductionManualClear"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "stereophonic-tour-2025/wbur--jacquinn-sinclair.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "stereophonic-tour-2025/wbur--jacquinn-sinclair.json: wrongProductionManualClear"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T13:23:35.719Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stereophonic-tour-2025/wbur--jacquinn-sinclair.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-7250-d261204-r31",
+  "planId": "d4110d4b-e8df-4ae4-9f61-aabe3bf4e4ee",
+  "status": "partial",
+  "createdAt": "2026-12-04T19:43:21.926Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 1 local productions from theatre season pages",
+    "steps": [
+      "add disneys-finding-nemo-a-60-minute-family-m-regional-2026"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add disneys-finding-nemo-a-60-minute-family-m-regional-2026",
+        "show": {
+          "id": "disneys-finding-nemo-a-60-minute-family-m-regional-2026",
+          "title": "Disney's Finding Nemo:a 60-minute Family M",
+          "slug": "disneys-finding-nemo-a-60-minute-family-m-regional-2026",
+          "venue": "Wheelock Family Theatre, Boston, MA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-13",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-29",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-12-04",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/regional/Disney-s-Finding-Nemo-a-60-minute-Family-M-4386563"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-04T19:47:44.037Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "finding-nemo-regional-2026",
+      "reason": "add-show: \"disneys-finding-nemo-a-60-minute-family-m-regional-2026\" duplicates existing \"finding-nemo-regional-2026\" (\"disneys-finding-nemo-a-60-minute-family-m-regional-2026\" and \"finding-nemo-regional-2026\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"finding-nemo-regional-2026\" in the action's distinctFrom"
+    }
+  ],
+  "executedIn": "ci"
+}

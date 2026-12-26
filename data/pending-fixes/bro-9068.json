@@ -1,0 +1,291 @@
+{
+  "issueNumber": "bro-9068",
+  "planId": "48e9d8cc-bf61-4aad-9787-c32075c85319",
+  "status": "applied",
+  "createdAt": "2026-12-17T15:04:47.376Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Sourced casts: https://southwarkplayhouse.co.uk/productions/sherlocks-last-tape/ ; https://divinetheplay.com/ ; https://www.londontheatre.co.uk/theatre-news/news/full-casting-announced-for-the-rise-and-fall-of-little-voice-at-the-national ; https://www.broadwayworld.com/off-broadway/article/Photos-THAT-TAP-DANCE-SHOW-Celebrates-Opening-Night-Off-Broadway-20261211 ; https://trh.co.uk/whatson/bill-bailey-vaudevillean/ ; https://news.frombroadway.com/post/mexodus-cast-american-repertory-theater-cambridge ; https://www.londontheatre.co.uk/theatre-news/news/cast-announced-for-the-kings-ransom-at-the-donmar-warehouse ; https://northcoastrep.org/production/how-to-write-a-holiday/",
+    "steps": [
+      "shows.json: sherlocks-last-tape-off-west-end-2026.cast",
+      "shows.json: divine-beyond-the-flamingos-off-broadway-2026.cast",
+      "shows.json: the-rise-and-fall-of-little-voice-west-end-2026.cast",
+      "shows.json: that-tap-dance-show-off-broadway-2026.cast",
+      "shows.json: bill-bailey-vaudevillean-off-west-end-2026.cast",
+      "shows.json: mexodus-regional-2026.cast",
+      "shows.json: the-kings-ransom-off-west-end-2026.cast",
+      "shows.json: how-to-write-a-holiday-regional-2026.cast"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sherlocks-last-tape-off-west-end-2026",
+        "field": "cast",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Simon Gleave",
+            "role": "Sherlock"
+          },
+          {
+            "name": "Richard Durning",
+            "role": "Police Technician"
+          }
+        ],
+        "description": "shows.json: sherlocks-last-tape-off-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "divine-beyond-the-flamingos-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Eureka O’Hara",
+            "role": "Divine"
+          }
+        ],
+        "description": "shows.json: divine-beyond-the-flamingos-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Francesca Mills",
+            "role": "Little Voice"
+          },
+          {
+            "name": "Paul Chuckle",
+            "role": "Mr Boo"
+          },
+          {
+            "name": "Jill Halfpenny",
+            "role": "Mari Hoff"
+          },
+          {
+            "name": "Beverly Rudd",
+            "role": "Sadie"
+          },
+          {
+            "name": "Daniel Ryan",
+            "role": "Ray Say"
+          },
+          {
+            "name": "Adonis Siddique",
+            "role": "Billy"
+          },
+          {
+            "name": "Noel White",
+            "role": "Telephone Man"
+          }
+        ],
+        "description": "shows.json: the-rise-and-fall-of-little-voice-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "that-tap-dance-show-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Emma Butensky"
+          },
+          {
+            "name": "Warren Curtis"
+          },
+          {
+            "name": "Hudson James Esch"
+          },
+          {
+            "name": "Shelby Kaufman"
+          },
+          {
+            "name": "Mary Luyster"
+          },
+          {
+            "name": "Adante Power"
+          },
+          {
+            "name": "Tamii Sakurai"
+          }
+        ],
+        "description": "shows.json: that-tap-dance-show-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "bill-bailey-vaudevillean-off-west-end-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Bill Bailey",
+            "role": "Performer"
+          }
+        ],
+        "description": "shows.json: bill-bailey-vaudevillean-off-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mexodus-regional-2026",
+        "field": "cast",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Tré Frazier",
+            "role": "Henry"
+          },
+          {
+            "name": "Alan Mendez",
+            "role": "Carlos"
+          }
+        ],
+        "description": "shows.json: mexodus-regional-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-kings-ransom-off-west-end-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Charlie Cox",
+            "role": "Vince"
+          },
+          {
+            "name": "Tom Fletcher",
+            "role": "Charlie"
+          },
+          {
+            "name": "Matthew Flynn",
+            "role": "Mr Bluefield"
+          },
+          {
+            "name": "Blake Harrison",
+            "role": "Rusty"
+          },
+          {
+            "name": "Leo Patrick",
+            "role": "Jessie Lee"
+          },
+          {
+            "name": "Jenny Rainsford",
+            "role": "Rhonda / Jenny"
+          },
+          {
+            "name": "Christopher Short",
+            "role": "Elvis"
+          },
+          {
+            "name": "Cherrelle Skeete",
+            "role": "Mike"
+          },
+          {
+            "name": "Ronnie Yorke",
+            "role": "Red"
+          },
+          {
+            "name": "Ruby Barker",
+            "role": "Martha"
+          },
+          {
+            "name": "Eira Kay",
+            "role": "Martha"
+          },
+          {
+            "name": "Trixie Willis",
+            "role": "Martha"
+          }
+        ],
+        "description": "shows.json: the-kings-ransom-off-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "how-to-write-a-holiday-regional-2026",
+        "field": "cast",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Audrey Deubig",
+            "role": "Shelby"
+          },
+          {
+            "name": "Geoffrey Ulysses Geissinger",
+            "role": "Dax"
+          },
+          {
+            "name": "Katie Karel",
+            "role": "Cheryl"
+          },
+          {
+            "name": "Brian Mackey",
+            "role": "Andy"
+          },
+          {
+            "name": "James Newcomb",
+            "role": "Tad"
+          }
+        ],
+        "description": "shows.json: how-to-write-a-holiday-regional-2026.cast"
+      }
+    ]
+  },
+  "executedAt": "2026-12-17T16:41:32.235Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for sherlocks-last-tape-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for divine-beyond-the-flamingos-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-rise-and-fall-of-little-voice-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for that-tap-dance-show-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for bill-bailey-vaudevillean-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for mexodus-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-kings-ransom-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for how-to-write-a-holiday-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

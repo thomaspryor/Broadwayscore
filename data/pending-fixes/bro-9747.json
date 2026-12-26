@@ -1,0 +1,222 @@
+{
+  "issueNumber": "bro-9747",
+  "planId": "a9290fd7-8ef2-4f89-b599-c9516d370e1e",
+  "status": "applied",
+  "createdAt": "2026-12-22T04:47:51.171Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add sourced directors to 9 regional tryout rows so the transfer director rule can settle their split title-only Broadway links",
+    "steps": [
+      "Add the regional production director (Chuck Smith), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the regional production director (Brianna Borger), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the regional production director (Iqbal Khan), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the regional production director (Lili-Anne Brown), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the regional production director (Scott Westerman), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the regional production director (Daryl D. Brooks), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the regional production director (Jeffrey Cass), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the regional production director (Tiffany Nichole Greene), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link.",
+      "Add the regional production director (Lauren Katz), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "joe-turners-come-and-gone-regional-2024",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Chuck Smith",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Chuck Smith), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "camelot-regional-2022",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Brianna Borger",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Brianna Borger), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "art-royal-bath-regional-2024",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Iqbal Khan",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Iqbal Khan), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "school-girls-or-the-african-mean-girls-play-regional-2021",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Lili-Anne Brown",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Lili-Anne Brown), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-regional-2025",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Scott Westerman",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Scott Westerman), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "damn-yankees-regional-2026",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Daryl D. Brooks",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Daryl D. Brooks), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-rocky-horror-show-regional-2025",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Jeffrey Cass",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Jeffrey Cass), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ohio-state-murders-regional-2021",
+        "field": "creativeTeam",
+        "oldValue": null,
+        "newValue": [
+          {
+            "name": "Tiffany Nichole Greene",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Tiffany Nichole Greene), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "its-a-wonderful-life-a-live-radio-play-regional-2025",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Joe Landry",
+            "role": "Playwright",
+            "_source": "serp-verified-llm"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Joe Landry",
+            "role": "Playwright",
+            "_source": "serp-verified-llm"
+          },
+          {
+            "name": "Lauren Katz",
+            "role": "Director",
+            "_source": "web-verified-bro-9747"
+          }
+        ],
+        "description": "Add the regional production director (Lauren Katz), read off the production page/review, so the transfer director rule can settle the old title-only Broadway link."
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T04:59:22.160Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for joe-turners-come-and-gone-regional-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for camelot-regional-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for art-royal-bath-regional-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for school-girls-or-the-african-mean-girls-play-regional-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for death-of-a-salesman-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for damn-yankees-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-rocky-horror-show-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for ohio-state-murders-regional-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for its-a-wonderful-life-a-live-radio-play-regional-2025"
+    }
+  ],
+  "executedIn": "ci"
+}

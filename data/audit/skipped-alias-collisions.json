@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-12-16T22:22:05.570Z",
+  "skipped": [
+    {
+      "outletId": "metrolondon",
+      "collisions": [
+        {
+          "key": "metrolondon",
+          "outletIds": [
+            "metro-uk",
+            "metrolondon"
+          ]
+        }
+      ]
+    },
+    {
+      "outletId": "sunday-time",
+      "collisions": [
+        {
+          "key": "sundaytime ~ sundaytimes",
+          "outletIds": [
+            "sunday-time",
+            "sunday-times"
+          ]
+        }
+      ]
+    },
+    {
+      "outletId": "jewishchronicle",
+      "collisions": [
+        {
+          "key": "jewishchronicle",
+          "outletIds": [
+            "jewishchronicle",
+            "the-jewish-chronicle"
+          ]
+        }
+      ]
+    }
+  ]
+}

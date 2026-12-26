@@ -1,0 +1,42 @@
+{
+  "issueNumber": "bro-9589-c",
+  "planId": "1fc02295-0a60-43d8-bfa7-3188bf35f620",
+  "status": "applied",
+  "createdAt": "2026-12-19T20:52:10.890Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Register The Brooklyn Rail so its Mano A Mano review can be ingested (BRO-9589).",
+    "steps": [
+      "outlet-registry-add"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "outlet-registry-add",
+        "outletId": "brooklyn-rail",
+        "displayName": "The Brooklyn Rail",
+        "tier": 3,
+        "aliases": [
+          "brooklyn-rail",
+          "brooklyn rail",
+          "the brooklyn rail",
+          "brooklynrail"
+        ],
+        "reason": "BRO-9589: The Brooklyn Rail (arts and culture monthly) published a review of Mano A Mano (La MaMa, Feb 2026); outlet was missing from the registry so ingest refused the URL. Tier 3 general critic outlet."
+      }
+    ]
+  },
+  "executedAt": "2026-12-19T21:04:59.032Z",
+  "results": [
+    {
+      "action": "outlet-registry-add",
+      "ok": true,
+      "changed": true,
+      "msg": "brooklyn-rail: registered as tier 3, no domain"
+    }
+  ],
+  "executedIn": "ci"
+}

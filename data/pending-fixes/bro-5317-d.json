@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-5317-d",
+  "planId": "7b249010-020b-4797-9bb5-f9b5998d696f",
+  "status": "applied",
+  "createdAt": "2026-11-30T10:57:42.202Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Replace CMS handles with the published critic bylines for The Glass Menagerie and Singin in the Rain.",
+    "steps": [
+      "Published byline: https://playsinternational.org.uk/the-glass-menagerie-dundee-rep/",
+      "Published review sign-off: https://musicaltheatrereview.com/singin-in-the-rain-royal-exchange-theatre-manchester/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-glass-menagerie-dundee-rep-regional-2025/plays-international--unknown.json",
+        "field": "criticName",
+        "oldValue": "Ri-admin",
+        "newValue": "Mark Brown",
+        "description": "Published byline: https://playsinternational.org.uk/the-glass-menagerie-dundee-rep/"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "singin-in-the-rain-royal-exchange-regional-2025/musical-theatre-review--unknown.json",
+        "field": "criticName",
+        "oldValue": "Admin",
+        "newValue": "Hazel Davis",
+        "description": "Published review sign-off: https://musicaltheatrereview.com/singin-in-the-rain-royal-exchange-theatre-manchester/"
+      }
+    ]
+  },
+  "executedAt": "2026-11-30T11:57:22.496Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-glass-menagerie-dundee-rep-regional-2025/plays-international--unknown.json criticName: \"Ri-admin\" -> \"Mark Brown\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "singin-in-the-rain-royal-exchange-regional-2025/musical-theatre-review--unknown.json criticName: \"Admin\" -> \"Hazel Davis\""
+    }
+  ],
+  "executedIn": "ci"
+}

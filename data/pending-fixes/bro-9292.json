@@ -1,0 +1,79 @@
+{
+  "issueNumber": "bro-9292",
+  "planId": "f102a223-a5e0-4359-bb84-ca3368d95086",
+  "status": "applied",
+  "createdAt": "2026-12-17T03:01:47.833Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Record the confirmed Schmigadoon Broadway closing date and its source in the commercial notes.",
+    "steps": [
+      "commercial.json: schmigadoon.notes",
+      "commercial.json: schmigadoon.sources"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "schmigadoon",
+        "field": "notes",
+        "oldValue": "New musical at the Nederlander, opened Apr 20, 2026. Capitalized for up to $15M; Broadway Journal (May 2026) reported it running at a loss.",
+        "newValue": "New musical at the Nederlander, opened Apr 20, 2026. Capitalized for up to $15M; Broadway Journal (May 2026) reported it running at a loss. Broadway.com reported on Dec 8, 2026 that the production will close June 13, 2027, after its final extension.",
+        "description": "commercial.json: schmigadoon.notes"
+      },
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "schmigadoon",
+        "field": "sources",
+        "oldValue": [
+          {
+            "type": "trade",
+            "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+            "date": "2026-05-06"
+          },
+          {
+            "type": "trade",
+            "url": "https://deadline.com/2026/05/schmigadoon-broadway-closing-date-1236885280/",
+            "date": null
+          }
+        ],
+        "newValue": [
+          {
+            "type": "trade",
+            "url": "https://www.broadwayjournal.com/p/broadways-missing-mojo",
+            "date": "2026-05-06"
+          },
+          {
+            "type": "trade",
+            "url": "https://deadline.com/2026/05/schmigadoon-broadway-closing-date-1236885280/",
+            "date": null
+          },
+          {
+            "type": "trade",
+            "url": "https://www.broadway.com/buzz/208078/tony-winning-musical-schmigadoon-sets-broadway-closing-date/",
+            "date": "2026-12-08"
+          }
+        ],
+        "description": "commercial.json: schmigadoon.sources"
+      }
+    ]
+  },
+  "executedAt": "2026-12-17T04:03:47.649Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: notes updated for schmigadoon"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: sources updated for schmigadoon"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,52 @@
+{
+  "issueNumber": "bro-8622-4",
+  "planId": "c1aaa973-e796-40d9-a723-9349989694f3",
+  "status": "applied",
+  "createdAt": "2026-12-05T01:19:46.003Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8622: hamlet-off-broadway-2027 is a Shakespeare classic, set isRevival true like every other Hamlet entry; jack-and-the-beanstalk-off-west-end-2027 is Theatre Royal Stratford East's annual pantomime (new script each year), set revivalVerifiedNot true",
+    "steps": [
+      "shows.json: hamlet-off-broadway-2027.isRevival",
+      "shows.json: jack-and-the-beanstalk-off-west-end-2027.revivalVerifiedNot"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hamlet-off-broadway-2027",
+        "field": "isRevival",
+        "oldValue": false,
+        "newValue": true,
+        "description": "shows.json: hamlet-off-broadway-2027.isRevival"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jack-and-the-beanstalk-off-west-end-2027",
+        "field": "revivalVerifiedNot",
+        "oldValue": null,
+        "newValue": true,
+        "description": "shows.json: jack-and-the-beanstalk-off-west-end-2027.revivalVerifiedNot"
+      }
+    ]
+  },
+  "executedAt": "2026-12-05T01:30:02.822Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for hamlet-off-broadway-2027 (tags: [\"revival\"])"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: revivalVerifiedNot updated for jack-and-the-beanstalk-off-west-end-2027"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,78 @@
+{
+  "issueNumber": "bro-9499",
+  "planId": "d2d42336-db5a-4594-ab69-188b2dac41fb",
+  "status": "partial",
+  "createdAt": "2026-12-20T11:01:36.284Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Deduplicate Guardian and Independent critic review records",
+    "steps": [
+      "Same dated Guardian review and matching text; retain the outlet URL record as primary.",
+      "Correct Theatre Record spelling to the Guardian byline.",
+      "Independent aggregator excerpt is the same critic and 2/5 review as the outlet record.",
+      "Correct aggregator spelling to the Independent byline."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-in-winter-west-end-2011/guardian--michael-biliington.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "guardian--michael-billington.json",
+        "description": "Same dated Guardian review and matching text; retain the outlet URL record as primary."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-in-winter-west-end-2011/guardian--michael-biliington.json",
+        "field": "criticName",
+        "oldValue": "Michael Biliington",
+        "newValue": "Michael Billington",
+        "description": "Correct Theatre Record spelling to the Guardian byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "one-day-the-musical-west-end-2026/independent--alice-savile.json",
+        "field": "duplicateOf",
+        "oldValue": null,
+        "newValue": "independent--alice-saville.json",
+        "description": "Independent aggregator excerpt is the same critic and 2/5 review as the outlet record."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "one-day-the-musical-west-end-2026/independent--alice-savile.json",
+        "field": "criticName",
+        "oldValue": "Alice Savile",
+        "newValue": "Alice Saville",
+        "description": "Correct aggregator spelling to the Independent byline."
+      }
+    ]
+  },
+  "executedAt": "2026-12-20T12:14:22.176Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "Review file not found: the-lion-in-winter-west-end-2011/guardian--michael-biliington.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "Review file not found: the-lion-in-winter-west-end-2011/guardian--michael-biliington.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "one-day-the-musical-west-end-2026/independent--alice-savile.json duplicateOf: null -> \"independent--alice-saville.json\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "one-day-the-musical-west-end-2026/independent--alice-savile.json criticName: \"Alice Savile\" -> \"Alice Saville\""
+    }
+  ],
+  "executedIn": "ci"
+}

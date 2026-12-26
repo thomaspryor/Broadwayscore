@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-8593-c",
+  "planId": "34b47f7d-5243-41a6-b3c2-65c381d4e264",
+  "status": "applied",
+  "createdAt": "2026-12-01T21:06:14.373Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8593 batch 1: flag 25 unscored aggregator-url files as non-reviews. Each holds a ticket seller, venue what's-on or event-listing page submitted through the reader form before the ingest guards existed (text read per file: booking info, synopsis, marketing quotes; no critic, no review). None carries a score, so no score changes. (part 3 of 3)",
+    "steps": [
+      "Human reason; the manual prefix stops the classifier re-stamping it.",
+      "the-whoopi-monologues-off-broadway-2026/tickpick--tickpick.json: isNonReview. Read the stored text: it is a ticket reseller listing for one performance on tickpick.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-whoopi-monologues-off-broadway-2026/tickpick--tickpick.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): ticket reseller listing for one performance on tickpick.com, no review text (BRO-8593)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-whoopi-monologues-off-broadway-2026/tickpick--tickpick.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-whoopi-monologues-off-broadway-2026/tickpick--tickpick.json: isNonReview. Read the stored text: it is a ticket reseller listing for one performance on tickpick.com, no critic and no review. Submitted via the reader form before the BRO-2712/BRO-4185 ingest guards; today's writer refuses this url. Never scored."
+      }
+    ]
+  },
+  "executedAt": "2026-12-01T22:07:39.236Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-whoopi-monologues-off-broadway-2026/tickpick--tickpick.json isNonReviewReason: null -> \"manual (not a review): ticket reseller listing for one performance on tickpick.com, no review text (BRO-8593)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-whoopi-monologues-off-broadway-2026/tickpick--tickpick.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

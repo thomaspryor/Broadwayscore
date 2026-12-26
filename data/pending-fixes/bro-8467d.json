@@ -1,0 +1,372 @@
+{
+  "issueNumber": "bro-8467d",
+  "planId": "55ced8f1-c3e0-4712-89ee-cc0e3bb2888b",
+  "status": "applied",
+  "createdAt": "2026-11-29T04:53:03.944Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8467: date regional reviews from the single date in their own text (batch d)",
+    "steps": [
+      "assassins-regional-2023/splash-magazines--jessica-mordacq.json: publishDate",
+      "beautiful-the-carole-king-musical-regional-2025/chicagotribune--emily-mcclanathan.json: publishDate",
+      "beautiful-the-carole-king-musical-regional-2025/picksinsix--kaitlyn-linsner.json: publishDate",
+      "beautiful-the-carole-king-musical-regional-2025/splash-magazines--suzanne-magnuson.json: publishDate",
+      "beehive-the-60s-musical-regional-2024/wttw--hedy-weiss.json: publishDate",
+      "beyond-the-garden-gate-regional-2024/chicago-theatre-review--alina-c-hevia.json: publishDate",
+      "big-river-regional-2023/wttw--hedy-weiss.json: publishDate",
+      "bill-w-and-dr-bob-regional-2024/chicagotribune--chris-jones.json: publishDate",
+      "bill-w-and-dr-bob-regional-2024/splash-magazines--debra-davy.json: publishDate",
+      "billy-elliot-the-musical-regional-2024/picksinsix--ed-tracy.json: publishDate",
+      "billy-elliot-the-musical-regional-2024/splash-magazines--suzanne-magnuson.json: publishDate",
+      "billy-elliot-the-musical-regional-2024/wttw--hedy-weiss.json: publishDate",
+      "birthday-candles-regional-2023/wttw--hedy-weiss.json: publishDate",
+      "black-sunday-regional-2024/chicagotribune--chris-jones.json: publishDate",
+      "blues-for-an-alabama-sky-regional-2023/thefourthwalsh--katy-walsh.json: publishDate",
+      "cabaret-regional-2023/wttw--hedy-weiss.json: publishDate",
+      "carousel-regional-2024/splash-magazines--jennifer-lunz.json: publishDate",
+      "cats-regional-2025/chicagotribune--chris-jones.json: publishDate",
+      "cats-regional-2025/picksinsix--kaitlyn-linsner.json: publishDate",
+      "cats-regional-2025/splash-magazines--suzanne-magnuson.json: publishDate",
+      "charlie-and-the-chocolate-factory-regional-2023/splash-magazines--suzanne-magnuson.json: publishDate",
+      "cinderella-regional-2023/splash-magazines--suzanne-magnuson.json: publishDate",
+      "cullud-wattah-regional-2022/wttw--hedy-weiss.json: publishDate",
+      "cyrano-regional-2026/san-diego-jewish-world--sandi-masori.json: publishDate",
+      "describe-the-night-regional-2023/wttw--hedy-weiss.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "assassins-regional-2023/splash-magazines--jessica-mordacq.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-21",
+        "description": "assassins-regional-2023/splash-magazines--jessica-mordacq.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beautiful-the-carole-king-musical-regional-2025/chicagotribune--emily-mcclanathan.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-08",
+        "description": "beautiful-the-carole-king-musical-regional-2025/chicagotribune--emily-mcclanathan.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beautiful-the-carole-king-musical-regional-2025/picksinsix--kaitlyn-linsner.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-12",
+        "description": "beautiful-the-carole-king-musical-regional-2025/picksinsix--kaitlyn-linsner.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beautiful-the-carole-king-musical-regional-2025/splash-magazines--suzanne-magnuson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-02-07",
+        "description": "beautiful-the-carole-king-musical-regional-2025/splash-magazines--suzanne-magnuson.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beehive-the-60s-musical-regional-2024/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-06-28",
+        "description": "beehive-the-60s-musical-regional-2024/wttw--hedy-weiss.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beyond-the-garden-gate-regional-2024/chicago-theatre-review--alina-c-hevia.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-04-12",
+        "description": "beyond-the-garden-gate-regional-2024/chicago-theatre-review--alina-c-hevia.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "big-river-regional-2023/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-05-05",
+        "description": "big-river-regional-2023/wttw--hedy-weiss.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bill-w-and-dr-bob-regional-2024/chicagotribune--chris-jones.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-15",
+        "description": "bill-w-and-dr-bob-regional-2024/chicagotribune--chris-jones.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bill-w-and-dr-bob-regional-2024/splash-magazines--debra-davy.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-12",
+        "description": "bill-w-and-dr-bob-regional-2024/splash-magazines--debra-davy.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "billy-elliot-the-musical-regional-2024/picksinsix--ed-tracy.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-18",
+        "description": "billy-elliot-the-musical-regional-2024/picksinsix--ed-tracy.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "billy-elliot-the-musical-regional-2024/splash-magazines--suzanne-magnuson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-02-17",
+        "description": "billy-elliot-the-musical-regional-2024/splash-magazines--suzanne-magnuson.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "billy-elliot-the-musical-regional-2024/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-03-18",
+        "description": "billy-elliot-the-musical-regional-2024/wttw--hedy-weiss.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "birthday-candles-regional-2023/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-21",
+        "description": "birthday-candles-regional-2023/wttw--hedy-weiss.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "black-sunday-regional-2024/chicagotribune--chris-jones.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-05-16",
+        "description": "black-sunday-regional-2024/chicagotribune--chris-jones.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "blues-for-an-alabama-sky-regional-2023/thefourthwalsh--katy-walsh.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-09-25",
+        "description": "blues-for-an-alabama-sky-regional-2023/thefourthwalsh--katy-walsh.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cabaret-regional-2023/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-01-25",
+        "description": "cabaret-regional-2023/wttw--hedy-weiss.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "carousel-regional-2024/splash-magazines--jennifer-lunz.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2024-08-15",
+        "description": "carousel-regional-2024/splash-magazines--jennifer-lunz.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-regional-2025/chicagotribune--chris-jones.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-15",
+        "description": "cats-regional-2025/chicagotribune--chris-jones.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-regional-2025/picksinsix--kaitlyn-linsner.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-12",
+        "description": "cats-regional-2025/picksinsix--kaitlyn-linsner.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cats-regional-2025/splash-magazines--suzanne-magnuson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2025-05-11",
+        "description": "cats-regional-2025/splash-magazines--suzanne-magnuson.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "charlie-and-the-chocolate-factory-regional-2023/splash-magazines--suzanne-magnuson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-19",
+        "description": "charlie-and-the-chocolate-factory-regional-2023/splash-magazines--suzanne-magnuson.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cinderella-regional-2023/splash-magazines--suzanne-magnuson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-11-18",
+        "description": "cinderella-regional-2023/splash-magazines--suzanne-magnuson.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cullud-wattah-regional-2022/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2022-06-23",
+        "description": "cullud-wattah-regional-2022/wttw--hedy-weiss.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cyrano-regional-2026/san-diego-jewish-world--sandi-masori.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-07-30",
+        "description": "cyrano-regional-2026/san-diego-jewish-world--sandi-masori.json: publishDate"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "describe-the-night-regional-2023/wttw--hedy-weiss.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2023-03-14",
+        "description": "describe-the-night-regional-2023/wttw--hedy-weiss.json: publishDate"
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T05:10:09.621Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "assassins-regional-2023/splash-magazines--jessica-mordacq.json publishDate: null -> \"2023-11-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beautiful-the-carole-king-musical-regional-2025/chicagotribune--emily-mcclanathan.json publishDate: null -> \"2025-02-08\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beautiful-the-carole-king-musical-regional-2025/picksinsix--kaitlyn-linsner.json publishDate: null -> \"2025-02-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beautiful-the-carole-king-musical-regional-2025/splash-magazines--suzanne-magnuson.json publishDate: null -> \"2025-02-07\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beehive-the-60s-musical-regional-2024/wttw--hedy-weiss.json publishDate: null -> \"2024-06-28\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beyond-the-garden-gate-regional-2024/chicago-theatre-review--alina-c-hevia.json publishDate: null -> \"2024-04-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "big-river-regional-2023/wttw--hedy-weiss.json publishDate: null -> \"2023-05-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-w-and-dr-bob-regional-2024/chicagotribune--chris-jones.json publishDate: null -> \"2024-03-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bill-w-and-dr-bob-regional-2024/splash-magazines--debra-davy.json publishDate: null -> \"2024-03-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "billy-elliot-the-musical-regional-2024/picksinsix--ed-tracy.json publishDate: null -> \"2024-02-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "billy-elliot-the-musical-regional-2024/splash-magazines--suzanne-magnuson.json publishDate: null -> \"2024-02-17\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "billy-elliot-the-musical-regional-2024/wttw--hedy-weiss.json publishDate: null -> \"2024-03-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "birthday-candles-regional-2023/wttw--hedy-weiss.json publishDate: null -> \"2023-09-21\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "black-sunday-regional-2024/chicagotribune--chris-jones.json publishDate: null -> \"2024-05-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blues-for-an-alabama-sky-regional-2023/thefourthwalsh--katy-walsh.json publishDate: null -> \"2023-09-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cabaret-regional-2023/wttw--hedy-weiss.json publishDate: null -> \"2023-01-25\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "carousel-regional-2024/splash-magazines--jennifer-lunz.json publishDate: null -> \"2024-08-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-regional-2025/chicagotribune--chris-jones.json publishDate: null -> \"2025-05-15\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-regional-2025/picksinsix--kaitlyn-linsner.json publishDate: null -> \"2025-05-12\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cats-regional-2025/splash-magazines--suzanne-magnuson.json publishDate: null -> \"2025-05-11\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "charlie-and-the-chocolate-factory-regional-2023/splash-magazines--suzanne-magnuson.json publishDate: null -> \"2023-11-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cinderella-regional-2023/splash-magazines--suzanne-magnuson.json publishDate: null -> \"2023-11-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cullud-wattah-regional-2022/wttw--hedy-weiss.json publishDate: null -> \"2022-06-23\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cyrano-regional-2026/san-diego-jewish-world--sandi-masori.json publishDate: null -> \"2026-07-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "describe-the-night-regional-2023/wttw--hedy-weiss.json publishDate: null -> \"2023-03-14\""
+    }
+  ],
+  "executedIn": "ci"
+}

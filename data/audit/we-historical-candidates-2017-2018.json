@@ -1,0 +1,6030 @@
+{
+  "generatedAt": "2026-12-24T21:35:34.571Z",
+  "season": "2017-2018",
+  "sources": [
+    "wos-listing",
+    "wos-review",
+    "olivier-2018",
+    "olivier-2019",
+    "diary-ratings"
+  ],
+  "counts": {
+    "listings": 173,
+    "promotable": 15,
+    "notPromotable": {
+      "already in shows.json": 9,
+      "non-theatre genre": 65,
+      "no review signal": 19,
+      "run of 1 days < 14": 8,
+      "run of 0 days < 14": 26,
+      "run of 3 days < 14": 7,
+      "run of 2 days < 14": 11,
+      "run of 5 days < 14": 2,
+      "run of 11 days < 14": 3,
+      "run of 4 days < 14": 1,
+      "run of 9 days < 14": 1,
+      "run of 10 days < 14": 2,
+      "run of 12 days < 14": 1,
+      "run of 7 days < 14": 2,
+      "run of 8 days < 14": 1
+    },
+    "unlistedReviews": 199
+  },
+  "candidates": [
+    {
+      "title": "Hamilton",
+      "venue": "Victoria Palace Theatre",
+      "previewsStartDate": "2017-12-06",
+      "openingDate": "2017-12-21",
+      "openingDateSource": "whatsonstage",
+      "closingDate": null,
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review",
+        "olivier-2018",
+        "audience-8447"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/hamilton_96247/",
+        "wosReview": "https://www.whatsonstage.com/news/review-hamilton-victoria-palace-theatre_45423/"
+      },
+      "inShowsJson": "hamilton-west-end-2021",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: hamilton-west-end-2021"
+      }
+    },
+    {
+      "title": "One Hand Tied Behind Us",
+      "venue": "Old Vic Theatre",
+      "previewsStartDate": "2018-03-11",
+      "openingDate": "2018-03-11",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-03-11",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/one-hand-tied-behind-us_161125/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Ballet Black – The Suit/A Dream Within A Midsummer Night’s Dream",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-03-15",
+      "openingDate": "2018-03-15",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-03-17",
+      "genres": [
+        "dance"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ballet-black-the-suit-a-dream-within-a-midsummer-nights-dream_160209/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: dance"
+      }
+    },
+    {
+      "title": "The Mousetrap Theatre Project’s 21st-Anniversary Gala",
+      "venue": "Prince of Wales Theatre",
+      "previewsStartDate": "2018-03-18",
+      "openingDate": "2018-03-18",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-03-18",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-mousetrap-theatre-projects-21st-anniversary-gala_160478/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Broadcast – NT: Julius Caesar",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-03-22",
+      "openingDate": "2018-03-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-03-22",
+      "genres": [
+        "film"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/broadcast-nt-julius-caesar_160943/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: film"
+      }
+    },
+    {
+      "title": "Cathy",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-03-27",
+      "openingDate": "2018-03-27",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-14",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/cathy_162543/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "All or Nothing – The Mod Musical",
+      "venue": "The Ambassadors Theatre",
+      "previewsStartDate": "2018-03-28",
+      "openingDate": "2018-03-28",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-12",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/all-or-nothing-the-mod-musical_160334/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Thames Tales",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-03-29",
+      "openingDate": "2018-03-29",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-03-30",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/thames-tales_162563/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 1 days < 14"
+      }
+    },
+    {
+      "title": "Songs for Jeremy",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-04-08",
+      "openingDate": "2018-04-08",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-08",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/songs-for-jeremy_162547/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "[Blank]",
+      "venue": "Orange Tree Theatre",
+      "previewsStartDate": "2018-04-08",
+      "openingDate": "2018-04-08",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-08",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/blank_163769/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Remote",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-04-11",
+      "openingDate": "2018-04-11",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-14",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/remote_162572/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 3 days < 14"
+      }
+    },
+    {
+      "title": "There is a War",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-04-12",
+      "openingDate": "2018-04-12",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-14",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/there-is-a-war_162530/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "The Encounter",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-04-14",
+      "openingDate": "2018-04-14",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-05",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-encounter_160257/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "The Feeling",
+      "venue": "Apollo Theatre",
+      "previewsStartDate": "2018-04-15",
+      "openingDate": "2018-04-15",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-15",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-feeling_162468/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Half Breed",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-04-16",
+      "openingDate": "2018-04-16",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-21",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/half-breed_162592/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 5 days < 14"
+      }
+    },
+    {
+      "title": "Mother’s Ruin – A Cabaret about Gin",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-04-17",
+      "openingDate": "2018-04-17",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-21",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mothers-ruin-a-cabaret-about-gin_162136/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Frankie Vah",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-04-17",
+      "openingDate": "2018-04-17",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-05",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/frankie-vah_164625/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Tina – The Tina Turner Musical",
+      "venue": "Aldwych Theatre",
+      "previewsStartDate": "2018-03-21",
+      "openingDate": "2018-04-17",
+      "openingDateSource": "whatsonstage",
+      "closingDate": "2025-09-13",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "audience-2621"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/tina-the-tina-turner-musical_145295/"
+      },
+      "inShowsJson": "tina-the-tina-turner-musical-west-end-2018",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: tina-the-tina-turner-musical-west-end-2018"
+      }
+    },
+    {
+      "title": "Cirque Berserk",
+      "venue": "The Harold Pinter Theatre",
+      "previewsStartDate": "2018-04-19",
+      "openingDate": "2018-04-19",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-07",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/cirque-berserk_161676/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Daniel Cook",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-04-23",
+      "openingDate": "2018-04-23",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-25",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/daniel-cook_162663/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "Adam Kay – This is Going to Hurt",
+      "venue": "Duchess Theatre",
+      "previewsStartDate": "2018-04-23",
+      "openingDate": "2018-04-23",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-23",
+      "genres": [
+        "comedy"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/adam-kay-this-is-going-to-hurt_166144/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "One Green Bottle",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-04-27",
+      "openingDate": "2018-04-27",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-19",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/one-green-bottle_161674/",
+        "wosReview": "https://www.whatsonstage.com/news/review-one-green-bottle-soho-theatre_46444/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Phoenix Jazz Night",
+      "venue": "Phoenix Theatre",
+      "previewsStartDate": "2018-04-28",
+      "openingDate": "2018-04-28",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-25",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/phoenix-jazz-night_162523/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Mexrrissey",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-04-29",
+      "openingDate": "2018-04-29",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-29",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mexrrissey_161008/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Trial of Richard III",
+      "venue": "Novello Theatre",
+      "previewsStartDate": "2018-04-29",
+      "openingDate": "2018-04-29",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-04-29",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/trial-of-richard-iii_164811/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Describe the Night",
+      "venue": "Hampstead Theatre",
+      "previewsStartDate": "2018-04-30",
+      "openingDate": "2018-04-30",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-09",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/describe-the-night_160335/",
+        "wosReview": "https://www.whatsonstage.com/news/review-describe-the-night-hampstead-theatre_46530/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Prelude",
+      "venue": "Arts Theatre",
+      "previewsStartDate": "2018-05-04",
+      "openingDate": "2018-05-04",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-04",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/prelude_162498/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Clive Rowe – My Favourite Sings",
+      "venue": "Orange Tree Theatre",
+      "previewsStartDate": "2018-05-06",
+      "openingDate": "2018-05-06",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-06",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/clive-rowe-my-favourite-sings_163724/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Rattle Snake",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-05-08",
+      "openingDate": "2018-05-08",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-19",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/rattle-snake_165550/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 11 days < 14"
+      }
+    },
+    {
+      "title": "Uncensored: Banned and Censored Plays",
+      "venue": "Theatre Royal Haymarket",
+      "previewsStartDate": "2018-05-10",
+      "openingDate": "2018-05-10",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-10",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/uncensored-banned-and-censored-plays_163768/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Hot Gay Time Machine",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-05-11",
+      "openingDate": "2018-05-11",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-07",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/hot-gay-time-machine_166409/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Bicentenary Variety Night Fundraiser",
+      "venue": "Old Vic Theatre",
+      "previewsStartDate": "2018-05-12",
+      "openingDate": "2018-05-12",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-12",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/bicentenary-variety-night-fundraiser_162946/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "3Women",
+      "venue": "Trafalgar Theatre",
+      "previewsStartDate": "2018-05-15",
+      "openingDate": "2018-05-15",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-09",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/3women_162506/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Mindgame",
+      "venue": "The Ambassadors Theatre",
+      "previewsStartDate": "2018-05-15",
+      "openingDate": "2018-05-15",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-02",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/mindgame_166375/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Suicide",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-05-17",
+      "openingDate": "2018-05-17",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-18",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/suicide_163180/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 1 days < 14"
+      }
+    },
+    {
+      "title": "Life and Fate",
+      "venue": "Theatre Royal Haymarket",
+      "previewsStartDate": "2018-05-17",
+      "openingDate": "2018-05-17",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-17",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/life-and-fate_163743/",
+        "wosReview": "https://www.whatsonstage.com/news/review-life-and-fate-theatre-royal-haymarket_46515/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Consent",
+      "venue": "The Harold Pinter Theatre",
+      "previewsStartDate": "2018-05-18",
+      "openingDate": "2018-05-18",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-11",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/consent_161883/",
+        "wosReview": "https://www.whatsonstage.com/news/review-consent-harold-pinter-theatre_46697/"
+      },
+      "inShowsJson": "consent-west-end-2018",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: consent-west-end-2018"
+      }
+    },
+    {
+      "title": "Killer Joe",
+      "venue": "Trafalgar Theatre",
+      "previewsStartDate": "2018-05-18",
+      "openingDate": "2018-05-18",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-18",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/killer-joe_163072/"
+      },
+      "inShowsJson": "killer-joe-west-end-2018",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: killer-joe-west-end-2018"
+      }
+    },
+    {
+      "title": "John Edward",
+      "venue": "Apollo Victoria Theatre",
+      "previewsStartDate": "2018-05-20",
+      "openingDate": "2018-05-20",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-20",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/john-edward_160161/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Austin Powers – with Live Orchestra",
+      "venue": "Theatre Royal Drury Lane",
+      "previewsStartDate": "2018-05-20",
+      "openingDate": "2018-05-20",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-20",
+      "genres": [
+        "film"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/austin-powers-with-live-orchestra_162315/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: film"
+      }
+    },
+    {
+      "title": "Comedy Gala – Ex Appeal",
+      "venue": "Lyric Theatre",
+      "previewsStartDate": "2018-05-21",
+      "openingDate": "2018-05-21",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-21",
+      "genres": [
+        "comedy"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/comedy-gala-ex-appeal_162920/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Man Hours",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-21",
+      "openingDate": "2018-05-21",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-21",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/man-hours_165997/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Writers’ Group: North",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-21",
+      "openingDate": "2018-05-21",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-25",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/writers-group-north_166031/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 4 days < 14"
+      }
+    },
+    {
+      "title": "Translations",
+      "venue": "Olivier Theatre",
+      "previewsStartDate": "2018-05-22",
+      "openingDate": "2018-05-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-11",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/translations_160338/",
+        "wosReview": "https://www.whatsonstage.com/news/review-translations-national-theatre_46713/"
+      },
+      "inShowsJson": "translations-west-end-2018",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: translations-west-end-2018"
+      }
+    },
+    {
+      "title": "Sugar Baby",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-05-22",
+      "openingDate": "2018-05-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-02",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/sugar-baby_165544/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 11 days < 14"
+      }
+    },
+    {
+      "title": "Paper Tiger",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-22",
+      "openingDate": "2018-05-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-22",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/paper-tiger_165955/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Cheer Up Slug",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-22",
+      "openingDate": "2018-05-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-22",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/cheer-up-slug_165992/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Confidence",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-05-23",
+      "openingDate": "2018-05-23",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-16",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/confidence_162534/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Gaz Coombes",
+      "venue": "The London Palladium",
+      "previewsStartDate": "2018-05-23",
+      "openingDate": "2018-05-23",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-23",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/gaz-coombes_162959/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Bones",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-23",
+      "openingDate": "2018-05-23",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-23",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/bones_165932/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Braids",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-23",
+      "openingDate": "2018-05-23",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-23",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/braids_165984/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Blueberry Toast",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-05-24",
+      "openingDate": "2018-05-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-30",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/blueberry-toast_162522/",
+        "wosReview": "https://www.whatsonstage.com/news/review-blueberry-toast-soho-theatre_46693/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Son of Rambow",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-05-24",
+      "openingDate": "2018-05-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-02",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/son-of-rambow_165334/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 9 days < 14"
+      }
+    },
+    {
+      "title": "Island People",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-24",
+      "openingDate": "2018-05-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-24",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/island-people_166001/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "The Strange Death of John Doe",
+      "venue": "Hampstead Theatre",
+      "previewsStartDate": "2018-05-25",
+      "openingDate": "2018-05-25",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-30",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-strange-death-of-john-doe_160340/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Harsh Noise Wall",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-25",
+      "openingDate": "2018-05-25",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-25",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/harsh-noise-wall_165982/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Dear Pig",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-25",
+      "openingDate": "2018-05-25",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-25",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/dear-pig_166036/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "The Jay Rayner Quartet",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-05-25",
+      "openingDate": "2018-05-25",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-25",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-jay-rayner-quartet_166400/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Retracing Our Footsteps",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-30",
+      "openingDate": "2018-05-30",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-01",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/retracing-our-footsteps_165988/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "A Touch of Brightness",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-30",
+      "openingDate": "2018-05-30",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-30",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-touch-of-brightness_166022/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Borderline",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-05-31",
+      "openingDate": "2018-05-31",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-05-31",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/borderline_165961/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Blood",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-06-01",
+      "openingDate": "2018-06-01",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-01",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/blood_166029/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "An Evening with Margaret Atwood",
+      "venue": "Theatre Royal Drury Lane",
+      "previewsStartDate": "2018-06-03",
+      "openingDate": "2018-06-03",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-03",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/an-evening-with-margaret-atwood_160698/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "The Prime of Miss Jean Brodie",
+      "venue": "Donmar Warehouse",
+      "previewsStartDate": "2018-06-04",
+      "openingDate": "2018-06-04",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-28",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-prime-of-miss-jean-brodie_162577/",
+        "wosReview": "https://www.whatsonstage.com/news/review-the-prime-of-miss-jean-brodie-donmar-warehouse_46836/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Qu4rter",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-06-05",
+      "openingDate": "2018-06-05",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-05",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/qu4rter_167746/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Pressure",
+      "venue": "The Ambassadors Theatre",
+      "previewsStartDate": "2018-06-06",
+      "openingDate": "2018-06-06",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-01",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "olivier-2019"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/pressure_163809/"
+      },
+      "inShowsJson": "pressure-west-end-2018",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: pressure-west-end-2018"
+      }
+    },
+    {
+      "title": "Elaine Delmar – A Century of 100 Songs",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-06-07",
+      "openingDate": "2018-06-07",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-07",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/elaine-delmar-a-century-of-100-songs_168686/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Heathers the Musical",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-06-09",
+      "openingDate": "2018-06-09",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-04",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "audience-158"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/heathers-the-musical_164428/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: audience-158"
+      }
+    },
+    {
+      "title": "Acis and Galatea",
+      "venue": "London Coliseum",
+      "previewsStartDate": "2018-06-09",
+      "openingDate": "2018-06-09",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-16",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/acis-and-galatea_165888/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "Allegri Quartet",
+      "venue": "Orange Tree Theatre",
+      "previewsStartDate": "2018-06-10",
+      "openingDate": "2018-06-10",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-10",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/allegri-quartet_167753/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Pinky Promise",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-06-10",
+      "openingDate": "2018-06-10",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-10",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/pinky-promise_168777/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Lonely Planet",
+      "venue": "Trafalgar Theatre",
+      "previewsStartDate": "2018-06-12",
+      "openingDate": "2018-06-12",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-07",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/lonely-planet_165010/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Rhiannon Faith Company – Smack That",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-06-12",
+      "openingDate": "2018-06-12",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-16",
+      "genres": [
+        "dance"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/rhiannon-faith-company-smack-that_166553/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: dance"
+      }
+    },
+    {
+      "title": "Notes from the Field",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-06-13",
+      "openingDate": "2018-06-13",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-23",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/notes-from-the-field_160914/",
+        "wosReview": "https://www.whatsonstage.com/news/review-notes-from-the-field-royal-court_46871/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 10 days < 14"
+      }
+    },
+    {
+      "title": "Imperium: The Cicero Plays, Part II Dictator",
+      "venue": "Gielgud Theatre",
+      "previewsStartDate": "2018-06-14",
+      "openingDate": "2018-06-14",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-08",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/imperium-the-cicero-plays-part-ii-dictator_161898/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Imperium: The Cicero Plays, Part I Conspirator",
+      "venue": "Gielgud Theatre",
+      "previewsStartDate": "2018-06-14",
+      "openingDate": "2018-06-14",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-08",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/imperium-the-cicero-plays-part-i-conspirator_161899/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Lady Eats Apple",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-06-14",
+      "openingDate": "2018-06-14",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-16",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/lady-eats-apple_168865/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "The Jungle",
+      "venue": "Playhouse Theatre",
+      "previewsStartDate": "2018-06-16",
+      "openingDate": "2018-06-16",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-11-03",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-jungle_161818/",
+        "wosReview": "https://www.whatsonstage.com/news/review-the-jungle-playhouse-theatre_47048/"
+      },
+      "inShowsJson": "the-jungle-west-end-2018",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: the-jungle-west-end-2018"
+      }
+    },
+    {
+      "title": "Jamaica, Farewell",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-06-16",
+      "openingDate": "2018-06-16",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-16",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/jamaica-farewell_168708/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Courting Drama",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-06-17",
+      "openingDate": "2018-06-17",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-17",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/courting-drama_168788/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Sea Wall",
+      "venue": "Old Vic Theatre",
+      "previewsStartDate": "2018-06-18",
+      "openingDate": "2018-06-18",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-30",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/sea-wall_167763/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 12 days < 14"
+      }
+    },
+    {
+      "title": "Daisy Pulls it Off",
+      "venue": "Charing Cross Theatre",
+      "previewsStartDate": "2018-06-19",
+      "openingDate": "2018-06-19",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-30",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/daisy-pulls-it-off_167192/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 11 days < 14"
+      }
+    },
+    {
+      "title": "The Town Hall Affair",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-06-21",
+      "openingDate": "2018-06-21",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-24",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-town-hall-affair_170075/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 3 days < 14"
+      }
+    },
+    {
+      "title": "Genesis Inc.",
+      "venue": "Hampstead Theatre",
+      "previewsStartDate": "2018-06-22",
+      "openingDate": "2018-06-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-28",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/genesis-inc_160337/",
+        "wosReview": "https://www.whatsonstage.com/news/review-genesis-inc-hampstead-theatre_46980/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "From Swing to Soul",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-06-22",
+      "openingDate": "2018-06-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-22",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/from-swing-to-soul_168537/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Sticky",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-06-22",
+      "openingDate": "2018-06-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-14",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/sticky_168817/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Infinite Joy",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-06-23",
+      "openingDate": "2018-06-23",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-14",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/infinite-joy_168808/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Under the Arches",
+      "venue": "Charing Cross Theatre",
+      "previewsStartDate": "2018-06-24",
+      "openingDate": "2018-06-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-24",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/under-the-arches_167245/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "June Whitfield",
+      "venue": "Orange Tree Theatre",
+      "previewsStartDate": "2018-06-24",
+      "openingDate": "2018-06-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-24",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/june-whitfield_169168/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Gilberto Gil",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-06-25",
+      "openingDate": "2018-06-25",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-25",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/gilberto-gil_162703/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "The Greatest Wealth – In Celebration of the NHS",
+      "venue": "Old Vic Theatre",
+      "previewsStartDate": "2018-06-25",
+      "openingDate": "2018-06-25",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-29",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-greatest-wealth-in-celebration-of-the-nhs_167213/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Thrill Me: The Leopold & Loeb Story",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-06-25",
+      "openingDate": "2018-06-25",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-30",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/thrill-me-the-leopold-loeb-story_170112/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 5 days < 14"
+      }
+    },
+    {
+      "title": "Taylor Mac – A 24-Decade History of Popular Music: The First Act",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-06-28",
+      "openingDate": "2018-06-28",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-06-30",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/taylor-mac-a-24-decade-history-of-popular-music-the-first-act_160233/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "The Tiger Who Came to Tea",
+      "venue": "Piccadilly Theatre",
+      "previewsStartDate": "2018-06-28",
+      "openingDate": "2018-06-28",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-09",
+      "genres": [
+        "children"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-tiger-who-came-to-tea_163193/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: children"
+      }
+    },
+    {
+      "title": "For King and Country",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-06-28",
+      "openingDate": "2018-06-28",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-21",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/for-king-and-country_163474/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Knights of the Rose",
+      "venue": "Arts Theatre",
+      "previewsStartDate": "2018-06-29",
+      "openingDate": "2018-06-29",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-26",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/knights-of-the-rose_162371/",
+        "wosReview": "https://www.whatsonstage.com/news/review-knights-of-the-rose-arts-theatre_47054/"
+      },
+      "inShowsJson": "knights-of-the-rose-west-end-2018",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: knights-of-the-rose-west-end-2018"
+      }
+    },
+    {
+      "title": "Christopher Bliss – Writing Wrongs",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-07-03",
+      "openingDate": "2018-07-03",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-07",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/christopher-bliss-writing-wrongs_161965/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "It Happened in Key West",
+      "venue": "Charing Cross Theatre",
+      "previewsStartDate": "2018-07-04",
+      "openingDate": "2018-07-04",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-18",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/it-happened-in-key-west_166588/",
+        "wosReview": "https://www.whatsonstage.com/news/review-it-happened-in-key-west-charing-cross-theatre_47089/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "The One",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-07-05",
+      "openingDate": "2018-07-05",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-25",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-one_161678/",
+        "wosReview": "https://www.whatsonstage.com/news/review-the-one-soho-theatre_47083/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Andersson Dance – Scottish Ensemble – Goldberg Variations – ternary patterns for insomnia",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-07-05",
+      "openingDate": "2018-07-05",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-07",
+      "genres": [
+        "dance"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/andersson-dance-scottish-ensemble-goldberg-variations-ternary-patterns-for-insomnia_167975/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: dance"
+      }
+    },
+    {
+      "title": "The Glenn Miller Story",
+      "venue": "London Coliseum",
+      "previewsStartDate": "2018-07-06",
+      "openingDate": "2018-07-06",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-18",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-glenn-miller-story_164916/"
+      },
+      "inShowsJson": "the-glenn-miller-story-west-end-2018",
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "already in shows.json: the-glenn-miller-story-west-end-2018"
+      }
+    },
+    {
+      "title": "Hot Gay Time Machine",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-06",
+      "openingDate": "2018-07-06",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-07",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/hot-gay-time-machine_170140/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Love is Only Love",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-08",
+      "openingDate": "2018-07-08",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-08",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/love-is-only-love_170130/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Alkaline",
+      "venue": "Park Theatre",
+      "previewsStartDate": "2018-07-10",
+      "openingDate": "2018-07-10",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-04",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/alkaline_164147/",
+        "wosReview": "https://www.whatsonstage.com/news/review-alkaline-park-theatre_47120/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Allelujah!",
+      "venue": "Bridge Theatre",
+      "previewsStartDate": "2018-07-11",
+      "openingDate": "2018-07-11",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-28",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/allelujah_160479/",
+        "wosReview": "https://www.whatsonstage.com/news/review-allelujah-bridge-theatre_47151/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "End of the Pier",
+      "venue": "Park Theatre",
+      "previewsStartDate": "2018-07-11",
+      "openingDate": "2018-07-11",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-11",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/end-of-the-pier_164141/",
+        "wosReview": "https://www.whatsonstage.com/news/review-end-of-the-pier-park-theatre_47129/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Pigspurt’s Daughter",
+      "venue": "Hampstead Theatre",
+      "previewsStartDate": "2018-07-11",
+      "openingDate": "2018-07-11",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-14",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/pigspurts-daughter_171078/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 3 days < 14"
+      }
+    },
+    {
+      "title": "Two for the Seesaw",
+      "venue": "Trafalgar Theatre",
+      "previewsStartDate": "2018-07-12",
+      "openingDate": "2018-07-12",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-04",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/two-for-the-seesaw_166819/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Katie Johnstone",
+      "venue": "Orange Tree Theatre",
+      "previewsStartDate": "2018-07-13",
+      "openingDate": "2018-07-13",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-20",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/katie-johnstone_164152/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 7 days < 14"
+      }
+    },
+    {
+      "title": "Precious Little Talent",
+      "venue": "Orange Tree Theatre",
+      "previewsStartDate": "2018-07-13",
+      "openingDate": "2018-07-13",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-21",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/precious-little-talent_164155/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 8 days < 14"
+      }
+    },
+    {
+      "title": "Tieta, The Trial",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-07-13",
+      "openingDate": "2018-07-13",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-13",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/tieta-the-trial_167932/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "In the Night Time (Before the Sun Rises)",
+      "venue": "Orange Tree Theatre",
+      "previewsStartDate": "2018-07-14",
+      "openingDate": "2018-07-14",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-21",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/in-the-night-time-before-the-sun-rises_164160/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 7 days < 14"
+      }
+    },
+    {
+      "title": "The O’Jays",
+      "venue": "Theatre Royal Drury Lane",
+      "previewsStartDate": "2018-07-15",
+      "openingDate": "2018-07-15",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-15",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-ojays_161746/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Che Malambo",
+      "venue": "Peacock Theatre",
+      "previewsStartDate": "2018-07-18",
+      "openingDate": "2018-07-18",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-22",
+      "genres": [
+        "dance"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/che-malambo_166753/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: dance"
+      }
+    },
+    {
+      "title": "Xuanzang’s Pilgrimage",
+      "venue": "Peacock Theatre",
+      "previewsStartDate": "2018-07-20",
+      "openingDate": "2018-07-20",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-22",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/xuanzangs-pilgrimage_166728/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "The 43 Club",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-20",
+      "openingDate": "2018-07-20",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-20",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-43-club_171219/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "The Prophetic Visions of Bethany Lewis",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-21",
+      "openingDate": "2018-07-21",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-22",
+      "genres": [
+        "puppetry"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-prophetic-visions-of-bethany-lewis_171236/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 1 days < 14"
+      }
+    },
+    {
+      "title": "Glittery Clittery: A Consensual Party – The Furies present Fringe Wives Club",
+      "venue": "Bush Theatre",
+      "previewsStartDate": "2018-07-22",
+      "openingDate": "2018-07-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-22",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/glittery-clittery-a-consensual-party-the-furies-present-fringe-wives-club_171148/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Flo & Joan – Alive on Stage",
+      "venue": "Bush Theatre",
+      "previewsStartDate": "2018-07-22",
+      "openingDate": "2018-07-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-22",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/flo-joan-alive-on-stage_171160/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Mess",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-24",
+      "openingDate": "2018-07-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-24",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mess_168879/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "The Rape of Lucretia",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-07-24",
+      "openingDate": "2018-07-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-04",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-rape-of-lucretia_170040/",
+        "wosReview": "https://www.whatsonstage.com/news/review-the-rape-of-lucretia-arcola-theatre_47241/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "Hoard",
+      "venue": "Bush Theatre",
+      "previewsStartDate": "2018-07-24",
+      "openingDate": "2018-07-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-25",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/hoard_171198/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 1 days < 14"
+      }
+    },
+    {
+      "title": "Diamond",
+      "venue": "Bush Theatre",
+      "previewsStartDate": "2018-07-24",
+      "openingDate": "2018-07-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-25",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/diamond_171205/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 1 days < 14"
+      }
+    },
+    {
+      "title": "89 Nights – An Original Musical",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-25",
+      "openingDate": "2018-07-25",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-25",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/89-nights-an-original-musical_171995/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Recitals",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-07-26",
+      "openingDate": "2018-07-26",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-26",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/recitals_170076/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Loki and Cassie – A Love Story",
+      "venue": "Almeida Theatre",
+      "previewsStartDate": "2018-07-26",
+      "openingDate": "2018-07-26",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-28",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/loki-and-cassie-a-love-story_170966/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "Cacophony",
+      "venue": "Almeida Theatre",
+      "previewsStartDate": "2018-07-26",
+      "openingDate": "2018-07-26",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-28",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/cacophony_170975/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "World in Progress",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-26",
+      "openingDate": "2018-07-26",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-26",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/world-in-progress_171981/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "The Girls from Oz – Because,Because,Because,Because,Because",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-27",
+      "openingDate": "2018-07-27",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-27",
+      "genres": [
+        "cabaret"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-girls-from-oz-becausebecausebecausebecausebecause_171978/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: cabaret"
+      }
+    },
+    {
+      "title": "Monstrous Tales",
+      "venue": "Old Vic Theatre",
+      "previewsStartDate": "2018-07-28",
+      "openingDate": "2018-07-28",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-28",
+      "genres": [
+        "children"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/monstrous-tales_171951/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: children"
+      }
+    },
+    {
+      "title": "Lucky Stiff",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-28",
+      "openingDate": "2018-07-28",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-28",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/lucky-stiff_171974/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "The Trail to Oregon",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-07-28",
+      "openingDate": "2018-07-28",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-29",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-trail-to-oregon_171991/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 1 days < 14"
+      }
+    },
+    {
+      "title": "Steve Earle and the Dukes",
+      "venue": "Barbican Centre",
+      "previewsStartDate": "2018-07-29",
+      "openingDate": "2018-07-29",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-29",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/steve-earle-and-the-dukes_161391/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Swing Sister Swing",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-07-29",
+      "openingDate": "2018-07-29",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-07-29",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/swing-sister-swing_170061/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "The Boatswain’s Mate",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-07-30",
+      "openingDate": "2018-07-30",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-01",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-boatswains-mate_170054/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "Broken Wings",
+      "venue": "Theatre Royal Haymarket",
+      "previewsStartDate": "2018-08-01",
+      "openingDate": "2018-08-01",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-04",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/broken-wings_164361/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 3 days < 14"
+      }
+    },
+    {
+      "title": "Opera Mouse",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-01",
+      "openingDate": "2018-08-01",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-01",
+      "genres": [
+        "children"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/opera-mouse_170068/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: children"
+      }
+    },
+    {
+      "title": "Jazz Cat",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-01",
+      "openingDate": "2018-08-01",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-01",
+      "genres": [
+        "children"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/jazz-cat_170079/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: children"
+      }
+    },
+    {
+      "title": "Broken Dreams",
+      "venue": "Royal Court Theatre",
+      "previewsStartDate": "2018-08-01",
+      "openingDate": "2018-08-01",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-11",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/broken-dreams_170365/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 10 days < 14"
+      }
+    },
+    {
+      "title": "Aristocrats",
+      "venue": "Donmar Warehouse",
+      "previewsStartDate": "2018-08-02",
+      "openingDate": "2018-08-02",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-22",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/aristocrats_165116/",
+        "wosReview": "https://www.whatsonstage.com/news/review-aristocrats-donmar-warehouse_47346/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Teenage Bodies",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-02",
+      "openingDate": "2018-08-02",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-02",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/teenage-bodies_170044/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Rita & L’Heure Espagnole",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-03",
+      "openingDate": "2018-08-03",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-05",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/rita-lheure-espagnole_170053/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "A Fantastic Bohemian – The Tales of Hoffman Revisited",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-04",
+      "openingDate": "2018-08-04",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-12",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-fantastic-bohemian-the-tales-of-hoffman-revisited_170062/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "There But For the Grace of God (go I)",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-08-06",
+      "openingDate": "2018-08-06",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-08",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/there-but-for-the-grace-of-god-go-i_171443/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "Spiral",
+      "venue": "Park Theatre",
+      "previewsStartDate": "2018-08-07",
+      "openingDate": "2018-08-07",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-01",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/spiral_164149/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "The Prometheus Revolution",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-07",
+      "openingDate": "2018-08-07",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-10",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-prometheus-revolution_170078/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "The Star Seekers",
+      "venue": "Dorfman Theatre",
+      "previewsStartDate": "2018-08-08",
+      "openingDate": "2018-08-08",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-01",
+      "genres": [
+        "children"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-star-seekers_162540/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: children"
+      }
+    },
+    {
+      "title": "Silk Road (How to buy drugs online)",
+      "venue": "Trafalgar Theatre",
+      "previewsStartDate": "2018-08-08",
+      "openingDate": "2018-08-08",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-01",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/silk-road-how-to-buy-drugs-online_169918/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Greek",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-08",
+      "openingDate": "2018-08-08",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-18",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/greek_170072/",
+        "wosReview": "https://www.whatsonstage.com/news/review-greek-arcola-theatre_47397/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "A Little Princess",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-08-09",
+      "openingDate": "2018-08-09",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-11",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-little-princess_167343/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "Lucia di Lammermoor",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-09",
+      "openingDate": "2018-08-09",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-11",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/lucia-di-lammermoor_170036/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "Zelda: A Post-Modern Musical",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-08-09",
+      "openingDate": "2018-08-09",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-11",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/zelda-a-post-modern-musical_171900/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "Onegin and Tatiana",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-13",
+      "openingDate": "2018-08-13",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-14",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/onegin-and-tatiana_170071/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Gangsta Granny",
+      "venue": "The Harold Pinter Theatre",
+      "previewsStartDate": "2018-08-14",
+      "openingDate": "2018-08-14",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-26",
+      "genres": [
+        "children"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/gangsta-granny_165874/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: children"
+      }
+    },
+    {
+      "title": "With Child",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-08-14",
+      "openingDate": "2018-08-14",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-15",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/with-child_172667/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 1 days < 14"
+      }
+    },
+    {
+      "title": "The Beautiful Game",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-08-15",
+      "openingDate": "2018-08-15",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-18",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-beautiful-game_167367/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 3 days < 14"
+      }
+    },
+    {
+      "title": "The Rise and Fall of Little Voice",
+      "venue": "Park Theatre",
+      "previewsStartDate": "2018-08-16",
+      "openingDate": "2018-08-16",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-15",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-rise-and-fall-of-little-voice_164144/",
+        "wosReview": "https://www.whatsonstage.com/news/review-the-rise-and-fall-of-little-voice-park-theatre_47431/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "Quarter Life Crisis",
+      "venue": "Soho Theatre",
+      "previewsStartDate": "2018-08-16",
+      "openingDate": "2018-08-16",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-18",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/quarter-life-crisis_166856/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 2 days < 14"
+      }
+    },
+    {
+      "title": "Mosaic – Red Seed/Rain/Occo’s Eternal Act/Pied Piper of Chibok",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-16",
+      "openingDate": "2018-08-16",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-17",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/mosaic-red-seed-rain-occos-eternal-act-pied-piper-of-chibok_170041/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Mosaic – Between Constellations/Turandot Reimagined/1000 Songs",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-18",
+      "openingDate": "2018-08-18",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-19",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/inner-london-theatre/mosaic-between-constellations-turandot-reimagined-1000-songs_170126/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Big Girls Don’t Cry",
+      "venue": "Lyric Theatre",
+      "previewsStartDate": "2018-08-20",
+      "openingDate": "2018-08-20",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-20",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/big-girls-dont-cry_162926/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "Elephant Steps",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-20",
+      "openingDate": "2018-08-20",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-22",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/elephant-steps_170111/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "F Off",
+      "venue": "Criterion Theatre",
+      "previewsStartDate": "2018-08-20",
+      "openingDate": "2018-08-20",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-20",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/f-off_171015/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 0 days < 14"
+      }
+    },
+    {
+      "title": "Swan Lake",
+      "venue": "London Coliseum",
+      "previewsStartDate": "2018-08-22",
+      "openingDate": "2018-08-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-02",
+      "genres": [
+        "dance"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/swan-lake_162155/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: dance"
+      }
+    },
+    {
+      "title": "The Legend of Sleepy Hollow",
+      "venue": "The Other Palace",
+      "previewsStartDate": "2018-08-22",
+      "openingDate": "2018-08-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-25",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-legend-of-sleepy-hollow_167355/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 3 days < 14"
+      }
+    },
+    {
+      "title": "Carmen the Gypsy",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-22",
+      "openingDate": "2018-08-22",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-25",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/carmen-the-gypsy_170098/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 3 days < 14"
+      }
+    },
+    {
+      "title": "Xerse",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-24",
+      "openingDate": "2018-08-24",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-26",
+      "genres": [
+        "opera"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/xerse_170096/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: opera"
+      }
+    },
+    {
+      "title": "Matt Goss",
+      "venue": "The London Palladium",
+      "previewsStartDate": "2018-08-26",
+      "openingDate": "2018-08-26",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-08-26",
+      "genres": [
+        "event"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/matt-goss_167148/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "non-theatre genre: event"
+      }
+    },
+    {
+      "title": "The New Nigerians",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-29",
+      "openingDate": "2018-08-29",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-15",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-new-nigerians_171589/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "Six",
+      "venue": "Arts Theatre",
+      "previewsStartDate": "2018-08-30",
+      "openingDate": "2018-08-30",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-10-14",
+      "genres": [
+        "musical"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review",
+        "olivier-2019"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/six_164784/",
+        "wosReview": "https://www.whatsonstage.com/news/review-six-arts-theatre_47499/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review, olivier-2019"
+      }
+    },
+    {
+      "title": "The Humans",
+      "venue": "Hampstead Theatre",
+      "previewsStartDate": "2018-08-30",
+      "openingDate": "2018-08-30",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-10-13",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [
+        "wos-review"
+      ],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-humans_171077/",
+        "wosReview": "https://www.whatsonstage.com/news/review-the-humans-hampstead-theatre_47538/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": true,
+        "persistent": true,
+        "reason": "signals: wos-review"
+      }
+    },
+    {
+      "title": "The Plague",
+      "venue": "Arcola",
+      "previewsStartDate": "2018-08-30",
+      "openingDate": "2018-08-30",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-29",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-plague_171586/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": false,
+        "reason": "no review signal (WOS review, Olivier nomination, diary ratings)"
+      }
+    },
+    {
+      "title": "They Sailed Away",
+      "venue": "Southwark Playhouse Borough",
+      "previewsStartDate": "2018-08-31",
+      "openingDate": "2018-08-31",
+      "openingDateSource": "whatsonstage-first-performance",
+      "closingDate": "2018-09-01",
+      "genres": [
+        "play"
+      ],
+      "season": "2017-2018",
+      "signals": [],
+      "sourceUrls": {
+        "wos": "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/they-sailed-away_172213/"
+      },
+      "inShowsJson": null,
+      "decision": {
+        "promotable": false,
+        "persistent": true,
+        "reason": "run of 1 days < 14"
+      }
+    }
+  ],
+  "unlistedReviews": [
+    {
+      "title": "Love's Labour's Lost",
+      "venue": "Sam Wanamaker Playhouse",
+      "date": "2018-08-30",
+      "url": "https://www.whatsonstage.com/news/review-loves-labours-lost-sam-wanamaker-playhouse_47484/",
+      "rating": 2,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Pericles",
+      "venue": "National Theatre",
+      "date": "2018-08-27",
+      "url": "https://www.whatsonstage.com/news/review-pericles-national-theatre_47466/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "La Maladie de la Mort",
+      "venue": "Lyceum Theatre",
+      "date": "2018-08-17",
+      "url": "https://www.whatsonstage.com/news/review-la-maladie-de-la-mort-lyceum-theatre_47414/",
+      "rating": 4,
+      "market": []
+    },
+    {
+      "title": "Little Shop of Horrors",
+      "venue": "Regent's Park Open Air Theatre",
+      "date": "2018-08-11",
+      "url": "https://www.whatsonstage.com/news/review-little-shop-of-horrors-regents-park-open-air-theatre_47359/",
+      "rating": 5,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Horrible Histories: Barmy Britain – Part Four",
+      "venue": "Apollo Theatre",
+      "date": "2018-08-08",
+      "url": "https://www.whatsonstage.com/news/review-horrible-histories-barmy-britain-part-four-apollo-theatre_47328/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Bring It On",
+      "venue": "Southwark Playhouse",
+      "date": "2018-08-08",
+      "url": "https://www.whatsonstage.com/news/review-bring-it-on-southwark-playhouse_47322/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Lies",
+      "venue": "Almeida Theatre",
+      "date": "2018-08-03",
+      "url": "https://www.whatsonstage.com/news/review-lies-almeida-theatre_47275/",
+      "rating": 3,
+      "market": [
+        98
+      ]
+    },
+    {
+      "title": "The Importance of Being Earnest",
+      "venue": "Vaudeville Theatre",
+      "date": "2018-08-03",
+      "url": "https://www.whatsonstage.com/news/review-the-importance-of-being-earnest-vaudeville-theatre_47273/",
+      "rating": 5,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Home, I'm Darling",
+      "venue": "National Theatre",
+      "date": "2018-08-01",
+      "url": "https://www.whatsonstage.com/news/review-home-im-darling-national-theatre_47251/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "King Lear",
+      "venue": "Duke of York's Theatre",
+      "date": "2018-07-27",
+      "url": "https://www.whatsonstage.com/news/review-king-lear-duke-of-yorks-theatre_47216/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Exit the King",
+      "venue": "National Theatre",
+      "date": "2018-07-26",
+      "url": "https://www.whatsonstage.com/news/review-exit-the-king-national-theatre_47208/",
+      "rating": 2,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Spamilton",
+      "venue": "Menier Chocolate Factory",
+      "date": "2018-07-25",
+      "url": "https://www.whatsonstage.com/news/review-spamilton-menier-chocolate-factory_47193/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Pity",
+      "venue": "Royal Court",
+      "date": "2018-07-20",
+      "url": "https://www.whatsonstage.com/news/review-pity-royal-court_47166/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "A Monster Calls",
+      "venue": "Old Vic Theatre",
+      "date": "2018-07-18",
+      "url": "https://www.whatsonstage.com/news/review-a-monster-calls-old-vic-theatre_47141/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Barry Humphries' Weimar Cabaret",
+      "venue": "Barbican Theatre",
+      "date": "2018-07-13",
+      "url": "https://www.whatsonstage.com/news/review-barry-humphries-weimar-cabaret-barbican-theatre_47097/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Lehman Trilogy",
+      "venue": "National Theatre",
+      "date": "2018-07-13",
+      "url": "https://www.whatsonstage.com/news/review-the-lehman-trilogy-national-theatre_47099/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "As You Like It",
+      "venue": "Regent's Park Open Air Theatre",
+      "date": "2018-07-12",
+      "url": "https://www.whatsonstage.com/news/review-as-you-like-it-regents-park-open-air-theatre_47091/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Flesh and Bone",
+      "venue": "Soho Theatre",
+      "date": "2018-07-05",
+      "url": "https://www.whatsonstage.com/news/review-flesh-and-bone-soho-theatre_47039/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "For King and Country",
+      "venue": "Southwark Playhouse",
+      "date": "2018-07-04",
+      "url": "https://www.whatsonstage.com/news/review-for-king-and-country-southwark-playhouse_47030/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The King and I",
+      "venue": "London Palladium",
+      "date": "2018-07-04",
+      "url": "https://www.whatsonstage.com/news/review-the-king-and-i-london-palladium_47022/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Spun",
+      "venue": "Arcola Theatre",
+      "date": "2018-07-03",
+      "url": "https://www.whatsonstage.com/news/review-spun-arcola-theatre_47010/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Jellyfish",
+      "venue": "Bush Theatre",
+      "date": "2018-07-02",
+      "url": "https://www.whatsonstage.com/news/review-jellyfish-bush-theatre_47007/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Imperium, Parts I and II",
+      "venue": "Gielgud Theatre",
+      "date": "2018-07-02",
+      "url": "https://www.whatsonstage.com/news/review-imperium-parts-i-and-ii-gielgud-theatre_47000/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Taylor Mac: A 24-Decade History of Popular Music: The First Act",
+      "venue": "Barbican",
+      "date": "2018-06-29",
+      "url": "https://www.whatsonstage.com/news/review-taylor-mac-a-24-decade-history-of-popular-music-the-first-act-barbican_46983/",
+      "rating": 5,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "One For Sorrow",
+      "venue": "Royal Court",
+      "date": "2018-06-28",
+      "url": "https://www.whatsonstage.com/news/review-one-for-sorrow-royal-court_46968/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Fun Home",
+      "venue": "Young Vic",
+      "date": "2018-06-27",
+      "url": "https://www.whatsonstage.com/news/review-fun-home-young-vic_46963/",
+      "rating": 5,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Turn of the Screw",
+      "venue": "Regent's Park Open Air Theatre",
+      "date": "2018-06-26",
+      "url": "https://www.whatsonstage.com/news/review-the-turn-of-the-screw-regents-park-open-air-theatre_46947/",
+      "rating": 5,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Shebeen",
+      "venue": "Theatre Royal Stratford East",
+      "date": "2018-06-25",
+      "url": "https://www.whatsonstage.com/news/review-shebeen-theatre-royal-stratford-east_46938/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Town Hall Affair",
+      "venue": "Barbican Theatre",
+      "date": "2018-06-22",
+      "url": "https://www.whatsonstage.com/news/review-the-town-hall-affair-barbican-theatre_46925/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "An Octoroon",
+      "venue": "National Theatre",
+      "date": "2018-06-15",
+      "url": "https://www.whatsonstage.com/news/review-an-octoroon-national-theatre_46866/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Secret Lives of Baba Segi's Wives",
+      "venue": "Arcola Theatre",
+      "date": "2018-06-13",
+      "url": "https://www.whatsonstage.com/news/review-the-secret-lives-of-baba-segis-wives-arcola-theatre_46838/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Monogamy",
+      "venue": "Park Theatre",
+      "date": "2018-06-12",
+      "url": "https://www.whatsonstage.com/news/review-monogamy-park-theatre_46825/",
+      "rating": 2,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Machinal",
+      "venue": "Almeida Theatre",
+      "date": "2018-06-12",
+      "url": "https://www.whatsonstage.com/news/review-machinal-almeida-theatre_46821/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Julie",
+      "venue": "National Theatre",
+      "date": "2018-06-08",
+      "url": "https://www.whatsonstage.com/news/review-julie-national-theatre_46791/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "My Name is Lucy Barton",
+      "venue": "Bridge Theatre",
+      "date": "2018-06-06",
+      "url": "https://www.whatsonstage.com/news/review-my-name-is-lucy-barton-bridge-theatre_46773/",
+      "rating": 5,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Utility",
+      "venue": "Orange Tree Theatre",
+      "date": "2018-06-06",
+      "url": "https://www.whatsonstage.com/news/review-utility-orange-tree-theatre_46762/",
+      "rating": 2,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Leave Taking",
+      "venue": "Bush Theatre",
+      "date": "2018-06-01",
+      "url": "https://www.whatsonstage.com/news/review-leave-taking-bush-theatre_46731/",
+      "rating": 5,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Fatherland",
+      "venue": "Lyric Hammersmith",
+      "date": "2018-06-01",
+      "url": "https://www.whatsonstage.com/news/review-fatherland-lyric-hammersmith_46728/",
+      "rating": 2,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Rink",
+      "venue": "Southwark Playhouse",
+      "date": "2018-05-30",
+      "url": "https://www.whatsonstage.com/news/review-the-rink-southwark-playhouse_46706/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Tartuffe",
+      "venue": "Theatre Royal Haymarket",
+      "date": "2018-05-30",
+      "url": "https://www.whatsonstage.com/news/review-tartuffe-theatre-royal-haymarket_46695/",
+      "rating": 2,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Daughter-In-Law",
+      "venue": "Arcola Theatre",
+      "date": "2018-05-30",
+      "url": "https://www.whatsonstage.com/news/review-the-daughter-in-law-arcola-theatre_46696/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Confidence",
+      "venue": "Southwark Playhouse",
+      "date": "2018-05-25",
+      "url": "https://www.whatsonstage.com/news/review-confidence-southwark-playhouse_46680/",
+      "rating": 2,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Peter Pan",
+      "venue": "Regent's Park Open Air Theatre",
+      "date": "2018-05-25",
+      "url": "https://www.whatsonstage.com/news/review-peter-pan-regents-park-open-air-theatre_46669/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Grönholm Method",
+      "venue": "Menier Chocolate Factory",
+      "date": "2018-05-23",
+      "url": "https://www.whatsonstage.com/news/review-the-gronholm-method-menier-chocolate-factory_46650/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Red",
+      "venue": "Wyndham's Theatre",
+      "date": "2018-05-15",
+      "url": "https://www.whatsonstage.com/news/review-red-wyndhams-theatre_46574/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Fall",
+      "venue": "Southwark Playhouse",
+      "date": "2018-05-14",
+      "url": "https://www.whatsonstage.com/news/review-the-fall-southwark-playhouse_46554/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Why is the Sky Blue?",
+      "venue": "Southwark Playhouse",
+      "date": "2018-05-11",
+      "url": "https://www.whatsonstage.com/news/review-why-is-the-sky-blue-southwark-playhouse_46537/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Nightfall",
+      "venue": "Bridge Theatre",
+      "date": "2018-05-08",
+      "url": "https://www.whatsonstage.com/news/review-nightfall-bridge-theatre_46511/",
+      "rating": 2,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Building the Wall",
+      "venue": "Park Theatre",
+      "date": "2018-05-08",
+      "url": "https://www.whatsonstage.com/news/review-building-the-wall-park-theatre_46502/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "An Ideal Husband",
+      "venue": "Vaudeville Theatre",
+      "date": "2018-05-04",
+      "url": "https://www.whatsonstage.com/news/review-an-ideal-husband-vaudeville-theatre_46488/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Mood Music",
+      "venue": "Old Vic Theatre",
+      "date": "2018-05-03",
+      "url": "https://www.whatsonstage.com/news/review-mood-music-old-vic-theatre_46472/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Not Talking",
+      "venue": "Arcola Theatre",
+      "date": "2018-05-02",
+      "url": "https://www.whatsonstage.com/news/review-not-talking-arcola-theatre_46465/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Chess",
+      "venue": "London Coliseum",
+      "date": "2018-05-01",
+      "url": "https://www.whatsonstage.com/news/review-chess-london-coliseum_46458/",
+      "rating": 4,
+      "market": [
+        98
+      ]
+    },
+    {
+      "title": "Nine Night",
+      "venue": "National Theatre",
+      "date": "2018-05-01",
+      "url": "https://www.whatsonstage.com/news/review-nine-night-national-theatre_46445/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Phlebotomist",
+      "venue": "Hampstead Theatre",
+      "date": "2018-04-26",
+      "url": "https://www.whatsonstage.com/news/review-the-phlebotomist-hampstead-theatre_46407/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Absolute Hell",
+      "venue": "National Theatre",
+      "date": "2018-04-26",
+      "url": "https://www.whatsonstage.com/news/review-absolute-hell-national-theatre_46403/",
+      "rating": 2,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Prudes",
+      "venue": "Royal Court",
+      "date": "2018-04-25",
+      "url": "https://www.whatsonstage.com/news/review-the-prudes-royal-court_46401/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "4.48 Psychosis",
+      "venue": "Lyric Hammersmith",
+      "date": "2018-04-25",
+      "url": "https://www.whatsonstage.com/news/review-4-48-psychosis-lyric-hammersmith_46395/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Writer",
+      "venue": "Almeida Theatre",
+      "date": "2018-04-24",
+      "url": "https://www.whatsonstage.com/news/review-the-writer-almeida-theatre_46388/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Strictly Ballroom",
+      "venue": "Piccadilly Theatre",
+      "date": "2018-04-24",
+      "url": "https://www.whatsonstage.com/news/review-strictly-ballroom-piccadilly-theatre_46386/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Mayfly",
+      "venue": "Orange Tree Theatre",
+      "date": "2018-04-24",
+      "url": "https://www.whatsonstage.com/news/review-mayfly-orange-tree-theatre_46382/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Bat Out of Hell",
+      "venue": "Dominion",
+      "date": "2018-04-20",
+      "url": "https://www.whatsonstage.com/news/review-bat-out-of-hell-dominion_46354/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Tina the Musical",
+      "venue": "Aldwych Theatre",
+      "date": "2018-04-17",
+      "url": "https://www.whatsonstage.com/news/review-tina-the-musical-aldwych-theatre_46330/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Instructions for Correct Assembly",
+      "venue": "Royal Court",
+      "date": "2018-04-15",
+      "url": "https://www.whatsonstage.com/news/review-instructions-for-correct-assembly-royal-court_46307/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Moderate Soprano",
+      "venue": "Duke of York's Theatre",
+      "date": "2018-04-12",
+      "url": "https://www.whatsonstage.com/news/review-the-moderate-soprano-duke-of-yorks-theatre_46287/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Chicago",
+      "venue": "Phoenix Theatre",
+      "date": "2018-04-12",
+      "url": "https://www.whatsonstage.com/news/review-chicago-phoenix-theatre_46281/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Quiz",
+      "venue": "Noël Coward Theatre",
+      "date": "2018-04-11",
+      "url": "https://www.whatsonstage.com/news/review-quiz-noel-coward-theatre_46268/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Pericles, Prince of Tyr",
+      "venue": "Barbican Centre",
+      "date": "2018-04-10",
+      "url": "https://www.whatsonstage.com/news/review-pericles-prince-of-tyr-barbican-centre_46262/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Way of the World",
+      "venue": "Donmar Warehouse",
+      "date": "2018-04-06",
+      "url": "https://www.whatsonstage.com/news/review-the-way-of-the-world-donmar-warehouse_46216/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Country Wife",
+      "venue": "Southwark Playhouse",
+      "date": "2018-04-05",
+      "url": "https://www.whatsonstage.com/news/review-the-country-wife-southwark-playhouse_46205/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Pressure",
+      "venue": "Park Theatre",
+      "date": "2018-04-04",
+      "url": "https://www.whatsonstage.com/news/review-pressure-park-theatre_46194/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Coraline",
+      "venue": "Barbican Theatre",
+      "date": "2018-03-30",
+      "url": "https://www.whatsonstage.com/news/review-coraline-barbican-theatre_46178/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Inheritance",
+      "venue": "Young Vic",
+      "date": "2018-03-29",
+      "url": "https://www.whatsonstage.com/news/review-the-inheritance-young-vic_46168/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Ruthless",
+      "venue": "Arts Theatre",
+      "date": "2018-03-28",
+      "url": "https://www.whatsonstage.com/news/review-ruthless-arts-theatre_46155/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Vincent River",
+      "venue": "Park Theatre",
+      "date": "2018-03-27",
+      "url": "https://www.whatsonstage.com/news/review-vincent-river-park-theatre_46144/",
+      "rating": 2,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Misty",
+      "venue": "Bush Theatre",
+      "date": "2018-03-22",
+      "url": "https://www.whatsonstage.com/news/review-misty-bush-theatre_46106/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Kiss of the Spider Woman",
+      "venue": "Menier Chocolate Factory",
+      "date": "2018-03-22",
+      "url": "https://www.whatsonstage.com/news/review-kiss-of-the-spider-woman-menier-chocolate-factory_46101/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Plough and the Stars",
+      "venue": "Lyric Hammersmith",
+      "date": "2018-03-21",
+      "url": "https://www.whatsonstage.com/news/review-the-plough-and-the-stars-lyric-hammersmith_46084/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Great Apes",
+      "venue": "Arcola Theatre",
+      "date": "2018-03-20",
+      "url": "https://www.whatsonstage.com/news/review-great-apes-arcola-theatre_46072/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Great Wave",
+      "venue": "National Theatre",
+      "date": "2018-03-20",
+      "url": "https://www.whatsonstage.com/news/review-the-great-wave-national-theatre_46073/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Caroline, Or Change",
+      "venue": "Hampstead Theatre",
+      "date": "2018-03-19",
+      "url": "https://www.whatsonstage.com/news/review-caroline-or-change-hampstead-theatre_46068/",
+      "rating": 5,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Vivaldi’s Four Seasons: A Reimagining",
+      "venue": "Sam Wanamaker Playhouse",
+      "date": "2018-03-19",
+      "url": "https://www.whatsonstage.com/news/review-vivaldis-four-seasons-a-reimagining-sam-wanamaker-playhouse_46059/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Acceptance",
+      "venue": "Hampstead Theatre",
+      "date": "2018-03-19",
+      "url": "https://www.whatsonstage.com/news/review-acceptance-hampstead-theatre_46058/",
+      "rating": 2,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "La traviata",
+      "venue": "London Coliseum",
+      "date": "2018-03-18",
+      "url": "https://www.whatsonstage.com/news/review-la-traviata-london-coliseum_46057/",
+      "rating": 2,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Old Fools",
+      "venue": "Southwark Playhouse",
+      "date": "2018-03-16",
+      "url": "https://www.whatsonstage.com/news/review-old-fools-southwark-playhouse_46047/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Humble Boy",
+      "venue": "Orange Tree Theatre",
+      "date": "2018-03-13",
+      "url": "https://www.whatsonstage.com/news/review-humble-boy-orange-tree-theatre_46015/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Summer and Smoke",
+      "venue": "Almeida Theatre",
+      "date": "2018-03-08",
+      "url": "https://www.whatsonstage.com/news/review-summer-and-smoke-almeida-theatre_45966/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Macbeth",
+      "venue": "National Theatre",
+      "date": "2018-03-07",
+      "url": "https://www.whatsonstage.com/news/review-macbeth-national-theatre_45965/",
+      "rating": 1,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Best Man",
+      "venue": "Playhouse Theatre",
+      "date": "2018-03-06",
+      "url": "https://www.whatsonstage.com/news/review-the-best-man-playhouse-theatre_45947/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "A Midsummer Night's Dream",
+      "venue": "London Coliseum",
+      "date": "2018-03-02",
+      "url": "https://www.whatsonstage.com/news/review-a-midsummer-nights-dream-london-coliseum_45928/",
+      "rating": 5,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Fanny and Alexander",
+      "venue": "Old Vic",
+      "date": "2018-03-01",
+      "url": "https://www.whatsonstage.com/news/review-fanny-and-alexander-old-vic_45919/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Pippin",
+      "venue": "Southwark Playhouse",
+      "date": "2018-03-01",
+      "url": "https://www.whatsonstage.com/news/review-pippin-southwark-playhouse_45911/",
+      "rating": 5,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Harold and Maude",
+      "venue": "Charing Cross Theatre",
+      "date": "2018-02-27",
+      "url": "https://www.whatsonstage.com/news/review-harold-and-maude-charing-cross-theatre_45889/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Frozen",
+      "venue": "Theatre Royal Haymarket",
+      "date": "2018-02-21",
+      "url": "https://www.whatsonstage.com/news/review-frozen-theatre-royal-haymarket_45834/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Napoleon Disrobed",
+      "venue": "Arcola Theatre",
+      "date": "2018-02-20",
+      "url": "https://www.whatsonstage.com/news/review-napoleon-disrobed-arcola-theatre_45825/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Angry",
+      "venue": "Southwark Playhouse",
+      "date": "2018-02-19",
+      "url": "https://www.whatsonstage.com/news/review-angry-southwark-playhouse_45816/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Girls & Boys",
+      "venue": "Royal Court",
+      "date": "2018-02-15",
+      "url": "https://www.whatsonstage.com/news/review-girls-boys-royal-court_45801/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Iolanthe",
+      "venue": "London Coliseum",
+      "date": "2018-02-14",
+      "url": "https://www.whatsonstage.com/news/review-iolanthe-london-coliseum_45785/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The York Realist",
+      "venue": "Donmar Warehouse",
+      "date": "2018-02-14",
+      "url": "https://www.whatsonstage.com/news/review-the-york-realist-donmar-warehouse_45782/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Pluto",
+      "venue": "Barbican",
+      "date": "2018-02-09",
+      "url": "https://www.whatsonstage.com/news/review-pluto-barbican_45751/",
+      "rating": 2,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "All Or Nothing: The Mod Musical",
+      "venue": "Arts Theatre",
+      "date": "2018-02-09",
+      "url": "https://www.whatsonstage.com/news/review-all-or-nothing-the-mod-musical-arts-theatre_45745/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Gundog",
+      "venue": "Royal Court",
+      "date": "2018-02-08",
+      "url": "https://www.whatsonstage.com/news/review-gundog-royal-court_45744/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Captive Queen",
+      "venue": "Sam Wanamaker Playhouse",
+      "date": "2018-02-08",
+      "url": "https://www.whatsonstage.com/news/review-the-captive-queen-sam-wanamaker-playhouse_45740/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Long Day's Journey Into Night",
+      "venue": "Wyndham's Theatre",
+      "date": "2018-02-07",
+      "url": "https://www.whatsonstage.com/news/review-long-days-journey-into-night-wyndhams-theatre_45729/",
+      "rating": 5,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Satyagraha",
+      "venue": "London Coliseum",
+      "date": "2018-02-02",
+      "url": "https://www.whatsonstage.com/news/review-satyagraha-london-coliseum_45697/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Dry Powder",
+      "venue": "Hampstead Theatre",
+      "date": "2018-02-02",
+      "url": "https://www.whatsonstage.com/news/review-dry-powder-hampstead-theatre_45690/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Eugenius!",
+      "venue": "Other Palace",
+      "date": "2018-02-01",
+      "url": "https://www.whatsonstage.com/news/review-eugenius-the-other-palace_45678/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Yous Two",
+      "venue": "Hampstead Theatre",
+      "date": "2018-02-01",
+      "url": "https://www.whatsonstage.com/news/review-yous-two-hampstead-theatre_45677/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "300 el x 50 el x 30 el",
+      "venue": "Barbican Centre",
+      "date": "2018-02-01",
+      "url": "https://www.whatsonstage.com/news/review-300-el-x-50-el-x-30-el-barbican-centre_45680/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Julius Caesar",
+      "venue": "Bridge Theatre",
+      "date": "2018-01-30",
+      "url": "https://www.whatsonstage.com/news/review-julius-caesar-bridge-theatre_45661/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Collective Rage: A Play in Five Betties",
+      "venue": "Southwark Playhouse",
+      "date": "2018-01-30",
+      "url": "https://www.whatsonstage.com/news/review-collective-rage-a-play-in-five-betties-southwark-playhouse_45654/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Rothschild & Sons",
+      "venue": "Park Theatre",
+      "date": "2018-01-30",
+      "url": "https://www.whatsonstage.com/news/review-rothschild-sons-park-theatre_45651/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Brothers Size",
+      "venue": "Young Vic",
+      "date": "2018-01-29",
+      "url": "https://www.whatsonstage.com/news/review-the-brothers-size-young-vic_45641/",
+      "rating": 5,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Mary Stuart",
+      "venue": "Duke of York's",
+      "date": "2018-01-26",
+      "url": "https://www.whatsonstage.com/news/review-mary-stuart-duke-of-yorks_45629/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Lady Windermere's Fan",
+      "venue": "Vaudeville Theatre",
+      "date": "2018-01-23",
+      "url": "https://www.whatsonstage.com/news/review-lady-windermeres-fan-vaudeville-theatre_45591/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The War Has Not Yet Started",
+      "venue": "Southwark Playhouse",
+      "date": "2018-01-22",
+      "url": "https://www.whatsonstage.com/news/review-the-war-has-not-yet-started-southwark-playhouse_45584/",
+      "rating": 2,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Birthday Party",
+      "venue": "Harold Pinter Theatre",
+      "date": "2018-01-18",
+      "url": "https://www.whatsonstage.com/news/review-the-birthday-party-harold-pinter-theatre_45565/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "All's Well That Ends Well",
+      "venue": "Sam Wanamaker Playhouse",
+      "date": "2018-01-18",
+      "url": "https://www.whatsonstage.com/news/review-alls-well-that-ends-well-sam-wanamaker-playhouse_45542/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Here and This and Now",
+      "venue": "Southwark Playhouse",
+      "date": "2018-01-13",
+      "url": "https://www.whatsonstage.com/news/review-the-here-and-this-and-now-southwark-playhouse_45521/",
+      "rating": 5,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Girl From the North Country",
+      "venue": "Noël Coward Theatre",
+      "date": "2018-01-12",
+      "url": "https://www.whatsonstage.com/news/review-girl-from-the-north-country-noel-coward-theatre_45507/",
+      "rating": 5,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Rita, Sue and Bob Too",
+      "venue": "Royal Court",
+      "date": "2018-01-12",
+      "url": "https://www.whatsonstage.com/news/review-rita-sue-and-bob-too-royal-court_45508/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "My Mum's A Tw*t",
+      "venue": "Royal Court",
+      "date": "2018-01-11",
+      "url": "https://www.whatsonstage.com/news/review-my-mums-a-twt-royal-court_45481/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "De Profundis",
+      "venue": "Vaudeville Theatre",
+      "date": "2018-01-10",
+      "url": "https://www.whatsonstage.com/news/review-de-profundis-vaudeville-theatre_45466/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Hanna",
+      "venue": "Arcola Theatre",
+      "date": "2018-01-09",
+      "url": "https://www.whatsonstage.com/news/review-hanna-arcola-theatre_45480/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Bananaman",
+      "venue": "Southwark Playhouse",
+      "date": "2018-01-05",
+      "url": "https://www.whatsonstage.com/news/review-bananaman-southwark-playhouse_45456/",
+      "rating": 2,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Wilde Creatures",
+      "venue": "Vaudeville Theatre",
+      "date": "2017-12-20",
+      "url": "https://www.whatsonstage.com/news/review-wilde-creatures-vaudeville-theatre_45411/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Matthew Bourne's Cinderella",
+      "venue": "Sadler's Wells",
+      "date": "2017-12-20",
+      "url": "https://www.whatsonstage.com/news/review-matthew-bournes-cinderella-sadlers-wells_45413/",
+      "rating": 5,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Jungle",
+      "venue": "Young Vic",
+      "date": "2017-12-18",
+      "url": "https://www.whatsonstage.com/news/review-the-jungle-young-vic_45395/",
+      "rating": 5,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Belleville",
+      "venue": "Donmar Warehouse",
+      "date": "2017-12-15",
+      "url": "https://www.whatsonstage.com/news/review-belleville-donmar-warehouse_45377/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Pinocchio",
+      "venue": "National Theatre",
+      "date": "2017-12-14",
+      "url": "https://www.whatsonstage.com/news/review-pinocchio-national-theatre_45374/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Dick Whittington",
+      "venue": "London Palladium",
+      "date": "2017-12-14",
+      "url": "https://www.whatsonstage.com/news/review-dick-whittington-london-palladium_45361/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Twilight Zone",
+      "venue": "Almeida Theatre",
+      "date": "2017-12-13",
+      "url": "https://www.whatsonstage.com/news/review-the-twilight-zone-almeida-theatre_45348/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Misalliance",
+      "venue": "Orange Tree Theatre",
+      "date": "2017-12-12",
+      "url": "https://www.whatsonstage.com/news/review-misalliance-orange-tree-theatre_45341/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Rapunzel",
+      "venue": "Theatre Royal Stratford East",
+      "date": "2017-12-12",
+      "url": "https://www.whatsonstage.com/news/review-rapunzel-theatre-royal-stratford-east_45339/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Daisy Pulls It Off",
+      "venue": "Park Theatre",
+      "date": "2017-12-11",
+      "url": "https://www.whatsonstage.com/news/review-daisy-pulls-it-off-park-theatre_45329/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Cell Mates",
+      "venue": "Hampstead Theatre",
+      "date": "2017-12-08",
+      "url": "https://www.whatsonstage.com/news/review-cell-mates-hampstead-theatre_45315/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "How to Win Against History",
+      "venue": "Young Vic",
+      "date": "2017-12-06",
+      "url": "https://www.whatsonstage.com/news/review-how-to-win-against-history-young-vic_45298/",
+      "rating": 2,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Barnum",
+      "venue": "Menier Chocolate Factory",
+      "date": "2017-12-06",
+      "url": "https://www.whatsonstage.com/news/review-barnum-menier-chocolate-factory_45300/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Dear Brutus",
+      "venue": "Southwark Playhouse",
+      "date": "2017-12-05",
+      "url": "https://www.whatsonstage.com/news/review-dear-brutus-southwark-playhouse_45288/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Woman in White",
+      "venue": "Charing Cross Theatre",
+      "date": "2017-12-05",
+      "url": "https://www.whatsonstage.com/news/review-the-woman-in-white-charing-cross-theatre_45283/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "La Soirée",
+      "venue": "Aldwych Theatre",
+      "date": "2017-12-04",
+      "url": "https://www.whatsonstage.com/news/review-la-soiree-aldwych-theatre_45268/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Goats",
+      "venue": "Royal Court",
+      "date": "2017-12-04",
+      "url": "https://www.whatsonstage.com/news/review-goats-royal-court_45267/",
+      "rating": 2,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "A Christmas Carol",
+      "venue": "Old Vic",
+      "date": "2017-11-30",
+      "url": "https://www.whatsonstage.com/news/review-a-christmas-carol-old-vic_45248/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Eugene Onegin",
+      "venue": "Arcola",
+      "date": "2017-11-30",
+      "url": "https://www.whatsonstage.com/news/review-eugene-onegin-arcola_45228/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Jack and the Beanstalk",
+      "venue": "Lyric Hammersmith",
+      "date": "2017-11-27",
+      "url": "https://www.whatsonstage.com/news/review-jack-and-the-beanstalk-lyric-hammersmith_45214/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Roller",
+      "venue": "Barbican Centre",
+      "date": "2017-11-27",
+      "url": "https://www.whatsonstage.com/news/review-roller-barbican-centre_45213/",
+      "rating": 2,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Secret Theatre",
+      "venue": "Sam Wanamaker Playhouse",
+      "date": "2017-11-23",
+      "url": "https://www.whatsonstage.com/news/review-the-secret-theatre-sam-wanamaker-playhouse_45196/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Bad Roads",
+      "venue": "Royal Court",
+      "date": "2017-11-22",
+      "url": "https://www.whatsonstage.com/news/review-bad-roads-royal-court_45190/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Everybody's Talking About Jamie",
+      "venue": "Apollo Theatre",
+      "date": "2017-11-22",
+      "url": "https://www.whatsonstage.com/news/review-everybodys-talking-about-jamie-apollo-theatre_45194/",
+      "rating": 5,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "#Hashtag Lightie",
+      "venue": "Arcola Theatre",
+      "date": "2017-11-20",
+      "url": "https://www.whatsonstage.com/news/review-hashtag-lightie-arcola-theatre_45170/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Marnie",
+      "venue": "London Coliseum",
+      "date": "2017-11-20",
+      "url": "https://www.whatsonstage.com/news/review-marnie-london-coliseum_45169/",
+      "rating": 2,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Suppliant Women",
+      "venue": "Young Vic",
+      "date": "2017-11-17",
+      "url": "https://www.whatsonstage.com/news/review-the-suppliant-women-young-vic_45161/",
+      "rating": 5,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Network",
+      "venue": "National Theatre",
+      "date": "2017-11-13",
+      "url": "https://www.whatsonstage.com/news/review-network-national-theatre_45130/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Glengarry Glen Ross",
+      "venue": "Playhouse Theatre",
+      "date": "2017-11-10",
+      "url": "https://www.whatsonstage.com/news/review-glengarry-glen-ross-playhouse-theatre_45105/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Big Fish",
+      "venue": "Other Palace",
+      "date": "2017-11-09",
+      "url": "https://www.whatsonstage.com/news/review-big-fish-the-other-palace_45093/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Retreat",
+      "venue": "Park Theatre",
+      "date": "2017-11-08",
+      "url": "https://www.whatsonstage.com/news/review-the-retreat-park-theatre_45085/",
+      "rating": 3,
+      "market": [
+        85
+      ]
+    },
+    {
+      "title": "Poison",
+      "venue": "Orange Tree Theatre",
+      "date": "2017-11-07",
+      "url": "https://www.whatsonstage.com/news/review-poison-orange-tree-theatre_45076/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Mother Courage and Her Children",
+      "venue": "Southwark Playhouse",
+      "date": "2017-11-07",
+      "url": "https://www.whatsonstage.com/news/review-mother-courage-and-her-children-southwark-playhouse_45072/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Trestle",
+      "venue": "Southwark Playhouse",
+      "date": "2017-11-06",
+      "url": "https://www.whatsonstage.com/news/review-trestle-southwark-playhouse_45061/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Of Kith & Kin",
+      "venue": "Bush Theatre",
+      "date": "2017-11-03",
+      "url": "https://www.whatsonstage.com/news/review-of-kith-kin-bush-theatre_45054/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Exorcist",
+      "venue": "Phoenix Theatre",
+      "date": "2017-10-31",
+      "url": "https://www.whatsonstage.com/news/review-the-exorcist-phoenix-theatre_45017/",
+      "rating": 2,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The Slaves of Solitude",
+      "venue": "Hampstead Theatre",
+      "date": "2017-10-31",
+      "url": "https://www.whatsonstage.com/news/review-the-slaves-of-solitude-hampstead-theatre_45010/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Romantics Anonymous",
+      "venue": "Sam Wanamaker Playhouse",
+      "date": "2017-10-30",
+      "url": "https://www.whatsonstage.com/news/review-romantics-anonymous-sam-wanamaker-playhouse_44998/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Rodelinda",
+      "venue": "London Coliseum",
+      "date": "2017-10-27",
+      "url": "https://www.whatsonstage.com/news/review-rodelinda-london-coliseum_44990/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Young Marx",
+      "venue": "Bridge Theatre",
+      "date": "2017-10-26",
+      "url": "https://www.whatsonstage.com/news/review-young-marx-bridge-theatre_44984/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Reasons to be Cheerful",
+      "venue": "Theatre Royal Stratford East",
+      "date": "2017-10-26",
+      "url": "https://www.whatsonstage.com/news/review-reasons-to-be-cheerful-theatre-royal-stratford-east_44974/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Lorax",
+      "venue": "Old Vic",
+      "date": "2017-10-25",
+      "url": "https://www.whatsonstage.com/news/review-the-lorax-the-old-vic_44961/",
+      "rating": 5,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Insignificance",
+      "venue": "Arcola Theatre",
+      "date": "2017-10-24",
+      "url": "https://www.whatsonstage.com/news/review-insignificance-arcola-theatre_44948/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Lady from the Sea",
+      "venue": "Donmar Warehouse",
+      "date": "2017-10-19",
+      "url": "https://www.whatsonstage.com/news/review-the-lady-from-the-sea-donmar-warehouse_44917/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Albion",
+      "venue": "Almeida Theatre",
+      "date": "2017-10-18",
+      "url": "https://www.whatsonstage.com/news/review-albion-almeida-theatre_44907/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Venus in Fur",
+      "venue": "Theatre Royal Haymarket",
+      "date": "2017-10-17",
+      "url": "https://www.whatsonstage.com/news/review-venus-in-fur-theatre-royal-haymarket_44906/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "A Woman of No Importance",
+      "venue": "Vaudeville Theatre",
+      "date": "2017-10-17",
+      "url": "https://www.whatsonstage.com/news/review-a-woman-of-no-importance-vaudeville-theatre_44896/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The End of Hope",
+      "venue": "Soho Theatre",
+      "date": "2017-10-13",
+      "url": "https://www.whatsonstage.com/news/review-the-end-of-hope-soho-theatre_44873/",
+      "rating": 5,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Jekyll and Hyde",
+      "venue": "Ambassadors Theatre",
+      "date": "2017-10-13",
+      "url": "https://www.whatsonstage.com/news/review-jekyll-and-hyde-ambassadors-theatre_44855/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Seagull",
+      "venue": "Lyric Hammersmith",
+      "date": "2017-10-12",
+      "url": "https://www.whatsonstage.com/news/review-the-seagull-lyric-hammersmith_44856/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Cockpit",
+      "venue": "Lyceum Theatre",
+      "date": "2017-10-11",
+      "url": "https://www.whatsonstage.com/news/review-cockpit-lyceum-theatre_44847/",
+      "rating": 2,
+      "market": []
+    },
+    {
+      "title": "Young Frankenstein",
+      "venue": "Garrick Theatre",
+      "date": "2017-10-10",
+      "url": "https://www.whatsonstage.com/news/review-young-frankenstein-garrick-theatre_44846/",
+      "rating": 5,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Victory Condition",
+      "venue": "Royal Court",
+      "date": "2017-10-10",
+      "url": "https://www.whatsonstage.com/news/review-victory-condition-royal-court_44835/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Heisenberg: The Uncertainty Principle",
+      "venue": "Wyndham's Theatre",
+      "date": "2017-10-09",
+      "url": "https://www.whatsonstage.com/news/review-heisenberg-the-uncertainty-principle-wyndhams-theatre_44832/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Lie",
+      "venue": "Menier Chocolate Factory",
+      "date": "2017-10-09",
+      "url": "https://www.whatsonstage.com/news/review-the-lie-menier-chocolate-factory_44823/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "The Barber of Seville",
+      "venue": "London Coliseum",
+      "date": "2017-10-06",
+      "url": "https://www.whatsonstage.com/news/review-the-barber-of-seville-london-coliseum_44812/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "My Name Is Rachel Corrie",
+      "venue": "Young Vic",
+      "date": "2017-10-05",
+      "url": "https://www.whatsonstage.com/news/review-my-name-is-rachel-corrie-young-vic_44803/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Labour of Love",
+      "venue": "Noel Coward Theatre",
+      "date": "2017-10-03",
+      "url": "https://www.whatsonstage.com/news/review-labour-of-love-noel-coward-theatre_44779/",
+      "rating": 5,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "B",
+      "venue": "Royal Court",
+      "date": "2017-10-02",
+      "url": "https://www.whatsonstage.com/news/review-b-royal-court_44772/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Fall",
+      "venue": "Royal Court",
+      "date": "2017-10-02",
+      "url": "https://www.whatsonstage.com/news/review-the-fall-royal-court_44763/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Aida",
+      "venue": "London Coliseum",
+      "date": "2017-09-29",
+      "url": "https://www.whatsonstage.com/news/review-aida-london-coliseum_44755/",
+      "rating": 3,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "After the Rehearsal/Persona",
+      "venue": "Barbican",
+      "date": "2017-09-28",
+      "url": "https://www.whatsonstage.com/news/review-after-the-rehearsal-persona-barbican_44744/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Our Great Tchaikovsky",
+      "venue": "Other Palace",
+      "date": "2017-09-27",
+      "url": "https://www.whatsonstage.com/news/review-our-great-tchaikovsky-the-other-palace_44735/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Ramona Tells Jim",
+      "venue": "Bush Theatre",
+      "date": "2017-09-25",
+      "url": "https://www.whatsonstage.com/news/review-ramona-tells-jim-bush-theatre_44707/",
+      "rating": 2,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Revlon Girl",
+      "venue": "Park Theatre",
+      "date": "2017-09-21",
+      "url": "https://www.whatsonstage.com/news/review-the-revlon-girl-park-theatre_44682/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Wings",
+      "venue": "Young Vic",
+      "date": "2017-09-20",
+      "url": "https://www.whatsonstage.com/news/review-wings-young-vic_44680/",
+      "rating": 4,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Oslo",
+      "venue": "National Theatre",
+      "date": "2017-09-18",
+      "url": "https://www.whatsonstage.com/news/review-oslo-national-theatre_44657/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "Woyzeck in Winter",
+      "venue": "Barbican",
+      "date": "2017-09-15",
+      "url": "https://www.whatsonstage.com/news/review-woyzeck-in-winter-barbican_44633/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Prism",
+      "venue": "Hampstead Theatre",
+      "date": "2017-09-15",
+      "url": "https://www.whatsonstage.com/news/review-prism-hampstead-theatre_44628/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Derren Brown: Underground",
+      "venue": "Playhouse Theatre",
+      "date": "2017-09-13",
+      "url": "https://www.whatsonstage.com/news/review-derren-brown-underground-playhouse-theatre_44609/",
+      "rating": 4,
+      "market": [
+        83,
+        98
+      ]
+    },
+    {
+      "title": "The March on Russia",
+      "venue": "Orange Tree Theatre",
+      "date": "2017-09-12",
+      "url": "https://www.whatsonstage.com/news/review-the-march-on-russia-orange-tree-theatre_44600/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "The Knowledge",
+      "venue": "Charing Cross Theatre",
+      "date": "2017-09-12",
+      "url": "https://www.whatsonstage.com/news/review-the-knowledge-charing-cross-theatre_44595/",
+      "rating": 4,
+      "market": [
+        83
+      ]
+    },
+    {
+      "title": "Doubt: A Parable",
+      "venue": "Southwark Playhouse",
+      "date": "2017-09-11",
+      "url": "https://www.whatsonstage.com/news/review-doubt-a-parable-southwark-playhouse_44580/",
+      "rating": 3,
+      "market": [
+        83,
+        85
+      ]
+    },
+    {
+      "title": "Waiting for Godot",
+      "venue": "Arts Theatre",
+      "date": "2017-09-08",
+      "url": "https://www.whatsonstage.com/news/review-waiting-for-godot-arts-theatre_44564/",
+      "rating": 3,
+      "market": [
+        83
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9034-2",
+  "planId": "bf6e1b2b-8a13-438f-ab7b-48d433120ad4",
+  "status": "applied",
+  "createdAt": "2026-12-15T06:59:12.961Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct the London Road Metro critic byline spelling to Siobhan Murphy",
+    "steps": [
+      "london-road-west-end-2012/metrolondon--slobhan-murphy.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "london-road-west-end-2012/metrolondon--slobhan-murphy.json",
+        "field": "criticName",
+        "oldValue": "Slobhan Murphy",
+        "newValue": "Siobhan Murphy",
+        "description": "london-road-west-end-2012/metrolondon--slobhan-murphy.json: criticName"
+      }
+    ]
+  },
+  "executedAt": "2026-12-15T16:14:28.476Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "london-road-west-end-2012/metrolondon--slobhan-murphy.json criticName: \"Slobhan Murphy\" -> \"Siobhan Murphy\""
+    }
+  ],
+  "executedIn": "ci"
+}

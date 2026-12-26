@@ -1,0 +1,66 @@
+{
+  "issueNumber": "bro-9727",
+  "planId": "2d03ea93-0aab-4868-a7e8-3abea4d646e0",
+  "status": "applied",
+  "createdAt": "2026-12-21T20:50:54.382Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Nutcracker (ENB, London Coliseum) opened Dec 17; drop a review of a different company's Nutcracker",
+    "steps": [
+      "shows.json: nutcracker-west-end-2026.openingDate",
+      "shows.json: nutcracker-west-end-2026.openingDateSource",
+      "nutcracker-west-end-2026/thestage--siobhan-murphy.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "nutcracker-west-end-2026",
+        "field": "openingDate",
+        "oldValue": null,
+        "newValue": "2026-12-17",
+        "description": "shows.json: nutcracker-west-end-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "nutcracker-west-end-2026",
+        "field": "openingDateSource",
+        "oldValue": "human-correction",
+        "newValue": "manual:seeingdance.com and firstnightmagazine.com reviews of the 2026-12-17 opening",
+        "description": "shows.json: nutcracker-west-end-2026.openingDateSource"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "nutcracker-west-end-2026/thestage--siobhan-murphy.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "nutcracker-west-end-2026/thestage--siobhan-murphy.json: wrongProduction"
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T21:38:28.803Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for nutcracker-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDateSource updated for nutcracker-west-end-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nutcracker-west-end-2026/thestage--siobhan-murphy.json wrongProduction: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

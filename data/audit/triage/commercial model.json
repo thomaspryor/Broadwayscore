@@ -1,0 +1,25 @@
+{
+  "system": "commercial model",
+  "status": "warn",
+  "lastChecked": "2026-12-26T08:46:14.337Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "resolved",
+  "details": [
+    {
+      "name": "Commercial model: stored vs fresh run",
+      "status": "pass",
+      "message": "484 records match a fresh run"
+    },
+    {
+      "name": "Commercial model: Boring Waltz fit",
+      "status": "warn",
+      "message": "Fit summary not updated for 10 days (the Monday Waltz cost run may be failing): overall 36% inside (n=81); <0.9x cost too few rows; 0.9-1.3x 50% inside (n=54); >=1.3x 8% inside (n=25); his posts to 2026-12-15, trailing 84 days"
+    },
+    {
+      "name": "Commercial model: running-show bar revisit",
+      "status": "pass",
+      "message": "Running-show bars stay off: plays 1/1 inside, musicals 2/4 (needs 10+ rows and 80%+ each)"
+    }
+  ]
+}

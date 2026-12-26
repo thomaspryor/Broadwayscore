@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-12-26T08:56:58.415Z",
+  "bannerText": "147/185 Done(14d) verified on main · 5 FAILED · 0 vacuous · 6 stuck-but-done · 2 mis-armed, needs re-arming (BRO-9732, BRO-9846)",
+  "items": [
+    {
+      "title": "FAILED BRO-9511 — BSC Daily: Data quality: cv-wrongproduction lifetime sweep",
+      "detail": "[check-health-row-absent] --live FAIL: \"Data quality: cv-wrongproduction lifetime sweep\" still flagged (warn): 1 NEW unhandled CV.wrongProduction review(s) since last run (1 total…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9511/bsc-daily-data-quality-cv-wrongproduction-lifetime-sweep"
+    },
+    {
+      "title": "FAILED BRO-9345 — Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:sibling-title-misroute\" still firing — open, last fired 2026-12-26T08:50:20.050Z (0.1h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9345/corpus-drift-same-title-sibling-review-misrouted-to-the-wrong"
+    },
+    {
+      "title": "FAILED BRO-9206 — Missing review from a tracked outlet: kevin-off-broadway-2026 — theatermania",
+      "detail": "[check-alert-condition-absent] FAIL: \"outlet-ground-truth:kevin-off-broadway-2026:https://www.theatermania.com/news/review-in-a-kidman-carol-cate-blanchett-learns-the-true-meaning…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9206/missing-review-from-a-tracked-outlet-kevin-off-broadway-2026"
+    },
+    {
+      "title": "FAILED BRO-6298 — West End history 2015-16: enumerate TR A-Z listings, promote, run pipeline to SEASON PASS",
+      "detail": "❌ ERROR: Show \"the-ocean-at-the-end-of-the-lane-west-end-2023\" images.poster: remote image is not allowed by next.config | ⚠️ WARNING: Tour \"clue-tour-2025\" has no tourOf but 1 no…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6298/west-end-history-2015-16-enumerate-tr-a-z-listings-promote-run"
+    },
+    {
+      "title": "FAILED BRO-4795 — Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
+      "detail": "[check-alert-condition-absent] FAIL: \"corpus-drift:aggregator-archive-integrity\" still firing — open, last fired 2026-12-26T08:50:20.184Z (0.2h ago, within 168h)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-4795/corpus-drift-cached-aggregator-html-whose-title-mismatches-its"
+    },
+    {
+      "title": "STUCK BRO-9724 — Review 1 Broadway business fact from theater newsletters",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9724/review-1-broadway-business-fact-from-theater-newsletters"
+    },
+    {
+      "title": "STUCK BRO-9484 — Re-extract Theatre Record texts for rejected run-on files after the BRO-9443 parser fix",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9484/re-extract-theatre-record-texts-for-rejected-run-on-files-after-the"
+    },
+    {
+      "title": "STUCK BRO-9418 — Strip leaked image markup (srcset/data-*) from 283 stored review bodies across ~20 outlets",
+      "detail": "its own evidence holds on main — looks finished",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9418/strip-leaked-image-markup-srcsetdata-from-283-stored-review-bodies"
+    }
+  ],
+  "moreCount": 3
+}

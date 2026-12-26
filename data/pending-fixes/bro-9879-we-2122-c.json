@@ -1,0 +1,867 @@
+{
+  "issueNumber": "bro-9879-we-2122-c",
+  "planId": "a01e93e6-2436-4422-b81e-837c604db455",
+  "status": "partial",
+  "createdAt": "2026-12-24T21:51:36.708Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2021-2022 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append the-misfortune-of-the-english-off-west-end-2022 (Orange Tree Theatre, 2022-04-25 to 2022-05-28)",
+      "Append operation-mincemeat-off-west-end-2022 (Riverside Studios, 2022-04-28 to 2022-07-23)",
+      "Append house-of-ife-off-west-end-2022 (Bush Theatre, 2022-04-29 to 2022-06-11)",
+      "Append the-ministry-of-lesbian-affairs-off-west-end-2022 (Soho Theatre, 2022-05-05 to 2022-06-11)",
+      "Append the-breach-off-west-end-2022 (Hampstead Theatre, 2022-05-06 to 2022-06-04)",
+      "Append the-house-of-shades-off-west-end-2022 (Almeida Theatre, 2022-05-07 to 2022-06-18)",
+      "Append 2-22-a-ghost-story-west-end-2022 (Criterion Theatre, 2022-05-07 to 2023-01-08)",
+      "Append legally-blonde-off-west-end-2022 (Open Air Theatre, 2022-05-13 to 2022-07-02)",
+      "Append lotus-beauty-off-west-end-2022 (Hampstead Theatre, 2022-05-13 to 2022-06-18)",
+      "Append lift-off-west-end-2022 (Southwark Playhouse Borough, 2022-05-13 to 2022-06-18)",
+      "Append girl-on-an-altar-off-west-end-2022 (Kiln Theatre, 2022-05-19 to 2022-06-25)",
+      "Append we-started-to-sing-off-west-end-2022 (Arcola Theatre, 2022-05-19 to 2022-06-18)",
+      "Append the-glass-menagerie-west-end-2022 (Tom Stoppard Theatre, 2022-05-23 to 2022-08-28)",
+      "Append the-false-servant-off-west-end-2022 (Orange Tree Theatre, 2022-06-08 to 2022-07-23)",
+      "Append a-dolls-house-part-2-off-west-end-2022 (Donmar Warehouse, 2022-06-10 to 2022-08-06)",
+      "Append the-fellowship-off-west-end-2022 (Hampstead Theatre, 2022-06-17 to 2022-07-23)",
+      "Append favour-off-west-end-2022 (Bush Theatre, 2022-06-24 to 2022-08-06)",
+      "Append the-dance-of-death-off-west-end-2022 (Arcola Theatre, 2022-06-28 to 2022-07-23)",
+      "Append a-typical-rainbow-off-west-end-2022 (The Turbine Theatre, 2022-06-30 to 2022-08-07)",
+      "Append patriots-off-west-end-2022 (Almeida Theatre, 2022-07-02 to 2022-08-20)",
+      "Append millennials-off-west-end-2022 (The Other Palace, 2022-07-08 to 2022-09-04)",
+      "Append 101-dalmatians-off-west-end-2022 (Open Air Theatre, 2022-07-12 to 2022-08-28)",
+      "Append the-darkest-part-of-the-night-off-west-end-2022 (Kiln Theatre, 2022-07-14 to 2022-08-13)",
+      "Append the-trials-off-west-end-2022 (Donmar Warehouse, 2022-08-12 to 2022-08-27)",
+      "Append diva-live-from-hell-off-west-end-2022 (The Turbine Theatre, 2022-08-17 to 2022-09-03)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-misfortune-of-the-english-off-west-end-2022",
+          "title": "The Misfortune of the English",
+          "slug": "the-misfortune-of-the-english-off-west-end-2022",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2022-04-25",
+          "openingDate": "2022-04-25",
+          "closingDate": "2022-05-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.203Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-misfortune-of-the-english_265795/",
+            "https://www.whatsonstage.com/news/the-misfortune-of-the-english-at-the-orange-tree-theatre-review_56426/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "operation-mincemeat-off-west-end-2022",
+          "title": "Operation Mincemeat",
+          "slug": "operation-mincemeat-off-west-end-2022",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2022-04-28",
+          "openingDate": "2022-04-28",
+          "closingDate": "2022-07-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.254Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/operation-mincemeat_268507/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "house-of-ife-off-west-end-2022",
+          "title": "House of Ife",
+          "slug": "house-of-ife-off-west-end-2022",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2022-04-29",
+          "openingDate": "2022-04-29",
+          "closingDate": "2022-06-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.319Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/house-of-ife_267896/",
+            "https://www.whatsonstage.com/news/house-of-ife-at-the-bush-theatre-review_56461/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-ministry-of-lesbian-affairs-off-west-end-2022",
+          "title": "The Ministry of Lesbian Affairs",
+          "slug": "the-ministry-of-lesbian-affairs-off-west-end-2022",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2022-05-05",
+          "openingDate": "2022-05-05",
+          "closingDate": "2022-06-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.403Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-ministry-of-lesbian-affairs_271583/",
+            "https://www.whatsonstage.com/news/the-ministry-of-lesbian-affairs-at-soho-theatre-review_56518/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-breach-off-west-end-2022",
+          "title": "The Breach",
+          "slug": "the-breach-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-05-06",
+          "openingDate": "2022-05-06",
+          "closingDate": "2022-06-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.452Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-breach_267138/",
+            "https://www.whatsonstage.com/news/the-breach-at-hampstead-theatre-review_56503/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-house-of-shades-off-west-end-2022",
+          "title": "The House of Shades",
+          "slug": "the-house-of-shades-off-west-end-2022",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2022-05-07",
+          "openingDate": "2022-05-07",
+          "closingDate": "2022-06-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.503Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-house-of-shades_260312/",
+            "https://www.whatsonstage.com/news/the-house-of-shades-at-the-almeida-review_56536/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "2-22-a-ghost-story-west-end-2022",
+          "title": "2:22 A Ghost Story",
+          "slug": "2-22-a-ghost-story-west-end-2022",
+          "venue": "Criterion Theatre",
+          "previewsStartDate": "2022-05-07",
+          "openingDate": "2022-05-07",
+          "closingDate": "2023-01-08",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.552Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/222-a-ghost-story_265897/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "legally-blonde-off-west-end-2022",
+          "title": "Legally Blonde",
+          "slug": "legally-blonde-off-west-end-2022",
+          "venue": "Open Air Theatre",
+          "previewsStartDate": "2022-05-13",
+          "openingDate": "2022-05-13",
+          "closingDate": "2022-07-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.605Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/legally-blonde_260285/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "lotus-beauty-off-west-end-2022",
+          "title": "Lotus Beauty",
+          "slug": "lotus-beauty-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-05-13",
+          "openingDate": "2022-05-13",
+          "closingDate": "2022-06-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.654Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/lotus-beauty_262939/",
+            "https://www.whatsonstage.com/news/lotus-beauty-at-hampstead-theatre-review_56561/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "lift-off-west-end-2022",
+          "title": "Lift",
+          "slug": "lift-off-west-end-2022",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2022-05-13",
+          "openingDate": "2022-05-13",
+          "closingDate": "2022-06-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.703Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/lift_269469/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "girl-on-an-altar-off-west-end-2022",
+          "title": "Girl on an Altar",
+          "slug": "girl-on-an-altar-off-west-end-2022",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2022-05-19",
+          "openingDate": "2022-05-19",
+          "closingDate": "2022-06-25",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.753Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/girl-on-an-altar_265856/",
+            "https://www.whatsonstage.com/news/girl-on-an-altar-at-the-kiln-theatre-review_56599/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "we-started-to-sing-off-west-end-2022",
+          "title": "We Started to Sing",
+          "slug": "we-started-to-sing-off-west-end-2022",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2022-05-19",
+          "openingDate": "2022-05-19",
+          "closingDate": "2022-06-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.804Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/we-started-to-sing_272884/",
+            "https://www.whatsonstage.com/news/we-started-to-sing-at-the-arcola-theatre-review_56570/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-glass-menagerie-west-end-2022",
+          "title": "The Glass Menagerie",
+          "slug": "the-glass-menagerie-west-end-2022",
+          "venue": "Tom Stoppard Theatre",
+          "previewsStartDate": "2022-05-23",
+          "openingDate": "2022-05-23",
+          "closingDate": "2022-08-28",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.858Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-glass-menagerie_254149/",
+            "https://www.whatsonstage.com/news/the-glass-menagerie-review-amy-adams-glistens-in-a-gentle-production_56634/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-false-servant-off-west-end-2022",
+          "title": "The False Servant",
+          "slug": "the-false-servant-off-west-end-2022",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2022-06-08",
+          "openingDate": "2022-06-08",
+          "closingDate": "2022-07-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.921Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-false-servant_265819/",
+            "https://www.whatsonstage.com/news/the-false-servant-at-orange-tree-theatre-review_56711/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-dolls-house-part-2-off-west-end-2022",
+          "title": "A Doll's House, Part 2",
+          "slug": "a-dolls-house-part-2-off-west-end-2022",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2022-06-10",
+          "openingDate": "2022-06-10",
+          "closingDate": "2022-08-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:35.976Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-dolls-house-part-2_268537/",
+            "https://www.whatsonstage.com/news/a-dolls-house-part-2-at-the-donmar-warehouse-review_56733/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-fellowship-off-west-end-2022",
+          "title": "The Fellowship",
+          "slug": "the-fellowship-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-06-17",
+          "openingDate": "2022-06-17",
+          "closingDate": "2022-07-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.033Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-fellowship_259847/",
+            "https://www.whatsonstage.com/news/the-fellowship-at-hampstead-theatre-review_56809/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "favour-off-west-end-2022",
+          "title": "Favour",
+          "slug": "favour-off-west-end-2022",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2022-06-24",
+          "openingDate": "2022-06-24",
+          "closingDate": "2022-08-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.082Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/favour_267894/",
+            "https://www.whatsonstage.com/news/favour-at-bush-theatre-review_56835/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-dance-of-death-off-west-end-2022",
+          "title": "The Dance of Death",
+          "slug": "the-dance-of-death-off-west-end-2022",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2022-06-28",
+          "openingDate": "2022-06-28",
+          "closingDate": "2022-07-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.139Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-dance-of-death_272878/",
+            "https://www.whatsonstage.com/news/the-dance-of-death-at-arcola-theatre-review_56880/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-typical-rainbow-off-west-end-2022",
+          "title": "A-Typical Rainbow",
+          "slug": "a-typical-rainbow-off-west-end-2022",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2022-06-30",
+          "openingDate": "2022-06-30",
+          "closingDate": "2022-08-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.196Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-typical-rainbow_268801/",
+            "https://www.whatsonstage.com/news/a-typical-rainbow-at-the-turbine-theatre-review_56914/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "patriots-off-west-end-2022",
+          "title": "Patriots",
+          "slug": "patriots-off-west-end-2022",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2022-07-02",
+          "openingDate": "2022-07-02",
+          "closingDate": "2022-08-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.247Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/patriots_271655/",
+            "https://www.whatsonstage.com/news/patriots-at-the-almeida-theatre-review_56910/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "millennials-off-west-end-2022",
+          "title": "Millennials",
+          "slug": "millennials-off-west-end-2022",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2022-07-08",
+          "openingDate": "2022-07-08",
+          "closingDate": "2022-09-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.298Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/millennials_274742/",
+            "https://www.whatsonstage.com/news/millennials-at-the-other-palace-review_56934/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "101-dalmatians-off-west-end-2022",
+          "title": "101 Dalmatians",
+          "slug": "101-dalmatians-off-west-end-2022",
+          "venue": "Open Air Theatre",
+          "previewsStartDate": "2022-07-12",
+          "openingDate": "2022-07-12",
+          "closingDate": "2022-08-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.354Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/101-dalmatians_260283/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-darkest-part-of-the-night-off-west-end-2022",
+          "title": "The Darkest Part of the Night",
+          "slug": "the-darkest-part-of-the-night-off-west-end-2022",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2022-07-14",
+          "openingDate": "2022-07-14",
+          "closingDate": "2022-08-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.409Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-darkest-part-of-the-night_265843/",
+            "https://www.whatsonstage.com/news/the-darkest-part-of-the-night-at-the-kiln-theatre-review_56983/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-trials-off-west-end-2022",
+          "title": "The Trials",
+          "slug": "the-trials-off-west-end-2022",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2022-08-12",
+          "openingDate": "2022-08-12",
+          "closingDate": "2022-08-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.463Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-trials_268534/",
+            "https://www.whatsonstage.com/news/the-trials-at-the-donmar-warehouse-review_57169/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "diva-live-from-hell-off-west-end-2022",
+          "title": "Diva: Live from Hell",
+          "slug": "diva-live-from-hell-off-west-end-2022",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2022-08-17",
+          "openingDate": "2022-08-17",
+          "closingDate": "2022-09-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.519Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/diva-live-from-hell_272905/",
+            "https://www.whatsonstage.com/news/diva-live-from-hell-at-the-turbine-theatre-review_57232/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T07:49:02.032Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-misfortune-of-the-english-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added operation-mincemeat-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added house-of-ife-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-ministry-of-lesbian-affairs-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-breach-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-house-of-shades-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 2-22-a-ghost-story-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added legally-blonde-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lotus-beauty-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lift-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added girl-on-an-altar-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added we-started-to-sing-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-glass-menagerie-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-false-servant-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-dolls-house-part-2-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-fellowship-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added favour-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-dance-of-death-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-typical-rainbow-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added patriots-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: id \"millennials-off-west-end-2022\" already exists"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 101-dalmatians-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-darkest-part-of-the-night-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-trials-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added diva-live-from-hell-off-west-end-2022"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,210 @@
+{
+  "all": {
+    "card": "BRO-5869",
+    "type": null,
+    "records": 293,
+    "live": {
+      "params": {
+        "windows": [
+          2,
+          4
+        ],
+        "minSample": 3,
+        "quantile": 0.5,
+        "growth": 0,
+        "splitRevival": true
+      },
+      "capMedianAbsLogError": 0.21,
+      "n": 287,
+      "reportedPctMae": 48.5,
+      "timingAtRecoupMae": 30.2
+    },
+    "candidate": {
+      "params": {
+        "windows": [
+          3,
+          5
+        ],
+        "minSample": 3,
+        "quantile": 0.6,
+        "growth": 0,
+        "splitRevival": true
+      },
+      "capMedianAbsLogError": 0.2,
+      "n": 287,
+      "reportedPctMae": 47.8,
+      "timingAtRecoupMae": 28.9
+    },
+    "timingRows": 72,
+    "reportedPct": [
+      {
+        "live": 32.1,
+        "candidate": 31.5
+      },
+      {
+        "live": 221.3,
+        "candidate": 217.6
+      },
+      {
+        "live": 27.5,
+        "candidate": 26.9
+      },
+      {
+        "live": 3.8,
+        "candidate": 10.2
+      },
+      {
+        "live": 42.7,
+        "candidate": 37.6
+      },
+      {
+        "live": 12.5,
+        "candidate": 9.6
+      },
+      {
+        "live": 43.1,
+        "candidate": 43.1
+      },
+      {
+        "live": 4.7,
+        "candidate": 5.6
+      }
+    ],
+    "decision": {
+      "adopt": false,
+      "improved": 5,
+      "of": 8,
+      "timingImproved": true,
+      "reason": "improves 5 of 8 reported-% shows (rule needs 6)"
+    },
+    "recordedOn": "2026-12-09"
+  },
+  "musical": {
+    "card": "BRO-5869",
+    "type": "musical",
+    "records": 178,
+    "live": {
+      "params": {
+        "windows": [
+          2,
+          4
+        ],
+        "minSample": 3,
+        "quantile": 0.5,
+        "growth": 0,
+        "splitRevival": true
+      },
+      "capMedianAbsLogError": 0.257,
+      "n": 174,
+      "reportedPctMae": 48.5,
+      "timingAtRecoupMae": 35.8
+    },
+    "candidate": {
+      "params": {
+        "windows": [
+          2,
+          4
+        ],
+        "minSample": 3,
+        "quantile": 0.6,
+        "growth": 0,
+        "splitRevival": true
+      },
+      "capMedianAbsLogError": 0.223,
+      "n": 174,
+      "reportedPctMae": 47,
+      "timingAtRecoupMae": 34.2
+    },
+    "timingRows": 38,
+    "reportedPct": [
+      {
+        "live": 32.1,
+        "candidate": 30.5
+      },
+      {
+        "live": 221.3,
+        "candidate": 217.6
+      },
+      {
+        "live": 27.5,
+        "candidate": 26.1
+      },
+      {
+        "live": 3.8,
+        "candidate": 9.2
+      },
+      {
+        "live": 42.7,
+        "candidate": 38.4
+      },
+      {
+        "live": 12.5,
+        "candidate": 7.6
+      },
+      {
+        "live": 43.1,
+        "candidate": 42
+      },
+      {
+        "live": 4.7,
+        "candidate": 4.7
+      }
+    ],
+    "decision": {
+      "adopt": true,
+      "improved": 6,
+      "of": 8,
+      "timingImproved": true,
+      "reason": "meets the rule"
+    },
+    "recordedOn": "2026-12-09"
+  },
+  "play": {
+    "card": "BRO-5869",
+    "type": "play",
+    "records": 115,
+    "live": {
+      "params": {
+        "windows": [
+          2,
+          4
+        ],
+        "minSample": 3,
+        "quantile": 0.5,
+        "growth": 0,
+        "splitRevival": true
+      },
+      "capMedianAbsLogError": 0.163,
+      "n": 113,
+      "reportedPctMae": null,
+      "timingAtRecoupMae": 23.9
+    },
+    "candidate": {
+      "params": {
+        "windows": [
+          1,
+          2,
+          4
+        ],
+        "minSample": 7,
+        "quantile": 0.5,
+        "growth": 0.04,
+        "splitRevival": true
+      },
+      "capMedianAbsLogError": 0.14,
+      "n": 113,
+      "reportedPctMae": null,
+      "timingAtRecoupMae": 23.3
+    },
+    "timingRows": 34,
+    "reportedPct": [],
+    "decision": {
+      "adopt": false,
+      "improved": 0,
+      "of": 0,
+      "timingImproved": true,
+      "reason": "only 0 reported-% shows scored on both sides (rule needs 8)"
+    },
+    "recordedOn": "2026-12-09"
+  }
+}

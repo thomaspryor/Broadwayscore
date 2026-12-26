@@ -1,0 +1,113 @@
+[
+  {
+    "n": 1,
+    "id": "BRO-9138",
+    "question": "should landing refuse a script change that carries no run evidence?",
+    "why": "a new landing gate is shared infrastructure and needs an owner yes (rules 18 and 20).",
+    "options": [
+      "A: advisory landing gate needing a run record for edited scripts: closes the class at the source: adds friction to every cloud fix.",
+      "B: keep daily detection and auto-run the safe command after landing: no friction: misses surface a day late."
+    ],
+    "label": "B",
+    "labelReason": "a rule wants a yes for a technical landing gate (rules 18/20)",
+    "text": "DECISION NEEDED: should landing refuse a script change that carries no run evidence?\nIn plain words: a daily audit on 2026-12-10 found 44 of 818 landed commits where the changed script was never run (4 more failed). Most are cloud sessions editing scripts such as new-fix-plan.js and tic-daily.js and landing them with unit tests only.\nWhy this is your call: a new landing gate is shared infrastructure and needs an owner yes (rules 18 and 20).\nOption A - advisory landing gate needing a run record for edited scripts: closes the class at the source / adds friction to every cloud fix.\nOption B - keep daily detection and auto-run the safe command after landing: no friction / misses surface a day late.\nMy recommendation: A, advisory first, because three cards in 30 days show detection alone has not stopped it.\nDefault: B stays in force."
+  },
+  {
+    "n": 2,
+    "id": "BRO-8011",
+    "question": "should the Broadwayscore IndexNow workflow be switched back on?",
+    "why": "someone turned it off by hand at 00:07 UTC on 12-09. No session records doing it, so it may have been on purpose.",
+    "options": [],
+    "label": "B",
+    "labelReason": "re-enable a free workflow; runner minutes inside the paid plan",
+    "text": "DECISION NEEDED: should the Broadwayscore IndexNow workflow be switched back on?\nWhy this is your call: someone turned it off by hand at 00:07 UTC on 12-09. No session records doing it, so it may have been on purpose.\nOption A, switch it on: the weekly full ping and the 6-hourly sitemap pings resume from this repo, and the 12-14 recheck can prove the fix. It costs a few Linux minutes a day.\nOption B, leave it off: no cost. The data repo copy already pings IndexNow 4 times a day, so search engines still hear about new pages. The 12-14 recheck then confirms the config, not a live Sunday run.\nMy recommendation: B, unless it was turned off by mistake. The data repo copy covers the need.\nDefault: it stays off and the card closes on the config check after 12-14."
+  },
+  {
+    "n": 3,
+    "id": "BRO-6843",
+    "question": "Approve landing a small fix that shows an error message when adding a show on My Shows fails.",
+    "why": "it changes a screen, so it needs your approval, and recording the code review was blocked by the safety check.",
+    "options": [
+      "A: Approve: I record the review, take screenshots and land it: needs one more pass first.",
+      "B: Hold: nothing changes: people keep hitting the silent failure."
+    ],
+    "label": "B",
+    "labelReason": "fix-only UI diff; CLAUDE.md section 5 says fix-only diffs need no yes",
+    "text": "DECISION NEEDED: Approve landing a small fix that shows an error message when adding a show on My Shows fails.\nIn plain words: Tapping Add on the My Shows search could fail silently, so people tapped repeatedly. The fix shows an error message and lets them retry. Tests and checks pass.\nWhy this is your call: it changes a screen, so it needs your approval, and recording the code review was blocked by the safety check.\nOption A - Approve: I record the review, take screenshots and land it / needs one more pass first.\nOption B - Hold: nothing changes / people keep hitting the silent failure.\nMy recommendation: A because the change is small and tested.\nDefault: B, the card stays paused."
+  },
+  {
+    "n": 4,
+    "id": "BRO-9103",
+    "question": "approve a bulk review-gather run for the ~35 SF shows?",
+    "why": "scraper spend.",
+    "options": [
+      "A: Approve: SF pages get reviews: costs scraper credits.",
+      "B: Skip: no spend: SF shows stay unscored."
+    ],
+    "label": "A",
+    "labelReason": "money: bulk scraper spend with no stated amount (conservative A)",
+    "text": "DECISION NEEDED: approve a bulk review-gather run for the ~35 SF shows?\nWhy this is your call: scraper spend.\nOption A - Approve: SF pages get reviews / costs scraper credits.\nOption B - Skip: no spend / SF shows stay unscored.\nMy recommendation: A because the SF hub is already live with empty shows.\nDefault: stays paused."
+  },
+  {
+    "n": 5,
+    "id": "BRO-8741",
+    "question": "Should a Wayback section scan that archive.org cuts at 60s count as searched?",
+    "why": "it changes what 'searched' means for route exhaustion; the outlet is written off without a complete archive scan.",
+    "options": [
+      "A: add typed scan_infeasible: WSJ-type reviews stop reading 'partial' and route exhaustion can finish: a real gap could be written off unscanned.",
+      "B: keep as is: nothing is written off unscanned: WSJ, lighting-and-sound-america, observer, times-uk Wayback stays 'partial' forever."
+    ],
+    "label": "B",
+    "labelReason": "what a technical term (searched) means",
+    "text": "DECISION NEEDED: Should a Wayback section scan that archive.org cuts at 60s count as searched?\nWhy this is your call: it changes what 'searched' means for route exhaustion; the outlet is written off without a complete archive scan.\nOption A - add typed scan_infeasible: WSJ-type reviews stop reading 'partial' and route exhaustion can finish / a real gap could be written off unscanned.\nOption B - keep as is: nothing is written off unscanned / WSJ, lighting-and-sound-america, observer, times-uk Wayback stays 'partial' forever.\nMy recommendation: A, only when the section scan 504s on both tries AND the sibling title-start queries answered, so a real outage never counts, because no query plan can scan an undated section completely (from/to do not narrow; paging covers part).\nDefault: card stays paused, nothing built."
+  },
+  {
+    "n": 6,
+    "id": "BRO-9211",
+    "question": "Does the change to the Best of 2026 pages, with matching score box sizes, the year in every list heading, and a share p look right?",
+    "why": "It changes how the website looks, and only you can judge that. The automatic checks already ran.",
+    "options": [
+      "A: Approve: the change goes live by itself in about 20 minutes: if something looks off, it stays live until it is fixed",
+      "B: Reject: nothing changes on the site: the fix waits until the work is redone"
+    ],
+    "label": "A",
+    "labelReason": "product: how the Best of 2026 pages look",
+    "text": "DECISION NEEDED: Does the change to the Best of 2026 pages, with matching score box sizes, the year in every list heading, and a share p look right? (ref 746d4882f3a4bc42382503f7a509d656)\nWhy this is your call: It changes how the website looks, and only you can judge that. The automatic checks already ran.\nOption A — Approve: the change goes live by itself in about 20 minutes / if something looks off, it stays live until it is fixed\nOption B — Reject: nothing changes on the site / the fix waits until the work is redone\nMy recommendation: Approve, because the automatic visual check passed at phone, tablet and desktop widths.\nDefault: Nothing ships; the change waits.\nEvidence: best of 2026 360 | [https://raw.githubusercontent.com/thomaspryor/Broadwayscore/658d9055da03f528b8d8d1169a6f530d00d39cfd/thumb_best_of_2026_360.png.jpg](<https://raw.githubusercontent.com/thomaspryor/Broadwayscore/658d9055da03f528b8d8d1169a6f530d00d39cfd/thumb_best_of_2026_360.png.jpg>)\nEvidence: best of 2026 414 | [https://raw.githubusercontent.com/thomaspryor/Broadwayscore/658d9055da03f528b8d8d1169a6f530d00d39cfd/thumb_best_of_2026_414.png.jpg](<https://raw.githubusercontent.com/thomaspryor/Broadwayscore/658d9055da03f528b8d8d1169a6f530d00d39cfd/thumb_best_of_2026_414.png.jpg>)\nEvidence: best of 2026 audiences 360 | [https://raw.githubusercontent.com/thomaspryor/Broadwayscore/658d9055da03f528b8d8d1169a6f530d00d39cfd/thumb_best_of_2026_audiences_360.png.jpg](<https://raw.githubusercontent.com/thomaspryor/Broadwayscore/658d9055da03f528b8d8d1169a6f530d00d39cfd/thumb_best_of_2026_audiences_360.png.jpg>)\nVISUAL-APPROVAL: patch=dc80661b5a76d4c3f9f1eb873bfdd27a27624f2c verdict=826a77316c461dd6 hold=visual-hold/bro-9211"
+  },
+  {
+    "n": 7,
+    "id": "BRO-9193",
+    "question": "Should we move the Expo build service back to the $19 a month Starter plan?",
+    "why": "It costs money, and the plan lives on your Expo account, which I cannot change.",
+    "options": [
+      "A: Move back to Starter: builds jump the queue and the build limit goes away: it costs $19 a month.",
+      "B: Stay on Free: no cost: builds can wait in line for a long time and a heavy month could hit the 15 build limit and stall a release."
+    ],
+    "label": "A",
+    "labelReason": "money: $19/month plan on the owner Expo account",
+    "text": "DECISION NEEDED: Should we move the Expo build service back to the $19 a month Starter plan?\nWhy this is your call: It costs money, and the plan lives on your Expo account, which I cannot change.\nOption A - Move back to Starter: builds jump the queue and the build limit goes away / it costs $19 a month.\nOption B - Stay on Free: no cost / builds can wait in line for a long time and a heavy month could hit the 15 build limit and stall a release.\nMy recommendation: B for now, because builds are still going through and this is only an early warning. If it keeps happening, move back to A.\nDefault: you stay on Free. The check keeps watching and comments here if something new goes wrong. It closes this card by itself once things look healthy.\n\nWhat the check saw (2026-12-11):\n\n* 15 iPhone builds in the last 30 days. The free plan allows 15.\n\nTo switch plans: [https://expo.dev/pricing](<https://expo.dev/pricing>)\nSignals: cap\nRun: [https://github.com/thomaspryor/BroadwayScorecard-app/actions/runs/48738029568](<https://github.com/thomaspryor/BroadwayScorecard-app/actions/runs/48738029568>)\n\n## Acceptance criteria\n\nThe decision on whether to move Expo back to the Starter plan ($19/month) has been documented and recorded. A dispatcher can verify this decision was made and captured by checking for the decision record:\n\n`test -f memory/expo-plan-decision.md`"
+  },
+  {
+    "n": 8,
+    "id": "BRO-5123",
+    "question": "Should the site start hiding recoupment estimates for star-led shows whose star pay deal is not public?",
+    "why": "the 2026-11-23 decision assumed no currently shown estimate would be hidden; turning it on now hides 5 shown estimates and makes one backtest check worse, which is a product trade-off.",
+    "options": [],
+    "label": "A",
+    "labelReason": "product: hides 5 public recoupment estimates",
+    "text": "DECISION NEEDED: Should the site start hiding recoupment estimates for star-led shows whose star pay deal is not public?\nWhy this is your call: the 2026-11-23 decision assumed no currently shown estimate would be hidden; turning it on now hides 5 shown estimates and makes one backtest check worse, which is a product trade-off.\nOption A, keep it off: the 5 estimates stay up / they leave the star's pay out, so they may read too rosy.\nOption B, turn it on: no estimate that leaves out a star's pay is shown / 5 bars disappear and the hells-kitchen backtest gets slightly worse (15.5 to 16.5 points).\nMy recommendation: A, keep it off until we find sourced deal terms for at least the 3 known star shows, then revisit.\nDefault: stays off."
+  },
+  {
+    "n": 9,
+    "id": "BRO-7696",
+    "question": "approve the follow-banner change visually (owner yes via visual-approval.js request once screenshots exist)",
+    "why": "the gate treats the banner file as a design change",
+    "options": [
+      "A: approve: signed-in members stop seeing an email ask: none",
+      "B: decline: no change: members keep seeing it"
+    ],
+    "label": "A",
+    "labelReason": "product: visual approval of a member-facing banner",
+    "text": "DECISION NEEDED: approve the follow-banner change visually (owner yes via visual-approval.js request once screenshots exist)\nWhy this is your call: the gate treats the banner file as a design change\nOption A - approve: signed-in members stop seeing an email ask / none\nOption B - decline: no change / members keep seeing it\nMy recommendation: A because it only hides a redundant prompt\nDefault: card stays paused"
+  }
+]

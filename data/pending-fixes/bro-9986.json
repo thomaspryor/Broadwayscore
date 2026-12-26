@@ -1,0 +1,62 @@
+{
+  "issueNumber": "bro-9986",
+  "planId": "7cc56891-9e67-400d-8892-733487089b7c",
+  "status": "applied",
+  "createdAt": "2026-12-26T11:26:10.389Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "The Ocean at the End of the Lane at the Noel Coward Theatre in 2023. Clear the unusable poster and thumbnail and reject only this production's refused URL. Both downloads matched the 2019 Dorfman artwork. No files or other productions change. BRO-9986, run 51938023456.",
+    "steps": [
+      "Remove the refused 2023 poster and thumbnail. Keep the hero unchanged.",
+      "Prevent the 2023 fetcher from restoring that same refused URL."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-ocean-at-the-end-of-the-lane-west-end-2023",
+        "field": "images",
+        "oldValue": {
+          "thumbnail": "https://www.theaterdiary.com/parse/files/C7TsezAg3jnX9jHLsC9KFEteyKePkwLtB46dDpfh/e6dcd6a7f20f376d070b0302c4ec0eba_65b852a1af9c484ce3c6a7acce8ceeb4_The%20ocean%20at%20the%20end%20of%20the%20lane.jpg",
+          "poster": "https://www.theaterdiary.com/parse/files/C7TsezAg3jnX9jHLsC9KFEteyKePkwLtB46dDpfh/e6dcd6a7f20f376d070b0302c4ec0eba_65b852a1af9c484ce3c6a7acce8ceeb4_The%20ocean%20at%20the%20end%20of%20the%20lane.jpg",
+          "hero": null
+        },
+        "newValue": {
+          "thumbnail": null,
+          "poster": null,
+          "hero": null
+        },
+        "description": "Remove the refused 2023 poster and thumbnail. Keep the hero unchanged."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-ocean-at-the-end-of-the-lane-west-end-2023",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://www.theaterdiary.com/parse/files/C7TsezAg3jnX9jHLsC9KFEteyKePkwLtB46dDpfh/e6dcd6a7f20f376d070b0302c4ec0eba_65b852a1af9c484ce3c6a7acce8ceeb4_The%20ocean%20at%20the%20end%20of%20the%20lane.jpg"
+        ],
+        "description": "Prevent the 2023 fetcher from restoring that same refused URL."
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T11:58:05.675Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for the-ocean-at-the-end-of-the-lane-west-end-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for the-ocean-at-the-end-of-the-lane-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
+}

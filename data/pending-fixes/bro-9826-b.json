@@ -1,0 +1,1267 @@
+{
+  "issueNumber": "bro-9826-b",
+  "planId": "35aaf85e-8c7e-4464-95a1-bc97895e7dfe",
+  "status": "applied",
+  "createdAt": "2026-12-23T15:48:44.488Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct out-of-date or wrong-production casts in the app data for open shows, checked against each show's official page or casting announcement on Dec 23 2026 (BRO-9826). (part 2 of 2)",
+    "steps": [
+      "shows.json: amaze-magic-off-broadway-2025.cast",
+      "shows.json: masquerade-off-broadway-2025.cast",
+      "shows.json: lear-off-west-end-2026.cast",
+      "shows.json: cinderella-west-end-2026.cast",
+      "shows.json: bill-bailey-vaudevillean-off-west-end-2026.cast",
+      "shows.json: the-rise-and-fall-of-little-voice-west-end-2026.cast",
+      "shows.json: a-beautiful-noise-regional-2026.cast",
+      "shows.json: my-fair-lady-regional-2026.cast",
+      "shows.json: fiddler-on-the-roof-melbourne-regional-2026.cast",
+      "shows.json: elf-the-musical-melbourne-regional-2026.cast",
+      "shows.json: whispering-jack-regional-2026.cast",
+      "shows.json: that-tap-dance-show-off-broadway-2026.cast",
+      "shows.json: hospital-hour-off-broadway-2026.cast",
+      "shows.json: divine-beyond-the-flamingos-off-broadway-2026.cast",
+      "shows.json: the-play-that-goes-wrong-off-broadway-2019.cast",
+      "shows.json: kevin-off-broadway-2026.cast",
+      "shows.json: fly-you-fools-off-broadway-2026.cast",
+      "shows.json: singfeld-a-musical-about-nothing-off-broadway-2023.cast",
+      "shows.json: beetlejuice-regional-2026.cast",
+      "shows.json: la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024.cast",
+      "shows.json: friends-the-musical-parody-off-broadway-2022.cast"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "amaze-magic-off-broadway-2025",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Jamie Allan",
+            "role": "Performer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Jamie Allan",
+            "role": "Magician"
+          }
+        ],
+        "description": "shows.json: amaze-magic-off-broadway-2025.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "masquerade-off-broadway-2025",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Jeff Kready",
+            "role": "Phantom"
+          },
+          {
+            "name": "Telly Leung",
+            "role": "Phantom"
+          },
+          {
+            "name": "Hugh Panaro",
+            "role": "Phantom"
+          },
+          {
+            "name": "Kyle Scatliffe",
+            "role": "Phantom"
+          },
+          {
+            "name": "Clay Singer",
+            "role": "Phantom"
+          },
+          {
+            "name": "Nik Walker",
+            "role": "Phantom"
+          },
+          {
+            "name": "Haile Ferrier",
+            "role": "Christine"
+          },
+          {
+            "name": "Eryn LeCroy",
+            "role": "Christine"
+          },
+          {
+            "name": "Francesca Mehrotra",
+            "role": "Christine"
+          },
+          {
+            "name": "Riley Noland",
+            "role": "Christine"
+          },
+          {
+            "name": "Kaley Ann Voorhees",
+            "role": "Christine"
+          },
+          {
+            "name": "Anna Zavelson",
+            "role": "Christine"
+          },
+          {
+            "name": "Paul Adam Schaefer",
+            "role": "Raoul"
+          },
+          {
+            "name": "Nicholas Edwards",
+            "role": "Raoul"
+          },
+          {
+            "name": "Francisco Javier González",
+            "role": "Raoul"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Nick Cartell",
+            "role": "The Phantom"
+          },
+          {
+            "name": "Austin Colby",
+            "role": "The Phantom"
+          },
+          {
+            "name": "Nicholas Edwards",
+            "role": "The Phantom"
+          },
+          {
+            "name": "Deven Kolluri",
+            "role": "The Phantom"
+          },
+          {
+            "name": "Kyle Scatliffe",
+            "role": "The Phantom"
+          },
+          {
+            "name": "Ryan Vona",
+            "role": "The Phantom"
+          },
+          {
+            "name": "Nik Walker",
+            "role": "The Phantom"
+          },
+          {
+            "name": "Haile Ferrier",
+            "role": "Christine"
+          },
+          {
+            "name": "Claire Leyden",
+            "role": "Christine"
+          },
+          {
+            "name": "Francesca Mehrotra",
+            "role": "Christine"
+          },
+          {
+            "name": "Addie Morales",
+            "role": "Christine"
+          },
+          {
+            "name": "Riley Noland",
+            "role": "Christine"
+          },
+          {
+            "name": "Kaley Ann Voorhees",
+            "role": "Christine"
+          },
+          {
+            "name": "Travis Keith Battle",
+            "role": "Raoul"
+          },
+          {
+            "name": "Dan Hoy",
+            "role": "Raoul"
+          }
+        ],
+        "description": "shows.json: masquerade-off-broadway-2025.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "lear-off-west-end-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Ian McKellen",
+            "role": "Lear"
+          },
+          {
+            "name": "Taylor Russell",
+            "role": "Cordelia"
+          },
+          {
+            "name": "Bobi Coates",
+            "role": "Knight"
+          },
+          {
+            "name": "Camille Ifè Pettiford",
+            "role": "Knight"
+          },
+          {
+            "name": "Kanako Nakano",
+            "role": "Knight"
+          },
+          {
+            "name": "Leo Udvarlaky",
+            "role": "Knight"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Ian McKellen",
+            "role": "Lear / Actor"
+          },
+          {
+            "name": "Taylor Russell",
+            "role": "Cordelia"
+          },
+          {
+            "name": "Kanako Nakano",
+            "role": "Knight"
+          },
+          {
+            "name": "Bobi Coates",
+            "role": "Knight"
+          },
+          {
+            "name": "Leo Udvarlaky",
+            "role": "Knight"
+          },
+          {
+            "name": "Camille Ifè Pettiford",
+            "role": "Knight"
+          }
+        ],
+        "description": "shows.json: lear-off-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cinderella-west-end-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Dawn French",
+            "role": "Ugly Sister"
+          },
+          {
+            "name": "Jennifer Saunders",
+            "role": "Ugly Sister"
+          },
+          {
+            "name": "Julian Clary",
+            "role": "Fairy Godfather"
+          },
+          {
+            "name": "Hope Dawe",
+            "role": "Cinderella"
+          },
+          {
+            "name": "Dex Lee",
+            "role": "Prince Charming"
+          },
+          {
+            "name": "Paul Zerdin",
+            "role": "Zerdini"
+          },
+          {
+            "name": "Nigel Havers",
+            "role": "King Charmer"
+          },
+          {
+            "name": "Rob Madge",
+            "role": "Sequins"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Dawn French",
+            "role": "Ugly Sister"
+          },
+          {
+            "name": "Jennifer Saunders",
+            "role": "Ugly Sister"
+          },
+          {
+            "name": "Julian Clary",
+            "role": "Fairy Godfather"
+          },
+          {
+            "name": "Hope Dawe",
+            "role": "Cinderella"
+          },
+          {
+            "name": "Dex Lee",
+            "role": "Prince Charming"
+          },
+          {
+            "name": "Rob Madge",
+            "role": "Sequins"
+          },
+          {
+            "name": "Nigel Havers",
+            "role": "King Charmer"
+          },
+          {
+            "name": "Paul Zerdin",
+            "role": "Performer"
+          }
+        ],
+        "description": "shows.json: cinderella-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "bill-bailey-vaudevillean-off-west-end-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Bill Bailey",
+            "role": "Performer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Bill Bailey",
+            "role": "Comedian"
+          }
+        ],
+        "description": "shows.json: bill-bailey-vaudevillean-off-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-rise-and-fall-of-little-voice-west-end-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Francesca Mills",
+            "role": "Little Voice"
+          },
+          {
+            "name": "Paul Chuckle",
+            "role": "Mr Boo"
+          },
+          {
+            "name": "Jill Halfpenny",
+            "role": "Mari Hoff"
+          },
+          {
+            "name": "Beverly Rudd",
+            "role": "Sadie"
+          },
+          {
+            "name": "Daniel Ryan",
+            "role": "Ray Say"
+          },
+          {
+            "name": "Adonis Siddique",
+            "role": "Billy"
+          },
+          {
+            "name": "Noel White",
+            "role": "Telephone Man"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Francesca Mills",
+            "role": "LV (Little Voice)"
+          },
+          {
+            "name": "Jill Halfpenny",
+            "role": "Mari Hoff"
+          },
+          {
+            "name": "Daniel Ryan",
+            "role": "Ray Say"
+          },
+          {
+            "name": "Paul Chuckle",
+            "role": "Mr Boo"
+          },
+          {
+            "name": "Beverly Rudd",
+            "role": "Sadie"
+          },
+          {
+            "name": "Adonis Siddique",
+            "role": "Billy"
+          },
+          {
+            "name": "Noel White",
+            "role": "Telephone Man"
+          }
+        ],
+        "description": "shows.json: the-rise-and-fall-of-little-voice-west-end-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-beautiful-noise-regional-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Will Swenson",
+            "role": "Neil Diamond (Then)"
+          },
+          {
+            "name": "Terence Crawford",
+            "role": "Neil Diamond (Now)"
+          },
+          {
+            "name": "Hannah Frederickson",
+            "role": "Ellie Greenwich"
+          },
+          {
+            "name": "Ashleigh Rubenach",
+            "role": "Marcia Murphey"
+          },
+          {
+            "name": "Alana Tranter",
+            "role": "Jaye Posner"
+          },
+          {
+            "name": "Monica Sayers",
+            "role": "The Doctor"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Will Swenson",
+            "role": "Neil Diamond - Then"
+          },
+          {
+            "name": "Terence Crawford",
+            "role": "Neil Diamond - Now"
+          },
+          {
+            "name": "Ashleigh Rubenach",
+            "role": "Marcia Murphey"
+          },
+          {
+            "name": "Monica Sayers",
+            "role": "Doctor"
+          },
+          {
+            "name": "Alana Tranter",
+            "role": "Jaye Posner"
+          },
+          {
+            "name": "Tim Wright",
+            "role": "Fred Weintraub / Tommy O'Rourke"
+          },
+          {
+            "name": "Paul Hanlon",
+            "role": "Bert Berns / Kieve Diamond"
+          },
+          {
+            "name": "Hannah Fredericksen",
+            "role": "Ellie Greenwich / Rose Diamond"
+          }
+        ],
+        "description": "shows.json: a-beautiful-noise-regional-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "my-fair-lady-regional-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Claire Lyon",
+            "role": "Eliza Doolittle"
+          },
+          {
+            "name": "Nathaniel Parker",
+            "role": "Henry Higgins"
+          },
+          {
+            "name": "Reg Livermore",
+            "role": "Alfred P. Doolittle"
+          },
+          {
+            "name": "Robyn Nevin",
+            "role": "Mrs Higgins"
+          },
+          {
+            "name": "Tony Llewellyn-Jones",
+            "role": "Colonel Pickering"
+          },
+          {
+            "name": "Anne Wood",
+            "role": "Mrs Pearce"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Claire Lyon",
+            "role": "Eliza Doolittle"
+          },
+          {
+            "name": "Nathaniel Parker",
+            "role": "Professor Henry Higgins"
+          },
+          {
+            "name": "Reg Livermore",
+            "role": "Alfred P. Doolittle"
+          },
+          {
+            "name": "Robyn Nevin",
+            "role": "Mrs. Higgins"
+          },
+          {
+            "name": "Tony Llewellyn-Jones",
+            "role": "Colonel Pickering"
+          },
+          {
+            "name": "Anne Wood",
+            "role": "Mrs. Pearce"
+          },
+          {
+            "name": "Freddy Hellier",
+            "role": "Freddy Eynsford Hill"
+          },
+          {
+            "name": "David Whitney",
+            "role": "Karpathy"
+          }
+        ],
+        "description": "shows.json: my-fair-lady-regional-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fiddler-on-the-roof-melbourne-regional-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Troy Sussman",
+            "role": "Tevye"
+          },
+          {
+            "name": "Sigrid Thornton",
+            "role": "Yente"
+          },
+          {
+            "name": "Alexis Fishman",
+            "role": "Golde"
+          },
+          {
+            "name": "John Waters",
+            "role": "Lazar Wolf"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Troy Sussman",
+            "role": "Tevye"
+          },
+          {
+            "name": "Alexis Fishman",
+            "role": "Golde"
+          },
+          {
+            "name": "Sigrid Thornton",
+            "role": "Yente"
+          },
+          {
+            "name": "John Waters",
+            "role": "Lazar Wolf"
+          },
+          {
+            "name": "Freya Boltman",
+            "role": "Tzeitel"
+          },
+          {
+            "name": "Ellen Ebbs",
+            "role": "Hodel"
+          },
+          {
+            "name": "Caity Plummer",
+            "role": "Chava"
+          },
+          {
+            "name": "Ben Adler",
+            "role": "Fiddler"
+          }
+        ],
+        "description": "shows.json: fiddler-on-the-roof-melbourne-regional-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "elf-the-musical-melbourne-regional-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Gareth Isaac",
+            "role": "Buddy"
+          },
+          {
+            "name": "Colin Lane",
+            "role": "Santa"
+          },
+          {
+            "name": "Adam Murphy",
+            "role": "Walter Hobbs"
+          },
+          {
+            "name": "Katrina Retallick",
+            "role": "Emily Hobbs"
+          },
+          {
+            "name": "Brianna Bishop",
+            "role": "Jovie"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Gareth Isaac",
+            "role": "Buddy"
+          },
+          {
+            "name": "Brianna Bishop",
+            "role": "Jovie"
+          },
+          {
+            "name": "Adam Murphy",
+            "role": "Walter Hobbs"
+          },
+          {
+            "name": "Katrina Retallick",
+            "role": "Emily Hobbs"
+          },
+          {
+            "name": "Colin Lane",
+            "role": "Santa / Mr Greenway"
+          }
+        ],
+        "description": "shows.json: elf-the-musical-melbourne-regional-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "whispering-jack-regional-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Michael Paynter",
+            "role": "John Farnham"
+          },
+          {
+            "name": "Laura Murphy",
+            "role": "Jill Farnham"
+          },
+          {
+            "name": "Ben Hall",
+            "role": "Glenn Wheatley"
+          },
+          {
+            "name": "Bonnie Anderson",
+            "role": "Gaynor Wheatley"
+          },
+          {
+            "name": "Tom Sharah",
+            "role": "Darryl"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Michael Paynter",
+            "role": "John Farnham"
+          },
+          {
+            "name": "Laura Murphy",
+            "role": "Jill Farnham"
+          },
+          {
+            "name": "Ben Hall",
+            "role": "Glenn Wheatley"
+          },
+          {
+            "name": "Bonnie Anderson",
+            "role": "Gaynor Wheatley"
+          },
+          {
+            "name": "Tom Sharah",
+            "role": "Darryl Sambell"
+          },
+          {
+            "name": "Oliver Lacey",
+            "role": "Ross Fraser"
+          },
+          {
+            "name": "Ariyan Sharma",
+            "role": "David Hirschfelder"
+          },
+          {
+            "name": "Elenoa Rokobaro",
+            "role": "Venetta Fields"
+          },
+          {
+            "name": "Stephen Anderson",
+            "role": "Graeham Goble"
+          },
+          {
+            "name": "Trent Owers",
+            "role": "Beeb Birtles / Brett Garsed"
+          },
+          {
+            "name": "Madeleine Jones",
+            "role": "Cherie Romaro"
+          }
+        ],
+        "description": "shows.json: whispering-jack-regional-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "that-tap-dance-show-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Emma Butensky"
+          },
+          {
+            "name": "Warren Curtis"
+          },
+          {
+            "name": "Hudson James Esch"
+          },
+          {
+            "name": "Shelby Kaufman"
+          },
+          {
+            "name": "Mary Luyster"
+          },
+          {
+            "name": "Adante Power"
+          },
+          {
+            "name": "Tamii Sakurai"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Emma Butensky",
+            "role": "Performer"
+          },
+          {
+            "name": "Warren Curtis",
+            "role": "Performer"
+          },
+          {
+            "name": "Hudson James Esch",
+            "role": "Performer"
+          },
+          {
+            "name": "Shelby Kaufman",
+            "role": "Performer"
+          },
+          {
+            "name": "Mary Luyster",
+            "role": "Performer"
+          },
+          {
+            "name": "Adante Power",
+            "role": "Performer"
+          },
+          {
+            "name": "Tamii Sakurai",
+            "role": "Performer"
+          }
+        ],
+        "description": "shows.json: that-tap-dance-show-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hospital-hour-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Rachel Kaly",
+            "role": "Performer"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Rachel Kaly",
+            "role": "Solo performer"
+          }
+        ],
+        "description": "shows.json: hospital-hour-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "divine-beyond-the-flamingos-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Eureka O’Hara",
+            "role": "Divine"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Eureka O'Hara",
+            "role": "Divine"
+          }
+        ],
+        "description": "shows.json: divine-beyond-the-flamingos-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-play-that-goes-wrong-off-broadway-2019",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Chris Lanceley",
+            "role": "Chris Bean"
+          },
+          {
+            "name": "Trevor Braun",
+            "role": "Dennis"
+          },
+          {
+            "name": "Adam Petherbridge",
+            "role": "Max"
+          },
+          {
+            "name": "Joanie Anderson",
+            "role": "Annie"
+          },
+          {
+            "name": "Chris French",
+            "role": "Jonathan"
+          },
+          {
+            "name": "Julian Robertson",
+            "role": "Trevor"
+          },
+          {
+            "name": "Liana Hunt",
+            "role": "Sandra"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "David McElwee",
+            "role": "Chris Bean"
+          },
+          {
+            "name": "Greg Balla",
+            "role": "Jonathan"
+          },
+          {
+            "name": "Chris Lanceley",
+            "role": "Robert"
+          },
+          {
+            "name": "Adam Langdon",
+            "role": "Dennis"
+          },
+          {
+            "name": "Samuel Douglas",
+            "role": "Max"
+          },
+          {
+            "name": "Liana Hunt",
+            "role": "Sandra"
+          },
+          {
+            "name": "Bianca Horn",
+            "role": "Annie"
+          },
+          {
+            "name": "Kolby Kindle",
+            "role": "Trevor"
+          }
+        ],
+        "description": "shows.json: the-play-that-goes-wrong-off-broadway-2019.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "kevin-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Nick Abeel",
+            "role": "Cast"
+          },
+          {
+            "name": "Brendan Dalton",
+            "role": "Cast"
+          },
+          {
+            "name": "Rosa Palmeri",
+            "role": "Cast"
+          },
+          {
+            "name": "Natalie Rich",
+            "role": "Cast"
+          },
+          {
+            "name": "Richard Sears",
+            "role": "Foley/Sound Artist"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Nick Abeel",
+            "role": "Performer"
+          },
+          {
+            "name": "Brendan Dalton",
+            "role": "Performer"
+          },
+          {
+            "name": "Rosa Palmeri",
+            "role": "Performer"
+          },
+          {
+            "name": "Natalie Rich",
+            "role": "Performer"
+          }
+        ],
+        "description": "shows.json: kevin-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fly-you-fools-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Nick Abeel",
+            "role": "Cast"
+          },
+          {
+            "name": "Kerry Ipema",
+            "role": "Cast"
+          },
+          {
+            "name": "Matt Zambrano",
+            "role": "Cast"
+          },
+          {
+            "name": "Kelly Robinson",
+            "role": "Foley Artist"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Nick Abeel",
+            "role": "Performer (in rotation)"
+          },
+          {
+            "name": "Kerry Ipema",
+            "role": "Performer (in rotation)"
+          },
+          {
+            "name": "Kristin McCarthy Parker",
+            "role": "Performer (in rotation)"
+          },
+          {
+            "name": "Regan Sims",
+            "role": "Performer (in rotation)"
+          },
+          {
+            "name": "Kelly Robinson",
+            "role": "Foley Artist"
+          }
+        ],
+        "description": "shows.json: fly-you-fools-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "singfeld-a-musical-about-nothing-off-broadway-2023",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Moses Rodrigues Bernal",
+            "role": "Jerry"
+          },
+          {
+            "name": "Jack Wardell",
+            "role": "Jerry Singfeld"
+          },
+          {
+            "name": "Blake Brundy",
+            "role": "Unknown"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "James Verderamo",
+            "role": "Jerry Singfeld"
+          },
+          {
+            "name": "Elaina Ragusa",
+            "role": "Elaine Benes"
+          },
+          {
+            "name": "C.J. Russo",
+            "role": "George Costanza"
+          },
+          {
+            "name": "Ronan Green",
+            "role": "Cosmo Kramer"
+          },
+          {
+            "name": "Austin Sidito",
+            "role": "Everybody Else in NYC"
+          }
+        ],
+        "description": "shows.json: singfeld-a-musical-about-nothing-off-broadway-2023.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "beetlejuice-regional-2026",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Eddie Perfect",
+            "role": "Beetlejuice"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Andy Karl",
+            "role": "Beetlejuice"
+          }
+        ],
+        "description": "shows.json: beetlejuice-regional-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "Edgar Sebastian",
+            "role": "Oscar"
+          },
+          {
+            "name": "Mario Peguero",
+            "role": "Yunior"
+          },
+          {
+            "name": "Altagracia “ANova” Nova",
+            "role": "Lola"
+          },
+          {
+            "name": "Alfonso Rey",
+            "role": "villains"
+          },
+          {
+            "name": "Arisleyda Lombert",
+            "role": "La Inca"
+          },
+          {
+            "name": "Maite Bonilla",
+            "role": "Beli"
+          },
+          {
+            "name": "Belange Rodriguez",
+            "role": "women"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Edgar Sebastian",
+            "role": "Oscar"
+          },
+          {
+            "name": "Mario Peguero",
+            "role": "Yunior"
+          },
+          {
+            "name": "Altagracia \"ANova\" Nova",
+            "role": "Lola"
+          },
+          {
+            "name": "Belange Rodríguez",
+            "role": "Jenni"
+          },
+          {
+            "name": "Maite Bonilla",
+            "role": "Beli"
+          },
+          {
+            "name": "Arisleyda Lombert",
+            "role": "La Inca"
+          },
+          {
+            "name": "Alfonso Rey",
+            "role": "Various villains"
+          }
+        ],
+        "description": "shows.json: la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "friends-the-musical-parody-off-broadway-2022",
+        "field": "cast",
+        "oldValue": [
+          {
+            "name": "LARA BETH-SAS",
+            "role": "Monica Geller"
+          },
+          {
+            "name": "REBECCA BRIERLEY",
+            "role": "Rachel Green"
+          },
+          {
+            "name": "MAX CADMAN",
+            "role": "Joey Tribbiani"
+          },
+          {
+            "name": "ELENA CHRISTIE",
+            "role": "Phoebe Buffay"
+          },
+          {
+            "name": "THOMAS MITCHELLS",
+            "role": "Chandler Bing"
+          },
+          {
+            "name": "JONATHAN WALKER GILLAND",
+            "role": "Gunther"
+          },
+          {
+            "name": "MIKEY WOOSTER",
+            "role": "Ross Geller"
+          }
+        ],
+        "newValue": [],
+        "description": "shows.json: friends-the-musical-parody-off-broadway-2022.cast"
+      }
+    ]
+  },
+  "executedAt": "2026-12-23T17:00:45.365Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for amaze-magic-off-broadway-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for masquerade-off-broadway-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for lear-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for cinderella-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for bill-bailey-vaudevillean-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-rise-and-fall-of-little-voice-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for a-beautiful-noise-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for my-fair-lady-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for fiddler-on-the-roof-melbourne-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for elf-the-musical-melbourne-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for whispering-jack-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for that-tap-dance-show-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for hospital-hour-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for divine-beyond-the-flamingos-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for the-play-that-goes-wrong-off-broadway-2019"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for kevin-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for fly-you-fools-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for singfeld-a-musical-about-nothing-off-broadway-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for beetlejuice-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for la-breve-y-maravillosa-vida-de-oscar-wao-off-broadway-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for friends-the-musical-parody-off-broadway-2022"
+    }
+  ],
+  "executedIn": "ci"
+}

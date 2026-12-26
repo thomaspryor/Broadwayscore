@@ -1,0 +1,156 @@
+{
+  "issueNumber": "bro-8683",
+  "planId": "24453a01-4e1e-4161-9568-1c7b98297c54",
+  "status": "superseded",
+  "createdAt": "2026-12-02T18:49:13.888Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Resolve five London twin show rows: merge four duplicates into the row holding the ticket link, close the 2026 Death Note season (2027 return stays its own row)",
+    "steps": [
+      "Same house as the kept row (naming variant), so the duplicate check can match",
+      "Carry the twin's opening date onto the kept row",
+      "Retire twin without ticket link",
+      "Barbican 2026 season closed 12 Sep 2026; 2027 return is its own row",
+      "2026 season ended",
+      "Row came from an unreliable listing (West End Theatre) of the single Dec 2026 to Jan 2027 run",
+      "Same single run as sacrilegious-off-west-end-2026",
+      "Retire phantom second run",
+      "Shaftesbury Theatre is renamed the Judi Dench Theatre from Feb 2027; same house as the kept row",
+      "Booking end date carried from the twin",
+      "Retire twin without ticket link",
+      "Stamp the real run's dates on the undated stray before retiring it",
+      "Same run as the kept row",
+      "Retire undated stray"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-dancer-off-west-end-2027",
+        "field": "venue",
+        "oldValue": "Haymarket, Theatre Royal",
+        "newValue": "Theatre Royal Haymarket",
+        "description": "Same house as the kept row (naming variant), so the duplicate check can match"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-dancer-a-new-musical-west-end-2027",
+        "field": "openingDate",
+        "oldValue": null,
+        "newValue": "2027-02-18",
+        "description": "Carry the twin's opening date onto the kept row"
+      },
+      {
+        "type": "retire-show",
+        "description": "Retire twin without ticket link",
+        "id": "little-dancer-off-west-end-2027",
+        "expectTitle": "Little Dancer",
+        "duplicateOf": "little-dancer-a-new-musical-west-end-2027",
+        "reason": "Same Haymarket run listed twice (same previews 2027-02-15, same close 2027-03-27); kept row holds TodayTix 48252 (BRO-8683)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-note-the-musical-off-west-end-2026",
+        "field": "closingDate",
+        "oldValue": "2027-05-15",
+        "newValue": "2026-09-12",
+        "description": "Barbican 2026 season closed 12 Sep 2026; 2027 return is its own row"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-note-the-musical-off-west-end-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "2026 season ended"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sacrilegious-off-west-end-2027",
+        "field": "previewsStartDate",
+        "oldValue": "2027-04-03",
+        "newValue": "2026-12-05",
+        "description": "Row came from an unreliable listing (West End Theatre) of the single Dec 2026 to Jan 2027 run"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sacrilegious-off-west-end-2027",
+        "field": "closingDate",
+        "oldValue": "2027-05-29",
+        "newValue": "2027-01-23",
+        "description": "Same single run as sacrilegious-off-west-end-2026"
+      },
+      {
+        "type": "retire-show",
+        "description": "Retire phantom second run",
+        "id": "sacrilegious-off-west-end-2027",
+        "expectTitle": "Sacrilegious",
+        "duplicateOf": "sacrilegious-off-west-end-2026",
+        "reason": "One Riverside Studios run, 5 Dec 2026 to 23 Jan 2027 (Riverside/Mainstage season); the Apr-May 2027 dates came from a single inconsistent ticket listing (BRO-8683)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-notebook-a-new-musical-west-end-2027",
+        "field": "venue",
+        "oldValue": "Shaftesbury Theatre",
+        "newValue": "Judi Dench Theatre",
+        "description": "Shaftesbury Theatre is renamed the Judi Dench Theatre from Feb 2027; same house as the kept row"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-notebook-off-west-end-2027",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2027-12-11",
+        "description": "Booking end date carried from the twin"
+      },
+      {
+        "type": "retire-show",
+        "description": "Retire twin without ticket link",
+        "id": "the-notebook-a-new-musical-west-end-2027",
+        "expectTitle": "The Notebook – A New Musical",
+        "duplicateOf": "the-notebook-off-west-end-2027",
+        "reason": "One UK premiere at the Shaftesbury (Judi Dench) Theatre, previews 10 Mar 2027; kept row holds TodayTix 48434 (BRO-8683)"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "feeling-afraid-off-west-end-2026",
+        "field": "previewsStartDate",
+        "oldValue": null,
+        "newValue": "2026-11-19",
+        "description": "Stamp the real run's dates on the undated stray before retiring it"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "feeling-afraid-off-west-end-2026",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2027-01-10",
+        "description": "Same run as the kept row"
+      },
+      {
+        "type": "retire-show",
+        "description": "Retire undated stray",
+        "id": "feeling-afraid-off-west-end-2026",
+        "expectTitle": "Feeling Afraid",
+        "duplicateOf": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+        "reason": "Short-title listing of the Other Palace run already held by the long-title row (TodayTix 47411) (BRO-8683)"
+      }
+    ]
+  },
+  "supersededAt": "2026-12-02",
+  "supersededReason": "Apply run failed at the first action: the venue edits tripped shows-write-guard (a new duplicate pair). Replaced by bro-8683b, which needs no venue edits (BRO-8683)."
+}

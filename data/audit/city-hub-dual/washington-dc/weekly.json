@@ -1,0 +1,95 @@
+{
+ "city": "washington-dc",
+ "week": "2026-W52",
+ "today": "2026-12-22",
+ "findings": 23,
+ "byClass": {
+  "1": 3,
+  "2": 0,
+  "3": 11,
+  "4": 0,
+  "6": 9
+ },
+ "newFindings": 3,
+ "newByClass": {
+  "1": 1,
+  "2": 0,
+  "3": 1,
+  "4": 0,
+  "6": 1
+ },
+ "provenance": 0,
+ "newProvenance": 0,
+ "plan": null,
+ "card": "BRO-9764",
+ "findingKeys": [
+  "review:a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|:wrong-production",
+  "review:bronte-sister-house-party-regional-2026|https://dctheaterarts.org/2026/08/16/sibling-revelry-comes-to-afterlife-in-bronte-sister-house-party-by-nu-sass|john stoltenberg:wrong-production",
+  "review:frida-a-self-portrait-regional-2026|https://www.hillrag.com/2026/10/20/the-shakespeare-theatres-frida-delights|gregory ford:wrong-production",
+  "review:ghost-limb-regional-2026|https://www.broadwayworld.com/washington-dc/article/review-ghost-limb-at-avant-bard-theatre-20260515|jackson malmgren:wrong-production",
+  "review:hanukkah-spectacular-regional-2026|https://www.washingtonpost.com/entertainment/theater/2026/11/24/hanukkah-spectacular-is-valentine-messiness-making-theater|celia wren:non-review:roundup",
+  "review:or-regional-2026|https://www.broadwayworld.com/washington-dc/article/review-or-at-constellation-theatre-company-20260521|laurie sara oliver:wrong-production",
+  "review:sally-and-tom-regional-2026|https://www.washingtonpost.com/entertainment/theater/2026/06/10/play-about-jefferson-hemings-lays-bare-founding-fathers-sins|thomas floyd:non-review:roundup",
+  "review:somewhere-over-the-border-regional-2026|https://morristheatredc.com/reviews/somewhere-over-the-border-mosaic|drew morris:wrong-production",
+  "review:somewhere-over-the-border-regional-2026|https://www.metroweekly.com/2026/09/somewhere-over-the-border-review|andre hereford:wrong-production",
+  "review:where-dead-women-go-to-dance-regional-2026|https://www.broadwayworld.com/article/review-where-dead-women-go-to-dance-at-theatre-prometheus-20261010|jackson malmgren:wrong-production",
+  "show:a-gentlemans-guide-to-love-and-murder-regional-2026:opening-date",
+  "show:carla-hall-please-underestimate-me-regional-2026:closing-date",
+  "show:carla-hall-please-underestimate-me-regional-2026:opening-date",
+  "show:entre-dos-sombras-regional-2026:closing-date",
+  "show:entre-dos-sombras-regional-2026:opening-date",
+  "show:ghost-limb-regional-2026:opening-date",
+  "show:les-miserables-regional-2026:opening-date",
+  "show:sally-and-tom-regional-2026:opening-date",
+  "show:the-motion-regional-2026:opening-date",
+  "show:the-play-that-goes-wrong-regional-2026:closing-date",
+  "show:the-play-that-goes-wrong-regional-2026:opening-date",
+  "show:what-became-of-us-regional-2026:opening-date",
+  "show:woody-guthries-american-song-regional-2026:venue"
+ ],
+ "fresh": [
+  {
+   "key": "show:entre-dos-sombras-regional-2026:opening-date",
+   "cls": 6,
+   "kind": "show",
+   "id": "entre-dos-sombras-regional-2026",
+   "label": "Entre Dos Sombras",
+   "code": "opening-date",
+   "detail": "ours 2026-11-16 / page 2026-11-13",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "show:entre-dos-sombras-regional-2026:closing-date",
+   "cls": 1,
+   "kind": "show",
+   "id": "entre-dos-sombras-regional-2026",
+   "label": "Entre Dos Sombras",
+   "code": "closing-date",
+   "detail": "ours 2026-11-22 / page 2026-11-15",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|:wrong-production",
+   "cls": 3,
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026-olney-theatre-center|https://rachelsreviewstheatre.com/2026/12/04/god-bless-everyone-who-attends-a-christmas-carol-at-the-ruth-review|",
+   "label": "A Christmas Carol | Rachel Reviews Theatre / null",
+   "code": "wrong-production",
+   "detail": "This production of A Christmas Carol is put on in their Lindsay Legacy Theater",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  }
+ ],
+ "provenanceRows": []
+}

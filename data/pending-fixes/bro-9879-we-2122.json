@@ -1,0 +1,869 @@
+{
+  "issueNumber": "bro-9879-we-2122",
+  "planId": "c1cd9400-5765-4304-a15f-ed45d1d49aea",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:36.708Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2021-2022 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append the-memory-of-water-off-west-end-2021 (Hampstead Theatre, 2021-09-03 to 2021-10-16)",
+      "Append nw-trilogy-off-west-end-2021 (Kiln Theatre, 2021-09-06 to 2021-10-09)",
+      "Append malindadzimu-off-west-end-2021 (Hampstead Theatre, 2021-09-17 to 2021-10-30)",
+      "Append white-noise-off-west-end-2021 (Bridge Theatre, 2021-10-05 to 2021-11-13)",
+      "Append a-place-for-we-off-west-end-2021 (Park Theatre, 2021-10-07 to 2021-11-06)",
+      "Append 10-nights-off-west-end-2021 (Bush Theatre, 2021-10-07 to 2021-11-13)",
+      "Append love-and-other-acts-of-violence-off-west-end-2021 (Donmar Warehouse, 2021-10-07 to 2021-11-27)",
+      "Append rice-off-west-end-2021 (Orange Tree Theatre, 2021-10-09 to 2021-11-13)",
+      "Append mum-off-west-end-2021 (Soho Theatre, 2021-10-20 to 2021-11-20)",
+      "Append old-bridge-off-west-end-2021 (Bush Theatre, 2021-10-20 to 2021-11-20)",
+      "Append night-mother-off-west-end-2021 (Hampstead Theatre, 2021-10-22 to 2021-12-04)",
+      "Append the-ocean-at-the-end-of-the-lane-west-end-2021 (Tom Stoppard Theatre, 2021-10-23 to 2022-05-14)",
+      "Append the-choir-of-man-west-end-2021 (Arts Theatre, 2021-10-29 to 2022-04-03)",
+      "Append little-scratch-off-west-end-2021 (Hampstead Theatre, 2021-11-05 to 2021-12-11)",
+      "Append vanya-and-sonia-and-masha-and-spike-off-west-end-2021 (Charing Cross Theatre, 2021-11-05 to 2022-01-08)",
+      "Append the-wife-of-willesden-off-west-end-2021 (Kiln Theatre, 2021-11-11 to 2022-01-15)",
+      "Append little-women-the-musical-off-west-end-2021 (Park Theatre, 2021-11-11 to 2021-12-19)",
+      "Append a-christmas-carol-west-end-2021 (The Old Vic, 2021-11-13 to 2022-01-08)",
+      "Append spring-awakening-off-west-end-2021 (Almeida Theatre, 2021-11-30 to 2022-01-29)",
+      "Append the-book-of-dust-la-belle-sauvage-off-west-end-2021 (Bridge Theatre, 2021-11-30 to 2022-02-26)",
+      "Append fair-play-off-west-end-2021 (Bush Theatre, 2021-12-03 to 2022-01-22)",
+      "Append hex-west-end-2021 (Olivier Theatre, 2021-12-04 to 2022-01-22)",
+      "Append force-majeure-off-west-end-2021 (Donmar Warehouse, 2021-12-10 to 2022-02-05)",
+      "Append peggy-for-you-off-west-end-2021 (Hampstead Theatre, 2021-12-10 to 2022-01-29)",
+      "Append folk-off-west-end-2021 (Hampstead Theatre, 2021-12-18 to 2022-02-05)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-memory-of-water-off-west-end-2021",
+          "title": "The Memory of Water",
+          "slug": "the-memory-of-water-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-09-03",
+          "openingDate": "2021-09-03",
+          "closingDate": "2021-10-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.158Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-memory-of-water_251642/",
+            "https://www.whatsonstage.com/news/the-memory-of-water-at-the-hampstead-theatre-review_54879/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "nw-trilogy-off-west-end-2021",
+          "title": "NW Trilogy",
+          "slug": "nw-trilogy-off-west-end-2021",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2021-09-06",
+          "openingDate": "2021-09-06",
+          "closingDate": "2021-10-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.324Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/nw-trilogy_249289/",
+            "https://www.whatsonstage.com/news/nw-trilogy-at-the-kiln-theatre-review_54914/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "malindadzimu-off-west-end-2021",
+          "title": "Malindadzimu",
+          "slug": "malindadzimu-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-09-17",
+          "openingDate": "2021-09-17",
+          "closingDate": "2021-10-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.428Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/malindadzimu_251649/",
+            "https://www.whatsonstage.com/news/malindadzimu-at-the-hampstead-theatre-review_55007/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "white-noise-off-west-end-2021",
+          "title": "White Noise",
+          "slug": "white-noise-off-west-end-2021",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2021-10-05",
+          "openingDate": "2021-10-05",
+          "closingDate": "2021-11-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.506Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/white-noise_244960/",
+            "https://www.whatsonstage.com/news/white-noise-at-the-bridge-theatre-review_55118/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-place-for-we-off-west-end-2021",
+          "title": "A Place for We",
+          "slug": "a-place-for-we-off-west-end-2021",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2021-10-07",
+          "openingDate": "2021-10-07",
+          "closingDate": "2021-11-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.593Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-place-for-we_250215/",
+            "https://www.whatsonstage.com/news/a-place-for-we-at-park-theatre-review_55016/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "10-nights-off-west-end-2021",
+          "title": "10 Nights",
+          "slug": "10-nights-off-west-end-2021",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2021-10-07",
+          "openingDate": "2021-10-07",
+          "closingDate": "2021-11-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.649Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/10-nights_250420/",
+            "https://www.whatsonstage.com/news/10-nights-at-the-bush-theatre-review_55160/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "love-and-other-acts-of-violence-off-west-end-2021",
+          "title": "Love and Other Acts of Violence",
+          "slug": "love-and-other-acts-of-violence-off-west-end-2021",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2021-10-07",
+          "openingDate": "2021-10-07",
+          "closingDate": "2021-11-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.714Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/love-and-other-acts-of-violence_250516/",
+            "https://www.whatsonstage.com/news/love-and-other-acts-of-violence-at-donmar-warehouse-review_55143/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "rice-off-west-end-2021",
+          "title": "Rice",
+          "slug": "rice-off-west-end-2021",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2021-10-09",
+          "openingDate": "2021-10-09",
+          "closingDate": "2021-11-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.766Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/rice_247655/",
+            "https://www.whatsonstage.com/news/rice-at-the-orange-tree-theatre-review_55124/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "mum-off-west-end-2021",
+          "title": "Mum",
+          "slug": "mum-off-west-end-2021",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2021-10-20",
+          "openingDate": "2021-10-20",
+          "closingDate": "2021-11-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.817Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mum_248207/",
+            "https://www.whatsonstage.com/news/mum-at-the-soho-theatre-review_55232/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "old-bridge-off-west-end-2021",
+          "title": "Old Bridge",
+          "slug": "old-bridge-off-west-end-2021",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2021-10-20",
+          "openingDate": "2021-10-20",
+          "closingDate": "2021-11-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.870Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/old-bridge_250418/",
+            "https://www.whatsonstage.com/news/old-bridge-at-the-bush-theatre-review_55212/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "night-mother-off-west-end-2021",
+          "title": "'night, Mother",
+          "slug": "night-mother-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-10-22",
+          "openingDate": "2021-10-22",
+          "closingDate": "2021-12-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.931Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/night-mother_253560/",
+            "https://www.whatsonstage.com/news/night-mother-at-the-hampstead-theatre-review_55231/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-ocean-at-the-end-of-the-lane-west-end-2021",
+          "title": "The Ocean at the End of the Lane",
+          "slug": "the-ocean-at-the-end-of-the-lane-west-end-2021",
+          "venue": "Tom Stoppard Theatre",
+          "previewsStartDate": "2021-10-23",
+          "openingDate": "2021-10-23",
+          "closingDate": "2022-05-14",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:32.984Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-ocean-at-the-end-of-the-lane_223546/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-choir-of-man-west-end-2021",
+          "title": "The Choir of Man",
+          "slug": "the-choir-of-man-west-end-2021",
+          "venue": "Arts Theatre",
+          "previewsStartDate": "2021-10-29",
+          "openingDate": "2021-10-29",
+          "closingDate": "2022-04-03",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.037Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-choir-of-man_253586/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "little-scratch-off-west-end-2021",
+          "title": "Little Scratch",
+          "slug": "little-scratch-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-11-05",
+          "openingDate": "2021-11-05",
+          "closingDate": "2021-12-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.087Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/little-scratch_255591/",
+            "https://www.whatsonstage.com/news/little-scratch-review-a-rhythmically-and-pyschologically-intense-4d-audio-experience_55326/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "vanya-and-sonia-and-masha-and-spike-off-west-end-2021",
+          "title": "Vanya and Sonia and Masha and Spike",
+          "slug": "vanya-and-sonia-and-masha-and-spike-off-west-end-2021",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2021-11-05",
+          "openingDate": "2021-11-05",
+          "closingDate": "2022-01-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.136Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/vanya-and-sonia-and-masha-and-spike_255845/",
+            "https://www.whatsonstage.com/news/vanya-and-sonia-and-masha-and-spike-review-a-chekhov-inspired-american-sitcom-esque-delight_55345/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-wife-of-willesden-off-west-end-2021",
+          "title": "The Wife of Willesden",
+          "slug": "the-wife-of-willesden-off-west-end-2021",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2021-11-11",
+          "openingDate": "2021-11-11",
+          "closingDate": "2022-01-15",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.197Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-wife-of-willesden_253765/",
+            "https://www.whatsonstage.com/news/the-wife-of-willesden-review-zadie-smith-goes-from-page-to-stage-with-chaucer-modernisation_55363/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "little-women-the-musical-off-west-end-2021",
+          "title": "Little Women The Musical",
+          "slug": "little-women-the-musical-off-west-end-2021",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2021-11-11",
+          "openingDate": "2021-11-11",
+          "closingDate": "2021-12-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.251Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/little-women-the-musical_253835/",
+            "https://www.whatsonstage.com/news/little-women-the-musical-review-a-pleasantly-wholesome-interpretation-of-the-classic-novel_55362/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-christmas-carol-west-end-2021",
+          "title": "A Christmas Carol",
+          "slug": "a-christmas-carol-west-end-2021",
+          "venue": "The Old Vic",
+          "previewsStartDate": "2021-11-13",
+          "openingDate": "2021-11-13",
+          "closingDate": "2022-01-08",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.304Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-christmas-carol_246746/",
+            "https://www.whatsonstage.com/news/a-christmas-carol-review-stephen-mangan-leads-the-uniformly-excellent-festive-offering_55426/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "spring-awakening-off-west-end-2021",
+          "title": "Spring Awakening",
+          "slug": "spring-awakening-off-west-end-2021",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2021-11-30",
+          "openingDate": "2021-11-30",
+          "closingDate": "2022-01-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.368Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/spring-awakening_247934/",
+            "https://www.whatsonstage.com/news/spring-awakening-review-a-piercing-beam-of-light-at-the-almeida_55581/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-book-of-dust-la-belle-sauvage-off-west-end-2021",
+          "title": "The Book of Dust – La Belle Sauvage",
+          "slug": "the-book-of-dust-la-belle-sauvage-off-west-end-2021",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2021-11-30",
+          "openingDate": "2021-11-30",
+          "closingDate": "2022-02-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.426Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-book-of-dust-la-belle-sauvage_250834/",
+            "https://www.whatsonstage.com/news/the-book-of-dust-la-belle-sauvage-review-philip-pullmans-prequel-takes-to-the-stage_55501/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "fair-play-off-west-end-2021",
+          "title": "Fair Play",
+          "slug": "fair-play-off-west-end-2021",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2021-12-03",
+          "openingDate": "2021-12-03",
+          "closingDate": "2022-01-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.489Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/fair-play_250437/",
+            "https://www.whatsonstage.com/news/fair-play-review-an-exhilarating-piece-set-in-the-fiercely-competitive-world-of-athletics_55509/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "hex-west-end-2021",
+          "title": "Hex",
+          "slug": "hex-west-end-2021",
+          "venue": "Olivier Theatre",
+          "previewsStartDate": "2021-12-04",
+          "openingDate": "2021-12-04",
+          "closingDate": "2022-01-22",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.537Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/hex_251396/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "force-majeure-off-west-end-2021",
+          "title": "Force Majeure",
+          "slug": "force-majeure-off-west-end-2021",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2021-12-10",
+          "openingDate": "2021-12-10",
+          "closingDate": "2022-02-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.620Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/force-majeure_250517/",
+            "https://www.whatsonstage.com/news/force-majeure-at-donmar-warehouse-review_55660/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "peggy-for-you-off-west-end-2021",
+          "title": "Peggy for You",
+          "slug": "peggy-for-you-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-12-10",
+          "openingDate": "2021-12-10",
+          "closingDate": "2022-01-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.705Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/peggy-for-you_253652/",
+            "https://www.whatsonstage.com/news/peggy-for-you-review-tamsin-greig-leads-a-pitch-perfect-revival_55601/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "folk-off-west-end-2021",
+          "title": "Folk",
+          "slug": "folk-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-12-18",
+          "openingDate": "2021-12-18",
+          "closingDate": "2022-02-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:33.794Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/folk_255622/",
+            "https://www.whatsonstage.com/news/folk-at-hampstead-theatre-review_55647/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T00:33:14.390Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-memory-of-water-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added nw-trilogy-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added malindadzimu-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added white-noise-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-place-for-we-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 10-nights-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added love-and-other-acts-of-violence-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rice-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mum-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added old-bridge-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added night-mother-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-ocean-at-the-end-of-the-lane-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-choir-of-man-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-scratch-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added vanya-and-sonia-and-masha-and-spike-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-wife-of-willesden-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-women-the-musical-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added spring-awakening-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-book-of-dust-la-belle-sauvage-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fair-play-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hex-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added force-majeure-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added peggy-for-you-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added folk-off-west-end-2021"
+    }
+  ],
+  "executedIn": "ci"
+}

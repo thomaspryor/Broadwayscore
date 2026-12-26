@@ -1,0 +1,145 @@
+{
+  "issueNumber": "bro-6268e",
+  "planId": "ff5f2092-5609-44fd-9489-abe71988ec64",
+  "status": "applied",
+  "createdAt": "2026-12-09T13:56:36.085Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Delete 11 Theatre Record reviews of the 2021 Sadler’s Wells Singin’ in the Rain that pilot run 48316224397 saved under the 2012 Palace row (wrong production).",
+    "steps": [
+      "TR search returned only the 2021 Sadler’s Wells issue (volume 41, issue 15); tr-production-pick.js kept it for a show that closed 2013-06-08. Fixed in the same landing (closing-date guard).",
+      "Delete the 11 files the run saved; none are in reviews.json yet (the run skipped the rebuild)."
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/guardian--lyndsey-winship.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/telegraph--fiona-mountford.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/thereviewshub--scott-matthewman.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/timeout-london--andrzej-lukowski.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/daily-mail--georgina-brown.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/british-theatre--vera-liber.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/london-theatre--marianka-swain.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/financialtimes--louise-levene.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/standard--nick-curtis.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/thestage--isaac-ouro-gnao.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "singin-in-the-rain-west-end-2012/express-uk--stefan-kyriazis.json",
+        "description": "2021 Sadler’s Wells review saved under the 2012 Palace row by TR pilot run 48316224397 (BRO-6268)"
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T14:53:47.283Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/guardian--lyndsey-winship.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/telegraph--fiona-mountford.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/thereviewshub--scott-matthewman.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/timeout-london--andrzej-lukowski.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/daily-mail--georgina-brown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/british-theatre--vera-liber.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/london-theatre--marianka-swain.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/financialtimes--louise-levene.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/standard--nick-curtis.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/thestage--isaac-ouro-gnao.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted singin-in-the-rain-west-end-2012/express-uk--stefan-kyriazis.json"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,120 @@
+{
+  "generatedAt": "2026-12-21T21:05:35.053Z",
+  "days": 45,
+  "pages": 1,
+  "sample": [
+    "samson-et-dalila-off-broadway-2026",
+    "do-not-try-this-at-home-off-broadway-2026",
+    "the-lion-king-regional-2026",
+    "dick-whittington-and-his-cat-off-west-end-2026",
+    "the-choir-of-man-marble-arch-off-west-end-2026"
+  ],
+  "settlingSkipped": 0,
+  "shows": [
+    {
+      "showId": "samson-et-dalila-off-broadway-2026",
+      "title": "Samson et Dalila",
+      "openingDate": "2026-11-27",
+      "sampleState": "measured",
+      "sampleReason": "opened 24d ago",
+      "naiveQuery": "Samson et Dalila Metropolitan Opera House review",
+      "candidates": [],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 2
+        }
+      ],
+      "onDiskCount": 18
+    },
+    {
+      "showId": "do-not-try-this-at-home-off-broadway-2026",
+      "title": "Do Not Try This at Home",
+      "openingDate": "2026-11-14",
+      "sampleState": "measured",
+      "sampleReason": "opened 37d ago",
+      "naiveQuery": "Do Not Try This at Home New Victory Theater review",
+      "candidates": [],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 3
+        }
+      ],
+      "onDiskCount": 3
+    },
+    {
+      "showId": "the-lion-king-regional-2026",
+      "title": "The Lion King",
+      "openingDate": "2026-11-19",
+      "sampleState": "measured",
+      "sampleReason": "opened 32d ago",
+      "naiveQuery": "The Lion King Lyric Theatre, Brisbane, QLD review",
+      "candidates": [
+        {
+          "url": "https://www.theaureview.com/arts/theatre-review-the-lion-king-brisbane/",
+          "state": "live",
+          "reason": null
+        }
+      ],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 2
+        }
+      ],
+      "onDiskCount": 9
+    },
+    {
+      "showId": "dick-whittington-and-his-cat-off-west-end-2026",
+      "title": "Dick Whittington And His Cat",
+      "openingDate": "2026-11-28",
+      "sampleState": "measured",
+      "sampleReason": "opened 23d ago",
+      "naiveQuery": "Dick Whittington And His Cat King's Head Theatre review",
+      "candidates": [
+        {
+          "url": "https://www.timeout.com/london/dick-whittington-and-his-cat-6-review",
+          "state": "excluded",
+          "reason": "dead-url: HTTP 404 (stale search result, nothing to ingest)"
+        }
+      ],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 2
+        }
+      ],
+      "onDiskCount": 27
+    },
+    {
+      "showId": "the-choir-of-man-marble-arch-off-west-end-2026",
+      "title": "The Choir of Man",
+      "openingDate": "2026-12-16",
+      "sampleState": "measured",
+      "sampleReason": "opened 5d ago",
+      "naiveQuery": "The Choir of Man The Arts at Marble Arch review",
+      "candidates": [
+        {
+          "url": "https://theartsdesk.com/theatre/choir-man-arts-theatre-review-old-school-hits-old-school-pub",
+          "state": "excluded",
+          "reason": "quarantined: date_implausible"
+        }
+      ],
+      "queries": [
+        {
+          "ok": true,
+          "raw": 3
+        }
+      ],
+      "onDiskCount": 54
+    }
+  ],
+  "summary": {
+    "verdict": "clean",
+    "measured": 5,
+    "gapCount": 0,
+    "gapShows": []
+  },
+  "autoIngest": null
+}

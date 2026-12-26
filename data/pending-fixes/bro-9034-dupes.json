@@ -1,0 +1,46 @@
+{
+  "issueNumber": "bro-9034-dupes",
+  "planId": "af27e776-55a3-4e30-9c30-5fb377f2e9b2",
+  "status": "applied",
+  "createdAt": "2026-12-19T00:42:48.405Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9034: delete two duplicate review files that split one critic page (Biliington typo copy of Billington; Metro headline-fragment copy of Arwa Haider)",
+    "steps": [
+      "BRO-9034: duplicate Guardian review of the same show, critic name misspelled (Biliington); the Michael Billington record with the real Guardian URL stays",
+      "BRO-9034: duplicate Metro review whose criticName is a parse fragment of the headline; the Arwa Haider record of the same review stays"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-lion-in-winter-west-end-2011/guardian--michael-biliington.json",
+        "description": "BRO-9034: duplicate Guardian review of the same show, critic name misspelled (Biliington); the Michael Billington record with the real Guardian URL stays"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "million-dollar-quartet-west-end-2011/metro-uk--dollar-quartet-this-west-end.json",
+        "description": "BRO-9034: duplicate Metro review whose criticName is a parse fragment of the headline; the Arwa Haider record of the same review stays"
+      }
+    ]
+  },
+  "executedAt": "2026-12-19T00:52:29.416Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-lion-in-winter-west-end-2011/guardian--michael-biliington.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted million-dollar-quartet-west-end-2011/metro-uk--dollar-quartet-this-west-end.json"
+    }
+  ],
+  "executedIn": "ci"
+}

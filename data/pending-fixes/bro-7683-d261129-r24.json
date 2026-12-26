@@ -1,0 +1,295 @@
+{
+  "issueNumber": "bro-7683-d261129-r24",
+  "planId": "f8afef41-7670-4f65-af0b-03dfc2026d30",
+  "status": "applied",
+  "createdAt": "2026-11-29T03:45:04.209Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7683: 8 hub productions reviewed on BroadwayWorld",
+    "steps": [
+      "add fireflies-regional-2026 (BroadwayWorld review 2026-06-25)",
+      "add the-american-five-regional-2026 (BroadwayWorld review 2026-07-01)",
+      "add estate-sale-regional-2026 (BroadwayWorld review 2026-07-07)",
+      "add twelfth-night-regional-2026 (BroadwayWorld review 2026-07-15)",
+      "add iboss-regional-2026 (BroadwayWorld review 2026-07-29)",
+      "add frankie-and-johnny-in-the-claire-de-lune-regional-2026 (BroadwayWorld review 2026-08-04)",
+      "add the-legend-of-georgia-mcbride-regional-2026 (BroadwayWorld review 2026-08-05)",
+      "add dear-evan-hansen-carr-regional-2026 (BroadwayWorld review 2026-08-08)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add fireflies-regional-2026 (BroadwayWorld review 2026-06-25)",
+        "show": {
+          "id": "fireflies-regional-2026",
+          "title": "Fireflies",
+          "slug": "fireflies-regional-2026",
+          "venue": "Elayne P. Bernstein Theatre, Lenox, MA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-06-25",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-07-19",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "city": "lenox-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/article/Review-FIREFLIES-at-Shakespeare-Company-20260625"
+          ],
+          "images": {
+            "poster": "/images/shows/fireflies-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/fireflies-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-american-five-regional-2026 (BroadwayWorld review 2026-07-01)",
+        "show": {
+          "id": "the-american-five-regional-2026",
+          "title": "The American Five",
+          "slug": "the-american-five-regional-2026",
+          "venue": "Unicorn Theatre, Stockbridge, MA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-07-01",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-07-11",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "city": "stockbridge-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/article/Review-THE-AMERICAN-FIVE-at-Berkshire-Theatre-Group-20260701"
+          ],
+          "images": {
+            "poster": "/images/shows/the-american-five-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/the-american-five-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add estate-sale-regional-2026 (BroadwayWorld review 2026-07-07)",
+        "show": {
+          "id": "estate-sale-regional-2026",
+          "title": "Estate Sale",
+          "slug": "estate-sale-regional-2026",
+          "venue": "St. Germain Stage, Pittsfield, MA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-07-07",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-07-25",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "city": "pittsfield-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/article/Review-ESTATE-SALE-at-Barrington-Stage-Company-20260707"
+          ],
+          "images": {
+            "poster": "/images/shows/estate-sale-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/estate-sale-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add twelfth-night-regional-2026 (BroadwayWorld review 2026-07-15)",
+        "show": {
+          "id": "twelfth-night-regional-2026",
+          "title": "Twelfth Night",
+          "slug": "twelfth-night-regional-2026",
+          "venue": "Arthur S. Waldstein Amphitheatre, Lenox, MA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-07-15",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-07-26",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "city": "lenox-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/article/Review-TWELFTH-NIGHT-at-Shakespeare-Company-20260715"
+          ],
+          "images": {
+            "poster": "/images/shows/twelfth-night-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/twelfth-night-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add iboss-regional-2026 (BroadwayWorld review 2026-07-29)",
+        "show": {
+          "id": "iboss-regional-2026",
+          "title": "iBOSS",
+          "slug": "iboss-regional-2026",
+          "venue": "Great Hall at Saint James Place, Great Barrington, MA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-07-29",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-08-09",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "city": "great-barrington-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/article/Review-IBOSS-at-Great-Barrington-Public-Theatre-20260729"
+          ],
+          "images": {
+            "poster": "/images/shows/iboss-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/iboss-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add frankie-and-johnny-in-the-claire-de-lune-regional-2026 (BroadwayWorld review 2026-08-04)",
+        "show": {
+          "id": "frankie-and-johnny-in-the-claire-de-lune-regional-2026",
+          "title": "Frankie and Johnny in the Claire de Lune",
+          "slug": "frankie-and-johnny-in-the-claire-de-lune-regional-2026",
+          "venue": "Elaine P. Bernstein Theatre, Lenox, MA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-08-04",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-08-23",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "city": "lenox-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/article/Review-FRANKIE-AND-JOHNNY-IN-THE-CLAIRE-DE-LUNE-at-Shakespeare-Company-20260804"
+          ],
+          "images": {
+            "poster": "/images/shows/frankie-and-johnny-in-the-claire-de-lune-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/frankie-and-johnny-in-the-claire-de-lune-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-legend-of-georgia-mcbride-regional-2026 (BroadwayWorld review 2026-08-05)",
+        "show": {
+          "id": "the-legend-of-georgia-mcbride-regional-2026",
+          "title": "The Legend of Georgia McBride",
+          "slug": "the-legend-of-georgia-mcbride-regional-2026",
+          "venue": "Colonial Theatre, Pittsfield, MA",
+          "status": "closed",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-08-05",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-08-16",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "city": "pittsfield-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/article/Review-THE-LEGEND-OF-GEORGIA-MCBRIDE-at-Berkshire-Theatre-Group-20260805"
+          ],
+          "images": {
+            "poster": "/images/shows/the-legend-of-georgia-mcbride-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/the-legend-of-georgia-mcbride-regional-2026/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add dear-evan-hansen-carr-regional-2026 (BroadwayWorld review 2026-08-08)",
+        "show": {
+          "id": "dear-evan-hansen-carr-regional-2026",
+          "title": "Dear Evan Hansen",
+          "slug": "dear-evan-hansen-carr-regional-2026",
+          "venue": "Carr Amphitheater, Hingham, MA",
+          "status": "closed",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-08-08",
+          "openingDateSource": "bww-first-review",
+          "closingDate": "2026-08-09",
+          "closingDateSource": "bww-review-text",
+          "discoverySource": "bww-local-reviews",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/article/Review-An-impressive-DEAR-EVAN-HANSEN-at-Harbour-Lights-Theatre-20260808"
+          ],
+          "images": {
+            "poster": "/images/shows/dear-evan-hansen-carr-regional-2026/poster.webp",
+            "thumbnail": "/images/shows/dear-evan-hansen-carr-regional-2026/thumbnail.webp"
+          }
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T03:49:19.937Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fireflies-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-american-five-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added estate-sale-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added twelfth-night-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added iboss-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added frankie-and-johnny-in-the-claire-de-lune-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-legend-of-georgia-mcbride-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dear-evan-hansen-carr-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

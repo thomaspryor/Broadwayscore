@@ -1,0 +1,423 @@
+{
+  "issueNumber": "bro-9879-we-1718",
+  "planId": "e5cbc4fc-de2a-4ddf-a232-d2ac9322a48c",
+  "status": "pending",
+  "createdAt": "2026-12-24T21:51:23.207Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 14 closed West End production(s) for 2017-2018 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append one-green-bottle-off-west-end-2018 (Soho Theatre, 2018-04-27 to 2018-05-19)",
+      "Append describe-the-night-off-west-end-2018 (Hampstead Theatre, 2018-04-30 to 2018-06-09)",
+      "Append blueberry-toast-off-west-end-2018 (Soho Theatre, 2018-05-24 to 2018-06-30)",
+      "Append the-prime-of-miss-jean-brodie-off-west-end-2018 (Donmar Warehouse, 2018-06-04 to 2018-07-28)",
+      "Append heathers-the-musical-off-west-end-2018 (The Other Palace, 2018-06-09 to 2018-08-04)",
+      "Append genesis-inc-off-west-end-2018 (Hampstead Theatre, 2018-06-22 to 2018-07-28)",
+      "Append it-happened-in-key-west-off-west-end-2018 (Charing Cross Theatre, 2018-07-04 to 2018-08-18)",
+      "Append the-one-off-west-end-2018 (Soho Theatre, 2018-07-05 to 2018-08-25)",
+      "Append alkaline-off-west-end-2018 (Park Theatre, 2018-07-10 to 2018-08-04)",
+      "Append allelujah-off-west-end-2018 (Bridge Theatre, 2018-07-11 to 2018-09-28)",
+      "Append end-of-the-pier-off-west-end-2018 (Park Theatre, 2018-07-11 to 2018-08-11)",
+      "Append aristocrats-off-west-end-2018 (Donmar Warehouse, 2018-08-02 to 2018-09-22)",
+      "Append the-rise-and-fall-of-little-voice-off-west-end-2018 (Park Theatre, 2018-08-16 to 2018-09-15)",
+      "Append the-humans-off-west-end-2018 (Hampstead Theatre, 2018-08-30 to 2018-10-13)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "one-green-bottle-off-west-end-2018",
+          "title": "One Green Bottle",
+          "slug": "one-green-bottle-off-west-end-2018",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2018-04-27",
+          "openingDate": "2018-04-27",
+          "closingDate": "2018-05-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.274Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/one-green-bottle_161674/",
+            "https://www.whatsonstage.com/news/review-one-green-bottle-soho-theatre_46444/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "describe-the-night-off-west-end-2018",
+          "title": "Describe the Night",
+          "slug": "describe-the-night-off-west-end-2018",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2018-04-30",
+          "openingDate": "2018-04-30",
+          "closingDate": "2018-06-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.356Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/describe-the-night_160335/",
+            "https://www.whatsonstage.com/news/review-describe-the-night-hampstead-theatre_46530/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "blueberry-toast-off-west-end-2018",
+          "title": "Blueberry Toast",
+          "slug": "blueberry-toast-off-west-end-2018",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2018-05-24",
+          "openingDate": "2018-05-24",
+          "closingDate": "2018-06-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.418Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/blueberry-toast_162522/",
+            "https://www.whatsonstage.com/news/review-blueberry-toast-soho-theatre_46693/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-prime-of-miss-jean-brodie-off-west-end-2018",
+          "title": "The Prime of Miss Jean Brodie",
+          "slug": "the-prime-of-miss-jean-brodie-off-west-end-2018",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2018-06-04",
+          "openingDate": "2018-06-04",
+          "closingDate": "2018-07-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.467Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-prime-of-miss-jean-brodie_162577/",
+            "https://www.whatsonstage.com/news/review-the-prime-of-miss-jean-brodie-donmar-warehouse_46836/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "heathers-the-musical-off-west-end-2018",
+          "title": "Heathers the Musical",
+          "slug": "heathers-the-musical-off-west-end-2018",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2018-06-09",
+          "openingDate": "2018-06-09",
+          "closingDate": "2018-08-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.552Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/heathers-the-musical_164428/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "genesis-inc-off-west-end-2018",
+          "title": "Genesis Inc.",
+          "slug": "genesis-inc-off-west-end-2018",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2018-06-22",
+          "openingDate": "2018-06-22",
+          "closingDate": "2018-07-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.608Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/genesis-inc_160337/",
+            "https://www.whatsonstage.com/news/review-genesis-inc-hampstead-theatre_46980/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "it-happened-in-key-west-off-west-end-2018",
+          "title": "It Happened in Key West",
+          "slug": "it-happened-in-key-west-off-west-end-2018",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2018-07-04",
+          "openingDate": "2018-07-04",
+          "closingDate": "2018-08-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.659Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/it-happened-in-key-west_166588/",
+            "https://www.whatsonstage.com/news/review-it-happened-in-key-west-charing-cross-theatre_47089/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-one-off-west-end-2018",
+          "title": "The One",
+          "slug": "the-one-off-west-end-2018",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2018-07-05",
+          "openingDate": "2018-07-05",
+          "closingDate": "2018-08-25",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.709Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-one_161678/",
+            "https://www.whatsonstage.com/news/review-the-one-soho-theatre_47083/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "alkaline-off-west-end-2018",
+          "title": "Alkaline",
+          "slug": "alkaline-off-west-end-2018",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2018-07-10",
+          "openingDate": "2018-07-10",
+          "closingDate": "2018-08-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.760Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/alkaline_164147/",
+            "https://www.whatsonstage.com/news/review-alkaline-park-theatre_47120/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "allelujah-off-west-end-2018",
+          "title": "Allelujah!",
+          "slug": "allelujah-off-west-end-2018",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2018-07-11",
+          "openingDate": "2018-07-11",
+          "closingDate": "2018-09-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.836Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/allelujah_160479/",
+            "https://www.whatsonstage.com/news/review-allelujah-bridge-theatre_47151/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "end-of-the-pier-off-west-end-2018",
+          "title": "End of the Pier",
+          "slug": "end-of-the-pier-off-west-end-2018",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2018-07-11",
+          "openingDate": "2018-07-11",
+          "closingDate": "2018-08-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:22.924Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/end-of-the-pier_164141/",
+            "https://www.whatsonstage.com/news/review-end-of-the-pier-park-theatre_47129/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "aristocrats-off-west-end-2018",
+          "title": "Aristocrats",
+          "slug": "aristocrats-off-west-end-2018",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2018-08-02",
+          "openingDate": "2018-08-02",
+          "closingDate": "2018-09-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:23.004Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/aristocrats_165116/",
+            "https://www.whatsonstage.com/news/review-aristocrats-donmar-warehouse_47346/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-rise-and-fall-of-little-voice-off-west-end-2018",
+          "title": "The Rise and Fall of Little Voice",
+          "slug": "the-rise-and-fall-of-little-voice-off-west-end-2018",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2018-08-16",
+          "openingDate": "2018-08-16",
+          "closingDate": "2018-09-15",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:23.061Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-rise-and-fall-of-little-voice_164144/",
+            "https://www.whatsonstage.com/news/review-the-rise-and-fall-of-little-voice-park-theatre_47431/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-humans-off-west-end-2018",
+          "title": "The Humans",
+          "slug": "the-humans-off-west-end-2018",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2018-08-30",
+          "openingDate": "2018-08-30",
+          "closingDate": "2018-10-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2017-2018",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:23.109Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-humans_171077/",
+            "https://www.whatsonstage.com/news/review-the-humans-hampstead-theatre_47538/"
+          ]
+        }
+      }
+    ]
+  }
+}

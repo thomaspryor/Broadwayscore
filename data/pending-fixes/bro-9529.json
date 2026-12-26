@@ -1,0 +1,35 @@
+{
+  "issueNumber": "bro-9529",
+  "planId": "c983385c-d2de-486e-8edf-468f415c8da6",
+  "status": "applied",
+  "createdAt": "2026-12-19T17:02:32.322Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Retire the provisional Monument Upstairs row, a duplicate of Monument at the Royal Court that holds 0 reviews, so the opening digest stops listing it as a zero-review West End show.",
+    "steps": [
+      "Retire the Monument Upstairs duplicate row"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retire-show",
+        "description": "Retire the Monument Upstairs duplicate row",
+        "id": "monument-upstairs-west-end-2026",
+        "expectTitle": "Monument Upstairs",
+        "reason": "Provisional row minted from a LBO roundup (aggregator-roundup:lbo-sitemap) that read the Royal Court room name 'Upstairs' as part of the title. It is the same production as monument-west-end-2026 (Royal Court, 21 reviews, score 83); 0 reviews on this row (BRO-9529)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-19T18:24:29.033Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired monument-upstairs-west-end-2026 (\"Monument Upstairs\" @ Royal Court)"
+    }
+  ],
+  "executedIn": "ci"
+}

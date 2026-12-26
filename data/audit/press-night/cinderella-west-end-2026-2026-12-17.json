@@ -1,0 +1,2769 @@
+{
+  "schemaVersion": 1,
+  "showId": "cinderella-west-end-2026",
+  "night": "2026-12-17",
+  "market": "west-end",
+  "embargoAt": "2026-12-17T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-17T20:30:06.576Z",
+    "endedAt": "2026-12-18T03:00:55.346Z",
+    "intervalMin": 5,
+    "samples": 77,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-18T02:55:40.478Z",
+    "lastOkSampleAt": "2026-12-18T02:55:40.478Z"
+  },
+  "firstLiveAt": "2026-12-17T20:30:06.576Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-17T22:25:31.267Z",
+  "liveCount": 4,
+  "liveCountAt": {
+    "1h": 3,
+    "2h": 4,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-17T22:00:25.968Z",
+    "2h": "2026-12-17T23:04:58.879Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [
+    {
+      "key": "the times (uk)|debra craine",
+      "outlet": "The Times (UK)",
+      "critic": "Debra Craine",
+      "tier": 1,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-17T20:30:06.576Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-17T03:24:17.501Z"
+    },
+    {
+      "key": "monstagigz|unknown",
+      "outlet": "Monstagigz",
+      "critic": null,
+      "tier": 4,
+      "publishAt": "2026-12-06",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-17T20:30:06.576Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-07T03:49:30.640Z"
+    },
+    {
+      "key": "rolandcat reviews|roviews",
+      "outlet": "Rolandcat Reviews",
+      "critic": "Roviews",
+      "tier": 4,
+      "publishAt": "2026-12-10",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-17T20:30:06.576Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-11T08:14:46.408Z"
+    },
+    {
+      "key": "the reviews hub|ruth jepson",
+      "outlet": "The Reviews Hub",
+      "critic": "Ruth Jepson",
+      "tier": 2,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-17T22:25:31.267Z",
+      "prevOkSampleAt": "2026-12-17T22:20:30.566Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-17T22:04:13.030Z"
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 4,
+      "fetchedAt": "2026-12-17T23:00:26.273Z",
+      "censusNote": "archive only"
+    },
+    "end": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 4,
+      "fetchedAt": "2026-12-18T03:00:44.959Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-17T23:00:26.379Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      },
+      {
+        "at": "2026-12-18T03:00:45.035Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-18T03:00:45.567Z",
+    "files": [
+      {
+        "file": "a-youngish-perspective--noah-robinson.json",
+        "outletId": "a-youngish-perspective",
+        "outlet": "A Youngish Perspective",
+        "critic": "Noah Robinson",
+        "firstSeenAt": "2026-12-05T19:03:57.276Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-05",
+        "url": "ayoungishperspective.co.uk/2026/12/05/review-cinderella-a-fairytale",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "all-that-dazzles-uk--eleanor-rose-clarke.json",
+        "outletId": "all-that-dazzles-uk",
+        "outlet": "All That Dazzles (UK)",
+        "critic": "Eleanor Rose Clarke",
+        "firstSeenAt": "2026-12-05T19:03:22.728Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-28",
+        "url": "allthatdazzles.co.uk/post/review-cinderella-a-fairytale-octagon-theatre-bolton",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "all-that-dazzles-uk--unknown.json",
+        "outletId": "all-that-dazzles-uk",
+        "outlet": "All That Dazzles (UK)",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-06T19:02:06.135Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-04",
+        "url": "allthatdazzles.co.uk/post/review-cinderella-a-fairytale-bristol-old-vic",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "bestoftheatre--arthur-fisher.json",
+        "outletId": "bestoftheatre",
+        "outlet": "Best Of Theatre",
+        "critic": "Arthur Fisher",
+        "firstSeenAt": "2026-12-17T23:29:30.542Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-17",
+        "url": "bestoftheatre.co.uk/blog/post/which-cinderella-should-you-see-2026",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review",
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "bloomberg--chris-rovzar.json",
+        "outletId": "bloomberg",
+        "outlet": "Bloomberg",
+        "critic": "Chris Rovzar",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "bloomberg.com/news/articles/2023-03-24/bad-cinderella-review-andrew-lloyd-webber-musical-boldly-rejects-beauty-taste",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "bloomberg--jeremy-gerard.json",
+        "outletId": "bloomberg",
+        "outlet": "Bloomberg",
+        "critic": "Jeremy Gerard",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2023-03-23",
+        "url": "bloomberg.com/news/articles/2023-03-24/bad-cinderella-review-andrew-lloyd-webber-musical-boldly-rejects-beauty-taste",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "british-theatre--rachael-birtwistle.json",
+        "outletId": "british-theatre",
+        "outlet": "British Theatre Guide",
+        "critic": "Rachael Birtwistle",
+        "firstSeenAt": "2026-12-06T19:02:12.137Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-05",
+        "url": "britishtheatreguide.info/reviews/cinderella-everyman-theatr-26287",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "british-theatre--unknown.json",
+        "outletId": "british-theatre",
+        "outlet": "British Theatre Guide",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-13T02:32:22.729Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-10",
+        "url": "britishtheatreguide.info/reviews/cinderella-sadler-s-wells-26307",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "british-theatre--velda-harris.json",
+        "outletId": "british-theatre",
+        "outlet": "British Theatre Guide",
+        "critic": "Velda Harris",
+        "firstSeenAt": "2026-12-05T19:03:27.639Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-03",
+        "url": "britishtheatreguide.info/reviews/cinderella-lyceum-sheffiel-26272",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "broadwaynews--brittani-samuel.json",
+        "outletId": "broadwaynews",
+        "outlet": "Broadway News",
+        "critic": "Brittani Samuel",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "broadwaynews.com/review-andrew-lloyd-webbers-bad-cinderella-is-an-uninspired-derivative-of-the-famous-tale",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "corrblimey--unknown.json",
+        "outletId": "corrblimey",
+        "outlet": "Corr Blimey",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-08T00:19:31.912Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "corrblimey.uk/2026/12/06/review-cinderella-the-citizens-theatre-glasgow",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "ew--emlyn-travis.json",
+        "outletId": "ew",
+        "outlet": "Entertainment Weekly",
+        "critic": "Emlyn Travis",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "ew--jessica-shaw.json",
+        "outletId": "ew",
+        "outlet": "Entertainment Weekly",
+        "critic": "Jessica Shaw",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "fairypoweredproductions--marcus-richardson.json",
+        "outletId": "fairypoweredproductions",
+        "outlet": "Fairy Powered Productions",
+        "critic": "Marcus Richardson",
+        "firstSeenAt": "2026-12-08T22:16:48.728Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-08",
+        "url": "fairypoweredproductions.com/cinderella-review-45",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "fairypoweredproductions--sophie-dodworth.json",
+        "outletId": "fairypoweredproductions",
+        "outlet": "Fairy Powered Productions",
+        "critic": "Sophie Dodworth",
+        "firstSeenAt": "2026-12-05T19:10:18.824Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-03",
+        "url": "fairypoweredproductions.com/cinderella-review-44",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "financialtimes--sarah-hemming.json",
+        "outletId": "financialtimes",
+        "outlet": "Financial Times",
+        "critic": "Sarah Hemming",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2019-12-06",
+        "url": "ft.com/content/50c58d56-176c-11ea-9ee4-11f260415385?syn-25a6b1a6=1",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "frontmezzjunkies--unknown.json",
+        "outletId": "frontmezzjunkies",
+        "outlet": "Front Mezz Junkies",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-14T02:31:28.520Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-13",
+        "url": "frontmezzjunkies.com/2026/12/13/cinderella-gets-her-panto-on-and-the-winter-garden-goes-a-little-nuts-for-a-prince",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "guardian--chris-wiegand.json",
+        "outletId": "guardian",
+        "outlet": "The Guardian",
+        "critic": "Chris Wiegand",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2021-08-20",
+        "url": "theguardian.com/stage/2021/aug/18/cinderella-review-not-so-much-a-ball-as-a-blast",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "harry-theatre-life--harry-brogan.json",
+        "outletId": "harry-theatre-life",
+        "outlet": "Harry Theatre Life",
+        "critic": "Harry Brogan",
+        "firstSeenAt": "2026-12-05T19:10:33.649Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-02",
+        "url": "harrytheatrelife.co.uk/post/review-cinderella-sheffield-lyceum-theatre",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "harry-theatre-life--unknown.json",
+        "outletId": "harry-theatre-life",
+        "outlet": "Harry Theatre Life",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-12T04:02:05.229Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-11",
+        "url": "harrytheatrelife.co.uk/post/the-pantoland-diaries-an-interview-with-cinderella-the-rock-n-roll-panto-star-eloise-richardson",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "hollywood-reporter--jordan-riefe.json",
+        "outletId": "hollywood-reporter",
+        "outlet": "The Hollywood Reporter",
+        "critic": "Jordan Riefe",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2019-02-07",
+        "url": "hollywoodreporter.com/lifestyle/lifestyle-news/cinderella-theater-1183842",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "independent--oliver-browning.json",
+        "outletId": "independent",
+        "outlet": "The Independent",
+        "critic": "Oliver Browning",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2021-07-20",
+        "url": "the-independent.com/tv/culture/andrew-lloyd-webber-slams-untenable-covid-rules-after-cinderella-cancellation-b2181110.html",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "jadar--katiejbray.json",
+        "outletId": "jadar",
+        "outlet": "JADAR",
+        "critic": "katiejbray",
+        "firstSeenAt": "2026-12-17T01:17:13.862Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-16",
+        "url": "jadar.uk/2026/12/16/review-northern-ballet-cinderella",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "jonathan-baz--unknown.json",
+        "outletId": "jonathan-baz",
+        "outlet": "Jonathan Baz",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-13T02:40:07.274Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "jonathanbaz.com/2026/12/cinderella-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "london-box-office--isabella-james.json",
+        "outletId": "london-box-office",
+        "outlet": "London Box Office",
+        "critic": "Isabella James",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "londonboxoffice.co.uk/news/post/review-cinderella",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "wrong_show",
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "london-theatre--julia-rank.json",
+        "outletId": "london-theatre",
+        "outlet": "London Theatre",
+        "critic": "Julia Rank",
+        "firstSeenAt": "2026-12-11T04:04:14.577Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-11",
+        "url": "londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
+        "includable": false,
+        "reason": "wrongContentFlagsUncleared",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "londonlivinglarge--unknown.json",
+        "outletId": "londonlivinglarge",
+        "outlet": "London Living Large",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-13T02:38:53.987Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-12",
+        "url": "londonlivinglarge.com/2026/12/matthew-bournes-new-adventures.html",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "londontheatre1--julie-keenan.json",
+        "outletId": "londontheatre1",
+        "outlet": "LondonTheatre1",
+        "critic": "Julie Keenan",
+        "firstSeenAt": "2026-12-17T13:09:58.857Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-17",
+        "url": "londontheatre1.com/reviews/cinderella-orchard-theatre-dartford",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "monstagigz--unknown.json",
+        "outletId": "monstagigz",
+        "outlet": "Monstagigz",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-06T19:10:07.042Z",
+        "scoredAt": "2026-12-07T03:49:30.640Z",
+        "publishDate": "2026-12-06",
+        "url": "monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "new-york-sun--elysa-gardner.json",
+        "outletId": "new-york-sun",
+        "outlet": "The New York Sun",
+        "critic": "Elysa Gardner",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "nysun.com/article/andrew-lloyd-webber-pushes-cinderella-into-the-21st-century",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "north-west-end--abigail-pendlebury.json",
+        "outletId": "north-west-end",
+        "outlet": "North West End",
+        "critic": "Abigail Pendlebury",
+        "firstSeenAt": "2026-12-15T08:15:14.527Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-14",
+        "url": "northwestend.com/cinderella-the-atkinson",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "north-west-end--jessie-martin.json",
+        "outletId": "north-west-end",
+        "outlet": "North West End",
+        "critic": "Jessie Martin",
+        "firstSeenAt": "2026-12-06T19:08:06.985Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-05",
+        "url": "northwestend.com/cinderella-citizens-theatre",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "north-west-end--tracey-bell.json",
+        "outletId": "north-west-end",
+        "outlet": "North West End",
+        "critic": "Tracey Bell",
+        "firstSeenAt": "2026-12-05T19:06:02.113Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-03",
+        "url": "northwestend.com/cinderella-sheffield-lyceum",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "northernartsreview--unknown.json",
+        "outletId": "northernartsreview",
+        "outlet": "Northern Arts Review",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-08T22:18:47.866Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "northernartsreview.co.uk/central-north/review-cinderella-at-lyceum-theatre-sheffield",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "northjerseycom--robert-feldberg.json",
+        "outletId": "northjerseycom",
+        "outlet": "NorthJersey.com",
+        "critic": "Robert Feldberg",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "northjersey.com/arts_entertainment/theater/194743211_theater_review___cinderella_.html",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "observer--david-cote.json",
+        "outletId": "observer",
+        "outlet": "Observer",
+        "critic": "David Cote",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "observer.com/2023/03/review-bad-cinderellas-glass-slipper-more-like-a-moldy-croc",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "rhombus-rota--max.json",
+        "outletId": "rhombus-rota",
+        "outlet": "Rhombus Rota",
+        "critic": "Max",
+        "firstSeenAt": "2026-12-14T02:32:03.549Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-13",
+        "url": "rhombusrota.co.uk/2026/12/13/cinderella-at-the-new-theatre-peterborough-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "rhombus-rota--unknown.json",
+        "outletId": "rhombus-rota",
+        "outlet": "Rhombus Rota",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-14T02:32:03.549Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-13",
+        "url": "rhombusrota.co.uk/2026/12/13/cinderella-at-the-new-theatre-peterborough-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "rolandcat--roviews.json",
+        "outletId": "rolandcat",
+        "outlet": "Rolandcat Reviews",
+        "critic": "Roviews",
+        "firstSeenAt": "2026-12-11T04:11:31.863Z",
+        "scoredAt": "2026-12-11T08:14:46.408Z",
+        "publishDate": "2026-12-10",
+        "url": "rolandcat.substack.com/p/review-cinderella-the-london-palladium",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "standard--the-standard.json",
+        "outletId": "standard",
+        "outlet": "Evening Standard",
+        "critic": "The Standard",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2012-04-10",
+        "url": "standard.co.uk/culture/theatre/cinderella-richmond-and-theatre-royal-stratford-east-review-7428105.html",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "sunday-times--quentin-letts.json",
+        "outletId": "sunday-times",
+        "outlet": "The Sunday Times",
+        "critic": "Quentin Letts",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2021-08-19",
+        "url": "thetimes.com/culture/theatre-dance/article/andrew-lloyd-webber-cinderella-review-fairytale-ending-emerald-fennell-h60sz5737",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "telegraph--marianka-swain.json",
+        "outletId": "telegraph",
+        "outlet": "The Telegraph",
+        "critic": "Marianka Swain",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2022-05-02",
+        "url": "telegraph.co.uk/theatre/what-to-see/flop-heroic-failure-ugly-truth-andrew-lloyd-webbers-cinderella",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "the-recs--the-recs-rjc.json",
+        "outletId": "the-recs",
+        "outlet": "The Recs",
+        "critic": "The Recs RJC",
+        "firstSeenAt": "2026-12-16T18:29:26.373Z",
+        "scoredAt": "2026-12-16T18:39:20.772Z",
+        "publishDate": "2026-12-16",
+        "url": "therecs.co.uk/northern-ballets-cinderella",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatre-weekly--oliver-valentine.json",
+        "outletId": "theatre-weekly",
+        "outlet": "Theatre Weekly",
+        "critic": "Oliver Valentine",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2026-11-21",
+        "url": null,
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatreandtonic--kirsty.json",
+        "outletId": "theatreandtonic",
+        "outlet": "Theatre and Tonic",
+        "critic": "Kirsty",
+        "firstSeenAt": "2026-12-06T19:02:08.610Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-02",
+        "url": "theatreandtonic.co.uk/blog/cinderella-at-sheffield-lyceum-theatre-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatreandtonic--unknown.json",
+        "outletId": "theatreandtonic",
+        "outlet": "Theatre and Tonic",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-08T22:12:22.109Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "theatreandtonic.co.uk/blog/cinderella-a-fairytale-bristol-old-vic-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thereviewshub--jacob-bush.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Jacob Bush",
+        "firstSeenAt": "2026-12-05T19:03:21.335Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-02",
+        "url": "thereviewshub.com/cinderella-lyceum-theatre-sheffield-2",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": null
+      },
+      {
+        "file": "thereviewshub--richard-maguire.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Richard Maguire",
+        "firstSeenAt": "2026-12-15T08:10:50.285Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-14",
+        "url": "thereviewshub.com/cinderella-fairfield-halls-london",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": null
+      },
+      {
+        "file": "thereviewshub--ruth-jepson.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Ruth Jepson",
+        "firstSeenAt": "2026-12-17T20:59:28.020Z",
+        "scoredAt": "2026-12-17T22:04:13.030Z",
+        "publishDate": "2026-12-16",
+        "url": "thereviewshub.com/northern-ballet-cinderella-leeds-grand-theatre",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "thereviewshub--the-reviews-hub-scotland.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "The Reviews Hub - Scotland",
+        "firstSeenAt": "2026-12-08T15:54:06.724Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-05",
+        "url": "thereviewshub.com/cinderella-citizens-theatre-glasgow",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": null
+      },
+      {
+        "file": "thestage--fergus-morgan.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Fergus Morgan",
+        "firstSeenAt": "2026-12-08T00:10:55.950Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-07",
+        "url": "thestage.co.uk/reviews/cinderella-review-citizens-theatre-glasgow",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thestage--matt-barton.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Matt Barton",
+        "firstSeenAt": "2026-12-17T02:05:33.539Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-16",
+        "url": "thestage.co.uk/reviews/cinderella-an-immersive-pantomime-experience-review-east-riddlesden-hall-keighley",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thestage--paul-vale.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Paul Vale",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2026-11-23",
+        "url": "thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thestage--rosemary-waugh.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Rosemary Waugh",
+        "firstSeenAt": "2026-12-05T19:03:20.196Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-04",
+        "url": "thestage.co.uk/reviews/cinderella-a-fairytale-review-bristol-old-vic-sally-cookson-adam-peck",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thestage--tim-bano.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Tim Bano",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2021-08-19",
+        "url": "thestage.co.uk/long-reviews/cinderella-gillian-lynne-theatre-andrew-lloyd-webber-emerald-fennell-laurence-connor-carrie-hope-fletcher",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "thestage--unknown.json",
+        "outletId": "thestage",
+        "outlet": "The Stage",
+        "critic": "Paul Vale",
+        "firstSeenAt": "2026-12-15T08:10:48.891Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-14",
+        "url": "thestage.co.uk/reviews/cinderella-review-2026-fairfield-halls-croydon-sarah-redmond-lee-latchford-evans",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "timeout-london--andrzej-lukowski.json",
+        "outletId": "timeout-london",
+        "outlet": "Time Out London",
+        "critic": "Andrzej Lukowski",
+        "firstSeenAt": "2026-12-05T19:03:50.032Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-25",
+        "url": "timeout.com/london/theatre/cinderella-59-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "times-uk--allan-radcliffe.json",
+        "outletId": "times-uk",
+        "outlet": "The Times (UK)",
+        "critic": "Allan Radcliffe",
+        "firstSeenAt": "2026-12-17T02:05:34.566Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-13",
+        "url": "thetimes.com/culture/theatre-dance/article/cinders-review-cinderella-meet-your-princess-ft8mlqc59",
+        "includable": false,
+        "reason": "noTextOrScoreSignal",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": null
+      },
+      {
+        "file": "times-uk--clive-davis.json",
+        "outletId": "times-uk",
+        "outlet": "The Times (UK)",
+        "critic": "Clive Davis",
+        "firstSeenAt": null,
+        "scoredAt": null,
+        "publishDate": "2021-07-24",
+        "url": "thetimes.com/culture/theatre-dance/article/andrew-lloyd-webbers-cinderella-review-if-only-the-show-could-go-on-dp7wmr8kk",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": null
+      },
+      {
+        "file": "times-uk--debra-craine.json",
+        "outletId": "times-uk",
+        "outlet": "The Times (UK)",
+        "critic": "Debra Craine",
+        "firstSeenAt": "2026-12-17T02:05:33.154Z",
+        "scoredAt": "2026-12-17T03:24:17.501Z",
+        "publishDate": "2026-12-16",
+        "url": "thetimes.com/culture/theatre-dance/article/cinderella-in-leeds-review-9pxlrx5ht",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "west-end-best-friend--chris-abbott.json",
+        "outletId": "west-end-best-friend",
+        "outlet": "West End Best Friend",
+        "critic": "Chris Abbott",
+        "firstSeenAt": "2026-12-15T08:10:55.981Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-14",
+        "url": "westendbestfriend.co.uk/news/review-cinderella-fairfield-halls",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "west-end-best-friend--nick-wayne.json",
+        "outletId": "west-end-best-friend",
+        "outlet": "West End Best Friend",
+        "critic": "Nick Wayne",
+        "firstSeenAt": "2026-12-17T15:47:18.336Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-17",
+        "url": "westendbestfriend.co.uk/news/review-cinderella-orchard-theatre-dartford",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "whatsonstage--simon-thompson.json",
+        "outletId": "whatsonstage",
+        "outlet": "WhatsOnStage",
+        "critic": "Simon Thompson",
+        "firstSeenAt": "2026-12-08T00:11:06.326Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-07",
+        "url": "whatsonstage.com/news/cinderella-at-citizens-theatre-review_1739067",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-18T03:00:55.294Z",
+    "window": {
+      "from": "2026-12-17T19:00:00Z",
+      "to": "2026-12-18T00:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-17T16:15:51Z",
+        "updatedAt": "2026-12-17T20:58:28Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-17T16:15:53Z",
+        "updatedAt": "2026-12-17T21:46:46Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted cinderella-west-end-2026 (west-end)",
+        "startedAt": "2026-12-17T16:30:08Z",
+        "updatedAt": "2026-12-17T19:40:15Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50098521529-2-2] — auto",
+        "startedAt": "2026-12-17T17:50:51Z",
+        "updatedAt": "2026-12-17T19:17:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50098528639-3-3] — auto",
+        "startedAt": "2026-12-17T18:50:02Z",
+        "updatedAt": "2026-12-17T20:04:54Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50101658619-5-5] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T18:55:30Z",
+        "updatedAt": "2026-12-17T19:24:30Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T18:56:48Z",
+        "updatedAt": "2026-12-17T19:12:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50132078694)",
+        "startedAt": "2026-12-17T18:57:37Z",
+        "updatedAt": "2026-12-17T19:12:42Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T18:59:37Z",
+        "updatedAt": "2026-12-17T19:21:36Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted cinderella-west-end-2026 (west-end)",
+        "startedAt": "2026-12-17T19:00:05Z",
+        "updatedAt": "2026-12-17T23:07:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:00:32Z",
+        "updatedAt": "2026-12-17T19:01:28Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50132716951-1-1] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T19:01:24Z",
+        "updatedAt": "2026-12-17T19:40:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:05:41Z",
+        "updatedAt": "2026-12-17T19:06:42Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-17T19:05:49Z",
+        "updatedAt": "2026-12-17T19:10:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:10:35Z",
+        "updatedAt": "2026-12-17T19:11:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:12:26Z",
+        "updatedAt": "2026-12-17T19:13:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:13:24Z",
+        "updatedAt": "2026-12-17T19:14:34Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50132620869)",
+        "startedAt": "2026-12-17T19:13:42Z",
+        "updatedAt": "2026-12-17T19:21:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:16:43Z",
+        "updatedAt": "2026-12-17T19:17:50Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T19:18:03Z",
+        "updatedAt": "2026-12-17T19:28:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:19:02Z",
+        "updatedAt": "2026-12-17T19:20:01Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50098521529-3-3] — auto",
+        "startedAt": "2026-12-17T19:20:26Z",
+        "updatedAt": "2026-12-17T19:54:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:20:38Z",
+        "updatedAt": "2026-12-17T19:21:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:21:25Z",
+        "updatedAt": "2026-12-17T19:22:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50136384688)",
+        "startedAt": "2026-12-17T19:22:42Z",
+        "updatedAt": "2026-12-17T19:28:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:24:17Z",
+        "updatedAt": "2026-12-17T19:25:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:28:36Z",
+        "updatedAt": "2026-12-17T19:30:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:30:41Z",
+        "updatedAt": "2026-12-17T19:31:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:34:11Z",
+        "updatedAt": "2026-12-17T19:35:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:38:36Z",
+        "updatedAt": "2026-12-17T19:48:49Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-17T19:38:45Z",
+        "updatedAt": "2026-12-17T19:48:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:39:09Z",
+        "updatedAt": "2026-12-17T19:53:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:51:53Z",
+        "updatedAt": "2026-12-17T19:53:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T19:53:03Z",
+        "updatedAt": "2026-12-17T19:54:02Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50132716951-2-2] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T19:56:25Z",
+        "updatedAt": "2026-12-17T20:14:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T19:57:43Z",
+        "updatedAt": "2026-12-17T19:58:39Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-17T20:00:04Z",
+        "updatedAt": "2026-12-18T01:01:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:00:47Z",
+        "updatedAt": "2026-12-17T20:01:43Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50144711059-1-1] — auto",
+        "startedAt": "2026-12-17T20:01:21Z",
+        "updatedAt": "2026-12-17T20:51:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:01:59Z",
+        "updatedAt": "2026-12-17T20:02:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:02:44Z",
+        "updatedAt": "2026-12-17T20:03:40Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-17T20:05:54Z",
+        "updatedAt": "2026-12-17T20:17:01Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50098521529-4-4] — auto",
+        "startedAt": "2026-12-17T20:10:09Z",
+        "updatedAt": "2026-12-17T20:42:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:10:50Z",
+        "updatedAt": "2026-12-17T20:11:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:14:00Z",
+        "updatedAt": "2026-12-17T20:15:17Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T20:16:55Z",
+        "updatedAt": "2026-12-17T20:25:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:17:25Z",
+        "updatedAt": "2026-12-17T20:19:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50148087494)",
+        "startedAt": "2026-12-17T20:18:03Z",
+        "updatedAt": "2026-12-17T20:25:48Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-santa-switch-regional-2026",
+        "startedAt": "2026-12-17T20:18:30Z",
+        "updatedAt": "2026-12-17T20:29:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50098528639-4-4] — auto",
+        "startedAt": "2026-12-17T20:20:01Z",
+        "updatedAt": "2026-12-17T21:30:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:20:53Z",
+        "updatedAt": "2026-12-17T20:21:47Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — the-santa-switch-regional-2026",
+        "startedAt": "2026-12-17T20:21:11Z",
+        "updatedAt": "2026-12-17T20:24:01Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — charles-dickens-a-christmas-carol-regional-2026",
+        "startedAt": "2026-12-17T20:23:56Z",
+        "updatedAt": "2026-12-17T20:34:21Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — the-santa-switch-regional-2026",
+        "startedAt": "2026-12-17T20:23:57Z",
+        "updatedAt": "2026-12-17T20:24:11Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-choir-of-man-marble-arch-off-west-end-2026",
+        "startedAt": "2026-12-17T20:24:07Z",
+        "updatedAt": "2026-12-17T20:28:09Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — the-santa-switch-regional-2026",
+        "startedAt": "2026-12-17T20:24:08Z",
+        "updatedAt": "2026-12-17T20:24:21Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-santa-switch-regional-2026",
+        "startedAt": "2026-12-17T20:24:18Z",
+        "updatedAt": "2026-12-17T20:34:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:25:31Z",
+        "updatedAt": "2026-12-17T20:26:49Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T20:28:56Z",
+        "updatedAt": "2026-12-17T20:38:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:29:02Z",
+        "updatedAt": "2026-12-17T20:30:03Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50132716951-3-3] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T20:29:28Z",
+        "updatedAt": "2026-12-17T20:46:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50150410122)",
+        "startedAt": "2026-12-17T20:29:55Z",
+        "updatedAt": "2026-12-17T20:47:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:30:57Z",
+        "updatedAt": "2026-12-17T20:32:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:33:12Z",
+        "updatedAt": "2026-12-17T20:34:11Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T20:34:18Z",
+        "updatedAt": "2026-12-17T20:46:12Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — charles-dickens-a-christmas-carol-regional-2026",
+        "startedAt": "2026-12-17T20:36:45Z",
+        "updatedAt": "2026-12-17T20:41:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:37:43Z",
+        "updatedAt": "2026-12-17T20:48:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50151466766)",
+        "startedAt": "2026-12-17T20:39:54Z",
+        "updatedAt": "2026-12-17T20:46:23Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-17T20:40:21Z",
+        "updatedAt": "2026-12-17T20:49:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:41:23Z",
+        "updatedAt": "2026-12-17T20:57:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:45:16Z",
+        "updatedAt": "2026-12-17T20:46:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:46:07Z",
+        "updatedAt": "2026-12-17T20:47:08Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T20:46:50Z",
+        "updatedAt": "2026-12-17T20:54:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:47:32Z",
+        "updatedAt": "2026-12-17T20:48:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:49:32Z",
+        "updatedAt": "2026-12-17T20:50:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:50:19Z",
+        "updatedAt": "2026-12-17T20:51:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:52:44Z",
+        "updatedAt": "2026-12-17T20:53:42Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:54:28Z",
+        "updatedAt": "2026-12-17T20:55:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T20:54:49Z",
+        "updatedAt": "2026-12-17T20:55:54Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T20:59:05Z",
+        "updatedAt": "2026-12-17T21:12:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T20:59:14Z",
+        "updatedAt": "2026-12-17T21:00:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:01:10Z",
+        "updatedAt": "2026-12-17T21:02:05Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50132716951-4-4] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T21:01:45Z",
+        "updatedAt": "2026-12-17T21:19:39Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50144711059-2-2] — auto",
+        "startedAt": "2026-12-17T21:07:23Z",
+        "updatedAt": "2026-12-17T22:30:24Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-tall-girls-regional-2026",
+        "startedAt": "2026-12-17T21:08:37Z",
+        "updatedAt": "2026-12-17T21:18:30Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — tituba-regional-2026-court-theatre",
+        "startedAt": "2026-12-17T21:08:39Z",
+        "updatedAt": "2026-12-17T21:18:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:10:33Z",
+        "updatedAt": "2026-12-17T21:11:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T21:11:33Z",
+        "updatedAt": "2026-12-17T21:12:27Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T21:18:26Z",
+        "updatedAt": "2026-12-17T21:27:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T21:18:35Z",
+        "updatedAt": "2026-12-17T21:20:00Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T21:18:41Z",
+        "updatedAt": "2026-12-17T21:34:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50159991089)",
+        "startedAt": "2026-12-17T21:19:50Z",
+        "updatedAt": "2026-12-17T21:27:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:21:34Z",
+        "updatedAt": "2026-12-17T21:22:30Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-wind-in-the-willows-off-west-end-2026",
+        "startedAt": "2026-12-17T21:23:40Z",
+        "updatedAt": "2026-12-17T21:33:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:24:37Z",
+        "updatedAt": "2026-12-17T21:26:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:24:58Z",
+        "updatedAt": "2026-12-17T21:26:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T21:27:42Z",
+        "updatedAt": "2026-12-17T21:28:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50160036910)",
+        "startedAt": "2026-12-17T21:28:36Z",
+        "updatedAt": "2026-12-17T21:35:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T21:29:19Z",
+        "updatedAt": "2026-12-17T21:30:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:31:46Z",
+        "updatedAt": "2026-12-17T21:33:01Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50132716951-5-5] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T21:34:49Z",
+        "updatedAt": "2026-12-17T21:50:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T21:34:56Z",
+        "updatedAt": "2026-12-17T21:36:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:41:50Z",
+        "updatedAt": "2026-12-17T21:57:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:46:57Z",
+        "updatedAt": "2026-12-17T21:57:26Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-17T21:49:35Z",
+        "updatedAt": "2026-12-17T21:50:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:49:37Z",
+        "updatedAt": "2026-12-17T22:00:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T21:49:52Z",
+        "updatedAt": "2026-12-17T21:58:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:54:21Z",
+        "updatedAt": "2026-12-17T21:55:24Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T21:56:12Z",
+        "updatedAt": "2026-12-17T22:16:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:56:57Z",
+        "updatedAt": "2026-12-17T21:57:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:57:03Z",
+        "updatedAt": "2026-12-17T21:57:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50167140290)",
+        "startedAt": "2026-12-17T21:57:29Z",
+        "updatedAt": "2026-12-17T22:16:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-wonderful-life-regional-2026",
+        "startedAt": "2026-12-17T21:57:42Z",
+        "updatedAt": "2026-12-17T22:07:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:57:42Z",
+        "updatedAt": "2026-12-17T21:58:46Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T21:57:44Z",
+        "updatedAt": "2026-12-17T22:07:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:58:42Z",
+        "updatedAt": "2026-12-17T21:59:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T21:59:34Z",
+        "updatedAt": "2026-12-17T22:00:34Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50132716951-6-6] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T22:06:29Z",
+        "updatedAt": "2026-12-17T22:22:30Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:07:02Z",
+        "updatedAt": "2026-12-17T22:07:32Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-wind-in-the-willows-off-west-end-2026",
+        "startedAt": "2026-12-17T22:07:13Z",
+        "updatedAt": "2026-12-17T22:18:05Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:07:29Z",
+        "updatedAt": "2026-12-17T22:23:49Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T22:14:41Z",
+        "updatedAt": "2026-12-17T22:18:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:16:16Z",
+        "updatedAt": "2026-12-17T22:17:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50169283175)",
+        "startedAt": "2026-12-17T22:17:29Z",
+        "updatedAt": "2026-12-17T22:23:49Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:18:00Z",
+        "updatedAt": "2026-12-17T22:33:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:22:14Z",
+        "updatedAt": "2026-12-17T22:23:19Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — taylor-mac-holiday-sauce-off-west-end-2026",
+        "startedAt": "2026-12-17T22:22:58Z",
+        "updatedAt": "2026-12-17T22:33:13Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-very-gay-christmas-prince-off-broadway-2026",
+        "startedAt": "2026-12-17T22:23:00Z",
+        "updatedAt": "2026-12-17T22:34:05Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-wonderful-life-regional-2026",
+        "startedAt": "2026-12-17T22:23:09Z",
+        "updatedAt": "2026-12-17T22:27:55Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T22:23:10Z",
+        "updatedAt": "2026-12-17T22:28:07Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — taylor-mac-holiday-sauce-off-west-end-2026",
+        "startedAt": "2026-12-17T22:23:11Z",
+        "updatedAt": "2026-12-17T22:38:06Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-very-gay-christmas-prince-off-broadway-2026",
+        "startedAt": "2026-12-17T22:23:13Z",
+        "updatedAt": "2026-12-17T22:39:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:23:32Z",
+        "updatedAt": "2026-12-17T22:24:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T22:24:00Z",
+        "updatedAt": "2026-12-17T22:24:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50171229598)",
+        "startedAt": "2026-12-17T22:24:54Z",
+        "updatedAt": "2026-12-17T22:33:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:28:59Z",
+        "updatedAt": "2026-12-17T22:30:01Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted jacob-mosley-one-night-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-17T22:30:04Z",
+        "updatedAt": "2026-12-18T01:01:22Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50173375133-1-1] — jacob-mosley-one-night-off-broadway-2026",
+        "startedAt": "2026-12-17T22:31:18Z",
+        "updatedAt": "2026-12-17T22:40:51Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — tropical-secrets-regional-2026",
+        "startedAt": "2026-12-17T22:32:54Z",
+        "updatedAt": "2026-12-17T22:42:03Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:33:09Z",
+        "updatedAt": "2026-12-17T22:43:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:33:43Z",
+        "updatedAt": "2026-12-17T22:34:46Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — matthew-bournes-cinderella-off-west-end-2026",
+        "startedAt": "2026-12-17T22:33:45Z",
+        "updatedAt": "2026-12-17T22:44:05Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "startedAt": "2026-12-17T22:33:57Z",
+        "updatedAt": "2026-12-17T22:44:40Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:34:00Z",
+        "updatedAt": "2026-12-17T22:42:02Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — derren-brown-only-human-off-west-end-2026",
+        "startedAt": "2026-12-17T22:34:10Z",
+        "updatedAt": "2026-12-17T22:45:24Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-jungle-book-west-end-2026",
+        "startedAt": "2026-12-17T22:34:38Z",
+        "updatedAt": "2026-12-17T22:45:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:34:42Z",
+        "updatedAt": "2026-12-17T22:35:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50173945634)",
+        "startedAt": "2026-12-17T22:34:44Z",
+        "updatedAt": "2026-12-17T22:56:50Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-17T22:34:48Z",
+        "updatedAt": "2026-12-17T22:46:10Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50144711059-3-3] — auto",
+        "startedAt": "2026-12-17T22:37:08Z",
+        "updatedAt": "2026-12-17T23:16:44Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50132716951-7-7] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T22:37:55Z",
+        "updatedAt": "2026-12-17T22:52:12Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:41:59Z",
+        "updatedAt": "2026-12-17T22:54:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — matthew-bournes-cinderella-off-west-end-2026",
+        "startedAt": "2026-12-17T22:42:11Z",
+        "updatedAt": "2026-12-17T22:47:21Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:44:00Z",
+        "updatedAt": "2026-12-17T22:44:37Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:44:35Z",
+        "updatedAt": "2026-12-17T22:45:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50175514754)",
+        "startedAt": "2026-12-17T22:44:38Z",
+        "updatedAt": "2026-12-17T22:54:43Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:45:19Z",
+        "updatedAt": "2026-12-17T22:45:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:45:38Z",
+        "updatedAt": "2026-12-17T22:54:53Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:45:41Z",
+        "updatedAt": "2026-12-17T22:46:08Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:46:05Z",
+        "updatedAt": "2026-12-17T23:03:19Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator targeted cinderella-west-end-2026 (west-end)",
+        "startedAt": "2026-12-17T22:50:04Z",
+        "updatedAt": "2026-12-17T22:50:09Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-choir-of-man-marble-arch-off-west-end-2026",
+        "startedAt": "2026-12-17T22:50:25Z",
+        "updatedAt": "2026-12-17T22:59:33Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50176919917-1-1] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T22:51:12Z",
+        "updatedAt": "2026-12-17T23:23:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:51:49Z",
+        "updatedAt": "2026-12-17T23:00:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — the-choir-of-man-marble-arch-off-west-end-2026",
+        "startedAt": "2026-12-17T22:52:03Z",
+        "updatedAt": "2026-12-17T22:53:53Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — tim-and-scrooge-off-broadway-2026",
+        "startedAt": "2026-12-17T22:53:40Z",
+        "updatedAt": "2026-12-17T23:02:57Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — the-choir-of-man-marble-arch-off-west-end-2026",
+        "startedAt": "2026-12-17T22:53:51Z",
+        "updatedAt": "2026-12-17T22:56:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T22:54:23Z",
+        "updatedAt": "2026-12-17T22:55:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T22:54:26Z",
+        "updatedAt": "2026-12-17T22:55:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50176237400)",
+        "startedAt": "2026-12-17T22:56:21Z",
+        "updatedAt": "2026-12-17T23:03:28Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-choir-of-man-marble-arch-off-west-end-2026",
+        "startedAt": "2026-12-17T22:56:25Z",
+        "updatedAt": "2026-12-17T23:03:58Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — tim-and-scrooge-off-broadway-2026",
+        "startedAt": "2026-12-17T22:56:27Z",
+        "updatedAt": "2026-12-17T23:07:58Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50173375133-2-2] — jacob-mosley-one-night-off-broadway-2026",
+        "startedAt": "2026-12-17T22:56:51Z",
+        "updatedAt": "2026-12-17T23:05:56Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T22:59:29Z",
+        "updatedAt": "2026-12-17T23:02:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:00:21Z",
+        "updatedAt": "2026-12-17T23:03:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:00:27Z",
+        "updatedAt": "2026-12-17T23:02:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:02:08Z",
+        "updatedAt": "2026-12-17T23:04:54Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T23:02:54Z",
+        "updatedAt": "2026-12-17T23:28:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T23:03:12Z",
+        "updatedAt": "2026-12-17T23:04:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T23:03:53Z",
+        "updatedAt": "2026-12-17T23:04:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50179107207)",
+        "startedAt": "2026-12-17T23:04:33Z",
+        "updatedAt": "2026-12-17T23:28:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:05:16Z",
+        "updatedAt": "2026-12-17T23:08:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T23:08:17Z",
+        "updatedAt": "2026-12-17T23:09:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:12:51Z",
+        "updatedAt": "2026-12-17T23:14:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T23:14:54Z",
+        "updatedAt": "2026-12-17T23:16:00Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-17T23:19:38Z",
+        "updatedAt": "2026-12-17T23:19:41Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50181896855-1-1] — auto",
+        "startedAt": "2026-12-17T23:20:49Z",
+        "updatedAt": "2026-12-18T00:15:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:21:44Z",
+        "updatedAt": "2026-12-17T23:22:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50173375133-3-3] — jacob-mosley-one-night-off-broadway-2026",
+        "startedAt": "2026-12-17T23:22:19Z",
+        "updatedAt": "2026-12-17T23:30:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T23:22:20Z",
+        "updatedAt": "2026-12-17T23:23:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:22:36Z",
+        "updatedAt": "2026-12-17T23:23:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:27:31Z",
+        "updatedAt": "2026-12-17T23:28:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T23:28:08Z",
+        "updatedAt": "2026-12-17T23:29:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-17T23:28:29Z",
+        "updatedAt": "2026-12-17T23:29:45Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T23:31:18Z",
+        "updatedAt": "2026-12-17T23:40:17Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50144711059-4-4] — auto",
+        "startedAt": "2026-12-17T23:31:52Z",
+        "updatedAt": "2026-12-18T00:50:28Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — lear-off-west-end-2026",
+        "startedAt": "2026-12-17T23:33:41Z",
+        "updatedAt": "2026-12-17T23:39:23Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-snowman-off-west-end-2026",
+        "startedAt": "2026-12-17T23:33:53Z",
+        "updatedAt": "2026-12-17T23:43:36Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — nine-night-off-west-end-2026",
+        "startedAt": "2026-12-17T23:34:07Z",
+        "updatedAt": "2026-12-17T23:45:10Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — its-a-wonderful-life-off-west-end-2026",
+        "startedAt": "2026-12-17T23:34:23Z",
+        "updatedAt": "2026-12-17T23:46:12Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-pianist-off-west-end-2026",
+        "startedAt": "2026-12-17T23:34:46Z",
+        "updatedAt": "2026-12-17T23:45:30Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T23:39:19Z",
+        "updatedAt": "2026-12-18T00:05:22Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50176919917-2-2] — cinderella-west-end-2026",
+        "startedAt": "2026-12-17T23:39:46Z",
+        "updatedAt": "2026-12-18T00:07:41Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T23:40:14Z",
+        "updatedAt": "2026-12-17T23:43:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 50185093245)",
+        "startedAt": "2026-12-17T23:40:18Z",
+        "updatedAt": "2026-12-18T00:05:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:40:43Z",
+        "updatedAt": "2026-12-17T23:56:58Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T23:43:33Z",
+        "updatedAt": "2026-12-17T23:45:08Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T23:45:04Z",
+        "updatedAt": "2026-12-17T23:45:28Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T23:45:25Z",
+        "updatedAt": "2026-12-17T23:46:10Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-17T23:46:07Z",
+        "updatedAt": "2026-12-18T00:00:28Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o50173375133-4-4] — jacob-mosley-one-night-off-broadway-2026",
+        "startedAt": "2026-12-17T23:46:20Z",
+        "updatedAt": "2026-12-17T23:55:36Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-17T23:49:37Z",
+        "updatedAt": "2026-12-18T00:00:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:53:56Z",
+        "updatedAt": "2026-12-17T23:55:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-17T23:56:42Z",
+        "updatedAt": "2026-12-17T23:58:29Z"
+      }
+    ]
+  }
+}

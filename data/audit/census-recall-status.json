@@ -1,0 +1,108 @@
+{
+  "generatedAt": "2026-12-25T06:53:04.132Z",
+  "verdict": "ok",
+  "reason": "3 search method(s) within their noise-adjusted threshold (floor 0.15) of their 4-run median",
+  "regressions": [],
+  "dips": [],
+  "comparedArms": 3,
+  "trendEntries": 22,
+  "latest": {
+    "date": "2026-12-25",
+    "generatedAt": "2026-12-25T06:53:04.132Z",
+    "method": 2,
+    "naivePages": 2,
+    "shows": 5,
+    "informativeShows": 5,
+    "excluded": {},
+    "truthUrls": 23,
+    "onDiskUrls": 21,
+    "newFromNaive": 2,
+    "offShowOnDisk": 3,
+    "hiddenResults": {
+      "raw": 145,
+      "hidden": 100,
+      "matched": 4,
+      "unknown": 10
+    },
+    "families": {
+      "naive": 0.348,
+      "onDisk": 0.913,
+      "scoped": 0.217
+    },
+    "arms": {
+      "naive-p0": 0.217,
+      "naive-p1": 0.13,
+      "onDisk": 0.913,
+      "scoped-q0": 0,
+      "scoped-q1": 0.217
+    },
+    "combinedRecall": 0.913,
+    "familyYield": {
+      "naive": 1.6,
+      "onDisk": 4.2,
+      "scoped": 1
+    },
+    "armYield": {
+      "naive-p0": 1,
+      "naive-p1": 0.6,
+      "onDisk": 4.2,
+      "scoped-q0": 0,
+      "scoped-q1": 1
+    },
+    "armsFailed": {
+      "naive-p0": 0,
+      "naive-p1": 0,
+      "onDisk": 0,
+      "scoped-q0": 0,
+      "scoped-q1": 0
+    },
+    "armQueries": {
+      "naive-p0": 5,
+      "naive-p1": 5,
+      "onDisk": 5,
+      "scoped-q0": 5,
+      "scoped-q1": 5
+    },
+    "slotSupport": {
+      "scoped-q1": 5,
+      "scoped-q2": 0
+    },
+    "unavailableArms": [],
+    "byCategory": {
+      "off-broadway": {
+        "shows": 1,
+        "truthUrls": 6,
+        "families": {
+          "naive": 0.333,
+          "onDisk": 1,
+          "scoped": 0
+        }
+      },
+      "off-west-end": {
+        "shows": 2,
+        "truthUrls": 4,
+        "families": {
+          "naive": 0.75,
+          "onDisk": 0.5,
+          "scoped": 0.25
+        }
+      },
+      "regional": {
+        "shows": 2,
+        "truthUrls": 13,
+        "families": {
+          "naive": 0.231,
+          "onDisk": 1,
+          "scoped": 0.308
+        }
+      }
+    },
+    "sampleIds": [
+      "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+      "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
+      "tim-and-scrooge-off-broadway-2026",
+      "odyssey-regional-2026",
+      "west-end-does-christmas-2026-off-west-end-2026"
+    ]
+  }
+}

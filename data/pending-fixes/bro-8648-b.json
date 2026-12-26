@@ -1,0 +1,699 @@
+{
+  "issueNumber": "bro-8648-b",
+  "planId": "087a71e5-43c3-4924-b203-7cbe6e2a200d",
+  "status": "applied",
+  "createdAt": "2026-12-02T08:17:51.018Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 20 closed West End production(s) for 2024-2025 from the historical backfill (we-historical:wos; BRO-8648).",
+    "steps": [
+      "Append a-face-in-the-crowd-off-west-end-2024 (Young Vic, 2024-09-10 to 2024-11-09)",
+      "Append our-countrys-good-off-west-end-2024 (Lyric Hammersmith, 2024-09-05 to 2024-10-05)",
+      "Append the-real-ones-off-west-end-2024 (Bush Theatre, 2024-09-06 to 2024-10-26)",
+      "Append pins-and-needles-off-west-end-2024 (Kiln Theatre, 2024-09-19 to 2024-10-26)",
+      "Append the-secret-lives-of-baba-segis-wives-off-west-end-2025 (Arcola Theatre, 2025-04-26 to 2025-05-31)",
+      "Append marriage-material-off-west-end-2025 (Lyric Hammersmith, 2025-05-22 to 2025-06-21)",
+      "Append radiant-boy-off-west-end-2025 (Southwark Playhouse Borough, 2025-05-21 to 2025-06-14)",
+      "Append elephant-off-west-end-2025 (Menier Chocolate Factory, 2025-05-22 to 2025-06-28)",
+      "Append miss-myrtles-garden-off-west-end-2025 (Bush Theatre, 2025-05-31 to 2025-07-12)",
+      "Append our-cosmic-dust-off-west-end-2025 (Park Theatre, 2025-06-02 to 2025-07-05)",
+      "Append a-midsummer-nights-dream-off-west-end-2025 (Bridge Theatre, 2025-05-31 to 2025-08-23)",
+      "Append 54-60-africa-off-west-end-2025 (Arcola Theatre, 2025-06-14 to 2025-07-12)",
+      "Append the-ministry-of-lesbian-affairs-off-west-end-2025 (Kiln Theatre, 2025-06-13 to 2025-07-12)",
+      "Append sing-street-off-west-end-2025 (Lyric Hammersmith, 2025-07-09 to 2025-08-23)",
+      "Append the-white-chip-off-west-end-2025 (Southwark Playhouse Borough, 2025-07-09 to 2025-08-16)",
+      "Append that-bastard-puccini-off-west-end-2025 (Park Theatre, 2025-07-10 to 2025-08-09)",
+      "Append maiden-voyage-off-west-end-2025 (Southwark Playhouse Elephant, 2025-07-19 to 2025-08-23)",
+      "Append the-gathered-leaves-off-west-end-2025 (Park Theatre, 2025-08-13 to 2025-09-20)",
+      "Append juniper-blood-off-west-end-2025 (Donmar Warehouse, 2025-08-16 to 2025-10-04)",
+      "Append interview-off-west-end-2025 (Riverside Studios, 2025-08-23 to 2025-09-27)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-face-in-the-crowd-off-west-end-2024",
+          "title": "A Face in the Crowd",
+          "slug": "a-face-in-the-crowd-off-west-end-2024",
+          "venue": "Young Vic",
+          "previewsStartDate": "2024-09-10",
+          "openingDate": null,
+          "closingDate": "2024-11-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.615Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-face-in-the-crowd_1319532607/",
+            "https://www.whatsonstage.com/news/a-face-in-the-crowd-musical-at-the-young-vic-review_1633342/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "our-countrys-good-off-west-end-2024",
+          "title": "Our Country's Good",
+          "slug": "our-countrys-good-off-west-end-2024",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2024-09-05",
+          "openingDate": "2024-09-11",
+          "closingDate": "2024-10-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.650Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/our-countrys-good_753892278/",
+            "https://www.whatsonstage.com/news/our-countrys-good-at-lyric-hammersmith-theatre-review_1630624/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-real-ones-off-west-end-2024",
+          "title": "The Real Ones",
+          "slug": "the-real-ones-off-west-end-2024",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2024-09-06",
+          "openingDate": "2024-09-12",
+          "closingDate": "2024-10-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.673Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/the-real-ones_1774085631/",
+            "https://www.whatsonstage.com/news/the-real-ones-at-the-bush-theatre-review_1630718/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "pins-and-needles-off-west-end-2024",
+          "title": "Pins and Needles",
+          "slug": "pins-and-needles-off-west-end-2024",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2024-09-19",
+          "openingDate": "2024-09-19",
+          "closingDate": "2024-10-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.692Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/pins-and-needles_1604462/",
+            "https://www.whatsonstage.com/news/pins-and-needles-at-the-kiln-theatre-review_1634290/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-secret-lives-of-baba-segis-wives-off-west-end-2025",
+          "title": "The Secret Lives of Baba Segi's Wives",
+          "slug": "the-secret-lives-of-baba-segis-wives-off-west-end-2025",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2025-04-26",
+          "openingDate": "2025-04-26",
+          "closingDate": "2025-05-31",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.713Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-secret-lives-of-baba-segis-wives_1656628/",
+            "https://www.whatsonstage.com/news/the-secret-lives-of-baba-segis-wives-at-arcola-theatre-review_1676414/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "marriage-material-off-west-end-2025",
+          "title": "Marriage Material",
+          "slug": "marriage-material-off-west-end-2025",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2025-05-22",
+          "openingDate": "2025-05-22",
+          "closingDate": "2025-06-21",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.731Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/marriage-material_1637912/",
+            "https://www.whatsonstage.com/news/marriage-material-at-lyric-hammersmith-theatre-review_1680131/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "radiant-boy-off-west-end-2025",
+          "title": "Radiant Boy",
+          "slug": "radiant-boy-off-west-end-2025",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2025-05-21",
+          "openingDate": "2025-05-23",
+          "closingDate": "2025-06-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.749Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/radiant-boy_1666257/",
+            "https://www.whatsonstage.com/news/radiant-boy-at-southwark-playhouse-borough-review_1679112/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "elephant-off-west-end-2025",
+          "title": "Elephant",
+          "slug": "elephant-off-west-end-2025",
+          "venue": "Menier Chocolate Factory",
+          "previewsStartDate": "2025-05-22",
+          "openingDate": "2025-05-29",
+          "closingDate": "2025-06-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.766Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/elephant_1672965/",
+            "https://www.whatsonstage.com/news/elephant-at-menier-chocolate-factory-review_1680395/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "miss-myrtles-garden-off-west-end-2025",
+          "title": "Miss Myrtle's Garden",
+          "slug": "miss-myrtles-garden-off-west-end-2025",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2025-05-31",
+          "openingDate": null,
+          "closingDate": "2025-07-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.785Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/miss-myrtles-garden_1670350/",
+            "https://www.whatsonstage.com/news/miss-myrtles-garden-at-bush-theatre-review_1682035/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "our-cosmic-dust-off-west-end-2025",
+          "title": "Our Cosmic Dust",
+          "slug": "our-cosmic-dust-off-west-end-2025",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2025-06-02",
+          "openingDate": null,
+          "closingDate": "2025-07-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.802Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/our-cosmic-dust_1668167/",
+            "https://www.whatsonstage.com/news/our-cosmic-dust-at-the-park-theatre-review_1682114/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-midsummer-nights-dream-off-west-end-2025",
+          "title": "A Midsummer Night's Dream",
+          "slug": "a-midsummer-nights-dream-off-west-end-2025",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2025-05-31",
+          "openingDate": "2025-06-05",
+          "closingDate": "2025-08-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.819Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-midsummer-nights-dream_1666196/",
+            "https://www.whatsonstage.com/news/a-midsummer-nights-dream-review-nicholas-hytners-raucous-visions-are-back-at-the-bridge-theatre_1681754/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "54-60-africa-off-west-end-2025",
+          "title": "54.60 Africa",
+          "slug": "54-60-africa-off-west-end-2025",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2025-06-14",
+          "openingDate": "2025-06-14",
+          "closingDate": "2025-07-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.838Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/54-60-africa_1656641/",
+            "https://www.whatsonstage.com/news/54-60-africa-at-arcola-theatre-review_1683821/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-ministry-of-lesbian-affairs-off-west-end-2025",
+          "title": "The Ministry of Lesbian Affairs",
+          "slug": "the-ministry-of-lesbian-affairs-off-west-end-2025",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2025-06-13",
+          "openingDate": "2025-06-20",
+          "closingDate": "2025-07-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.855Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-ministry-of-lesbian-affairs_1665125/",
+            "https://www.whatsonstage.com/news/the-ministry-of-lesbian-affairs-at-the-kiln-theatre-review_1683915/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "sing-street-off-west-end-2025",
+          "title": "Sing Street",
+          "slug": "sing-street-off-west-end-2025",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2025-07-09",
+          "openingDate": "2025-07-09",
+          "closingDate": "2025-08-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.873Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/sing-street_1637908/",
+            "https://www.whatsonstage.com/news/sing-street-musical-review-lights-up-the-london-stage_1687409/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-white-chip-off-west-end-2025",
+          "title": "The White Chip",
+          "slug": "the-white-chip-off-west-end-2025",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2025-07-09",
+          "openingDate": "2025-07-11",
+          "closingDate": "2025-08-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.890Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-white-chip_1677906/",
+            "https://www.whatsonstage.com/news/the-white-chip-at-southwark-playhouse-borough-review_1686609/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "that-bastard-puccini-off-west-end-2025",
+          "title": "That Bastard, Puccini!",
+          "slug": "that-bastard-puccini-off-west-end-2025",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2025-07-10",
+          "openingDate": "2025-07-15",
+          "closingDate": "2025-08-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.908Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/that-bastard-puccini_1676287/",
+            "https://www.whatsonstage.com/news/that-bastard-puccini-at-the-park-theatre-review_1686910/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "maiden-voyage-off-west-end-2025",
+          "title": "Maiden Voyage",
+          "slug": "maiden-voyage-off-west-end-2025",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2025-07-19",
+          "openingDate": "2025-07-26",
+          "closingDate": "2025-08-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.926Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/maiden-voyage_1684628/",
+            "https://www.whatsonstage.com/news/maiden-voyage-at-southwark-playhouse-elephant-review_1688728/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-gathered-leaves-off-west-end-2025",
+          "title": "The Gathered Leaves",
+          "slug": "the-gathered-leaves-off-west-end-2025",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2025-08-13",
+          "openingDate": "2025-08-19",
+          "closingDate": "2025-09-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.944Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-gathered-leaves_1674069/",
+            "https://www.whatsonstage.com/news/the-gathered-leaves-at-the-park-theatre-review_1691262/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "juniper-blood-off-west-end-2025",
+          "title": "Juniper Blood",
+          "slug": "juniper-blood-off-west-end-2025",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2025-08-16",
+          "openingDate": "2025-08-26",
+          "closingDate": "2025-10-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.962Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/juniper-blood_1691530/",
+            "https://www.whatsonstage.com/news/juniper-blood-at-the-donmar-warehouse-review_1692197/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "interview-off-west-end-2025",
+          "title": "Interview",
+          "slug": "interview-off-west-end-2025",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2025-08-23",
+          "openingDate": "2025-08-28",
+          "closingDate": "2025-09-27",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-02T08:17:50.979Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/interview_1690346/",
+            "https://www.whatsonstage.com/news/interview-with-robert-sean-leonard-and-paten-hughes-at-riverside-studios-review_1692377/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-02T09:26:53.742Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-face-in-the-crowd-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added our-countrys-good-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-real-ones-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pins-and-needles-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-secret-lives-of-baba-segis-wives-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added marriage-material-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added radiant-boy-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added elephant-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added miss-myrtles-garden-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added our-cosmic-dust-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-midsummer-nights-dream-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 54-60-africa-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-ministry-of-lesbian-affairs-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sing-street-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-white-chip-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added that-bastard-puccini-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added maiden-voyage-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-gathered-leaves-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added juniper-blood-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added interview-off-west-end-2025"
+    }
+  ],
+  "executedIn": "ci"
+}

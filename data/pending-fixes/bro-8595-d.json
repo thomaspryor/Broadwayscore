@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-8595-d",
+  "planId": "b5d1b14a-d7e9-4a8a-bbf5-82a36195385b",
+  "status": "partial",
+  "createdAt": "2026-12-11T07:16:28.659Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8595 batch 3 follow-up: clear doubt-2005/thewrap--robert-hofler.json duplicateTextOf, which still names thewrap--jd-knapp.json, deleted by bro-8595-c (misattributed copy of Hofler's review). The only dangling duplicateTextOf in the corpus. File stays wrongProduction; no score change.",
+    "steps": [
+      "doubt-2005/thewrap--robert-hofler.json: duplicateTextOf"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "doubt-2005/thewrap--robert-hofler.json",
+        "field": "duplicateTextOf",
+        "oldValue": "thewrap--jd-knapp.json",
+        "newValue": null,
+        "description": "doubt-2005/thewrap--robert-hofler.json: duplicateTextOf"
+      }
+    ]
+  },
+  "executedAt": "2026-12-11T07:29:59.887Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "duplicateTextOf: current value doesn't match expected (data changed since plan was created)"
+    }
+  ],
+  "executedIn": "ci"
+}

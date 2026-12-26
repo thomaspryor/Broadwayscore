@@ -1,0 +1,48 @@
+{
+  "updatedAt": "2026-12-26T08:39:40.824Z",
+  "scanned": 5534,
+  "showsWithViolations": 1,
+  "totalViolations": 1,
+  "newSinceLastRun": 1,
+  "handled": {
+    "not-shipped": 77,
+    "temporal-override-low-confidence": 951,
+    "duplicate-not-shipped": 67,
+    "rebuild-skip-audit": 31,
+    "manual-clear-reason": 11,
+    "self-healed": 75,
+    "prior-run-or-tour-leg": 37,
+    "live-vote-kept": 122,
+    "rebuild-declined:own-cast-evidence": 1,
+    "awaiting-live-vote": 1
+  },
+  "newViolationKeys": [
+    "heathers-the-musical-off-west-end-2021::cineramafilm--neil-baker.json"
+  ],
+  "violationKeys": [
+    "heathers-the-musical-off-west-end-2021::cineramafilm--neil-baker.json"
+  ],
+  "hits": [
+    {
+      "showId": "heathers-the-musical-off-west-end-2021",
+      "title": "Heathers The Musical",
+      "openingDate": null,
+      "message": "cineramafilm/Neil Baker (cineramafilm--neil-baker.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a review of a filmed stage production (cinema/digital release), not a live Off-West End theater performance. Alt — https://cineramafilm.com/2023/01/30/heathers-the-musical/",
+      "violations": [
+        {
+          "filename": "cineramafilm--neil-baker.json",
+          "url": "https://cineramafilm.com/2023/01/30/heathers-the-musical/",
+          "outletId": "cineramafilm",
+          "criticName": "Neil Baker",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "This is a review of a filmed stage production (cinema/digital release), not a live Off-West End theater performance. Alt",
+          "cvIssues": [
+            "This is a review of a FILM/CINEMA screening, not a live Off-West End theater production. The opening sentence states: 'The award-winning West End hit Heathers: The Musical will be shown in cinemas nationwide for one night only on 28 March before a digital release later in the year.'",
+            "The review evaluates a filmed version of the stage production, not a live performance at The Other Palace or any Off-West End venue."
+          ]
+        }
+      ]
+    }
+  ]
+}

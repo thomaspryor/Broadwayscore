@@ -1,0 +1,60 @@
+{
+  "issueNumber": "bro-7560-nra2",
+  "planId": "c18d7bca-e00b-4691-b014-45a869226600",
+  "status": "applied",
+  "createdAt": "2026-12-24T11:00:37.067Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Mark two shows noReliableArt after repeated unsuccessful image fetches (BRO-7560)",
+    "steps": [
+      "shows.json: people-places-and-things-west-end-2015.noReliableArt",
+      "shows.json: how-to-put-down-the-weight-of-your-past-off-broadway-2026.noReliableArt"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "people-places-and-things-west-end-2015",
+        "field": "noReliableArt",
+        "oldValue": null,
+        "newValue": {
+          "at": "2026-12-24",
+          "reason": "No verified art after repeated image fetch attempts through 2026-12-24",
+          "key": "people, places and things|dorfman theatre|2015-09-01"
+        },
+        "description": "shows.json: people-places-and-things-west-end-2015.noReliableArt"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "how-to-put-down-the-weight-of-your-past-off-broadway-2026",
+        "field": "noReliableArt",
+        "oldValue": null,
+        "newValue": {
+          "at": "2026-12-24",
+          "reason": "No verified art after repeated image fetch attempts through 2026-12-24",
+          "key": "how to put down the weight of your past|the american mime theatre|2026-07-23"
+        },
+        "description": "shows.json: how-to-put-down-the-weight-of-your-past-off-broadway-2026.noReliableArt"
+      }
+    ]
+  },
+  "executedAt": "2026-12-24T11:43:14.911Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: noReliableArt updated for people-places-and-things-west-end-2015"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: noReliableArt updated for how-to-put-down-the-weight-of-your-past-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

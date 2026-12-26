@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-9203",
+  "planId": "00cb1549-e874-49aa-a3df-868455e632ec",
+  "status": "applied",
+  "createdAt": "2026-12-11T19:03:25.825Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Fill the missing synopsis using the Commonwealth Shakespeare Company production page: https://commshakes.org/production/scrooge26/",
+    "steps": [
+      "shows.json: charles-dickens-a-christmas-carol-regional-2026.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "charles-dickens-a-christmas-carol-regional-2026",
+        "field": "synopsis",
+        "oldValue": null,
+        "newValue": "On Christmas Eve, miser Ebenezer Scrooge is visited by spirits who confront him with his past, present and future, offering him a chance to change. Steve Wargo’s adaptation of Dickens’ tale returns to Boston with traditional nineteenth-century carols arranged by Dianne Adams McDowell.",
+        "description": "shows.json: charles-dickens-a-christmas-carol-regional-2026.synopsis"
+      }
+    ]
+  },
+  "executedAt": "2026-12-12T06:01:04.924Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for charles-dickens-a-christmas-carol-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

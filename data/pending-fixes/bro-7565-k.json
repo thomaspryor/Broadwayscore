@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-7565-k",
+  "planId": "ece3c927-fac1-445d-85bd-cce02c501398",
+  "status": "applied",
+  "createdAt": "2026-12-15T16:35:59.588Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct 1 review publishDate stored a day late (UTC truncation, permalink date evidence)",
+    "steps": [
+      "rosa-regional-2026/north-bay-stage-and-screen--unknown.json: publishDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "rosa-regional-2026/north-bay-stage-and-screen--unknown.json",
+        "field": "publishDate",
+        "oldValue": "2026-11-10",
+        "newValue": "2026-11-09",
+        "description": "rosa-regional-2026/north-bay-stage-and-screen--unknown.json: publishDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-15T16:47:38.054Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "rosa-regional-2026/north-bay-stage-and-screen--unknown.json publishDate: \"2026-11-10\" -> \"2026-11-09\""
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,358 @@
+{
+  "issueNumber": "bro-5825-d",
+  "planId": "d606d345-144d-4c68-aaea-6c111261cfc3",
+  "status": "applied",
+  "createdAt": "2026-12-21T09:09:39.159Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-5825: flag 18 blocked-host junk files (Love London Love Culture round-ups of other critics, an interview, a venue listing, an aggregator page) as non-reviews; the rebuild already drops them at runtime, this clears coverage-holes class D hygiene (part 1 of 2)",
+    "steps": [
+      "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason",
+      "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview",
+      "ilford-boy-off-west-end-2026/lovelondonloveculture--unknown.json: isNonReviewReason",
+      "ilford-boy-off-west-end-2026/lovelondonloveculture--unknown.json: isNonReview",
+      "the-afronauts-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason",
+      "the-afronauts-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview",
+      "robin-hood-and-the-merry-mandem-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason",
+      "robin-hood-and-the-merry-mandem-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview",
+      "inter-alia-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason",
+      "inter-alia-2026/lovelondonloveculture--emma-clarendon.json: isNonReview",
+      "girls-off-west-end-2026/lovelondonloveculture--unknown.json: isNonReviewReason",
+      "girls-off-west-end-2026/lovelondonloveculture--unknown.json: isNonReview",
+      "girls-off-west-end-2026/plays-to-see--unknown.json: isNonReviewReason",
+      "girls-off-west-end-2026/plays-to-see--unknown.json: isNonReview",
+      "the-lives-of-others-west-end-2026/lovelondonloveculture--unknown.json: isNonReviewReason",
+      "the-lives-of-others-west-end-2026/lovelondonloveculture--unknown.json: isNonReview",
+      "cloud-9-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason",
+      "cloud-9-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview",
+      "the-fantasticks-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason",
+      "the-fantasticks-2026/lovelondonloveculture--emma-clarendon.json: isNonReview",
+      "jumpers-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason",
+      "jumpers-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview",
+      "jack-and-the-beanstalk-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason",
+      "jack-and-the-beanstalk-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ilford-boy-off-west-end-2026/lovelondonloveculture--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "ilford-boy-off-west-end-2026/lovelondonloveculture--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "ilford-boy-off-west-end-2026/lovelondonloveculture--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "ilford-boy-off-west-end-2026/lovelondonloveculture--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-afronauts-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "the-afronauts-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-afronauts-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-afronauts-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "robin-hood-and-the-merry-mandem-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "robin-hood-and-the-merry-mandem-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "robin-hood-and-the-merry-mandem-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "robin-hood-and-the-merry-mandem-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "inter-alia-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "inter-alia-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "inter-alia-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "inter-alia-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girls-off-west-end-2026/lovelondonloveculture--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "girls-off-west-end-2026/lovelondonloveculture--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girls-off-west-end-2026/lovelondonloveculture--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "girls-off-west-end-2026/lovelondonloveculture--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girls-off-west-end-2026/plays-to-see--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): interview feature, no review (BRO-5825 coverage-holes D)",
+        "description": "girls-off-west-end-2026/plays-to-see--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girls-off-west-end-2026/plays-to-see--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "girls-off-west-end-2026/plays-to-see--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lives-of-others-west-end-2026/lovelondonloveculture--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "the-lives-of-others-west-end-2026/lovelondonloveculture--unknown.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lives-of-others-west-end-2026/lovelondonloveculture--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-lives-of-others-west-end-2026/lovelondonloveculture--unknown.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cloud-9-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "cloud-9-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cloud-9-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "cloud-9-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fantasticks-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "the-fantasticks-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-fantasticks-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "the-fantasticks-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jumpers-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "jumpers-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jumpers-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jumpers-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jack-and-the-beanstalk-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)",
+        "description": "jack-and-the-beanstalk-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReviewReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jack-and-the-beanstalk-off-west-end-2026/lovelondonloveculture--emma-clarendon.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "jack-and-the-beanstalk-off-west-end-2026/lovelondonloveculture--emma-clarendon.json: isNonReview"
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T10:46:54.607Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "monument-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ilford-boy-off-west-end-2026/lovelondonloveculture--unknown.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "ilford-boy-off-west-end-2026/lovelondonloveculture--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-afronauts-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-afronauts-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "robin-hood-and-the-merry-mandem-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "robin-hood-and-the-merry-mandem-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "inter-alia-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "inter-alia-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girls-off-west-end-2026/lovelondonloveculture--unknown.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girls-off-west-end-2026/lovelondonloveculture--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girls-off-west-end-2026/plays-to-see--unknown.json isNonReviewReason: null -> \"manual (not a review): interview feature, no review (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girls-off-west-end-2026/plays-to-see--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lives-of-others-west-end-2026/lovelondonloveculture--unknown.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lives-of-others-west-end-2026/lovelondonloveculture--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cloud-9-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cloud-9-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-fantasticks-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-fantasticks-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jumpers-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jumpers-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jack-and-the-beanstalk-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReviewReason: null -> \"manual (not a review): round-up of other critics' quotes (BRO-5825 coverage-holes D)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jack-and-the-beanstalk-off-west-end-2026/lovelondonloveculture--emma-clarendon.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

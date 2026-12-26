@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-9528",
+  "planId": "3a5ef764-cb0a-4aa2-99b7-4d10b9355f8a",
+  "status": "applied",
+  "createdAt": "2026-12-19T03:25:47.179Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "a-few-good-men: mark the Nonprofit designation human-reviewed; the pending recoupment claim (a producer portfolio page on a staging domain, 7 weeks after opening, no capitalization) is not a citation we can accept",
+    "steps": [
+      "commercial.json: a-few-good-men.humanReviewedDesignation"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "commercial.json",
+        "showSlug": "a-few-good-men",
+        "field": "humanReviewedDesignation",
+        "oldValue": null,
+        "newValue": true,
+        "description": "commercial.json: a-few-good-men.humanReviewedDesignation"
+      }
+    ]
+  },
+  "executedAt": "2026-12-19T03:36:54.412Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "commercial.json: humanReviewedDesignation updated for a-few-good-men"
+    }
+  ],
+  "executedIn": "ci"
+}

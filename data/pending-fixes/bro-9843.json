@@ -1,0 +1,217 @@
+{
+  "issueNumber": "bro-9843",
+  "planId": "4a6dbcbb-84a8-4250-8514-211809ada720",
+  "status": "applied",
+  "createdAt": "2026-12-24T00:20:00.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the 2018 and 2022 Peacock Theatre runs of Tango After Dark as their own pages (owner-approved Dec 23), linked from the 2026 Sadler's Wells run without sharing reviews.",
+    "steps": [
+      "Add the 2018 run",
+      "Add the 2022 run"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-9843: 2018 world premiere run at the Peacock Theatre (28 Feb to 17 Mar 2018).",
+        "crossLinkFrom": "tango-after-dark-off-west-end-2026",
+        "inheritReviews": false,
+        "show": {
+          "id": "tango-after-dark-off-west-end-2018",
+          "title": "Tango After Dark",
+          "slug": "tango-after-dark-off-west-end-2018",
+          "venue": "Peacock Theatre",
+          "openingDate": "2018-02-28",
+          "closingDate": "2018-03-17",
+          "previewsStartDate": null,
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "images": {
+            "poster": "/images/shows/tango-after-dark-off-west-end-2018/poster.webp",
+            "thumbnail": "/images/shows/tango-after-dark-off-west-end-2018/thumbnail.webp",
+            "hero": "/images/shows/tango-after-dark-off-west-end-2018/hero.webp"
+          },
+          "synopsis": "The world premiere run of Germán Cornejo's tango show. Ten Argentine dancers, two singers and a seven-piece band perform to the music of Astor Piazzolla.",
+          "openingDateSource": "manual",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://internationaltheatredatabase.com/performances/3655",
+            "https://dancetabs.com/2018/03/german-cornejo-tango-after-dark-london/",
+            "https://www.sadlerswells.com/whats-on/german-cornejos-tango-after-dark/"
+          ],
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Germán Cornejo",
+              "role": "Dancer"
+            },
+            {
+              "name": "Gisela Galeassi",
+              "role": "Dancer"
+            },
+            {
+              "name": "Antonela Cirillo",
+              "role": "Singer"
+            },
+            {
+              "name": "Jesús Hidalgo",
+              "role": "Singer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Germán Cornejo",
+              "role": "Director"
+            },
+            {
+              "name": "Germán Cornejo",
+              "role": "Choreographer"
+            },
+            {
+              "name": "Astor Piazzolla",
+              "role": "Composer"
+            },
+            {
+              "name": "Diego Ramos",
+              "role": "Music Direction"
+            }
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-9843: 2022 return run at the Peacock Theatre (11 to 22 Oct 2022).",
+        "crossLinkFrom": "tango-after-dark-off-west-end-2026",
+        "distinctFrom": [
+          "tango-after-dark-off-west-end-2018"
+        ],
+        "inheritReviews": false,
+        "show": {
+          "id": "tango-after-dark-off-west-end-2022",
+          "title": "Tango After Dark",
+          "slug": "tango-after-dark-off-west-end-2022",
+          "venue": "Peacock Theatre",
+          "openingDate": "2022-10-11",
+          "closingDate": "2022-10-22",
+          "previewsStartDate": null,
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "runtime": "1h 55m",
+          "intermissions": 1,
+          "images": {
+            "poster": "/images/shows/tango-after-dark-off-west-end-2022/poster.webp",
+            "thumbnail": "/images/shows/tango-after-dark-off-west-end-2022/thumbnail.webp",
+            "hero": "/images/shows/tango-after-dark-off-west-end-2022/hero.webp"
+          },
+          "synopsis": "Germán Cornejo's tango show returns to the Peacock after its 2018 premiere, with ten Argentine dancers, two singers and live musicians playing the music of Astor Piazzolla.",
+          "openingDateSource": "manual",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://theatreweekly.com/german-cornejos-tango-after-dark-returns-to-londons-peacock-theatre/",
+            "https://www.sadlerswells.com/whats-on/german-cornejos-tango-after-dark/",
+            "https://www.londontheatrereviews.co.uk/post.cfm?p=13252"
+          ],
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Germán Cornejo",
+              "role": "Dancer"
+            },
+            {
+              "name": "Gisela Galeassi",
+              "role": "Dancer"
+            },
+            {
+              "name": "Mariano Balois",
+              "role": "Dancer"
+            },
+            {
+              "name": "Micaela Spina",
+              "role": "Dancer"
+            },
+            {
+              "name": "Ezequiel Lopez",
+              "role": "Dancer"
+            },
+            {
+              "name": "Camila Alegre",
+              "role": "Dancer"
+            },
+            {
+              "name": "Juan Malizia",
+              "role": "Dancer"
+            },
+            {
+              "name": "Manuela Rossi",
+              "role": "Dancer"
+            },
+            {
+              "name": "Nicolas Schell",
+              "role": "Dancer"
+            },
+            {
+              "name": "Noelia Pizzo",
+              "role": "Dancer"
+            },
+            {
+              "name": "Antonela Cirillo",
+              "role": "Singer"
+            },
+            {
+              "name": "Jesús Hidalgo",
+              "role": "Singer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Germán Cornejo",
+              "role": "Director"
+            },
+            {
+              "name": "Germán Cornejo",
+              "role": "Choreographer"
+            },
+            {
+              "name": "Astor Piazzolla",
+              "role": "Composer"
+            },
+            {
+              "name": "Diego Ramos",
+              "role": "Music Direction"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-24T00:37:36.612Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tango-after-dark-off-west-end-2018 (priorRuns link on tango-after-dark-off-west-end-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tango-after-dark-off-west-end-2022 (priorRuns link on tango-after-dark-off-west-end-2026)"
+    }
+  ],
+  "executedIn": "ci"
+}

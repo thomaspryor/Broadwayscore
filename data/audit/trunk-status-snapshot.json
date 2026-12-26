@@ -1,0 +1,30 @@
+{
+  "generatedAt": "2026-12-26T09:07:41.918Z",
+  "workflow": "test.yml",
+  "branch": "main",
+  "latestRunHeadSha": "c429e5d8c1faa2cd663e5c9e406917dbc59deb5d",
+  "state": "GREEN",
+  "consecutiveFailures": 0,
+  "consecutiveSuccesses": 97,
+  "greenSince": "2026-12-24T12:45:59Z",
+  "greenForHours": 44.36192166666667,
+  "greenDurationIsFloor": true,
+  "redSince": null,
+  "redForHours": null,
+  "redDurationIsFloor": false,
+  "lastSuccessAt": "2026-12-26T08:44:45Z",
+  "latestFailedRunId": null,
+  "latestFailedRunUrl": null,
+  "decidedRuns": 97,
+  "verdictLag": {
+    "verdictSha": "c429e5d8c1faa2cd663e5c9e406917dbc59deb5d",
+    "verdictAt": "2026-12-26T08:44:45Z",
+    "verdictAgeHours": 0.38247722222222225,
+    "newerHeads": 3,
+    "runsInFlight": 3,
+    "lagging": false
+  },
+  "failingJobs": [],
+  "failingPaths": [],
+  "topFailingJob": null
+}

@@ -1,0 +1,5 @@
+{
+  "description": "Frozen list of known-bad cached archives. CI fails (--strict) on ANY addition vs this list. Emptied by BRO-6141 (529 poisoned pages deleted). Updated manually after deliberate cleanup. See scripts/audit-aggregator-archive-integrity.js. Notion 34e637c5-416f-812c. BRO-2551 (2026-11-19): added the cross-market-sibling pages the widened page-market-qualifier rule newly flags (every one hand-checked as a different production); readers already refuse them via checkArchiveCategory, and they await quarantine through a private-data fix plan (scripts/quarantine-poisoned-aggregator-archive.js).",
+  "updatedAt": "2026-12-26T07:07:49.623Z",
+  "knownBad": []
+}

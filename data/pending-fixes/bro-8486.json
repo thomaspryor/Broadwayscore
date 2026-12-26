@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-8486",
+  "planId": "c1a0b322-fdc5-4983-ba74-1b5f4c2ce048",
+  "status": "applied",
+  "createdAt": "2026-11-29T10:38:41.083Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8486: set the-peterson-show city to its venue metro los-angeles-ca (was undeclared atwater-village-ca)",
+    "steps": [
+      "shows.json: the-peterson-show-regional-2026.city"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-peterson-show-regional-2026",
+        "field": "city",
+        "oldValue": "atwater-village-ca",
+        "newValue": "los-angeles-ca",
+        "description": "shows.json: the-peterson-show-regional-2026.city"
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T11:41:50.520Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: city updated for the-peterson-show-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

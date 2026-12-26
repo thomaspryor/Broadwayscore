@@ -1,0 +1,624 @@
+{
+  "generatedAt": "2026-12-26T11:55:24.138Z",
+  "total": 301,
+  "armedCount": 276,
+  "refusedCount": 25,
+  "byKind": {
+    "no-section": 6,
+    "shape": 18,
+    "no-command": 1
+  },
+  "refused": [
+    {
+      "id": "BRO-9987",
+      "name": "Keep London ratings and transfers matched to the right production as past runs are added",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9987/keep-london-ratings-and-transfers-matched-to-the-right-production-as",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-26T11:35:35.593Z"
+    },
+    {
+      "id": "BRO-9986",
+      "name": "Repair the disallowed poster for The Ocean at the End of the Lane in London",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9986/repair-the-disallowed-poster-for-the-ocean-at-the-end-of-the-lane-in",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-26T10:59:09.551Z"
+    },
+    {
+      "id": "BRO-9985",
+      "name": "Separate Search Console download evidence from the count of submitted sitemaps",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9985/separate-search-console-download-evidence-from-the-count-of-submitted",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-26T10:31:48.847Z"
+    },
+    {
+      "id": "BRO-9984",
+      "name": "Show missing workflow dependencies during the existing early local scan",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9984/show-missing-workflow-dependencies-during-the-existing-early-local",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-26T10:08:05.464Z"
+    },
+    {
+      "id": "BRO-9983",
+      "name": "Load fewer files for routine deployment checks without changing when releases run",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9983/load-fewer-files-for-routine-deployment-checks-without-changing-when",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-26T09:30:43.565Z"
+    },
+    {
+      "id": "BRO-9977",
+      "name": "Send only the fields used on seven ticket and box office tables",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9977/send-only-the-fields-used-on-seven-ticket-and-box-office-tables",
+      "reason": "card has no acceptance-criteria section or VERIFY line",
+      "kind": "no-section",
+      "createdAt": "2026-12-26T08:18:24.743Z"
+    },
+    {
+      "id": "BRO-9961",
+      "name": "Ship app main 8b64e95 once the full simulator suite passes (held release from BRO-9886)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9961/ship-app-main-8b64e95-once-the-full-simulator-suite-passes-held",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: gh run view 51885527870 -R thomaspryor/BroadwayScorecard-app --exit-status)",
+      "kind": "shape",
+      "createdAt": "2026-12-26T03:29:01.910Z"
+    },
+    {
+      "id": "BRO-9887",
+      "name": "Date backfill in CI spends most of its batch on reviews that are not live: add a live-reviews-only option",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9887/date-backfill-in-ci-spends-most-of-its-batch-on-reviews-that-are-not",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"process.exit(require('fs').readFileSync('scripts/backfill-review-dates.js','utf8').includes('--live-only')?0:1))",
+      "kind": "shape",
+      "createdAt": "2026-12-24T22:59:19.514Z"
+    },
+    {
+      "id": "BRO-9819",
+      "name": "Test bench step 4 (cont.): next paced shadow redos of audited Broadway nights",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9819/test-bench-step-4-cont-next-paced-shadow-redos-of-audited-broadway",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/test-bench-redo-pace.js check)",
+      "kind": "shape",
+      "createdAt": "2026-12-23T12:20:22.982Z"
+    },
+    {
+      "id": "BRO-9794",
+      "name": "Tech Scorecard: finish the prompt-audit leftovers (4 small instruction fixes)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9794/tech-scorecard-finish-the-prompt-audit-leftovers-4-small-instruction",
+      "reason": "acceptance criteria names no runnable command (prose only)",
+      "kind": "no-command",
+      "createdAt": "2026-12-22T22:29:29.187Z"
+    },
+    {
+      "id": "BRO-9780",
+      "name": "Duplicate show rows: Dick Whittington adults-only panto at King's Head split across two IDs",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9780/duplicate-show-rows-dick-whittington-adults-only-panto-at-kings-head",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const s=require('./data/shows.json');const a=Array.isArray(s)?s:s.shows;const n=a.filter(x=>/^dick-whittington-)",
+      "kind": "shape",
+      "createdAt": "2026-12-22T16:37:26.930Z"
+    },
+    {
+      "id": "BRO-9746",
+      "name": "Repair 555 bare contentVerification verdicts (flags only, no confidence/verifiedAt) from review-texts history",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9746/repair-555-bare-contentverification-verdicts-flags-only-no",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/repair-bare-cv-verdicts.js --count --max=100)",
+      "kind": "shape",
+      "createdAt": "2026-12-22T03:45:49.544Z"
+    },
+    {
+      "id": "BRO-9743",
+      "name": "Poller: UK regional Reviews Hub items file under US/other productions of the same title (A Christmas Carol x8)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9743/poller-uk-regional-reviews-hub-items-file-under-usother-productions-of",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node --test scripts/lib/outlet-listing-uk-regional-veto.test.mjs (new test: 'A Christmas Carol – The Lowry, Salford' mat)",
+      "kind": "shape",
+      "createdAt": "2026-12-22T02:03:46.361Z"
+    },
+    {
+      "id": "BRO-9689",
+      "name": "TodayTix '(Dec-Jan)' title suffix minted into a show id (Degenerates return run)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9689/todaytix-dec-jan-title-suffix-minted-into-a-show-id-degenerates-return",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const s=require('./data/shows.json').shows;process.exit(s.some(x=>/-(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|no)",
+      "kind": "shape",
+      "createdAt": "2026-12-20T22:18:44.335Z"
+    },
+    {
+      "id": "BRO-9653",
+      "name": "Residue tail: Word 'Font Definitions div.Section1' stubs, Blogger archive widgets, blogger/glsr CSS in ~40 stored texts",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9653/residue-tail-word-font-definitions-divsection1-stubs-blogger-archive",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/strip-script-residue.js 2>&1 | grep -E 'dry run')",
+      "kind": "shape",
+      "createdAt": "2026-12-20T03:02:44.952Z"
+    },
+    {
+      "id": "BRO-9650",
+      "name": "Residue leftovers: raw-HTML dump reviews, Urinetown Variety nav chrome, locked rows, all-code files",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9650/residue-leftovers-raw-html-dump-reviews-urinetown-variety-nav-chrome",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/strip-script-residue.js)",
+      "kind": "shape",
+      "createdAt": "2026-12-19T23:27:50.083Z"
+    },
+    {
+      "id": "BRO-9627",
+      "name": "Mac Studio short on disk: every app simulator test is refused (needs 23 GiB free, has 12-19)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9627/mac-studio-short-on-disk-every-app-simulator-test-is-refused-needs-23",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: gh api 'repos/thomaspryor/BroadwayScorecard-app/actions/workflows/mac-runner-heartbeat.yml/runs?per_page=1&status=succes)",
+      "kind": "shape",
+      "createdAt": "2026-12-19T13:54:47.534Z"
+    },
+    {
+      "id": "BRO-9563",
+      "name": "Private review-texts repo grows ~0.5 GB a month from lane recordings in git history",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9563/private-review-texts-repo-grows-05-gb-a-month-from-lane-recordings-in",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: gh api repos/thomaspryor/broadway-review-texts --jq '.size < 4000000' | grep -q true)",
+      "kind": "shape",
+      "createdAt": "2026-12-18T16:26:54.028Z"
+    },
+    {
+      "id": "BRO-9523",
+      "name": "iOS app: register signed_in:false for signed-out users (analytics parity with site)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9523/ios-app-register-signed-infalse-for-signed-out-users-analytics-parity",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: cd \\~/BroadwayScorecard-app && node --experimental-strip-types --import ./tests/register-alias.mjs --test tests/unit/ana)",
+      "kind": "shape",
+      "createdAt": "2026-12-17T15:42:33.577Z"
+    },
+    {
+      "id": "BRO-9411",
+      "name": "Social: switch on Opera Scorecard Buffer channels once the owner connects all five",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9411/social-switch-on-opera-scorecard-buffer-channels-once-the-owner",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/social-autopost/run.js --list-channels shows five Opera Scorecard channels and config.js has an opera chann)",
+      "kind": "shape",
+      "createdAt": "2026-12-15T18:15:41.031Z"
+    },
+    {
+      "id": "BRO-9243",
+      "name": "App release coordination (read and comment before dispatching an app release)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9243/app-release-coordination-read-and-comment-before-dispatching-an-app",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/linear-brain.js get BRO-9214)",
+      "kind": "shape",
+      "createdAt": "2026-12-12T16:28:03.707Z"
+    },
+    {
+      "id": "BRO-9155",
+      "name": "iOS app: add a Maestro flow for the Lottery & Rush screen",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9155/ios-app-add-a-maestro-flow-for-the-lottery-and-rush-screen",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: cd BroadwayScorecard-app && node scripts/testing-evidence/plan.mjs app/lottery-rush.tsx | grep -v 'No flow walks: app/lo)",
+      "kind": "shape",
+      "createdAt": "2026-12-10T22:23:20.008Z"
+    },
+    {
+      "id": "BRO-9109",
+      "name": "Check Theater Life reviews all dated 2007-01-18 (possible scrape-day cousin of BRO-9105)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9109/check-theater-life-reviews-all-dated-2007-01-18-possible-scrape-day",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node -e \"const r=require('./data/reviews.json');const a=Array.isArray(r)?r:r.reviews;process.exit(a.filter(x=>x.outlet==)",
+      "kind": "shape",
+      "createdAt": "2026-12-10T01:21:53.494Z"
+    },
+    {
+      "id": "BRO-7464",
+      "name": "Owner step from BRO-7276: Root cause: \"Stuck pipeline items\" keeps coming back (5 cards in 30 da",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-7464/owner-step-from-bro-7276-root-cause-stuck-pipeline-items-keeps-coming",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: node scripts/check-health-row-absent.js --row-b64 U3R1Y2sgcGlwZWxpbmUgaXRlbXM= --live)",
+      "kind": "shape",
+      "createdAt": "2026-11-13T19:59:40.252Z"
+    },
+    {
+      "id": "BRO-5996",
+      "name": "Tech Scorecard: manufacturer press photos for every product (owner chose option B)",
+      "priority": null,
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-5996/tech-scorecard-manufacturer-press-photos-for-every-product-owner-chose",
+      "reason": "no acceptance-criteria command passed safe-form validation (first candidate: npx vitest run test/launch-photo.test.ts test/validate.test.ts)",
+      "kind": "shape",
+      "createdAt": "2026-10-22T15:39:45.356Z"
+    }
+  ],
+  "ownerJudgmentLimbo": {
+    "total": 143,
+    "checked": 143,
+    "complete": true,
+    "cards": [
+      {
+        "id": "BRO-9942",
+        "name": "Codex drafts automation-file edits; the whole card is held for a Claude worker to check and land",
+        "priority": 3,
+        "url": "https://linear.app/broadway-scorecard/issue/BRO-9942/codex-drafts-automation-file-edits-the-whole-card-is-held-for-a-claude",
+        "source": "comment:5"
+      }
+    ]
+  },
+  "missingCheckPaths": [
+    {
+      "id": "BRO-9976",
+      "name": "Validate six producer-reported budgets without changing other productions’ estimates",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9976/validate-six-producer-reported-budgets-without-changing-other",
+      "cmd": "node --test tests/unit/validate-six-budgets.test.mjs",
+      "missingPaths": [
+        "tests/unit/validate-six-budgets.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9958",
+      "name": "Rewrite the 33 stored review files whose byline still carries the outlet name",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9958/rewrite-the-33-stored-review-files-whose-byline-still-carries-the",
+      "cmd": "node --test tests/unit/stored-long-bylines-data.test.mjs",
+      "missingPaths": [
+        "tests/unit/stored-long-bylines-data.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9956",
+      "name": "Match the selected ticket link to the time actually displayed on the show page",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9956/match-the-selected-ticket-link-to-the-time-actually-displayed-on-the",
+      "cmd": "node --test tests/unit/ticket-link-matching.test.mjs",
+      "missingPaths": [
+        "tests/unit/ticket-link-matching.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9955",
+      "name": "validate-data red: 2015 Komisar Scoop review of An Act of God sits on the 2016 entry despite manual clears",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9955/validate-data-red-2015-komisar-scoop-review-of-an-act-of-god-sits-on",
+      "cmd": "node --test tests/unit/act-of-god-komisar-data.test.mjs",
+      "missingPaths": [
+        "tests/unit/act-of-god-komisar-data.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9953",
+      "name": "validate-data red: 2015 Komisar Scoop review (Jim Parsons An Act of God) on an-act-of-god-2016 carries manual clears",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9953/validate-data-red-2015-komisar-scoop-review-jim-parsons-an-act-of-god",
+      "cmd": "node --test tests/unit/act-of-god-komisar-data.test.mjs",
+      "missingPaths": [
+        "tests/unit/act-of-god-komisar-data.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9950",
+      "name": "Revival leftovers: Woolf 2012 EW url, Into the Woods 2002 Talkin Broadway review, Salesman West End 2026 show data",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9950/revival-leftovers-woolf-2012-ew-url-into-the-woods-2002-talkin",
+      "cmd": "node --test tests/unit/revival-leftovers-data.test.mjs",
+      "missingPaths": [
+        "tests/unit/revival-leftovers-data.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9945",
+      "name": "Decide what to retain from historical Actions logs containing business figures",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9945/decide-what-to-retain-from-historical-actions-logs-containing-business",
+      "cmd": "node --test scripts/actions-log-retention.test.mjs",
+      "missingPaths": [
+        "scripts/actions-log-retention.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9944",
+      "name": "Prove a hosted recovery on a disposable database, including accounts and private files",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9944/prove-a-hosted-recovery-on-a-disposable-database-including-accounts",
+      "cmd": "node --test scripts/recovery-verification.test.mjs",
+      "missingPaths": [
+        "scripts/recovery-verification.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9933",
+      "name": "Strip leftover tag footers from older onceaweektheatre review texts",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9933/strip-leftover-tag-footers-from-older-onceaweektheatre-review-texts",
+      "cmd": "node --test scripts/verify-review-footers.test.mjs",
+      "missingPaths": [
+        "scripts/verify-review-footers.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9932",
+      "name": "App lists: say when a show that hasn't opened starts, as the website does",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9932/app-lists-say-when-a-show-that-hasnt-opened-starts-as-the-website-does",
+      "cmd": "node --test tests/unit/mobile-collections-upcoming-note.test.mjs",
+      "missingPaths": [
+        "tests/unit/mobile-collections-upcoming-note.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9925",
+      "name": "Codex cloud firing landed nothing: cards take 35 to 110 minutes to reach a land-check verdict",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9925/codex-cloud-firing-landed-nothing-cards-take-35-to-110-minutes-to",
+      "cmd": "node --test tests/unit/codex-firing-phase-times.test.mjs",
+      "missingPaths": [
+        "tests/unit/codex-firing-phase-times.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9919",
+      "name": "Sentry error: NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be remove…",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9919/sentry-error-notfounderror-failed-to-execute-removechild-on-node-the",
+      "cmd": "npx tsx --test tests/unit/sentry-7917580598.test.mjs",
+      "missingPaths": [
+        "tests/unit/sentry-7917580598.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9918",
+      "name": "Finish gates treat files a session only read as edited (live-run and skeptic reviews)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9918/finish-gates-treat-files-a-session-only-read-as-edited-live-run-and",
+      "cmd": "node --test scripts/lib/gate-read-not-edit.test.mjs",
+      "missingPaths": [
+        "scripts/lib/gate-read-not-edit.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9914",
+      "name": "Close-out Stop checks blame a session for files it never edited (LIVERUN and SKEPTIC)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9914/close-out-stop-checks-blame-a-session-for-files-it-never-edited",
+      "cmd": "node --test tests/unit/stop-gates-unedited-files.test.mjs",
+      "missingPaths": [
+        "tests/unit/stop-gates-unedited-files.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9886",
+      "name": "Overnight feedback screenshots are signed out: give the Mac simulator a test-account sign-in",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9886/overnight-feedback-screenshots-are-signed-out-give-the-mac-simulator-a",
+      "cmd": "node --test scripts/feedback/visual-gate.test.mjs",
+      "missingPaths": [
+        "scripts/feedback/visual-gate.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9885",
+      "name": "Try Claude 5.6 for social captions and Reddit drafts",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9885/try-claude-56-for-social-captions-and-reddit-drafts",
+      "cmd": "node --test tests/unit/copy-pins-current-generation.test.mjs",
+      "missingPaths": [
+        "tests/unit/copy-pins-current-generation.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9882",
+      "name": "Prove the overnight beta-feedback job on the Mac under its new limits",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9882/prove-the-overnight-beta-feedback-job-on-the-mac-under-its-new-limits",
+      "cmd": "node --test scripts/feedback/overnight.test.mjs",
+      "missingPaths": [
+        "scripts/feedback/overnight.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9850",
+      "name": "Coverage probe: gaps on unregistered outlets warn at once and need a hand registration",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9850/coverage-probe-gaps-on-unregistered-outlets-warn-at-once-and-need-a",
+      "cmd": "node --test tests/unit/coverage-probe-unknown-outlet-autoingest.test.mjs",
+      "missingPaths": [
+        "tests/unit/coverage-probe-unknown-outlet-autoingest.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9838",
+      "name": "Visual push gate: accept coordinator-posted screenshots (BRO-9739 part 1)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9838/visual-push-gate-accept-coordinator-posted-screenshots-bro-9739-part-1",
+      "cmd": "node --test tests/unit/findShotAfterUiEdit.test.mjs",
+      "missingPaths": [
+        "tests/unit/findShotAfterUiEdit.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9820",
+      "name": "Tech Scorecard: clear 6 open security alerts in build and test tools, and keep them cleared",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9820/tech-scorecard-clear-6-open-security-alerts-in-build-and-test-tools",
+      "cmd": "node --test tests/unit/security-alerts-cleared.test.mjs",
+      "missingPaths": [
+        "tests/unit/security-alerts-cleared.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9809",
+      "name": "Cold servers: compute show scores at build time so first page loads drop below 4 seconds",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9809/cold-servers-compute-show-scores-at-build-time-so-first-page-loads",
+      "cmd": "node --test scripts/getSiteStats.test.mjs",
+      "missingPaths": [
+        "scripts/getSiteStats.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9789",
+      "name": "Catch owner asks buried in outside jobs' final messages (daily check into project chat)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9789/catch-owner-asks-buried-in-outside-jobs-final-messages-daily-check",
+      "cmd": "node --test scripts/catch-owner-asks.test.mjs",
+      "missingPaths": [
+        "scripts/catch-owner-asks.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9721",
+      "name": "Promo placements driving near-zero clicks (6 total)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9721/promo-placements-driving-near-zero-clicks-6-total",
+      "cmd": "node --test scripts/promo-placement-metrics.test.mjs",
+      "missingPaths": [
+        "scripts/promo-placement-metrics.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9675",
+      "name": "App: let a first launch pick up an OTA fix (fallbackToCacheTimeout), measured with the launch bench (follow-up BRO-9592)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9675/app-let-a-first-launch-pick-up-an-ota-fix-fallbacktocachetimeout",
+      "cmd": "node --test scripts/launch-bench-fallback-timeout.test.mjs",
+      "missingPaths": [
+        "scripts/launch-bench-fallback-timeout.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9637",
+      "name": "App parity (BRO-9584): bring \"feat: pick-a-date page, /browse/whats-playing (BRO-9584)\" to the iPhone app",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9637/app-parity-bro-9584-bring-feat-pick-a-date-page-browsewhats-playing",
+      "cmd": "node --test tests/unit/app-parity-pick-a-date.test.mjs",
+      "missingPaths": [
+        "tests/unit/app-parity-pick-a-date.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9635",
+      "name": "Recheck 8 held off-off-Broadway leads for reviews (from BRO-9589)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9635/recheck-8-held-off-off-broadway-leads-for-reviews-from-bro-9589",
+      "cmd": "test -f docs/specs/bro-9589-lead-recheck-2027-01.md",
+      "missingPaths": [
+        "docs/specs/bro-9589-lead-recheck-2027-01.md"
+      ]
+    },
+    {
+      "id": "BRO-9613",
+      "name": "DECISION NEEDED: Expo free plan is struggling, move back to Starter?",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9613/decision-needed-expo-free-plan-is-struggling-move-back-to-starter",
+      "cmd": "test -f memory/expo-plan-decision.md",
+      "missingPaths": [
+        "memory/expo-plan-decision.md"
+      ]
+    },
+    {
+      "id": "BRO-9581",
+      "name": "App crashes at the last step of onboarding (account creation) for a real user",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9581/app-crashes-at-the-last-step-of-onboarding-account-creation-for-a-real",
+      "cmd": "node --test tests/unit/onboarding-account-creation.test.mjs",
+      "missingPaths": [
+        "tests/unit/onboarding-account-creation.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9531",
+      "name": "Investigate: 132 workflows disabled Dec 17 18:03 UTC (press-night freeze)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9531/investigate-132-workflows-disabled-dec-17-1803-utc-press-night-freeze",
+      "cmd": "test -f memory/workflows-disabled-dec17-investigation.md",
+      "missingPaths": [
+        "memory/workflows-disabled-dec17-investigation.md"
+      ]
+    },
+    {
+      "id": "BRO-9309",
+      "name": "Audit every reader-facing email (volume, deliverability, opens, design)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9309/audit-every-reader-facing-email-volume-deliverability-opens-design",
+      "cmd": "test -f docs/email-audit-report.md",
+      "missingPaths": [
+        "docs/email-audit-report.md"
+      ]
+    },
+    {
+      "id": "BRO-9098",
+      "name": "Codex runner log 2026-12 (summaries only, no work)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9098/codex-runner-log-2026-12-summaries-only-no-work",
+      "cmd": "test -f memory/codex-runner-log-2026-12.md",
+      "missingPaths": [
+        "memory/codex-runner-log-2026-12.md"
+      ]
+    },
+    {
+      "id": "BRO-9096",
+      "name": "Owner inbox: every ask findable, talkable, plain words (Call Sheet fixes)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9096/owner-inbox-every-ask-findable-talkable-plain-words-call-sheet-fixes",
+      "cmd": "node --test scripts/verify-call-sheet-asks.test.mjs",
+      "missingPaths": [
+        "scripts/verify-call-sheet-asks.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-6915",
+      "name": "DECISION NEEDED: approve these critic outreach notes",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6915/decision-needed-approve-these-critic-outreach-notes",
+      "cmd": "test -f memory/critic-outreach-approved.txt",
+      "missingPaths": [
+        "memory/critic-outreach-approved.txt"
+      ]
+    },
+    {
+      "id": "BRO-6807",
+      "name": "Next city hub decision (LA vs Boston/SF/San Diego) from Chicago + DC app usage",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6807/next-city-hub-decision-la-vs-bostonsfsan-diego-from-chicago-dc-app",
+      "cmd": "test -f memory/next-city-hub-decision.md",
+      "missingPaths": [
+        "memory/next-city-hub-decision.md"
+      ]
+    },
+    {
+      "id": "BRO-6414",
+      "name": "Social autopost: Tony season post types (frontrunners, close races) from site predictions",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-6414/social-autopost-tony-season-post-types-frontrunners-close-races-from",
+      "cmd": "node --test scripts/social-autopost-tony.test.mjs",
+      "missingPaths": [
+        "scripts/social-autopost-tony.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-5893",
+      "name": "AdSense launch plan (sprint-plan-adsense.md)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-5893/adsense-launch-plan-sprint-plan-adsensemd",
+      "cmd": "test -f docs/sprint-plan-adsense.md",
+      "missingPaths": [
+        "docs/sprint-plan-adsense.md"
+      ]
+    },
+    {
+      "id": "BRO-4799",
+      "name": "Codex runner state (automation storage, do not close or edit)",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-4799/codex-runner-state-automation-storage-do-not-close-or-edit",
+      "cmd": "node --test scripts/codex/auth-store.test.mjs",
+      "missingPaths": [
+        "scripts/codex/auth-store.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-4337",
+      "name": "Beat the Critics: 2027 season rollover (80th Tonys) — read ceremony date from tony-cutoffs, not hardcoded 2026",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-4337/beat-the-critics-2027-season-rollover-80th-tonys-read-ceremony-date",
+      "cmd": "node --test tests/unit/btc-season-config.test.mjs",
+      "missingPaths": [
+        "tests/unit/btc-season-config.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-2065",
+      "name": "BRO-235: The Stage + pages-on-stages stub extraction",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-2065/bro-235-the-stage-pages-on-stages-stub-extraction",
+      "cmd": "node --test scripts/thestage-pages-on-stages.test.mjs",
+      "missingPaths": [
+        "scripts/thestage-pages-on-stages.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9733",
+      "name": "Scraper costs: before/after check and next savings",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9733/scraper-costs-beforeafter-check-and-next-savings",
+      "cmd": "node --test tests/unit/scraper-costs-analysis.test.mjs",
+      "missingPaths": [
+        "tests/unit/scraper-costs-analysis.test.mjs"
+      ]
+    },
+    {
+      "id": "BRO-9264",
+      "name": "Move the iOS app's Apple Developer account under Broadway Scorecard LLC",
+      "url": "https://linear.app/broadway-scorecard/issue/BRO-9264/move-the-ios-apps-apple-developer-account-under-broadway-scorecard-llc",
+      "cmd": "node --test tests/unit/apple-developer-account-transfer.test.mjs",
+      "missingPaths": [
+        "tests/unit/apple-developer-account-transfer.test.mjs"
+      ]
+    }
+  ],
+  "vacuousChecks": []
+}

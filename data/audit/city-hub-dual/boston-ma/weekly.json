@@ -1,0 +1,81 @@
+{
+ "city": "boston-ma",
+ "week": "2026-W52",
+ "today": "2026-12-22",
+ "findings": 9,
+ "byClass": {
+  "1": 1,
+  "2": 1,
+  "3": 6,
+  "4": 0,
+  "6": 1
+ },
+ "newFindings": 3,
+ "newByClass": {
+  "1": 1,
+  "2": 1,
+  "3": 0,
+  "4": 0,
+  "6": 1
+ },
+ "provenance": 0,
+ "newProvenance": 0,
+ "plan": null,
+ "card": "BRO-9772",
+ "findingKeys": [
+  "review:1972-regional-2026|https://themusicaltheatrereport.com/2026/11/08/1972-wanted-and-more|ben west:non-review:roundup",
+  "review:a-christmas-for-the-birds-regional-2026|https://stageandcinema.com/2026/12/01/a-christmas-for-the-birds-gold-dust-orphans-review|gregory bernard:wrong-production",
+  "review:a-streetcar-named-desire-regional-2026|https://parterre.com/2026/11/14/the-trolley-problem|harry rose:wrong-production",
+  "review:frozen-regional-2026|https://rachelsreviewstheatre.com/2026/11/30/heritage-proves-you-can-do-frozen-small-review|:wrong-production",
+  "review:in-old-age-regional-2026|https://www.theatermirror.net/two-couples-each-on-the-verge-of-connection-take-different-paths-in-in-old-age-and-frankie-johnny-in-the-clair-de-lune|shelley a sackett:non-review:roundup",
+  "review:peter-pan-goes-wrong-regional-2026|https://www.bostonglobe.com/2026/11/23/arts/peter-pan-goes-wrong|garrett m graff:byline",
+  "show:all-my-sons-regional-2026:closing-date",
+  "show:all-my-sons-regional-2026:opening-date",
+  "show:rhinoceros-starring-paul-giamatti-and-john-turturro-regional-2026:venue"
+ ],
+ "fresh": [
+  {
+   "key": "show:all-my-sons-regional-2026:opening-date",
+   "cls": 6,
+   "kind": "show",
+   "id": "all-my-sons-regional-2026",
+   "label": "All My Sons",
+   "code": "opening-date",
+   "detail": "ours 2026-09-18 / page 2026-09-30",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "show:all-my-sons-regional-2026:closing-date",
+   "cls": 1,
+   "kind": "show",
+   "id": "all-my-sons-regional-2026",
+   "label": "All My Sons",
+   "code": "closing-date",
+   "detail": "ours 2026-10-18 / page 2026-10-25",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  },
+  {
+   "key": "review:peter-pan-goes-wrong-regional-2026|https://www.bostonglobe.com/2026/11/23/arts/peter-pan-goes-wrong|garrett m graff:byline",
+   "cls": 2,
+   "kind": "review",
+   "id": "peter-pan-goes-wrong-regional-2026|https://www.bostonglobe.com/2026/11/23/arts/peter-pan-goes-wrong|garrett m graff",
+   "label": "Peter Pan Goes Wrong | Boston Globe / Garrett M. Graff",
+   "code": "byline",
+   "detail": "ours \"Garrett M. Graff\" / article \"Don Aucoin\"",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  }
+ ],
+ "provenanceRows": []
+}

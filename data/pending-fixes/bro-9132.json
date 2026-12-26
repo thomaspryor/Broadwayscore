@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9132",
+  "planId": "cdd559fe-47f0-4915-844c-e72a88925a7f",
+  "status": "applied",
+  "createdAt": "2026-12-10T13:31:49.318Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Clear stale wrongProduction on the Culture Sauce Wonderful Town review: the article is the 2025 Encores! production at City Center, which is this show (wonderful-town-off-broadway-2025); manual clear already approved 2026-12-09",
+    "steps": [
+      "wonderful-town-off-broadway-2025/culturesauce--thom-geier.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "wonderful-town-off-broadway-2025/culturesauce--thom-geier.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "wonderful-town-off-broadway-2025/culturesauce--thom-geier.json: wrongProduction"
+      }
+    ]
+  },
+  "executedAt": "2026-12-10T13:41:16.538Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wonderful-town-off-broadway-2025/culturesauce--thom-geier.json wrongProduction: true -> false"
+    }
+  ],
+  "executedIn": "ci"
+}

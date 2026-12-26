@@ -1,0 +1,126 @@
+name: App Health Watch
+
+# BRO-9582: watches the iOS app every 30-90 minutes and starts an
+# investigation when something needs a look:
+#   - the app probably crashed: a cold start ("Application Opened") whose
+#     previous event from that person was an in-app action, not a background
+#     or install. The app starts PostHog once per launch, so that pattern means
+#     iOS killed it mid-use, or the person swiped it closed. Sentry's session
+#     record decides which (BRO-9837); closed-by-hand is not reported.
+#   - new or growing app errors in Sentry (issues with a "dist", which only the
+#     app sends)
+#   - app analytics silent for 24h while they normally arrive daily
+#   - a new App Store review (Apple's public review feed, six storefronts) or a
+#     change in the star-rating count
+# An alert that describes a problem also files one Linear investigation card and
+# starts a board worker on it (BRO-9837). Tom reads every alert and its answer
+# once a day in the morning digest (BRO-9871, scripts/lib/app-watch-digest.js);
+# good reviews and star counts go there too. Only 3+ people crashing within a
+# day emails him at once ('app:crashing-now' in page-worthy-alerts.js).
+# Off switch for that part: repo variable APP_WATCH_INVESTIGATE=false.
+# mode=drill files a practice card to prove the hand-off end to end.
+# Rules: scripts/lib/app-health-watch.js. Runner: scripts/app-health-watch.js.
+# State (what was already reported) lives in the Actions cache, so nothing is
+# pushed. Losing the cache only means a first run: it reports reviews from the
+# last 3 days and Sentry issues first seen in the last day, nothing older.
+#
+# Public logs print counts only, never review text or person ids.
+# A source that fails 3 runs in a row turns the run red (warning severity: the
+# digest, not Tom's inbox). After 6 hours that is an alert of its own, at most
+# once a day.
+#
+# Kill switch: repo variable APP_HEALTH_WATCH_ENABLED=false.
+# Watched by check-cron-health.yml (CRITICAL_CRONS, 6h); cron-redispatch
+# replaces a dropped tick after 1h (GitHub dropped every :07/:37 tick in the
+# first 4h on Dec 19, so the redispatch sweep is the real clock: ~1-1.5h).
+#
+# runs-budget: 50/day (30-min cron, often throttled by GitHub, plus redispatches)
+# ledger-exempt: no paid APIs (PostHog, Sentry, Apple feeds, a Resend email; an alert starts one board worker session on the Claude plan)
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'live | dry-run (prints counts, sends nothing, saves nothing) | drill (files a practice investigation card and starts a worker)'
+        required: false
+        default: 'live'
+        type: choice
+        options: [live, dry-run, drill]
+      redispatched:
+        # Set by scripts/cron-redispatch.js when GitHub dropped the scheduled run.
+        # redispatch-after-hours: 1  (GitHub fired none of the first 4h of :07/:37 ticks on Dec 19; a crash should be looked into within the hour, BRO-9582)
+        description: 'Internal: re-dispatch of a dropped scheduled run (behaves like the cron)'
+        required: false
+        default: 'false'
+        type: string
+
+permissions:
+  contents: read
+  actions: write   # dispatch board-worker-wake.yml after an investigation card is filed
+
+concurrency:
+  group: app-health-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: vars.APP_HEALTH_WATCH_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    # Two PostHog queries (each up to 4 min with retries), one Sentry call,
+    # twelve small Apple requests.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      # No npm ci: the scripts use only Node built-ins.
+      # hygiene-cache-runid-ok: rolling state file of a few KB; every run saves a new entry and restore-keys picks the newest
+      - name: Restore watcher memory
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: app-watch-state.json
+          key: app-watch-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: app-watch-state-
+
+      - name: Check the app
+        env:
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          APP_WATCH_INVESTIGATE: ${{ vars.APP_WATCH_INVESTIGATE }}
+          BOARD_WORKER_WAKE_ENABLED: 'true'
+          GITHUB_TOKEN: ${{ github.token }}   # requestWake dispatches board-worker-wake.yml (the only holder of the routine token)
+          MODE: ${{ inputs.mode || 'live' }}
+        run: |
+          if [ "$MODE" = "dry-run" ]; then
+            node scripts/app-health-watch.js --dry-run --state=app-watch-state.json
+          elif [ "$MODE" = "drill" ]; then
+            node scripts/app-health-watch.js --drill --state=app-watch-state.json
+          else
+            node scripts/app-health-watch.js --state=app-watch-state.json
+          fi
+
+      # Saved even on a red run: the script writes what it learned (and what it
+      # already emailed) before exiting 1 for a failing source.
+      # hygiene-cache-runid-ok: same rolling state file as the restore above
+      - name: Save watcher memory
+        if: always() && inputs.mode != 'dry-run' && hashFiles('app-watch-state.json') != ''
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: app-watch-state.json
+          key: app-watch-state-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'App Health Watch Failed'
+          severity: 'warning'

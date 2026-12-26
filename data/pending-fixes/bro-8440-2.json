@@ -1,0 +1,50 @@
+{
+  "issueNumber": "bro-8440-2",
+  "planId": "d08570de-caca-41a4-be33-4e83876dcb2c",
+  "status": "partial",
+  "createdAt": "2026-12-06T10:41:46.659Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Clear wrongProduction on two real Polka Peter Pan reviews flagged only because their UK outlets had no region (registry fixed in 5d1053597)",
+    "steps": [
+      "peter-pan-off-west-end-2026/insidecroydon--unknown.json: wrongProduction",
+      "peter-pan-off-west-end-2026/thisisallthings--unknown.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-off-west-end-2026/insidecroydon--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "peter-pan-off-west-end-2026/insidecroydon--unknown.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-off-west-end-2026/thisisallthings--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "peter-pan-off-west-end-2026/thisisallthings--unknown.json: wrongProduction"
+      }
+    ]
+  },
+  "executedAt": "2026-12-06T10:50:55.732Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "wrongProduction: current value doesn't match expected (data changed since plan was created)"
+    }
+  ],
+  "executedIn": "ci"
+}
