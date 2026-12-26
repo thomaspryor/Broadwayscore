@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10025-b",
+  "planId": "b4fd1e21-2204-4114-887d-106249547c91",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:46:34.147Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Rewrite garbled or cut-off show descriptions (part 2 of 7)",
+    "steps": [
+      "shows.json: crybaby-2008.synopsis",
+      "shows.json: passing-strange-2008.synopsis",
+      "shows.json: 110-in-the-shade-2007.synopsis",
+      "shows.json: grey-gardens-2006.synopsis",
+      "shows.json: butley-2006.synopsis",
+      "shows.json: butley-1972.synopsis",
+      "shows.json: souvenir-2005.synopsis",
+      "shows.json: sweeney-todd-2005.synopsis",
+      "shows.json: major-barbara-2001.synopsis",
+      "shows.json: the-women-2001.synopsis",
+      "shows.json: the-women-1973.synopsis",
+      "shows.json: qed-2001.synopsis",
+      "shows.json: sweet-smell-of-success-2002.synopsis",
+      "shows.json: the-best-little-whorehouse-goes-public-1994.synopsis",
+      "shows.json: the-master-builder-1992.synopsis",
+      "shows.json: the-master-builder-west-end-2016.synopsis",
+      "shows.json: meet-me-in-st-louis-1989.synopsis",
+      "shows.json: tango-argentino-1999.synopsis",
+      "shows.json: the-man-who-came-to-dinner-1980.synopsis",
+      "shows.json: lolita-1981.synopsis",
+      "shows.json: eubie-1978.synopsis",
+      "shows.json: a-broadway-musical-1978.synopsis",
+      "shows.json: murder-at-the-howard-johnsons-1979.synopsis",
+      "shows.json: mr-happiness-1978.synopsis",
+      "shows.json: timbuktu-1978.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "crybaby-2008",
+        "field": "synopsis",
+        "oldValue": "In Baltimore 1954, Wade \"Cry-Baby\" Walker, known for his ability to shed a single tear, leads a group of \"drapes\". One day after school, Allison Vernon-Williams, a beautiful upper-class girl tired of being a \"square\", approaches Cry-Baby, and the two fall in love. That same day, he interrupts a talent show at the R.",
+        "newValue": "In Baltimore 1954, Wade \"Cry-Baby\" Walker, known for his ability to shed a single tear, leads a group of \"drapes\". One day after school, Allison Vernon-Williams, a beautiful upper-class girl tired of being a \"square\", approaches Cry-Baby, and the two fall in love. Their romance crosses the line between the drapes and the squares, and sets off trouble between the two crowds.",
+        "description": "shows.json: crybaby-2008.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "passing-strange-2008",
+        "field": "synopsis",
+        "oldValue": "The Narrator introduces himself as Stew (\"Prologue\"), openly referring to himself, his collaborator Heidi, and the rest of the band, and occasionally interrupting the plot and interacting directly with the characters throughout the play. The Narrator introduces the African-American male protagonist as \"the Youth\"&mdash;whom the Narrator also refers to as the \"hero\" or \"pilgrim\".",
+        "newValue": "The Narrator introduces himself as Stew (\"Prologue\"), openly referring to himself, his collaborator Heidi, and the rest of the band, and occasionally interrupting the plot and interacting directly with the characters throughout the play. The Narrator introduces the African-American male protagonist as \"the Youth\"—whom the Narrator also refers to as the \"hero\" or \"pilgrim\".",
+        "description": "shows.json: passing-strange-2008.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "110-in-the-shade-2007",
+        "field": "synopsis",
+        "oldValue": "It's the Fourth of July in 1936, in the small town of Three Point in the Southwestern U. , where a blistering heat wave has the local sheriff, File, and the other townsfolk forever eyeing the sky (\"Another Hot Day\"). Elsewhere in town, on the ranch of widower H. Curry, the air is also charged with anticipation, due to the imminent arrival of H.",
+        "newValue": "It's the Fourth of July in 1936, in the small town of Three Point in the Southwestern U.S., where a blistering heat wave has the local sheriff, File, and the other townsfolk forever eyeing the sky (\"Another Hot Day\"). Elsewhere in town, on the ranch of widower H. C. Curry, the air is also charged with anticipation, ahead of the homecoming of H. C.'s daughter, Lizzie. When a charming stranger named Starbuck arrives promising to bring rain, she has to decide what she believes about him and about herself.",
+        "description": "shows.json: 110-in-the-shade-2007.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "grey-gardens-2006",
+        "field": "synopsis",
+        "oldValue": "productions = Grey Gardens is a musical with book by Doug Wright, music by Scott Frankel, and lyrics by Michael Korie, produced in 2006 and based on the 1975 documentary of the same title about the lives of Edith Ewing Bouvier Beale (\"Big Edie\") and her daughter Edith Bouvier Beale (\"Little Edie\") by Albert and David Maysles.",
+        "newValue": "Grey Gardens is a musical with book by Doug Wright, music by Scott Frankel, and lyrics by Michael Korie, produced in 2006 and based on the 1975 documentary of the same title about the lives of Edith Ewing Bouvier Beale (\"Big Edie\") and her daughter Edith Bouvier Beale (\"Little Edie\") by Albert and David Maysles.",
+        "description": "shows.json: grey-gardens-2006.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "butley-2006",
+        "field": "synopsis",
+        "oldValue": "Butley is a play by Simon Gray set in the office of an English lecturer at a university in London, England. The title character, a T. Eliot scholar, is an alcoholic who loses his wife and his close friend and colleague &ndash; and possibly male lover &ndash; on the same day. The action of the dark comedy takes place over several hours on the same day during which he bullies students, friends and colleagues while falling apart at the seams.",
+        "newValue": "Butley is a play by Simon Gray set in the office of an English lecturer at a university in London, England. The title character, a T. S. Eliot scholar, is an alcoholic who loses his wife and his close friend and colleague – and possibly male lover – on the same day. The action of the dark comedy takes place over several hours on the same day during which he bullies students, friends and colleagues while falling apart at the seams.",
+        "description": "shows.json: butley-2006.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "butley-1972",
+        "field": "synopsis",
+        "oldValue": "Butley is a play by Simon Gray set in the office of an English lecturer at a university in London, England. The title character, a T. Eliot scholar, is an alcoholic who loses his wife and his close friend and colleague &ndash; and possibly male lover &ndash; on the same day. The action of the dark comedy takes place over several hours on the same day during which he bullies students, friends and colleagues while falling apart at the seams.",
+        "newValue": "Butley is a play by Simon Gray set in the office of an English lecturer at a university in London, England. The title character, a T. S. Eliot scholar, is an alcoholic who loses his wife and his close friend and colleague – and possibly male lover – on the same day. The action of the dark comedy takes place over several hours on the same day during which he bullies students, friends and colleagues while falling apart at the seams.",
+        "description": "shows.json: butley-1972.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "souvenir-2005",
+        "field": "synopsis",
+        "oldValue": "as Florence Foster Jenkins in Souvenir Souvenir is a two-character play, with incidental music, by Stephen Temperley.",
+        "newValue": "Souvenir is a two-character play, with incidental music, by Stephen Temperley. In a Greenwich Village supper club in 1964, pianist Cosmé McMoon looks back on his partnership with Florence Foster Jenkins, a wealthy socialite with a famously unreliable sense of pitch. Their recitals become the talk of New York and lead to a sold-out concert at Carnegie Hall in 1944.",
+        "description": "shows.json: souvenir-2005.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sweeney-todd-2005",
+        "field": "synopsis",
+        "oldValue": "Sweeney Todd is a fictional character who first appeared as the villain of the penny dreadful serial The String of Pearls (1846–1847). The original tale became a feature of 19th-century melodrama and London legend. A barber from Fleet Street, Todd murders his customers with a straight razor and gives their corpses to Mrs.",
+        "newValue": "After years of unjust imprisonment, a barber returns to Victorian London as Sweeney Todd, seeking revenge on the judge who destroyed his family. He sets up shop on Fleet Street above the failing pie shop of Mrs. Lovett, and the two find a grisly use for his victims.",
+        "description": "shows.json: sweeney-todd-2005.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "major-barbara-2001",
+        "field": "synopsis",
+        "oldValue": "of a British earl, and her son Stephen discuss a source of income for her grown daughters Sarah, who is engaged to Charles Lomax (a slightly comic figure who continually stupidly says \"Oh, I say! \"), and Barbara, who is engaged to Adolphus Cusins (a scholar of Greek literature). Lady Britomart leads Stephen to accept her decision that they must ask her estranged husband, Andrew Undershaft, for financial help.",
+        "newValue": "Lady Britomart Undershaft, the daughter of a British earl, and her son Stephen discuss a source of income for her grown daughters Sarah, who is engaged to Charles Lomax, and Barbara, a major in the Salvation Army who is engaged to Adolphus Cusins (a scholar of Greek literature). Lady Britomart leads Stephen to accept her decision that they must ask her estranged husband, Andrew Undershaft, for financial help.",
+        "description": "shows.json: major-barbara-2001.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-women-2001",
+        "field": "synopsis",
+        "oldValue": "The Women is a 1936 American play, a comedy of manners by Clare Boothe Luce. Only women compose the cast.\nThe original Broadway production, directed by Robert B.",
+        "newValue": "The Women is a 1936 American play, a comedy of manners by Clare Boothe Luce. With a cast made up only of women, it follows Mary Haines, a wealthy New Yorker who learns from a manicurist's gossip that her husband is having an affair, and the circle of friends who are only too happy to discuss it.",
+        "description": "shows.json: the-women-2001.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-women-1973",
+        "field": "synopsis",
+        "oldValue": "The Women is a 1936 American play, a comedy of manners by Clare Boothe Luce. Only women compose the cast.\nThe original Broadway production, directed by Robert B.",
+        "newValue": "The Women is a 1936 American play, a comedy of manners by Clare Boothe Luce. With a cast made up only of women, it follows Mary Haines, a wealthy New Yorker who learns from a manicurist's gossip that her husband is having an affair, and the circle of friends who are only too happy to discuss it.",
+        "description": "shows.json: the-women-1973.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "qed-2001",
+        "field": "synopsis",
+        "oldValue": "Set in June, 1986, less than two years before Feynman's death, in Feynman's office at the California Institute of Technology in Pasadena, the play follows Feynman through a day of his life. As the real Feynman does in his books What Do You Care What Other People Think? and Surely You're Joking, Mr.",
+        "newValue": "Set in June, 1986, less than two years before the death of physicist Richard Feynman, in his office at the California Institute of Technology in Pasadena, the play follows Feynman through a day of his life. The play is based on the writings of Feynman and on Ralph Leighton's book Tuva or Bust!",
+        "description": "shows.json: qed-2001.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "sweet-smell-of-success-2002",
+        "field": "synopsis",
+        "oldValue": "Sidney, and Ensemble \"I Could Get You in J. \" - Sidney \"I Cannot Hear the City\" - Dallas \"Welcome to the Night\" - J. , Sidney, and Ensemble \"Laughin' All the Way to the Bank\" - Club Zanzibar Singer \"At the Fountain\" - Sidney \"Psalm 151\" † - J. and Sidney \"Don't Know Where You Leave Off\" - Dallas and Susan \"What If\" - Susan and Ensemble \"For Susan\" - J.",
+        "newValue": "In 1950s New York, struggling press agent Sidney Falco will do almost anything to win a mention in the column of the powerful gossip writer J. J. Hunsecker. Hunsecker, who is obsessively protective of his younger sister, Susan, wants Sidney to break up her romance with Dallas, a jazz musician. The musical is based on the 1957 film.",
+        "description": "shows.json: sweet-smell-of-success-2002.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-best-little-whorehouse-goes-public-1994",
+        "field": "synopsis",
+        "oldValue": "Hoping to recover $26 million in back taxes owed them by Las Vegas whorehouse Stallion Fields, the IRS lures former brothel madam Mona Stangley out of retirement to run the operation. Complications arise when billionaire Sam Dallas arranges the sale of shares in the enterprise on the stock exchange and right-wing politician Senator A.",
+        "newValue": "Hoping to recover $26 million in back taxes owed them by Las Vegas whorehouse Stallion Fields, the IRS lures former brothel madam Mona Stangley out of retirement to run the operation. Complications arise when billionaire Sam Dallas arranges the sale of shares in the enterprise on the stock exchange and Senator A. Harry Hardast, a right-wing politician, opposes the plan.",
+        "description": "shows.json: the-best-little-whorehouse-goes-public-1994.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-master-builder-1992",
+        "field": "synopsis",
+        "oldValue": "Halvard Solness is a middle-aged master builder of a small town in Norway who has become a successful architect of some distinction &mdash; a lack of formal training prevents him from calling himself an \"architect\" &mdash; and a local reputation. One day while at home talking with his friend Doctor Herdal, Solness is visited by Hilda Wangel, a young woman of 23, whom Doctor Herdal recognizes from a recent trip that he had taken.",
+        "newValue": "Halvard Solness is a middle-aged master builder of a small town in Norway who has become a successful architect of some distinction — a lack of formal training prevents him from calling himself an \"architect\" — and a local reputation. One day while at home talking with his friend Doctor Herdal, Solness is visited by Hilda Wangel, a young woman of 23, whom Doctor Herdal recognizes from a recent trip that he had taken.",
+        "description": "shows.json: the-master-builder-1992.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-master-builder-west-end-2016",
+        "field": "synopsis",
+        "oldValue": "Halvard Solness is a middle-aged master builder of a small town in Norway who has become a successful architect of some distinction &mdash; a lack of formal training prevents him from calling himself an \"architect\" &mdash; and a local reputation. One day while at home talking with his friend Doctor Herdal, Solness is visited by Hilda Wangel, a young woman of 23, whom Doctor Herdal recognizes from a recent trip that he had taken.",
+        "newValue": "Halvard Solness is a middle-aged master builder of a small town in Norway who has become a successful architect of some distinction — a lack of formal training prevents him from calling himself an \"architect\" — and a local reputation. One day while at home talking with his friend Doctor Herdal, Solness is visited by Hilda Wangel, a young woman of 23, whom Doctor Herdal recognizes from a recent trip that he had taken.",
+        "description": "shows.json: the-master-builder-west-end-2016.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "meet-me-in-st-louis-1989",
+        "field": "synopsis",
+        "oldValue": "and Judy Garland perform the song \"Under the Bamboo Tree\" in Meet Me in St. Louis The backdrop for the film is St. Louis, Missouri, in the year preceding the 1904 Louisiana Purchase Exposition World's Fair. In the summer of 1903, the Smith family leads a comfortable upper-middle class life. Alonzo Smith and his wife Anna have a son, Lon Jr.",
+        "newValue": "The musical is set in St. Louis, Missouri, in the year before the 1904 Louisiana Purchase Exposition (the World's Fair). In the summer of 1903, the Smith family leads a comfortable upper-middle class life. When Alonzo Smith announces that his job will move them all to New York, his wife and children face leaving home just before the fair opens.",
+        "description": "shows.json: meet-me-in-st-louis-1989.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "tango-argentino-1999",
+        "field": "synopsis",
+        "oldValue": "premiere_date = premiere_location = Théâtre du Châtelet, Paris, France awards = Tony Award Nominations: Tango Argentino is a musical stage production about the history and many varieties of Argentine tango. It was created and directed by Hector Orezzoli and Claudio Segovia, and premiered at the Festival d'Automne in Paris in 1983 and on Broadway in New York in 1985.",
+        "newValue": "Tango Argentino is a musical stage production about the history and many varieties of Argentine tango. It was created and directed by Hector Orezzoli and Claudio Segovia, and premiered at the Festival d'Automne in Paris in 1983 and on Broadway in New York in 1985.",
+        "description": "shows.json: tango-argentino-1999.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-man-who-came-to-dinner-1980",
+        "field": "synopsis",
+        "oldValue": "created the role of Sheridan Whiteside in The Man Who Came to Dinner The play is set in the small town of Mesalia, Ohio in the weeks leading to Christmas in the late 1930s. The famously outlandish New York City radio wit Sheridan Whiteside ('Sherry' to his friends) is invited to dine at the house of the well-to-do factory owner Ernest W.",
+        "newValue": "The play is set in the small town of Mesalia, Ohio in the weeks leading to Christmas in the late 1930s. The famously outlandish New York City radio wit Sheridan Whiteside ('Sherry' to his friends) is invited to dine at the house of the well-to-do factory owner Ernest W. Stanley. He slips on the icy steps, injures his hip, and is stuck in the house for weeks, taking over the household.",
+        "description": "shows.json: the-man-who-came-to-dinner-1980.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "lolita-1981",
+        "field": "synopsis",
+        "oldValue": "opened at the Brooks Atkinson Theatre on Broadway on March 19, 1981, after 31 previews and closed after only 12 performances. Albee later insisted, \"My adaptation of Nabokov's Lolita, of course, was never done on Broadway. Something called Lolita with my name attached to it was produced on Broadway, but it was not my adaptation of Nabokov's Lolita.",
+        "newValue": "Edward Albee's stage version of Vladimir Nabokov's novel follows Humbert Humbert, a middle-aged man obsessed with a young girl, Dolores Haze, whom he calls Lolita. Donald Sutherland starred as Humbert. The production opened at the Brooks Atkinson Theatre on March 19, 1981, and closed after 12 performances. Albee later disowned it, saying it was not his adaptation.",
+        "description": "shows.json: lolita-1981.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "eubie-1978",
+        "field": "synopsis",
+        "oldValue": "is a revue featuring the jazz and ragtime music of composer Eubie Blake, with lyrics by Noble Sissle, Andy Razaf, Johnny Brandon, F. Miller, and Jim Europe. The revue features no book, simply showcasing 23 of Eubie Blake's popular songs. The show was conceived by Julianne Boyd and opened in 1978, receiving positive reviews from Time, Newsweek, Variety, Backstage, and The Today Show.",
+        "newValue": "Eubie! is a revue featuring the jazz and ragtime music of composer Eubie Blake, with lyrics by Noble Sissle, Andy Razaf, Johnny Brandon, F. E. Miller, and Jim Europe. The revue features no book, simply showcasing 23 of Eubie Blake's popular songs. The show was conceived by Julianne Boyd and opened in 1978, receiving positive reviews from Time, Newsweek, Variety, Backstage, and The Today Show.",
+        "description": "shows.json: eubie-1978.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-broadway-musical-1978",
+        "field": "synopsis",
+        "oldValue": "A Broadway Musical is a musical with a book by William F. Brown, lyrics by Lee Adams, and music by Charles Strouse. The Broadway production closed after 14 previews and only one performance on December 21, 1978. The star of the musical-within-the-musical (Sneakers, about a basketball star) closely resembles Golden Boy star Sammy Davis Jr.",
+        "newValue": "A sleazy white theatre producer tries to turn a serious play by a Black writer into a commercial Broadway musical. When the show's star walks out, the playwright, who never wanted a musical at all, steps into the lead to save it. The musical has a book by William F. Brown, lyrics by Lee Adams, and music by Charles Strouse, and ran for one performance on December 21, 1978.",
+        "description": "shows.json: a-broadway-musical-1978.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "murder-at-the-howard-johnsons-1979",
+        "field": "synopsis",
+        "oldValue": "Murder at the Howard Johnson's is a 1979 play in two acts by American playwrights Ron Clark and Sam Bobrick. The production officially opened on Broadway at the John Golden Theatre after 10 preview performances on May 17, 1979; closing just three days later after only four more performances. The production was directed by Marshall W.",
+        "newValue": "Murder at the Howard Johnson's is a 1979 play in two acts by American playwrights Ron Clark and Sam Bobrick. The production officially opened on Broadway at the John Golden Theatre after 10 preview performances on May 17, 1979; closing just three days later after only four more performances.",
+        "description": "shows.json: murder-at-the-howard-johnsons-1979.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mr-happiness-1978",
+        "field": "synopsis",
+        "oldValue": "Martino is a lazy young Neapolitan who lives in Switzerland at his sister's place. When she suffers an accident, he has to replace her in at work as a cleaning lady. Martino cleans the office of a psychologist and mental coach and one day, when the doctor is absent, he decides to try to replace him, assuming the name \"Mr.",
+        "newValue": "In a 1930s radio studio, a prim and sincere advice-giver known as Mr. Happiness reads letters from lonely and lovelorn listeners and solves their problems on the air. David Mamet's short play was performed as the curtain raiser to his play The Water Engine.",
+        "description": "shows.json: mr-happiness-1978.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "timbuktu-1978",
+        "field": "synopsis",
+        "oldValue": "is a musical, with lyrics by George Forrest and Robert Wright, set to music by Borodin, Forrest and Wright. The book is by Luther Davis. It is a resetting of Forrest and Wright's musical Kismet (which also had a book co-written by Davis) and the majority of the play's songs are reused from Kismet. The musical is set in 1361 in Timbuktu, in the Empire of Mali, West Africa.",
+        "newValue": "Timbuktu! is a musical, with lyrics by George Forrest and Robert Wright, set to music by Borodin, Forrest and Wright. The book is by Luther Davis. It is a resetting of Forrest and Wright's musical Kismet (which also had a book co-written by Davis) and the majority of the play's songs are reused from Kismet. The musical is set in 1361 in Timbuktu, in the Empire of Mali, West Africa.",
+        "description": "shows.json: timbuktu-1978.synopsis"
+      }
+    ]
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10025",
+  "planId": "c0694cdc-3315-4186-ac07-ffb4570f696e",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:46:34.147Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Rewrite garbled or cut-off show descriptions (part 1 of 7)",
+    "steps": [
+      "shows.json: waiting-for-godot-2025.synopsis",
+      "shows.json: camelot-2023.synopsis",
+      "shows.json: indecent-2017.synopsis",
+      "shows.json: oh-hello-on-broadway-2016.synopsis",
+      "shows.json: cats-2016.synopsis",
+      "shows.json: disaster-2016.synopsis",
+      "shows.json: fela-2012.synopsis",
+      "shows.json: fun-home-2015.synopsis",
+      "shows.json: the-curious-incident-of-the-dog-in-the-nighttime-2014.synopsis",
+      "shows.json: this-is-our-youth-2014.synopsis",
+      "shows.json: all-the-way-2014.synopsis",
+      "shows.json: an-enemy-of-the-people-2012.synopsis",
+      "shows.json: an-enemy-of-the-people-1971.synopsis",
+      "shows.json: an-enemy-of-the-people-regional-2026.synopsis",
+      "shows.json: nice-work-if-you-can-get-it-2012.synopsis",
+      "shows.json: how-to-succeed-in-business-without-really-trying-2011.synopsis",
+      "shows.json: how-to-succeed-in-business-without-really-trying-1995.synopsis",
+      "shows.json: the-scottsboro-boys-2010.synopsis",
+      "shows.json: the-scottsboro-boys-west-end-2014.synopsis",
+      "shows.json: ragtime-2009.synopsis",
+      "shows.json: ragtime-1998.synopsis",
+      "shows.json: ragtime-regional-2021.synopsis",
+      "shows.json: equus-2008.synopsis",
+      "shows.json: equus-1974.synopsis",
+      "shows.json: a-tale-of-two-cities-2008.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "waiting-for-godot-2025",
+        "field": "synopsis",
+        "oldValue": "It was great to see Keanu Reeves for real. He is a real actor. I was happy to have read the book before. Otherwise it would have been difficult to follow and be entertained I guess...",
+        "newValue": "Vladimir and Estragon, two old friends down on their luck, wait for a man named Godot who never comes. They pass the time bickering, joking, and trying to remember why they are there, interrupted by the pompous Pozzo and his servant Lucky. Jamie Lloyd directs Samuel Beckett's tragicomedy, with Keanu Reeves as Estragon and Alex Winter as Vladimir.",
+        "description": "shows.json: waiting-for-godot-2025.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "camelot-2023",
+        "field": "synopsis",
+        "oldValue": "Camelot is a musical with music by Frederick Loewe and lyrics and a book by Alan Jay Lerner. It is based on the legend of King Arthur as adapted from the 1958 novel The Once and Future King by T.",
+        "newValue": "Camelot is a musical with music by Frederick Loewe and lyrics and a book by Alan Jay Lerner. It is based on the legend of King Arthur as adapted from the 1958 novel The Once and Future King by T. H. White.",
+        "description": "shows.json: camelot-2023.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "indecent-2017",
+        "field": "synopsis",
+        "oldValue": "Lemml, the stage manager, introduces the troupe of actors and musicians who will be telling the story of a play that changed his life, playing many different parts in a retelling interspersed with songs. As the actors arrive on stage, ash pours out of their clothing. His wife, Madje, is impressed. He holds a reading of the play in a local salon run by the influential I.",
+        "newValue": "Lemml, the stage manager, introduces the troupe of actors and musicians who will be telling the story of a play that changed his life, playing many different parts in a retelling interspersed with songs. As the actors arrive on stage, ash pours out of their clothing. His wife, Madje, is impressed. He holds a reading of the play in a local salon run by the influential writer I. L. Peretz.",
+        "description": "shows.json: indecent-2017.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "oh-hello-on-broadway-2016",
+        "field": "synopsis",
+        "oldValue": "The Oh, Hello Show is a comedy act created by American comedians Nick Kroll and John Mulaney that was popularized on Comedy Central's Kroll Show. A fictional New York One cable access show stars Gil Faizon (Kroll) and George St.",
+        "newValue": "The Oh, Hello Show is a comedy act created by American comedians Nick Kroll and John Mulaney that was popularized on Comedy Central's Kroll Show. A fictional New York One cable access show stars Gil Faizon (Kroll) and George St. Geegland (Mulaney), two cranky old friends from the Upper West Side.",
+        "description": "shows.json: oh-hello-on-broadway-2016.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cats-2016",
+        "field": "synopsis",
+        "oldValue": "Cats is a sung-through musical with music by Andrew Lloyd Webber. It is based on the 1939 poetry collection Old Possum's Book of Practical Cats by T. S.",
+        "newValue": "Cats is a sung-through musical with music by Andrew Lloyd Webber. It is based on the 1939 poetry collection Old Possum's Book of Practical Cats by T. S. Eliot. A tribe of cats called the Jellicles gather one night to decide which of them will be reborn to a new life.",
+        "description": "shows.json: cats-2016.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "disaster-2016",
+        "field": "synopsis",
+        "oldValue": "takes place in 1979 Manhattan during opening night of the Barracuda, the first floating casino and discothèque in New York. The plot follows several characters' dynamics and interactions throughout the opening night as they deal with various plot elements reminiscent of 1970s disaster cult films such as The Poseidon Adventure and Airport 1975.",
+        "newValue": "Disaster! takes place in 1979 Manhattan during opening night of the Barracuda, the first floating casino and discothèque in New York. The plot follows several characters' dynamics and interactions throughout the opening night as they deal with various plot elements reminiscent of 1970s disaster cult films such as The Poseidon Adventure and Airport 1975.",
+        "description": "shows.json: disaster-2016.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fela-2012",
+        "field": "synopsis",
+        "oldValue": "takes place around 1977, at the height of Fela Kuti's influence as a composer and performer in Nigeria. Kuti was an originator of the Afrobeat sound, and the musical opens with him addressing the audience from a concert at his club, the Afrika Shrine in Nigeria's largest city, Lagos. Kuti indicates that the Afrika Shrine had become a hugely popular venue, and a gathering place for youth opposed to Nigeria's military dictatorship.",
+        "newValue": "Fela! takes place around 1977, at the height of Fela Kuti's influence as a composer and performer in Nigeria. Kuti was an originator of the Afrobeat sound, and the musical opens with him addressing the audience from a concert at his club, the Afrika Shrine in Nigeria's largest city, Lagos. Kuti indicates that the Afrika Shrine had become a hugely popular venue, and a gathering place for youth opposed to Nigeria's military dictatorship.",
+        "description": "shows.json: fela-2012.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fun-home-2015",
+        "field": "synopsis",
+        "oldValue": "The narrative of Fun Home is non-linear and recursive. Incidents are told and re-told in the light of new information or themes. Bechdel describes the structure of Fun Home as a labyrinth, \"going over the same material, but starting from the outside and spiraling in to the center of the story. \" In an essay on memoirs and truth in the academic journal PMLA, Nancy K.",
+        "newValue": "Alison Bechdel, a cartoonist, looks back on her childhood in the family's funeral home and her first year at college, where she came out as a lesbian. As she sorts through her memories, she tries to understand her father, a closeted gay man, and his death. The musical is based on Bechdel's graphic memoir and does not tell its story in order.",
+        "description": "shows.json: fun-home-2015.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-curious-incident-of-the-dog-in-the-nighttime-2014",
+        "field": "synopsis",
+        "oldValue": "The play involves a significant reworking of the source material. Rather than present the story in the first-person narrative as the original novel did, the play is presented as a reading of Boone's own writing, read aloud in segments by his teacher. The titular curious incident is the mystery surrounding the death of Wellington, his neighbour Mrs.",
+        "newValue": "Fifteen-year-old Christopher Boone, who is brilliant at maths but finds everyday life confusing, discovers his neighbour Mrs. Shears's dog, Wellington, dead in her garden. Under suspicion, he sets out to find the killer, and uncovers secrets about his own family. The play is presented as a reading of Christopher's own writing, read aloud in segments by his teacher.",
+        "description": "shows.json: the-curious-incident-of-the-dog-in-the-nighttime-2014.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "this-is-our-youth-2014",
+        "field": "synopsis",
+        "oldValue": "and comic books are props on the floor of a set from This Is Our Youth at Sydney Opera House The play takes place in Dennis Ziegler's family's apartment on the Upper West Side of Manhattan in March 1982. Dennis's friend Warren Straub, a dejected 19-year-old, has just been kicked out of his house and stolen $15,000 from his abusive lingerie tycoon father.",
+        "newValue": "The play takes place in Dennis Ziegler's family's apartment on the Upper West Side of Manhattan in March 1982. Dennis's friend Warren Straub, a dejected 19-year-old, has just been kicked out of his house and stolen $15,000 from his abusive lingerie tycoon father.",
+        "description": "shows.json: this-is-our-youth-2014.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "all-the-way-2014",
+        "field": "synopsis",
+        "oldValue": "All the Way is a play by Robert Schenkkan, depicting President Lyndon B. Johnson's efforts to maneuver members of the 88th United States Congress to enact, and civil rights leaders including Martin Luther King Jr.",
+        "newValue": "All the Way is a play by Robert Schenkkan, depicting President Lyndon B. Johnson's efforts to win passage of the Civil Rights Act of 1964. In his first year in office after John F. Kennedy's assassination, he bargains with and pressures members of Congress and civil rights leaders, including Martin Luther King Jr.",
+        "description": "shows.json: all-the-way-2014.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "an-enemy-of-the-people-2012",
+        "field": "synopsis",
+        "oldValue": "An Enemy of the People (original Norwegian title: En folkefiende) is an 1882 play by Norwegian playwright Henrik Ibsen that explores the conflict between personal integrity and societal norms. The play centers on Dr.",
+        "newValue": "An Enemy of the People (original Norwegian title: En folkefiende) is an 1882 play by Norwegian playwright Henrik Ibsen that explores the conflict between personal integrity and societal norms. The play centers on Dr. Thomas Stockmann, who discovers that the water in his town's new baths is contaminated and is turned on by the community when he tries to make it public.",
+        "description": "shows.json: an-enemy-of-the-people-2012.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "an-enemy-of-the-people-1971",
+        "field": "synopsis",
+        "oldValue": "An Enemy of the People (original Norwegian title: En folkefiende) is an 1882 play by Norwegian playwright Henrik Ibsen that explores the conflict between personal integrity and societal norms. The play centers on Dr.",
+        "newValue": "An Enemy of the People (original Norwegian title: En folkefiende) is an 1882 play by Norwegian playwright Henrik Ibsen that explores the conflict between personal integrity and societal norms. The play centers on Dr. Thomas Stockmann, who discovers that the water in his town's new baths is contaminated and is turned on by the community when he tries to make it public.",
+        "description": "shows.json: an-enemy-of-the-people-1971.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "an-enemy-of-the-people-regional-2026",
+        "field": "synopsis",
+        "oldValue": "An Enemy of the People () is an 1882 play by Norwegian playwright Henrik Ibsen that explores the conflict between personal integrity and societal norms. The play centers on Dr. Thomas Stockmann, who discovers a serious contamination issue in his town's new spas, endangering public health. Ibsen’s depiction of this struggle emphasizes the tension between truth and expediency.",
+        "newValue": "An Enemy of the People is an 1882 play by Norwegian playwright Henrik Ibsen that explores the conflict between personal integrity and societal norms. The play centers on Dr. Thomas Stockmann, who discovers a serious contamination issue in his town's new spas, endangering public health. Ibsen’s depiction of this struggle emphasizes the tension between truth and expediency.",
+        "description": "shows.json: an-enemy-of-the-people-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "nice-work-if-you-can-get-it-2012",
+        "field": "synopsis",
+        "oldValue": "Nice Work If You Can Get It is a musical featuring songs by George and Ira Gershwin, with a book written by Joe DiPietro, and based on material by Guy Bolton and P. G.",
+        "newValue": "Nice Work If You Can Get It is a musical featuring songs by George and Ira Gershwin, with a book written by Joe DiPietro, and based on material by Guy Bolton and P. G. Wodehouse. In 1920s Long Island, a wealthy playboy about to be married falls for a tough bootlegger who is hiding her liquor in his beach house.",
+        "description": "shows.json: nice-work-if-you-can-get-it-2012.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "how-to-succeed-in-business-without-really-trying-2011",
+        "field": "synopsis",
+        "oldValue": "Pierrepont Finch, a young window cleaner in New York City, reads the book How to Succeed in Business Without Really Trying as he works. The \"Book Voice\" tells him that he will succeed if he follows the book's advice. He enters the World Wide Wicket Company searching for a job (\"How To Succeed\"). Finch bumps into J.",
+        "newValue": "Pierrepont Finch, a young window cleaner in New York City, reads the book How to Succeed in Business Without Really Trying as he works. The \"Book Voice\" tells him that he will succeed if he follows the book's advice. He enters the World Wide Wicket Company searching for a job (\"How To Succeed\"). Finch bumps into J. B. Biggley, the president of the company, and begins his climb.",
+        "description": "shows.json: how-to-succeed-in-business-without-really-trying-2011.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "how-to-succeed-in-business-without-really-trying-1995",
+        "field": "synopsis",
+        "oldValue": "Pierrepont Finch, a young window cleaner in New York City, reads the book How to Succeed in Business Without Really Trying as he works. The \"Book Voice\" tells him that he will succeed if he follows the book's advice. He enters the World Wide Wicket Company searching for a job (\"How To Succeed\"). Finch bumps into J.",
+        "newValue": "Pierrepont Finch, a young window cleaner in New York City, reads the book How to Succeed in Business Without Really Trying as he works. The \"Book Voice\" tells him that he will succeed if he follows the book's advice. He enters the World Wide Wicket Company searching for a job (\"How To Succeed\"). Finch bumps into J. B. Biggley, the president of the company, and begins his climb.",
+        "description": "shows.json: how-to-succeed-in-business-without-really-trying-1995.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-scottsboro-boys-2010",
+        "field": "synopsis",
+        "oldValue": "As she is waiting for a bus, a lady lifts a corner of a cake box she's holding. As it brings back memories, the scene around her fades away, and the minstrels arrive (\"Minstrel March\"). The Interlocutor, the host of the Minstrel Show, introduces the players in the troupe, including Mr. Bones and Mr.",
+        "newValue": "In 1931 Alabama, nine Black teenagers are pulled off a freight train and falsely accused of raping two white women. The musical follows their repeated trials and long imprisonment. It tells the story in the form of a minstrel show, led by the Interlocutor with Mr. Bones and Mr. Tambo, and turns that form against itself to expose the racism behind the case.",
+        "description": "shows.json: the-scottsboro-boys-2010.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-scottsboro-boys-west-end-2014",
+        "field": "synopsis",
+        "oldValue": "As she is waiting for a bus, a lady lifts a corner of a cake box she's holding. As it brings back memories, the scene around her fades away, and the minstrels arrive (\"Minstrel March\"). The Interlocutor, the host of the Minstrel Show, introduces the players in the troupe, including Mr. Bones and Mr.",
+        "newValue": "In 1931 Alabama, nine Black teenagers are pulled off a freight train and falsely accused of raping two white women. The musical follows their repeated trials and long imprisonment. It tells the story in the form of a minstrel show, led by the Interlocutor with Mr. Bones and Mr. Tambo, and turns that form against itself to expose the racism behind the case.",
+        "description": "shows.json: the-scottsboro-boys-west-end-2014.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ragtime-2009",
+        "field": "synopsis",
+        "oldValue": "Narration by J. Morgan, Henry Ford, Booker T. Washington, Emma Goldman, Harry Houdini, and Evelyn Nesbit connect three families: an upper-class White family from New Rochelle – the Little Boy (Edgar), his Father (who runs a fireworks factory), Mother, Mother's Younger Brother, and Grandfather; a Black couple from Harlem in New York City – Sarah, who adores the pianist Coalhouse Walker Jr.",
+        "newValue": "Narration by J. P. Morgan, Henry Ford, Booker T. Washington, Emma Goldman, Harry Houdini, and Evelyn Nesbit connect three families: an upper-class White family from New Rochelle – the Little Boy (Edgar), his Father (who runs a fireworks factory), Mother, Mother's Younger Brother, and Grandfather; a Black couple from Harlem in New York City – Sarah, who adores the pianist Coalhouse Walker Jr.; and Tateh, a Jewish immigrant from Latvia, and his Little Girl.",
+        "description": "shows.json: ragtime-2009.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ragtime-1998",
+        "field": "synopsis",
+        "oldValue": "Narration by J. Morgan, Henry Ford, Booker T. Washington, Emma Goldman, Harry Houdini, and Evelyn Nesbit connect three families: an upper-class White family from New Rochelle – the Little Boy (Edgar), his Father (who runs a fireworks factory), Mother, Mother's Younger Brother, and Grandfather; a Black couple from Harlem in New York City – Sarah, who adores the pianist Coalhouse Walker Jr.",
+        "newValue": "Narration by J. P. Morgan, Henry Ford, Booker T. Washington, Emma Goldman, Harry Houdini, and Evelyn Nesbit connect three families: an upper-class White family from New Rochelle – the Little Boy (Edgar), his Father (who runs a fireworks factory), Mother, Mother's Younger Brother, and Grandfather; a Black couple from Harlem in New York City – Sarah, who adores the pianist Coalhouse Walker Jr.; and Tateh, a Jewish immigrant from Latvia, and his Little Girl.",
+        "description": "shows.json: ragtime-1998.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "ragtime-regional-2021",
+        "field": "synopsis",
+        "oldValue": "Narration by J. Morgan, Henry Ford, Booker T. Washington, Emma Goldman, Harry Houdini, and Evelyn Nesbit connects three families: an upper-class White family from New Rochelle – Little Boy (Edgar), his Father (who runs a fireworks factory), Mother, Mother's Younger Brother, and Grandfather; a Black couple from Harlem in New York City – Sarah, who adores the pianist Coalhouse Walker Jr.",
+        "newValue": "Narration by J. P. Morgan, Henry Ford, Booker T. Washington, Emma Goldman, Harry Houdini, and Evelyn Nesbit connects three families: an upper-class White family from New Rochelle – Little Boy (Edgar), his Father (who runs a fireworks factory), Mother, Mother's Younger Brother, and Grandfather; a Black couple from Harlem in New York City – Sarah, who adores the pianist Coalhouse Walker Jr.; and Tateh, a Jewish immigrant from Latvia, and his Little Girl.",
+        "description": "shows.json: ragtime-regional-2021.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "equus-2008",
+        "field": "synopsis",
+        "oldValue": "as Dysart in Equus, as directed by Brad Mays in May 1979 in Baltimore Martin Dysart is a psychiatrist working in a psychiatric hospital. He begins with a monologue in which he outlines the case of 17-year-old Alan Strang, who has blinded six horses. He divulges his feeling that his occupation is not all that he wishes it to be and his dissatisfaction and disappointment with his life.",
+        "newValue": "Martin Dysart is a psychiatrist working in a psychiatric hospital. He begins with a monologue in which he outlines the case of 17-year-old Alan Strang, who has blinded six horses. He divulges his feeling that his occupation is not all that he wishes it to be and his dissatisfaction and disappointment with his life.",
+        "description": "shows.json: equus-2008.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "equus-1974",
+        "field": "synopsis",
+        "oldValue": "as Dysart in Equus, as directed by Brad Mays in May 1979 in Baltimore Martin Dysart is a psychiatrist working in a psychiatric hospital. He begins with a monologue in which he outlines the case of 17-year-old Alan Strang, who has blinded six horses. He divulges his feeling that his occupation is not all that he wishes it to be and his dissatisfaction and disappointment with his life.",
+        "newValue": "Martin Dysart is a psychiatrist working in a psychiatric hospital. He begins with a monologue in which he outlines the case of 17-year-old Alan Strang, who has blinded six horses. He divulges his feeling that his occupation is not all that he wishes it to be and his dissatisfaction and disappointment with his life.",
+        "description": "shows.json: equus-1974.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-tale-of-two-cities-2008",
+        "field": "synopsis",
+        "oldValue": "The musical opens with Lucie Manette as a child, en route from France to England. She is delivered by Mr. Jarvis Lorry, an employee of Tellson's Bank to the home of Miss Pross, who had been nanny to Lucie's now-deceased mother. Later, Mr. Lorry returns to the Pross household to tell the now-adult Lucie that her father, Dr.",
+        "newValue": "The musical opens with Lucie Manette as a child, en route from France to England. She is delivered by Mr. Jarvis Lorry, an employee of Tellson's Bank to the home of Miss Pross, who had been nanny to Lucie's now-deceased mother. Later, Mr. Lorry returns to the Pross household to tell the now-adult Lucie that her father, Dr. Manette, is alive.",
+        "description": "shows.json: a-tale-of-two-cities-2008.synopsis"
+      }
+    ]
+  }
+}
