@@ -17,6 +17,8 @@ const reads = [
 p = 'scripts/lib/merge-newest-stamp.js'
 src = open('.github/workflows/rebuild-reviews.yml').read()
 assert 'scripts/refresh-nyt-critics-picks.js' in src
+# also read, never written: .github/workflows/opening-night-poller.yml scripts/lib/review-gate.mjs
+extra = open('.github/workflows/opening-night-poller.yml').read() + open('scripts/lib/review-gate.mjs').read()
 s = open(p).read()
 open(p, 'w').write(s.replace('a', 'b'))
 PY`,
@@ -30,8 +32,7 @@ test('live-run gate: reading a workflow or workflow script is not an edit', () =
 
 test('skeptic gate: only the written file is listed', () => {
   const { files } = buildReviewInput(events, -1, 'done');
-  for (const f of READ_ONLY) assert.ok(!files.includes(f), `${f} was only read`);
-  assert.ok(files.includes('scripts/lib/merge-newest-stamp.js'));
+  assert.deepEqual(files, ['scripts/lib/merge-newest-stamp.js'], `read-only paths listed: ${files.filter((f) => READ_ONLY.includes(f))}`);
 });
 
 test('control: a real shell write to a workflow still counts', () => {
