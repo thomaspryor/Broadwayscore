@@ -513,7 +513,7 @@ test('BRO-8276: text already on the successor upstream: reported landed with ren
   assert.deepEqual(readPending(env.pendingPath), []);
 });
 
-test('BRO-8949: git waits out a brief index.lock held by another process instead of failing the round', async () => {
+test('BRO-8949: git waits out a brief index.lock held by another process instead of failing the round', async (t) => {
   const { _gitForTest: git } = require('./review-texts-checkpoint.js');
   const { spawn } = await import('node:child_process');
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'rtc-lock-'));
@@ -526,12 +526,15 @@ test('BRO-8949: git waits out a brief index.lock held by another process instead
   git(repo, ['add', '-A', '--', 'a.json']);
   assert.match(execFileSync('git', ['diff', '--cached', '--name-only'], { cwd: repo, encoding: 'utf8' }), /a\.json/);
   // A lock that never clears still fails (bounded), and other errors are not retried.
+  // Count the retry waits, not elapsed time: a wall-clock bound flaked on a loaded runner (BRO-9917).
+  const realWait = Atomics.wait;
+  const waits = [];
+  t.mock.method(Atomics, 'wait', (arr, i, v, ms) => { waits.push(ms); return realWait(arr, i, v, 0); });
   fs.writeFileSync(lock, '');
-  const t0 = Date.now();
   assert.throws(() => git(repo, ['add', '-A', '--', 'a.json']), /index\.lock/);
-  assert.ok(Date.now() - t0 < 12000);
+  assert.deepEqual(waits, [250, 500, 1000, 2000, 4000], 'a stuck lock is retried a bounded number of times');
   fs.unlinkSync(lock);
-  const t1 = Date.now();
+  waits.length = 0;
   assert.throws(() => git(repo, ['no-such-subcommand']));
-  assert.ok(Date.now() - t1 < 1000, 'a non-lock error fails at once');
+  assert.deepEqual(waits, [], 'a non-lock error fails at once');
 });
