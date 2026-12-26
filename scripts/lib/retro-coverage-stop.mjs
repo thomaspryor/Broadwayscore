@@ -68,7 +68,7 @@ function splitClauses(c) {
     const ch = c[i];
     if (q) { cur += ch; if (ch === q) q = ''; continue; }
     if (ch === "'" || ch === '"') { q = ch; cur += ch; continue; }
-    if (ch === ';' || ch === '\n' || ch === '|' || (ch === '&' && c[i + 1] === '&')) { out.push(cur); cur = ''; if (c[i + 1] === ch) i++; continue; }
+    if (ch === ';' || ch === '\n' || (ch === '|' && c[i - 1] !== '>') || (ch === '&' && c[i + 1] === '&')) { out.push(cur); cur = ''; if (c[i + 1] === ch) i++; continue; }
     cur += ch;
   }
   out.push(cur);
@@ -95,7 +95,10 @@ function clauseEditsCode(cl) {
   }
   if (/^(?:git(?:\s+-C\s+\S+)?\s+apply|patch)\b/.test(t)) return !/\s--(?:check|stat|numstat|summary)\b/.test(t);
   // > >> and tee: the token right after the operator.
-  return new RegExp(String.raw`(?:>>?|\btee(?:\s+(?:-a|--append))?)\s*['"]?${CODE_TOKEN}`).test(t);
+  // tee writes every file it names, not only the first.
+  const tee = /\btee\s/.exec(t);
+  if (tee && t.slice(tee.index + 4).split(/[<>]/)[0].split(/\s+/).some((x) => new RegExp(`^['"]?${CODE_TOKEN}`).test(x))) return true;
+  return new RegExp(String.raw`>>?\|?\s*['"]?${CODE_TOKEN}`).test(t);
 }
 /** PURE. Does one shell command write a tracked code file? Quoted prose (commit messages, PR bodies) is not a target. */
 export function shellEditsCode(command) {
@@ -114,6 +117,191 @@ export function shellEditsCode(command) {
 export function editPathText(command) {
   const raw = String(command || '');
   return SCRIPT_WRITE_RE.test(normalizePaths(raw)) ? raw : (runShellCode(normalizePaths(raw)) || '');
+}
+
+/** Top-level comma-split arguments of the call whose "(" is at `open` (strings and nesting respected); null if unbalanced. */
+function callArgs(c, open) {
+  const out = []; let depth = 0, cur = '', q = null;
+  for (let i = open; i < c.length; i++) {
+    const ch = c[i];
+    if (q) { cur += ch; if (ch === '\\') { cur += c[++i] ?? ''; } else if (ch === q) q = null; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') { q = ch; cur += ch; continue; }
+    if ('([{'.includes(ch)) { if (depth++ > 0) cur += ch; continue; }
+    if (')]}'.includes(ch)) { if (--depth === 0) { out.push(cur.trim()); return out; } cur += ch; continue; }
+    if (ch === ',' && depth === 1) { out.push(cur.trim()); cur = ''; continue; }
+    cur += ch;
+  }
+  return null;
+}
+
+/**
+ * PURE (BRO-7330). For a python/node script that writes files, the paths it WRITES, or null when they cannot all be read.
+ * Conservative: null (caller keeps the old broad reading) when there is no write call, when any write-like call has a first
+ * argument that is not a literal (or a variable assigned a literal), or when the script copies/renames/spawns anything.
+ * A missed edit is worse than a spurious one, so every doubt resolves to null.
+ */
+export function scriptWriteTargets(command) {
+  const c = String(command || '');
+  if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|cpSync|truncateSync|outputFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run)\s*\(/.test(c.replace(/\.replace\s*\(/g, ''))) return null;
+  const found = new Set();
+  let writes = 0;
+  const literalOf = (a) => { const m = /^(?:Path\(\s*)?(['"])([^'"\n]+)\1\s*\)?$/.exec(a || ''); return m ? m[2] : null; };
+  const targetOf = (a) => {
+    const l = literalOf(a); if (l) return l;
+    if (!/^[A-Za-z_]\w*$/.test(a || '')) return null;
+    const hits = [...c.matchAll(new RegExp(String.raw`\b${a}\s*=\s*(?:Path\(\s*)?(['"])([^'"\n]+)\1`, 'g'))];
+    return hits.length === 1 ? hits[0][2] : null;
+  };
+  for (const m of c.matchAll(/(?<![\w.])open\s*\(|\b(?:writeFileSync|appendFileSync|writeFile|appendFile|createWriteStream)\s*\(|\.(?:write_text|write_bytes)\s*\(|\.open\s*\(/g)) {
+    const at = m.index + m[0].length - 1;
+    const args = callArgs(c, at);
+    if (!args) return null;
+    const isOpen = /open\s*\($/.test(m[0]);
+    if (m[0].startsWith('.')) {
+      // receiver.write_text(..) / receiver.open('w'): the receiver must be Path('literalOf') or a variable we can targetOf.
+      const before = c.slice(Math.max(0, m.index - 200), m.index);
+      const rm = /(Path\(\s*['"][^'"\n]+['"]\s*\)|[A-Za-z_]\w*)\s*$/.exec(before);
+      if (m[0].startsWith('.open')) { const mode = args.find((x) => /^['"]/.test(x)); if (!mode || !/[wax+]/.test(mode)) continue; }
+      const t = rm && targetOf(rm[1]); if (!t) return null;
+      found.add(t); writes++; continue;
+    }
+    if (isOpen) {
+      const mk = args.find((x) => /^mode\s*=/.test(x));
+      const mode = mk ? mk.replace(/^mode\s*=\s*/, '') : args[1];
+      if (mode === undefined) continue; // open(path): read
+      if (!/^['"][^'"]*['"]$/.test(mode)) return null;
+      if (!/[wax+]/.test(mode)) continue;
+    }
+    const t = targetOf(args[0]); if (!t) return null;
+    found.add(t); writes++;
+  }
+  return writes && found.size ? [...found] : null;
+}
+
+// BRO-9914: the Stop checks listed every code path a writing command NAMED, so `bash scripts/x.sh | tee /tmp/log` (or a
+// scratch fixture quoting a path) read as an edit to scripts/x. Only written paths count; a target that cannot be read
+// (variable, glob, xargs, git apply, computed script path) falls back to every named path, never to none.
+/** Words and redirect operators of one shell clause; quotes are removed, so a quoted ">" is not a redirect. */
+function shellTokens(clause) {
+  const out = []; let cur = null; let q = '';
+  const flush = () => { if (cur !== null) out.push({ w: cur }); cur = null; };
+  for (let i = 0; i < clause.length; i++) {
+    const ch = clause[i];
+    if (q) { if (ch === q) q = ''; else cur += ch; continue; }
+    if (ch === "'" || ch === '"') { q = ch; cur ??= ''; continue; }
+    if (ch === '\\' && i + 1 < clause.length) { cur = (cur ?? '') + clause[++i]; continue; }
+    if (ch === '#' && cur === null) break;
+    if (ch === '>' || ch === '<') {
+      if (/^(?:\d+|&)$/.test(cur || '')) cur = null; else flush();
+      let op = ch; while (clause[i + 1] === '>' || clause[i + 1] === '<' || clause[i + 1] === '&') op += clause[++i];
+      out.push({ op }); continue;
+    }
+    if (/\s/.test(ch) || ch === '(' && cur === null || ch === ')') { flush(); continue; }
+    cur = (cur ?? '') + ch;
+  }
+  flush();
+  return out;
+}
+
+const SCRATCH_RE = /^(?:\/tmp\/|\/dev\/|\$\{?TMPDIR\b)|\.(?:log|out|txt|pid)$/;
+const PREFIX_WORDS = /^(?:do|then|else|if|while|!|\{|time|sudo|env|nohup|nice|timeout|command|\d+[smh]?|-\S*|\w+=.*)$/;
+
+/** Paths one clause writes, resolved through `resolve`; `unknown` when a write target cannot be read. */
+function clauseWrites(clause, resolve) {
+  const paths = []; let unknown = false;
+  const add = (word) => {
+    const p = resolve(word);
+    // '' is a quoted target with spaces that runShellCode blanked, e.g. "$(dirname x)/a.js".
+    if (!p || /[$`*{}]/.test(p)) { if (!SCRATCH_RE.test(p)) unknown = true; return null; }
+    paths.push(normalizeToken(p)); return p;
+  };
+  const tokens = shellTokens(clause);
+  const words = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (!t.op) { words.push(t.w); continue; }
+    const target = tokens[i + 1]?.w;
+    if (target === undefined) continue;
+    i++;
+    if (t.op.includes('>') && !(t.op.endsWith('&') && /^(?:\d+|-)$/.test(target))) add(target);
+  }
+  let at = 0;
+  while (at < words.length && PREFIX_WORDS.test(words[at])) at++;
+  let name = String(words[at] || '').replace(/^.*\//, '');
+  let args = words.slice(at + 1);
+  if (name === 'git') {
+    while (/^-[Cc]$/.test(args[0] || '')) args = args.slice(2);
+    if (args[0] === 'mv') { name = 'mv'; args = args.slice(1); } else if (args[0] === 'apply') name = 'patch';
+  }
+  const inPlace = (list) => list.some((x) => /^(?:-[a-zA-Z]*i(?:\.\w+)?|--in-place(?:=.*)?)$/.test(x));
+  if (name === 'tee') args.filter((x) => !x.startsWith('-')).forEach(add);
+  else if ((name === 'sed' || name === 'perl') && inPlace(args)) {
+    const files = []; let scripted = false;
+    for (let i = 0; i < args.length; i++) {
+      if (/^(?:-[a-zA-Z]*[ef]|--expression|--file)$/.test(args[i])) { scripted = true; i++; continue; }
+      if (args[i] && !args[i].startsWith('-')) files.push(args[i]);
+    }
+    if (!scripted) files.shift();
+    if (!files.length) unknown = true;
+    files.forEach(add);
+  } else if (/^(?:cp|mv|install|rsync)$/.test(name)) {
+    const pos = []; let dest = null;
+    for (let i = 0; i < args.length; i++) {
+      if (name !== 'rsync' && /^(?:-[a-zA-Z]*t|--target-directory)$/.test(args[i])) dest = args[++i];
+      else if (name !== 'rsync' && args[i].startsWith('--target-directory=')) dest = args[i].slice(19);
+      else if (!args[i].startsWith('-')) pos.push(args[i]);
+    }
+    const targetDir = dest !== null;
+    dest ??= pos.pop();
+    if (dest !== undefined) {
+      const to = add(dest);
+      // Into a directory the written files are dir/<source name>.
+      if (to !== null && (targetDir || pos.length > 1 || /\/$|^\.{1,2}$/.test(to) || !/\.\w+$/.test(to))) {
+        for (const src of pos) { const from = resolve(src); if (/[$`*{}]/.test(from)) unknown = true; else paths.push(normalizeToken(`${to.replace(/\/$/, '')}/${from.replace(/\/$/, '').replace(/^.*\//, '')}`)); }
+      }
+      if (name === 'mv') pos.forEach(add);
+    }
+  } else if (name === 'patch') { if (!args.some((x) => /^--(?:check|stat|numstat|summary|dry-run)$/.test(x))) unknown = true; }
+  else {
+    // Writers this cannot follow: xargs/find running an editor, formatters, awk in place, truncate, dd.
+    const rest = [name, ...args];
+    if (rest.some((x, i) => /(?:^|\/)(?:sed|perl)$/.test(x) && inPlace(rest.slice(i + 1)))
+      || rest.some((x) => /^(?:--write|--fix|inplace|truncate|dd)$/.test(x))
+      || (name === 'xargs' && rest.some((x) => /^(?:tee|cp|mv)$/.test(x)))) unknown = true;
+  }
+  return { paths, unknown };
+}
+
+/**
+ * PURE (BRO-9914). The text naming what one shell command WROTE, one path per line. When any write target cannot be
+ * read it is editPathText (every path the command names).
+ */
+export function writtenPathText(command) {
+  const raw = String(command || '');
+  const norm = normalizePaths(raw);
+  const code = (runShellCode(norm) || '').replace(/>\|/g, '>'); // the tokenizer reads >| as >
+  const vars = new Map();
+  for (const m of code.matchAll(/(?:^|[\s;&|(])([A-Za-z_]\w*)=(?:"([^"\n]*)"|'([^'\n]*)'|([^\s;&|)]*))/g)) {
+    const value = m[2] ?? m[3] ?? m[4];
+    vars.set(m[1], vars.has(m[1]) && vars.get(m[1]) !== value ? null : value);
+  }
+  const resolve = (w) => String(w).replace(/\$\{(\w+)\}|\$(\w+)/g, (all, a, b) => {
+    const v = vars.get(a || b);
+    return v && !/[$`]/.test(v) ? v : all;
+  });
+  const out = [];
+  // A heredoc that only writes a scratch file runs nothing: script writes need an interpreter in the shell code.
+  if (SCRIPT_WRITE_RE.test(norm) && TARGET_RE.test(norm) && /(?:^|[\s;&|(/])(?:python[\d.]*|node|tsx|ruby|deno|bun)(?=\s|$)/.test(code)) {
+    const targets = scriptWriteTargets(raw);
+    if (!targets) return editPathText(raw);
+    out.push(...targets.map(normalizeToken));
+  }
+  for (const clause of splitClauses(code)) {
+    const { paths, unknown } = clauseWrites(clause, resolve);
+    if (unknown) return editPathText(raw);
+    out.push(...paths);
+  }
+  return out.join('\n');
 }
 
 /** PURE. Did the session edit tracked code (not only data/ or memory)? */

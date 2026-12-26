@@ -29,7 +29,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { walkTranscript } from './transcript-scan.mjs';
 import { claimsSafeToArchive, runShellCode, lastAcceptedClaimIndex, landedPushIndices, findSessionTranscript, isSkepticReviewCall, SKEPTIC_VERDICT_RE, evaluateCoverage } from './review-coverage.mjs';
-import { shellEditsCode, editPathText } from './retro-coverage-stop.mjs';
+import { shellEditsCode, writtenPathText } from './retro-coverage-stop.mjs';
 import { defersProof } from './live-run-stop.mjs';
 import { answerTexts } from './root-cause-stop.mjs';
 import { isMainModule } from './is-main-module.mjs';
@@ -126,7 +126,7 @@ export function buildReviewInput(events, from, lastMessage, previousGaps = []) {
     } else if (e.name === 'Bash') {
       const cmd = String(e.input?.command || '');
       if (shellEditsCode(cmd)) {
-        for (const m of editPathText(cmd).matchAll(/(?:^|[\s'"=(/])((?:src|scripts|\.github|\.claude\/hooks|supabase|tests)\/[\w./-]+)/g)) if (isCodePath(m[1])) files.add(m[1]);
+        for (const m of writtenPathText(cmd).matchAll(/(?:^|[\s'"=(/])((?:src|scripts|\.github|\.claude\/hooks|supabase|tests)\/[\w./-]+)/g)) if (isCodePath(m[1])) files.add(m[1]);
         edits.push(`SHELL EDIT\n${clip(cmd, CAPS.perSnippet)}`);
       }
       const out = PRIVATE_SOURCE_RE.test(cmd) ? '[private review text omitted]' : tailOf(resultText(r), CAPS.tail);
@@ -163,6 +163,7 @@ export const SYSTEM_PROMPT = [
   '- a claim in the closing message ("verified", "works", "fixed", numbers) with no command output behind it;',
   '- other callers or data affected by the change but never checked; a deploy/land/migration that was pushed but never confirmed;',
   '- an edge case the diff itself makes likely (empty input, missing field, second run, failure path, concurrency) with no test.',
+  'This session\'s work is FILES CHANGED and CODE CHANGES only: a file a command merely read or ran, or that a sync with main brought in, is not its change (callers of the changed code still count).',
   'NOT gaps: anything a command above already ran successfully and whose output shows it worked; style or refactors; tests for code that did not change;',
   'anything the session explicitly gave a concrete reason it cannot run here (it would send real email to people, spend real money in bulk, or needs the owner\'s own device). A vague reason ("will know tomorrow", "runs on cron") is NOT a reason: the gap stays.',
   'If PREVIOUS GAPS are listed, the session was already asked once: mark each closed only if a later command or concrete reason covers it, and do not invent new minor gaps to keep blocking.',
