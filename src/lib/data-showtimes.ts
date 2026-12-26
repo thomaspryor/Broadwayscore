@@ -54,7 +54,10 @@ const showtimeIds = showtimeIdsData as unknown as ShowtimeIdsFile;
  * Called in the server component (page.tsx) and passed as a prop to ShowtimesCard.
  */
 export function getShowShowtimeIds(showId: string): TodayTixShowtimeData | undefined {
-  return showtimeIds.shows[showId];
+  // Only the daypart IDs belong in props. The feed's byCurtain index is
+  // for server lookups and can be much larger than the visible week.
+  const row = showtimeIds.shows[showId];
+  return row && { todaytixId: row.todaytixId, showtimes: row.showtimes };
 }
 
 // ─── Showtime picker defaults ─────────────────────────────

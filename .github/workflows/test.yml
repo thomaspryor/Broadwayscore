@@ -318,6 +318,7 @@ on:
       # tests/unit/tour-schedule-now-next.test.ts requires tourStops from
       # scripts/fetch-tour-schedules.js (BRO-4601).
       - 'scripts/fetch-tour-schedules.js'
+      - 'scripts/fetch-todaytix-showtimes.js' # BRO-9952: scripts/lib/todaytix-curtain-index.test.mjs runs the CLI
       # tests/unit/tour-audit-real-pages.test.ts runs its auditTourPages (BRO-7118).
       - 'scripts/audit-tour-pages.js'
       # Manual tour-stop date fixes (BRO-7271); validated by tour-stop-overrides.test.mjs.
