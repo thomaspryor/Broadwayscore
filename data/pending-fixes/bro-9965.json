@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9965",
   "planId": "0d60460e-f7bf-4c98-85e3-97acda3ff841",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T11:06:52.328Z",
   "submitter": {
     "name": null,
@@ -48,5 +48,14 @@
         "description": "shows.json: my-neighbour-totoro-west-end-2025.priorRuns"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T11:20:53.036Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for my-neighbour-totoro-west-end-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
