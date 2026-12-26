@@ -24,11 +24,14 @@ const NOW = Date.parse('2026-12-30T12:00:00Z'); // after FLOORS.repeatRejectLive
 const PARITY = 'tests/unit/codex-parity.test.mjs::a Codex prompt does not go to the Claude owner-message spool or debug log';
 const LANE = 'lint-workflows::live-data-lane';
 
-/** A hand-back note built by the runner's own writers, the way daily-runner.js builds it. */
-function note({ failures = [], gate = 'unit-tests-node', report = 'Codex said it was done.', verdict = 'REJECT', bounceClass = 'out-of-time' } = {}) {
+/** Land's check report and the runner's REJECT on it, the way daily-runner.js builds them. */
+function landReject(failures, gate = 'unit-tests-node') {
   const landFails = `${gate}: exit 1 on both — ${failures.length} new, 11 pre-existing, 0 fixed\n${failures.map(R.landFailureLine).join('\n')}`;
-  const checkText = `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) have new failures on this branch that fresh main does not have:\n${landFails}`;
-  return R.bounceTodoNote({ bounceClass, why: 'Codex ran out of time.', summary: R.handBackFindings({ report, verdict, checkText }) });
+  return { verdict: 'REJECT', text: `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) ${R.LAND_CHECKS_HEADING}:\n${landFails}`, landFailures: R.landFailureNamesIn(landFails) };
+}
+/** A hand-back note built by the runner's own writers. legacy: as notes were written before the names line existed. */
+function note({ failures = [], report = 'Codex said it was done.', check = landReject(failures), bounceClass = 'out-of-time', legacy = false } = {}) {
+  return R.bounceTodoNote({ bounceClass, why: 'Codex ran out of time.', summary: R.handBackFindings({ report, verdict: check.verdict, checkText: check.text, landFailures: legacy ? null : check.landFailures }) });
 }
 
 // ---------------------------------------------------------------- reading the notes back
@@ -40,10 +43,39 @@ test('the failures a hand-back note lists are read back by name, from the real w
     { file: 'scripts/lib/a.test.mjs', name: 'slow one [testTimeoutFailure]' },
   ] });
   assert.deepEqual(R.landFailureNames(body), [PARITY, LANE, 'scripts/lib/a.test.mjs::slow one']);
+  assert.match(body, /^<!-- codex-land-failures: \[.*\] -->$/m);
+});
+
+test('a long failure list keeps every name, though the note shows only the tail of the check text', () => {
+  const failures = Array.from({ length: 8 }, (_, i) => ({ file: `tests/unit/t${i}.test.mjs`, name: `case ${i} [testCodeFailure]`, payload: 'x'.repeat(600) }));
+  const body = note({ failures });
+  assert.ok(!body.includes('- tests/unit/t0.test.mjs::case 0'), 'the first failures are cut from the visible block');
+  assert.deepEqual(R.landFailureNames(body), failures.map((f, i) => `tests/unit/t${i}.test.mjs::case ${i}`));
+});
+
+test('a name that could close the comment early, or holds odd characters, survives the round trip', () => {
+  const names = ['tests/unit/a.test.mjs::renders a --> b', 'src/app/[slug]/page.test.tsx::it\'s "quoted" \\ and ]] -->'];
+  const mark = R.landFailuresMark(names);
+  assert.equal((mark.match(/-->/g) || []).length, 1, 'only the comment\'s own closing');
+  assert.deepEqual(R.landFailureNames(`${R.BOUNCED_MARKER}\n${mark}`), names);
+  assert.equal(R.landFailuresMark([]), '');
+  assert.equal(R.landFailuresMark(null), '');
+  assert.deepEqual(R.landFailureNames(`${R.BOUNCED_MARKER}\n<!-- codex-land-failures: [not json] -->`), []);
+});
+
+test('a note written before the names line existed is still read from its check block', () => {
+  const failures = [{ file: 'lint-workflows', name: 'live-data-lane' }, { file: 'tests/unit/t.test.mjs', name: 'x [testCodeFailure]' }];
+  const body = note({ failures, legacy: true });
+  assert.doesNotMatch(body, /codex-land-failures/);
+  assert.deepEqual(R.landFailureNames(body), [LANE, 'tests/unit/t.test.mjs::x']);
 });
 
 test('a failure line quoted in Codex\'s own report, or in any other comment, is not counted', () => {
   assert.deepEqual(R.landFailureNames(note({ report: '- tests/unit/x.test.mjs::something I broke earlier', failures: [] })), []);
+  // A reviewer's own REJECT that quotes a test by name is not land turning the card back.
+  const reviewer = { verdict: 'REJECT', text: `The fix is wrong. It breaks:\n- ${PARITY}\n- ${LANE}` };
+  assert.deepEqual(R.landFailureNames(note({ check: reviewer })), []);
+  assert.deepEqual(R.landFailureNames(note({ check: reviewer, legacy: true })), []);
   assert.deepEqual(R.landFailureNames(`A worker note\n\n### Independent check (REJECT)\n\`\`\`\n- ${LANE}\n\`\`\``), []);
   assert.deepEqual(R.landFailureNames(''), []);
   assert.deepEqual(R.landFailureNames(null), []);
@@ -80,14 +112,39 @@ test('the rule looks back 24 hours and goes quiet once the newest such note is o
   assert.deepEqual(H.repeatRejections({ nowMs: NOW, handBacks: [hb(-1, 'BRO-1', [LANE]), hb(1, 'BRO-2', [LANE]), hb(2, 'BRO-3', [LANE])] }), []);
 });
 
-test('at most three checks are carded per evaluation, the ones with most cards first', () => {
-  const names = ['a::1', 'b::2', 'c::3', 'd::4'];
+test('every repeating check is a breach, most cards first; at most three such cards are open at once', () => {
+  const names = ['a::1', 'b::2', 'c::3', 'd::4', 'e::5'];
   const handBacks = [];
   names.forEach((n, i) => { for (let c = 0; c < 3 + i; c++) handBacks.push(hb(1, `BRO-${c}`, [n])); });
   const got = H.repeatRejections({ nowMs: NOW, handBacks });
-  assert.deepEqual(got.map((g) => g.name), ['d::4', 'c::3', 'b::2']);
-  assert.equal(new Set(got.map((g) => g.slug)).size, 3);
-  assert.match(got[0].slug, /^d-4-[0-9a-f]{8}$/);
+  assert.deepEqual(got.map((g) => g.name), ['e::5', 'd::4', 'c::3', 'b::2', 'a::1']);
+  assert.equal(new Set(got.map((g) => g.slug)).size, 5);
+  assert.match(got[0].slug, /^e-5-[0-9a-f]{8}$/);
+  // The health function emits all five, so a card already filed for the least busy one is never
+  // read as healthy and closed while its check still turns cards back.
+  const breaches = H.codexLaneHealth({ nowMs: NOW, handBacks }).breaches.filter(H.isRepeatRejection);
+  assert.equal(breaches.length, 5);
+  const other = { lane: 'cloud', cls: 'silent', why: 'x' };
+  const slugOf = (n) => `${H.REPEAT_REJECTION}${H.checkSlug(n)}`;
+  // Nothing filed yet: the three busiest get a card this run.
+  assert.deepEqual(H.repeatRejectionCardCap([other, ...breaches], () => false, 0).map((b) => b.cls), ['silent', slugOf('e::5'), slugOf('d::4'), slugOf('c::3')]);
+  // a::1 already has an open card: it is kept (refreshed), and two more fill the remaining slots.
+  assert.deepEqual(H.repeatRejectionCardCap(breaches, (b) => b.cls === slugOf('a::1'), 1).map((b) => b.cls), [slugOf('e::5'), slugOf('d::4'), slugOf('a::1')]);
+  // Three already open (one of them for a check that is quiet this hour): no new card next hour either.
+  assert.deepEqual(H.repeatRejectionCardCap(breaches, (b) => [slugOf('e::5'), slugOf('d::4')].includes(b.cls), 3).map((b) => b.cls), [slugOf('e::5'), slugOf('d::4')]);
+  // Other classes are never capped.
+  assert.deepEqual(H.repeatRejectionCardCap([other, { lane: 'mac', cls: 'silent', why: 'z' }], () => false, 9).length, 2);
+});
+
+test('the trust ladder does not restart its clean clock for a repeat rejection, and still reads unknown as unknown', () => {
+  const stop = { lane: 'cloud', cls: 'silent', why: 'x' };
+  const repeat = { lane: 'codex', cls: `${H.REPEAT_REJECTION}lint-workflows-live-data-lane-95177ea6`, why: 'y' };
+  assert.deepEqual(H.breachesForTrustLadder({ unknown: [], confirmed: [stop, repeat] }), [stop]);
+  assert.deepEqual(H.breachesForTrustLadder({ unknown: [], confirmed: [repeat] }), []);
+  assert.deepEqual(H.breachesForTrustLadder({ confirmed: [] }), []);
+  assert.equal(H.breachesForTrustLadder({ unknown: ['git landings'], confirmed: [] }), null);
+  assert.equal(H.breachesForTrustLadder(null), null);
+  assert.equal(H.breachesForTrustLadder(undefined), null);
 });
 
 test('lane health: a repeat rejection is a codex breach, confirmed only on two hourly checks in a row', () => {

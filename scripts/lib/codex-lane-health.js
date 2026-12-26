@@ -48,7 +48,7 @@ const FLOORS = Object.freeze({
   repeatRejectWindowH: 24,
   repeatRejectMinCards: 3,
   repeatRejectFreshH: 6,      // the newest such note must be this recent, so the alarm clears after a fix
-  repeatRejectMaxChecks: 3,   // at most this many checks carded per evaluation, most cards first
+  repeatRejectMaxOpenCards: 3, // the alarm keeps at most this many cards of this class open at once, most cards first
   // Before this time it is reported as a fact only: the two checks behind BRO-10027 were fixed in
   // the same change, and their last pre-fix notes must age out before the alarm may file a card.
   repeatRejectLiveFromMs: Date.parse('2026-12-28T00:00:00Z'),
@@ -65,6 +65,34 @@ const BLOCKING_STOP = /\block\b|disk|Done gate refused|REJECTs? in a row|Codex e
 const BENIGN_STAND_DOWN = new Set(['lock-held', 'login-refresh']);
 
 /** A stable, short key for a check name: readable start plus a hash of the whole name. */
+const REPEAT_REJECTION = 'repeat-rejection:';
+const isRepeatRejection = (b) => String(b && b.cls).startsWith(REPEAT_REJECTION);
+
+/**
+ * PURE. Which confirmed breaches the alarm may card this run. Every other class: all of them. A
+ * repeat rejection whose card is already open is always kept (routeAlert refreshes it). A new one
+ * is filed only while fewer than `max` cards of this class are open (openCount: every open one in
+ * the ledger, confirmed this hour or not), most cards first (the order codexLaneHealth emits). So
+ * a runner-wide breakage that fails dozens of checks at once files three cards, not dozens, and
+ * the rest get theirs as those close.
+ */
+function repeatRejectionCardCap(confirmed, isOpen, openCount = 0, max = FLOORS.repeatRejectMaxOpenCards) {
+  let slots = Math.max(0, max - openCount);
+  return confirmed.filter((b) => !isRepeatRejection(b) || isOpen(b) || slots-- > 0);
+}
+
+/**
+ * PURE. What the trust ladder reads from the alarm's saved report: null (unknown, not clean) when
+ * the report is missing or a source was unreadable, else the confirmed breaches that restart its
+ * clean clock. A repeat rejection is left out: one land check keeps refusing cards while the lane
+ * runs (a broken check, or a rule Codex was not told). It has its own card and is no verdict on
+ * Codex's work.
+ */
+function breachesForTrustLadder(report) {
+  if (!report || (report.unknown && report.unknown.length)) return null;
+  return (report.confirmed || []).filter((b) => !isRepeatRejection(b));
+}
+
 function checkSlug(name) {
   const head = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '');
   return `${head}-${require('crypto').createHash('sha1').update(String(name)).digest('hex').slice(0, 8)}`;
@@ -73,7 +101,8 @@ function checkSlug(name) {
 /**
  * BRO-10027. PURE. Checks that turned back several different cards inside the window, newest note
  * recent enough. handBacks: [{ ms, card, names }] (names from codex-runner.js landFailureNames).
- * -> [{ name, slug, cards: [ids], newestMs }], most cards first, at most floors.repeatRejectMaxChecks.
+ * -> [{ name, slug, cards: [ids], newestMs }], most cards first. Every one is a breach: the cap on
+ * cards is the alarm's (repeatRejectionCardCap), so a filed card is never closed by a busier check.
  */
 function repeatRejections({ nowMs, handBacks, floors = FLOORS }) {
   const by = new Map();
@@ -88,7 +117,6 @@ function repeatRejections({ nowMs, handBacks, floors = FLOORS }) {
   return [...by.values()]
     .filter((e) => e.cards.size >= floors.repeatRejectMinCards && nowMs - e.newestMs <= floors.repeatRejectFreshH * HOUR)
     .sort((a, b) => b.cards.size - a.cards.size || b.newestMs - a.newestMs || (a.name < b.name ? -1 : 1))
-    .slice(0, floors.repeatRejectMaxChecks)
     .map((e) => ({ name: e.name, slug: checkSlug(e.name), cards: [...e.cards].sort(), newestMs: e.newestMs }));
 }
 
@@ -240,10 +268,10 @@ function codexLaneHealth({ nowMs, landed = null, summaries = null, ghRuns = null
   if (handBacks === null) facts.repeatRejections = 'hand-back notes unreadable';
   else if (handBacks !== undefined) {
     const repeats = repeatRejections({ nowMs, handBacks, floors });
-    facts.repeatRejections = repeats.map((r) => `${r.cards.length} cards: ${r.name.slice(0, 100)}`);
+    facts.repeatRejections = repeats.slice(0, 10).map((r) => `${r.cards.length} cards: ${r.name.slice(0, 100)}`);
     if (nowMs >= floors.repeatRejectLiveFromMs) {
       for (const r of repeats) {
-        breach('codex', `repeat-rejection:${r.slug}`, `${r.cards.length} different cards in the last ${floors.repeatRejectWindowH}h were turned back by the same check, ${r.name} (cards ${r.cards.slice(0, 8).join(', ')}; newest ${((nowMs - r.newestMs) / HOUR).toFixed(1)}h ago)`);
+        breach('codex', `${REPEAT_REJECTION}${r.slug}`, `${r.cards.length} different cards in the last ${floors.repeatRejectWindowH}h were turned back by the same check, ${r.name} (cards ${r.cards.slice(0, 8).join(', ')}; newest ${((nowMs - r.newestMs) / HOUR).toFixed(1)}h ago)`);
       }
     }
   }
@@ -269,4 +297,4 @@ function confirmedBreaches(inputs, { consecutive = 2 } = {}) {
   return { now, prev, confirmed };
 }
 
-module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug };
+module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder };

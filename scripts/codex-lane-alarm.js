@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { LANDED_LOG_FORMAT, parseAuthMeta, BOUNCED_MARKER, landFailureNames } = require('./lib/codex-runner.js');
-const { codexLandedEvents, confirmedBreaches, FLOORS } = require('./lib/codex-lane-health.js');
+const { codexLandedEvents, confirmedBreaches, FLOORS, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap } = require('./lib/codex-lane-health.js');
 
 const KEY_PREFIX = 'codex-lane:';
 const VERIFY = 'VERIFY: node --test tests/live/codex-lane-alarm-clean.test.mjs';
@@ -68,8 +68,6 @@ function readRuns() {
   } catch { return null; }
 }
 
-const REPEAT_REJECTION = 'repeat-rejection:';
-
 /** The runner's hand-back notes of the last 48h -> [{ ms, card, names }], or null when unreadable. */
 async function readHandBacks({ nowMs = Date.now(), list = null } = {}) {
   try {
@@ -82,7 +80,7 @@ async function readHandBacks({ nowMs = Date.now(), list = null } = {}) {
 
 /** PURE. The card a confirmed breach files: { title, description, hint }. */
 function alertCard(b) {
-  if (String(b.cls).startsWith(REPEAT_REJECTION)) {
+  if (isRepeatRejection(b)) {
     return {
       title: `Codex runner: one check keeps turning back different cards: ${b.why.replace(/^.*?by the same check, /, '').slice(0, 110)}`,
       description: `Seen on two hourly checks in a row in the runner's hand-back notes. ${b.why}.\n\nThe lane is running; this is one land check refusing card after card. When several unrelated cards fail the same named check, the cause is usually the check or a rule Codex was never given, not the cards (BRO-10027 found both: a unit test that failed only inside the runner's own worktree, and the live-data marker rule missing from the runner prompt).\n\nTechnical: scripts/lib/codex-lane-health.js repeatRejections via scripts/codex-lane-alarm.js, names parsed by landFailureNames in scripts/lib/codex-runner.js. Read one of the named cards' "Codex runner: not landed" notes for the failure text.`,
@@ -152,7 +150,13 @@ async function main() {
     }
     const runId = process.env.GITHUB_RUN_ID;
     const dispatchAtFiling = runId ? { runId, runUrl: process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${runId}` : null } : undefined;
-    for (const b of confirmed) {
+    // Read the ledger again: the loop above may have just closed cards, which frees their slots.
+    const conditions = (loadLedger() || {}).conditions || {};
+    const openKey = (key) => !!conditions[key] && conditions[key].status === 'open';
+    const openRepeats = Object.keys(conditions).filter((k) => k.startsWith(KEY_PREFIX) && k.includes(`:${REPEAT_REJECTION}`) && openKey(k)).length;
+    const toFile = repeatRejectionCardCap(confirmed, (b) => openKey(`${KEY_PREFIX}${b.lane}:${b.cls}`), openRepeats);
+    if (toFile.length < confirmed.length) console.log(`   [alert] ${confirmed.length - toFile.length} more repeat-rejection check(s) confirmed, not carded yet (at most ${FLOORS.repeatRejectMaxOpenCards} such cards open at once)`);
+    for (const b of toFile) {
       const key = `${KEY_PREFIX}${b.lane}:${b.cls}`;
       try {
         const r = await routeAlert({

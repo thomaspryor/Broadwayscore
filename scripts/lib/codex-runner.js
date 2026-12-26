@@ -605,39 +605,61 @@ function bounceTodoNote({ bounceClass, holdRef = null, handoffLine = null, appen
 const fencedBlock = (text) => `\`\`\`\n${String(text).replace(/```/g, "'''")}\n\`\`\``;
 const lastChars = (text, n) => (text.length > n ? `...${text.slice(-n)}` : text);
 /**
- * The findings block of a hand-back note: Codex's report, then the check that judged it. The
- * check's text is cut to its last 2000 characters, which is the block landFailureNames reads.
- */
-function handBackFindings({ report, verdict, checkText }) {
-  return `### Codex report\n${fencedBlock(lastChars(String(report ?? ''), 2500))}\n\n### Independent check (${verdict})\n${fencedBlock(lastChars(String(checkText ?? ''), 2000))}`;
-}
-/**
- * BRO-10027. One new land-check failure as the hand-back note lists it: "- <file>::<name>", with
- * the assertion text (if any) on the lines below. The runner writes the line and the lane alarm
- * reads it back (landFailureNames), so both live here and one test round-trips them.
+ * BRO-10027. One new land-check failure as the runner's report lists it: "- <file>::<name>", with
+ * the assertion text (if any) on the lines below.
  */
 function landFailureLine(f) {
   return `- ${f.file}::${f.name}${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`;
 }
-// The file part is any run without spaces (a route test can sit under a [slug] folder).
+// The file part is any run without spaces (a route test can sit under a [slug] folder). The
+// " [testCodeFailure]" kind tag is dropped, so a timeout and an assertion are the same check.
 const LAND_FAILURE_LINE_RE = /^- (\S+?)::(.+?)(?: \[[A-Za-z]+\])?\s*$/;
-/**
- * -> the checks a runner hand-back note names as new failures ("<file>::<name>", no "[kind]" tag),
- * in order, each once. Read only from the note's "### Independent check (...)" block, so a
- * "- a::b" line quoted in Codex's own report never counts. [] for any other comment. The block is
- * the tail of a longer text, so a very long failure list can lose its first names.
- */
-function landFailureNames(body) {
-  const b = String(body || '');
-  if (!b.startsWith(BOUNCED_MARKER)) return [];
-  const m = /### Independent check \([A-Z-]+\)\n```[^\n]*\n([\s\S]*?)\n```/.exec(b);
-  if (!m) return [];
+/** -> the "<file>::<name>" names in a land-check report built from landFailureLine, in order, each once. */
+function landFailureNamesIn(text) {
   const names = [];
-  for (const line of m[1].split('\n')) {
+  for (const line of String(text || '').split('\n')) {
     const hit = LAND_FAILURE_LINE_RE.exec(line);
     if (hit && !names.includes(`${hit[1]}::${hit[2]}`)) names.push(`${hit[1]}::${hit[2]}`);
   }
   return names;
+}
+const LAND_FAILURES_MARK_RE = /^<!-- codex-land-failures: (\[.*\]) -->$/m;
+const LAND_CHECKS_HEADING = 'have new failures on this branch that fresh main does not have';
+/**
+ * The machine-readable line a hand-back note carries when land's checks turned the card back: the
+ * full list of failing checks, taken before the note cuts the check text to its tail. ">" is
+ * written as its JSON escape, so a test name can never close the comment early. '' for no names.
+ */
+function landFailuresMark(names) {
+  const list = [...new Set((Array.isArray(names) ? names : []).map((n) => String(n).slice(0, 300)))].slice(0, 40);
+  return list.length ? `<!-- codex-land-failures: ${JSON.stringify(list).replace(/>/g, '\\u003e')} -->` : '';
+}
+/**
+ * The findings block of a hand-back note: Codex's report, then the check that judged it (its last
+ * 2000 characters). landFailures (names from landFailureNamesIn, only when land's checks are what
+ * rejected the card) adds the line the lane alarm reads.
+ */
+function handBackFindings({ report, verdict, checkText, landFailures = null }) {
+  const mark = landFailuresMark(landFailures);
+  return `### Codex report\n${fencedBlock(lastChars(String(report ?? ''), 2500))}\n\n### Independent check (${verdict})\n${fencedBlock(lastChars(String(checkText ?? ''), 2000))}${mark ? `\n${mark}` : ''}`;
+}
+/**
+ * -> the land checks a runner hand-back note says turned the card back ("<file>::<name>"), in
+ * order, each once; [] for any other comment. Read from the note's codex-land-failures line. A
+ * note written before that line existed is read from its "### Independent check (REJECT)" block,
+ * and only when that block is land's check report (or was cut before its heading), so a reviewer
+ * quoting "- a::b" in a verdict never counts.
+ */
+function landFailureNames(body) {
+  const b = String(body || '');
+  if (!b.startsWith(BOUNCED_MARKER)) return [];
+  const mark = LAND_FAILURES_MARK_RE.exec(b);
+  if (mark) {
+    try { const list = JSON.parse(mark[1]); return Array.isArray(list) ? [...new Set(list.map(String))] : []; } catch { return []; }
+  }
+  const m = /### Independent check \(REJECT\)\n```[^\n]*\n([\s\S]*?)\n```/.exec(b);
+  if (!m || !(m[1].includes(LAND_CHECKS_HEADING) || m[1].startsWith('...'))) return [];
+  return landFailureNamesIn(m[1]);
 }
 /** -> the class a bounce note records, or null for a note written before BRO-6144. */
 function bounceClassOf(body) {
@@ -2523,6 +2545,9 @@ function buildFailureNote(tailText) {
 module.exports = {
   handBackFindings,
   landFailureLine,
+  landFailureNamesIn,
+  landFailuresMark,
+  LAND_CHECKS_HEADING,
   landFailureNames,
   OUT_OF_TIME_CLASS,
   outOfTimeBounceClass,
