@@ -635,5 +635,36 @@
       }
     ],
     "queuedAt": "2026-12-26T01:38:13.827Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9942-codex-drafts",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9942-codex-drafts",
+    "description": "land.yml did not land land/bro-9942-codex-drafts: the unit-tests-node gate went red at 9968a38de1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51878102752",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9942-codex-drafts"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "9968a38de106cefd68c4eed9808044b48a08b4ce"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51878102752"
+      }
+    ],
+    "queuedAt": "2026-12-26T01:40:31.828Z"
   }
 ]
