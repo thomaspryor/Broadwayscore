@@ -254,6 +254,11 @@ function windowStrategyFor(outletId, outletStrategyConfig, wpApiConfig) {
   return sc && WINDOW_STRATEGIES.has(sc.strategy) ? sc.strategy : null;
 }
 
+/** BRO-8126: shows a config's items may be filed under. `markets` lists show categories; none listed = every show. */
+function poolForMarkets(pool, markets) {
+  return Array.isArray(markets) ? pool.filter((s) => markets.includes(s.category)) : pool;
+}
+
 /**
  * Outlets to poll: free-strategy outlets with >= minShowCount distinct reviewed shows, in the
  * last lookbackDays, in the same market(s) as the window shows. Returns {outlets, skippedSerp}.
@@ -261,6 +266,7 @@ function windowStrategyFor(outletId, outletStrategyConfig, wpApiConfig) {
 function selectWindowOutlets({ windowShows, allShows, allReviews, outletStrategyConfig, wpApiConfig, skipOutlets, now = Date.now(), minShowCount = 2, lookbackDays = 120 }) {
   const markets = new Set(windowShows.map((s) => s.category));
   if (markets.size === 0) return { outlets: [], skippedSerp: [] };
+  const servesWindow = (id) => poolForMarkets(windowShows, (wpApiConfig[id] || outletStrategyConfig[id] || {}).markets).length > 0;
   const cutoff = now - lookbackDays * DAY_MS;
   const recent = new Set();
   for (const s of allShows) {
@@ -277,13 +283,13 @@ function selectWindowOutlets({ windowShows, allShows, allReviews, outletStrategy
   const skippedSerp = [];
   const configured = new Set([...Object.keys(outletStrategyConfig), ...Object.keys(wpApiConfig)]);
   for (const [id, set] of Object.entries(perOutlet).sort((a, b) => b[1].size - a[1].size)) {
-    if (set.size < minShowCount) continue;
+    if (set.size < minShowCount || !servesWindow(id)) continue;
     if (windowStrategyFor(id, outletStrategyConfig, wpApiConfig)) outlets.push(id);
     else skippedSerp.push(id);
   }
   // Configured free-strategy outlets with a small count still count when they reviewed this market at all.
   for (const id of configured) {
-    if (outlets.includes(id) || skipOutlets.has(id) || !perOutlet[id]) continue;
+    if (outlets.includes(id) || skipOutlets.has(id) || !perOutlet[id] || !servesWindow(id)) continue;
     if (windowStrategyFor(id, outletStrategyConfig, wpApiConfig)) outlets.push(id);
   }
   return { outlets, skippedSerp };
@@ -401,5 +407,5 @@ module.exports = {
   yieldClosedToRunningRelated,
   needsCollection, showsNeedingCollection, activeCollectShowIds,
   WINDOW_DAYS_PAST, WINDOW_DAYS_BY_CATEGORY, windowDaysFor, WINDOW_CATEGORIES, WINDOW_STRATEGIES, DEFAULT_MAX_PAID, WORST_CASE_USD_PER_PAID_CALL,
-  selectWindowShows, selectLateWindowShows, windowRunMode, fullRunSlotStart, FULL_RUN_SLOT_HOURS, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, EARLY_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, lateOnlyShowIds, FEED_LATE_DAYS, LATE_PAGE_CHECKS_PER_RUN, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, selectWindowOutlets, windowRunOutlets, createPaidBudget, projectMonthlyCost,
+  selectWindowShows, selectLateWindowShows, windowRunMode, fullRunSlotStart, FULL_RUN_SLOT_HOURS, LATE_WINDOW_MAX_DAYS, windowAnchor, UNDATED_PRESS_NIGHT_DAYS, EARLY_PRESS_NIGHT_DAYS, lateOutletsToPoll, poolForOutlet, lateOnlyShowIds, FEED_LATE_DAYS, LATE_PAGE_CHECKS_PER_RUN, LATE_PUBLISHER_WINDOW_DAYS, selectRecentlyClosedShows, dailyFeedPool, closedShowMatchOk, RECENTLY_CLOSED_GRACE_DAYS, windowStrategyFor, poolForMarkets, selectWindowOutlets, windowRunOutlets, createPaidBudget, projectMonthlyCost,
 };

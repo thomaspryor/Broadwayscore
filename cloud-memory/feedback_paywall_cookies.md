@@ -45,7 +45,7 @@ When scraping paywalled UK/US outlets, check for subscriber cookies before assum
 ## 2026-04-22 WSJ audit findings
 The Schmigadoon postmortem claimed WSJ reviews routinely come back paywalled. Audit showed otherwise:
 - Bundle-based wiring is healthy. `scripts/lib/cookie-loader.js` resolves `wsj.com` via `COOKIES_BUNDLE_*` env vars (Tier 1 → Tier 2 individual env → Tier 3 local file). 17 workflows pass `COOKIES_BUNDLE_1..11` through `env:`, so CI has access: `gather-reviews.yml`, `opening-night-poller.yml`, `opening-night-express.yml`, `collect-review-texts.yml`, `bulk-collect-review-texts.yml`, `recover-wsj-subscriber.yml`, etc.
-- Weekly health check exists. `check-cookie-health.yml` (Tue + Fri) runs Layers 1+2 for WSJ (auth cookies `sso`, `djcs_route`, `session`). Layer 3 (live access) is skipped for WSJ — `proxyBlocked: true` — because DataDome blocks ScrapingBee even with valid cookies.
+- A daily health check exists. `check-cookie-health.yml` runs Layers 1+2 for WSJ (auth cookies `sso`, `djcs_route`, `session`). Layer 3 (live access) is skipped for WSJ — `proxyBlocked: true` — because DataDome blocks ScrapingBee even with valid cookies.
 - Real leak rate across 36,355 review-texts: **0 files** matched the positional paywall detector. Out of 788 WSJ files, 311 are `textQuality=truncated` but that's real short-form content (~200–300 words), not paywall overlays. Only 5 files contained "subscribe to continue"-type phrases, all mid-paragraph (reviewers quoting WSJ's paywall) — false positives for a leak-detection signal.
 
 ## New tooling (2026-04-22)

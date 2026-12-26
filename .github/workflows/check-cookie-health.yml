@@ -1,8 +1,8 @@
 name: Check Cookie Health
 on:
   schedule:
-    - cron: '0 14 * * 2'  # Tuesday 2 PM UTC (9 AM EST)
-    - cron: '0 14 * * 5'  # Friday 2 PM UTC (9 AM EST)
+    # Daily (BRO-7757): a dead login the Mac renews by itself files a card only if the next check still finds it dead.
+    - cron: '0 14 * * *'  # 2 PM UTC (9 AM EST)
   workflow_dispatch:
     inputs:
       live_check:
@@ -73,9 +73,10 @@ jobs:
 
       # The card's cooldown ledger must leave the runner or every run re-files the
       # same incident. if: always() so the red (cookie expired) run persists it too.
+      # A failed push fails the run (BRO-7757): the ledger holds the clock of a login that is waiting to renew,
+      # and a green run that lost it would start the wait again.
       - name: Commit alert state
         if: always()
-        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

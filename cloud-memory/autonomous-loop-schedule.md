@@ -167,8 +167,7 @@ Because :00 / :17 / :37 fire every hour, the largest possible distance from a su
 | 14:00 | Mon | scraper-cost-report.yml | scraper cost report |
 | 14:00 | Thu | send-follow-notifications.yml | weekly show updates email (BRO-9318) |
 | 14:00 | Mon | scrape-waltz-costs.yml | Waltz cost scrape |
-| 14:00 | Tue | check-cookie-health.yml | cookie health check |
-| 14:00 | Fri | check-cookie-health.yml | cookie health check (2nd) |
+| 14:00 | Daily | check-cookie-health.yml | cookie health check |
 | 14:00 | Tue (Apr–Jun) | snapshot-audience-grades.yml | audience grade snapshot |
 | 14:00 | Sun | audit-cross-production-weekly.yml | cross-production weekly audit |
 | 14:00 | Sun | update-theatr.yml | Theatr update |

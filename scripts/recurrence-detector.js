@@ -405,7 +405,7 @@ function firstPassCoverageLine(outletId, poller) {
   if (!p) { try { p = require('./outlet-listing-poller.js'); } catch { return null; } }
   const id = String(outletId || '');
   if (!p || !p.OUTLET_STRATEGY_CONFIG || !p.WP_API_CONFIG) return null;
-  if (p.SKIP_OUTLETS && p.SKIP_OUTLETS.has(id)) return `First-pass coverage: outlet-listing-poller.js skips \`${id}\` on purpose (SKIP_OUTLETS); another first-pass script must own it.`;
+  if ((p.WINDOW_SKIP_OUTLETS || p.SKIP_OUTLETS || new Set()).has(id)) return `First-pass coverage: outlet-listing-poller.js skips \`${id}\` on purpose (SKIP_OUTLETS); another first-pass script must own it.`;
   if (p.WP_API_CONFIG[id]) return `First-pass coverage: outlet-listing-poller.js reads \`${id}\` through the WordPress API (${p.WP_API_CONFIG[id].apiBase || 'WP_API_CONFIG'}); check why that read missed these shows.`;
   if (p.PER_SHOW_SERP_OUTLETS && p.PER_SHOW_SERP_OUTLETS.has(id)) return `First-pass coverage: outlet-listing-poller.js searches \`${id}\` once per show (PER_SHOW_SERP_OUTLETS); check whether the per-show SERP ran for these shows and what it returned.`;
   const sc = p.OUTLET_STRATEGY_CONFIG[id];

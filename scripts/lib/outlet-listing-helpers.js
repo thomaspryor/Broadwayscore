@@ -214,6 +214,19 @@ function publishedInRunWindow(show, publishDate) {
 }
 
 /**
+ * The date rule for a headline that names the show and its house. With no opening date on file the window above ends 21 days
+ * after previews began, so One Day (previews 2026-11-17, press night 12-09, reviewed 12-10) fell outside it (BRO-8126).
+ * An undated show's window therefore runs to its last performance; with no closing date either, the usual window stands.
+ */
+function publishedInRun(show, publishDate) {
+  if (publishedInRunWindow(show, publishDate)) return true;
+  const pub = toDateMs(publishDate);
+  const start = Date.parse((show && show.previewsStartDate) || '');
+  const end = Date.parse((show && show.closingDate) || '');
+  return !show.openingDate && pub >= start && pub <= end;
+}
+
+/**
  * BRO-8695: an item older than the run's lookback (kept only for an outlet with `lookbackDays`) may be an earlier
  * production's review, so it is filed only to a show whose run had started when it is dated: no lead days before a known
  * first preview (a return engagement can start days after the last one closed). Undated either side: no.
@@ -299,7 +312,57 @@ function titleTokensLooselyEqual(a, b) {
   const stem = (w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w);
   return x.every((w, i) => w === y[i] || stem(w) === stem(y[i]));
 }
-function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
+// BRO-7401 / BRO-8126: `labelled` reads the "Review: <Title>, <House>" headline Everything Theatre and BroadwayWorld put on
+// every London review ("Review: Orlando: A Pornobiography, New Diorama", "Review: GOBLIN, Park Theatre"), also with
+// "Starring ..." between or instead of the house. Stricter than the dash form: the title is a whole title form and the rest is
+// exactly this show's house (a final "Theatre" or "London" may be missing or added), so "Lyceum Theatre Sheffield" and
+// another house are no proof. With no house, two or more names after "Starring" are needed, each a credit on file.
+const REVIEW_LABEL_RE = /^\s*(?:bww\s+)?(?:theat(?:re|er)\s+)?review\s*:\s*/i;
+const HEADLINE_SEP_RE = /\s*,\s+|\s+at\s+|\s+[-‐‑‒–—]\s+/gi;
+function cutsAfterSeparators(text) {
+  return [...text.matchAll(HEADLINE_SEP_RE)].map((m) => [text.slice(0, m.index), text.slice(m.index + m[0].length)]);
+}
+const HOUSE_FILLER = new Set(['the', 'of', 'at', 'and', 'london', 'west', 'end', 'new', 'old', 'royal', 'city', 'off', 'broadway']);
+// Other names BroadwayWorld gives a house as we file it: Southwark Playhouse by its two sites, the Barbican by its theatre.
+const HOUSE_SITES = { 'southwark playhouse': ['southwark playhouse elephant', 'southwark playhouse borough'], 'barbican centre': ['barbican theatre', 'barbican'] };
+// Houses a critic may name for this show: its own, the building its stage is in ("National Theatre" for the Dorfman), or a stage of its building.
+function headlineHouses(show, houses) {
+  const { parentBuildingOf, stagesOfBuilding } = require('./venue-aliases');
+  const market = show.market || show.category;
+  const parent = parentBuildingOf(show.venue, market);
+  const all = [...houses, hyphenSpaced(show.venue || ''), ...[...(parent ? parent.parentNames : []), ...stagesOfBuilding(show.venue, market)].map(hyphenSpaced)].filter(Boolean);
+  return [...new Set(all.flatMap((h) => [h, ...(HOUSE_SITES[h] || [])]))];
+}
+function sameHouseExactly(phrase, forms) {
+  const bare = (x) => oneTheatreSpelling(x).replace(/ london$/, '');
+  const short = (x) => x.replace(/ theatre$/, '');
+  const a = bare(hyphenSpaced(phrase));
+  return forms.map(bare).some((f) => {
+    if (a === f) return f.split(/\s+/).length >= 2 || (f.length >= 6 && !HOUSE_FILLER.has(f) && !GENERIC_VENUE_WORDS.has(f));
+    const s = short(a);
+    return s === short(f) && s.split(/\s+/).length >= 2 && s.split(/\s+/).some((w) => !HOUSE_FILLER.has(w) && !GENERIC_VENUE_WORDS.has(w));
+  });
+}
+function labelledHeadlineProves(headline, show, ownHouses) {
+  const text = decodeEntities(String(headline || '')).replace(RATING_GLYPHS_RE, ' ').trim();
+  if (!REVIEW_LABEL_RE.test(text)) return false;
+  const body = text.replace(REVIEW_LABEL_RE, '').trim();
+  const titles = titleForms(show);
+  const credits = creditNames(show);
+  const houses = headlineHouses(show, ownHouses);
+  return cutsAfterSeparators(body).some(([lead, rest]) => {
+    if (!titles.includes(hyphenSpaced(lead.replace(/[_/]+/g, ' '))) || HEADLINE_NEWS_TAIL_RE.test(rest)) return false;
+    if (sameHouseExactly(rest, houses)) return true;
+    if (!/^starring\b/i.test(rest)) return false;
+    if (cutsAfterSeparators(rest).some(([, tail]) => sameHouseExactly(tail, houses))) return true;
+    const names = rest.replace(/^starring\s+/i, '').split(/\s*(?:,|&|\band\b)\s*/i).filter(Boolean);
+    return names.length >= 2 && names.every((part) => credits.includes(hyphenSpaced(part)));
+  });
+}
+function headlineIsTitleAtVenue(headline, show, { loose = false, labelled = false } = {}) {
+  // BRO-8695: a recorded rename is the same house ("“Rent” at the Tom Stoppard Theatre", filed as the Duke of York's).
+  const houses = () => [...new Set([...venueForms(show), ...require('./venue-aliases').unambiguousVenueNames(show.venue, show.market || show.category).map(hyphenSpaced)])];
+  if (labelled) return labelledHeadlineProves(headline, show, houses());
   // BRO-8944: Plays International headlines a review `“Lear” at the Yard Theatre`: the title in quotes, then
   // " at <house>". No dash and no "review" word, so a 4-letter credit-less title (Lear) never matched. The
   // quotes are what mark the title as the whole title; the rest keeps the dash form's rules. Each form is
@@ -320,9 +383,7 @@ function headlineIsTitleAtVenue(headline, show, { loose = false } = {}) {
     // ("extends run", "cast announced", "interview", "tickets") are not a review headline.
     if (/[:|(]/.test(m[2]) || HEADLINE_NEWS_TAIL_RE.test(m[2])) return false;
     const rest = ` ${hyphenSpaced(m[2].replace(/[_/]+/g, ' '))} `;
-    // BRO-8695: a recorded rename is the same house ("“Rent” at the Tom Stoppard Theatre", filed as the Duke of York's).
-    const renames = require('./venue-aliases').unambiguousVenueNames(show.venue, show.market || show.category).map(hyphenSpaced);
-    return [...new Set([...venueForms(show), ...renames])].some((f) => {
+    return houses().some((f) => {
       // Short or one-word houses keep namesShowVenue's strictness: not a loose lowercase phrase.
       if (f.split(/\s+/).length < 2 && f.length < 6) return false;
       if (!rest.startsWith(` ${f} `)) return false;
@@ -1954,6 +2015,7 @@ module.exports = {
   collisionBylineRetry, itemNamesShowHouse, // BRO-7821
   headlineOnlyInCompound,
   publishedInRunWindow,
+  publishedInRun,
   titleOnlyAtOpening, titleOnlyHookFor, // BRO-8189
   OUTLET_FEED_HEALTH_REL,
   FEED_STALE_DAYS,

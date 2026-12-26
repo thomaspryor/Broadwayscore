@@ -18,8 +18,8 @@
  *       rss     — Free RSS/Atom feed (Guardian, Vulture)
  *       wp-api  — WordPress REST API (NYSR)
  *       serp    — SERP site: query (all others, including paywalled)
- *   - Three outlets are skipped (have dedicated scrapers/pollers):
- *       broadwayworld, london-box-office, loureviews
+ *   - Two outlets are skipped (have dedicated scrapers/pollers): broadwayworld, loureviews.
+ *       BroadwayWorld's London reviews are read in opening-window mode (BRO-8126, WINDOW_SKIP_OUTLETS).
  *     (london-theatre is polled via its /reviews listing, BRO-7470)
  *
  * Usage:
@@ -63,6 +63,7 @@ const { dailyLaneFeedConfigs, laneFeedAccepts } = require('./lib/daily-lane-feed
 const { extractPublishDate } = require('./lib/article-extractor');
 const ow = require('./lib/outlet-opening-window');
 const { decideFiling, pageBudgetFor } = require('./lib/outlet-item-filing');
+const { resolveNewsItems } = require('./lib/google-news-decode'); // BRO-8126
 const { cdnStaleness } = require('./lib/cdn-staleness'); // BRO-7470
 const { describeSkip } = require('./lib/ingest-skip-classify');
 const censusListing = require('./lib/outlet-listing-census');
@@ -109,6 +110,7 @@ const {
   isFeedStale,
   bulkTouchedLastmod, undateItems, feedMatchCandidates, // BRO-7470
   slugNamesOtherHouse, // BRO-9179
+  titleForms, hyphenSpaced, // BRO-8126
 } = require('./lib/outlet-listing-helpers');
 
 // ---------------------------------------------------------------------------
@@ -146,6 +148,14 @@ const REJECTED_URL_CACHE_MAX = 1000;
 // in neither, so the hourly audit-aggregator-gap sweep found all three (BRO-9179). It is polled via its news
 // sitemap below (free direct fetch, so the --max-paid 0 hourly window tick reads it).
 const SKIP_OUTLETS = new Set(['broadwayworld', 'loureviews']);
+// BRO-8126: the daily run leaves BroadwayWorld to its roundup scrapers, but nothing read its London reviews during an
+// opening window except the per-show poller's site search, which stops with the press-night polls. BWW posts one to three
+// days later, so the hourly gap sweep found 9 London reviews first (Oct-Dec 2026). Window runs read its London feed.
+const WINDOW_SKIP_OUTLETS = new Set([...SKIP_OUTLETS].filter((id) => id !== 'broadwayworld'));
+// Google News carries every BWW London review, dated, with BWW's own headline. BWW itself answers datacenter IPs with 403, so
+// its listing page would cost a paid fetch and the free hourly tick could not read it.
+const BWW_LONDON_NEWS_FEED = 'https://news.google.com/rss/search?q=site:broadwayworld.com/westend+intitle:Review+when:10d&hl=en-GB&gl=GB&ceid=GB:en';
+const BWW_WESTEND_REVIEW_URL_FILTER = /broadwayworld\.com\/westend\/article\/(?:BWW-)?Review-(?!Roundup-)[^/?#]+$/;
 
 // Per-outlet fetch strategies. Each entry declares a strategy + required URL/config.
 // Outlets not listed here fall back to SERP. All strategy fetches are wrapped in
@@ -326,6 +336,9 @@ const OUTLET_STRATEGY_CONFIG = {
   // critics' choice page: it lists evergreen long-runners (Hamilton, Les Mis) that match other markets' productions.
   // Guard: tests/unit/timeout-london-news-reviews.test.mjs.
   'timeout-london':  { strategy: 'listing-html', url: 'https://www.timeout.com/london/theatre/london-theatre-reviews', extraUrls: [{ url: 'https://www.timeout.com/london/theatre', urlFilter: TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER }], usePlainFetch: true, paidFallback: true },
+  // BroadwayWorld's London reviews (BRO-8126), window runs only (WINDOW_SKIP_OUTLETS). headlineStrip: Google's source suffix and BWW's own template tail ("... at N/A, UK / West End").
+  broadwayworld:     { strategy: 'rss', url: BWW_LONDON_NEWS_FEED, titleFilter: /^(?:BWW )?Review:/i, reviewsOnly: true, pageConfirmAll: true, headlineProof: 'file', markets: ['west-end', 'off-west-end'],
+    googleNews: { urlFilter: BWW_WESTEND_REVIEW_URL_FILTER, headlineStrip: /(?: at (?:N\/A|\S+@\S+))?(?:, UK \/ West End)?\s+-\s+BroadwayWorld\s*$/i } },
   // londontheatre.co.uk (BRO-7470): SSR /reviews index, plain fetch OK; lists West End AND fringe/Off-West-End
   // reviews as /reviews/<show>-review-<venue>. Page 1 carries the newest 10. Served with stale-while-revalidate,
   // so plain reads go through fetchFreshPlain (re-read on a STALE copy, BRO-7470 Nine Night).
@@ -613,6 +626,9 @@ const WP_API_CONFIG = {
     urlFilter: /\/review-/,
     reviewsOnly: true,
     pageConfirmAll: true,
+    // BRO-7401: every headline is "Review: <Title>, <House>". Its page often names no credit on file (Nutcracker, London
+    // Coliseum) or writes the house short (Orlando, "New Diorama"), and those two real reviews were refused unseen.
+    headlineProof: 'page',
     // The daily run still reads the census source every day (the feed sees only running shows and
     // one page of posts; the census also matches runs that closed in the lookback, and covers a
     // failed or blocked feed).
@@ -1135,6 +1151,37 @@ async function fetchViaRss(outletId, config, cutoff, { proxyRetry = true, health
   return items;
 }
 
+const SAME_ARTICLE_DAYS = 3;
+/**
+ * Is this feed item already on file for the show? A usable file (not flagged as another production or a duplicate) from the
+ * outlet, with an article URL, dated within SAME_ARTICLE_DAYS of the item. A later review of a new cast is a new item.
+ */
+function hasFiledArticle(showId, outletId, urlFilter, publishDate, reviewTextsDir = REVIEW_TEXTS_DIR) {
+  const showDir = path.join(reviewTextsDir, showId);
+  let names;
+  try { names = fs.readdirSync(showDir); } catch { return false; }
+  return names.some((name) => {
+    if (!name.startsWith(`${outletId}--`) || !name.endsWith('.json')) return false;
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(showDir, name), 'utf-8'));
+      return urlFilter.test(String(d.url || '')) && !isFlaggedMergeTarget(d) && Math.abs(toDateMs(d.publishDate) - toDateMs(publishDate)) <= SAME_ARTICLE_DAYS * 86400000;
+    } catch { return false; }
+  });
+}
+
+/** BRO-8126: a feed read through Google News: BWW's own headline, and BWW's URL for the items that name a pool show. */
+async function resolveGoogleNewsArticles(articles, sc, shows, { health = null, decodeImpl, reviewed = () => false } = {}) {
+  const { headlineStrip, urlFilter } = sc.googleNews;
+  const clean = articles.map((a) => ({ ...a, headline: String(a.headline || '').replace(headlineStrip, '').trim(), description: null }));
+  // A show whose review is already filed needs no link: every hourly run would decode the same ten again.
+  const named = shows.map((s) => [s, titleForms(s)]);
+  const r = await resolveNewsItems(clean, { wanted: (a) => { const h = ` ${hyphenSpaced(a.headline)} `; return named.some(([s, forms]) => forms.some((f) => h.includes(` ${f} `)) && !reviewed(s, a)); }, accept: (u) => urlFilter.test(u), ...(decodeImpl ? { decodeImpl } : {}) });
+  console.log(`  [google-news] ${r.wanted} of ${articles.length} items name a window show with no review on file; ${r.decoded} links decoded, ${r.items.length} kept`);
+  // Every link failing means Google changed the decode: the feed would look healthy and file nothing.
+  if (health && (r.stopped || (r.wanted > 0 && r.decoded === 0))) health.error = `${r.decoded} of ${r.wanted} Google News links decoded`;
+  return r.items;
+}
+
 function looksLikeWpPostList(body) {
   try { return Array.isArray(JSON.parse(String(body || '').trim())); } catch { return false; }
 }
@@ -1477,6 +1524,7 @@ async function confirmOnPage(url, candidates, stats, { headline = '', fetcher = 
     if (dated && (pageConfirmsShow(text, show, { nowMs, otherShows: rivalShows, headline }) || (titleOnly && pageNamesTitle(text, show) && titleOnly(show, { pageDate: publishDate || pageDate, pageText: text })))) { out.push(show); stats.confirmed++; }
     else {
       stats.unconfirmed++;
+      console.log(`  [page-confirm] not confirmed: "${(headline || url).slice(0, 80)}" → ${show.id}`); // BRO-7401: a refusal is cached a week, so say which
       // BRO-9748: a bare show page keeps its url when a new review replaces the old one: hold it a day, not a week.
       if (unconfirmedCache) unconfirmedCache[(htmlReadsAsReview ? heldKey : unconfirmedKey)(url, show.id)] = new Date().toISOString();
     }
@@ -1578,7 +1626,7 @@ async function main() {
   if (win && !opts.outlets) {
     const sel = ow.windowRunOutlets({
       windowShows: activeShows, lateShows, allShows, allReviews,
-      outletStrategyConfig: OUTLET_STRATEGY_CONFIG, wpApiConfig: WP_API_CONFIG, skipOutlets: SKIP_OUTLETS,
+      outletStrategyConfig: OUTLET_STRATEGY_CONFIG, wpApiConfig: WP_API_CONFIG, skipOutlets: WINDOW_SKIP_OUTLETS,
       minShowCount: opts.minShowCount,
     });
     qualifyingOutlets = sel.outlets;
@@ -1729,6 +1777,13 @@ async function main() {
           continue;
         }
       }
+    }
+
+    const newsCfg = OUTLET_STRATEGY_CONFIG[outletId];
+    if (newsCfg && newsCfg.googleNews && !viaSerp && articles.length) {
+      articles = await resolveGoogleNewsArticles(articles, newsCfg, ow.poolForMarkets([...activeShows, ...lateShows, ...announcedShows], newsCfg.markets), {
+        health: feedHealth[outletId], reviewed: (show, a) => hasFiledArticle(show.id, outletId, newsCfg.googleNews.urlFilter, a.publishDate),
+      });
     }
 
     // BRO-7076: read the outlet's free census source over the lookback when the feed is absent,
@@ -1928,7 +1983,9 @@ function buildFeedHealthReport(feedHealth, allReviews, { now = Date.now(), previ
     const prev = previous && previous.outlets && previous.outlets[outletId];
     // holdStreak (3-hourly window runs): FEED_FAIL_STREAK counts daily runs, so a window run must not bump it.
     const prevStreak = (prev && prev.failStreak) || 0;
-    const failStreak = h.error ? (holdStreak ? prevStreak : prevStreak + 1) : 0;
+    // An outlet read only in window runs (BRO-8126) has no daily run to count, so its window runs do.
+    const windowOnly = SKIP_OUTLETS.has(outletId) && !WINDOW_SKIP_OUTLETS.has(outletId);
+    const failStreak = h.error ? (holdStreak && !windowOnly ? prevStreak : prevStreak + 1) : 0;
     outlets[outletId] = { ...h, latestReviewDate, stale, failStreak, checkedAt };
   }
   const stale = Object.keys(outlets).filter(id => outlets[id].stale).sort();
@@ -1987,7 +2044,7 @@ module.exports = {
   parseArgs, recordFeedFailure, // BRO-7574: the hourly-tick test parses the workflow's real args
   configFeedUrls, extraFeedConfig, reservedFeedOutlets, withFeedReserve, RESERVED_FEED_OUTLETS,
   _setPaidBudgetForTest: (b) => { paidBudget = b; },
-  SKIP_OUTLETS, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
+  SKIP_OUTLETS, WINDOW_SKIP_OUTLETS, BWW_WESTEND_REVIEW_URL_FILTER, resolveGoogleNewsArticles, hasFiledArticle, VULTURE_ARTICLE_URL_FILTER, TIMEOUT_NY_REVIEW_URL_FILTER, TIMEOUT_LONDON_NEWS_REVIEW_URL_FILTER, GUARDIAN_EXTRA_FEEDS, ARTSDESK_REVIEW_URL_FILTER, CITITOUR_URL_FILTER, STANDARD_REVIEW_URL_FILTER, WHATSONSTAGE_REVIEW_URL_FILTER, LBO_INDIVIDUAL_REVIEW_URL_FILTER, THE_100_WORD_REVIEW_URL_FILTER, OUTLET_STRATEGY_CONFIG, THEATRELY_POST_URL_FILTER, WP_API_CONFIG, PER_SHOW_SERP_OUTLETS, applyRssFilters, isSameUrlFlaggedTarget, looksLikeWpPostList,
   // feed fetchers, reused by scripts/outlet-feed-reconcile.js (BRO-5358)
   fetchViaRss, fetchViaWpApi, fetchViaSitemap, fetchViaListingHtml, fetchViaListingConfig, fetchXmlWithProxyRetry,
   fetchFreshPlain, // BRO-7470

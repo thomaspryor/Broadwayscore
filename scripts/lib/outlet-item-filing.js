@@ -11,7 +11,7 @@ const {
   findMatchingShows, venueHeadlineMatches, preferNamedMarket, preferNamedVenue, preferOutletHomeMarket, slugNamesOtherHouse,
   findPageConfirmCandidates, feedMatchCandidates, dropShowsOutrankedByConfirmed, itemReadsAsReview, headlineLooksLikeNews,
   titleOnlyHookFor, pastLookbackDateOk, headlineReadsAsFeature, playTagTitles, unlabeledItemMayBeReview, unlabeledReviewDateOk, unlabeledPageReadsAsReview, infoBoxNamesShow,
-  REVIEW_WORD_RE,
+  REVIEW_WORD_RE, headlineIsTitleAtVenue, publishedInRun,
 } = require('./outlet-listing-helpers');
 
 // BRO-9748: days around opening in which a bare show page can be a new review. Blue Man Group's was found 16 days after.
@@ -45,7 +45,8 @@ async function decideFiling(item, ctx) {
   const { outletId, outletCfg = {}, win = false, activeShows = [], lateShows = [], feedPool = [], censusShows = [], liveShows = [], announcedShows = [], allShows = [],
     outletMarkets = null, outletHomeMarkets, critics = new Set(), viaSerp = false, now = Date.now(), log = console.log, skipCandidate = () => false, confirm } = ctx;
   if (unlabeled && !unlabeledItemMayBeReview({ headline, author, categories }, critics)) return { matchedShows: [], stubDate: publishDate };
-  const basePool = viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool);
+  // BRO-8126: a config's `markets` says which shows its items can be about (BroadwayWorld's London feed is never a Broadway review).
+  const basePool = ow.poolForMarkets(viaCensus ? censusShows : (win ? ow.poolForOutlet(outletId, activeShows, lateShows, now) : feedPool), viaCensus ? null : outletCfg.markets);
   // BRO-9748: a bare show page is only worth reading for a show near its opening; any other show's is an old listing.
   // Listing items only: census and SERP items with these URLs keep their own, older rules (a late gap stays fillable).
   const barePage = !viaCensus && !viaSerp && !itemViaSerp && isBarePageItem(url, outletCfg);
@@ -85,7 +86,7 @@ async function decideFiling(item, ctx) {
   // BRO-8743: nothing matched by title. A "<Show> – <Venue>" headline still names one production: try it
   // loosely against the pool plus still-"announced" shows (Speculations was announced, undated, on its press night).
   if (feedMatched.length === 0 && !viaCensus && venueDropped.size === 0) {
-    feedMatched = venueHeadlineMatches(headline, [...showPool, ...announcedShows], publishDate, { allShows }).filter(censusOk)
+    feedMatched = venueHeadlineMatches(headline, [...showPool, ...ow.poolForMarkets(announcedShows, outletCfg.markets)], publishDate, { allShows }).filter(censusOk)
       .filter((s) => !barePage || nearOpening(s, now));
     if (feedMatched.length) log(`  Venue-headline match (BRO-8743): "${(headline || '').slice(0, 80)}" → ${feedMatched[0].id}`);
   }
@@ -129,6 +130,26 @@ async function decideFiling(item, ctx) {
     .filter(c => !(fromFeed && outletCfg.laneRules) || laneFeedAccepts(outletCfg, outletId, { url, headline, description }, c.show))
     .filter(c => !skipCandidate(c.show.id));
   let stubDate = publishDate;
+  // BRO-7401 / BRO-8126: an outlet that headlines every review "Review: <Title>, <House>" (headlineProof) names one
+  // production in the headline. 'page': the article only has to name the title too (Everything Theatre; its page often names
+  // none of the credits on file). 'file': the article cannot be read for free (BroadwayWorld, Cloudflare), so the headline
+  // files it. That holds for a show past the normal window too: BRO-8125's page check there guards a match on the title alone,
+  // and this one also has the house and the date (One Day, 2026-12-10, found two days later). Two shows proven = no proof.
+  const proven = outletCfg.headlineProof && fromFeed && !viaCensus && !unlabeled && publishDate
+    ? candidates.filter(({ show }) => show.status !== 'closed' && publishedInRun(show, publishDate) && headlineIsTitleAtVenue(headline, show, { labelled: true }))
+    : [];
+  const provenShow = proven.length === 1 ? proven[0].show : null;
+  if (provenShow) {
+    if (outletCfg.headlineProof === 'file') {
+      log(`  Headline names show and house: "${headline.slice(0, 80)}" → ${provenShow.id}`);
+      return { matchedShows: [provenShow], stubDate };
+    }
+    candidates.splice(0, candidates.length, proven[0]);
+  } else if (outletCfg.headlineProof === 'file' && candidates.length > 0) {
+    // Its page answers us only through a paid fetch, so an unproven headline is left to the gap sweep, never paid for here.
+    log(`  Headline does not prove the house: "${(headline || '').slice(0, 80)}" (${candidates.map((c) => c.show.id).join(', ')})`);
+    return { matchedShows, stubDate };
+  }
   if (candidates.length > 0) {
     const confirmed = await confirm(url, candidates, {
       activeShows: showPool, rivalShows: rivalPool, publishDate,
@@ -137,6 +158,7 @@ async function decideFiling(item, ctx) {
       headline: viaCensus ? '' : (headline || ''),
       titleOnly: viaCensus ? (show) => censusListing.censusTitleOnly({ url, headline, publishDate }, show, showPool, { siblingOk: (o) => censusListing.censusMarketOk(outletId, o, outletMarkets) })
         : unlabeled ? (show, { pageText }) => infoBoxNamesShow(pageText, show)
+        : provenShow ? (show) => show.id === provenShow.id
         : titleOnlyHookFor(outletCfg, rivalPool), // BRO-8189: metered pages (null unless the outlet opts in)
       readsAsReview: unlabeled ? unlabeledPageReadsAsReview : null,
       htmlReadsAsReview: barePage ? htmlHasBylinedReview : null,

@@ -6,7 +6,7 @@
  * Layer 2: Auth expiry — checks specific auth cookies per critical outlet, general health for others
  * Layer 3: Live access — ScrapingBee test with cookies forwarded (opt-in, costs ~175 credits)
  *
- * Schedule: Twice weekly (Tue/Fri) via check-cookie-health.yml
+ * Schedule: Daily (BRO-7757) via check-cookie-health.yml
  *
  * Usage:
  *   node scripts/check-cookie-health.js                  # Layers 1+2 only (free)
@@ -25,7 +25,7 @@ const { fetchWithCookiesPlain } = require('./lib/fetch-plain');
 const { buildCookieHeaderForUrl } = require('./lib/cookie-loader');
 const { extractArticleTextFromUrl } = require('./lib/article-extractor');
 const { checkWsjOtpFreshness } = require('./lib/wsj-otp-freshness');
-const { routeCookieAlerts } = require('./lib/cookie-expiry-alert');
+const { routeCookieAlerts, redFailures } = require('./lib/cookie-expiry-alert');
 const { COOKIE_PROBES, classifyWalledProbe, describeAccountPage } = require('./lib/cookie-probes');
 const { RENEW_OUTLETS, renewConfirmedUnix, loadState: loadRenewState } = require('./lib/cookie-renew');
 const { recordSbCall, recordBdCall, sbBilledCredits } = require('./lib/provider-telemetry');
@@ -234,8 +234,8 @@ for (const fk of getAllFileKeys()) {
 
 // Thresholds. AUTH_WARN_DAYS deliberately set to 14 to surface short-cycle auth
 // (e.g. wapo's wp_ak_signinv2, 30d expiry) well before it goes critical — gives
-// us at least one full cron cycle of warning even if check-cookie-health runs
-// only twice weekly.
+// us at least one full cron cycle of warning even if some
+// daily check-cookie-health runs are missed.
 const AUTH_ERROR_DAYS = 1;   // Auth cookie <1 day = fail
 const AUTH_WARN_DAYS = 14;   // Auth cookie <14 days = warn
 const EXPIRED_PCT_WARN = 80; // >80% of all cookies expired = warn
@@ -639,7 +639,7 @@ async function checkLiveAccessWalledPlain(testUrl, config) {
   // only when the same address shows the registration gate without cookies (the article exists).
   if (config.accountMarker && config.accountMarker.test(withHtml) && withCookies.body.length < minBodyChars
     && gateMarker && withoutCookies && gateMarker.test(withoutCookies.html)) {
-    return { status: 'fail', message: `Saved login is sent to an account page instead of the article (${describeAccountPage(withHtml, withRes.value.finalUrl)})` };
+    return { status: 'fail', needsPerson: true, message: `Saved login is sent to an account page instead of the article (${describeAccountPage(withHtml, withRes.value.finalUrl)})` };
   }
   // Cookie verdict first, from the with-cookies page alone.
   const cfg = { ...config, testUrl };
@@ -866,7 +866,7 @@ async function main() {
     // would otherwise fall through to bundle `_meta`, a whole-bundle Safari-
     // extraction push timestamp with no `method` field, which would either
     // misreport freshness or (once meta is empty/absent) redden the
-    // twice-weekly check-cookie-health.yml run every time — this check only
+    // daily check-cookie-health.yml run every time — this check only
     // has real signal on the machine that actually runs wsj-otp-login.js.
     // Checked unconditionally (before the Layer-1 structure early-exit below)
     // so a missing/broken wsj.json still surfaces "launchd job may have never
@@ -927,6 +927,7 @@ async function main() {
       isCritical: true,
       layer: 2,
       authDays: auth.authDays,
+      loginOnly: volume.status !== 'fail', // the failure, if any, is the login's expiry, not a short cookie bundle
       staleDays: stale.staleDays,
       cookies: structure.cookies,
     });
@@ -989,7 +990,7 @@ async function main() {
       if (config.liveRoute === 'cookie-plain') {
         const live = await checkLiveAccessWalledPlain(config.testUrl, config);
         console.log(`${icons[live.status]} ${fileKey}: ${live.message}`);
-        return { name: fileKey, layer: 3, status: live.status, message: live.message, isCritical: true };
+        return { name: fileKey, layer: 3, status: live.status, message: live.message, isCritical: true, ...(live.needsPerson ? { needsPerson: true } : {}) };
       }
 
       // Proxy-blocked outlets (New Yorker; WSJ moved to the browser route, BRO-8813) use plain HTTPS + cookies instead of
@@ -1138,12 +1139,16 @@ async function main() {
 
   // BRO-6628: an expired/expiring T1 auth cookie must reach the board, not just a red run
   // (the NYT cookies died 2026-10-27 and nothing opened a card). Skipped for dry local runs.
+  let red = criticalFailures;
   if (process.env.COOKIE_EXPIRY_ALERT_DISABLED !== 'true') {
     const routed = await routeCookieAlerts(results, AUTH_ERROR_DAYS);
+    red = redFailures(criticalFailures, [...routed.waiting, ...routed.tracked], AUTH_ERROR_DAYS);
+    if (routed.waiting.length > 0) console.log(`\n[Alert] logged out, waiting for the Mac's own renewal before filing: ${routed.waiting.join(', ')}`);
+    if (routed.tracked.length > 0) console.log(`\n[Alert] card already open for: ${routed.tracked.join(', ')}`);
     if (routed.routed.length > 0) console.log(`\n[Alert] cookie card routed for: ${routed.routed.join(', ')}`);
   }
 
-  if (criticalFailures.length > 0) {
+  if (red.length > 0) {
     process.exit(1);
   }
 

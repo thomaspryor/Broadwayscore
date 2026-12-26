@@ -15,6 +15,8 @@
 
 'use strict';
 
+const { loginAdapterFor } = require('./cookie-renew');
+
 // T1 outlets per CLAUDE.md scoring (NYT, Vulture, Variety). Only ones that have
 // auth cookies can trip the expiry check; the rest are listed so a future config
 // that adds authCookies to them is covered without touching this file.
@@ -24,6 +26,8 @@ const T1_COOKIE_OUTLETS = ['nytimes', 'vulture', 'variety'];
 // since BRO-7079 it covers every critical outlet, not only T1.
 const CONDITION_PREFIX = 'cookie-health:t1-auth-expired:';
 const LIVE_CONDITION_PREFIX = 'cookie-health:live-access-failed:';
+// Its own key: a held "logged out" incident would otherwise put this one inside the router's 72h cooldown (BRO-7757).
+const PERSON_CONDITION_PREFIX = 'cookie-health:needs-person:';
 // Expiry and live-access failures keep separate keys, so a run without the
 // live check (healthy expiry only) never closes a live-failure card.
 const conditionKeyFor = (outlet, live = false) => `${live ? LIVE_CONDITION_PREFIX : CONDITION_PREFIX}${outlet}`;
@@ -34,8 +38,18 @@ const conditionKeyFor = (outlet, live = false) => `${live ? LIVE_CONDITION_PREFI
 // marks those results isCritical) now files a card, T1 or not, and a Layer-3
 // live-access failure (logged out, paywalled, body too short) counts too.
 const isWatched = r => r && (T1_COOKIE_OUTLETS.includes(r.name) || r.isCritical === true);
+// BRO-7757: outlets the Mac logs back in to by itself every 6h (renew-cookies.js; it emails the owner when a login
+// needs a person). A first sighting here is the renewal's own work, not a card: BRO-6655, 7908, 8390 and 9232 all
+// cleared within a day, before anyone touched the card. A login that still works (days or hours left) is not a
+// failure for them at all, and a dead one files only when it is still dead RENEWAL_GRACE_HOURS later.
+const RENEWAL_GRACE_HOURS = 20;
+const renewsItself = name => loginAdapterFor(name) !== null;
+// The site itself is asking the subscriber for something no login fixes (BRO-9849: a profile form). Files at once.
+const needsPerson = r => r.needsPerson === true;
+const waitsForRenewal = r => renewsItself(r.name) && !needsPerson(r);
+
 const isAuthExpiry = (r, authErrorDays) => r.layer === 2 && r.status === 'fail'
-  && typeof r.authDays === 'number' && r.authDays <= authErrorDays;
+  && typeof r.authDays === 'number' && r.authDays <= (renewsItself(r.name) ? -1 : authErrorDays);
 // An outlet that needs no cookies (nypost, THR) failing live is an extractor
 // or block problem, not a cookie one, so it files no cookie card.
 const isLiveFailure = r => r.layer === 3 && r.status === 'fail' && !r.noCookiesRequired;
@@ -43,7 +57,7 @@ const isLiveFailure = r => r.layer === 3 && r.status === 'fail' && !r.noCookiesR
 /**
  * PURE. One failing result per watched outlet: an auth expiry inside the fail
  * window (`authDays` -1 when expired, else days left) or a live-access failure.
- * An outlet failing both ways reports the auth expiry, the more specific cause.
+ * An outlet failing both ways reports the auth expiry, the more specific cause, unless the site wants a person.
  */
 function findCookieFailures(results, authErrorDays) {
   const byName = new Map();
@@ -51,7 +65,8 @@ function findCookieFailures(results, authErrorDays) {
     if (!isWatched(r)) continue;
     const auth = isAuthExpiry(r, authErrorDays);
     if (!auth && !isLiveFailure(r)) continue;
-    if (!byName.has(r.name) || auth) byName.set(r.name, r);
+    const had = byName.get(r.name);
+    if (!had || needsPerson(r) || (auth && !needsPerson(had))) byName.set(r.name, r);
   }
   return [...byName.values()];
 }
@@ -87,8 +102,9 @@ function buildAlert(result) {
   const when = live ? 'fail the live access check' : expired ? 'are EXPIRED' : `expire in ${result.authDays}d`;
   const what = live ? 'login cookies' : 'auth cookies';
   return {
-    conditionKey: conditionKeyFor(result.name, live),
-    title: `${result.name} ${what} ${when}: ${t1 ? 'T1 ' : ''}reviews will score on paywall-truncated text`,
+    conditionKey: needsPerson(result) ? `${PERSON_CONDITION_PREFIX}${result.name}` : conditionKeyFor(result.name, live),
+    ...(waitsForRenewal(result) ? { deferFilingHours: RENEWAL_GRACE_HOURS } : {}),
+    title: needsPerson(result) ? `${result.name} login needs a person: the site asks the subscriber for something before it shows articles` : `${result.name} ${what} ${when}: ${t1 ? 'T1 ' : ''}reviews will score on paywall-truncated text`,
     description:
       `check-cookie-health.js found the ${result.name} ${what} ${when}. ` +
       `Until they are refreshed its reviews are fetched behind the paywall and saved as stubs or ` +
@@ -99,7 +115,8 @@ function buildAlert(result) {
     // BRO-7705: outlets renew-cookies.js handles renew themselves every 6h
     // (and email the owner when a login needs a human); the rest still need
     // the Safari login + extractor.
-    hint: require('./cookie-renew').RENEW_OUTLETS[result.name]
+    hint: needsPerson(result) ? `Open ${result.name} in the logged-in Mac browser and answer what the account page asks; renewing the login will not clear it.`
+      : renewsItself(result.name)
       ? `Renews itself on the Mac Studio every 6h; to force it now: node scripts/renew-cookies.js --outlet=${result.name} (a login it cannot do emails the owner).`
       : 'Refresh on the Mac: python3 scripts/extract-safari-cookies.py --push (needs a fresh Safari login).',
     // A live check can fail on a site hiccup, so only a T1 cookie actually
@@ -111,6 +128,18 @@ function buildAlert(result) {
 }
 
 /**
+ * PURE. Critical failures that should turn the run red (and so email the owner): all of them except an outlet whose only
+ * failures are a login already handled (`settled`, from routeCookieAlerts: the Mac is still inside its own renewal time, or
+ * its card is already open: the card carries it from there, so a daily check does not email daily), or a self-renewing cookie that
+ * still works.
+ */
+function redFailures(criticalFailures, settled, authErrorDays) {
+  const quiet = r => r.loginOnly !== false && ((settled.includes(r.name) && (isAuthExpiry(r, authErrorDays) || isLiveFailure(r)))
+    || (!needsPerson(r) && r.layer === 2 && renewsItself(r.name) && r.authDays >= 0));
+  return criticalFailures.filter(r => !quiet(r));
+}
+
+/**
  * Route one card per failing watched outlet and resolve the conditions of healthy ones.
  * `deps` is injectable so tests exercise this real function without Linear.
  * Never throws: a routing failure must not mask the check's own exit code.
@@ -119,13 +148,17 @@ async function routeCookieAlerts(results, authErrorDays, deps = {}) {
   const router = deps.routeAlert && deps.resolveCondition ? deps : require('./owner-alert-router');
   const { routeAlert, resolveCondition } = router;
   const log = deps.log || console;
-  const out = { routed: [], resolved: [], errors: [] };
+  const out = { routed: [], waiting: [], tracked: [], resolved: [], errors: [] };
 
   for (const r of findCookieFailures(results, authErrorDays)) {
     try {
-      const res = await routeAlert(buildAlert(r));
+      const alert = buildAlert(r);
+      const res = await routeAlert(alert);
       if (res && res.ok === false) throw new Error(res.error || res.reason || 'routeAlert returned ok:false');
-      out.routed.push(r.name);
+      // Only the router's own `deferred` means waiting: a due card whose filing failed has no identifier either, and must stay red.
+      const tracked = res && res.linearIdentifier && res.action !== 'auto';
+      const held = res && res.deferred === true && !tracked;
+      (held ? out.waiting : tracked ? out.tracked : out.routed).push(r.name);
     } catch (e) {
       out.errors.push(`${r.name}: ${e.message}`);
       log.error(`[cookie-expiry-alert] could not route ${r.name}: ${e.message}`);
@@ -134,6 +167,7 @@ async function routeCookieAlerts(results, authErrorDays, deps = {}) {
   for (const { name, live } of findCookieHealthy(results, authErrorDays)) {
     try {
       if (resolveCondition(conditionKeyFor(name, live), { reason: 'cookies healthy again' })) out.resolved.push(name);
+      if (live) resolveCondition(`${PERSON_CONDITION_PREFIX}${name}`, { reason: 'cookies healthy again' });
     } catch (e) {
       out.errors.push(`${name}: ${e.message}`);
     }
@@ -142,6 +176,6 @@ async function routeCookieAlerts(results, authErrorDays, deps = {}) {
 }
 
 module.exports = {
-  T1_COOKIE_OUTLETS, CONDITION_PREFIX, LIVE_CONDITION_PREFIX, conditionKeyFor,
-  findCookieFailures, findCookieHealthy, buildAlert, routeCookieAlerts,
+  RENEWAL_GRACE_HOURS, renewsItself, T1_COOKIE_OUTLETS, CONDITION_PREFIX, LIVE_CONDITION_PREFIX, conditionKeyFor,
+  findCookieFailures, findCookieHealthy, redFailures, buildAlert, routeCookieAlerts,
 };

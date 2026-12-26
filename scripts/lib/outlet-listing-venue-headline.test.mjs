@@ -15,7 +15,7 @@ const ids = (h, shows, pub, extra = {}) => venueHeadlineMatches(h, shows, pub, {
 
 test('the poller calls the fallback, offering announced shows to it', () => {
   const src = fs.readFileSync(new URL('./outlet-item-filing.js', import.meta.url), 'utf8');
-  assert.match(src, /venueHeadlineMatches\(headline, \[\.\.\.showPool, \.\.\.announcedShows\]/);
+  assert.match(src, /venueHeadlineMatches\(headline, \[\.\.\.showPool, \.\.\.ow\.poolForMarkets\(announcedShows, outletCfg\.markets\)\]/);
 });
 
 test('The Recs "Fly, You Fool – Southwark Playhouse ★★★★" files under Fly You Fools', () => {
