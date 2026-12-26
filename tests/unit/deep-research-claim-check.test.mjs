@@ -186,3 +186,119 @@ test('a year in brackets picks that production, and a year no production has mat
   assert.equal(showForClaim('Proof (1991 production)', shows), null);
   assert.equal(showForClaim('1984', shows).slug, '1984');
 });
+
+// BRO-10004: the report's wording and the cited page must each support
+// a result. An announcement can be missing even when investors were paid.
+const revival = { title: 'Ragtime', openingDate: '2025-10-16', category: 'broadway' };
+const report = value => ({ show: revival.title, field: 'outcome for investors', value, source_url: 'https://variety.com/article' });
+const check = (value, phrase, extra) => classifyClaim({ ...report(value), ...extra }, pad('Ragtime ' + phrase), revival);
+const inconclusive = [
+  'has not announced recoupment on Broadway',
+  'hasn’t publicly announced that it recouped',
+  'never disclosed whether it recouped',
+  'did not report recoupment',
+  'has not yet recouped',
+  'is losing money this week',
+  'lost money last week',
+  'did not recoup its costs this week',
+  'has not disclosed whether the show failed to recoup',
+  'might have lost its original investment',
+  'may have recouped',
+  'has recouped half its original investment',
+  'has recouped only part of its investment',
+  'recouped less than 100 percent',
+  'has recouped most of its initial investment',
+  'was almost fully recouped',
+  'has recouped two thirds of the investment',
+  'has recouped only $4 million of its $10 million capitalization',
+  'recouped $6.4m out of $10m',
+  'has recouped in London',
+  'is expected to recoup',
+  'could have recouped',
+  'has recouped 45% so far',
+  'is 99.5% recouped',
+  'is 99 point 5 percent recouped',
+  'recouped only 50 percent',
+  'has recouped nearly 100%',
+  'has partially recouped its investment',
+  'has recouped on tour',
+  'did not recoup on tour',
+  'lost its investment in London',
+  'recouped through licensing',
+];
+
+test('silence, progress and other markets do not confirm either outcome', () => {
+  for (const phrase of inconclusive) {
+    for (const claim of ['did not recoup', 'recouped']) {
+      assert.notEqual(check(claim, phrase + '.').verdict, 'confirmed', claim + ' / ' + phrase);
+    }
+  }
+});
+
+test('ambiguous report values carry no binary comparison, even next to a clear article', () => {
+  const { recordStatus } = require('../../scripts/verify-deep-research-claims');
+  for (const value of [...inconclusive, 'NOT FOUND (Broadway), Recouped (Tour)', 'recouped or did not recoup']) {
+    const row = report(value);
+    assert.equal(check(value, 'recouped.').verdict, 'not-checkable', value);
+    for (const recouped of [true, false, null]) assert.equal(recordStatus(row, { recouped }), 'n/a', value);
+  }
+});
+
+test('both sides retain direct statements, full percentages, dates and later tour prospects', () => {
+  const { recordStatus } = require('../../scripts/verify-deep-research-claims');
+  for (const [ok, cases] of [
+    [true, ['announced recoupment', 'recouped in 100 performances', 'recouped 100% of its investment',
+      'recouped in March 2026', 'recouped on Broadway, and will tour next year',
+      'announced in May that it had recouped', 'recouped in under 100 performances',
+      'recouped less than a year after opening', 'recouped in almost exactly 12 months',
+      'recouped 100.0% of its investment', 'recouped on Broadway and will open in London']],
+    [false, ['did not recoup', 'didn’t recoup', 'failed to recoup', 'never recouped',
+      'closed without recouping', 'lost its original investment', 'closed at a total loss',
+      'did not fully recoup', 'failed to fully recoup its investment', 'did not recoup all of its investment']],
+  ]) {
+    for (const value of cases) {
+      assert.equal(check(value, value + '.').verdict, 'confirmed', value);
+      assert.equal(recordStatus(report(value), { recouped: ok }), 'same', value);
+      assert.match(recordStatus(report(value), { recouped: !ok }), /^differs/, value);
+    }
+  }
+});
+
+test('a loss needs the correct production, like a successful recoupment', () => {
+  assert.equal(check('did not recoup', 'did not recoup on Broadway, and will tour next year.',
+    { source_date: '2026-04-08' }).verdict, 'confirmed');
+  for (const extra of [{ source_date: '2009-11-20' }, { source_url: 'https://variety.com/ragtime-national-tour' }]) {
+    assert.equal(check('did not recoup', 'did not recoup.', extra).verdict, 'wrong-production');
+  }
+  assert.equal(check('recouped', 'had not announced recoupment. The production later recouped.').verdict, 'confirmed');
+  assert.notEqual(check('did not recoup', 'has not announced recoupment, while Paper Moon closed at a loss.').verdict, 'confirmed');
+});
+
+test('a publisher name is not a Broadway production marker', () => {
+  const row = { ...report('did not recoup'), source_url: 'https://broadwaynews.com/ragtime-national-tour' };
+  for (const label of ['Ragtime | Broadway News', 'Broadway News – Ragtime', 'Broadway News |',
+    'Ragtime &mdash; Broadway  News', 'Broadway News &ndash; Ragtime']) {
+    const page = pad('Ragtime did not recoup.').replace('Broadway news', label);
+    assert.equal(classifyClaim(row, page, revival).verdict, 'wrong-production', label);
+  }
+});
+
+test('do not borrow a later tour result or resolve contradictory reports by word order', () => {
+  const { recordStatus } = require('../../scripts/verify-deep-research-claims');
+  for (const [broadway, later] of [['did not recoup', 'recouped'], ['recouped', 'did not recoup']]) {
+    const page = broadway + ' on Broadway; its tour later ' + later + '.';
+    assert.equal(check(broadway, page).verdict, 'confirmed');
+    assert.notEqual(check(later, page).verdict, 'confirmed');
+  }
+  for (const mixed of ['did not recoup; later, it announced recoupment',
+    'recouped and then failed to recoup', 'did not recoup. It subsequently announced recoupment']) {
+    for (const value of ['did not recoup', 'recouped']) {
+      assert.notEqual(check(value, mixed + '.').verdict, 'confirmed', mixed);
+    }
+    assert.equal(recordStatus(report(mixed), { recouped: true }), 'n/a');
+  }
+  for (const phrase of ['did not recoup, but investors received distributions',
+    'lost its investment; most investors expected a recovery']) {
+    assert.equal(check('did not recoup', phrase + '.').verdict, 'confirmed');
+  }
+});

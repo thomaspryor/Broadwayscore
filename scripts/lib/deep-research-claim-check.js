@@ -8,9 +8,10 @@
 // paragraph or another show's article fails here. The same rules the apply
 // path uses decide it: verifyFigure for money, the recoupment production guard
 // for outcomes, and the trusted-host list for whether it can land as reported.
+const { decodeHtmlEntities } = require('./text-cleaning');
 const { verifyFigure, pageText, showTitleForms } = require('./commercial-source-verify');
 const { buildShowTitleVariants, normalizeForMention } = require('./show-title-variants');
-const { checkRecoupmentProduction } = require('./recoupment-production-guard');
+const { checkRecoupmentProduction, nonBroadwayMarker } = require('./recoupment-production-guard');
 const { TRUSTED_RECOUPMENT_HOSTS } = require('./trusted-recoupment-domains');
 const { secIssuer, confirmFormD } = require('./sec-form-d-page');
 
@@ -26,7 +27,6 @@ const FIELD_ALIASES = {
 const HEDGE_RE = /^(?:up to|nearly|about|roughly|approximately|around|almost|~)\s*/i; // "just under X" and "a little over X" are not X: left unparsed
 // A page this short is a paywall, consent wall or error page, never the article. SEC filings are exempt.
 const MIN_ARTICLE_CHARS = 600;
-const LOSS_RE = /\b(?:not|never|didn'?t|did not|failed to|without)\b(?!\s+(?:yet|the first)\b)[^.]{0,40}\brecoup|\blos(?:t|ing|es)\b[^.]{0,30}\b(?:investment|capitali[sz]ation|money|capital)\b|\b(?:closed|shuttered) at a (?:total )?loss\b/i;
 
 function hostOf(url) {
   try { const u = new URL(url); return u.protocol === 'https:' ? u.hostname.replace(/^www\./, '') : null; } catch { return null; }
@@ -50,9 +50,6 @@ function quoteOnPage(quote, text) {
   return false;
 }
 
-/** Whether a report's outcome value claims a loss ("did not recoup", "lost its investment"). */
-const claimsLoss = (value) => /\b(?:not|never|loss|lost|fail(?:ed|s)?|didn'?t)\b/i.test(String(value ?? ''));
-
 // A paragraph, heading, list item or table cell ends a sentence even without a full stop.
 const BLOCK_END_RE = /<\/(?:p|li|h[1-6]|div|td|th|tr|blockquote|section|article|figcaption)>|<br\s*\/?>/gi;
 const BREAK = '\u0001';
@@ -64,13 +61,53 @@ const CLAUSE_RE = /\s*;\s*|,\s+(?=(?:while|whereas|but|unlike|compared (?:with|t
 const OUTCOME_SPAN = 150;
 // The next sentence counts only when it refers back to the show ("The show closed without recouping.").
 const POINTS_BACK_RE = /^(?:(?:however|but|and|still|ultimately) )?(?:it|its|the (?:show|production|musical|play|revival|staging|run)|this (?:show|production|musical|play|revival))\b/;
-// A recoupment, stated as done: "recouped", "announced recoupment". "Expected to recoup" is not one.
+// A missing announcement, partial distribution or weekly loss is not a final
+// investor outcome. Check the same predicates on the report and its source.
+const LOSS_RE = /\b(?:(?:did not|didn't|didnt|failed to|never) (?:fully )?recoup(?:ed)?|(?:closed|shuttered) without (?:fully )?recouping|(?:closed|shuttered) at a (?:total )?loss|lost (?:all (?:of )?)?(?:(?:its|their|the|original|entire) ){0,3}(?:investment|capitalization|capitalisation|capital))\b/;
 const RECOUPED_RE = /\brecouped\b|\b(?:announced|reached|achieved|hit) (?:its )?recoupment\b/;
-const NOT_RECOUPED_RE = /\b(?:not|never|yet to|has yet|without|expected to|on track to|hopes? to|aims? to|could|would|will)\b[^.]{0,30}\brecoup/;
+const OTHER_RUN_RE = /\b(?:(?:on|from|through|via) (?:a |its |the )?(?:tour|touring|licensing)|in london|its (?:national )?tour|tour (?:later|eventually|subsequently|did|has|had|never|failed))\b/;
+// Inspect qualifiers before the statement, not "did not" within a direct
+// loss or "will tour" afterwards. May also appears as a calendar month.
+const UNCERTAIN_RE = /\b(?:not|no|never|[a-z]+n't|without|whether|if|yet to|expected to|on track to|hopes? to|aims? to|may(?= (?:have|be|not|still|yet)\b)|might|could|would|will|likely|projected|nearly|almost|partly|partially)\b.{0,55}$/;
+const PARTIAL_RE = /\b(?:half|part of|portion of|fraction of|most of|some of|thirds?|quarters?)\b|\b(?:nearly|almost|less than|under|up to) (?:all\b|[\d ]+percent\b)/;
+// "$4 million of its $10 million" is a distribution, not a declaration
+// of full payback. Amounts and ratios still belong in the evidence.
+const PART_AMOUNT_RE = /\brecouped (?:only )?[\d ]+(?:[mk]|million|thousand)? (?:out )?of (?:its |the )?\d/;
+const INTERIM_RE = /\b(?:so far|to date|as of|(?:this|last|past|one|a) (?:week|month)|weekly costs?)\b/;
+
+// Keep the percent sign and decimal information that title folding removes.
+// This also leaves counts such as "recouped in 45 performances" alone.
+function outcomeText(value) {
+  return normalizeForMention(String(value ?? '').replace(/(\d+(?:\.\d+)?)\s*(?:%|per\s*cent\b)/gi,
+    (_, n) => n.replace('.', ' point ') + ' percent'));
+}
+
+function outcomeInClause(t) {
+  const run = t.split(/\b(?:and )?will (?:open|play|transfer|tour)\b/, 1)[0];
+  if (nonBroadwayMarker(t) || OTHER_RUN_RE.test(run)) return 'indeterminate';
+  if (PARTIAL_RE.test(t) || PART_AMOUNT_RE.test(t)) return 'indeterminate';
+  const loss = LOSS_RE.exec(t);
+  const statement = loss || RECOUPED_RE.exec(t);
+  if (!statement || UNCERTAIN_RE.test(t.slice(0, statement.index))) return 'indeterminate';
+  for (const m of t.matchAll(/\b(\d+(?: point \d+)?) percent\b/g)) {
+    if (Number(m[1].replace(' point ', '.')) !== 100) return 'indeterminate';
+  }
+  if (!loss) return 'recouped';
+  if (INTERIM_RE.test(t) || RECOUPED_RE.test(t.replace(LOSS_RE, ' '))) return 'indeterminate';
+  return 'loss';
+}
+
+function reportedOutcome(value) {
+  const t = outcomeText(value);
+  if (t === 'loss') return 'loss';
+  if (/\b(?:not found|unknown|unconfirmed|undisclosed)\b/.test(t)) return 'indeterminate';
+  return outcomeInClause(t);
+}
+const claimsLoss = value => reportedOutcome(value) === 'loss';
 
 /** The page's sentences and clauses, folded like the title forms (diacritics, apostrophes, "&"), so "The Who's Tommy" matches. */
 const sentencesOf = (page) => pageText(String(page || '').replace(BLOCK_END_RE, m => `${m}${BREAK}`))
-  .split(SENTENCE_RE).flatMap(sentence => sentence.split(CLAUSE_RE)).map(normalizeForMention).filter(Boolean);
+  .split(SENTENCE_RE).flatMap(sentence => sentence.split(CLAUSE_RE)).map(outcomeText).filter(Boolean);
 
 /**
  * The text that states the claimed outcome next to a title form (buildShowTitleVariants, as whole words), or
@@ -82,14 +119,23 @@ const sentencesOf = (page) => pageText(String(page || '').replace(BLOCK_END_RE, 
 function outcomeNearTitle(wantsLoss, page, titles) {
   const sentences = sentencesOf(page);
   const res = titles.map(title => new RegExp(`(?<![a-z0-9])${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![a-z0-9])`));
-  const says = (t) => (wantsLoss ? LOSS_RE.test(t) : (RECOUPED_RE.test(t) && !NOT_RECOUPED_RE.test(t) && !LOSS_RE.test(t)));
+  const wanted = wantsLoss ? 'loss' : 'recouped';
   for (let i = 0; i < sentences.length; i++) {
-    for (const n of res.map(re => sentences[i].search(re)).filter(at => at >= 0)) {
-      const near = sentences[i].slice(Math.max(0, n - OUTCOME_SPAN), n + OUTCOME_SPAN);
-      if (says(near)) return near;
-    }
+    const matches = res.map(re => sentences[i].search(re)).filter(at => at >= 0);
+    if (!matches.length) continue;
     const next = (sentences[i + 1] || '').slice(0, OUTCOME_SPAN);
-    if (res.some(re => re.test(sentences[i])) && POINTS_BACK_RE.test(next) && says(next)) return `${sentences[i].slice(-OUTCOME_SPAN)} | ${next}`;
+    const refersBack = POINTS_BACK_RE.test(next);
+    const later = refersBack || POINTS_BACK_RE.test(next.replace(/^(?:later|subsequently) /, ''))
+      ? outcomeInClause(next) : 'indeterminate';
+    for (const n of matches) {
+      const near = sentences[i].slice(Math.max(0, n - OUTCOME_SPAN), n + OUTCOME_SPAN);
+      const here = outcomeInClause(near);
+      // Opposite statements can describe different dates. Leave both for
+      // manual review instead of accepting whichever one the report chose.
+      if (here !== 'indeterminate' && later !== 'indeterminate' && here !== later) continue;
+      if (here === wanted) return near;
+      if (refersBack && later === wanted) return sentences[i].slice(-OUTCOME_SPAN) + ' | ' + next;
+    }
   }
   return null;
 }
@@ -115,7 +161,10 @@ function normalizeClaim(claim) {
 
 // A Form D names the issuing company, not the show, so a figure there is matched to the show by hand.
 
-const headlines = (page) => [...String(page || '').matchAll(/<(title|h1)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(m => m[2].replace(/<[^>]+>/g, ' ').trim());
+// A publisher masthead alone (e.g. Broadway News) cannot identify the run.
+const headlines = (page) => [...String(page || '').matchAll(/<(title|h1)\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+  .map(m => decodeHtmlEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+    .replace(/^Broadway News(?:$|\s*[|·–—-]\s*)|\s*[|·–—-]\s*Broadway News$/i, '').trim());
 
 /**
  * Pure. claim: {show, field, value, quote, source_url, source_date}; page: fetched HTML/text, or null when the
@@ -162,13 +211,12 @@ function classifyClaim(rawClaim, page, show) {
   }
   if (claim.field === OUTCOME_FIELD) {
     const value = String(claim.value || '');
-    const wantsLoss = claimsLoss(value);
-    if (!wantsLoss && !/recoup/i.test(value)) return { verdict: 'not-checkable', reason: `outcome "${value}" is neither recouped nor a loss`, ...base };
-    if (!wantsLoss) {
-      const dateMatch = value.match(/\b(\d{4}(?:-\d{2})?)\b/);
-      const guard = checkRecoupmentProduction({ show, url: claim.source_url, recoupedDate: dateMatch ? dateMatch[1] : undefined, publishedDate: claim.source_date || undefined, headlines: headlines(page) });
-      if (!guard.ok) return { verdict: 'wrong-production', reason: guard.reason, ...base };
-    }
+    const outcome = reportedOutcome(value);
+    if (outcome === 'indeterminate') return { verdict: 'not-checkable', reason: 'the report does not state a definite Broadway outcome', ...base };
+    const wantsLoss = outcome === 'loss';
+    const dateMatch = value.match(/\b(\d{4}(?:-\d{2})?)\b/);
+    const guard = checkRecoupmentProduction({ show, url: claim.source_url, recoupedDate: dateMatch ? dateMatch[1] : undefined, publishedDate: claim.source_date || undefined, headlines: headlines(page) });
+    if (!guard.ok) return { verdict: 'wrong-production', reason: guard.reason, ...base };
     const matched = outcomeNearTitle(wantsLoss, page, buildShowTitleVariants(show.title));
     if (matched) return { verdict: 'confirmed', reason: `${wantsLoss ? 'loss' : 'recoupment'} language next to the title; read it: "${matched}"`, quote: matched, ...base };
     return { verdict: quoteFound ? 'wrong-context' : 'not-on-page', reason: `no ${wantsLoss ? 'loss' : 'recoupment'} language next to this show on the page`, ...base };
@@ -176,4 +224,4 @@ function classifyClaim(rawClaim, page, show) {
   return { verdict: 'not-checkable', reason: `field "${claim.field}" has no automatic check`, ...base };
 }
 
-module.exports = { classifyClaim, claimsLoss, normalizeClaim, parseMoney, quoteOnPage, isTrustedHost, MIN_ARTICLE_CHARS };
+module.exports = { classifyClaim, claimsLoss, reportedOutcome, normalizeClaim, parseMoney, quoteOnPage, isTrustedHost, MIN_ARTICLE_CHARS };
