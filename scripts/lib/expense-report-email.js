@@ -11,7 +11,7 @@
  */
 const { escapeHtml, FONT } = require('./email-templates');
 const { sendOwnerEmail, findEarlierSend } = require('./owner-email-send');
-const { renderChartPng } = require('./quickchart');
+const { usageBars, expenseBars } = require('./private-money-bars');
 const { money, shortDate, monthName, ordinal, shiftMonth: shiftMonthLocal } = require('./expense-report');
 
 const FROM_NAME = 'BWSC Costs';
@@ -30,7 +30,6 @@ const GROUP_COLORS = {
 };
 
 const H2 = '<h2 style="font-size:18px;margin:24px 0 8px;">';
-const attr = (v) => escapeHtml(v).replace(/"/g, '&quot;');
 const pctChange = (now, was) => (was ? Math.round((now - was) / was * 100) : null);
 
 function tile(label, value, sub, color = GREY) {
@@ -86,7 +85,7 @@ function scrapingChart(sc) {
   };
 }
 
-function scrapingHtml(r, images) {
+function scrapingHtml(r) {
   const sc = r.scraping;
   if (!sc || !sc.metrics.length) return '';
   const parts = [`${H2}Scraping</h2>`];
@@ -101,7 +100,7 @@ function scrapingHtml(r, images) {
   let verdict = ups.length ? `${ups.map((m) => m.label).join(', ')} ran above normal.` : allMissing ? '' : missing.length ? 'The rest are inside their normal range.' : 'Usage-billed costs are inside their normal range.';
   if (missing.length) verdict = `No full week of readings for ${missing.map((m) => m.label).join(', ')}, so those are left out. ${verdict}`;
   parts.push(`<p style="margin:0 0 8px;font-size:15px;">Usage-billed scraping this week: <strong>${money(total)}</strong>${avg != null ? ` (usual ${money(avg)})` : ''}, on top of the totals above. ${escapeHtml(verdict)}</p>`);
-  if (images.scraping) parts.push(`<p style="margin:4px 0 8px;"><img src="${attr(images.scraping)}" alt="Usage-billed scraping by week" width="360" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
+  parts.push(usageBars(sc, shortDate));
   parts.push(table(['This week', 'Amount', 'Usual'], sc.metrics.map((m) => {
     const j = m.judge;
     const color = j.verdict === 'up' ? RED : j.verdict === 'down' ? GREEN : INK;
@@ -121,7 +120,7 @@ function scrapingHtml(r, images) {
   return parts.join('');
 }
 
-function buildWeeklyHtml(r, { images = {} } = {}) {
+function buildWeeklyHtml(r) {
   const parts = [];
   const j = r.weekJudge;
   parts.push(`<h1 style="font-size:22px;margin:0 0 4px;">Costs, week of ${escapeHtml(shortDate(r.weekStart))}</h1>`);
@@ -153,7 +152,7 @@ function buildWeeklyHtml(r, { images = {} } = {}) {
   }
   if (good.length) parts.push(`<p style="margin:8px 0 0;font-size:15px;color:${GREEN};">${good.map((f) => escapeHtml(f.text)).join(' ')}</p>`);
 
-  parts.push(scrapingHtml(r, images));
+  parts.push(scrapingHtml(r));
 
   if (r.upcoming.length) {
     parts.push(`${H2}Coming up this week</h2>`);
@@ -235,7 +234,7 @@ function bridgeChart(r) {
   };
 }
 
-function buildMonthlyHtml(r, { images = {} } = {}) {
+function buildMonthlyHtml(r) {
   const parts = [];
   const name = monthName(r.month);
   const ch = pctChange(r.cost, r.prevCost);
@@ -255,7 +254,7 @@ function buildMonthlyHtml(r, { images = {} } = {}) {
     ] : []),
   ));
 
-  if (images.trend) parts.push(`<p style="margin:12px 0 8px;"><img src="${attr(images.trend)}" alt="Costs by month, last 6 months" width="360" style="max-width:100%;height:auto;border:1px solid #e5e7eb;border-radius:6px;"></p>`);
+  parts.push(expenseBars(r));
 
   parts.push(`${H2}What moved</h2>`);
   if (r.movers.length) {
@@ -294,25 +293,12 @@ function buildMonthlySubject(r) {
   return `Money in and out, ${monthName(r.month)}: costs ${money(r.cost)}, revenue ${money(r.revenue)}`;
 }
 
-/** Render, then send to the owner (or `to`). dryRun returns the html and chart PNGs. */
-async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false, fetchImpl, idempotent = true, findEarlier } = {}) {
-  const attachments = []; const images = {}; const pngs = {};
-  let html; let subject;
-  if (report.kind === 'monthly') {
-    for (const [k, cfg, h] of [['trend', trendChart(report), 300]]) {
-      const png = await renderChartPng(cfg, { width: 360, height: h, ...(fetchImpl ? { fetchImpl } : {}) });
-      if (png) { pngs[k] = png; images[k] = `cid:cost-${k}`; attachments.push({ filename: `cost-${k}.png`, content: png.toString('base64'), content_id: `cost-${k}` }); }
-    }
-    html = buildMonthlyHtml(report, { images });
-    subject = `${subjectPrefix}${buildMonthlySubject(report)}`;
-  } else {
-    if (report.scraping && report.scraping.metrics.length) {
-      const png = await renderChartPng(scrapingChart(report.scraping), { width: 360, height: 260, ...(fetchImpl ? { fetchImpl } : {}) });
-      if (png) { pngs.scraping = png; images.scraping = 'cid:cost-scraping'; attachments.push({ filename: 'cost-scraping.png', content: png.toString('base64'), content_id: 'cost-scraping' }); }
-    }
-    html = buildWeeklyHtml(report, { images });
-    subject = `${subjectPrefix}${buildWeeklySubject(report)}`;
-  }
+/** Render, then send to the owner (or `to`). Dry runs include the local charts in HTML. */
+async function sendExpenseEmail(report, { to, subjectPrefix = '', dryRun = false, idempotent = true, findEarlier } = {}) {
+  const attachments = []; const pngs = {}; // All financial charts stay in the HTML.
+  const monthly = report.kind === 'monthly';
+  const html = monthly ? buildMonthlyHtml(report) : buildWeeklyHtml(report);
+  const subject = subjectPrefix + (monthly ? buildMonthlySubject(report) : buildWeeklySubject(report));
   const owner = to || process.env.OWNER_EMAIL;
   if (dryRun) return { sent: false, reason: 'dry-run', subject, html, pngs };
   if (!process.env.RESEND_API_KEY || !owner) return { sent: false, reason: 'RESEND_API_KEY or OWNER_EMAIL not set', subject, html, pngs };

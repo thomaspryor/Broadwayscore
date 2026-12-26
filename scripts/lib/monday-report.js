@@ -12,6 +12,7 @@
  *   - "Lost" always sits beside the share who stayed; growth accounting is on returning visitors only.
  *   - Small counts get their numbers, not a percentage.
  */
+const { moneyBars } = require('./private-money-bars');
 const { escapeHtml, FONT } = require('./email-templates');
 const { judgeSeries, searchShare } = require('./weekly-brief');
 const { addDays } = require('./weekly-extras');
@@ -236,7 +237,12 @@ function buildMondayReport(x) {
     returning: { height: 210, alt: 'Returning visitors: stayed, back after a gap, were new last time, and lost', config: { type: 'bar', data: { labels: site.roll.map((r) => day(r.end)), datasets: [set('Stayed', site.roll.map((r) => r.stayed), C.green), set('Back after a gap', site.roll.map((r) => r.back), C.orange), set('Were new last time', site.roll.map((r) => r.wereNew), C.blue), set('Lost', site.roll.map((r) => r.stayed - r.before), C.grey)] }, options: { legend, scales: { xAxes: [flat(axis(true, { maxRotation: 0 }))], yAxes: [axis(true, { maxTicksLimit: 6 })] } } } },
     accounts: { height: 170, alt: signups ? 'Signed-in people each week, returning and new' : 'Signed-in people each week', config: { type: 'line', data: { labels: aw.map((w) => day(w.end)), datasets: signups ? [line('Returning accounts', aw.map((w) => w.returning), C.green), line('New accounts', aw.map((w) => w.signups), C.blue)] : [line('Active accounts', aw.map((w) => w.returning + w.fresh), C.green)] }, options: { legend, scales: { xAxes: [flat(axis(false, { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }))], yAxes: [axis(false, { maxTicksLimit: 5, min: 0 })] } } } },
   };
-  if (T) charts.commission = { height: 140, alt: 'Ticket commission by month', config: barChart(mLabels, months.map((m) => Math.round(T.months[m.month] || 0)), C.green, '#8fe0cc', partial) };
+  // The sender submits every item in charts to an outside renderer.
+  // The successful, complete Impact history has keys only for months
+  // containing an order. A missing map still means unavailable.
+  const commission = m => T.months && typeof T.months === 'object' && !Array.isArray(T.months)
+    ? (Object.hasOwn(T.months, m.month) ? T.months[m.month] : 0) : null;
+  const localCommission = T ? moneyBars(mLabels, [['Commission', months.map(commission)]]) : '';
 
   // Trends: is it moving, and is the move bigger than normal week-to-week wobble?
   const nameOf = pageName;
@@ -307,7 +313,7 @@ function buildMondayReport(x) {
     h += sub('Each source as a share of visits', 'margin-top:14px;') + trendTable(tr.sources) + notes(tr.sources);
     if (g) h += say(`<b>Clicks from Google search:</b> ${n0(g.current)} in the 7 days to ${day(search.lastFinal)}, usual about ${n0(g.mean)}.${gs && gs.verdict !== 'too-few' ? ` Set against how much people search for Broadway, that is ${gs.verdict === 'normal' ? 'about usual' : gs.verdict === 'down' ? 'below usual' : 'above usual'}.` : ''}`);
     else if (search && search.error) h += sub(`Google search clicks did not load this week (${why(search.error)}).`);
-    if (T) h += sec('Ticket commission', `By month, in dollars${mNote}`) + pic('commission');
+    if (T) h += sec('Ticket commission', `By month, in dollars${mNote}`) + localCommission;
     if (T && v28 && v28b) h += say(`<b>${usd((sum(T.payWeeks.slice(5)) / v28) * 1000)} for every 1,000 visits</b> in the last 28 days, from ${usd((sum(T.payWeeks.slice(1, 5)) / v28b) * 1000)} in the 28 before.`);
     h += sec('What they read', 'Each part of the site as a share of page views') + trendTable(tr.sections) + notes(tr.sections);
     h += sub('Top pages: views in 28 days, last 12 weeks in the bars', 'margin-top:14px;') + trendTable(site.pages.map((q) => ({ name: nameOf(q.path), series: q.weeks, fmt: n0, now: q.now, before: q.before })), ['', '12 weeks', 'Before → now']);

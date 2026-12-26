@@ -58,6 +58,76 @@ const providerChecks = (runChecks, errors) =>
   runChecks({ impactDaily: [], posthogDaily: POSTHOG, actions: [], errors, asOf: '2026-11-22' })
     .filter((c) => c.key.startsWith('affiliate:provider'));
 
+test('private read context survives classification, including a structured 401 with a network phrase', (t) => {
+  const { providerFailure, runChecks, sharedReason } = loadWithFakes(t);
+  const err = { response: { status: '401', body: 'discarded' }, message: 'private-canary fetch failed' };
+  const failure = providerFailure('impact', err);
+  assert.equal(failure.status, 401);
+  assert.ok(!JSON.stringify(failure).includes('discarded'));
+  const checks = providerChecks(runChecks, [failure]);
+  const auth = checks.find((row) => row.key === 'affiliate:provider-auth:impact');
+  assert.equal(auth.verdict, 'critical');
+  assert.doesNotMatch(sharedReason(auth), /private-canary/);
+  const network = providerFailure('impact', { cause: { code: 'ETIMEDOUT' } });
+  const outage = providerChecks(runChecks, [network]).find((row) => row.key === 'affiliate:provider-fetch:impact');
+  assert.equal(outage.verdict, 'warn');
+});
+
+test('shared reasons omit totals and provider text, even for a new check', (t) => {
+  const { sharedReason, runChecks } = loadWithFakes(t);
+  const rows = runChecks({ impactDaily: [], posthogDaily: POSTHOG, actions: [], errors: [], asOf: '2026-11-22' });
+  for (const row of [...rows, { key: 'affiliate:future-check' }]) {
+    for (const verdict of ['pass', 'warn', 'critical']) {
+      const reason = sharedReason({ ...row, verdict, reason: 'private-example $7876.54' });
+      assert.doesNotMatch(reason, /private-example|7876/);
+      assert.ok(reason.length > 0);
+    }
+  }
+});
+
+test('the tracked digest has an actionable hint without the private finding', async (t) => {
+  const { routeResults, ledger, sent } = loadWithFakes(t);
+  const check = { key: 'affiliate:bot-divergence', label: 'Bot click divergence',
+    verdict: 'warn', reason: 'private-example 7876 clicks', wantsPage: false };
+  await routeResults([check], { asOf: '2026-11-22', shadow: false });
+  const queue = fs.readFileSync(process.env.ALERT_DIGEST_QUEUE_PATH, 'utf8');
+  assert.match(queue, /Network clicks are high/);
+  assert.match(queue, /--dry-run --as-of=2026-11-22/);
+  assert.doesNotMatch(queue + JSON.stringify(ledger()), /private-example|7876 clicks/);
+  assert.equal(sent.length, 0);
+  assert.equal(check.reason, 'private-example 7876 clicks');
+});
+
+test('legacy snapshot hints preserve alert priority and omit private numbers', (t) => {
+  const { sharedIncident } = loadWithFakes(t);
+  const warn = { label: 'Activity', key: 'affiliate:bot-divergence', verdict: 'warn', reason: 'private-canary 3456' };
+  const critical = { ...warn, label: 'Handoff', key: 'affiliate:handoff-break', verdict: 'critical' };
+  const alert = sharedIncident([warn, critical], true);
+  assert.equal(alert.status, 'error');
+  assert.equal(alert.message, '1 critical: Handoff [shadow burn-in]');
+  assert.match(alert.hint, /Network clicks are low/);
+  assert.doesNotMatch(JSON.stringify(alert), /private-canary|3456/);
+  assert.equal(sharedIncident([warn], false).status, 'warn');
+  assert.equal(sharedIncident([{ ...warn, verdict: 'pass' }], false), null);
+});
+
+test('CI retries keep error details private without suppressing retry or recovery', async t => {
+  const { fetchWithOneRetry } = loadWithFakes(t);
+  const log = t.mock.method(console, 'warn', () => {});
+  process.env.GITHUB_ACTIONS = 'true';
+  t.after(() => { delete process.env.GITHUB_ACTIONS; });
+  let calls = 0;
+  const result = await fetchWithOneRetry(async () => {
+    if (++calls === 1) throw new Error('HTTP 503 private-canary');
+    return 'recovered';
+  }, 'impact-actions', { sleep: async () => {} });
+  assert.equal(result, 'recovered');
+  assert.equal(log.mock.callCount(), 1);
+  const message = log.mock.calls[0].arguments.join(' ');
+  assert.match(message, /impact-actions.*retrying/);
+  assert.doesNotMatch(message, /private-canary/);
+});
+
 test('REAL 2026-11-22 503: digest only, no email; a real 401 the next run still emails', async (t) => {
   const { runChecks, routeResults, sent, ledger } = loadWithFakes(t);
 

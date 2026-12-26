@@ -24,6 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const { toLedgerRow, loadVendorConfig, reclassifyMonthlyDupes, applyExternallyPaid, applyVendorBusinessPct, applyRowTags, classifyReceipt } = require('./lib/finance-matchers');
 const { computeFinanceStats } = require('./lib/finance-stats');
+const sharedLog = Boolean(process.env.GITHUB_ACTIONS || process.env.CI);
 
 function parseArgs(argv) {
   const a = { dryRun: false, days: 45, backfill: false, out: 'data/finances', fromFile: null };
@@ -179,7 +180,8 @@ async function main() {
 
   const revenue = readJson(path.join(args.out, 'revenue-ledger.json'), []);
   const pnl = computeFinanceStats({ expenses: ledger, revenue, monthsBack: 6 });
-  if (pnl.current) {
+  // The ledger is private but the Actions run log is public.
+  if (pnl.current && !sharedLog) {
     console.log(`\nCurrent month ${pnl.current.month}: expense $${pnl.current.expense} · revenue $${pnl.current.revenue} · net $${pnl.current.net}`);
     console.log('By category:', pnl.byCategory.map((c) => `${c.category} $${c.amount}`).join(' · '));
   }
@@ -191,5 +193,8 @@ async function main() {
   console.log(`\nWrote ${ledger.length} ledger rows → ${ledgerPath}; ${queue.length} review-queue items.`);
 }
 
-if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
+if (require.main === module) main().catch((e) => {
+  console.error(sharedLog ? 'Receipt ingest failed. Check the private ledger and mail connection.' : e.message);
+  process.exit(1);
+});
 module.exports = { parseArgs, normalizeGmailMessage, decodeBody };

@@ -475,20 +475,6 @@
     "queuedAt": "2026-12-25T22:50:29.197Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-25.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-25T23:56:19.286Z"
-  },
-  {
     "conditionKey": "watchdog-park:linear:BRO-9936",
     "title": "Watchdog parked #linear:BRO-9936 — redispatch never produced a launch",
     "description": "Watchdog: card \"Pinned closing dates never pick up a later extension\" was claimed for redispatch at 2026-12-25T23:21:08.377Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-9936), then re-arm with node scripts/linear-next.js --id BRO-9936 --force once fixed.",
@@ -501,5 +487,78 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-25T23:37:14.088Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-26.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T00:38:08.712Z"
+  },
+  {
+    "conditionKey": "404-watch:route-flood",
+    "title": "A burst of missing pages in one section of the site (still open — BRO-9498)",
+    "description": "Still firing after 14 notifications since it was filed. Tracked at BRO-9498.\n\n/show/[slug]: 160 different missing addresses (e.g. /show/good-night-oscar-regional-2023, /show/godspell-regional-2024, /show/dolly-a-true-original)",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51871562621",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9498",
+    "fields": [],
+    "queuedAt": "2026-12-26T00:36:59.509Z"
+  },
+  {
+    "conditionKey": "land:land/bro-4919-guard",
+    "title": "Landing blocked: unit-tests-node red on land/bro-4919-guard",
+    "description": "land.yml did not land land/bro-4919-guard: the unit-tests-node gate went red at af992f93f6. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51872019749",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-4919-guard"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "af992f93f6d058beb7bdcdc31642e442f24ead74"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51872019749"
+      }
+    ],
+    "queuedAt": "2026-12-26T00:45:17.372Z"
+  },
+  {
+    "conditionKey": "watchdog-park:linear:BRO-8619",
+    "title": "Watchdog parked #linear:BRO-8619 — redispatch never produced a launch",
+    "description": "Watchdog: card \"Root cause: first pass keeps missing london-theatre-reviews reviews (Off-West End, 3 shows in 30 days)\" was claimed for redispatch at 2026-12-26T00:04:44.312Z but never produced a 'launch' event. It will NOT be retried automatically — check why (node scripts/predispatch-check.js --id linear:BRO-8619), then re-arm with node scripts/linear-next.js --id BRO-8619 --force once fixed.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T00:20:44.063Z"
   }
 ]

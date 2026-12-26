@@ -1315,6 +1315,7 @@ on:
       # itself, so both the script and its test are path-listed — a solo edit
       # to either would otherwise run in ZERO CI jobs.
       - 'scripts/analyze-traffic-sources.js'
+      - 'scripts/build-social-report.js'
       # BRO-4327: the ad-hoc HogQL runner behind posthog-adhoc-query.yml and
       # its scripts/tests/ test (registered in tests/unit-test-manifest.txt,
       # not globbed) — same reason as the two entries above.

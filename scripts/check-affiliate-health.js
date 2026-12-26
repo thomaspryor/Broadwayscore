@@ -56,6 +56,7 @@ const {
 const REPO_ROOT = path.join(__dirname, '..');
 const SNAPSHOT_PATH = path.join(REPO_ROOT, 'data', 'audit', 'affiliate-health.json');
 const LOOKBACK_DAYS = 28;
+const sharedLog = Boolean(process.env.GITHUB_ACTIONS || process.env.CI);
 
 // affiliate-stats.js's default provider timeout (8s) is sized for Vercel's
 // 10s serverless route cap — this monitor runs as a GitHub Actions cron step
@@ -67,6 +68,7 @@ const MONITOR_FETCH_TIMEOUT_MS = 25000;
 // module so the weekly report (affiliate-stats.js) retries the same way
 // (BRO-8220). Re-exported below for existing callers and tests.
 const {
+  statusOf,
   isTransientFetchError,
   isAuthFetchError,
   fetchWithOneRetry,
@@ -80,7 +82,7 @@ const USAGE = `check-affiliate-health.js — daily affiliate revenue-stream moni
 
 Options:
   --dry-run            Judge and print; route no alerts, write no snapshot
-  --json               Emit full check results as JSON
+  --json               Emit results as JSON. Detailed reasons are local only.
   --as-of=YYYY-MM-DD   Judge as of this date (fixture replays)
   --fixture=PATH       Replay from a fixture JSON instead of live APIs
                        ({impactDaily:[{date,clicks,conversions,payout,sales}],
@@ -130,6 +132,18 @@ function seriesToMap(rows, field) {
   return map;
 }
 
+// Preserve the status used by the retry decision for alert routing too.
+// Do not retain a response object, request headers, or nested error.
+function providerFailure(provider, err) {
+  return {
+    provider,
+    message: typeof err?.message === 'string' ? err.message : 'Provider read failed',
+    status: statusOf(err),
+    name: err?.name,
+    code: err?.code || err?.cause?.code,
+  };
+}
+
 async function loadData(args) {
   if (args.fixture) {
     const fx = JSON.parse(fs.readFileSync(args.fixture, 'utf8'));
@@ -139,9 +153,9 @@ async function loadData(args) {
   const fetchOpts = { timeoutMs: MONITOR_FETCH_TIMEOUT_MS };
   const errors = [];
   const [impactDaily, posthogDaily, actions] = await Promise.all([
-    fetchWithOneRetry(() => fetchImpactDaily(LOOKBACK_DAYS, fetchOpts), 'impact').catch((err) => { errors.push({ provider: 'impact', message: err.message }); return null; }),
-    fetchWithOneRetry(() => fetchPosthogDailyClicks(LOOKBACK_DAYS, fetchOpts), 'posthog').catch((err) => { errors.push({ provider: 'posthog', message: err.message }); return null; }),
-    fetchWithOneRetry(() => fetchImpactActionsWindow(14, fetchOpts), 'impact-actions').catch((err) => { errors.push({ provider: 'impact-actions', message: err.message }); return null; }),
+    fetchWithOneRetry(() => fetchImpactDaily(LOOKBACK_DAYS, fetchOpts), 'impact').catch((err) => { errors.push(providerFailure('impact', err)); return null; }),
+    fetchWithOneRetry(() => fetchPosthogDailyClicks(LOOKBACK_DAYS, fetchOpts), 'posthog').catch((err) => { errors.push(providerFailure('posthog', err)); return null; }),
+    fetchWithOneRetry(() => fetchImpactActionsWindow(14, fetchOpts), 'impact-actions').catch((err) => { errors.push(providerFailure('impact-actions', err)); return null; }),
   ]);
   return { impactDaily: impactDaily || [], posthogDaily: posthogDaily || [], actions: actions || [], errors };
 }
@@ -328,6 +342,48 @@ function runChecks({ impactDaily, posthogDaily, actions, errors, asOf }) {
   return checks;
 }
 
+// CI logs, the snapshot and the digest queue all live in the public project.
+// Numeric reasons from overlapping windows can disclose daily business totals.
+// Use only fixed text, even for provider errors. Keep decision logic in runChecks.
+function sharedReason({ key = '', verdict }) {
+  if (verdict === 'pass') return 'No alert triggered.';
+  if (typeof key !== 'string') return 'Review this check privately with --dry-run.';
+  if (key.startsWith('affiliate:provider-auth:')) return 'Check credentials and reauthorize the provider if necessary.';
+  if (key.startsWith('affiliate:provider-fetch:')) {
+    return verdict === 'warn'
+      ? 'Provider unavailable after retry. Check service status. Dependent checks were skipped.'
+      : 'Provider request failed. Check API configuration and response format. Dependent checks were skipped.';
+  }
+  switch (key) {
+    case 'affiliate:dead-man': return 'Both click signals are unusually low. Check ingestion and site availability.';
+    case 'affiliate:conversions-flatline': return verdict === 'warn'
+      ? 'Conversions paused during weak traffic. Check the traffic trend first.'
+      : 'Conversions paused unexpectedly. Compare recent orders with click activity.';
+    case 'affiliate:zero-conversions': return 'Check recent orders and the affiliate program status.';
+    case 'affiliate:click-flow-collapse': return 'Check site ticket links and click tracking against their normal range.';
+    case 'affiliate:impact-click-collapse': return 'Check network click reporting against its normal range.';
+    case 'affiliate:handoff-break': return 'Network clicks are low relative to site activity. Check link configuration offline.';
+    case 'affiliate:bot-divergence': return 'Network clicks are high relative to site activity. Compare partner and site reports.';
+    case 'affiliate:payout-anomaly': return 'Compare private payout details with current contract terms.';
+    default: return 'Review this check privately with --dry-run.';
+  }
+}
+
+// Also covers legacy snapshots from before shared reasons were introduced.
+function sharedIncident(checks, shadow) {
+  for (const verdict of ['critical', 'warn']) {
+    const group = checks.filter(c => c.verdict === verdict);
+    if (!group.length) continue;
+    const critical = verdict === 'critical';
+    return {
+      status: critical ? 'error' : 'warn',
+      message: `${group.length} ${critical ? 'critical' : 'anomaly'}: ${group.map(c => c.label).join(', ')}${shadow ? ' [shadow burn-in]' : ''}`,
+      hint: sharedReason(group[0]),
+    };
+  }
+  return null;
+}
+
 async function routeResults(checks, { asOf, shadow }) {
   const { routeAlert, resolveCondition } = require('./lib/owner-alert-router');
   for (const check of checks) {
@@ -344,15 +400,13 @@ async function routeResults(checks, { asOf, shadow }) {
       conditionKey: check.key,
       title: `Affiliate revenue: ${check.label} — ${critical ? 'BROKEN' : 'anomaly'}${shadow ? ' [shadow]' : ''}`,
       description:
-        `The affiliate ticket-revenue pipeline (the site's only revenue stream) tripped its "${check.label}" check as of ${asOf}. ` +
-        `${check.reason}\n\n` +
+        `${sharedReason(check)} Affiliate check as of ${asOf}.\n\n` +
         (shadow ? `(Shadow burn-in until ${SHADOW_UNTIL}: digest-only while thresholds calibrate — verify before reacting.)\n\n` : '') +
-        `Replay: node scripts/check-affiliate-health.js --dry-run`,
+        `Recheck privately using currently available reports: node scripts/check-affiliate-health.js --dry-run --as-of=${asOf}`,
       hint:
         'Layer map — site→click: check show pages render TodayTix buttons (verify-affiliate-links.js); ' +
-        'click→Impact: hit a show page link and confirm the pxf.io redirect resolves; ' +
-        'Impact→conversion: Impact dashboard Actions list; payout: contract terms on the Impact program. ' +
-        'The 2026-08-03 investigation (Notion: "Affiliate report -77% WoW drop") documents the healthy baselines.',
+        'click→Impact: verify the destination offline without visiting tracking links; ' +
+        'Impact→conversion: Impact dashboard Actions list; payout: contract terms on the Impact program.',
       severity: critical ? 'error' : 'warning',
       disposition,
       cooldownHours: critical ? 48 : 168,
@@ -374,13 +428,17 @@ async function main() {
   const shadow = isShadow(args.asOf);
   const data = await loadData(args);
   const checks = runChecks({ ...data, asOf: args.asOf });
+  const summary = checks.map((c) => ({
+    key: c.key, label: c.label, verdict: c.verdict, reason: sharedReason(c),
+  }));
+  const visible = sharedLog ? summary.map((row, i) => ({ ...row, wantsPage: checks[i].wantsPage })) : checks;
 
   const failing = checks.filter((c) => c.verdict !== 'pass');
   if (args.json) {
-    console.log(JSON.stringify({ asOf: args.asOf, shadow, checks }, null, 2));
+    console.log(JSON.stringify({ asOf: args.asOf, shadow, checks: visible }, null, 2));
   } else {
     console.log(`Affiliate health as of ${args.asOf}${shadow ? ' [SHADOW MODE]' : ''}`);
-    for (const c of checks) {
+    for (const c of visible) {
       const icon = c.verdict === 'pass' ? '✅' : c.verdict === 'warn' ? '⚠️' : '🔴';
       console.log(`${icon} ${c.label.padEnd(34)} ${c.reason}`);
     }
@@ -401,7 +459,7 @@ async function main() {
       {
         asOf: args.asOf,
         shadow,
-        checks: checks.map(({ key, label, verdict, reason }) => ({ key, label, verdict, reason })),
+        checks: summary,
         failingCount: failing.length,
         updatedAt: new Date().toISOString(),
       },
@@ -417,7 +475,7 @@ if (require.main === module) {
   main().then(
     (code) => process.exit(code),
     (err) => {
-      console.error('check-affiliate-health failed:', err.stack || err.message);
+      console.error('check-affiliate-health failed:', sharedLog ? 'Run the private diagnostic with --dry-run.' : err.stack || err.message);
       process.exit(1);
     }
   );
@@ -425,6 +483,9 @@ if (require.main === module) {
 
 module.exports = {
   runChecks,
+  providerFailure,
+  sharedReason,
+  sharedIncident,
   routeResults,
   isShadow,
   SHADOW_UNTIL,
