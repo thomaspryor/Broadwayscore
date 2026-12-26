@@ -5,14 +5,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require(path.join(REPO, 'scripts/lib/tmpdir-for-tests.js'));
 const { findUnprovenNewGates, parseSteps } = require(path.join(REPO, 'scripts/lib/new-gate-arming.js'));
 
 const wf = (...steps) => `name: t\njobs:\n  a:\n    steps:\n${steps.join('')}`;
@@ -79,37 +79,50 @@ test('the live test.yml parses to many named steps', async () => {
   assert.ok(parseSteps(readFileSync(path.join(REPO, '.github/workflows/test.yml'), 'utf8')).length > 200);
 });
 
-test('CLI: unresolvable base warns and exits 0 (fail-open on infra only)', () => {
-  const r = spawnSync('node', [path.join(REPO, 'scripts/audit-new-gate-arming.js'), '--base=deadbeefdeadbeefdeadbeefdeadbeefdeadbeef'], { cwd: REPO, encoding: 'utf8' });
-  assert.equal(r.status, 0);
-  assert.match(r.stdout, /SKIPPED/);
+// In partial clones even a deliberately missing SHA can trigger a fetch and a
+// full history walk. Run the real CLI against commits in a fresh local repo.
+function auditRepo(t) {
+  const dir = makeTmpDir(t, 'gate-arming-');
+  // In particular, don't inherit the outer Git worktree, index or remotes.
+  const env = { PATH: process.env.PATH, HOME: dir, LANG: 'C', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' };
+  const opts = { cwd: dir, env, encoding: 'utf8' };
+  const git = (...args) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...args], opts);
+  const run = (base) => spawnSync(process.execPath, ['scripts/audit-new-gate-arming.js', '--base=' + base], opts);
+  const wfPath = path.join(dir, '.github/workflows/test.yml');
+  mkdirSync(path.join(dir, 'scripts/lib'), { recursive: true });
+  mkdirSync(path.dirname(wfPath), { recursive: true });
+  for (const f of ['scripts/audit-new-gate-arming.js', 'scripts/lib/new-gate-arming.js', 'scripts/lib/cli-help.js']) {
+    copyFileSync(path.join(REPO, f), path.join(dir, f));
+  }
+  git('init', '-q');
+  assert.equal(git('remote'), '');
+  writeFileSync(wfPath, BASE);
+  git('add', '-A');
+  git('commit', '-qm', 'base');
+  return { git, run, wfPath };
+}
+
+test('CLI: unresolvable base warns and exits 0 (fail-open on infra only)', (t) => {
+  const { run } = auditRepo(t);
+  const missing = 'deadbeef'.repeat(5);
+  const r = run(missing);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(r.stderr, '');
+  assert.equal(r.stdout.trim(), "::warning::new-gate-arming: base '" + missing + "' not resolvable (shallow clone?) — check SKIPPED");
 });
 
-test('CLI: bad fixture commit fails (exit 1), advisory fixture commit passes', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'gate-arming-'));
-  try {
-    mkdirSync(path.join(dir, 'scripts/lib'), { recursive: true });
-    mkdirSync(path.join(dir, '.github/workflows'), { recursive: true });
-    for (const f of ['scripts/audit-new-gate-arming.js', 'scripts/lib/new-gate-arming.js', 'scripts/lib/cli-help.js']) {
-      copyFileSync(path.join(REPO, f), path.join(dir, f));
-    }
-    const g = (...a) => execFileSync('git', ['-c', 'user.email=t@t', '-c', 'user.name=t', ...a], { cwd: dir, stdio: 'pipe' });
-    const run = () => spawnSync('node', ['scripts/audit-new-gate-arming.js', '--base=HEAD~1'], { cwd: dir, encoding: 'utf8' });
-    const wfPath = path.join(dir, '.github/workflows/test.yml');
-    g('init', '-q');
-    writeFileSync(wfPath, BASE);
-    g('add', '-A'); g('commit', '-qm', 'base');
-    writeFileSync(wfPath, BASE + step('Audit new thing (strict)', 'run: node scripts/audit-new.js --strict'));
-    g('commit', '-qam', 'bad: arms a new gate blocking');
-    const bad = run();
-    assert.equal(bad.status, 1, bad.stdout + bad.stderr);
-    assert.match(bad.stdout, /Audit new thing \(strict\)/);
-    writeFileSync(wfPath, BASE + step('Audit new thing (strict)', 'continue-on-error: true\nrun: node scripts/audit-new.js --strict'));
-    g('commit', '-qam', 'good: advisory');
-    // base HEAD~1 is now the bad commit (step already present) so compare to root instead
-    const good = spawnSync('node', ['scripts/audit-new-gate-arming.js', '--base=HEAD~2'], { cwd: dir, encoding: 'utf8' });
-    assert.equal(good.status, 0, good.stdout + good.stderr);
-  } finally {
-    rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
-  }
+test('CLI: bad fixture commit fails (exit 1), advisory fixture commit passes', (t) => {
+  const { git, run, wfPath } = auditRepo(t);
+  writeFileSync(wfPath, BASE + step('Audit new thing (strict)', 'run: node scripts/audit-new.js --strict'));
+  git('commit', '-qam', 'bad: arms a new gate blocking');
+  const bad = run('HEAD~1');
+  assert.equal(bad.status, 1, bad.stdout + bad.stderr);
+  assert.match(bad.stdout, /Audit new thing \(strict\)/);
+
+  writeFileSync(wfPath, BASE + step('Audit new thing (strict)', 'continue-on-error: true\nrun: node scripts/audit-new.js --strict'));
+  git('commit', '-qam', 'good: advisory');
+  // HEAD~1 already contains the step, so compare to the first commit.
+  const good = run('HEAD~2');
+  assert.equal(good.status, 0, good.stdout + good.stderr);
+  assert.match(good.stdout, /^new-gate-arming: OK \(no unproven new blocking gate in HEAD~2\.\.HEAD\)/);
 });
