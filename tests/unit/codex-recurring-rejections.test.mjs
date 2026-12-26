@@ -70,7 +70,8 @@ test('the runner hands the full failing-check list to the note, and only for a l
   assert.equal(built.length, 1);
   assert.match(built[0], /landFailures: R\.landFailureNamesIn\(landFails\)/);
   // No other rejection (blocked, held, build failure, reviewer) sets them.
-  assert.equal((src.match(/landFailures:/g) || []).length, 2, 'one where the rejection is built, one where the note is written');
+  const code = src.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n');
+  assert.equal((code.match(/landFailures:/g) || []).length, 2, 'one where the rejection is built, one where the note is written');
   assert.match(src, /R\.handBackFindings\(\{ report, verdict: check\.verdict, checkText: check\.text, landFailures: check\.landFailures \}\)/);
 });
 
