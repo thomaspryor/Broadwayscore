@@ -1,32 +1,89 @@
 {
-  "updatedAt": "2026-12-26T03:23:44.175Z",
-  "processed": 329,
-  "failed": 142,
-  "successRate": "69.9%",
+  "updatedAt": "2026-12-26T03:28:48.050Z",
+  "processed": 340,
+  "failed": 151,
+  "successRate": "69.2%",
   "tierBreakdown": {
-    "playwright": 200,
+    "playwright": 206,
     "amp": 2,
     "browserbase": 6,
     "directCookies": 3,
     "scrapingdog": 31,
     "scrapingbee": 0,
     "brightdata": 12,
-    "archiveToday": 17,
-    "archive": 84
+    "archiveToday": 18,
+    "archive": 89
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2026-12-26T03:05:49.600Z",
+      "t": "2026-12-26T00:50:42.110Z",
       "event": "bb-session",
-      "session": "e8b4efc5",
+      "session": "359778c3",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     },
     {
-      "t": "2026-12-26T03:08:16.251Z",
+      "t": "2026-12-26T00:54:14.048Z",
       "event": "bb-session",
-      "session": "a191d5f0",
+      "session": "b7eb7ff8",
       "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-26T01:28:37.484Z",
+      "event": "bb-session",
+      "session": "bae25045",
+      "url": "https://talkinbroadway.com/review-maybe-happy-ending/"
+    },
+    {
+      "t": "2026-12-26T01:28:37.763Z",
+      "event": "bb-cookie-inject",
+      "domain": "talkinbroadway.com"
+    },
+    {
+      "t": "2026-12-26T01:29:14.168Z",
+      "event": "bb-session",
+      "session": "03935e33",
+      "url": "https://deadline.com/2026/11/derek-klena-broadway-great-gatsby-savannah-bananas-"
+    },
+    {
+      "t": "2026-12-26T01:29:40.734Z",
+      "event": "bb-session",
+      "session": "c9e69ef3",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review-1"
+    },
+    {
+      "t": "2026-12-26T01:30:08.403Z",
+      "event": "bb-session",
+      "session": "d756bae0",
+      "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-26T01:32:07.771Z",
+      "event": "bb-session",
+      "session": "75bd8172",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-26T01:37:21.145Z",
+      "event": "bb-session",
+      "session": "a5dc5057",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-26T01:37:21.415Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-26T01:37:37.262Z",
+      "event": "bb-session",
+      "session": "dfdd5a67",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-26T01:37:37.481Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
