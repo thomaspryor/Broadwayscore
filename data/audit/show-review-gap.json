@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-26T02:09:40.300Z",
+  "generatedAt": "2026-12-26T03:00:29.245Z",
   "windowDays": 1095,
-  "targets": 28,
-  "auditedThisRun": 28,
-  "carriedForward": 3293,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 3316,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 722,
-    "missingCurrentRun": 1875,
+    "missingCurrentRun": 1874,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 897,
     "totalRecoverable": 43,
     "totalRecovered": 197,
     "humanExcluded": 61,
-    "automatedExcluded": 936,
+    "automatedExcluded": 935,
     "automatedExcludedListed": 734,
-    "priorProductionCitations": 9900
+    "priorProductionCitations": 9910
   },
   "results": [
     {
@@ -439516,7 +439516,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -439621,7 +439622,7 @@
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-25T23:41:39.925Z"
+      "computedAt": "2026-12-26T03:00:29.245Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -540901,8 +540902,21 @@
       "category": "tour",
       "venue": "North American Tour",
       "market": "tour",
-      "aggregatorArticles": [],
+      "aggregatorArticles": [
+        "https://playbill.com/article/what-keeps-the-lion-king-going-22-years-and-counting",
+        "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+      ],
       "aggregatorListedUrls": [
+        "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
+        "https://deadline.com/2024/12/mufasa-the-lion-king-review-barry-jenkins-turns-origin-story-into-rousing-action-adventure-buddy-movie-1236205310/",
+        "https://variety.com/2024/film/reviews/mufasa-the-lion-king-review-1236250945/",
+        "https://www.thewrap.com/mufasa-the-lion-king-review/",
+        "https://www.indiewire.com/criticism/movies/mufasa-the-lion-king-review-barry-jenkins-1235077385/",
+        "https://mashable.com/article/mufasa-the-lion-king-review",
+        "https://www.usatoday.com/story/entertainment/movies/2024/12/17/mufasa-the-lion-king-movie-review/77020873007/",
+        "https://www.theguardian.com/film/2024/dec/17/mufasa-the-lion-king-review-storytelling-takes-pride-of-place-in-punchy-origin-tale",
+        "https://www.bbc.com/culture/article/20241217-mufasa-the-lion-king-review",
+        "https://www.rogerebert.com/reviews/mufasa-the-lion-king-review",
         "https://www.beaconjournal.com/story/entertainment/arts/2021/10/07/joy-of-lion-king-brings-just-the-needed-jolt-to-theatergoers-at-playhouse-square/6020993001/",
         "https://www.onstagecolorado.com/lion-king-returns-to-denver/",
         "https://www.theoaklandpress.com/2022/01/29/the-lion-king-offers-timeless-escape-at-detroit-opera-house/",
@@ -540933,7 +540947,6 @@
         "https://calgaryherald.com/entertainment/theatre/review-the-lion-king-a-majestic-show-for-the-child-in-all-of-us",
         "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
         "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
-        "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/",
         "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
         "https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review",
         "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
@@ -540944,10 +540957,140 @@
         "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
         "https://www.sun-sentinel.com/2025/03/08/review-the-lion-king-still-deserves-its-roars/"
       ],
-      "dirFiles": 106,
-      "dirClean": 82,
-      "inReviewsJson": 81,
+      "dirFiles": 107,
+      "dirClean": 83,
+      "inReviewsJson": 82,
       "missing": [
+        {
+          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://deadline.com/2024/12/mufasa-the-lion-king-review-barry-jenkins-turns-origin-story-into-rousing-action-adventure-buddy-movie-1236205310/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2024/film/reviews/mufasa-the-lion-king-review-1236250945/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/mufasa-the-lion-king-review/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/criticism/movies/mufasa-the-lion-king-review-barry-jenkins-1235077385/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://mashable.com/article/mufasa-the-lion-king-review",
+          "host": "mashable.com",
+          "knownOutletId": "mashable",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/movies/2024/12/17/mufasa-the-lion-king-movie-review/77020873007/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2024/dec/17/mufasa-the-lion-king-review-storytelling-takes-pride-of-place-in-punchy-origin-tale",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.bbc.com/culture/article/20241217-mufasa-the-lion-king-review",
+          "host": "bbc.com",
+          "knownOutletId": "bbc-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.rogerebert.com/reviews/mufasa-the-lion-king-review",
+          "host": "rogerebert.com",
+          "knownOutletId": "roger-ebert",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
           "host": "news-herald.com",
@@ -540964,18 +541107,6 @@
           "url": "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
           "host": "theoaklandpress.com",
           "knownOutletId": "the-oakland-press",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
-          "host": "chroniclet.com",
-          "knownOutletId": "chronicle-telegram",
           "serpCensus": true,
           "sources": [
             {
@@ -541209,39 +541340,6 @@
       ],
       "flaggedMisses": [
         {
-          "url": "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/",
-          "host": "pilotonline.com",
-          "knownOutletId": "virginian-pilot",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "virginian-pilot--colin-warren-hicks.json",
-              "flag": "clean",
-              "urlInDir": "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
           "url": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
           "host": "cityweekly.net",
           "knownOutletId": "salt-lake-city-weekly",
@@ -541253,13 +541351,13 @@
           "dirFlags": [
             {
               "file": "salt-lake-city-weekly--scott-renshaw.json",
-              "flag": "wrongShow",
+              "flag": "clean",
               "urlInDir": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
-            "cvWrongArticleHighConfidence"
+            "rejectionReason"
           ],
           "sources": [
             {
@@ -541307,8 +541405,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 371,
+        "byReason": {
+          "not-http-url": 45,
+          "production-database-listing": 14,
+          "aggregator-section-root": 8,
+          "aggregator-internal-nav": 255,
+          "non-review-host": 47,
+          "non-stage-review": 2
+        }
       },
       "dedupedVariants": [
         {
@@ -541319,9 +541424,89 @@
           "reason": "sister-site-same-path"
         }
       ],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/what-keeps-the-lion-king-going-22-years-and-counting",
+          "publishDate": "2017-11-01"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-MUFASA-THE-LION-KING--What-Do-Critics-Think-of-the-Disney-Prequel-20241217",
+          "publishDate": "2024-12-17"
+        }
+      ],
       "automatedExcludedListed": 2,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://www.hollywoodreporter.com/movies/movie-reviews/mufasa-the-lion-king-review-barry-jenkins-1236087876/",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://deadline.com/2024/12/mufasa-the-lion-king-review-barry-jenkins-turns-origin-story-into-rousing-action-adventure-buddy-movie-1236205310/",
+          "host": "deadline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2024/film/reviews/mufasa-the-lion-king-review-1236250945/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/mufasa-the-lion-king-review/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/criticism/movies/mufasa-the-lion-king-review-barry-jenkins-1235077385/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://mashable.com/article/mufasa-the-lion-king-review",
+          "host": "mashable.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/movies/2024/12/17/mufasa-the-lion-king-movie-review/77020873007/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2024/dec/17/mufasa-the-lion-king-review-storytelling-takes-pride-of-place-in-punchy-origin-tale",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.bbc.com/culture/article/20241217-mufasa-the-lion-king-review",
+          "host": "bbc.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.rogerebert.com/reviews/mufasa-the-lion-king-review",
+          "host": "rogerebert.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://www.thetexastasty.com/around-town/review-the-lion-king-roars-to-life-in-houston/",
           "host": "thetexastasty.com",
@@ -541339,9 +541524,9 @@
       ],
       "ingestResults": [
         {
-          "url": "https://www.abqjournal.com/lifestyle/with-a-giant-roar-after-26-years-lion-king-continues-to-create-magic-on-the/article_3f2b85d8-6f0a-11ee-a9ab-a37fc86a3e48.html",
-          "host": "abqjournal.com",
-          "outletId": "albuquerque-journal",
+          "url": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
+          "host": "dailyherald.com",
+          "outletId": "daily-herald",
           "provisional": false,
           "ok": false,
           "noop": false,
@@ -541351,7 +541536,22 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=abqjournal.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\n⚠️  Scrapingdog failed (dynamic=false, domain=web.archive.org): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com."
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=web.archive.org): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nFetch failed: fetch failed: All scraping methods failed; archive fetch failed: All scraping methods failed"
+        },
+        {
+          "url": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
+          "host": "captimes.com",
+          "outletId": "the-cap-times",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Playwright failed: page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to \"https://web.archive.org/web/20260312161829id_/https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html\", waiting until \"domcontentloaded\"\n\nFetch failed: fetch failed: All scraping methods failed; archive fetch failed: All scraping methods failed"
         },
         {
           "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
@@ -541367,21 +541567,6 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/the-lion-king-tour-2021/the-news-herald--mark-meszoros.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
-        },
-        {
-          "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
-          "host": "chroniclet.com",
-          "outletId": "chronicle-telegram",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
         },
         {
           "url": "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
@@ -541404,28 +541589,24 @@
           "outletId": "arizona",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "publish-date-unresolved",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=wildcat.arizona.edu): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=wildcat.arizona.edu): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\""
+          "reason": "the-lion-king-tour-2021: https://www.wildcat.arizona.edu/article/2022/09/a-lion-king-review has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
         }
       ],
       "ingestSkippedByCap": [
         {
-          "url": "https://www.dailyherald.com/entlife/20221121/the-pride-of-broadway-returns-with-purrfect-the-lion-king",
-          "host": "dailyherald.com",
-          "outletId": "daily-herald"
-        },
-        {
-          "url": "https://captimes.com/entertainment/theater/disneys-the-lion-king-still-rules-at-madisons-overture-hall/article_17750c4d-eb75-55cc-a1f1-737068cd0880.html",
-          "host": "captimes.com",
-          "outletId": "the-cap-times"
+          "url": "https://www.abqjournal.com/lifestyle/with-a-giant-roar-after-26-years-lion-king-continues-to-create-magic-on-the/article_3f2b85d8-6f0a-11ee-a9ab-a37fc86a3e48.html",
+          "host": "abqjournal.com",
+          "outletId": "albuquerque-journal"
         }
       ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -541442,13 +541623,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/"
-          },
-          {
-            "outletId": "chronicle-telegram",
-            "outlet": "chronicle-telegram",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/"
           },
           {
             "outletId": "arizona",
@@ -541678,6 +541852,12 @@
             "firstSeenAt": "2026-10-10T16:31:40.157Z"
           },
           {
+            "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
+            "outletId": "chroniclet.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-10T16:31:40.157Z"
+          },
+          {
             "url": "https://www.news-herald.com/2021/10/06/not-the-finest-lion-king-to-visit-cleveland-but-playhouse-square-run-feels-special-for-obvious-reasons-theater-review/",
             "outletId": "the-news-herald",
             "state": "GAP",
@@ -541687,13 +541867,6 @@
           {
             "url": "https://www.theoaklandpress.com/2026/03/14/latest-visit-of-the-lion-king-remains-mighty-at-the-detroit-opera-house/",
             "outletId": "the-oakland-press",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-10T16:31:40.157Z"
-          },
-          {
-            "url": "https://chroniclet.com/news/277497/theater-review-lion-king-returns-renewed-at-reopened-playhouse-square/",
-            "outletId": "chronicle-telegram",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-10-10T16:31:40.157Z"
@@ -541756,17 +541929,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.pilotonline.com/2026/04/30/the-lion-king-opens-in-norfolk-with-cast-members-juggling-tour-parenthood/",
-            "host": "pilotonline.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
-        "liveCount": 28,
+        "excluded": [],
+        "liveCount": 29,
         "candidateCount": 39
       },
-      "computedAt": "2026-12-19T02:10:25.228Z"
+      "computedAt": "2026-12-26T03:00:29.245Z"
     },
     {
       "showId": "the-lion-king-west-end-2021",
@@ -555099,7 +555266,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-25T23:41:39.925Z"
+      "computedAt": "2026-12-26T03:00:29.245Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -555315,7 +555482,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-25T23:41:39.925Z"
+      "computedAt": "2026-12-26T03:00:29.245Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -599803,12 +599970,13 @@
       "previewsStartDate": "2026-12-16",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
+        "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
+        "https://www.timeout.com/newyork/theater/tim-and-scrooge",
         "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
         "https://thefrontrowcenter.com/2026/12/tim-and-scrooge",
-        "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
         "https://theaterscene.com/reviews/tim-and-scrooge",
         "https://theaterpizzazz.com/tim-and-scrooge-a-lovely-holiday-bonbon-not-too-too-sweet/",
-        "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
         "https://www.neilberg.com/tim-and-scrooge",
         "https://gurmanagency.com/musicals/news-reviews-tim-scrooge-a-holiday-musical-radio-play-with-music-by-neil-berg/"
       ],
@@ -599855,12 +600023,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tim and Scrooge\" review 59e59",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "aggregator-internal-nav": 2,
+          "non-review-host": 6,
+          "show-listing-page": 1,
+          "no-review-evidence": 2
+        }
       },
       "dedupedVariants": [
         {
@@ -599876,6 +600106,15 @@
           "matchedUrl": "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
           "outletId": "theater-scene",
           "reason": "same outlet \"theater-scene\" already held at theaterscene.net; theaterscene.com is a registered alias of it"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
         }
       ],
       "automatedExcludedListed": 0,
@@ -599920,6 +600159,18 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
+            "outletId": "thefrontrowcenter.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T17:34:40.748Z"
+          },
+          {
+            "url": "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
+            "outletId": "synthesizer-accordion-e2w3.squarespace.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T10:18:30.271Z"
+          },
+          {
             "url": "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
             "outletId": "theaterscene.net",
             "state": "live",
@@ -599932,12 +600183,6 @@
             "firstSeenAt": "2026-12-23T02:40:35.844Z"
           },
           {
-            "url": "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
-            "outletId": "synthesizer-accordion-e2w3.squarespace.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T10:18:30.271Z"
-          },
-          {
             "url": "https://theaterscene.com/reviews/tim-and-scrooge",
             "outletId": "theaterscene.com",
             "state": "live",
@@ -599948,12 +600193,6 @@
             "outletId": "theaterpizzazz.com",
             "state": "live",
             "firstSeenAt": "2026-12-23T02:40:35.844Z"
-          },
-          {
-            "url": "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
-            "outletId": "thefrontrowcenter.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-22T17:34:40.748Z"
           },
           {
             "url": "https://www.neilberg.com/tim-and-scrooge",
@@ -599971,11 +600210,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          }
+        ],
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-25T23:41:39.925Z"
+      "computedAt": "2026-12-26T03:00:29.245Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -647131,25 +647376,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-26T02:09:40.300Z",
+    "at": "2026-12-26T03:00:29.245Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-parlour-of-deceptions-off-broadway-2026",
-      "pinocchio-globe-off-west-end-2026",
-      "tituba-regional-2026",
-      "alice-formerly-of-wonderland-regional-2026",
-      "kilgallen-off-broadway-2026"
+      "the-lion-king-tour-2021"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "the-little-match-girl-off-west-end-2026",
-      "fourteen-again-off-west-end-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "tituba-regional-2026",
-      "computedAt": "2026-12-25T05:04:36.208Z",
-      "ageHours": 20.8
+      "showId": "the-lion-king-tour-2021",
+      "computedAt": "2026-12-19T02:10:25.228Z",
+      "ageHours": 168.7
     },
     "oldestDueRowAfterRun": null
   }
