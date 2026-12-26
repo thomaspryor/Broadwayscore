@@ -344,6 +344,8 @@ function ownerJudgmentMarked(issue) {
   return !!evaluateVerifiability(issue.description || '', sortedCommentBodies(issue)).ownerJudgment;
 }
 
+const DISPATCH_PROBE_TITLE_RE = /^\W*CANARY:/i;
+
 /** Why a headless worker can't finish this card (no safe VERIFY, or a headless blocker), or null. */
 function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRecheckStamps = false, nowMs = Date.now(), appRepo = false } = {}) {
   const hd = require('./headless-dispatchability.js');
@@ -351,6 +353,10 @@ function headlessUnfitReason(issue, { allowParkedSentinel = false, ignoreDueRech
   // BRO-6080: filed for the Mac ('mac-only' label or a MAC-ONLY: line). The Mac's
   // parked drain takes it; every cloud lane (pick, resume, Codex, unpark) leaves it.
   if (require('./mac-only-marker.js').isMacOnlyCard(issue)) return 'mac-only';
+  // BRO-10017: the digest's "CANARY:" card tests the Mac dispatch pipeline
+  // (autofix-canary.js). A cloud worker closing it would do the test's job.
+  // Codex already skips it (codex-runner.js CODEX_PROBE_TITLE_RE, BRO-8798).
+  if (DISPATCH_PROBE_TITLE_RE.test(String(issue.title || ''))) return 'dispatch-probe';
   // appRepo: the caller is the Claude worker lane, which can attach the app repo (BRO-8796).
   if (!appRepo && IOS_APP_CARD_RE.test(String(issue.title || ''))) return 'ios-app-repo';
   // BRO-2204: a card marked "NO-DISPATCH:" must not be launched by any
@@ -381,6 +387,7 @@ const START_NOW_FIX_HINTS = {
   'no-dispatch-marker': 'drop NO-DISPATCH or drop START-NOW',
   'ios-app-repo': 'iPhone-app cards are taken by the Claude worker lane only',
   'mac-only': 'the Mac drain takes mac-only cards, not the cloud worker; drop START-NOW',
+  'dispatch-probe': 'CANARY cards test the Mac dispatch pipeline; drop START-NOW',
 };
 
 /**
