@@ -1,17 +1,14 @@
 {
-  "shows": [
-    "galileo"
-  ],
+  "shows": [],
   "triggers": {
     "two-strangers": "closing",
     "the-heart": "new-show",
     "wanted": "month-after-opening",
     "evita-2027": "new-show",
     "awake-and-sing": "first-preview",
-    "the-fantasticks": "month-after-opening",
-    "galileo": "closing-announcement:2027-01-24"
+    "the-fantasticks": "month-after-opening"
   },
-  "updatedAt": "2026-12-26T14:57:37.729Z",
+  "updatedAt": "2026-12-26T17:55:45.068Z",
   "lifecycleCompleted": {
     "here-there-are-blueberries": {
       "closing-announcement:2027-01-10": "2026-12-14T21:22:34.939Z"
@@ -59,7 +56,8 @@
       "closing-announcement:2027-06-13": "2026-12-17T13:33:29.650Z"
     },
     "galileo": {
-      "closing-announcement:2027-01-10": "2026-12-17T13:34:10.678Z"
+      "closing-announcement:2027-01-10": "2026-12-17T13:34:10.678Z",
+      "closing-announcement:2027-01-24": "2026-12-26T17:55:45.068Z"
     }
   }
 }
