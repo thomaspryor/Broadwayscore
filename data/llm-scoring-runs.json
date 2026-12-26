@@ -1195888,5 +1195888,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-26T02:35:03.787Z",
+    "completedAt": "2026-12-26T02:38:54.523Z",
+    "totalReviews": 94320,
+    "processed": 392,
+    "skipped": 93917,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 2066141,
+      "output": 126873,
+      "cacheRead": 1437972,
+      "cacheWrite": 67725,
+      "total": 5505974
+    },
+    "costUsd": 2.001481925,
+    "runId": "51884138850",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "a-good-house-west-end-2025",
+        "outletId": "times-uk",
+        "error": "Review text too short or missing"
+      }
+    ],
+    "logKeepsSince": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-26T02:39:18.005Z",
+    "completedAt": "2026-12-26T02:42:38.605Z",
+    "totalReviews": 102,
+    "processed": 102,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 243296,
+      "output": 23369,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 266665
+    },
+    "costUsd": 0.2357514,
+    "runId": "51884138850",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-25T00:00:00.000Z"
   }
 ]
