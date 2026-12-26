@@ -1373516,5 +1373516,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-26T22:04:01.573Z",
+    "completedAt": "2026-12-26T22:04:26.129Z",
+    "totalReviews": 67,
+    "processed": 5,
+    "skipped": 61,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 25764,
+      "output": 1576,
+      "cacheRead": 15228,
+      "cacheWrite": 3807,
+      "total": 68990
+    },
+    "costUsd": 0.05969075,
+    "runId": "52014785725",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "flight-off-west-end-2020",
+        "outletId": "a-younger-theatre",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-26T22:09:22.131Z",
+    "completedAt": "2026-12-26T22:09:27.275Z",
+    "totalReviews": 2,
+    "processed": 2,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 6093,
+      "output": 540,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 6633
+    },
+    "costUsd": 0.011548199999999998,
+    "runId": "52014785725",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-25T00:00:00.000Z"
   }
 ]
