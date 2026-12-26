@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { areTitlesSimilar, levenshteinDistance, checkForDuplicate } = require('../../scripts/lib/deduplication.js');
+const { areTitlesSimilar, levenshteinDistance, checkForDuplicate, isColonSegmentVariant } = require('../../scripts/lib/deduplication.js');
 
 function reference(t1, t2) {
   const maxLen = Math.max(t1.length, t2.length);
@@ -74,4 +74,106 @@ test('checkForDuplicate notices an in-place venue edit and still honours live ca
   a.type = 'opera';
   // A typed candidate: an untyped listing row is compared with opera rows (BRO-9524).
   assert.equal(checkForDuplicate({ ...b, type: 'play' }, [a]).isDuplicate, false, 'type read live: opera vs non-opera skipped');
+});
+
+// BRO-9972: warm each row first. The order and the reason are used in the
+// refusal message, and an exemption for the first row must expose the next.
+test('duplicate lookup follows changes between an id and its slug fallback', () => {
+  const candidate = { id: 'current-2020', slug: 'current-2020', title: 'Dream Sequence', venue: 'Lyceum Theatre' };
+  const first = { ...candidate, id: 'other-2020', slug: 'spare-2020', title: 'In the Garden' };
+  const next = { ...candidate, id: 'later-2020' };
+  const check = (expected, reason) => {
+    const result = checkForDuplicate(candidate, [first, next]);
+    assert.equal(result.existingShow, expected);
+    assert.equal(result.reason, reason);
+  };
+  const exact = 'Exact title match: "Dream Sequence"';
+  check(next, exact);
+  first.id = 'dream-sequence-2020';
+  check(first, 'ID base match: "dream-sequence" matches existing "dream-sequence-2020"');
+  first.id = '';
+  check(next, exact);
+  first.slug = 'dream-sequence-2020';
+  check(first, 'ID base match: "dream-sequence" matches existing ""');
+  first.id = null;
+  first.slug = 'other-2020';
+  check(next, exact);
+  first.slug = 'dream-sequence-2020';
+  check(first, 'ID base match: "dream-sequence" matches existing "null"');
+  first.id = 'other-2020';
+  check(first, 'Slug prefix match: "dream-sequence" vs "dream-sequence-2020"');
+  first.slug = 'other-2020';
+  check(next, exact);
+});
+
+test('links added or removed on either side stay live after the first match', () => {
+  const a = { id: 'earlier', title: 'Spring Parade', slug: 'earlier' };
+  const b = { id: 'current', title: a.title, slug: 'current' };
+  const match = () => checkForDuplicate(b, [a]).existingShow;
+  for (const [row, other] of [[a, b], [b, a]]) {
+    for (const [key, value] of [
+      ['priorRuns', [{ productionId: other.id }]], ['distinctFrom', [{ id: other.id }]],
+      ['transferOf', other.id], ['transferredTo', other.id],
+    ]) {
+      assert.equal(match(), a);
+      row[key] = value;
+      assert.equal(match(), null, key);
+      if (Array.isArray(value)) value.length = 0;
+      else delete row[key];
+      assert.equal(match(), a, key);
+    }
+  }
+});
+
+test('non-string ids still follow exact matches and exemptions before conversion', () => {
+  const candidate = { id: 'candidate', slug: 'candidate', title: 'Garden', openingDate: '2025-01-01' };
+  const first = { ...candidate, id: { toString: null }, slug: 'garden-2025' };
+  const next = { ...candidate, id: 'later' };
+  const check = () => checkForDuplicate(candidate, [first, next]);
+  assert.equal(check().existingShow, first);
+  first.priorRuns = ['candidate'];
+  assert.equal(check().existingShow, next);
+  first.priorRuns = [];
+  first.title = 'A Different Show';
+  assert.throws(check, TypeError, 'reaching the id comparison must still reject an unconvertible id');
+  for (const id of [0, false, null]) {
+    first.id = id;
+    assert.match(check().reason, /^ID base match:/);
+  }
+  for (const id of [123, {}, ['another']]) {
+    first.id = id;
+    assert.match(check().reason, /^Slug prefix match:/);
+  }
+  first.id.push('garden');
+  assert.match(check().reason, /^Slug prefix match:/);
+  first.id.shift();
+  assert.match(check().reason, /^ID base match:/);
+});
+
+test('the raw title length breaks colon-segment ties before accents or whitespace are removed', () => {
+  const full = 'Rêve: Nights';
+  const padded = 'Nights'.padEnd(full.length);
+  assert.equal(isColonSegmentVariant(padded, full), true);
+  assert.equal(isColonSegmentVariant(full, padded), false);
+  assert.equal(isColonSegmentVariant(padded + ' ', full), false);
+  assert.equal(isColonSegmentVariant(null, full), false);
+  assert.equal(isColonSegmentVariant(2026, 'Rêve: 2026'), true);
+});
+
+test('subtitle and title-order comparisons follow edits on the same two rows', () => {
+  const a = { id: 'x', title: 'Summer Days: Dream Sequence', slug: 'x', venue: 'Lyceum Theatre' };
+  const b = { id: 'y', title: 'Dream Sequence', slug: 'y', venue: a.venue };
+  const compare = () => checkForDuplicate(b, [a]);
+  assert.match(compare().reason, /colon-segment title/);
+  a.title = 'Été / Jour / Jour';
+  assert.equal(compare().isDuplicate, false);
+  b.title = 'Jour / Ete / Jour';
+  assert.match(compare().reason, /title-order swap/);
+  a.venue = '59E59 Theater A';
+  b.venue = '59E59 Theater C';
+  assert.equal(compare().isDuplicate, false);
+  b.venue = a.venue;
+  assert.match(compare().reason, /title-order swap/);
+  a.title = 'Été / Jour / Nuit';
+  assert.equal(compare().isDuplicate, false);
 });

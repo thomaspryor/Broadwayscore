@@ -450,9 +450,12 @@ const knownDuplicateGroupsFor = memoizeByString((title) => {
 });
 
 function checkKnownDuplicates(newTitleNormalized, existingTitleNormalized) {
+  return checkKnownGroups(knownDuplicateGroupsFor(String(newTitleNormalized || '')), existingTitleNormalized);
+}
+
+function checkKnownGroups(newGroups, existingTitleNormalized) {
   // Both titles belong to the same known duplicate group (first group in
   // KNOWN_DUPLICATES order wins, as before).
-  const newGroups = knownDuplicateGroupsFor(String(newTitleNormalized || ''));
   if (newGroups.length === 0) return { isDuplicate: false, group: null };
   const existingGroups = knownDuplicateGroupsFor(String(existingTitleNormalized || ''));
   for (const key of newGroups) {
@@ -843,10 +846,14 @@ const SUBTITLE_SEPARATOR_RE = /:|\s[–—-]\s/;
 const MUSICAL_SUFFIX_RE = /\s+(?:the\s+)?(?:new\s+)?musical$/i;
 
 function isColonSegmentVariant(titleA, titleB) {
-  const [short, long] = String(titleA || '').length <= String(titleB || '').length
-    ? [titleA, titleB] : [titleB, titleA];
-  const key = colonSegmentKey(String(short || ''));
-  const parts = colonSegmentParts(String(long || ''));
+  return matchColonSegments(colonSegmentParts(String(titleA || '')), colonSegmentParts(String(titleB || '')));
+}
+
+// Choose by the original length, not the normalized key. Keep the first
+// argument as the short title on ties, including in the pairwise scan.
+function matchColonSegments(a, b) {
+  const key = a.rawLength <= b.rawLength ? a.whole : b.whole;
+  const parts = a.rawLength <= b.rawLength ? b : a;
   if (key.length < 4 || key === parts.whole) return false;
   if (parts.head !== null && (key === parts.head || key === parts.tail)) return true;
   return parts.unsuffixed !== null && key === parts.unsuffixed;
@@ -855,6 +862,7 @@ function isColonSegmentVariant(titleA, titleB) {
 const colonSegmentParts = memoizeByString((longStr) => {
   const m = longStr.match(SUBTITLE_SEPARATOR_RE);
   return {
+    rawLength: longStr.length,
     whole: colonSegmentKey(longStr),
     head: m ? colonSegmentKey(longStr.slice(0, m.index)) : null,
     tail: m ? colonSegmentKey(longStr.slice(m.index + m[0].length)) : null,
@@ -970,6 +978,9 @@ function isCrossMarket(newShow, existing) {
 function isCrossLinked(a, b) {
   if (!a || !b) return false;
   if (isDeclaredTransferPair(a, b)) return true;
+  // A transfer may stand alone. Only trim IDs for the remaining two kinds
+  // of link when there's actually a list to inspect, in either direction.
+  if (!a.priorRuns && !b.priorRuns && !a.distinctFrom && !b.distinctFrom) return false;
   const idOf = (s) => (typeof s.id === 'string' && s.id.trim()) ? s.id.trim() : null;
   const namesPriorRun = (show, id) => {
     if (!id) return false;
@@ -1036,18 +1047,27 @@ function sameHouseVenue(a, b) {
 }
 
 // Per-row derived strings for the pair loop (BRO-7144). Keyed by the row object
-// and stamped with the inputs they came from, so an in-place title/venue edit
+// and stamped with their inputs, so an in-place title, venue, id or slug edit
 // (the add-show flow mutates rows) recomputes instead of serving stale values.
 const showProfiles = new WeakMap();
 function showProfile(show) {
   const cached = showProfiles.get(show);
-  if (cached && cached.title === show.title && cached.rawVenue === show.venue) return cached;
+  const idSource = show.id || show.slug;
+  if (cached && cached.title === show.title && cached.rawVenue === show.venue &&
+      cached.idSource === idSource) return cached;
   const prof = {
     title: show.title,
     rawVenue: show.venue,
     titleLower: show.title.toLowerCase().trim(),
     titleNormalized: normalizeTitle(show.title),
     venueLower: show.venue?.toLowerCase().trim(),
+    idSource,
+    // Convert unusual IDs only at Check 3. An earlier exact match or
+    // production link may exempt a row whose ID can't be stringified.
+    idBase: typeof idSource === 'string' ? stripIdSuffix(idSource) : null,
+    segments: colonSegmentParts(show.title),
+    hasColon: show.title.includes(':'),
+    hasSeparator: TITLE_SEGMENT_SEPARATOR_RE.test(show.title),
   };
   showProfiles.set(show, prof);
   return prof;
@@ -1058,10 +1078,15 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
   const newTitleLower = newShow.title.toLowerCase().trim();
   const newTitleNormalized = normalizeTitle(newShow.title);
   const newVenue = newShow.venue?.toLowerCase().trim();
-  // Hoisted out of the per-pair loop (BRO-7144): the scan compares each row to
-  // every earlier row, so these two values were recomputed ~18M times.
+  // BRO-7144, BRO-9972: derive candidate keys once per call. The full check
+  // still visits earlier rows in order and reads their live production links.
   const newPool = getMarketPool(newShow.category);
   const newIsOpera = newShow.type === 'opera';
+  const newIdBase = stripIdSuffix(newSlug);
+  const newGroups = knownDuplicateGroupsFor(newTitleNormalized);
+  const newSegments = colonSegmentParts(newShow.title);
+  const hasColon = newShow.title.includes(':');
+  const hasSeparator = TITLE_SEGMENT_SEPARATOR_RE.test(newShow.title);
 
   for (const existing of existingShows) {
     // Skip cross-market pairs (e.g., Broadway vs West End) — same title is expected
@@ -1113,8 +1138,7 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
     // Check 3: ID-based match (slug portion without year and market suffix).
     // stripIdSuffix is market-slug.js's shared rule (S5-T3) — the private
     // regex that lived here missed `-off-west-end-2026`.
-    const newIdBase = stripIdSuffix(newSlug);
-    const existingIdBase = stripIdSuffix(existing.id || existing.slug);
+    const existingIdBase = prof.idBase ?? stripIdSuffix(existing.id || existing.slug);
     if (newIdBase === existingIdBase) {
       if (isMultiProduction(newShow, existing)) continue;
       return {
@@ -1125,7 +1149,7 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
     }
 
     // Check 4: Known duplicate patterns (handles short titles like "SIX")
-    const knownCheck = checkKnownDuplicates(newTitleNormalized, existingTitleNormalized);
+    const knownCheck = checkKnownGroups(newGroups, existingTitleNormalized);
     if (knownCheck.isDuplicate) {
       if (isMultiProduction(newShow, existing)) continue;
       return {
@@ -1167,7 +1191,7 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
     // the same venue is a typo, not another production. Keep the subtitle exact
     // and the date mandatory so different installments are not collapsed.
     if (creditTypoGuard && newShow.previewsStartDate && newShow.previewsStartDate === existing.previewsStartDate &&
-        newShow.title.includes(':') && existing.title.includes(':') && sameHouseVenue(newShow, existing)) {
+        hasColon && prof.hasColon && sameHouseVenue(newShow, existing)) {
       const newParts = newShow.title.split(':');
       const existingParts = existing.title.split(':');
       const tail = subtitleKey(newParts[1]);
@@ -1182,7 +1206,7 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
 
     // Check 7e: Same venue + same distinctive subtitle behind a different
     // credit list (isSameSubtitleTail; the Il Cimento NYU Skirball dup).
-    if (isSameSubtitleTail(newShow.title, existing.title) && sameHouseVenue(newShow, existing)) {
+    if (hasColon && prof.hasColon && isSameSubtitleTail(newShow.title, existing.title) && sameHouseVenue(newShow, existing)) {
       if (!isMultiProduction(newShow, existing)) {
         return {
           isDuplicate: true,
@@ -1212,7 +1236,7 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
     // colon — "Louis Katz: Conflicted" vs "Conflicted" (TodayTix performer
     // prefix). normalizeTitle() keeps only the pre-colon side ("louis katz"),
     // so Checks 5/7/8 all miss this shape. Exact-segment + venue keeps it tight.
-    if (isColonSegmentVariant(newShow.title, existing.title) && sameHouseVenue(newShow, existing)) {
+    if (matchColonSegments(newSegments, prof.segments) && sameHouseVenue(newShow, existing)) {
       if (!isMultiProduction(newShow, existing)) {
         return {
           isDuplicate: true,
@@ -1225,7 +1249,7 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
     // Check 7c: Same venue + the same double-bill segments in a different
     // order ("The Human Voice / The Seven Deadly Sins" vs "The Seven Deadly
     // Sins / The Human Voice", Charing Cross — S5-T2). See isTitleOrderSwap.
-    if (isTitleOrderSwap(newShow.title, existing.title) && sameHouseVenue(newShow, existing)) {
+    if (hasSeparator && prof.hasSeparator && isTitleOrderSwap(newShow.title, existing.title) && sameHouseVenue(newShow, existing)) {
       if (!isMultiProduction(newShow, existing)) {
         return {
           isDuplicate: true,
