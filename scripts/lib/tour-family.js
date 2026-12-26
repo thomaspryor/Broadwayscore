@@ -332,6 +332,7 @@ function nycTheatreTargets(shows) {
 }
 
 module.exports = {
+  SAME_PRODUCTION_YEARS,
   tourFallbackArt,
   TOUR_PARENT_CATEGORIES,
   AUTO_TOUR_PARENT_CATEGORIES,

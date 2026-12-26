@@ -449,6 +449,7 @@ function pinnedListingConflict(show, matchedId, theater) {
 }
 
 module.exports = {
+  mezzDateMs,
   pinnedListingConflict,
   freshSourceFor,
   normalizeMezzTitle,

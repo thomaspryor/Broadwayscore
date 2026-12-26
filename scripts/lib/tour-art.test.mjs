@@ -159,3 +159,47 @@ test('attemptAction: back off after any real search that leaves a role unfilled,
   // a transient error elsewhere does not block clearing a full success
   assert.equal(attemptAction({ need: ['poster'], written: ['poster'], searched: true, transient: true }), 'clear');
 });
+
+// BRO-10009: a tour created after it closed was never searched for art, while the page audit reported it every day.
+test('the daily run searches every tour the page audit can report as poster-missing', () => {
+  const { artSearchTours } = require('./tour-art.js');
+  const ids = t => artSearchTours([t], { fileExists: () => true }).map(x => x.id);
+  const { checkTourData } = require('./tour-page-audit.js');
+  for (const status of ['upcoming', 'previews', 'open', 'closed']) {
+    for (const images of [undefined, {}, { hero: null, thumbnail: null, poster: null }]) {
+      const tour = { id: 'x-tour-2022', title: 'X', category: 'tour', status, openingDate: '2022-01-21', closingDate: '2022-08-07', images };
+      const reported = checkTourData({ show: tour, today: '2026-12-26' }).some(f => f.code === 'poster-missing');
+      assert.equal(reported, true, `audit reports ${status}`);
+      assert.deepEqual(ids(tour), [tour.id], `search covers ${status}`);
+    }
+  }
+  const closedWithArt = { id: 'x-tour-2022', category: 'tour', status: 'closed', images: { thumbnail: '/images/shows/x-2020/thumbnail.webp' } };
+  assert.deepEqual(ids(closedWithArt), [], 'a closed tour with art is left alone');
+  assert.equal(artSearchTours([closedWithArt], { only: 'x-tour-2022' }).length, 1, '--show ignores status');
+  assert.deepEqual(ids({ ...closedWithArt, category: 'broadway', images: {} }), [], 'tours only');
+});
+
+test('broadwayRunArt: only a dated Broadway run of the title from the 3 years before the launch', () => {
+  const { broadwayRunArt } = require('./tour-art.js');
+  const tour = { id: 'f-tour-2022', title: 'Freestyle Love Supreme', category: 'tour', status: 'closed', openingDate: '2022-01-21', images: { poster: null } };
+  const run = o => ({ name: 'Freestyle Love Supreme', artUrl: 'https://a/x.jpg', theater: 'Booth Theatre', isBroadway: true, openedAt: { iso: '2019-09-13T00:00:00.000Z' }, ...o });
+  const urls = (records, t = tour) => broadwayRunArt(t, records).map(c => c.url);
+  assert.deepEqual(urls([run()]), ['https://a/x.jpg']);
+  assert.deepEqual(urls([run(), run({ artUrl: 'https://a/2021.jpg', openedAt: { iso: '2021-10-19T00:00:00.000Z' } })]), ['https://a/2021.jpg', 'https://a/x.jpg'], 'nearest first');
+  assert.deepEqual(urls([
+    run({ openedAt: { iso: '2005-06-09T00:00:00.000Z' } }), run({ openedAt: { iso: '2024-01-01T00:00:00.000Z' } }), run({ openedAt: null }),
+    run({ isBroadway: false }), run({ name: 'Freestyle' }), run({ artUrl: null }),
+  ]), [], 'older, later, undated, non-Broadway, other title, no art');
+  assert.deepEqual(urls([run()], { ...tour, images: { hero: '/images/shows/f-tour-2022/hero.webp' } }), [], 'never replaces art');
+  assert.deepEqual(urls([run()], { ...tour, status: 'open' }), [], 'a running tour keeps looking for its own art');
+  assert.deepEqual(urls([run()], { ...tour, noParentArtFallback: true }), []);
+  assert.deepEqual(urls([run()], { ...tour, rejectedImageUrls: ['https://a/x.jpg'] }), []);
+  assert.deepEqual(urls([run()], { ...tour, openingDate: null }), []);
+});
+
+test('searchIsConclusive: no stops means wait for a running tour, but not for a closed one', () => {
+  const { searchIsConclusive } = require('./tour-art.js');
+  assert.equal(searchIsConclusive({ status: 'upcoming' }, []), false);
+  assert.equal(searchIsConclusive({ status: 'upcoming' }, [{ city: 'Ames, IA' }]), true);
+  assert.equal(searchIsConclusive({ status: 'closed' }, undefined), true);
+});
