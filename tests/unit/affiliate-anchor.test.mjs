@@ -54,6 +54,9 @@ function renderGuide() {
         getLotteryShowCount: () => GUIDE_SHOWS.length,
         getRushShowCount: () => 0,
       };
+      // Shared modules the page imports (score badge, markets) read data/*.json.
+      // A small stand-in keeps a data commit from changing this test's result.
+      if (/(^|\/)data\/[\w-]+\.json$/.test(id)) return [];
       return originalLoad.call(this, id, ...args);
     };
     Guide = require('../../src/app/guides/cheap-broadway-tickets/page.tsx').default;
