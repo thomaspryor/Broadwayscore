@@ -331,7 +331,7 @@ function main() {
       const result = t.merge.length >= 3
         ? t.merge(ours, remote, readBase(ref, t.file, t.format, { requiresTrueBase: t.merge.requiresTrueBase === true }))
         : t.merge(ours, remote);
-      const after = t.format === 'jsonl'
+      const after = t.serialize ? t.serialize(result.merged) : t.format === 'jsonl'
         ? result.merged.map((e) => JSON.stringify(e)).join('\n') + (result.merged.length ? '\n' : '')
         : JSON.stringify(result.merged, null, 2) + (t.newline ? '\n' : '');
       if (after === before) continue;

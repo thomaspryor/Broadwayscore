@@ -31,7 +31,7 @@ function threeWayMap(ours, remote, base, pick) {
 }
 
 const later = (a, b) => (String(b || '') > String(a || '') ? b : a); // ISO strings
-const earlier = (a, b) => (b && String(b) < String(a) ? b : a);
+const earlier = (a, b) => (b && (!a || String(b) < String(a)) ? b : a);
 
 /** Keyed map under `field` (null = the whole document). */
 function keyedMerge(field, pick) {
@@ -61,7 +61,9 @@ const mergeVerifyAllScoredState = keyedMerge('shows', (o, r) => {
 const mergeScorePublicSince = keyedMerge(null, earlier);
 const mergePruneCandidates = keyedMerge('candidates', earlier);
 
-// data/audit/orphan-unscored-<show>.json: one detection snapshot per show.
+// data/audit/orphan-unscored-<show>.json: one detection snapshot per show. If
+// the other run cleared a marker we rewrote, ours is written back on purpose:
+// the broadcast gate stays blocked until the next verify run clears it again.
 const mergeOrphanMarker = newestBy('detectedAt');
 // Whole-file regenerations: the newer one wins.
 const mergeGeneratedAt = newestBy('generatedAt');
@@ -104,10 +106,17 @@ function mergeRotatingLog(local, remote, base) {
   if (!text(remote).trim() || !text(local).trim()) {
     return { merged: text(local).trim() ? local : text(remote), stats: { added: 0, removed: 0 } };
   }
-  const mine = new Set(lines(local));
-  const removed = new Set(lines(base).filter((l) => !mine.has(l)));
+  // Counted per occurrence: rotating away one copy of a line must not also
+  // remove an identical one the other side appended later.
+  const gone = new Map();
+  for (const l of lines(base)) gone.set(l, (gone.get(l) || 0) + 1);
+  for (const l of lines(local)) if (gone.get(l)) gone.set(l, gone.get(l) - 1);
   const theirs = lines(remote);
-  const kept = theirs.filter((l) => !removed.has(l));
+  const kept = theirs.filter((l) => {
+    if (!gone.get(l)) return true;
+    gone.set(l, gone.get(l) - 1);
+    return false;
+  });
   const added = appendedSince(local, theirs, base);
   return { merged: joined(kept.concat(added)), stats: { added: added.length, removed: theirs.length - kept.length } };
 }

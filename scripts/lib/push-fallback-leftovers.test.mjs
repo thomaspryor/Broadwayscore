@@ -49,6 +49,7 @@ test('stage-latency: our rotation stays, their appends stay', () => {
   const r = m.mergeRotatingLog(lines('old2', 'mine'), lines('old1', 'old2', 'theirs'), lines('old1', 'old2'));
   assert.equal(r.merged, lines('old2', 'theirs', 'mine'));
   assert.equal(m.mergeRotatingLog('', lines('a'), lines('a')).merged, lines('a'));
+  assert.equal(m.mergeRotatingLog(lines('b'), lines('a', 'b', 'a'), lines('a', 'b')).merged, lines('b', 'a'));
 });
 
 test('last-success: the newer date wins', () => {
@@ -80,6 +81,7 @@ test('verify-all-scored state: cooldown never rolls back, an update beats a prun
 
 test('first-seen maps keep the earlier stamp', () => {
   assert.deepEqual(m.mergeScorePublicSince({ a: '2', b: '1' }, { a: '1', c: '3' }, {}).merged, { a: '1', c: '3', b: '1' });
+  assert.deepEqual(m.mergeScorePublicSince({ a: '' }, { a: '1' }, {}).merged, { a: '1' });
 });
 
 test('daily totals: untouched days take theirs, our rewritten day wins, no day lost', () => {
