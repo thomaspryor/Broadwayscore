@@ -15,10 +15,10 @@ test('BRO-9527 ResizeObserver guards inside effects are fix-only', () => {
   }
 });
 
-test('typeof comparisons support reversed operands and parentheses', () => {
+test('other typeof comparisons are not exempt', () => {
   const oldSource = component('useEffect(() => { run(); }, [])');
   for (const condition of ["'undefined' !== (typeof window)", "(typeof window) == ('object')", "typeof window != `undefined`"]) {
-    assert.equal(classify(oldSource, component(`useEffect(() => { if (${condition}) run(); }, [])`)).design, false, condition);
+    assert.equal(classify(oldSource, component(`useEffect(() => { if (${condition}) run(); }, [])`)).design, true, condition);
   }
 });
 

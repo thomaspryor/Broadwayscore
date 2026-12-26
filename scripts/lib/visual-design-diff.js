@@ -212,13 +212,17 @@ function skeleton(ts, sf, env = process.env) {
   // href/to on a plain <a> or next/link's Link only (a custom component may derive an active class from href).
   const safeHrefAttr = (a) => /^(href|to)$/.test(a.name.getText(sf)) && (() => { const t = a.parent.parent.tagName.getText(sf); return t === 'a' || linkNames.has(t); })();
   const strip = (e) => { while (e && ts.isParenthesizedExpression(e)) e = e.expression; return e; };
-  // A typeof comparison's literal is a type name, not visible copy. Limit this to quiet code;
-  // state calls, DOM writes and JSX still record their enclosing expressions in full.
-  const typeofComparisonLiteral = (n) => {
-    const operand = upParens(n), p = operand.parent;
-    return !!(p && ts.isBinaryExpression(p)
-      && [K.EqualsEqualsToken, K.EqualsEqualsEqualsToken, K.ExclamationEqualsToken, K.ExclamationEqualsEqualsToken].includes(p.operatorToken.kind)
-      && ts.isTypeOfExpression(strip(p.left === operand ? p.right : p.left)));
+  // BRO-9620: the 'undefined' in exactly `typeof X === 'undefined' ? null : new X(...)` is a crash guard, not copy. Nothing
+  // wider: quiet code records no conditions, so any other exempted literal can hide a change in what shows.
+  const crashGuardLiteral = (n) => {
+    const cmp = n.parent;
+    if (n.text !== 'undefined' || !cmp || !ts.isBinaryExpression(cmp) || cmp.right !== n
+      || cmp.operatorToken.kind !== K.EqualsEqualsEqualsToken || !ts.isTypeOfExpression(cmp.left) || !ts.isIdentifier(cmp.left.expression)) return false;
+    const c = cmp.parent;
+    if (!c || !ts.isConditionalExpression(c) || c.condition !== cmp) return false;
+    const off = c.whenTrue, on = c.whenFalse;
+    return (off.kind === K.NullKeyword || (ts.isIdentifier(off) && off.text === 'undefined'))
+      && ts.isNewExpression(on) && ts.isIdentifier(on.expression) && on.expression.text === cmp.left.expression.text;
   };
   // Joined literal text of a string/template/`+` chain, `${}` for an interpolation; null when a piece is not a literal.
   const flatText = (e0) => { const e = strip(e0); if (!e) return null; if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) return e.text; if (ts.isTemplateExpression(e)) return e.head.text + e.templateSpans.map((sp) => '${}' + sp.literal.text).join(''); if (ts.isBinaryExpression(e) && e.operatorToken.kind === K.PlusToken) { const l = flatText(e.left), r = flatText(e.right); return l === null || r === null ? null : l + r; } return '${}'; };
@@ -407,7 +411,7 @@ function skeleton(ts, sf, env = process.env) {
       if (ts.isExpressionStatement(n) && DOM_WRITE.test(domText(n.getText(sf)))) { out.push(`dom ${norm(n.getText(sf))}`); return; }
       if (ts.isCallExpression(n) && STATE_CALL.test(n.expression.getText(sf))) { out.push(`call ${norm(n.getText(sf))}`); return; }
       // BRO-8177: a string inside a URL builder, or one that lands in a URL/log/analytics position, draws nothing.
-      const silent = (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && typeofComparisonLiteral(n)
+      const silent = (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && crashGuardLiteral(n)
         || logicOn && (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n) || ts.isTemplateExpression(n)) && (urlQuiet > 0 || urlishString(n));
       if (silent) { /* not recorded; the template's ${} expressions are still visited below */ }
       else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) out.push(`"${norm(n.text)}"`);
