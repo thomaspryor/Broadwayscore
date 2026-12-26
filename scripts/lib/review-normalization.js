@@ -28,6 +28,7 @@
 const fs = require('fs');
 const path = require('path');
 const { decodeHtmlEntities } = require('./text-cleaning');
+const { EXCERPT_FIELDS } = require('./excerpt-fields');
 const { buildShowTitleVariants, textMentionsShowTitle } = require('./show-title-variants');
 const SHOW_MENTION_SWAP_MIN_CHARS = 600;
 const { isUrlProvenanceWrongProduction } = require('./wrongproduction-provenance');
@@ -1154,10 +1155,7 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   // `existing`, so a fresh incoming excerpt still lands when the URL-change
   // invariant above just cleared a stale old-URL excerpt (identical behavior
   // to checking `existing` on every other path).
-  // BRO-7505: stamp the addition, so a file changed after the rebuild's scan reads as lag and not as a wiring gap.
-  if (['dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'nycTheatreExcerpt'].some((f) => incoming[f] && !merged[f])) {
-    merged.excerptAddedAt = new Date().toISOString();
-  }
+  const excerptsBefore = EXCERPT_FIELDS.filter((f) => merged[f]).length;
   if (incoming.dtliExcerpt && !merged.dtliExcerpt) {
     merged.dtliExcerpt = decodeHtmlEntities(incoming.dtliExcerpt);
   }
@@ -1170,6 +1168,8 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   if (incoming.nycTheatreExcerpt && !merged.nycTheatreExcerpt) {
     merged.nycTheatreExcerpt = decodeHtmlEntities(incoming.nycTheatreExcerpt);
   }
+  // BRO-7505: stamp the addition, so a file changed after the rebuild's scan reads as lag and not as a wiring gap.
+  if (EXCERPT_FIELDS.filter((f) => merged[f]).length > excerptsBefore) merged.excerptAddedAt = new Date().toISOString();
 
   // Keep thumb data
   if (incoming.dtliThumb && !existing.dtliThumb) {
