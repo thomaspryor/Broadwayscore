@@ -65904,13 +65904,13 @@
       "title": "Test red on main: no truncated critic name is left unmapped in reviews.json [testCodeFailure]",
       "firstSeen": "2026-12-26T12:52:33.097Z",
       "incidentOpenedAt": "2026-12-26T12:52:33.097Z",
-      "lastSeen": "2026-12-26T13:56:32.074Z",
+      "lastSeen": "2026-12-26T14:11:20.377Z",
       "lastNotifiedAt": "2026-12-26T12:52:33.097Z",
       "lastSurfacedAt": "2026-12-26T12:52:33.097Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "live-data-test:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json": {
       "status": "open",
@@ -65922,6 +65922,32 @@
       "lastSeen": "2026-12-26T13:38:38.029Z",
       "lastNotifiedAt": "2026-12-26T13:38:38.029Z",
       "lastSurfacedAt": "2026-12-26T13:38:38.029Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
+      "firstSeen": "2026-12-26T14:11:20.321Z",
+      "incidentOpenedAt": "2026-12-26T14:11:20.321Z",
+      "lastSeen": "2026-12-26T14:11:20.321Z",
+      "lastNotifiedAt": "2026-12-26T14:11:20.321Z",
+      "lastSurfacedAt": "2026-12-26T14:11:20.321Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: Unknown-critic backlog ceiling",
+      "firstSeen": "2026-12-26T14:11:20.350Z",
+      "incidentOpenedAt": "2026-12-26T14:11:20.350Z",
+      "lastSeen": "2026-12-26T14:11:20.350Z",
+      "lastNotifiedAt": "2026-12-26T14:11:20.350Z",
+      "lastSurfacedAt": "2026-12-26T14:11:20.350Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
