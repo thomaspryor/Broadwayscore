@@ -211,8 +211,19 @@ test('BRO-7505: a file stamped just before the scan is push lag, an older one is
 // Rewriting an existing file is invisible to the check above unless the writer stamps it.
 test('BRO-7505: both roundup merges in gather-reviews stamp the file they rewrite', () => {
   const src = fs.readFileSync(new URL('../../scripts/gather-reviews.js', import.meta.url), 'utf8');
-  assert.match(src, /data\.bwwExcerpt = [^\n]+\n\s*data\.roundupExcerptAddedAt = new Date/);
-  assert.match(src, /data\.lboRoundupExcerpt = [^\n]+\n\s*data\.roundupExcerptAddedAt = new Date/);
+  assert.match(src, /data\.bwwExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
+  assert.match(src, /data\.lboRoundupExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
+  // A duplicate folded into another file must carry the stamp along with the excerpt.
+  assert.equal(require('../../scripts/lib/merge-review-fields.js').isTransferableField('excerptAddedAt'), true);
+});
+
+test('BRO-7505: mergeReviews stamps a file only when it adds an excerpt', () => {
+  const { mergeReviews } = require('../../scripts/lib/review-normalization.js');
+  const existing = { outletId: 'nytimes', criticName: 'A B', url: 'https://example.com/a', firstSeenAt: '2026-01-01T00:00:00Z' };
+  for (const f of ['dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'nycTheatreExcerpt']) {
+    assert.ok(Date.parse(mergeReviews({ ...existing }, { [f]: 'A fresh excerpt.' }).excerptAddedAt) > 0, f);
+    assert.equal(mergeReviews({ ...existing, [f]: 'Old.' }, { [f]: 'A fresh excerpt.' }).excerptAddedAt, undefined, `${f}: nothing added`);
+  }
 });
 
 // BRO-7127: garbageFullText quarantined as another show's article is never recovered into fullText.

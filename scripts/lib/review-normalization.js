@@ -1154,6 +1154,10 @@ function mergeReviews(existing, incoming, options = {}, context = {}) {
   // `existing`, so a fresh incoming excerpt still lands when the URL-change
   // invariant above just cleared a stale old-URL excerpt (identical behavior
   // to checking `existing` on every other path).
+  // BRO-7505: stamp the addition, so a file changed after the rebuild's scan reads as lag and not as a wiring gap.
+  if (['dtliExcerpt', 'bwwExcerpt', 'showScoreExcerpt', 'nycTheatreExcerpt'].some((f) => incoming[f] && !merged[f])) {
+    merged.excerptAddedAt = new Date().toISOString();
+  }
   if (incoming.dtliExcerpt && !merged.dtliExcerpt) {
     merged.dtliExcerpt = decodeHtmlEntities(incoming.dtliExcerpt);
   }
