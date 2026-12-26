@@ -1,19 +1,37 @@
 {
-  "updatedAt": "2026-12-26T20:46:37.389Z",
-  "processed": 66,
-  "failed": 14,
-  "successRate": "82.5%",
+  "updatedAt": "2026-12-26T21:28:26.452Z",
+  "processed": 76,
+  "failed": 12,
+  "successRate": "86.4%",
   "tierBreakdown": {
-    "playwright": 36,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 55,
+    "amp": 1,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 2,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 3,
-    "archiveToday": 9,
-    "archive": 20
+    "brightdata": 2,
+    "archiveToday": 3,
+    "archive": 15
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 2,
+  "recentActivity": [
+    {
+      "t": "2026-12-26T21:01:02.205Z",
+      "event": "bb-session",
+      "session": "d72b79c2",
+      "url": "https://bachtrack.com/find-reviews/performer=charles-jude"
+    },
+    {
+      "t": "2026-12-26T21:05:58.490Z",
+      "event": "bb-session",
+      "session": "0f7cdf1a",
+      "url": "https://www.nytimes.com/2019/05/09/theater/all-my-sons-old-vic-three-sisters-alm"
+    },
+    {
+      "t": "2026-12-26T21:05:59.043Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
