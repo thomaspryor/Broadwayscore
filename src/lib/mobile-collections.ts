@@ -23,6 +23,8 @@ import { getAllGuideSlugs, interpolateTemplate, parseGuideSlug } from '@/config/
 import type { BrowsePageConfig } from '@/config/browse-pages';
 import { displaysCriticScore } from './critic-score-display';
 import { formatShowDate } from './date-utils';
+import { opensNote, rowNote } from './mobile-collection-notes';
+export { opensNote };
 import { formatClosingLabel } from './closing-label';
 import { sortTicketLinks } from './ticket-utils';
 import { isLondonMarket } from './venue-classification';
@@ -101,16 +103,7 @@ export function collectionRowScore(show: RowShow): number | null {
 export const ROWS_WITH_IMAGE = 100;
 
 export function collectionRow(show: RowShow, note: string | null, imagePath?: (p: string) => string, index = 0): CollectionRow {
-  return [show.id, show.title, index < ROWS_WITH_IMAGE ? feedShowImage(show, imagePath) : null, collectionRowScore(show), note || null];
-}
-
-/** The compact browse card's date line for a show not yet open ("Opens …", "Previews …"). */
-export function opensNote(show: RowShow): string | null {
-  const preOpen = show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced';
-  if (!preOpen) return null;
-  if (show.openingDate) return `Opens ${formatShowDate(show.openingDate)}`;
-  if (show.previewsStartDate) return `Previews ${formatShowDate(show.previewsStartDate)}`;
-  return show.status === 'announced' ? 'Announced, dates TBA' : null;
+  return [show.id, show.title, index < ROWS_WITH_IMAGE ? feedShowImage(show, imagePath) : null, collectionRowScore(show), rowNote(show, note)];
 }
 
 /** The closing line the browse card and guide row print for an open show with a closing date. */
