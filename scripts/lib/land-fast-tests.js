@@ -82,6 +82,7 @@ const INVARIANT_TESTS = [
   'tests/unit/codex-parity.test.mjs', // 2s; refused 5 lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'tests/unit/count-plurals.test.mjs',
   'tests/unit/gemini-thinking-budget-guard.test.mjs',
+  'tests/unit/guidance-refs.test.mjs', // 0.14s, refused BRO-9948 after 28 min (run 51885430634)
   'tests/unit/morning-digest-quiet.test.mjs',
   'tests/unit/opening-night-lane-flaggers.test.mjs', // refused 2+ lands in the 7 days to 2026-11-27 (BRO-7150 refresh)
   'tests/unit/sanitize-venue-guard.test.mjs',

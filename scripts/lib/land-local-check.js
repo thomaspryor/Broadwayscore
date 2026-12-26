@@ -25,6 +25,8 @@
  *   Default unit gates run related tests and repo-wide invariants; land.yml runs the full suite.
  *   --all    every gauntlet gate and the full unit suite (may exceed the local budget)
  *   The CLI has a 25 minute total budget, including mutex wait and base comparison.
+ *   On first contention, try the optional source scans once (BRO-9957). To run them
+ *   before committing: node scripts/lib/land-early-checks.js. No release authority.
  *   --max-wait-minutes  give up waiting for the mutex after N min (default 20): exit 4 with a
  *            warning, so a worker is never stranded behind another check
  * Exit: 0 no new failures | 1 new failures (printed) | 2 usage | 3 not ready (tracked
@@ -299,6 +301,29 @@ function findMergeBase(head, { cwd = ROOT, rounds = null, timeoutMs = DEEPEN_TIM
 }
 
 class MutexTimeout extends Error {}
+
+// The same wall clock pays for both the wait and any diagnostics. Never
+// restart the timer or suppress the locked run, even after a failed scan.
+function makeWaiter(started, maxWaitMs, scan) {
+  let attempted = false;
+  return () => {
+    const remaining = maxWaitMs - (Date.now() - started);
+    if (remaining < 0) throw new MutexTimeout();
+    if (attempted) return;
+    attempted = true;
+    console.log('land-local-check: another land check holds the container mutex; waiting');
+    try {
+      const { runEarlyChecks, EARLY_BUDGET_MS } = require('./land-early-checks');
+      // Leave room for withFileMutex's normal 15 s between polls.
+      if (remaining < EARLY_BUDGET_MS + 15_000) {
+        console.log('land-local-check: too little wait time left for advisory scans');
+        return;
+      }
+      (scan || runEarlyChecks)();
+    } catch { console.log('land-local-check: advisory scans inconclusive'); }
+    if (Date.now() - started > maxWaitMs) throw new MutexTimeout();
+  };
+}
 
 // The gauntlet already persists stdout and stderr per gate. Surface diagnostics
 // before the potentially long base comparison, reusing the verdict's parsers.
@@ -663,6 +688,7 @@ function main(argv = process.argv.slice(2)) {
   const env = { LAND_LIVE_DATA_LANE_ARMED: '1', ...process.env, GAUNTLET_PARALLEL: '1', LAND_BASE: base };
   const t0 = Date.now();
   let waited = false;
+  const wait = makeWaiter(t0, opts.maxWaitMs);
   try {
     return R.withFileMutex(R.CONTAINER_LAND_MUTEX, () => {
       if (waited) console.log(`land-local-check: got the land-check mutex after ${Math.round((Date.now() - t0) / 60_000)} min`);
@@ -760,9 +786,8 @@ function main(argv = process.argv.slice(2)) {
     }, {
       pollMs: 15_000,
       onWait: () => {
-        if (!waited) console.log('land-local-check: another land check holds the container mutex; waiting');
         waited = true;
-        if (Date.now() - t0 > opts.maxWaitMs) throw new MutexTimeout();
+        wait();
       },
     });
   } catch (e) {
@@ -774,6 +799,8 @@ function main(argv = process.argv.slice(2)) {
 
 module.exports = { localGateEnv, prepareLocalScope, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
 
+module.exports.makeWaiter = makeWaiter;
+module.exports.MutexTimeout = MutexTimeout;
 if (require.main === module) {
   const argv = process.argv.slice(2);
   if (argv[0] === '--budget-worker') {

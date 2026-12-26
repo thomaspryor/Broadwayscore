@@ -36,6 +36,10 @@ verifies those files only. Neither probe verifies a hosted client's active hooks
 Edit skills in `.claude/`, then run `node scripts/codex/sync-skills.js` to update `.agents/skills`.
 
 ## Project checks
+- For public code reviews with `get-ai-feedback.yml`, use `source_only=true` with an eligible
+  tracked file on main. Leave it off for docs or data. Keep requests free of private content.
+- For early feedback run `node scripts/lib/land-early-checks.js`. It also runs once if the local
+  queue is busy. Exit 2 means busy or inconclusive. Always run all required checks.
 - For `data/*.json`, data-core, engine, scoring or any data reader/writer, first run
   `npm run data:check`. Stop and report missing core data. Skip this for data-independent work.
 - Scraping workflows need both `BRIGHTDATA_TOKEN` and `SCRAPINGBEE_API_KEY` with `fetchPage()`.

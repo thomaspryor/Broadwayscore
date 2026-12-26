@@ -286,6 +286,10 @@ function blankStringsAndComments(src) {
  */
 function scanVenueWrites(source) {
   if (source.includes(FILE_EXEMPTION)) return [];
+  // Both case-sensitive patterns require the literal key. Blanking only
+  // replaces characters with spaces, and the tokenizer fallback uses the
+  // original text. Revisit this condition if either matcher changes.
+  if (!source.includes('venue')) return [];
 
   // scanSrc: strings+comments blanked — for finding real call sites, so a
   // string/comment merely containing the text "venue:" can't match.

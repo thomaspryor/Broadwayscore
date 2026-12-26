@@ -11,6 +11,31 @@ const require = createRequire(import.meta.url);
 const { scanVenueWrites, findUnguardedVenueWrites, isHardcodedStringRhs, isGuardCallDefeatedByFallback, isNullLiteralRhs } = require('./lib/venue-write-guard-detector.js');
 const { computeNewFindings, siteKey } = require('./audit-venue-write-guard.js');
 
+test('skip parsing only when the literal venue key is absent or the file is exempt', t => {
+  const acorn = require('acorn');
+  const tokenizer = t.mock.method(acorn, 'tokenizer');
+  for (const source of ['const foo = 1;', 'x.Venue = raw', 'x.VENUE = raw', 'obj["ven" + "ue"] = x',
+    '/* venue-write-guard-ok */ x.venue = raw', "const broken = '"]) {
+    assert.deepEqual(scanVenueWrites(source), []);
+  }
+  assert.equal(tokenizer.mock.callCount(), 0);
+  for (const source of ['// venue: x', '/* venue: raw */', '"a venue: raw"', 'avenue: raw', 'venue_: raw']) {
+    const calls = tokenizer.mock.callCount();
+    assert.deepEqual(scanVenueWrites(source), []);
+    assert.ok(tokenizer.mock.callCount() > calls, source);
+  }
+});
+
+test('fallback scanning still finds raw writes if tokenization fails', t => {
+  const acorn = require('acorn');
+  t.mock.method(acorn, 'tokenizer', () => { throw new Error('fixture'); });
+  for (const source of ['({venue: raw})', '({"venue": raw})', "x['venue'] ??= raw", 'x.venue ||= raw',
+    'x.venue = sanitizeVenueForWrite(v) || raw', 'x.venue = raw; /*']) {
+    assert.equal(findUnguardedVenueWrites(source).length, 1, source);
+  }
+  assert.deepEqual(findUnguardedVenueWrites('x.venue = sanitizeVenueForWrite(v)'), []);
+});
+
 // --- acceptance criteria: guarded passes, unguarded fails ---
 
 test('a guarded venue: sanitizeVenueForWrite(x) write passes (no unguarded findings)', () => {
