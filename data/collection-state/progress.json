@@ -1,56 +1,76 @@
 {
   "processed": [
-    "the-last-five-years-off-west-end-2020/aviewfromrowjay--unknown.json",
-    "the-last-five-years-off-west-end-2020/fringereview--unknown.json",
-    "the-last-five-years-off-west-end-2020/independent--unknown.json",
-    "the-last-five-years-off-west-end-2020/london-theatre--unknown.json",
-    "the-last-five-years-off-west-end-2020/londongrip--unknown.json",
-    "the-last-five-years-off-west-end-2020/thestage--unknown.json"
+    "horse-play-off-west-end-2022/guardian--ryan-gilbey.json",
+    "horse-play-off-west-end-2022/broadwayworld--unknown.json",
+    "horse-play-off-west-end-2022/jacktheladmag--unknown.json",
+    "horse-play-off-west-end-2022/theatre-weekly--greg-stewart.json",
+    "horse-play-off-west-end-2022/thestage--paul-vale.json",
+    "horse-play-off-west-end-2022/whatsonstage--alun-hood.json",
+    "ride-off-west-end-2022/guardian--unknown.json",
+    "ride-off-west-end-2022/musical-theatre-review--unknown.json",
+    "ride-off-west-end-2022/thereviewshub--unknown.json",
+    "ride-off-west-end-2022/express-uk--unknown.json",
+    "ride-off-west-end-2022/ign--unknown.json",
+    "ride-off-west-end-2022/musicaltheatremusings--unknown.json",
+    "ride-off-west-end-2022/musicomh--unknown.json",
+    "ride-off-west-end-2022/thestage--paul-vale.json"
   ],
   "failed": [
-    "the-last-five-years-off-west-end-2020/nytg--unknown.json",
-    "the-last-five-years-off-west-end-2020/nytimes--jesse-green.json",
-    "the-last-five-years-off-west-end-2020/a-younger-theatre--unknown.json",
-    "the-last-five-years-off-west-end-2020/gay-times--unknown.json"
+    "ride-off-west-end-2022/nytimes--unknown.json",
+    "ride-off-west-end-2022/nub-news--unknown.json",
+    "ride-off-west-end-2022/gay-times--unknown.json",
+    "ride-off-west-end-2022/metro-uk--unknown.json"
   ],
   "skipped": [],
   "tierBreakdown": {
     "playwright": [
-      "the-last-five-years-off-west-end-2020/aviewfromrowjay--unknown.json",
-      "the-last-five-years-off-west-end-2020/fringereview--unknown.json",
-      "the-last-five-years-off-west-end-2020/london-theatre--unknown.json",
-      "the-last-five-years-off-west-end-2020/londongrip--unknown.json",
-      "the-last-five-years-off-west-end-2020/thestage--unknown.json"
+      "horse-play-off-west-end-2022/jacktheladmag--unknown.json",
+      "horse-play-off-west-end-2022/thestage--paul-vale.json",
+      "horse-play-off-west-end-2022/whatsonstage--alun-hood.json",
+      "ride-off-west-end-2022/ign--unknown.json",
+      "ride-off-west-end-2022/musicaltheatremusings--unknown.json",
+      "ride-off-west-end-2022/musicomh--unknown.json",
+      "ride-off-west-end-2022/thestage--paul-vale.json"
     ],
     "amp": [],
     "browserbase": [
-      "data/review-texts/the-last-five-years-off-west-end-2020/nytimes--jesse-green.json"
+      "data/review-texts/ride-off-west-end-2022/express-uk--unknown.json",
+      "ride-off-west-end-2022/express-uk--unknown.json"
     ],
     "directCookies": [],
     "scrapingdog": [],
     "scrapingbee": [],
-    "brightdata": [],
+    "brightdata": [
+      "horse-play-off-west-end-2022/theatre-weekly--greg-stewart.json",
+      "ride-off-west-end-2022/thereviewshub--unknown.json"
+    ],
     "archiveToday": [
-      "data/review-texts/the-last-five-years-off-west-end-2020/a-younger-theatre--unknown.json",
-      "data/review-texts/the-last-five-years-off-west-end-2020/gay-times--unknown.json"
+      "data/review-texts/ride-off-west-end-2022/gay-times--unknown.json"
     ],
     "archive": [
-      "the-last-five-years-off-west-end-2020/independent--unknown.json"
+      "horse-play-off-west-end-2022/broadwayworld--unknown.json",
+      "ride-off-west-end-2022/musical-theatre-review--unknown.json"
     ]
   },
-  "startTime": "2026-12-26T09:53:55.988Z",
-  "lastProcessed": "the-last-five-years-off-west-end-2020/thestage--unknown.json",
+  "startTime": "2026-12-26T10:39:24.555Z",
+  "lastProcessed": "ride-off-west-end-2022/thestage--paul-vale.json",
   "log": [
     {
-      "t": "2026-12-26T09:54:28.417Z",
+      "t": "2026-12-26T10:41:45.690Z",
       "event": "bb-session",
-      "session": "1fc9de83",
-      "url": "https://www.nytimes.com/theater/review-the-last-five-years-jason-michael-webb"
+      "session": "11f09d1e",
+      "url": "https://www.nytimes.com/2022/09/01/movies/burial-review-corpse-ride.html"
     },
     {
-      "t": "2026-12-26T09:54:29.343Z",
+      "t": "2026-12-26T10:41:46.003Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-26T10:44:35.933Z",
+      "event": "bb-session",
+      "session": "2a21a53b",
+      "url": "https://www.express.co.uk/entertainment/theatre/1666612/ride-cycle-around-the-wo"
     }
   ]
 }

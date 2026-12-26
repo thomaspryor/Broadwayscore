@@ -1,31 +1,37 @@
 {
-  "updatedAt": "2026-12-26T09:57:33.863Z",
-  "processed": 6,
+  "updatedAt": "2026-12-26T10:47:54.763Z",
+  "processed": 14,
   "failed": 4,
-  "successRate": "60.0%",
+  "successRate": "77.8%",
   "tierBreakdown": {
-    "playwright": 5,
+    "playwright": 7,
     "amp": 0,
-    "browserbase": 1,
+    "browserbase": 2,
     "directCookies": 0,
     "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 2,
-    "archive": 1
+    "brightdata": 2,
+    "archiveToday": 1,
+    "archive": 2
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 2,
   "recentActivity": [
     {
-      "t": "2026-12-26T09:54:28.417Z",
+      "t": "2026-12-26T10:41:45.690Z",
       "event": "bb-session",
-      "session": "1fc9de83",
-      "url": "https://www.nytimes.com/theater/review-the-last-five-years-jason-michael-webb"
+      "session": "11f09d1e",
+      "url": "https://www.nytimes.com/2022/09/01/movies/burial-review-corpse-ride.html"
     },
     {
-      "t": "2026-12-26T09:54:29.343Z",
+      "t": "2026-12-26T10:41:46.003Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-26T10:44:35.933Z",
+      "event": "bb-session",
+      "session": "2a21a53b",
+      "url": "https://www.express.co.uk/entertainment/theatre/1666612/ride-cycle-around-the-wo"
     }
   ]
 }
