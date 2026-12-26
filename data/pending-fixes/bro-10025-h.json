@@ -1,0 +1,28 @@
+{
+  "issueNumber": "bro-10025-h",
+  "planId": "0728be3d-fc4f-403c-9ce4-e3d8c366a759",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:55:11.957Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Finish the cut-off Xanadu description",
+    "steps": [
+      "shows.json: xanadu-regional-2023.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "xanadu-regional-2023",
+        "field": "synopsis",
+        "oldValue": "Xanadu is all at once romantic comedy, celebration of '80s kitsch and a ridiculously moving, endlessly fun tale. This Tony Award-nominated, hilarious musical about following your dreams took audiences and critics by surprise when it transformed a cult classic movie, starring Olivia Newton-John and Gene Kelly, into the hottest comedy on Broadway. Xanadu follows the journey of a mythological muse, Kira, who descends from Mt.",
+        "newValue": "Xanadu is a hit musical comedy that spoofs the 1980 movie starring Olivia Newton-John and Gene Kelly. It follows Kira, a Greek muse who descends from Mount Olympus to Venice Beach, California, to inspire a struggling artist named Sonny to build a roller disco. The Tony-nominated show has a book by Douglas Carter Beane.",
+        "description": "shows.json: xanadu-regional-2023.synopsis"
+      }
+    ]
+  }
+}
