@@ -297,8 +297,9 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
               // A human-corrected closingDate is an explicit signal to trust over
               // TodayTix — reopening would leave status=open next to a protected,
               // now-contradictory closingDate.
-              if (!canWriteClosingDate(closedMatch)) {
-                console.log(`  🔒 ${closedMatch.title}: humanCorrectedClosingDate=true — not reopening despite TodayTix (id=${ttShow.id}) listing (closingDate=${closedMatch.closingDate} preserved)`);
+              // No end date on the listing would mean open-ended, the latest date of all.
+              if (!canWriteClosingDate(closedMatch, ttEndDate || '9999-12-31')) {
+                console.log(`  🔒 ${closedMatch.title}: closing date set by hand or cut short by an announced early close — not reopening despite TodayTix (id=${ttShow.id}) listing (closingDate=${closedMatch.closingDate} preserved)`);
                 blockedReopens.push(buildBlockedReopenRecord(closedMatch, ttShow, 'human-corrected-closing-date'));
                 break;
               }

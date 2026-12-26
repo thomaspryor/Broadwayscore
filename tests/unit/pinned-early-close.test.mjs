@@ -1,6 +1,7 @@
 // BRO-9963: a hand-set closing date moves EARLIER when two publishers announce an early close and the models agree.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -113,6 +114,9 @@ test('ticket sites cannot put the cancelled weeks back, and a later reprieve is 
   assert.equal(canWriteClosingDate(s, '2027-02-14'), false);
   assert.equal(writeClosingDate(s, '2027-02-14', 'TodayTix', { log: () => {} }), false);
   assert.equal(s.closingDate, '2027-01-10');
+  const status = fs.readFileSync(new URL('../../scripts/update-show-status.js', import.meta.url), 'utf8');
+  assert.match(status, /canWriteClosingDate\(closedMatch, ttEndDate/, 'nor reopen the show after it closed');
+  assert.match(status, /canWriteClosingDate\(match, ttEndDate\)/);
   assert.equal(extendPinnedClosingDate(s, '2027-01-24', 'new closing date, extension announced', { todayStr: TODAY }), true);
   assert.equal(closingExtensionsValueProblem(s.closingExtensions), null);
   assert.equal(canWriteClosingDate(s, '2027-02-14'), true, 'back to normal once extended');
