@@ -602,7 +602,7 @@ test('BRO-8237: the waiter exits promptly with the remote tip diagnosis', () => 
     assert.match(result.stderr, /push the same ref land\/example \(do not amend or rebase\)/);
     assert.match(result.stderr, /dispatch land\.yml by hand/);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
 
@@ -618,6 +618,6 @@ test('BRO-8237: the CI-skip exit waits out the grace period before giving up', (
     assert.notEqual(result.status, 5, result.stderr);
     assert.doesNotMatch(result.stderr, /CI-skip marker/);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

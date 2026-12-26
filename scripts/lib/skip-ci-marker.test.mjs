@@ -40,6 +40,6 @@ test('a self-made commit with a marker gets a clean trigger commit on top', () =
     assert.equal(hasSkipCiMarker(git(['log', '-1', '--format=%B'])), false);
     assert.equal(ensureTipStartsCi(git, who), false);
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
