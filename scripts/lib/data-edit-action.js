@@ -366,7 +366,11 @@ function applyDataEdit(data, action, { root = ROOT, today = new Date().toISOStri
     // An approved plan is a person's correction: pin it so the date enrichers
     // cannot put the old value back (BRO-4911; closingDate cousin).
     if (field === 'openingDate') require('./opening-date-guard.js').stampHumanCorrectedOpeningDate(shows[idx], newValue);
-    if (field === 'closingDate' && newValue) shows[idx].humanCorrectedClosingDate = true;
+    // The stamp says when the date was checked: only a story newer than it may extend the run (BRO-9936).
+    if (field === 'closingDate' && newValue) {
+      shows[idx].humanCorrectedClosingDate = true;
+      shows[idx].closingDateUpdatedAt = today;
+    }
     // The site also reads tags:'revival', so the flag alone can't clear it (BRO-4436).
     if (field === 'isRevival') require('./revival-tags.js').syncRevivalTags(shows[idx]);
     // A person's "not a revival" must outlive the save: shows-write-guard

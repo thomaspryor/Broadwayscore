@@ -56,6 +56,7 @@ const { classifyMissingSchedule } = require('./lib/closing-audit-classify');
 const { pageMatchesShowTitle } = require('./lib/show-title-match');
 const { triageClosingFinding, decidePressWrite, storedCloseAsOf } = require('./lib/closing-audit-triage');
 const { createShowIndexLoader, resolveSchedule } = require('./lib/broadway-com-slug');
+const { settlePinnedExtensions } = require('./lib/pinned-closing-extension');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
@@ -371,6 +372,19 @@ async function main() {
     return true;
   });
 
+  // BRO-9936: hand-set and announced closes, every market. The audit below may not move
+  // those, so an extension announced since is looked for in the press first. Saved at once:
+  // a job timeout further down must not lose it.
+  const pinned = await settlePinnedExtensions(
+    data.shows.filter(s => !SHOWS_FILTER.length || SHOWS_FILTER.includes(s.id)),
+    { todayStr: TODAY, dryRun: DRY_RUN, budget: timeBudget },
+  );
+  console.log(`Hand-set closing dates: ${pinned.checked} checked, ${pinned.moved.length} extended, ${pinned.failed.length} could not be checked, ${pinned.deferred} deferred`);
+  for (const m of pinned.moved) console.log(`  PINNED-EXT ${m.id}: ${m.from} → ${m.to} (${m.sources.join(', ')})`);
+  for (const u of pinned.unchanged) console.log(`  pinned ${u.id}: stays ${u.stored} [${u.reason}]`);
+  for (const f of pinned.failed) console.log(`::warning::hand-set closing date not checked for an extension: ${f.id} (${f.reason})`);
+  if (pinned.moved.length && !DRY_RUN) saveShows(data);
+
   console.log(`Auditing ${candidates.length} open Broadway shows...`);
   console.log('');
 
@@ -628,6 +642,7 @@ async function main() {
       budgetExit,
       deferred: budgetExit ? candidates.length - budgetExitIndex : 0,
     },
+    pinned,
     extensions,
     autoFixedTripleSignal,
     newClosings,

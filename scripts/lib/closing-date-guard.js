@@ -96,7 +96,20 @@ function recordClosingExtension(show, newDate, source, todayStr) {
   return event;
 }
 
+/**
+ * BRO-9936: move a hand-set (pinned) date LATER once an extension is confirmed. An extension
+ * supersedes the hand fix, it does not contradict it, so the event is recorded and the pin
+ * stays on at the new date. The caller owns the evidence (pinned-closing-extension.js for the
+ * press, harvest-hub-run-dates.js for a theatre listing); an earlier or equal date is refused.
+ */
+function extendPinnedClosingDate(show, newDate, source, opts = {}) {
+  if (!show || !ISO_DATE.test(newDate || '') || (show.closingDate && newDate <= show.closingDate)) return false;
+  recordClosingExtension(show, newDate, source, opts.announcedAt || opts.todayStr);
+  return writeClosingDate(show, newDate, source, { force: true, todayStr: opts.todayStr, log: opts.log });
+}
+
 module.exports = {
+  extendPinnedClosingDate,
   canWriteClosingDate,
   writeClosingDate,
   recordClosingExtension,
