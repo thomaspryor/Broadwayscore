@@ -87,15 +87,27 @@ function issueState(n, { spawn = require('child_process').spawnSync } = {}) {
   } catch { return null; }
 }
 
-/** The issue's comments, or null when they cannot be read. Same two routes as issueState. */
-function issueComments(n, { spawn = require('child_process').spawnSync } = {}) {
-  const p = `repos/thomaspryor/Broadwayscore/issues/${n}/comments?per_page=100`;
+const REPO_API = 'repos/thomaspryor/Broadwayscore';
+
+/** One GitHub GET, or null. Same two routes as issueState: gh, then the public API. */
+function readJson(p, { spawn = require('child_process').spawnSync } = {}) {
   for (const [cmd, args] of [['gh', ['api', p]], ['curl', ['-sf', '--max-time', '20', '-H', 'Accept: application/vnd.github+json', `https://api.github.com/${p}`]]]) {
     const r = spawn(cmd, args, { encoding: 'utf8', timeout: 30000, maxBuffer: 32 * 1024 * 1024 });
     if (!r || r.status !== 0) continue;
-    try { const j = JSON.parse(r.stdout); if (Array.isArray(j)) return j; } catch { /* next route */ }
+    try { return JSON.parse(r.stdout); } catch { /* next route */ }
   }
   return null;
+}
+
+/** PURE. The same decision draft-fixed-replies.js makes, so a card and its report always agree. */
+function reportWiderCheck(issue, comments) {
+  if (!issue || !Array.isArray(comments)) return { ok: false, why: 'its comments could not be read' };
+  const WC = require('./lib/wider-check.js');
+  const FF = require('./lib/fixed-followup.js');
+  const note = FF.outcomeNote(WC.withoutWiderCheckLines(comments), issue.closed_at);
+  if (!WC.needsWiderCheck(issue, FF.outcomeKind(issue, note), note)) return { ok: true, why: 'no wider check needed' };
+  const w = WC.widerCheckFrom(comments, issue.closed_at);
+  return { ok: w.ok, why: `no recent comment has both ${w.checked ? 'lines: CAUSE-FIXED is missing' : 'a WIDER-CHECK line with a count and a CAUSE-FIXED line'}` };
 }
 
 function main(argv) {
@@ -112,12 +124,8 @@ function main(argv) {
     const state = issueState(parsed.value);
     if (state === null) { console.error(`OPEN: could not read issue ${parsed.value}`); return 1; }
     if (state === 'closed' && parsed.mode === 'report-closed') {
-      const comments = issueComments(parsed.value);
-      const w = require('./lib/wider-check.js').widerCheckFrom(comments || []);
-      if (!w.ok) {
-        console.error(`OPEN: issue ${parsed.value} is closed but ${comments ? `has no ${w.checked ? 'CAUSE-FIXED' : 'WIDER-CHECK'} line` : 'its comments could not be read'}`);
-        return 1;
-      }
+      const w = reportWiderCheck(readJson(`${REPO_API}/issues/${parsed.value}`), readJson(`${REPO_API}/issues/${parsed.value}/comments?per_page=100`));
+      if (!w.ok) { console.error(`OPEN: issue ${parsed.value} is closed but ${w.why}`); return 1; }
     }
     console.log(`${state === 'closed' ? 'RESOLVED' : 'OPEN'}: issue ${parsed.value} is ${state}`);
     return state === 'closed' ? 0 : 1;
@@ -128,4 +136,4 @@ function main(argv) {
 }
 
 if (require.main === module) process.exit(main(process.argv));
-module.exports = { checkResolved, parse, slugOfKey, issueState, issueComments };
+module.exports = { checkResolved, parse, slugOfKey, issueState, reportWiderCheck };

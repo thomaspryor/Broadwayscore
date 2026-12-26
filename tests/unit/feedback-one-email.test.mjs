@@ -91,7 +91,7 @@ describe('no reader report ends without a wider check', () => {
   const WC = require('../../scripts/lib/wider-check.js');
   const { buildEscalationCard } = require('../../scripts/lib/plan-refusal-escalation.js');
   const { cardOptsFromIssue, mayStartNow } = require('../../scripts/lib/feedback-card-filer.js');
-  const { buildFixedFollowupEmail } = require('../../scripts/lib/fixed-followup.js');
+  const { buildFixedFollowupEmail, outcomeNote } = require('../../scripts/lib/fixed-followup.js');
   const { reopenForWiderCheck } = require('../../scripts/draft-fixed-replies.js');
   const say = (body, more = {}) => ({ body, author_association: 'OWNER', user: { login: 'x', type: 'User' }, ...more });
   const CHECK = 'WIDER-CHECK: Searched every UK tour since 2023; 44 others were missing and all 44 are now added.';
@@ -100,11 +100,13 @@ describe('no reader report ends without a wider check', () => {
   it('replays #1254: a fix note alone does not count, both lines do', () => {
     assert.equal(WC.widerCheckFrom([say('Fixed: the Hamilton UK tour is on the site.')]).ok, false);
     assert.equal(WC.widerCheckFrom([say(CHECK)]).ok, false);
-    assert.equal(WC.widerCheckFrom([say(`Fixed.\n\n${CHECK}\n**CAUSE-FIXED:** ${CAUSE.slice(13)}`)]).ok, true);
+    assert.equal(WC.widerCheckFrom([say(CHECK), say(CAUSE)]).ok, false, 'two rounds do not pair up');
+    assert.equal(WC.widerCheckFrom([say(`${CHECK}\n${CAUSE}`, { created_at: '2027-01-01T00:00:00Z' })], '2027-03-01T00:00:00Z').ok, false, 'an old round');
+    assert.equal(WC.widerCheckFrom([say(`Fixed.\n\n${CHECK}\n**CAUSE-FIXED**: ${CAUSE.slice(13)}`)]).ok, true);
   });
   it('the pasted instructions, a bare "none", a missing count, a bot or a stranger do not count', () => {
     for (const c of [say(WC.HOW_TO), say(WC.REOPEN_COMMENT), say(`WIDER-CHECK: none\n${CAUSE}`),
-      say(`WIDER-CHECK: I looked at every other show and they all seem fine to me\n${CAUSE}`),
+      say(`WIDER-CHECK: I looked at every other show since 2023 and they all seem fine to me\n${CAUSE}`),
       say(`${CHECK}\n${CAUSE}`, { user: { login: 'github-actions[bot]', type: 'Bot' } }),
       say(`${CHECK}\n${CAUSE}`, { author_association: 'NONE' })]) assert.equal(WC.widerCheckFrom([c]).ok, false, c.body);
   });
@@ -123,9 +125,9 @@ describe('no reader report ends without a wider check', () => {
   });
   it('a report closed without it is reopened once, labelled first, and gets a card that starts now', async () => {
     const calls = [];
-    await reopenForWiderCheck(7, 't', async (m, p, b) => { calls.push([m, p, b]); });
-    assert.deepEqual(calls[0][2].labels, [WC.NEEDED_LABEL, 'needs-review']);
-    assert.deepEqual(calls.at(-1), ['PATCH', '/issues/7', { state: 'open' }]);
+    await reopenForWiderCheck({ number: 7, labels: [{ name: 'feedback-digest' }, { name: 'carded' }] }, 't', async (m, p, b) => { calls.push([m, p, b]); });
+    // One request, so the once-only label can never sit on a report that stayed closed.
+    assert.deepEqual(calls[0], ['PATCH', '/issues/7', { state: 'open', labels: ['feedback-digest', WC.NEEDED_LABEL, 'needs-review'] }]);
     const issue = { number: 7, state: 'open', title: 'x', body: '', created_at: '2027-01-01T00:00:00Z', labels: ['feedback-digest', WC.NEEDED_LABEL, 'needs-review'].map((name) => ({ name })) };
     assert.equal(selectParkedIssues([issue], now).length, 1);
     assert.equal(mayStartNow(issue, { now }), true);
@@ -139,6 +141,36 @@ describe('no reader report ends without a wider check', () => {
     for (const t of [done.text, done.html]) assert.match(t, /Same problem elsewhere: Searched every UK tour/);
     assert.match(buildFixedFollowupEmail({ ...base, wider: WC.widerCheckFrom([]) }).text, /nobody recorded a check/);
     assert.doesNotMatch(buildFixedFollowupEmail({ ...base, wider: null }).text, /elsewhere/);
-    assert.equal(WC.stripWiderCheckLines(`Fixed it.\n\n${CHECK}\n${CAUSE}`), 'Fixed it.');
+    // Second round: the comment with only the two lines must not hide what was fixed.
+    const note = outcomeNote(WC.withoutWiderCheckLines([say('Fixed it in abc.'), say(`${CHECK}\n${CAUSE}`)]), null);
+    assert.equal(note, 'Fixed it in abc.');
+  });
+  it('is sent back once and only when the check is missing; the run that sends it back emails nothing', () => {
+    const missing = WC.widerCheckFrom([]);
+    assert.equal(WC.shouldReopen({ labels: [] }, 'fixed', '', missing), true);
+    assert.equal(WC.shouldReopen({ labels: [{ name: 'wontfix' }] }, 'unchanged', '', missing), true);
+    assert.equal(WC.shouldReopen({ labels: [{ name: 'duplicate' }], state_reason: 'not_planned' }, 'unchanged', '', missing), false);
+    assert.equal(WC.shouldReopen({ labels: [{ name: WC.NEEDED_LABEL }] }, 'fixed', '', missing), false);
+    assert.equal(WC.shouldReopen({ labels: [] }, 'fixed', '', { ok: true }), false);
+    assert.match(read('scripts/draft-fixed-replies.js'), /WC\.shouldReopen\([^\n]*\n[^\n]*\n\s*if \(!dryRun\) await reopenForWiderCheck\(issue, token\);\n\s*continue;/);
+  });
+  it('a card already open for the report is told about the check', () => {
+    const { fileFeedbackCard } = require('../../scripts/lib/plan-refusal-escalation.js');
+    const calls = [];
+    const run = (a) => { calls.push(a); return a[0] === 'find' ? JSON.stringify({ identifier: 'BRO-1', title: 'Feedback #7: x' }) : ''; };
+    fileFeedbackCard({ issueNumber: 7, diagnosis: {}, widerCheckOnly: true }, { run });
+    assert.equal(calls[1][0], 'update');
+    assert.match(calls[1][3], /WIDER-CHECK:/);
+    calls.length = 0;
+    fileFeedbackCard({ issueNumber: 7, diagnosis: {} }, { run });
+    assert.equal(calls.length, 1);
+  });
+  it('the card check and the email make the same decision', () => {
+    const { reportWiderCheck } = require('../../scripts/check-review-item-resolved.js');
+    const closed = (more = {}) => ({ state: 'closed', state_reason: 'completed', closed_at: null, labels: [], ...more });
+    assert.equal(reportWiderCheck(closed(), [say('Fixed.')]).ok, false);
+    assert.equal(reportWiderCheck(closed(), [say(`Fixed.\n${CHECK}\n${CAUSE}`)]).ok, true);
+    assert.equal(reportWiderCheck(closed({ state_reason: 'not_planned', labels: [{ name: 'not-a-bug' }] }), [say('The score is right.')]).ok, true);
+    assert.equal(reportWiderCheck(closed(), null).ok, false);
   });
 });
