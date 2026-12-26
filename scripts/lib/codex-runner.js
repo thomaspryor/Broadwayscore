@@ -602,7 +602,9 @@ function bounceTodoNote({ bounceClass, holdRef = null, handoffLine = null, appen
   const tailBlock = Array.isArray(appendix) && appendix.length ? `\n${appendix.join('\n')}` : '';
   return `${BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${bounceClassLine(bounceClass)}${holdLine}\n\n${why} Findings for whoever takes it next:\n\n${summary}${tailBlock}`;
 }
-const fencedBlock = (text) => `\`\`\`\n${String(text).replace(/```/g, "'''")}\n\`\`\``;
+// Quoted text can never close the fence, nor carry a codex-land-failures line of its own (a report
+// quoting an earlier note must not be read as this card's failures).
+const fencedBlock = (text) => `\`\`\`\n${String(text).replace(/```/g, "'''").replace(/<!-- codex-land-failures:/g, '<!- codex-land-failures:')}\n\`\`\``;
 const lastChars = (text, n) => (text.length > n ? `...${text.slice(-n)}` : text);
 /**
  * BRO-10027. One new land-check failure as the runner's report lists it: "- <file>::<name>", with
@@ -623,15 +625,17 @@ function landFailureNamesIn(text) {
   }
   return names;
 }
-const LAND_FAILURES_MARK_RE = /^<!-- codex-land-failures: (\[.*\]) -->$/m;
+const LAND_FAILURES_MARK_RE = /^<!-- codex-land-failures: (\[.*\]) -->$/gm;
+const LAND_FAILURES_MAX = 100; // a card with more new failures than this is a broken runner, which other alarms see
 const LAND_CHECKS_HEADING = 'have new failures on this branch that fresh main does not have';
 /**
  * The machine-readable line a hand-back note carries when land's checks turned the card back: the
  * full list of failing checks, taken before the note cuts the check text to its tail. ">" is
  * written as its JSON escape, so a test name can never close the comment early. '' for no names.
+ * At most LAND_FAILURES_MAX names, each cut to 300 characters.
  */
 function landFailuresMark(names) {
-  const list = [...new Set((Array.isArray(names) ? names : []).map((n) => String(n).slice(0, 300)))].slice(0, 40);
+  const list = [...new Set((Array.isArray(names) ? names : []).map((n) => String(n).slice(0, 300)))].slice(0, LAND_FAILURES_MAX);
   return list.length ? `<!-- codex-land-failures: ${JSON.stringify(list).replace(/>/g, '\\u003e')} -->` : '';
 }
 /**
@@ -645,18 +649,22 @@ function handBackFindings({ report, verdict, checkText, landFailures = null }) {
 }
 /**
  * -> the land checks a runner hand-back note says turned the card back ("<file>::<name>"), in
- * order, each once; [] for any other comment. Read from the note's codex-land-failures line. A
- * note written before that line existed is read from its "### Independent check (REJECT)" block,
- * and only when that block is land's check report (or was cut before its heading), so a reviewer
- * quoting "- a::b" in a verdict never counts.
+ * order, each once; [] for any other comment. Read only from the note's codex-land-failures line
+ * (the last one, which the runner writes after the fenced blocks).
+ *
+ * legacy: also read a note written before that line existed, from its "### Independent check
+ * (REJECT)" block when that block is land's check report or was cut before its heading. A cut
+ * reviewer verdict that quotes "- a::b" lines is read the same way, so this is for replaying old
+ * notes, never for the alarm.
  */
-function landFailureNames(body) {
+function landFailureNames(body, { legacy = false } = {}) {
   const b = String(body || '');
   if (!b.startsWith(BOUNCED_MARKER)) return [];
-  const mark = LAND_FAILURES_MARK_RE.exec(b);
-  if (mark) {
-    try { const list = JSON.parse(mark[1]); return Array.isArray(list) ? [...new Set(list.map(String))] : []; } catch { return []; }
+  const marks = [...b.matchAll(LAND_FAILURES_MARK_RE)];
+  if (marks.length) {
+    try { const list = JSON.parse(marks[marks.length - 1][1]); return Array.isArray(list) ? [...new Set(list.map(String))] : []; } catch { return []; }
   }
+  if (!legacy) return [];
   const m = /### Independent check \(REJECT\)\n```[^\n]*\n([\s\S]*?)\n```/.exec(b);
   if (!m || !(m[1].includes(LAND_CHECKS_HEADING) || m[1].startsWith('...'))) return [];
   return landFailureNamesIn(m[1]);

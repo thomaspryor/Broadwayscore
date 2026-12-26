@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { LANDED_LOG_FORMAT, parseAuthMeta, BOUNCED_MARKER, landFailureNames } = require('./lib/codex-runner.js');
-const { codexLandedEvents, confirmedBreaches, FLOORS, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap } = require('./lib/codex-lane-health.js');
+const { codexLandedEvents, confirmedBreaches, FLOORS, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, conditionSourceReadable, strictExitCode } = require('./lib/codex-lane-health.js');
 
 const KEY_PREFIX = 'codex-lane:';
 const VERIFY = 'VERIFY: node --test tests/live/codex-lane-alarm-clean.test.mjs';
@@ -143,15 +143,14 @@ async function main() {
     const ledger = loadLedger();
     for (const [key, c] of Object.entries((ledger && ledger.conditions) || {})) {
       // Only close a card when the source that raised it was readable and clean; unknown never resolves.
-      // (The hand-back notes are an advisory source, so "unknown" does not cover them: a
-      // repeat-rejection card stays open while they cannot be read.)
-      if (key.includes(`:${REPEAT_REJECTION}`) && handBacks === null) continue;
-      if (key.startsWith(KEY_PREFIX) && c.status === 'open' && !live.has(key) && now.unknown.length === 0) resolveCondition(key, { reason: 'codex-lane-alarm: healthy again' });
+      const sourceReadable = conditionSourceReadable(key, { unknown: now.unknown, handBacksReadable: handBacks !== null });
+      if (key.startsWith(KEY_PREFIX) && c.status === 'open' && !live.has(key) && sourceReadable) resolveCondition(key, { reason: 'codex-lane-alarm: healthy again' });
     }
     const runId = process.env.GITHUB_RUN_ID;
     const dispatchAtFiling = runId ? { runId, runUrl: process.env.GITHUB_SERVER_URL && process.env.GITHUB_REPOSITORY ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${runId}` : null } : undefined;
-    // Read the ledger again: the loop above may have just closed cards, which frees their slots.
-    const conditions = (loadLedger() || {}).conditions || {};
+    // Counted on the ledger as it was before the loop above: a card closed this hour frees its
+    // slot next hour (its Linear card is cancelled by a later sweep, not here).
+    const conditions = (ledger && ledger.conditions) || {};
     const openKey = (key) => !!conditions[key] && conditions[key].status === 'open';
     const openRepeats = Object.keys(conditions).filter((k) => k.startsWith(KEY_PREFIX) && k.includes(`:${REPEAT_REJECTION}`) && openKey(k)).length;
     const toFile = repeatRejectionCardCap(confirmed, (b) => openKey(`${KEY_PREFIX}${b.lane}:${b.cls}`), openRepeats);
@@ -171,7 +170,9 @@ async function main() {
     }
   }
   if (dispatchFailed) return 3;
-  return flag('strict') && (confirmed.length || (now.unknown.length && !flag('unknown-ok'))) ? 1 : 0;
+  if (!flag('strict')) return 0;
+  if (handBacks === null) console.error('codex-lane-alarm: --strict: the hand-back notes could not be read');
+  return strictExitCode({ confirmed, unknown: now.unknown, handBacksReadable: handBacks !== null, unknownOk: flag('unknown-ok') });
 }
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e.stack || e.message); process.exit(2); });

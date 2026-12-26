@@ -82,6 +82,24 @@ function repeatRejectionCardCap(confirmed, isOpen, openCount = 0, max = FLOORS.r
 }
 
 /**
+ * PURE. May the alarm close an open card for this ledger key now? Only when the source that raised
+ * it was readable (and, the caller checks, clean). A repeat-rejection card has one source, the
+ * hand-back notes: it closes on them alone, since an open one holds a slot a new check may need.
+ */
+function conditionSourceReadable(key, { unknown = [], handBacksReadable = false } = {}) {
+  return String(key).includes(`:${REPEAT_REJECTION}`) ? !!handBacksReadable : unknown.length === 0;
+}
+
+/**
+ * PURE. The alarm's exit under --strict (the cards' VERIFY): 1 for a confirmed breach, for an
+ * unreadable source unless --unknown-ok excuses it (a shallow checkout's git), and for unreadable
+ * hand-back notes whatever the flag: a repeat-rejection card must not verify on notes nobody read.
+ */
+function strictExitCode({ confirmed = [], unknown = [], handBacksReadable = false, unknownOk = false } = {}) {
+  return confirmed.length || !handBacksReadable || (unknown.length && !unknownOk) ? 1 : 0;
+}
+
+/**
  * PURE. What the trust ladder reads from the alarm's saved report: null (unknown, not clean) when
  * the report is missing or a source was unreadable, else the confirmed breaches that restart its
  * clean clock. A repeat rejection is left out: one land check keeps refusing cards while the lane
@@ -297,4 +315,4 @@ function confirmedBreaches(inputs, { consecutive = 2 } = {}) {
   return { now, prev, confirmed };
 }
 
-module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder };
+module.exports = { DISK_STOP, FLOORS, BLOCKING_STOP, BENIGN_STAND_DOWN, codexLandedEvents, codexLaneHealth, confirmedBreaches, repeatRejections, checkSlug, REPEAT_REJECTION, isRepeatRejection, repeatRejectionCardCap, breachesForTrustLadder, conditionSourceReadable, strictExitCode };

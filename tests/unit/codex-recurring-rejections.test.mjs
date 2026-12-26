@@ -67,7 +67,27 @@ test('a note written before the names line existed is still read from its check 
   const failures = [{ file: 'lint-workflows', name: 'live-data-lane' }, { file: 'tests/unit/t.test.mjs', name: 'x [testCodeFailure]' }];
   const body = note({ failures, legacy: true });
   assert.doesNotMatch(body, /codex-land-failures/);
-  assert.deepEqual(R.landFailureNames(body), [LANE, 'tests/unit/t.test.mjs::x']);
+  assert.deepEqual(R.landFailureNames(body, { legacy: true }), [LANE, 'tests/unit/t.test.mjs::x']);
+  // The alarm never reads that way: an old note carries no names for it.
+  assert.deepEqual(R.landFailureNames(body), []);
+});
+
+test('a failures line quoted inside Codex\'s report or the check text is never read as this card\'s', () => {
+  const quoted = '<!-- codex-land-failures: ["tests/unit/other.test.mjs::from an earlier note"] -->';
+  const reviewer = { verdict: 'REJECT', text: `Wrong fix.\n${quoted}` };
+  // No land failure on this card: the quoted line must not invent one.
+  assert.deepEqual(R.landFailureNames(note({ report: `Earlier note said:\n${quoted}`, check: reviewer })), []);
+  // A real land failure on this card: its own line wins over the quoted one.
+  const body = note({ report: `Earlier note said:\n${quoted}`, failures: [{ file: 'lint-workflows', name: 'live-data-lane' }] });
+  assert.deepEqual(R.landFailureNames(body), [LANE]);
+  assert.equal((body.match(/^<!-- codex-land-failures: /gm) || []).length, 1);
+});
+
+test('a card with hundreds of new failures keeps the first hundred names', () => {
+  const failures = Array.from({ length: 150 }, (_, i) => ({ file: `tests/unit/t${i}.test.mjs`, name: 'x' }));
+  const got = R.landFailureNames(note({ failures }));
+  assert.equal(got.length, 100);
+  assert.equal(got[99], 'tests/unit/t99.test.mjs::x');
 });
 
 test('a failure line quoted in Codex\'s own report, or in any other comment, is not counted', () => {
@@ -75,7 +95,11 @@ test('a failure line quoted in Codex\'s own report, or in any other comment, is 
   // A reviewer's own REJECT that quotes a test by name is not land turning the card back.
   const reviewer = { verdict: 'REJECT', text: `The fix is wrong. It breaks:\n- ${PARITY}\n- ${LANE}` };
   assert.deepEqual(R.landFailureNames(note({ check: reviewer })), []);
-  assert.deepEqual(R.landFailureNames(note({ check: reviewer, legacy: true })), []);
+  assert.deepEqual(R.landFailureNames(note({ check: reviewer, legacy: true }), { legacy: true }), []);
+  // A long reviewer verdict is cut to its tail ("..." first), like a long land report: still not counted.
+  const long = { verdict: 'REJECT', text: `${'The fix is wrong. '.repeat(200)}\n- ${PARITY}\n- ${LANE}` };
+  assert.match(note({ check: long }), /### Independent check \(REJECT\)\n```\n\.\.\./);
+  assert.deepEqual(R.landFailureNames(note({ check: long })), []);
   assert.deepEqual(R.landFailureNames(`A worker note\n\n### Independent check (REJECT)\n\`\`\`\n- ${LANE}\n\`\`\``), []);
   assert.deepEqual(R.landFailureNames(''), []);
   assert.deepEqual(R.landFailureNames(null), []);
@@ -134,6 +158,21 @@ test('every repeating check is a breach, most cards first; at most three such ca
   assert.deepEqual(H.repeatRejectionCardCap(breaches, (b) => [slugOf('e::5'), slugOf('d::4')].includes(b.cls), 3).map((b) => b.cls), [slugOf('e::5'), slugOf('d::4')]);
   // Other classes are never capped.
   assert.deepEqual(H.repeatRejectionCardCap([other, { lane: 'mac', cls: 'silent', why: 'z' }], () => false, 9).length, 2);
+});
+
+test('a repeat-rejection card closes on its own source; the cards\' VERIFY fails on unread hand-back notes', () => {
+  const repeatKey = `codex-lane:codex:${H.REPEAT_REJECTION}lint-workflows-live-data-lane-95177ea6`;
+  // Git unreadable (a shallow checkout), hand-backs readable: the repeat card may close, a lane card may not.
+  assert.equal(H.conditionSourceReadable(repeatKey, { unknown: ['git landings'], handBacksReadable: true }), true);
+  assert.equal(H.conditionSourceReadable('codex-lane:cloud:silent', { unknown: ['git landings'], handBacksReadable: true }), false);
+  // Hand-backs unreadable: the repeat card stays open, a lane card with every other source readable may close.
+  assert.equal(H.conditionSourceReadable(repeatKey, { unknown: [], handBacksReadable: false }), false);
+  assert.equal(H.conditionSourceReadable('codex-lane:cloud:silent', { unknown: [], handBacksReadable: false }), true);
+  // --strict (VERIFY).
+  assert.equal(H.strictExitCode({ confirmed: [], unknown: ['git landings'], handBacksReadable: true, unknownOk: true }), 0);
+  assert.equal(H.strictExitCode({ confirmed: [], unknown: ['git landings'], handBacksReadable: true, unknownOk: false }), 1);
+  assert.equal(H.strictExitCode({ confirmed: [], unknown: [], handBacksReadable: false, unknownOk: true }), 1);
+  assert.equal(H.strictExitCode({ confirmed: [{ lane: 'codex', cls: 'x' }], unknown: [], handBacksReadable: true, unknownOk: true }), 1);
 });
 
 test('the trust ladder does not restart its clean clock for a repeat rejection, and still reads unknown as unknown', () => {
