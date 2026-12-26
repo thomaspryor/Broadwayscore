@@ -63,17 +63,17 @@ When a file is modified externally (linter, other session, hook), `git diff` it 
 Review texts, aggregator archive, core data → private repos, all gitignored. CI uses composite actions. Guard: `test.yml` fails if private files leak.
 
 ### 12. Test Before Committing
-Before EVERY commit touching `src/`, `scripts/`, or config:
+Test or registration edits: run `node scripts/audit-orphan-tests.js` in the worktree first. Fix new failures before builds and reviews.
+Before EVERY commit touching `src/`, `scripts/` or config:
 1. `npx tsc --noEmit` — zero errors in changed files. **`scripts/llm-scoring/` edits: also `npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json`** (CI gate; `strictNullChecks`, #516).
 2. `npm run lint` — no new warnings
 3. Auth-aware build with feature flags
-4. **Scripts:** run against real data, minimum 3 diverse cases. `node --check` is syntax only — NOT a test.
-5. **Script migrations:** compare output before/after on same input. Empty results = broken.
-6. For UI: visual verification per §5
+4. **Scripts:** run ≥3 diverse cases on real data. `node --check` checks syntax only.
+5. **Script migrations:** compare outputs on identical inputs. Empty = broken.
+6. UI: verify visually per §5
 7. **Scoring-logic edits** (watchlists: `scripts/lib/scoring-watchlists.js`): run `node scripts/scoring-delta.js` + `node scripts/test-temporal-override-regression.js`, paste summary. Stop hook enforces; LLM input exits 2 by design (A/B per §13, then `NO-VERIFY: <A/B result>`). `memory/feedback_scoring_delta_required.md`.
 8. **Content-quality regex edits** (`scripts/lib/content-quality.js`): run `node scripts/audit-regex-patterns.js --full` (Stop hook enforces). `memory/feedback_content_quality_regex_fps.md`.
-**If any check fails, fix before committing.**
-
+**Fix all failures before committing.**
 ### 13. Prompt Changes Require A/B Check
 Never rescore >100 reviews without the built-in A/B comparison. Aborts if bucket shift >5% or mean drift >5pts.
 
@@ -113,7 +113,7 @@ Fallback: Bright Data → ScrapingBee → Playwright → Browserbase. **Rule:** 
 For full details on any subsystem: `memory/CLAUDE-reference.md`
 
 ### 15. Test Extraction Pattern (new logic tests)
-**Never copy logic into test files — always `require()` the real function.** Extract pure decision functions to `scripts/lib/` (e.g. `review-guards.js`); export and `require()` it in the test. Fixing inline logic: extract → export → wire back → test.
+**Never copy logic into tests.** Extract pure decisions to `scripts/lib/`, export, wire back, then test the real function via `require()`.
 
 ### 16. Memory Entries: Encode First, Write Rarely
 **Never offer to "commit a memory file"**. Write a memory ONLY if all three hold: (1) **encode-first** — can't be a code/test/hook/CI change; (2) **counterfactual** — names the future action that changes; (3) **recall** — discoverable from its description. No new memory is the normal outcome; "Remember this" → write it.

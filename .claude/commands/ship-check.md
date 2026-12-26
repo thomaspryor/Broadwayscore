@@ -42,6 +42,8 @@ Identify what to review. This is either:
 
 Write a brief scope summary: what changed, which pages are affected, what data is involved.
 
+When tests or their registration change, check that the worktree contains the intended additions, renames and removals. Run `node scripts/audit-orphan-tests.js` before Phase 2. This read-only check can catch an invalid runner even when a test passes directly. For example, the workflow audit rejects a plain Node `.mjs` unit test that uses `import { f } from './helper.ts'` or `await import('./helper.ts')`. Register such a test once in the sorted `tests/unit-test-manifest-tsx.txt` if it belongs in the blocking TSX batch. Leave live data and end-to-end tests in their own lanes. Compare failures with the unchanged base, fix new ones and retest. Keep the individual test run and every phase below.
+
 **File conflict scan (MANDATORY for new files):** For every NEW file created, check:
 - Does a build-time generator already produce this output? (e.g., Next.js `src/app/robots.ts` → `robots.txt`, `src/app/sitemap.ts` → `sitemap.xml`)
 - Does another config file override or conflict? (e.g., `vercel.json` headers vs `next.config.js` headers vs middleware)
@@ -60,6 +62,8 @@ else
   echo "PROJECT_TYPE: generic"
 fi
 ```
+
+When editing the root `CLAUDE.md`, run `node scripts/lib/check-claude-md-byte-cap.js scripts/lib/claude-md-anchors.json < CLAUDE.md` and verify at most 150 lines with `wc -l < CLAUDE.md` before Phase 2.
 
 ### Phase 2: Automated checks (run ALL in parallel)
 
