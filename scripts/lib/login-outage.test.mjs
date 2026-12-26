@@ -1,6 +1,6 @@
 // BRO-9199: a revoked Claude login must cost no card anything. The row below is
 // the real 2026-12-25 one (BRO-9936). Seven of these parked four cards.
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
@@ -15,6 +15,10 @@ const ledger = require('./dispatch-ledger.js');
 // bsc-runner takes this function when it loads, so swap it first.
 assert.equal(require.cache[require.resolve('./bsc-runner.js')], undefined);
 require('./mac-storage-budget.js').acquireStorage = () => () => {};
+// Nor may it touch the live leases or alert ledger.
+process.env.BSC_JOB_LEASE_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'login-out-leases-'));
+after(() => fs.rmSync(process.env.BSC_JOB_LEASE_ROOT, { recursive: true, force: true }));
+require('./owner-alert-router.js').resolveCondition = () => false;
 const { computeJobLaneOutcomeRate } = require('./dispatch-health.js');
 const core = require('./dispatch-watchdog-core.js');
 const { planContinuations } = require('./job-continuation.js');
