@@ -1,13 +1,20 @@
 {
   "stale": [
-    "Check Cutoff Freshness"
+    "Check Cutoff Freshness",
+    "Commercial Weekly Orchestrator"
   ],
-  "redispatched": [],
+  "redispatched": [
+    "Commercial Weekly Orchestrator"
+  ],
   "staleStreak": {
     "Check Cutoff Freshness": {
-      "days": 3,
-      "lastCounted": "2026-12-25"
+      "days": 4,
+      "lastCounted": "2026-12-26"
+    },
+    "Commercial Weekly Orchestrator": {
+      "days": 1,
+      "lastCounted": "2026-12-26"
     }
   },
-  "updatedAt": "2026-12-25T18:11:55.664Z"
+  "updatedAt": "2026-12-26T17:13:54.031Z"
 }

@@ -1,39 +1,13 @@
 {
-  "generatedAt": "2026-12-26T16:17:21.266Z",
+  "generatedAt": "2026-12-26T17:07:15.168Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 352,
-  "clean": 351,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater",
-      "title": "It's a Wonderful Life - A Live Radio Play",
-      "openingDate": "2026-11-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "6 scored outlet(s) absent from the deployed payload: culturesauce, ew, independent, nytg, theatermania, timeout"
-        }
-      ],
-      "missingFromProd": [
-        "culturesauce",
-        "ew",
-        "independent",
-        "nytg",
-        "theatermania",
-        "timeout"
-      ],
-      "localCount": 13,
-      "deployedCount": 7,
-      "firstDefectAt": "2026-12-26T16:17:14.795Z"
-    }
-  ],
+  "clean": 352,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

@@ -97,21 +97,6 @@
     "queuedAt": "2026-12-26T09:05:22.870Z"
   },
   {
-    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
-    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 15 closed shows without scored reviews (max 5): ride-the-cyclone-off-west-end-2026, kenrex-off-west-end-2025, london-road-west-end-2025, hot-mess-off-west-end-2025, elf-the-musical-west-end-2025, a-song-of-songs-off-west-end-2024, jerrys-girls-off-west-end-2024, the-haystack-off-west-end-2020, albion-off-west-end-2020, far-away-off-west-end-2020, the-high-table-off-west-end-2020, la-cage-aux-folles-the-play-off-west-end-2020, pass-over-off-west-end-2020, a-number-off-west-end-2020, horse-play-off-west-end-2022",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
-    "fields": [],
-    "queuedAt": "2026-12-26T10:39:40.624Z"
-  },
-  {
     "conditionKey": "audit-reverse-discovery:validate-failed",
     "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed",
     "description": "validate-data.js failed in the scheduled run. The audit candidates and review evidence were still committed; only the roundup date backfill was skipped. Persistent failures repeat every 6 hours.",
@@ -349,5 +334,47 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-26T16:51:28.373Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 18 closed shows without scored reviews (max 5): the-invisible-hand-off-west-end-2021, the-4th-country-off-west-end-2022, ava-the-secret-conversations-off-west-end-2022, saturday-night-fever-off-west-end-2022, the-forest-off-west-end-2022, never-not-once-off-west-end-2022, broken-wings-off-west-end-2022, the-animal-kingdom-off-west-end-2022, bloody-difficult-women-off-west-end-2022, ghosts-of-the-titanic-off-west-end-2022, straight-line-crazy-off-west-end-2022, clybourne-park-off-west-end-2022, the-fever-syndrome-off-west-end-2022, daddy-a-melodrama-off-west-end-2022, black-love-off-west-end-2022, anyone-can-whistle-off-west-end-2022, zorro-off-west-end-2022, wolf-cub-off-west-end-2022",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "fields": [],
+    "queuedAt": "2026-12-26T17:14:48.990Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-26T17:18:37.447343+00:00",
+    "title": "Feedback: 1 of 1 needs you",
+    "description": "1 message from users came in. 1 of them stalled and needs a person.\n\nHamilton (UK Tour) — The site deliberately did not act on this: title \"Hamilton (UK Tour)\" matched 3 shows (Hamilton (broadway), Hamilton (west-end), Hamilton (tour)); ambiguous, so it is not treated as a missing show (process-feedback asks a model to pick one first). Decide whether it should happen anyway — the hold is a guardrail, not a verdict.\n  They wrote: \"Nov 11 2023 - Dec 27 2025. Sorry if wrong category but it has not been added.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1254",
+    "severity": "error",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51981459113",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "1"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-26T17:21:13.257Z"
   }
 ]

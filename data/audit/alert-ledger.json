@@ -27768,13 +27768,13 @@
       "firstSeen": "2026-10-26T02:13:50.863Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T16:27:48.327Z",
+      "lastSeen": "2026-12-26T17:14:49.467Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.477Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.477Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29676,13 +29676,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T16:27:48.373Z",
+      "lastSeen": "2026-12-26T17:14:49.538Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.502Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.502Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -53109,13 +53109,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T16:27:48.304Z",
+      "lastSeen": "2026-12-26T17:14:49.433Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.456Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.456Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -53295,21 +53295,18 @@
       "resolvedAt": "2026-11-29T12:49:33.003Z"
     },
     "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
       "firstSeen": "2026-11-29T14:27:26.219Z",
-      "incidentOpenedAt": "2026-12-26T10:39:40.624Z",
+      "incidentOpenedAt": "2026-12-26T17:14:48.990Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T11:25:11.822Z",
-      "lastNotifiedAt": "2026-12-26T10:39:40.624Z",
-      "lastSurfacedAt": "2026-12-26T10:39:40.624Z",
-      "notifyCount": 6,
+      "lastSeen": "2026-12-26T17:14:48.990Z",
+      "lastNotifiedAt": "2026-12-26T17:14:48.990Z",
+      "lastSurfacedAt": "2026-12-26T17:14:48.990Z",
+      "notifyCount": 7,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-26T12:10:59.049Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-8498-dead-end": {
       "status": "resolved",
@@ -55827,7 +55824,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no zero-score-impact self-contradictory-clear remains undrained (BRO-185) (scripts/audit-self-contradictory-clear-drained.test.mjs)",
       "firstSeen": "2026-12-05T13:42:28.694Z",
@@ -55839,7 +55836,9 @@
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 18,
+      "resolvedAt": "2026-12-26T17:14:49.571Z",
+      "resolveReason": "live-data test green"
     },
     "limbo-refetch-stuck": {
       "status": "open",
@@ -64911,13 +64910,13 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T16:27:48.132Z",
+      "lastSeen": "2026-12-26T17:14:49.028Z",
       "lastNotifiedAt": "2026-12-25T20:08:10.824Z",
       "lastSurfacedAt": "2026-12-25T20:08:10.824Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9924",
-      "silentRefires": 27
+      "silentRefires": 28
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
@@ -65661,12 +65660,13 @@
       "title": "Cron stale 3+ consecutive days: Check Cutoff Freshness",
       "firstSeen": "2026-12-25T18:11:56.059Z",
       "incidentOpenedAt": "2026-12-25T18:11:56.059Z",
-      "lastSeen": "2026-12-25T18:11:56.059Z",
+      "lastSeen": "2026-12-26T17:13:54.268Z",
       "lastNotifiedAt": "2026-12-25T18:11:56.059Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": "BRO-9923"
+      "linearIdentifier": "BRO-9923",
+      "silentRefires": 1
     },
     "land:land/bro-9615-jacob-marley": {
       "status": "resolved",
@@ -65923,13 +65923,13 @@
       "firstSeen": "2026-12-26T13:38:38.029Z",
       "incidentOpenedAt": "2026-12-26T13:38:38.029Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T16:27:48.106Z",
+      "lastSeen": "2026-12-26T17:14:48.951Z",
       "lastNotifiedAt": "2026-12-26T13:38:38.029Z",
       "lastSurfacedAt": "2026-12-26T13:38:38.029Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "live-data-test:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names": {
       "status": "open",
@@ -65938,13 +65938,13 @@
       "firstSeen": "2026-12-26T14:11:24.997Z",
       "incidentOpenedAt": "2026-12-26T14:11:24.997Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T16:27:48.352Z",
+      "lastSeen": "2026-12-26T17:14:49.501Z",
       "lastNotifiedAt": "2026-12-26T14:11:24.997Z",
       "lastSurfacedAt": "2026-12-26T14:11:24.997Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e": {
       "status": "open",
@@ -65987,6 +65987,20 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-26T16:10:31.862Z"
+    },
+    "feedback-outcomes:2026-12-26T17:18:37.447343+00:00": {
+      "status": "open",
+      "disposition": "digest",
+      "requestedDisposition": "human",
+      "title": "Feedback: 1 of 1 needs you",
+      "firstSeen": "2026-12-26T17:21:13.256Z",
+      "incidentOpenedAt": "2026-12-26T17:21:13.256Z",
+      "lastSeen": "2026-12-26T17:21:13.256Z",
+      "lastNotifiedAt": "2026-12-26T17:21:13.256Z",
+      "lastSurfacedAt": "2026-12-26T17:21:13.256Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
