@@ -40816,23 +40816,20 @@
       "resolvedAt": "2026-11-09T18:54:18.217Z"
     },
     "test-yml:data-validation-red:audit-review-contamination": {
-      "status": "resolved",
-      "disposition": "auto",
+      "status": "open",
+      "disposition": "digest",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
-      "incidentOpenedAt": "2026-12-25T01:17:39.424Z",
+      "incidentOpenedAt": "2026-12-26T15:09:48.021Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T05:47:40.610Z",
-      "lastNotifiedAt": "2026-12-26T01:36:57.391Z",
-      "lastSurfacedAt": "2026-12-26T01:36:57.391Z",
-      "notifyCount": 15,
+      "lastSeen": "2026-12-26T15:09:48.021Z",
+      "lastNotifiedAt": "2026-12-26T15:09:48.021Z",
+      "lastSurfacedAt": "2026-12-26T15:09:48.021Z",
+      "notifyCount": 16,
       "cardId": null,
-      "linearIdentifier": "BRO-9677",
+      "linearIdentifier": null,
       "notifyCountAtRelease": 4,
-      "sweptTracker": "BRO-7500",
-      "silentRefires": 11,
-      "resolvedAt": "2026-12-26T06:04:21.800Z",
-      "resolveReason": "step passed"
+      "sweptTracker": "BRO-7500"
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -41835,13 +41832,13 @@
       "firstSeen": "2026-11-10T15:36:09.437Z",
       "incidentOpenedAt": "2026-12-26T01:52:08.104Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T14:50:13.446Z",
+      "lastSeen": "2026-12-26T15:09:48.066Z",
       "lastNotifiedAt": "2026-12-26T01:52:08.104Z",
       "lastSurfacedAt": "2026-12-26T01:52:08.104Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 31
+      "silentRefires": 32
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
       "status": "resolved",
