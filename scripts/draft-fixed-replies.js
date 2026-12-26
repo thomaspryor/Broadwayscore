@@ -11,6 +11,9 @@
  * content request closed as "not planned", got nothing.) Earlier closes keep
  * the older, narrower rule.
  *
+ * A report closed without the wider check (scripts/lib/wider-check.js) is
+ * reopened once instead of emailed.
+ *
  * After the email the issue gets reply-drafted, the only dedupe state.
  *
  * Usage: node scripts/draft-fixed-replies.js [--dry-run] [--cutoff=YYYY-MM-DD] [--issue=N]
@@ -31,6 +34,7 @@ const { buildNeedsReviewDiagnosis, isContentAdditionBody } = require('./lib/feed
 const { sendOwnerThreadEmail } = require('./lib/owner-email-thread.js');
 const { createGmailDraft } = require('./lib/gmail-draft.js');
 const FF = require('./lib/fixed-followup.js');
+const WC = require('./lib/wider-check.js');
 
 const REPO = process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore';
 const BASE = 'https://broadwayscorecard.com';
@@ -103,6 +107,25 @@ function unlabel(n, token) {
     req.on('error', () => resolve(false));
     req.end();
   });
+}
+
+function ghSend(method, apiPath, body, token) {
+  return fetch(`https://api.github.com/repos/${REPO}${apiPath}`, {
+    method, signal: AbortSignal.timeout(30000), body: body ? JSON.stringify(body) : undefined,
+    headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'broadwayscorecard-reply-drafts', Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+  }).then((r) => { if (!r.ok && !(method === 'DELETE' && r.status === 404)) throw new Error(`GitHub ${method} ${apiPath}: ${r.status}`); });
+}
+
+/**
+ * Send a report back for the check it was closed without. The label comes
+ * first: it is what limits this to one round. needs-review + no `carded` makes
+ * card-parked-feedback.js file a card for it on the same run or the next.
+ */
+async function reopenForWiderCheck(n, token, send = ghSend) {
+  await send('POST', `/issues/${n}/labels`, { labels: [WC.NEEDED_LABEL, 'needs-review'] }, token);
+  await send('POST', `/issues/${n}/comments`, { body: WC.REOPEN_COMMENT }, token);
+  await send('DELETE', `/issues/${n}/labels/carded`, null, token);
+  await send('PATCH', `/issues/${n}`, { state: 'open' }, token);
 }
 
 function ghComments(n, token) {
@@ -186,6 +209,13 @@ async function main() {
       const comments = await ghComments(issue.number, token);
       const fixNote = FF.outcomeNote(comments, issue.closed_at);
       const kind = FF.outcomeKind(issue, fixNote);
+      const wider = WC.widerCheckFrom(comments);
+      if (FF.isCoveredClose(issue) && WC.needsWiderCheck(issue, kind, fixNote) && !wider.ok
+        && !(issue.labels || []).some((l) => (l.name || l) === WC.NEEDED_LABEL)) {
+        console.log(`  #${issue.number}: closed without a wider check; ${dryRun ? 'would reopen' : 'reopening'}`);
+        if (!dryRun) await reopenForWiderCheck(issue.number, token);
+        continue;
+      }
       const sha = kind === 'fixed' ? FF.landedShaFromNote(fixNote) : null;
       let live = null;
       if (kind === 'fixed') {
@@ -201,7 +231,7 @@ async function main() {
         continue;
       }
       const url = live === false || kind === 'unchanged' ? null : showLinkFor(reader.show, shows);
-      const replyFor = (r) => FF.buildReaderReply({ reader: r, fixNote, url, complete, kind, contentRequest: isContentAdditionBody(issue.body), reportedAt: issue.created_at, fixedAt: issue.closed_at });
+      const replyFor = (r) => FF.buildReaderReply({ reader: r, fixNote: WC.stripWiderCheckLines(fixNote) || null, url, complete, kind, contentRequest: isContentAdditionBody(issue.body), reportedAt: issue.created_at, fixedAt: issue.closed_at });
       const reply = await replyFor(reader);
       // Other readers whose report was folded into this one each get a draft too.
       const others = FF.duplicateReporterIds(comments).map((id) => lookupSubmitter(store, id))
@@ -215,7 +245,7 @@ async function main() {
         const text = await replyFor(other);
         other.draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: other.email, subject: text.subject, text: text.text, repliedSinceIso: issue.created_at, threadWithSubmission: true });
       }
-      const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote, live, sha, reply, draft, kind, others });
+      const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote: WC.stripWiderCheckLines(fixNote) || null, live, sha, reply, draft, kind, others, wider: WC.needsWiderCheck(issue, kind, fixNote) ? wider : null });
       const subject = `${mail.status}: ${reader.show || 'reader report'} (reader report #${issue.number})`;
       if (dryRun) {
         console.log(`[dry-run] #${issue.number}: ${mail.status}; live=${live}; sha=${sha || '-'}; reader=${reader.email ? maskEmail(reader.email) : 'none'}; explained=${reply.explained}\nSubject: ${subject}\n${reply.text}\n`);
@@ -249,5 +279,5 @@ async function main() {
   console.log(`Sent ${drafted} follow-up(s)`);
 }
 
-module.exports = { GRACE_MIN, SKIP_LABELS, NEEDS_REVIEW_FROM, selectIssuesNeedingDraft, showLinkFor, LAUNCH_CUTOFF };
+module.exports = { reopenForWiderCheck, GRACE_MIN, SKIP_LABELS, NEEDS_REVIEW_FROM, selectIssuesNeedingDraft, showLinkFor, LAUNCH_CUTOFF };
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });

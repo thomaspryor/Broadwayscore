@@ -251,6 +251,11 @@ function buildFixedFollowupEmail(o) {
       : 'The report was closed as fixed.';
   const note = o.fixNote ? String(o.fixNote).slice(0, 1500) : '';
   const noteTitle = kind === 'unchanged' ? 'Why' : 'What changed';
+  // null: nothing was wrong, so no wider check applies.
+  const wider = o.wider ? [
+    `Same problem elsewhere: ${o.wider.checked || 'nobody recorded a check.'}`,
+    `Cause: ${o.wider.cause || 'nobody recorded a fix for it.'}`,
+  ] : [];
   const wrote = r.message ? String(r.message).slice(0, 1500) : '';
   // Other readers who reported the same thing: each has a draft of their own.
   const others = o.others || [];
@@ -272,6 +277,7 @@ function buildFixedFollowupEmail(o) {
 <p style="margin:8px 0 0;">${escapeHtml(liveLine)}</p>
 ${wrote ? `<p style="margin:14px 0 4px;font-weight:700;">What they wrote</p><div style="padding:10px 14px;border-left:3px solid #ddd;white-space:pre-wrap;font-size:14px;color:#333;">${escapeHtml(wrote)}</div>` : ''}
 ${note ? `<p style="margin:14px 0 4px;font-weight:700;">${noteTitle}</p><div style="padding:10px 14px;background:#f6f6f6;border-radius:6px;white-space:pre-wrap;font-size:14px;">${escapeHtml(note)}</div>` : ''}
+${wider.length ? `<p style="margin:14px 0 4px;font-weight:700;">Beyond this report</p>${wider.map((w) => `<p style="margin:0 0 6px;">${escapeHtml(w)}</p>`).join('')}` : ''}
 <p style="margin:18px 0 4px;font-weight:700;">Reply to the reader</p>
 <p style="margin:0 0 6px;color:#444;">${escapeHtml(draftLine)}</p>
 ${r.email ? `<div style="padding:10px 14px;border-left:3px solid #ddd;white-space:pre-wrap;font-size:14px;color:#333;">${escapeHtml(o.reply.text)}</div>` : ''}
@@ -284,6 +290,7 @@ ${othersLine ? `<p style="margin:14px 0 0;color:#444;">${escapeHtml(othersLine)}
     `${status}.`, liveLine, '',
     wrote ? `What they wrote:\n${wrote}\n` : '',
     note ? `${noteTitle}:\n${note}\n` : '',
+    wider.length ? `Beyond this report:\n${wider.join('\n')}\n` : '',
     draftLine,
     r.email ? `\n${o.reply.text}` : '',
     mailto && !(o.draft && (o.draft.ok || o.draft.alreadyReplied)) ? `\nOpen as email: ${mailto}` : '',

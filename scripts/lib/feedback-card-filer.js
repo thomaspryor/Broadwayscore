@@ -11,6 +11,7 @@ const { execFileSync } = require('child_process');
 const { fileFeedbackCard } = require('./plan-refusal-escalation.js');
 const { parseDiagnosisJson } = require('./feedback-submitter-store.js');
 const { isContentAdditionBody } = require('./feedback-proposal.js');
+const { NEEDED_LABEL: WIDER_LABEL } = require('./wider-check.js');
 const { CARDED_LABEL, labelNames } = require('./parked-feedback.js');
 
 const REPO = 'thomaspryor/Broadwayscore';
@@ -24,7 +25,8 @@ const START_NOW_MAX_AGE_DAYS = 3;
 function mayStartNow(issue, { cardedLastDay = 0, spam = false, now = Date.now() } = {}) {
   const created = Date.parse(issue && issue.created_at);
   return !spam && cardedLastDay < START_NOW_PER_DAY
-    && Number.isFinite(created) && now - created < START_NOW_MAX_AGE_DAYS * 86400000;
+    // Sent back for its wider check: work was happening today, whatever its age.
+    && (labelNames(issue || {}).includes(WIDER_LABEL) || (Number.isFinite(created) && now - created < START_NOW_MAX_AGE_DAYS * 86400000));
 }
 
 /** PURE. What the card needs to know, read from the public issue only. */
@@ -42,6 +44,7 @@ function cardOptsFromIssue(issue, { planState = 'none', planReason = '' } = {}) 
     planState: planState === 'none' && labelNames(issue).includes('not-a-bug') ? 'not-a-bug' : planState,
     contentRequest: isContentAdditionBody(body),
     spam,
+    widerCheckOnly: labelNames(issue).includes(WIDER_LABEL),
     issueNumber: issue.number,
     issueUrl: `https://github.com/${REPO}/issues/${issue.number}`,
   };

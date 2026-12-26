@@ -83,3 +83,62 @@ describe('nothing else in the chain emails the owner about a report', () => {
     assert.match(read('scripts/process-feedback.js'), /const routed = bugDiagnoses\.find\([^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*if \(routed\) continue;/);
   });
 });
+
+// The owner, 2026-12-27: #1254 asked for one UK tour, that tour was added, and a
+// rule kept every other UK tour off the site. A report ends when the same fault
+// has been looked for elsewhere and its cause fixed, and his email says so.
+describe('no reader report ends without a wider check', () => {
+  const WC = require('../../scripts/lib/wider-check.js');
+  const { buildEscalationCard } = require('../../scripts/lib/plan-refusal-escalation.js');
+  const { cardOptsFromIssue, mayStartNow } = require('../../scripts/lib/feedback-card-filer.js');
+  const { buildFixedFollowupEmail } = require('../../scripts/lib/fixed-followup.js');
+  const { reopenForWiderCheck } = require('../../scripts/draft-fixed-replies.js');
+  const say = (body, more = {}) => ({ body, author_association: 'OWNER', user: { login: 'x', type: 'User' }, ...more });
+  const CHECK = 'WIDER-CHECK: Searched every UK tour since 2023; 44 others were missing and all 44 are now added.';
+  const CAUSE = 'CAUSE-FIXED: The weekly UK search skipped anything called a tour; it now keeps them, with a test.';
+
+  it('replays #1254: a fix note alone does not count, both lines do', () => {
+    assert.equal(WC.widerCheckFrom([say('Fixed: the Hamilton UK tour is on the site.')]).ok, false);
+    assert.equal(WC.widerCheckFrom([say(CHECK)]).ok, false);
+    assert.equal(WC.widerCheckFrom([say(`Fixed.\n\n${CHECK}\n**CAUSE-FIXED:** ${CAUSE.slice(13)}`)]).ok, true);
+  });
+  it('the pasted instructions, a bare "none", a missing count, a bot or a stranger do not count', () => {
+    for (const c of [say(WC.HOW_TO), say(WC.REOPEN_COMMENT), say(`WIDER-CHECK: none\n${CAUSE}`),
+      say(`WIDER-CHECK: I looked at every other show and they all seem fine to me\n${CAUSE}`),
+      say(`${CHECK}\n${CAUSE}`, { user: { login: 'github-actions[bot]', type: 'Bot' } }),
+      say(`${CHECK}\n${CAUSE}`, { author_association: 'NONE' })]) assert.equal(WC.widerCheckFrom([c]).ok, false, c.body);
+  });
+  it('is not asked for when nothing was wrong', () => {
+    assert.equal(WC.needsWiderCheck({ labels: [] }, 'fixed'), true);
+    assert.equal(WC.needsWiderCheck({ labels: [] }, 'unchanged'), true);
+    assert.equal(WC.needsWiderCheck({ labels: [] }, 'already'), false);
+    assert.equal(WC.needsWiderCheck({ labels: [{ name: 'not-a-bug' }] }, 'unchanged'), false);
+    assert.equal(WC.needsWiderCheck({ labels: [], state_reason: 'duplicate' }, 'unchanged'), false);
+  });
+  it('the worker card asks for it and cannot be finished without it', () => {
+    const card = buildEscalationCard({ issueNumber: 7, contentRequest: true, diagnosis: { summary: 'x' } });
+    assert.match(card.notes, /WIDER-CHECK:/);
+    assert.match(card.notes, /CAUSE-FIXED:/);
+    assert.match(card.notes, /--report-closed=7/);
+  });
+  it('a report closed without it is reopened once, labelled first, and gets a card that starts now', async () => {
+    const calls = [];
+    await reopenForWiderCheck(7, 't', async (m, p, b) => { calls.push([m, p, b]); });
+    assert.deepEqual(calls[0][2].labels, [WC.NEEDED_LABEL, 'needs-review']);
+    assert.deepEqual(calls.at(-1), ['PATCH', '/issues/7', { state: 'open' }]);
+    const issue = { number: 7, state: 'open', title: 'x', body: '', created_at: '2027-01-01T00:00:00Z', labels: ['feedback-digest', WC.NEEDED_LABEL, 'needs-review'].map((name) => ({ name })) };
+    assert.equal(selectParkedIssues([issue], now).length, 1);
+    assert.equal(mayStartNow(issue, { now }), true);
+    assert.match(buildEscalationCard(cardOptsFromIssue(issue)).notes, /closed once already/);
+    const src = read('scripts/draft-fixed-replies.js');
+    assert.ok(src.indexOf('await reopenForWiderCheck(') < src.indexOf('await createGmailDraft('));
+  });
+  it("the owner's email says what the check found, or that nobody did one; the reader's note never carries it", () => {
+    const base = { issueNumber: 7, reader: {}, live: true, reply: { subject: '', text: '' } };
+    const done = buildFixedFollowupEmail({ ...base, wider: WC.widerCheckFrom([say(`${CHECK}\n${CAUSE}`)]) });
+    for (const t of [done.text, done.html]) assert.match(t, /Same problem elsewhere: Searched every UK tour/);
+    assert.match(buildFixedFollowupEmail({ ...base, wider: WC.widerCheckFrom([]) }).text, /nobody recorded a check/);
+    assert.doesNotMatch(buildFixedFollowupEmail({ ...base, wider: null }).text, /elsewhere/);
+    assert.equal(WC.stripWiderCheckLines(`Fixed it.\n\n${CHECK}\n${CAUSE}`), 'Fixed it.');
+  });
+});

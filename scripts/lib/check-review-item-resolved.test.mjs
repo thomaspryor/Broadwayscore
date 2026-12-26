@@ -36,7 +36,7 @@ test('parse accepts only the four documented forms', () => {
 });
 
 test('every form the card filers emit is a safe-form check command', () => {
-  for (const c of ['--claim=abc-2026', '--closure=hadestown', '--held-empty', '--issue-closed=516']) {
+  for (const c of ['--claim=abc-2026', '--closure=hadestown', '--held-empty', '--issue-closed=516', '--report-closed=516']) {
     assert.equal(isSafeCheckCommand(`node scripts/check-review-item-resolved.js ${c}`), true, c);
   }
   for (const c of ['--closure=../x', '--closure=a;rm', '--issue-closed=0', '--closure=a --held-empty']) {

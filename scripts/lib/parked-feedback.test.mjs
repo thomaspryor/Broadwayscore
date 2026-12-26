@@ -46,7 +46,7 @@ describe('parked feedback card', () => {
   it('links the issue and carries a VERIFY the Done gate accepts', () => {
     assert.match(card.description, /issues\/1192/);
     const v = evaluateVerifiability(card.description, []);
-    assert.equal(v.cmd, 'node scripts/check-review-item-resolved.js --issue-closed=1192');
+    assert.equal(v.cmd, 'node scripts/check-review-item-resolved.js --report-closed=1192');
   });
   it('never carries reader contact details', () => {
     assert.doesNotMatch(card.description, /@/);
