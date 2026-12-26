@@ -114,3 +114,9 @@ test('no pipeline script stamps humanReviewedWrong*: false', () => {
       fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')));
   assert.deepEqual(hits, []);
 });
+
+test('the sitemap backfill does not stamp allowEarlyDate, which would mute a later flag', () => {
+  const src = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../backfill-outlet-from-sitemap.js'), 'utf8');
+  assert.match(src, /wrongProductionManualClear: true/, 'still the stub writer');
+  assert.doesNotMatch(src, /allowEarlyDate['"]?\s*[:=]/);
+});
