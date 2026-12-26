@@ -552,7 +552,7 @@
     "title": "Data audit failing: Audit review contamination — already tracked at BRO-9677",
     "description": "This condition already has an open tracker (BRO-9677); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51875249342",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51877075881",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -569,9 +569,9 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/51875249342)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/51877075881)"
       }
     ],
-    "queuedAt": "2026-12-26T01:25:47.093Z"
+    "queuedAt": "2026-12-26T01:36:57.665Z"
   }
 ]
