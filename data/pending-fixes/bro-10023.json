@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10023",
   "planId": "1e57fcb9-801f-418c-b313-5ff0a73aa9d8",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T21:07:03.730Z",
   "submitter": {
     "name": null,
@@ -136,5 +136,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T22:08:49.329Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamilton-uk-tour-regional-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
