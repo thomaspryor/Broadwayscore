@@ -86,18 +86,27 @@ async function sentryGet(p, env, doFetch = fetch) {
 
 const SENTRY_TAGS = new Set(['release', 'environment', 'browser', 'browser.name', 'os.name', 'device.family', 'level', 'handled', 'mechanism', 'transaction', 'url']);
 
-/** A Sentry event reduced to what debugging needs: no user, request, contexts or breadcrumbs. */
+/** A Sentry event reduced to what debugging needs: no user, request, contexts or breadcrumb text. */
 function sentryEventSummary(e) {
   const tags = Object.fromEntries(((e && e.tags) || []).filter((t) => SENTRY_TAGS.has(t.key)).map((t) => [t.key, t.key === 'url' ? stripQuery(t.value) : t.value]));
   const out = [`event ${e.eventID || e.id} at ${e.dateCreated} | release ${tags.release || (e.release && e.release.version) || 'unknown'}`, `tags: ${JSON.stringify(tags)}`];
   if (e.message || e.title) out.push(`message: ${String(e.message || e.title).slice(0, 500)}`);
   for (const entry of (e.entries || [])) {
+    // Counts only: breadcrumb text can hold what a visitor typed or the pages they opened.
+    if (entry.type === 'breadcrumbs' && entry.data && Array.isArray(entry.data.values)) {
+      const by = {};
+      for (const b of entry.data.values) { const k = /^[\w.-]{1,30}$/.test(b.category || '') ? b.category : 'other'; by[k] = (by[k] || 0) + 1; }
+      out.push(`breadcrumbs (counts only): ${Object.entries(by).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
+    }
     if (entry.type !== 'exception') continue;
     for (const v of ((entry.data && entry.data.values) || []).slice(0, 3)) {
       out.push(`exception: ${v.type}: ${String(v.value || '').slice(0, 500)}`);
       const frames = ((v.stacktrace && v.stacktrace.frames) || []).slice().reverse();
       const app = frames.filter((f) => f.inApp);
-      for (const f of (app.length ? app : frames).slice(0, 6)) out.push(`  at ${f.function || '?'} (${stripQuery(f.filename || f.absPath || '?')}:${f.lineNo || '?'})`);
+      // Site code is minified to one line, so the column is what finds the place in a source map (BRO-9919).
+      const shown = (app.length ? app : frames).slice(0, 12);
+      for (const f of shown) out.push(`  at ${f.function || '?'} (${stripQuery(f.filename || f.absPath || '?')}:${f.lineNo || '?'}${f.colNo ? `:${f.colNo}` : ''})`);
+      if (frames.length > shown.length) out.push(`  (${shown.length} of ${frames.length} frames shown, ${app.length} in our own code)`);
     }
   }
   return out.join('\n');

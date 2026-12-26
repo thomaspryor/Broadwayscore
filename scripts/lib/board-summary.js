@@ -318,6 +318,8 @@ const PLACES = [
   { ok: true, title: 'Automatic alerts and logs', note: 'Most close once the problem clears.', keys: ['parked-automatic'] },
   { ok: true, title: 'On hold on purpose', note: 'Parked or paused, for example behind another card or until the Mac Studio is free.', keys: ['paused', 'parked-other', 'mac-lane'] },
   { ok: true, title: 'Waiting on your answer', note: 'Asked at the top of this email.', keys: ['waiting-owner'] },
+  // BRO-10028: filled per card from report.stranded (card-next-step.js), which takes those cards out of the rows they sit in.
+  { ok: false, title: 'Nothing lined up to move them', note: 'A check every 4 hours gives each one a next step.', keys: [], stranded: true },
   { ok: false, title: 'Went quiet', note: 'A worker started, then nothing for 2+ days. A daily sweep closes these or sends them back.', keys: ['started-idle'] },
   { ok: false, title: 'Failed the test on its date', note: 'The fix needs another look.', keys: ['dated-past-failed'] },
   { ok: false, title: 'Needs an account, a password or money', note: 'Parked until it is available.', keys: ['parked-real-block'] },
@@ -327,7 +329,13 @@ const PLACES = [
 /** PURE. Categorized board -> [{ ok, title, note, count }], empty rows dropped; unknown categories get their own row. */
 function cardPlaces(report) {
   const left = new Map(((report && report.categories) || []).map((c) => [c.key, c.exclusive || 0]));
-  const rows = PLACES.map(({ keys, ...p }) => ({ ...p, count: keys.reduce((a, k) => { const n = left.get(k) || 0; left.delete(k); return a + n; }, 0) }));
+  let moved = 0;
+  for (const c of (report && report.stranded) || []) {
+    if (!(left.get(c.category) > 0)) continue;
+    left.set(c.category, left.get(c.category) - 1);
+    moved++;
+  }
+  const rows = PLACES.map(({ keys, stranded, ...p }) => ({ ...p, count: stranded ? moved : keys.reduce((a, k) => { const n = left.get(k) || 0; left.delete(k); return a + n; }, 0) }));
   const lost = [...left.values()].reduce((a, n) => a + n, 0);
   if (lost) rows.push({ ok: false, title: 'Not sorted yet', note: 'A new kind of card with no place here.', count: lost });
   return rows.filter((r) => r.count > 0);
@@ -349,8 +357,47 @@ function renderCardPlacesHtml(report, esc = (s) => String(s)) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">${part(true, 'Where they should be', '#e8f6e8')}${part(false, 'Not moving', '#fdf3dc')}</table>`;
 }
 
+/**
+ * BRO-10028. The one number the owner judges the stuck-card fix by, with a bar per day: green up to
+ * GOOD_DAY_MAX, red above it, grey for a night that was not measured. `trend` is idle-cards.js
+ * idleTrend(); '' until the first reading.
+ */
+function renderIdleHtml(trend, esc = (s) => String(s), { now = new Date(), days = 21 } = {}) {
+  const { GOOD_DAY_MAX, IDLE_DAYS, AGED_DAYS } = require('./idle-cards.js');
+  if (!Array.isArray(trend) || !trend.length) return '';
+  const last = trend[trend.length - 1];
+  const DAY = 86_400_000;
+  const end = Date.parse(`${last.date}T00:00:00Z`);
+  const stale = now.getTime() - end > 3 * DAY;
+  const good = !stale && last.count <= GOOD_DAY_MAX;
+  const RED = '#c0392b';
+  const GREEN = '#0ca30c';
+  const byDate = new Map(trend.map((t) => [t.date, t]));
+  const start = Math.max(Date.parse(`${trend[0].date}T00:00:00Z`), end - (days - 1) * DAY);
+  const cells = [];
+  const max = Math.max(GOOD_DAY_MAX, ...trend.map((t) => t.count));
+  for (let d = start; d <= end; d += DAY) {
+    const t = byDate.get(new Date(d).toISOString().slice(0, 10));
+    const h = t ? Math.max(3, Math.round((t.count / max) * 44)) : 3;
+    cells.push(`<td style="width:14px;padding:0 2px 0 0;vertical-align:bottom;font-size:10px;line-height:12px;text-align:center;color:${MUTED};">${t ? t.count : '?'}<div style="height:${h}px;line-height:${h}px;font-size:0;background-color:${t ? (t.count <= GOOD_DAY_MAX ? GREEN : RED) : '#c9c9c3'};">&nbsp;</div></td>`);
+  }
+  const short = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const verdict = stale ? `Not measured since ${short(end)}.` : good ? `Good day (${GOOD_DAY_MAX} or fewer).` : `Bad day. It should be ${GOOD_DAY_MAX} or fewer.`;
+  const extra = [
+    last.count ? `Oldest: ${last.oldestDays} days.` : '',
+    last.aged ? `${last.aged} have been open ${AGED_DAYS}+ days with no date, even if someone touched them.` : '',
+    last.dated ? `${last.dated} more are quiet but have a check date.` : '',
+  ].filter(Boolean).join(' ');
+  return `<p style="font-size:14px;font-weight:700;color:${INK};margin:16px 0 6px;">Stuck: nobody on it for ${IDLE_DAYS}+ days, nothing scheduled</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>
+<td style="width:64px;vertical-align:top;font-size:32px;line-height:36px;font-weight:700;color:${good ? GREEN : RED};">${last.count}</td>
+<td style="vertical-align:top;"><div style="font-size:13px;font-weight:700;color:${good ? INK : RED};">${esc(verdict)}</div><div style="font-size:12px;color:${MUTED};line-height:1.35;">${esc(extra)}</div></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:8px 0 0;"><tr>${cells.join('')}</tr></table>
+<p style="font-size:11px;color:${MUTED};margin:2px 0 0;">${start === end ? `First measured ${short(end)}.` : `One bar a day, ${short(start)} to ${short(end)}. Red is above ${GOOD_DAY_MAX}.`}</p>`;
+}
+
 /** The owner-facing block. `daily` is fetchDailyFlow's days or null. */
-function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Date(), partial = false, startedIdle = null, compact = false, report = null } = {}) {
+function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Date(), partial = false, startedIdle = null, compact = false, report = null, idleTrend = null } = {}) {
   const v = boardVerdict(m, daily, { partial });
   const tone = v.tone === 'good'
     ? { bg: '#e8f6e8', dot: '#0ca30c', icon: '&#10003;' }
@@ -367,7 +414,7 @@ function renderBoardSummaryHtml(m, daily, esc = (s) => String(s), { now = new Da
 <div style="font-size:13px;color:${INK};margin-top:4px;">${esc(v.sentence)}</div></div>
 ${!compact && Array.isArray(daily) && daily.length ? renderChart(daily, esc, { now }) : ''}
 ${tiles}
-${compact ? renderCardPlacesHtml(report, esc) : ''}
+${compact ? renderIdleHtml(idleTrend, esc, { now }) + renderCardPlacesHtml(report, esc) : ''}
 </div>`;
 }
 
@@ -426,5 +473,5 @@ ${rows}
 }
 
 module.exports = {
-  DAILY_FLOW_QUERY, localDay, dayKeys, bucketDailyFlow, fetchDailyFlow, summarizeAwaitingCheck, fetchAwaitingCheck, AWAITING_CHECK_QUERY, OVERDUE_CHECK_LIMIT, boardVerdict, tilesFor, PLACES, cardPlaces, renderCardPlacesHtml, renderBoardSummaryHtml, renderBoardCategoriesHtml,
+  DAILY_FLOW_QUERY, localDay, dayKeys, bucketDailyFlow, fetchDailyFlow, summarizeAwaitingCheck, fetchAwaitingCheck, AWAITING_CHECK_QUERY, OVERDUE_CHECK_LIMIT, boardVerdict, tilesFor, PLACES, cardPlaces, renderCardPlacesHtml, renderIdleHtml, renderBoardSummaryHtml, renderBoardCategoriesHtml,
 };

@@ -769,7 +769,7 @@ function buildHtmlParts({ sections = {}, problemsNote = null, changesHtml = null
       collapsed.push(require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, summaryOpts));
       // BRO-7075: Gmail cannot collapse anything, so the email body carries only
       // the verdict and four tiles; the chart and tables ride in the attachment.
-      glanceHtml = require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, { ...summaryOpts, compact: true, report: boardReport });
+      glanceHtml = require('./lib/board-summary.js').renderBoardSummaryHtml(m, m.daily, esc, { ...summaryOpts, compact: true, report: boardReport, now, idleTrend: require('./lib/idle-cards.js').idleTrend(require('./lib/board-targets.js').readLedger()) });
     } catch (err) {
       console.error(`[digest] WARN board numbers block failed: ${String(err.message).slice(0, 120)}`);
     }
@@ -1170,7 +1170,11 @@ async function fetchBoardTable({ now = new Date(), graphql = null, snapshotPath 
     const bc = require('./lib/board-categories.js');
     const gql = graphql || require('./lib/linear-client.js').graphql;
     const issues = await withTimeout(bc.fetchOpenBoard({ graphql: gql }), 60_000, { message: 'timed out after 60000ms' });
-    return { report: bc.categorizeBoard(issues, { now, secret: process.env.APPROVAL_HMAC_SECRET || null, lastRecheckStatusById: bc.readRecheckLedgerStatuses() }), prev };
+    const report = bc.categorizeBoard(issues, { now, secret: process.env.APPROVAL_HMAC_SECRET || null, lastRecheckStatusById: bc.readRecheckLedgerStatuses() });
+    // BRO-10028: cards nothing will move, whichever row they sit in, so the email never files them under "fine".
+    const N = require('./lib/card-next-step.js');
+    report.stranded = N.strandedCards(issues, report, { nowMs: now.getTime(), recurrence: N.readRecurrence() });
+    return { report, prev };
   } catch (err) {
     console.error(`[digest] WARN board category table failed: ${String(err.message).slice(0, 120)}`);
     return { report: null, prev };
