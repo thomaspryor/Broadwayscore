@@ -45,6 +45,7 @@ test('a search result whose link was hidden can second a story, never stand alon
   assert.equal(decide(galileo(), [PLAYBILL], { hiddenRows: [row] }).date, '2027-01-24');
   assert.equal(decide(galileo(), [], { hiddenRows: [row, { ...row, displayed_link: 'https://www.theatermania.com › News' }] }).apply, false);
   assert.equal(decide(galileo(), [PLAYBILL], { hiddenRows: [{ ...row, displayed_link: 'https://www.reddit.com › r' }] }).apply, false);
+  assert.equal(decide(galileo(), [PLAYBILL], { hiddenRows: [{ ...row, displayed_link: 'www.playbill.com' }] }).apply, false, 'same publisher, link shown without https');
 });
 
 test('Downstate: an extension story older than the early close never brings the old date back', () => {
@@ -118,6 +119,9 @@ test('the date moves, the pin stays, the extension is recorded; dry run and a si
   const r2 = await settlePinnedExtensions([unread], { ...opts, deps: { ...deps, serpQuery: async () => [...await deps.serpQuery(), early] } });
   assert.match(r2.failed[0].reason, /could not read/);
   assert.equal(unread.closingDate, '2027-01-10');
+  const reversal = galileo();
+  const r3 = await settlePinnedExtensions([reversal], { ...opts, deps: { ...deps, serpQuery: async () => [...await deps.serpQuery(), { url: 'https://deadline.com/galileo-2', title: 'Galileo Cancels Extension' }] } });
+  assert.match(r3.failed[0].reason, /could not read/, 'an unread story about dropping the extension');
   const second = galileo();
   let n = 0;
   await settlePinnedExtensions([second], { ...opts, deps: { ...deps, serpQuery: async () => (n++ ? null : deps.serpQuery()) } });
@@ -162,4 +166,11 @@ test('a vote: "no date" is an answer and vetoes, an unreadable reply is not, and
 test('the daily job has all three model keys', () => {
   const yml = fs.readFileSync(new URL('../../.github/workflows/audit-closing-dates.yml', import.meta.url), 'utf8');
   for (const k of ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY']) assert.match(yml, new RegExp(`${k}: \\$\\{\\{ secrets\\.${k}`));
+});
+
+test('"West End" in a headline is a place, not closing news', () => {
+  const show = { title: 'Titanique', category: 'west-end', status: 'open', venue: 'Criterion Theatre', closingDate: '2027-01-03', closingDateUpdatedAt: '2026-12-01' };
+  const ext = h => page(`https://${h}/t`, '2026-12-10', 'Titanique Extends West End Run', 'The musical now runs at the Criterion Theatre until 28 March 2027.');
+  const photos = page('https://www.whatsonstage.com/p', '2026-12-20', 'Titanique West End first look photos', 'See the new cast.');
+  assert.equal(decide(show, [ext('londontheatre.co.uk'), ext('broadwayworld.com'), photos]).date, '2027-03-28');
 });
