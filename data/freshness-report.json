@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-26T12:45:26.723Z",
+  "generatedAt": "2026-12-26T15:03:27.958Z",
   "summary": {
-    "totalShows": 6842,
-    "openShows": 319,
-    "closedShows": 5943
+    "totalShows": 6862,
+    "openShows": 318,
+    "closedShows": 5964
   },
   "grosses": {
     "lastUpdated": "2026-12-22T20:46:55.732Z",
@@ -4026,19 +4026,15 @@
         "title": "Spamilton: An American Parody",
         "issues": [
           {
-            "type": "missing_poster",
-            "severity": "high"
+            "type": "poster_from_fallback",
+            "severity": "medium"
           },
           {
             "type": "missing_hero",
             "severity": "medium"
           },
           {
-            "type": "missing_thumbnail",
-            "severity": "low"
-          },
-          {
-            "type": "tour_tickets_not_on_sale",
+            "type": "tickets_official_site_only",
             "severity": "medium"
           },
           {
@@ -4069,10 +4065,6 @@
           },
           {
             "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_creative",
             "severity": "medium"
           },
           {
@@ -4380,28 +4372,6 @@
           {
             "type": "missing_age_rec",
             "severity": "low"
-          }
-        ]
-      },
-      {
-        "id": "a-midsummer-nights-dream-chichester-festival-regional-2026",
-        "title": "A Midsummer Night's Dream",
-        "issues": [
-          {
-            "type": "missing_cast",
-            "severity": "medium"
-          },
-          {
-            "type": "missing_runtime",
-            "severity": "low"
-          },
-          {
-            "type": "missing_age_rec",
-            "severity": "low"
-          },
-          {
-            "type": "no_closing_date",
-            "severity": "info"
           }
         ]
       },
@@ -5834,16 +5804,12 @@
         "title": "Souvenir",
         "issues": [
           {
-            "type": "poster_from_fallback",
-            "severity": "medium"
-          },
-          {
             "type": "missing_hero",
             "severity": "medium"
           },
           {
-            "type": "missing_tickets",
-            "severity": "high"
+            "type": "tickets_official_site_only",
+            "severity": "medium"
           },
           {
             "type": "missing_cast",
@@ -6356,8 +6322,8 @@
             "severity": "medium"
           },
           {
-            "type": "missing_tickets",
-            "severity": "high"
+            "type": "tickets_official_site_only",
+            "severity": "medium"
           },
           {
             "type": "missing_cast",
@@ -6390,8 +6356,8 @@
             "severity": "medium"
           },
           {
-            "type": "missing_tickets",
-            "severity": "high"
+            "type": "tickets_official_site_only",
+            "severity": "medium"
           },
           {
             "type": "missing_cast",
@@ -6420,12 +6386,8 @@
             "severity": "medium"
           },
           {
-            "type": "missing_synopsis",
-            "severity": "high"
-          },
-          {
-            "type": "missing_tickets",
-            "severity": "high"
+            "type": "tickets_official_site_only",
+            "severity": "medium"
           },
           {
             "type": "missing_cast",
@@ -6535,7 +6497,6 @@
         "The Unauthorized Hallmark(ish) Parody Musical",
         "Mystic Pizza",
         "Spamilton: An American Parody",
-        "The Bodyguard",
         "All the Devils Are Here: How Shakespeare Invented the Villain",
         "Traitorz: The Unauthorized Musical Parody",
         "POTUS",
@@ -6671,7 +6632,6 @@
         "Antigone Exits",
         "Mexodus",
         "Lanny",
-        "A Midsummer Night's Dream",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
         "I'll Be Seeing You",
@@ -6809,7 +6769,6 @@
         "Santa's First Christmas",
         "Nutty Natty's Magic Puppet Show",
         "Lanny",
-        "A Midsummer Night's Dream",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
         "I'll Be Seeing You",
@@ -7005,7 +6964,6 @@
         "Santa's First Christmas",
         "Lanny",
         "That Tap Dance Show",
-        "A Midsummer Night's Dream",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
         "I'll Be Seeing You",
@@ -7233,7 +7191,6 @@
         "Antigone Exits",
         "A Dickens of a Christmas",
         "Lanny",
-        "A Midsummer Night's Dream",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
         "I'll Be Seeing You",
@@ -7315,6 +7272,7 @@
         "Sherlock's Last Tape",
         "Father Christmas",
         "Tinderella",
+        "Spamilton: An American Parody",
         "POTUS",
         "The Prime of Miss Jean Brodie",
         "Twelfth Night",
@@ -7342,6 +7300,7 @@
         "The Christmas Schooner",
         "Flying Monkeys",
         "It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody",
+        "Souvenir",
         "A View from the Bridge",
         "Tropical Secrets",
         "The Death of Meyerhold",
@@ -7351,7 +7310,10 @@
         "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players",
         "Inspecting Carol",
         "The Wind In The Willows",
-        "Creation Story"
+        "Creation Story",
+        "Hairspray",
+        "It's a Wonderful Life - A Live Radio Play",
+        "Anything Goes"
       ],
       "tour_tickets_not_on_sale": [
         "Beetlejuice",
@@ -7381,13 +7343,13 @@
         "Mystic Pizza",
         "Clue",
         "Menopause The Musical",
-        "Spamilton: An American Parody",
         "Mexodus"
       ],
       "poster_from_fallback": [
         "Dr. Seuss' How the Grinch Stole Christmas!",
         "The Unauthorized Hallmark(ish) Parody Musical",
         "Clue",
+        "Spamilton: An American Parody",
         "All the Devils Are Here: How Shakespeare Invented the Villain",
         "Contact",
         "Whaur's Yer Wullie Shakespeare Noo?",
@@ -7397,7 +7359,6 @@
         "Lear",
         "It's A Wonderful Life Live in Chicago",
         "It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody",
-        "Souvenir",
         "A View from the Bridge",
         "Rent",
         "The House Without A Christmas Tree",
@@ -7406,23 +7367,12 @@
         "It's a Wonderful Life - A Live Radio Play",
         "Anything Goes"
       ],
-      "missing_poster": [
-        "Spamilton: An American Parody",
-        "Ebenezer Scrooge's BIG San Diego Christmas Show"
-      ],
       "missing_thumbnail": [
-        "Spamilton: An American Parody",
         "I'll Be Seeing You",
         "Ebenezer Scrooge's BIG San Diego Christmas Show"
       ],
-      "missing_tickets": [
-        "Souvenir",
-        "Hairspray",
-        "It's a Wonderful Life - A Live Radio Play",
-        "Anything Goes"
-      ],
-      "missing_synopsis": [
-        "Anything Goes"
+      "missing_poster": [
+        "Ebenezer Scrooge's BIG San Diego Christmas Show"
       ]
     }
   }
