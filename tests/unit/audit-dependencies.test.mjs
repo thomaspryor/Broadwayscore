@@ -578,3 +578,51 @@ describe('runAlerts hygiene (ship-check P2s, BRO-4434)', () => {
     assert.equal(router.loadLedger().conditions[key].status, 'resolved');
   });
 });
+
+// BRO-10019. Four plain installs and three calls to our composite action.
+// Suppress npm's extra advisory request only on these steps. Do not pass
+// the switch to another step, change install flags or drop a guard.
+describe('frequent installs use the separate dependency monitor', () => {
+  const read = file => require('js-yaml').load(
+    require('node:fs').readFileSync(new URL('../../.github/' + file, import.meta.url), 'utf8')
+  );
+  const install = { name: 'Install dependencies', run: 'npm ci' };
+  const setup = { uses: './.github/actions/setup-node' };
+  const targets = {
+    'update-critic-consensus': { 'update-consensus': install, 'show-takes': install },
+    'ingest-urls': { ingest: install },
+    'opening-night-poller': { poll: { ...install, if: "steps.find.outputs.has_shows == 'true'" } },
+    'rebuild-reviews': { rebuild: setup },
+    'opening-night-completeness-check': { check: setup },
+    'opening-night-broadcast': { broadcast: { ...setup, with: { 'configure-git': 'true' } } },
+  };
+
+  function assertNoOverride(value) {
+    assert.doesNotMatch(JSON.stringify(value), /npm_config_audit\b/i);
+  }
+
+  for (const [name, jobs] of Object.entries(targets)) {
+    test(name + ' scopes the switch to its install steps', () => {
+      const workflow = read('workflows/' + name + '.yml');
+      for (const [job, expected] of Object.entries(jobs)) {
+        const steps = workflow.jobs[job].steps.filter(step =>
+          expected.uses ? step.uses === setup.uses : step.name === install.name);
+        assert.deepEqual(steps, [{ ...expected, env: { NPM_CONFIG_AUDIT: 'false' } }], job);
+        delete steps[0].env;
+      }
+      assertNoOverride(workflow);
+    });
+  }
+
+  test('the shared installer and scheduled monitor stay independent', () => {
+    const action = read('actions/setup-node/action.yml');
+    assertNoOverride(action);
+    const step = action.runs.steps.find(s => s.name === install.name);
+    assert.equal(step.run, 'npm ci');
+    const monitor = read('workflows/audit-dependencies.yml');
+    assertNoOverride(monitor);
+    assert.ok(monitor.on.schedule.some(entry => entry.cron));
+    const audit = monitor.jobs.audit.steps.find(s => s.id === 'audit');
+    assert.match(audit.run, /^\s*node scripts\/audit-dependencies\.js\b/m);
+  });
+});

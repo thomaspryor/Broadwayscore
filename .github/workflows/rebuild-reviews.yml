@@ -106,6 +106,8 @@ jobs:
         run: echo "sha=$(git -C data/review-texts rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - uses: ./.github/actions/setup-node
+        env:
+          NPM_CONFIG_AUDIT: 'false'
 
       - name: Get current review count
         id: before
