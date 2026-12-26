@@ -60,6 +60,7 @@ const { buildPriorRunHint } = require('./lib/content-verifier');
 const { CLAUDE_SONNET } = require('./lib/models');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const { textNamesEarlierRun } = require('./lib/run-contamination');
+const { CLASS_A_FLAG_REASON } = require('./lib/cross-market-contamination');
 const { splitSurge } = require('./lib/surge-drain');
 const { isStaleScoreInput, markRescoreNeeded } = require('./lib/rescore-flagging');
 
@@ -152,6 +153,9 @@ for (const showId of showDirs) {
     // 2025"); an LLM "real review of <show>" verdict is true of that run too and
     // must not clear it (An Oak Tree, Time Out).
     if (textNamesEarlierRun(data, show)) continue;
+    // BRO-9676: the rebuild's class-A flag releases itself once the evidence changes. A clear from
+    // here would block that guard while the audit still counts the file, so leave it alone.
+    if (data.wrongProductionReason === CLASS_A_FLAG_REASON) continue;
     if (isLikelyStaleWrongProduction(data, show)) {
       // BRO-5672: a rejected stale-kind candidate was re-asked on every run (170+
       // paid calls per drain, crowding the time budget). Settled per live text.

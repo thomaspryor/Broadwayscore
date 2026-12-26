@@ -2411,10 +2411,11 @@ const crossShowFingerprints = new Map();
           const ca = isClassAContaminated.classify(d, showRecord);
           // isIncludableForRebuild last (costly, and only reached for class-A files): an already
           // excluded file is shown to no one, same rule as the audit's class-A count.
-          if (shouldFlagClassALeak(d, { classA: ca.isClassA, laneHeld: laneHolds(d, 'wrongProduction'), humanCleared: humanClearsWrongProduction(d), dateUnreliable: shouldWithholdStaleExclusionFlag(d) })
+          if (shouldFlagClassALeak(d, { classA: ca.isClassA, laneHeld: laneHolds(d, 'wrongProduction'), humanCleared: humanClearsWrongProduction(d), dateUnreliable: shouldWithholdStaleExclusionFlag(d), declaredRunHasPage: ca.declaredRunHasPage })
               && isIncludableForRebuild(d, showRecord, fp)) {
             const note = `Class-A sibling-run guard: review ${d.publishDate} is ${Math.round(ca.thisDiff)}d from this production's opening but ${Math.round(ca.sibDiff)}d from ${ca.sibId}'s — that run's review`;
             console.log(`  [CLASS-A-SIBLING-RUN] ${sid}/${f}: ${note}`);
+            retractScriptWrongProductionClear(d); // BRO-9676: a prior-run clear is superseded; no-op without one
             d.wrongProduction = true;
             invalidateWrongProductionAutoClear(d);
             d.wrongProductionReason = CLASS_A_FLAG_REASON;

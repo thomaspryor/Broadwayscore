@@ -103,6 +103,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const {
   classAApplies,
   classifyClassAContamination,
+  isVerifiedOwnRunReview,
   normalizeShowTitle: normalizeTitle,
 } = require('./lib/cross-market-contamination');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
@@ -466,8 +467,9 @@ for (const showId of showDirs) {
         // fix-circular-duplicate-pairs.js (which must never canonicalize a class-A
         // member). scripts/lib/cross-market-contamination.js.
         const v = classifyClassAContamination(pubDate, showOpening, sibs.map(s => s.opening));
-        if (v.isClassA) {
-          const best = sibs[v.sibIndex];
+        const best = v.isClassA ? sibs[v.sibIndex] : null;
+        // BRO-9676: same coincidence exemption as the rebuild's classify().
+        if (best && !isVerifiedOwnRunReview(d, show, showById.get(best.id), parseDate)) {
           hits.A_cross_market.push({
             showId, file: f, thisMarket: show.market, sibId: best.id, sibMarket: best.market,
             pubDate: d.publishDate, thisDiff: Math.round(v.thisDiff), sibDiff: Math.round(v.sibDiff),
