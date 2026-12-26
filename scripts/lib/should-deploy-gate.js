@@ -661,7 +661,9 @@ function runDiff(baselineSha, headSha, paths = SITE_PATHS) {
   }
   let code = 0;
   try {
-    git(['diff', '--quiet', '--no-renames', baselineSha, headSha, '--', ...paths], { stdio: 'ignore' });
+    // Only compare tree entries. Probing external diff drivers can fetch
+    // both blobs of the first changed file in a partial clone (BRO-9983).
+    git(['diff', '--quiet', '--no-ext-diff', '--no-renames', baselineSha, headSha, '--', ...paths], { stdio: 'ignore' });
   } catch (e) {
     code = typeof e.status === 'number' ? e.status : 128;
   }

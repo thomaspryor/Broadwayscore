@@ -1727,7 +1727,7 @@ function findSparseFileRecheckouts(raw) {
  * requiring src/lib, every run died on "Cannot find module" (Dec 11-13) and 16 cards abandoned by dead sessions
  * sat In Progress for days. Static walk of relative require('...') literals, lazy ones included (a lazy require
  * is how this hides). Code files only (.js/.cjs/.mjs): data JSON is usually read in a guarded or main-only path.
- * A job with any full (non-sparse) checkout is skipped. Exempt: `# hygiene-sparse-deps-ok: <reason>` in the job.
+ * A job with an unconditional full root checkout is skipped. Exempt: `# hygiene-sparse-deps-ok: <reason>` in the job.
  * Returns [{ job, script, missing }]; `sparseJobs` counts jobs checked so a sweep can assert the parser ran.
  */
 const SPARSE_DEPS_OK_RE = /hygiene-sparse-deps-ok:/;
@@ -1782,16 +1782,26 @@ function findSparseCheckoutMissingDeps(raw, root) {
     if (jobLines.some((l) => SPARSE_DEPS_OK_RE.test(l))) continue;
     const steps = splitWorkflowSteps(jobLines.join('\n'));
     // Only checkouts of this repo into the workspace root: another repo or a `path:` subdir does not supply scripts/'s deps.
-    const checkouts = steps.filter((st) => {
+    const variants = [];
+    for (const st of steps) {
       const t = st.lines.join('\n');
-      if (!/^\s*(?:-\s+)?uses\s*:\s*['"]?actions\/checkout@/m.test(t) || /^\s+repository\s*:/m.test(t)) return false;
+      const uses = /^([ \t]*(?:-[ \t]+)?)uses\s*:\s*['"]?actions\/checkout@/m.exec(t);
+      if (!uses || /^\s+repository\s*:/m.test(t)) continue;
       const pm = /^\s+path\s*:\s*(.+)$/m.exec(t);
-      return !pm || /^['"]?(?:\.\/?)?['"]?$/.test(pm[1].replace(/\s+#.*$/, '').trim());
-    });
-    if (!checkouts.length) continue;
-    const sparseSets = checkouts.map((st) => sparseEntriesOf(st.lines));
-    if (sparseSets.some((e) => !e.length)) continue; // a full checkout holds everything
-    const entries = sparseSets.flat();
+      if (pm && !/^['"]?(?:\.\/?)?['"]?$/.test(pm[1].replace(/\s+#.*$/, '').trim())) continue;
+      // The step keys align with uses, even with extra space after the dash.
+      // An env key named "if" does not make the checkout conditional.
+      const conditional = st.lines.some((line) => {
+        const key = /^(\s*(?:-\s+)?)(?:if|'if'|"if")\s*:/i.exec(line);
+        return key && key[1].length === uses[1].length;
+      });
+      variants.push({ entries: sparseEntriesOf(st.lines), conditional });
+    }
+    // BRO-9983: an alternative full checkout may never run. Check each sparse
+    // variant against all scripts in the job, without interpreting conditions.
+    if (variants.some((v) => !v.entries.length && !v.conditional)) continue;
+    const sparseSets = variants.map((v) => v.entries).filter((entries) => entries.length);
+    if (!sparseSets.length) continue;
     sparseJobs++;
     const scripts = new Set();
     // node [flags] [./]scripts/x.js, quoted or not; commented-out lines do not count.
@@ -1803,7 +1813,7 @@ function findSparseCheckoutMissingDeps(raw, root) {
       const abs = path.join(root, script);
       if (!fs.existsSync(abs)) continue;
       const missing = [...relativeRequireGraph(abs, fs, path)].map((f) => path.relative(root, f).split(path.sep).join('/'))
-        .filter((f) => !entries.some((e) => f === e || f.startsWith(`${e}/`)));
+        .filter((f) => sparseSets.some((entries) => !entries.some((e) => f === e || f.startsWith(`${e}/`))));
       if (missing.length) hits.push({ job, script, missing });
     }
   }

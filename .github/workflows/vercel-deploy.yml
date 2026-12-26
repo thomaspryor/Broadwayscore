@@ -110,8 +110,29 @@ jobs:
         run: |
           printf '%s' "$WAIT_FOR_RUN" | grep -Eq '^[0-9]{1,20}$' || { echo "::error::wait_for_run must be a run id (digits only)"; exit 1; }
           echo "proceed=true" >> "$GITHUB_OUTPUT"
+      # Routine gates compare committed trees. Reveal checks read individual
+      # show files, so keep the full checkout for every other source.
+      - name: Limit checkout on routine checks
+        id: gate-files
+        if: inputs.wait_for_run == '' && vars.DEPLOY_GATE_SPARSE_DISABLED != 'true'
+        env:
+          SOURCE: ${{ inputs.source }}
+        run: |
+          case "$GITHUB_EVENT_NAME:$SOURCE" in
+            schedule:|workflow_dispatch:|workflow_dispatch:land|workflow_dispatch:deferred)
+              echo 'paths=scripts' >> "$GITHUB_OUTPUT" ;;
+            *) echo 'paths=' >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Checkout (routine checks)
+        if: inputs.wait_for_run == '' && steps.gate-files.outputs.paths == 'scripts'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: scripts
+      # A disabled or skipped selector has no output. Default to the full tree.
       - name: Checkout (shallow — the gate fetches the live baseline commit itself)
-        if: inputs.wait_for_run == ''
+        if: inputs.wait_for_run == '' && steps.gate-files.outputs.paths != 'scripts'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
@@ -130,6 +151,7 @@ jobs:
         id: check
         if: inputs.wait_for_run == ''
         env:
+          GIT_NO_LAZY_FETCH: ${{ steps.gate-files.outputs.paths == 'scripts' && '1' || '0' }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           # BRO-3149: single GitHub Contents API call (no clone) to read the
           # current blob SHA of reviews.json in the private core-data repo —
