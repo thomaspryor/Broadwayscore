@@ -65600,7 +65600,7 @@
       "title": "Test red on main: london matcher on the real data: Benjamin Button matches, the known false-positive traps do not [testCodeFailure]",
       "firstSeen": "2026-12-25T13:14:00.675Z",
       "incidentOpenedAt": "2026-12-25T13:14:00.675Z",
-      "lastSeen": "2026-12-26T05:29:47.620Z",
+      "lastSeen": "2026-12-26T05:30:27.009Z",
       "lastNotifiedAt": "2026-12-25T13:14:00.675Z",
       "lastSurfacedAt": "2026-12-25T13:14:00.675Z",
       "notifyCount": 1,
@@ -65670,7 +65670,7 @@
       "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
       "firstSeen": "2026-12-25T18:56:41.383Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
-      "lastSeen": "2026-12-26T05:29:47.646Z",
+      "lastSeen": "2026-12-26T05:30:27.049Z",
       "lastNotifiedAt": "2026-12-25T18:56:41.383Z",
       "lastSurfacedAt": "2026-12-25T18:56:41.383Z",
       "notifyCount": 1,
@@ -65684,7 +65684,7 @@
       "title": "Test red on main: Mezzanine override collision auditor",
       "firstSeen": "2026-12-25T18:56:41.411Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
-      "lastSeen": "2026-12-26T05:29:47.668Z",
+      "lastSeen": "2026-12-26T05:30:27.091Z",
       "lastNotifiedAt": "2026-12-25T18:56:41.411Z",
       "lastSurfacedAt": "2026-12-25T18:56:41.411Z",
       "notifyCount": 1,
@@ -65808,6 +65808,19 @@
       "cardId": null,
       "linearIdentifier": null,
       "resolvedAt": "2026-12-26T03:47:18.515Z"
+    },
+    "land:land/bro-8237-wait-for-land": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: rebase red on land/bro-8237-wait-for-land",
+      "firstSeen": "2026-12-26T05:30:26.868Z",
+      "incidentOpenedAt": "2026-12-26T05:30:26.868Z",
+      "lastSeen": "2026-12-26T05:30:26.868Z",
+      "lastNotifiedAt": "2026-12-26T05:30:26.868Z",
+      "lastSurfacedAt": "2026-12-26T05:30:26.868Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
