@@ -36,3 +36,9 @@ test('gauntlet copied alone (as land.yml does) still gets the floor', () => {
 test('space-separated heap flag is parsed', () => {
   assert.equal(run('--max-old-space-size 8192'), '--max-old-space-size 8192');
 });
+test('every tsc gate in test.yml uses the helper (BRO-10018: the bare 4 GB default ran out)', () => {
+  const yml = fs.readFileSync(new URL('../../.github/workflows/test.yml', import.meta.url), 'utf8');
+  const runs = yml.split('\n').filter((l) => !/^\s*#/.test(l) && /\btsc --noEmit/.test(l));
+  assert.equal(runs.length, 2);
+  for (const l of runs) assert.match(l, /NODE_OPTIONS="\$\(bash scripts\/lib\/tsc-node-options\.sh\)" npx tsc/, l);
+});

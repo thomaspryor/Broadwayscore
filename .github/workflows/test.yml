@@ -3062,6 +3062,7 @@ on:
       - 'package-lock.json'
       - 'next.config.*'
       - 'tsconfig.*'
+      - 'data/*.d.json.ts' # BRO-10018: types tsc reads instead of the JSON
       # The TypeScript Check job's llm-scoring tsc reads these (BRO-6114).
       - 'scripts/tsconfig.json'
       - 'scripts/llm-scoring/tsconfig.json'
@@ -4986,7 +4987,8 @@ jobs:
       - name: tsc — root (src/, app/, tests/)
         # Catches type errors in app code. Root tsconfig excludes scripts/.
         # Currently green on main — this gate ensures it stays that way.
-        run: npx tsc --noEmit
+        # Same heap floor as land.yml: the 4 GB default ran out (BRO-10018).
+        run: NODE_OPTIONS="$(bash scripts/lib/tsc-node-options.sh)" npx tsc --noEmit
       - name: tsc — scripts/llm-scoring/
         # if: always() so this runs even if root tsc fails (root tsc covers
         # src/app/tests/; llm-scoring is scoped separately and must not be
@@ -5000,7 +5002,7 @@ jobs:
         # shipped a 12-error consumer mismatch (evaluate.ts:446-448)
         # that no CI check caught because root tsc skips scripts/. Adding
         # this gate would have failed the merge and prevented the bug.
-        run: npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json
+        run: NODE_OPTIONS="$(bash scripts/lib/tsc-node-options.sh)" npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json
       - name: eslint
         # if: always() so lint runs even if tsc above fails — they're independent
         # gates and either failure should surface in this job.

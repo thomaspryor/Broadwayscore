@@ -209,7 +209,8 @@ function firstFailedCheck(results) {
  * reads one show's image reads it like data/shows.json, which is already
  * inert, and the delta gate still judges the branch against its base.
  */
-const INERT_FOR_VERIFICATION_RE = /^(data\/|public\/data\/|public\/images\/shows\/|cloud-memory\/|memory\/|docs\/)|^public\/opening-night-status\.json$|\.(md|jsonl|log|txt)$/;
+// BRO-10018: data/*.d.json.ts are types tsc reads, so they are code.
+const INERT_FOR_VERIFICATION_RE = /^(data\/(?!.*\.d\.json\.ts$)|public\/data\/|public\/images\/shows\/|cloud-memory\/|memory\/|docs\/)|^public\/opening-night-status\.json$|\.(md|jsonl|log|txt)$/;
 
 // Byte-capped docs (scripts/tests/global-instructions.test.mjs, claude-md integrity):
 // a main move that edits one changes what the merged tree's cap test sees, so it
