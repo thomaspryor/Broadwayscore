@@ -1,0 +1,46 @@
+{
+  "issueNumber": "bro-9634",
+  "planId": "63b99a73-322c-4472-a9ec-ff8f7fdee52f",
+  "status": "pending",
+  "createdAt": "2026-12-26T19:17:10.082Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the standalone Charles Dickens' A Christmas Carol national tour (2026 season) so tour review sweep can run",
+    "steps": [
+      "add-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "charles-dickens-a-christmas-carol-tour-2026",
+          "title": "Charles Dickens' A Christmas Carol",
+          "slug": "charles-dickens-a-christmas-carol-tour-2026",
+          "venue": "North American Tour",
+          "openingDate": "2026-11-29",
+          "closingDate": "2026-12-23",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "tour",
+          "market": "tour",
+          "tags": [
+            "tour"
+          ],
+          "provisional": true,
+          "discoverySource": "tour-schedule:tourstoyou",
+          "tourScheduleSlug": "a-christmas-carol-1",
+          "openingDateSource": "tourstoyou-first-engagement",
+          "tourLaunchEvidence": "Tours To You schedule https://tourstoyou.org/shows/a-christmas-carol-1/, launch is the first listed 2026-2027 engagement; producer page https://achristmascaroltour.com lists the 2026 National Tour",
+          "statusSource": "added 2026-12-27 (BRO-9634; owner policy BRO-4931: every touring production is tracked), Tours To You lists this season's run from 2026-11-29 to 2026-12-23",
+          "runtime": "2h 10m",
+          "intermissions": 1
+        }
+      }
+    ]
+  }
+}
