@@ -105,7 +105,7 @@ describe('BRO-3322: BWW-roundup ingestion resolves real outlets and dedupes crit
     assert.deepStrictEqual(pairs,
       [
         ['blogcritics', 'Jon Sobel'],
-        ['frontmezzjunkies', 'Ross'],
+        ['frontmezzjunkies', 'Steven Ross'], // the blog's owner signs "Ross" (BRO-9989)
         ['stagebuddy', 'Mack Muldofsky'],
         ['times-square-chronicles', 'Suzanna Bowling'],
       ].sort(),
