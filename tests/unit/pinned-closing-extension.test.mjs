@@ -131,6 +131,9 @@ test('the date moves, the pin stays, the extension is recorded; dry run and a si
   await settlePinnedExtensions([announced], opts);
   assert.equal(announced.closingDate, '2027-01-24');
   assert.equal(needsExtensionCheck(announced, TODAY), true);
+  // A short day is reported as deferred, not checked.
+  const late = await settlePinnedExtensions([galileo()], opts, { canStartItem: () => false });
+  assert.deepEqual([late.checked, late.deferred], [0, 1]);
   const failed = await settlePinnedExtensions([galileo()], { ...opts, deps: { ...deps, serpQuery: async () => null } });
   assert.equal(failed.failed.length, 1, 'a search that did not answer is reported, not read as "no news"');
 });

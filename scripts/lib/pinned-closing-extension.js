@@ -243,7 +243,7 @@ function needsExtensionCheck(show, todayStr) {
  * Search the press for each such show and move the dates both locks confirm. Mutates `shows` unless dryRun.
  * `deps` = { serpQuery, fetchPage, voters } (injected in tests).
  */
-async function settlePinnedExtensions(shows, { todayStr, dryRun = false, budget = null, log = console.log, deps = {} } = {}) {
+async function settlePinnedExtensions(shows, { todayStr, dryRun = false, log = console.log, deps = {} } = {}, budget = null) {
   const serpQuery = deps.serpQuery || require('./url-discovery').serpQuery;
   const fetchPage = deps.fetchPage || require('./scraper').fetchPage;
   const { castVote, buildVoters } = require('./model-vote');
