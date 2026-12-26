@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T07:21:23.135Z",
+  "generatedAt": "2026-12-26T08:26:10.377Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -28,6 +28,10 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -52,7 +56,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1279,
+  "itemsScanned": 1272,
   "matchedGaps": 0,
   "possibleGaps": 1,
   "gaps": [
