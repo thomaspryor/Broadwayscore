@@ -33,6 +33,7 @@ const fs = require('fs');
 const { apiFallbackMergerFor } = require('./reconcile-merged-json');
 
 function parse(text, format) {
+  if (format === 'text') return text; // raw bytes (BRO-9916)
   if (!text.trim()) return format === 'jsonl' ? [] : null;
   if (format === 'jsonl') {
     return text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
@@ -41,6 +42,7 @@ function parse(text, format) {
 }
 
 function serialize(value, format, newline) {
+  if (format === 'text') return typeof value === 'string' ? value : '';
   if (format === 'jsonl') {
     const arr = Array.isArray(value) ? value : [];
     return arr.map((e) => JSON.stringify(e)).join('\n') + (arr.length ? '\n' : '');
@@ -84,7 +86,7 @@ function main() {
     console.error(`push-via-git-api-merge: '${path}' has no apiFallbackMerge registry entry`);
     process.exit(1);
   }
-  const format = entry.format === 'jsonl' ? 'jsonl' : 'json';
+  const format = entry.format === 'jsonl' || entry.format === 'text' ? entry.format : 'json';
 
   let ours;
   let remote;
@@ -121,7 +123,7 @@ function main() {
 
   let out;
   try {
-    out = serialize(result.merged, format, entry.newline);
+    out = entry.serialize ? entry.serialize(result.merged) : serialize(result.merged, format, entry.newline);
   } catch (e) {
     console.error(`push-via-git-api-merge: '${path}' failed to serialize merged output (${String(e && e.message || e).slice(0, 200)})`);
     process.exit(1);

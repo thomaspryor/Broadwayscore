@@ -29,6 +29,9 @@ const { execFileSync } = require('child_process');
 const { disqualifyingPath } = require('./api-fallback-disqualifier-core.js');
 
 const AUDIT_PREFIX = 'data/audit/';
+// BRO-9632: pushed by the commit-stage-latency action, never in a data commit.
+// It has a fallback merge now (BRO-9916), so the disqualifier no longer names it.
+const OWN_COMMIT = ['data/audit/stage-latency.jsonl'];
 
 function git(args) {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
@@ -36,7 +39,7 @@ function git(args) {
 
 /** PURE-ish: which of `paths` are audit paths the fallback rejects. */
 function auditDisqualifiedPaths(paths, registry) {
-  return paths.filter((p) => p.startsWith(AUDIT_PREFIX) && disqualifyingPath([p], registry));
+  return paths.filter((p) => OWN_COMMIT.includes(p) || (p.startsWith(AUDIT_PREFIX) && disqualifyingPath([p], registry)));
 }
 
 function main() {

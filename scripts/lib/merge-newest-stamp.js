@@ -67,7 +67,7 @@ function mergeSerpLedger(local, remote) {
   return { merged, stats: { sameDay: false } };
 }
 
-module.exports = { mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger };
+module.exports = { newestBy, mergeNytSpotlightCheck, mergeFingerprintCollisions, mergePollerBackoff, mergeSerpLedger };
 
 // data/nyt-critics-picks.json (not data/audit/, so the disqualifier never looks
 // at it): it is committed beside nyt-spotlight-check.json, and once that stamp

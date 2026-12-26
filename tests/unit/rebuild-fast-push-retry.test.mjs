@@ -101,7 +101,7 @@ function setupFixture(genreTags) {
   write(path.join(seed, 'data/audit/alert-ledger.json'), JSON.stringify({
     conditions: { seed: { status: 'open', lastSeen: '2026-10-01T00:00:00.000Z' } },
   }, null, 2) + '\n');
-  write(path.join(seed, 'data/audit/verify-all-scored-state.json'), '{"run":"seed"}\n');
+  write(path.join(seed, 'data/audit/unmerged-state.json'), '{"run":"seed"}\n');
   write(path.join(seed, 'data/audit/critic-outlets-baseline.json'), '{"outlets":1}\n');
   if (genreTags) write(path.join(seed, 'src/config/genre-tags.json'), JSON.stringify(genreTags) + '\n');
   sh('git add -A && git commit -q -m base', seed);
@@ -138,7 +138,7 @@ const fs = require("fs"); const f = "data/audit/alert-ledger.json";
 const l = JSON.parse(fs.readFileSync(f, "utf8"));
 l.conditions["comp-" + process.argv[1]] = { status: "open", lastSeen: new Date().toISOString() };
 fs.writeFileSync(f, JSON.stringify(l, null, 2) + "\\n"); /* test-data-write-guard-allow: temp competitor clone */' "$n"
-echo "{\\"run\\":\\"comp-$n\\"}" > data/audit/verify-all-scored-state.json
+echo "{\\"run\\":\\"comp-$n\\"}" > data/audit/unmerged-state.json
 git add -A && git commit -q -m "competitor $n" && git push -q origin HEAD:main
 `);
   // Replays one push-with-retry.sh budget of 20 attempts: before each
@@ -178,7 +178,7 @@ function firstPassCommit(fx) {
   const ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
   ledger.conditions['ours-row'] = { status: 'open', lastSeen: '2026-10-12T00:00:00.000Z' };
   fs.writeFileSync(ledgerPath, JSON.stringify(ledger, null, 2) + '\n'); // test-data-write-guard-allow: temp runner clone
-  write(path.join(fx.runner, 'data/audit/verify-all-scored-state.json'), '{"run":"ours"}\n');
+  write(path.join(fx.runner, 'data/audit/unmerged-state.json'), '{"run":"ours"}\n');
   write(path.join(fx.runner, 'data/audit/critic-outlets-baseline.json'), '{"outlets":2}\n');
   const r = spawnSync('bash', [path.join(REPO, 'scripts/rebuild-fast-stage-commit.sh')], {
     cwd: fx.runner, env: { ...process.env, ...GIT_ENV, REVIEWS_BEFORE: '10', REVIEWS_AFTER: '13', REBUILD_REASON: 'test' },
@@ -274,8 +274,8 @@ describe('replayed contention against a local bare repo', () => {
       // A state file only this run changed is replayed cleanly...
       assert.deepEqual(JSON.parse(originFile(fx, 'data/audit/critic-outlets-baseline.json')), { outlets: 2 });
       // ...and one both sides changed, with no merger, keeps main's copy (never ours blindly).
-      assert.deepEqual(JSON.parse(originFile(fx, 'data/audit/verify-all-scored-state.json')), { run: 'comp-20' });
-      assert.match(out, /verify-all-scored-state\.json conflicts with fresh main/);
+      assert.deepEqual(JSON.parse(originFile(fx, 'data/audit/unmerged-state.json')), { run: 'comp-20' });
+      assert.match(out, /unmerged-state\.json conflicts with fresh main/);
     } finally {
       fs.rmSync(fx.tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
     }

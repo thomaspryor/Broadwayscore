@@ -7,9 +7,10 @@
 // patching all of them in step.
 //
 // An entry `file` without `*` is a plain file, matched by suffix exactly as
-// before. A `file` ending in `/*.json` (e.g. 'audit/triage/*.json') covers the
-// .json files DIRECTLY inside that directory: no nested paths, no other
-// extensions, and the directory must be a whole path segment.
+// before. One `*` in the file name (e.g. 'audit/triage/*.json',
+// 'audit/orphan-unscored-*.json') covers files DIRECTLY inside that directory
+// with that prefix and suffix: no nested paths, and the directory must be a
+// whole path segment.
 
 const cache = new Map();
 
@@ -17,11 +18,12 @@ function toRegExp(rel) {
   let re = cache.get(rel);
   if (!re) {
     const star = rel.indexOf('*');
-    if (star === -1 || !rel.endsWith('/*.json') || star !== rel.length - '*.json'.length) {
-      throw new Error(`registry-path-match: unsupported glob '${rel}' (only a trailing '/*.json' is supported)`);
+    const slash = rel.lastIndexOf('/');
+    if (slash === -1 || star < slash || star !== rel.lastIndexOf('*') || star === rel.length - 1) {
+      throw new Error(`registry-path-match: unsupported glob '${rel}' (one '*' in the file name, followed by a suffix)`);
     }
-    const dir = rel.slice(0, star).replace(/[.+?^${}()|[\]\\]/g, '\\$&');
-    re = new RegExp(`(^|/)${dir}[^/]+\\.json$`);
+    const lit = (part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+    re = new RegExp(`(^|/)${lit(rel.slice(0, star))}[^/]+${lit(rel.slice(star + 1))}$`);
     cache.set(rel, re);
   }
   return re;

@@ -125,7 +125,8 @@ const API_FALLBACK_SAFE = apiFallbackSafeEntriesFor('public-repo').map((e) => ({
 const API_FALLBACK_MERGE = apiFallbackMergeEntriesFor('public-repo').map((e) => ({
   file: `data/${e.file}`,
   merge: e.merge,
-  ...(e.format === 'jsonl' ? { format: 'jsonl' } : { newline: e.newline }),
+  ...(e.format === 'jsonl' || e.format === 'text' ? { format: e.format } : { newline: e.newline }),
+  ...(e.serialize ? { serialize: e.serialize } : {}),
 }));
 
 /** Pure: pick the merger for a path (exported so the test does not shell out). */
@@ -151,11 +152,13 @@ function apiFallbackMergerFor(file) {
  * (bare basename, no `data/` prefix) the same way MANAGED does above. */
 function explicitMergerFor(file) {
   const entry = findEntry(file, 'public-repo');
-  if (!entry || !entry.merge) return null;
+  // format 'text' (BRO-9916) is for the API fallback's byte merge only; these
+  // JSON callers keep treating such a file as having no merger.
+  if (!entry || !entry.merge || entry.format === 'text') return null;
   const merge = entry.localReconcile && entry.localReconcile.mode === 'additions-only'
     ? additionsOnly(entry.localReconcile.under)
     : entry.merge;
-  return { file, merge, ...(entry.format === 'jsonl' ? { format: 'jsonl' } : { newline: entry.newline }) };
+  return { file, merge, ...(entry.format === 'jsonl' ? { format: 'jsonl' } : { newline: entry.newline }), ...(entry.serialize ? { serialize: entry.serialize } : {}) };
 }
 
 /**

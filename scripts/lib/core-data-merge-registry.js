@@ -77,6 +77,12 @@ const { mergeObVenueCandidates } = require('./merge-ob-venue-candidates');
 const { mergeAlertLedger } = require('./merge-alert-ledger');
 const { mergeAlertDigestQueue } = require('./merge-alert-digest-queue');
 const { mergeAlertRouterAttempts } = require('./merge-alert-router-attempts');
+const { mergeDailyTotalsFile, serializeDailyTotals } = require('./daily-totals-core');
+const {
+  mergeRecoverRatingsState, mergeVerifyAllScoredState, mergeScorePublicSince, mergePruneCandidates,
+  mergeOrphanMarker, mergeGeneratedAt, mergeTimestamped, mergeRunReport,
+  mergeStampText, mergeAppendOnlyLog, mergeRotatingLog,
+} = require('./merge-state-files');
 const { mergeGuardEscalationState } = require('./merge-guard-escalation-state');
 const { mergeBreakerTransitions } = require('./merge-breaker-transitions');
 const { mergeRetiredRecords } = require('./merge-retired-ids');
@@ -293,6 +299,35 @@ const CORE_DATA_MERGE_REGISTRY = [
     file, surface: 'public-repo', status: 'active', merge, format: 'json',
     newline: file.endsWith('collisions.json') || file.endsWith('check.json'),
     optInReconcile: false, apiFallbackMerge: true,
+  })),
+
+  // BRO-9916: the rest of the multi-writer audit state that disqualified the
+  // fallback, plus the files that ride in the same commits. Writers:
+  // exclusion totals / mirror summary / verify-all-scored / orphan markers /
+  // score-public-since / prune candidates / show drift / tour sweep: rebuild-fast
+  // and rebuild-reviews (plus other rebuild callers); recover-ratings state and
+  // report: recover-explicit-ratings.yml and review-refresh.yml; landings:
+  // parallel land.yml runs; last-success: parallel runs of one workflow;
+  // stage-latency: every collector and scorer (still committed apart from data,
+  // see unstage-api-fallback-disqualifiers.js, BRO-9632).
+  // optInReconcile:false: the local rebase path (.gitattributes) is unchanged.
+  ...[
+    ['audit/exclusion-daily-totals.json', mergeDailyTotalsFile, { serialize: serializeDailyTotals }],
+    ['audit/exclusion-mirror-summary.json', mergeGeneratedAt],
+    ['audit/verify-all-scored-state.json', mergeVerifyAllScoredState],
+    ['audit/orphan-unscored-*.json', mergeOrphanMarker],
+    ['audit/score-public-since.json', mergeScorePublicSince],
+    ['audit/mobile-detail-prune-candidates.json', mergePruneCandidates],
+    ['audit/rebuild-show-drift.json', mergeTimestamped],
+    ['audit/tour-sweep.json', mergeGeneratedAt],
+    ['audit/recover-ratings-state.json', mergeRecoverRatingsState, { newline: false }],
+    ['audit/recover-ratings-report.json', mergeRunReport, { newline: false }],
+    ['audit/landings.jsonl', mergeAppendOnlyLog, { format: 'text' }],
+    ['audit/stage-latency.jsonl', mergeRotatingLog, { format: 'text' }],
+    ['audit/pipeline-health/*.last-success', mergeStampText, { format: 'text' }],
+  ].map(([file, merge, extra]) => ({
+    file, surface: 'public-repo', status: 'active', merge, format: 'json', newline: true,
+    optInReconcile: false, apiFallbackMerge: true, ...extra,
   })),
 
   // Committed beside nyt-spotlight-check.json by the poller (BRO-9712).
