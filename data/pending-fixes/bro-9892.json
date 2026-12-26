@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9892",
   "planId": "4cd650f9-baef-4af3-a0f7-44fab05228f9",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-26T10:45:46.829Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "--delete --expect=7"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T10:58:15.704Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script quarantine-poisoned-aggregator-archive.js failed: Command failed: node scripts/quarantine-poisoned-aggregator-archive.js --delete --expect=7"
+    }
+  ],
+  "executedIn": "ci"
 }
