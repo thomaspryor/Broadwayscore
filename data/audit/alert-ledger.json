@@ -50770,16 +50770,15 @@
     "pending-drain-growth": {
       "status": "open",
       "disposition": "digest",
-      "title": "_pending grew by 61 files over 4 sweeps",
+      "title": "_pending grew by 413 files over 4 sweeps",
       "firstSeen": "2026-11-24T14:40:05.916Z",
       "incidentOpenedAt": "2026-12-25T03:06:55.973Z",
-      "lastSeen": "2026-12-26T02:53:28.263Z",
-      "lastNotifiedAt": "2026-12-25T03:06:55.973Z",
-      "lastSurfacedAt": "2026-12-25T03:06:55.973Z",
-      "notifyCount": 7,
+      "lastSeen": "2026-12-26T11:35:47.696Z",
+      "lastNotifiedAt": "2026-12-26T11:35:47.696Z",
+      "lastSurfacedAt": "2026-12-26T11:35:47.696Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 3
+      "linearIdentifier": null
     },
     "pending-drain-zero-promote": {
       "status": "resolved",
@@ -55845,13 +55844,13 @@
       "title": "7 review file(s) routed to refetch 14+ days ago still have no scorable text",
       "firstSeen": "2026-12-05T13:51:09.305Z",
       "incidentOpenedAt": "2026-12-05T13:51:09.305Z",
-      "lastSeen": "2026-12-26T02:53:31.644Z",
+      "lastSeen": "2026-12-26T11:35:50.561Z",
       "lastNotifiedAt": "2026-12-25T21:51:44.037Z",
       "lastSurfacedAt": "2026-12-25T21:51:44.037Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": "BRO-9452",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "feedback-outcomes:2026-12-05T14:33:37.761522+00:00": {
       "status": "resolved",
@@ -65389,13 +65388,13 @@
       "title": "_pending open stubs rose week over week: 2015-24 12->57",
       "firstSeen": "2026-12-25T03:06:56.005Z",
       "incidentOpenedAt": "2026-12-25T03:06:56.005Z",
-      "lastSeen": "2026-12-26T02:53:28.293Z",
+      "lastSeen": "2026-12-26T11:35:47.754Z",
       "lastNotifiedAt": "2026-12-25T03:06:56.005Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9893",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-9748-timeout-bare": {
       "status": "resolved",
