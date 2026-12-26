@@ -140,7 +140,7 @@ test('cardBody: names cloud-session misses and carries a safe-form VERIFY line',
   const body = cardBody([{ sha: 'abcdef123456', source: 'cloud', session: 'https://claude.ai/code/session_01X', verdict: 'not_run', subject: 'fix', files: [{ file: 'scripts/nightly-job.js', verdict: 'not_run' }] }], { auditDay: '2026-11-18' });
   assert.match(body, /live-run-stop\.mjs/);
   assert.match(body, /session_01X/);
-  assert.match(body, /^VERIFY: node scripts\/landed-change-proof-audit\.js --dry-run --sha=abcdef1234 --expect-proven$/m);
+  assert.match(body, /^VERIFY: node scripts\/check-landed-change-proof\.js --sha=abcdef123456$/m);
 });
 
 test('safeRunCommand: maps a script to its own test, accepted by the REAL safe-form gate (BRO-7796)', async () => {

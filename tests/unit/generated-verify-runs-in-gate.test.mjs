@@ -50,10 +50,7 @@ for (const f of files) {
   for (const cmd of generatedCommands(src)) if (!found.has(cmd)) found.set(cmd, f);
 }
 // Checks the gate refuses by shape. Each entry is a card waiting for a real checker; remove it with the fix.
-const KNOWN_UNRUNNABLE = new Map([
-  ['scripts/lib/landed-change-proof.mjs', 'BRO-9897'],
-  ['scripts/lib/session-retro.js', 'BRO-9897'],
-]);
+export const KNOWN_UNRUNNABLE = new Map();
 const refusedShape = [...found].filter(([cmd]) => !explainUnsafeCheckCommand(cmd).ok);
 const sandboxed = [...found].filter(([cmd]) => explainUnsafeCheckCommand(cmd).sandbox);
 

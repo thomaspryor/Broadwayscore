@@ -419,7 +419,8 @@ export function cardBody(rows, { auditDay }) {
     'For each change: run it for real now (a --dry-run counts, --help does not), or dispatch the workflow that runs it and read the run. If it failed, fix it.',
     '',
     '## Acceptance criteria',
-    `VERIFY: node scripts/landed-change-proof-audit.js --dry-run --sha=${rows.map((r) => r.sha.slice(0, 10)).slice(0, 10).join(',')} --expect-proven`,
+    'The latest tracked audit row for every named commit is proven, deployed or waiting. After running the change, refresh the audit ledger so the read-only check can see the evidence.',
+    `VERIFY: node scripts/check-landed-change-proof.js --sha=${rows.map((r) => r.sha).join(',')}`,
   ].join('\n');
 }
 

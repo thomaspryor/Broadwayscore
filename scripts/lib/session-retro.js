@@ -372,16 +372,22 @@ function readLedger(file = LEDGER) {
 
 // BRO-8078: several rows per session are expected (each --record appends: first run, then again with --fixes/--no-action).
 // Every reader takes the LAST row per sessionId (rollup below, retroStatus); the coverage audit matches by webSessionId.
-function rollup(days, fileCard, { ledger = LEDGER, ifDue = false, log = console.log, spawn = require('child_process').spawnSync } = {}) {
-  const cutoff = Date.now() - days * 86400000;
-  const all = readLedger(ledger);
-  if (ifDue && all.some((r) => r.rollup && Date.parse(r.recordedAt) >= cutoff)) { log('session-retro: weekly rollup already done'); return -1; }
+function signalRollup(all, days, now = Date.now()) {
+  const cutoff = now - days * 86400000;
   const bySession = new Map();
   for (const r of all) if (!r.rollup && Date.parse(r.endAt || r.recordedAt) >= cutoff) bySession.set(r.sessionId || `${r.recordedAt}`, r);
   const rows = [...bySession.values()];
   const count = new Map();
   for (const r of rows) for (const s of new Set(r.signals || [])) if (!(s.startsWith('hook:') && GENERIC_HOOK.test(s.slice(5)))) count.set(s, (count.get(s) || 0) + 1);
   const top = [...count.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return { rows, count, top };
+}
+
+function rollup(days, fileCard, { ledger = LEDGER, ifDue = false, log = console.log, spawn = require('child_process').spawnSync } = {}) {
+  const cutoff = Date.now() - days * 86400000;
+  const all = readLedger(ledger);
+  if (ifDue && all.some((r) => r.rollup && Date.parse(r.recordedAt) >= cutoff)) { log('session-retro: weekly rollup already done'); return -1; }
+  const { rows, top } = signalRollup(all, days);
   log(`${rows.length} session(s) in the last ${days} days`);
   for (const [s, n] of top) log(`${n}x ${s}`);
   const gr = gateRollup(rows);
@@ -396,7 +402,7 @@ function rollup(days, fileCard, { ledger = LEDGER, ifDue = false, log = console.
   const mark = () => { if (ifDue) fs.appendFileSync(ledger, JSON.stringify({ rollup: true, recordedAt: new Date().toISOString(), sessions: rows.length, top }) + '\n'); };
   if (fileCard && top.length) {
     const [s, n] = top[0];
-    const r = spawn('node', [path.join(__dirname, '..', 'linear-brain.js'), 'create', `Recurring session friction: ${s}`, '--dispatch', '--notes', `Weekly session-retro rollup. Signal ${s} hit ${n} of ${rows.length} sessions. Top five: ${top.map(([a, b]) => `${a} x${b}`).join('; ')}. Fix the cause (guard, test, hook), not a memory note.\n\n## Acceptance criteria\nVERIFY: node scripts/lib/session-retro.js --rollup --days=7`], { encoding: 'utf8' });
+    const r = spawn('node', [path.join(__dirname, '..', 'linear-brain.js'), 'create', `Recurring session friction: ${s}`, '--dispatch', '--notes', `Weekly session-retro rollup. Signal ${s} hit ${n} of ${rows.length} sessions. Top five: ${top.map(([a, b]) => `${a} x${b}`).join('; ')}. Fix the cause (guard, test, hook), not a memory note.\n\n## Acceptance criteria\nThe named signal occurs in fewer than two sessions in the tracked ledger over the last ${days} days (at least two measured sessions required).\nVERIFY: node scripts/check-session-retro-signal.js --signal-hex=${Buffer.from(s, 'utf8').toString('hex')} --days=${days}`], { encoding: 'utf8' });
     if (r.error || r.status !== 0) { log(`session-retro: card filing failed (${r.error ? r.error.message : 'exit ' + r.status}); weekly marker not written, will retry next time`); return top; }
     log((r.stdout || '').split('\n').slice(0, 3).join('\n'));
   }
@@ -460,4 +466,4 @@ async function main(argv) {
 if (require.main === module) {
   main(process.argv.slice(2)).then((c) => require('./exit-flushed').exitFlushed(c), (e) => { console.error(`session-retro: ${e && e.stack}`); require('./exit-flushed').exitFlushed(1); });
 }
-module.exports = { main, webSessionId, STOP_GATES, logHits, dryRunGates, skepticOutcome, mergeGateActivity, gateRollup, hookCacheDir, rollup, analyze, report, signals, T, hookLabel, preBlockLabel, preBashLabelCoverage, triggersFor, parseLinks, retroStatus, readLedger, LEDGER };
+module.exports = { main, webSessionId, STOP_GATES, logHits, dryRunGates, skepticOutcome, mergeGateActivity, gateRollup, hookCacheDir, signalRollup, rollup, analyze, report, signals, T, hookLabel, preBlockLabel, preBashLabelCoverage, triggersFor, parseLinks, retroStatus, readLedger, LEDGER };
