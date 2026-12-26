@@ -1,24 +1,5 @@
 [
   {
-    "recordedAt": "2026-12-19T23:28:03.442Z",
-    "showId": "cinderella-west-end-2026",
-    "newFile": "thestage--unknown.json",
-    "ok": false,
-    "file": "thestage--fergus-morgan.json",
-    "reason": "stale-flag-on-existing-file",
-    "detail": {
-      "existingUrl": "https://thestage.co.uk/reviews/cinderella-review-citizens-theatre-glasgow",
-      "existingFlags": {
-        "wrongProduction": true,
-        "wrongShow": false,
-        "wrongProductionAutoCleared": false
-      },
-      "existingPublishDate": "2026-12-07",
-      "incomingUrl": "https://www.thestage.co.uk/reviews/cinderella-review-broadway-theatre-catford-2026-jay-worthy-amelle-berrabah",
-      "incomingPublishDate": null
-    }
-  },
-  {
     "recordedAt": "2026-12-20T00:00:12.953Z",
     "showId": "cinderella-west-end-2026",
     "newFile": "whatsonstage--unknown.json",
@@ -9496,6 +9477,25 @@
       },
       "existingPublishDate": "2026-12-23",
       "incomingUrl": "https://www.dailymail.com/tvshowbiz/article-16393375/Paul-Mescal-gives-fans-preview-impressive-musical-talents-ahead-Beatles-biopic-sings-Christmas-songs-sister-Nell.html",
+      "incomingPublishDate": null
+    }
+  },
+  {
+    "recordedAt": "2026-12-26T02:21:12.092Z",
+    "showId": "kevin-off-broadway-2026",
+    "newFile": "deadline--unknown.json",
+    "ok": false,
+    "file": "deadline--glenn-garner.json",
+    "reason": "stale-flag-on-existing-file",
+    "detail": {
+      "existingUrl": "https://deadline.com/2026/12/kevin-feige-avengers-secret-wars-end-multiverse-saga-1237257054/",
+      "existingFlags": {
+        "wrongProduction": false,
+        "wrongShow": true,
+        "wrongProductionAutoCleared": false
+      },
+      "existingPublishDate": "2026-12-23",
+      "incomingUrl": "https://deadline.com/2026/02/solo-mio-review-romcom-kevin-james-alone-roman-honeymoon-1236710423/",
       "incomingPublishDate": null
     }
   }
