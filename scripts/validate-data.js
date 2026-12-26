@@ -36,6 +36,7 @@ const { auditDuplicateImages } = require('./lib/duplicate-images');
 const { loadImageSources } = require('./lib/image-sources-store');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { hasStoredStaleUpcomingTag, stripUpcomingTag } = require('./lib/opening-night-completeness');
+const { movedToSiblingRuns, reviewKeysByShow } = require('./lib/baseline-review-drops');
 const { loadRetiredIdsSafe, checkRetiredIds } = require('./lib/validate-retired-ids');
 const { checkIdYearDrift, checkIngestionYearStamps } = require('./lib/id-year-drift');
 const { findPlaceholderCastRoles } = require('./lib/cast-role');
@@ -2570,9 +2571,11 @@ function validateReviewsJson() {
 
   // Orphan review check: every showId in reviews.json must exist in shows.json
   const showsFile = SHOWS_FILE;
+  let shows = [];
   if (fs.existsSync(showsFile)) {
     try {
       const showsJson = JSON.parse(fs.readFileSync(showsFile, 'utf8'));
+      shows = showsJson.shows || [];
       const allShowIds = new Set((showsJson.shows || []).map(s => s.id));
       const reviewShowIds = new Set(reviews.map(r => r.showId));
       const orphanIds = [...reviewShowIds].filter(id => !allShowIds.has(id));
@@ -2604,9 +2607,11 @@ function validateReviewsJson() {
       currentPerShow[sid] = (currentPerShow[sid] || 0) + 1;
     }
     const bigDrops = [];
+    // BRO-9829: reviews refiled to another run of the same title are not lost.
+    const moved = movedToSiblingRuns(shows, reviews, baseline);
     for (const [showId, prevCount] of Object.entries(baseline.perShowReviews)) {
       const currCount = currentPerShow[showId] || 0;
-      if (prevCount >= 3 && currCount < prevCount * 0.5) {
+      if (prevCount >= 3 && currCount + (moved.get(showId) || 0) < prevCount * 0.5) {
         bigDrops.push({ showId, prev: prevCount, curr: currCount, pct: Math.round((1 - currCount / prevCount) * 100) });
       }
     }
@@ -6038,6 +6043,7 @@ function runValidation() {
   const openShows = shows.filter(s => s.status === 'open');
   // Build per-show review counts for regression detection
   const perShowReviews = {};
+  let perShowReviewKeys = {};
   if (reviewCount > 0) {
     try {
       const reviewsData = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'reviews.json'), 'utf8'));
@@ -6045,6 +6051,7 @@ function runValidation() {
         const sid = r.showId || 'unknown';
         perShowReviews[sid] = (perShowReviews[sid] || 0) + 1;
       }
+      perShowReviewKeys = reviewKeysByShow(reviewsData.reviews || reviewsData);
     } catch (e) { /* skip per-show baseline if reviews.json unreadable */ }
   }
   const newBaseline = {
@@ -6057,6 +6064,7 @@ function runValidation() {
     tonyNominations: tonyResult?.totalNominations || null,
     tonyWins: tonyResult?.totalWins || null,
     perShowReviews,
+    perShowReviewKeys, // BRO-9829: tells a refiled review from a lost one
     updatedAt: new Date().toISOString(),
   };
   try {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-const { reviewLosses } = createRequire(import.meta.url)('./baseline-review-drops.js');
+const { reviewLosses, reviewKeysByShow } = createRequire(import.meta.url)('./baseline-review-drops.js');
 
 const rows = (counts) => Object.entries(counts).flatMap(([showId, n]) => Array.from({ length: n }, () => ({ showId })));
 const shows = (...ids) => ids.map((id) => ({ id }));
@@ -43,4 +43,43 @@ test('the total limit is a quarter of one percent', () => {
   const total = (now) => reviewLosses([], rows({ x: now }), base({ x: 10000 })).total;
   assert.equal(total(9975), null);
   assert.deepEqual(total(9974), { was: 10000, now: 9974 });
+});
+
+const run = (id, title) => ({ id, title });
+/** reviews `from`..`to` of one title, as filed on showId; the same number is the same review wherever it sits. */
+const filed = (showId, from, to, prefix = 'r') => Array.from({ length: to - from }, (_, i) => ({ showId, url: `https://x.test/${prefix}${from + i}` }));
+const snapshot = (reviews) => ({
+  totalReviews: reviews.length,
+  perShowReviews: reviews.reduce((a, r) => ({ ...a, [r.showId]: (a[r.showId] || 0) + 1 }), {}),
+  perShowReviewKeys: reviewKeysByShow(reviews),
+});
+const totoro = [run('t25', 'My Neighbour Totoro'), run('t23', 'My Neighbour Totoro'), run('t22', 'My Neighbour Totoro')];
+const flagged = (shows, now, was) => reviewLosses(shows, now, snapshot(was)).shows.map((s) => s.id);
+
+test('reviews refiled to another run of the same title are not lost (BRO-9829: Totoro 25 to 4)', () => {
+  assert.deepEqual(flagged(totoro, [...filed('t25', 0, 4), ...filed('t22', 4, 25)], filed('t25', 0, 25)), []);
+});
+
+test('a wiped page still fires when the other run gained its own new reviews (a revival opening night)', () => {
+  assert.deepEqual(flagged(totoro, filed('t22', 0, 25, 'new'), filed('t25', 0, 25)), ['t25']);
+});
+
+test('the run that really lost reviews is the one named, not the one whose reviews moved', () => {
+  const was = [...filed('t25', 0, 40, 'a'), ...filed('t23', 0, 25, 'b')];
+  assert.deepEqual(flagged(totoro, [...filed('t25', 0, 10, 'a'), ...filed('t23', 0, 3, 'b'), ...filed('t22', 3, 25, 'b')], was), ['t25']);
+});
+
+test('reviews dropped here that the other run already carried are lost, and so are reviews on another title', () => {
+  assert.deepEqual(flagged(totoro, filed('t22', 0, 25), [...filed('t25', 0, 25), ...filed('t22', 0, 25)]), ['t25']);
+  assert.deepEqual(flagged([run('a', 'Hamlet'), run('b', 'Macbeth')], filed('b', 0, 25), filed('a', 0, 25)), ['a']);
+});
+
+test('a baseline written before keys existed excuses nothing', () => {
+  const { perShowReviewKeys, ...old } = snapshot(filed('t25', 0, 25));
+  assert.equal(reviewLosses(totoro, filed('t22', 0, 25), old).shows.length, 1);
+});
+
+test('a review with no address is never excused: the same critic may have reviewed both runs', () => {
+  const byCritic = (showId) => Array.from({ length: 25 }, (_, i) => ({ showId, outletId: 'thestage', criticName: `C${i}` }));
+  assert.deepEqual(flagged(totoro, byCritic('t22'), byCritic('t25')), ['t25']);
 });
