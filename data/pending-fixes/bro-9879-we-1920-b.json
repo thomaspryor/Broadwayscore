@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-we-1920-b",
   "planId": "bc6989f1-2c86-4ae7-8ad3-049fe71947b1",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T21:51:29.971Z",
   "submitter": {
     "name": null,
@@ -274,5 +274,54 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T07:48:12.458Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-haystack-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added albion-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added far-away-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-high-table-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added la-cage-aux-folles-the-play-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-cutting-edge-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pass-over-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-number-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-last-five-years-off-west-end-2020"
+    }
+  ],
+  "executedIn": "ci"
 }
