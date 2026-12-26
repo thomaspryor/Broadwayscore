@@ -283,7 +283,7 @@
     "title": "Data audit failing: Audit review contamination",
     "description": "The \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51964706603",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51965595316",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -300,9 +300,9 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/51964706603)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/51965595316)"
       }
     ],
-    "queuedAt": "2026-12-26T15:09:48.024Z"
+    "queuedAt": "2026-12-26T15:16:53.104Z"
   }
 ]
