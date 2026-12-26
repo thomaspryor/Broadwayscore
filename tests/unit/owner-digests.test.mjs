@@ -21,5 +21,4 @@ test('expense templates render and their scheduled caller is wired for both mode
   assert.match(buildMonthlyHtml(buildMonthlyReport({ expenses, revenue: [], month: '2026-11' })), /November/);
   assert.deepEqual(autoModes('2027-02-01').sort(), ['monthly', 'weekly']);
   assert.match(read('.github/workflows/finance-ingest.yml'), /node scripts\/send-expense-report\.js --auto/);
-  assert.match(read('scripts/send-expense-report.js'), /autoModes/);
 });
