@@ -84,7 +84,23 @@
     "old-bridge-off-west-end-2021/gauravnijjer--unknown.json",
     "old-bridge-off-west-end-2021/standard--nick-curtis.json",
     "old-bridge-off-west-end-2021/sunday-times--unknown.json",
-    "old-bridge-off-west-end-2021/times-uk--dominic-maxwell.json"
+    "old-bridge-off-west-end-2021/times-uk--dominic-maxwell.json",
+    "tim-and-scrooge-off-broadway-2026/nitelifeexchange-com--nitelife-exchange.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
   ],
   "failed": [
     "the-wife-of-willesden-off-west-end-2021/nytimes--unknown.json",
@@ -171,17 +187,32 @@
       "mum-off-west-end-2021/whatsonstage--alun-hood.json",
       "old-bridge-off-west-end-2021/artsdesk--unknown.json",
       "old-bridge-off-west-end-2021/gauravnijjer--unknown.json",
-      "old-bridge-off-west-end-2021/sunday-times--unknown.json"
+      "old-bridge-off-west-end-2021/sunday-times--unknown.json",
+      "tim-and-scrooge-off-broadway-2026/nitelifeexchange-com--nitelife-exchange.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
       "vanya-and-sonia-and-masha-and-spike-off-west-end-2021/artsdesk--gary-naylor.json",
       "vanya-and-sonia-and-masha-and-spike-off-west-end-2021/artsdesk--unknown.json",
       "the-choir-of-man-west-end-2021/thereviewshub--unknown.json",
       "night-mother-off-west-end-2021/artsdesk--tom-birchenough.json",
-      "night-mother-off-west-end-2021/daily-mail--patrick-marmion.json"
+      "night-mother-off-west-end-2021/daily-mail--patrick-marmion.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [],
@@ -201,11 +232,15 @@
       "mum-off-west-end-2021/independent--isobel-lewis.json",
       "mum-off-west-end-2021/standard--nick-curtis.json",
       "old-bridge-off-west-end-2021/standard--nick-curtis.json",
-      "old-bridge-off-west-end-2021/times-uk--dominic-maxwell.json"
+      "old-bridge-off-west-end-2021/times-uk--dominic-maxwell.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
     ]
   },
   "startTime": "2026-12-26T03:05:21.441Z",
-  "lastProcessed": "old-bridge-off-west-end-2021/times-uk--dominic-maxwell.json",
+  "lastProcessed": "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
   "log": [
     {
       "t": "2026-12-26T03:05:38.115Z",
@@ -217,6 +252,18 @@
       "t": "2026-12-26T03:05:38.882Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-26T03:44:52.692Z",
+      "event": "bb-session",
+      "session": "251f5d31",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-26T03:47:56.908Z",
+      "event": "bb-session",
+      "session": "1c4a3817",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
