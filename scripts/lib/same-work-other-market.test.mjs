@@ -79,6 +79,7 @@ test('each missing signal keeps the page rejected', async () => {
     'Off-Broadway named': page(PLAYBILL.replace('Broadway’s', 'Off-Broadway’s'), '2019-10-16'),
     'possessive names a performer': page('Reviews of The Lightning Thief: The Percy Jackson Musical, Starring Broadway’s Jane Doe | Playbill', '2019-10-16'),
     'tour headed to Broadway': page('Review Roundup: The Lightning Thief: The Percy Jackson Musical National Tour, Before It Lands on Broadway', '2019-09-01'),
+    'also names London': page(PLAYBILL.replace(' | Playbill', ', Now in the West End | Playbill'), '2019-10-17'),
     'Show Score /broadway-shows/ URL only': page('The Lightning Thief: The Percy Jackson Musical', '2019-10-16').replace('</head>', '<link rel="canonical" href="https://www.show-score.com/broadway-shows/the-lightning-thief"></head>'),
     'page-type boilerplate only': page('The Lightning Thief: The Percy Jackson Musical Broadway Reviews', '2019-10-16'),
   };

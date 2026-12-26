@@ -23,7 +23,7 @@
 
 const { coreTitle, phraseNorm, defaultShows, containsAsWords, maskLongerTitles, findContainingTitleSibling } = require('./title-containment');
 const { detectPageMarketSignal } = require('./page-market-qualifier');
-const { isLondonMarket } = require('./venue-classification');
+const { isLondonMarket, isBroadwayCategory } = require('./venue-classification');
 
 const DAY_MS = 86400000;
 // Same window as checkRoundupRunWindow (roundup-link-coverage.js).
@@ -55,13 +55,15 @@ function pageNamesMarket(html, pageTitle, category, sibling) {
   const signal = detectPageMarketSignal(html, pageTitle);
   // Names another market as well ("X, Off-Broadway Hit, Opens on Broadway").
   if (signal && signal.category !== category) return false;
-  if (category === 'broadway' || category === 'off-broadway') {
-    const market = category === 'broadway' ? '(?<!off )broadway' : 'off broadway';
-    const link = category === 'broadway' ? 'on ' : '';
+  const onBroadway = isBroadwayCategory({ category });
+  if (onBroadway || category === 'off-broadway') {
+    if (/\b(?:west end|london|uk)\b/.test(text)) return false; // "..., Now in the West End"
+    const market = onBroadway ? '(?<!off )broadway' : 'off broadway';
+    const link = onBroadway ? 'on ' : '';
     if (new RegExp(`\\b${market} s (?:new )?(?:the |a |an )?${sibling}\\b`).test(text)) return true;
     // "X on Broadway", "X Opens Off-Broadway"; never the page-type "X Off-Broadway Reviews".
     if (new RegExp(`\\b${sibling} (?:opens |returns )?${link}${market}\\b(?! reviews)`).test(text)) return true;
-    const label = category === 'broadway' ? /\(broadway\)/i : /\(off[\s-]?broadway\)/i;
+    const label = onBroadway ? /\(broadway\)/i : /\(off[\s-]?broadway\)/i;
     if (label.test(String(pageTitle || ''))) return true;
     // Not 'canonical-path': Show Score's /broadway-shows/ bucket also holds Off-Broadway pages.
     return !!signal && signal.strength === 'jsonld-location';
