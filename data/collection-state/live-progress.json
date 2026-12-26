@@ -1,41 +1,29 @@
 {
-  "updatedAt": "2026-12-26T16:02:26.010Z",
-  "processed": 72,
-  "failed": 48,
-  "successRate": "60.0%",
+  "updatedAt": "2026-12-26T16:02:25.869Z",
+  "processed": 57,
+  "failed": 13,
+  "successRate": "81.4%",
   "tierBreakdown": {
-    "playwright": 65,
+    "playwright": 50,
     "amp": 0,
     "browserbase": 0,
-    "directCookies": 1,
+    "directCookies": 0,
     "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 0,
+    "archiveToday": 3,
+    "archive": 0
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-26T14:20:59.910Z",
+      "t": "2026-12-26T15:56:54.398Z",
       "event": "bb-session",
-      "session": "549f3120",
-      "url": "https://www.express.co.uk/entertainment/theatre/1763552/the-secret-life-of-bees-"
+      "session": "87b8f7e8",
+      "url": "https://www.nytimes.com/theater/christmas-carol-review-andrew-lincoln"
     },
     {
-      "t": "2026-12-26T14:33:09.486Z",
-      "event": "bb-session",
-      "session": "6f9f3e37",
-      "url": "https://www.express.co.uk/entertainment/theatre/1812731/private-lives-noel-cowar"
-    },
-    {
-      "t": "2026-12-26T14:41:16.648Z",
-      "event": "bb-session",
-      "session": "b7ac3eb4",
-      "url": "https://www.nytimes.com/2023/04/04/theater/berlusconi-a-new-musical-review.html"
-    },
-    {
-      "t": "2026-12-26T14:41:16.947Z",
+      "t": "2026-12-26T15:56:54.683Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
