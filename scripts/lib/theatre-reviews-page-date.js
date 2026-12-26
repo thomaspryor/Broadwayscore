@@ -32,7 +32,7 @@ function runWindow(run) {
   if (Number.isNaN(start)) return null;
   // A closing date on or before opening night is bad data (Cabaret 2021), not a one-night run.
   const closing = Date.parse(run.closingDate || '');
-  const hasEnd = closing > Date.parse(run.openingDate || first);
+  const hasEnd = closing > (Date.parse(run.openingDate || first) || start);
   return [start - LEAD_DAYS * DAY_MS, hasEnd ? closing + TRAIL_DAYS * DAY_MS : Infinity];
 }
 
