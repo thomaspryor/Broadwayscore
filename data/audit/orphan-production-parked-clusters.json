@@ -462,6 +462,35 @@
         }
       ],
       "decidedAt": "2026-12-25T15:49:11.274Z"
+    },
+    {
+      "proposedId": "101-dalmatians-west-end-2025",
+      "clusterId": "101dalmatians|west-end|2025-07",
+      "clusterKey": "101dalmatians|west-end",
+      "market": "west-end",
+      "reviews": 3,
+      "hosts": [
+        "101-dalmatians-off-west-end-2022"
+      ],
+      "status": "held-auto-draft",
+      "reason": "BRO-9657 auto-draft: no draft (no Playbill page (no-london-url)); decided by model vote",
+      "tries": 1,
+      "nextTryAfter": "2027-01-02T10:46:14.918Z",
+      "votes": [
+        {
+          "model": "claude",
+          "verdict": "new-run"
+        },
+        {
+          "model": "openai",
+          "verdict": "new-run"
+        },
+        {
+          "model": "gemini",
+          "verdict": "new-run"
+        }
+      ],
+      "decidedAt": "2026-12-26T10:46:14.918Z"
     }
   ]
 }
