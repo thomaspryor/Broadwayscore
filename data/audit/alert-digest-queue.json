@@ -179,5 +179,34 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-26T13:19:43.072Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json",
+    "title": "Live-data test failing: no truncated critic name is left unmapped in reviews.json (scripts/lib/critic-truncated-name.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no truncated critic name is left unmapped in reviews.json\" in scripts/lib/critic-truncated-name.test.mjs is red against the live corpus.\n\nmap each truncated name in scripts/lib/critic-name-fixes.json\n+ actual - expected\n\n+ [\n+   'gauravnijjer: \"Gaurav Singh\" (1) vs \"Gaurav Singh Nijjer\" (2)'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json",
+    "fields": [],
+    "queuedAt": "2026-12-26T13:38:38.030Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant",
+    "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs) — escalated after 33 notifications",
+    "description": "Filed BRO-9034 for owner triage after 33 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: no NEW critic page split by a byline spelling variant\" in tests/unit/critic-spelling-duplicates-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'review: Ben Powell (1) -> Ben Dowell (8) [typo, no shared outlet and both pages sizeable]'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9034",
+    "fields": [],
+    "queuedAt": "2026-12-26T13:38:41.824Z"
   }
 ]

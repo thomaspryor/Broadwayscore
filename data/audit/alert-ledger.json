@@ -27768,13 +27768,13 @@
       "firstSeen": "2026-10-26T02:13:50.863Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T12:10:58.985Z",
+      "lastSeen": "2026-12-26T13:38:42.011Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.477Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.477Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29676,13 +29676,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T12:10:59.017Z",
+      "lastSeen": "2026-12-26T13:38:42.037Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.502Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.502Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -38230,21 +38230,18 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant": {
-      "status": "resolved",
-      "disposition": "digest",
+      "status": "open",
+      "disposition": "auto",
       "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "firstSeen": "2026-11-06T04:56:22.650Z",
-      "incidentOpenedAt": "2026-12-15T00:30:47.402Z",
+      "incidentOpenedAt": "2026-12-26T13:38:38.058Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T01:02:24.169Z",
-      "lastNotifiedAt": "2026-12-25T12:17:23.173Z",
-      "lastSurfacedAt": "2026-12-23T01:50:03.487Z",
-      "notifyCount": 32,
+      "lastSeen": "2026-12-26T13:38:38.058Z",
+      "lastNotifiedAt": "2026-12-26T13:38:38.058Z",
+      "lastSurfacedAt": "2026-12-26T13:38:38.058Z",
+      "notifyCount": 33,
       "cardId": null,
-      "linearIdentifier": "BRO-9034",
-      "silentRefires": 13,
-      "resolvedAt": "2026-12-26T01:40:16.416Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": "BRO-9034"
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -53108,13 +53105,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T12:10:58.946Z",
+      "lastSeen": "2026-12-26T13:38:41.984Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.456Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.456Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -55832,13 +55829,13 @@
       "firstSeen": "2026-12-05T13:42:28.694Z",
       "incidentOpenedAt": "2026-12-26T02:17:11.115Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T12:10:58.603Z",
+      "lastSeen": "2026-12-26T13:38:37.994Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.115Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.115Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "limbo-refetch-stuck": {
       "status": "open",
@@ -64910,13 +64907,13 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T12:10:58.719Z",
+      "lastSeen": "2026-12-26T13:38:41.866Z",
       "lastNotifiedAt": "2026-12-25T20:08:10.824Z",
       "lastSurfacedAt": "2026-12-25T20:08:10.824Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9924",
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
@@ -65638,7 +65635,7 @@
       "resolvedAt": "2026-12-25T14:09:48.961Z"
     },
     "live-data-test:scripts/social-autopost.test.mjs::london matcher on the real data: Benjamin Button matches, the known false-positive traps do not": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: london matcher on the real data: Benjamin Button matches, the known false-positive traps do not (scripts/social-autopost.test.mjs)",
       "firstSeen": "2026-12-25T14:31:57.717Z",
@@ -65650,7 +65647,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 27
+      "silentRefires": 27,
+      "resolvedAt": "2026-12-26T13:38:42.067Z",
+      "resolveReason": "live-data test green"
     },
     "cron-health-chronic:Check Cutoff Freshness": {
       "status": "open",
@@ -65708,7 +65707,7 @@
       "silentRefires": 51
     },
     "live-data-test:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no bare-string override collides with another tracked show's own title (tests/unit/mezzanine-override-collision-auditor.test.mjs)",
       "firstSeen": "2026-12-25T19:07:21.148Z",
@@ -65720,7 +65719,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 23
+      "silentRefires": 23,
+      "resolvedAt": "2026-12-26T13:38:42.093Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/lib/same-title-sibling-guard.live.test.mjs::real files: no review that is still live on the Lyric show is flagged": {
       "status": "resolved",
@@ -65909,7 +65910,21 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 1
+    },
+    "live-data-test:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: no truncated critic name is left unmapped in reviews.json (scripts/lib/critic-truncated-name.test.mjs)",
+      "firstSeen": "2026-12-26T13:38:38.029Z",
+      "incidentOpenedAt": "2026-12-26T13:38:38.029Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-26T13:38:38.029Z",
+      "lastNotifiedAt": "2026-12-26T13:38:38.029Z",
+      "lastSurfacedAt": "2026-12-26T13:38:38.029Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
     }
   }
 }
