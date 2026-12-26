@@ -196,10 +196,11 @@ test('class 5: a month-only second row does not erase the day-level date', () =>
   assert.equal(audit.class5({ shows, rows }).sameUrlTwoShows, 1);
 });
 
+const { isScriptWrongProductionClear } = require('../../scripts/lib/review-write-guard.js');
 test('class 3: a clear stamped with a known batch-script label is not a human verdict', () => {
   const republish = { exclude: true, markerYear: 2019, snippet: 'This review is from 2019' };
   const rows = [{ showId: 's', url: 'https://x.com/a', outletId: 'o', criticName: 'C' }];
-  const file = (setBy) => new Map([['s', [{ file: 'o--c.json', url: 'https://x.com/a', outletId: 'o', criticName: 'C', republish, wrongProductionManualClear: true, overrideSetBy: setBy }]]]);
+  const file = (setBy) => new Map([['s', [{ file: 'o--c.json', url: 'https://x.com/a', outletId: 'o', criticName: 'C', republish, wrongProductionManualClear: true, scriptClear: isScriptWrongProductionClear({ wrongProductionManualClear: true, wrongProductionOverrideSetBy: setBy }) }]]]);
   assert.equal(audit.class3({ rows, files: file('clear-own-venue-tour-fps-2026-10') }).count, 1);
   assert.equal(audit.class3({ rows, files: file('fix-thing.js') }).count, 1);
   assert.equal(audit.class3({ rows, files: file('owner') }).count, 0);

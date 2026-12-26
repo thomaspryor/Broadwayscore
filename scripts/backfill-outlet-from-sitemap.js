@@ -468,21 +468,15 @@ async function main() {
         ingestedAt: new Date().toISOString(),
         backfillCandidateConfidence: m.confidence,
         backfillUrlYear: m.urlYear,
-        humanReviewedWrongProduction: false,
-        humanReviewedWrongArticle: false,
         wrongProductionManualClear: true,
         wrongProductionOverrideSetBy: 'backfill-outlet-from-sitemap.js',
         wrongShowManualClear: true,
         wrongArticleManualClear: true,
-        allowEarlyDate: true,
         allowLateDate: true,
         protectedFields: [
-          'humanReviewedWrongProduction',
-          'humanReviewedWrongArticle',
           'wrongProductionManualClear',
           'wrongShowManualClear',
           'wrongArticleManualClear',
-          'allowEarlyDate',
           'allowLateDate',
           'ingestSource',
           'backfillCandidateConfidence',
@@ -503,26 +497,22 @@ async function main() {
       ingestedAt: new Date().toISOString(),
       backfillCandidateConfidence: m.confidence,
       backfillUrlYear: m.urlYear,
-      // The slug+year match stands in for human verification, but it is a script clear (setBy stamped
+      // BRO-9994: never stamp humanReviewed* or allowEarlyDate here. No person looked, and either
+      // one makes the rebuild ignore a later wrongProduction flag.
+      // The slug+year match only pre-clears verifier false alarms; it is a script clear (setBy stamped
       // below, BRO-7157): a person's later wrongProduction flag outranks it via retractScriptWrongProductionClear.
       //  Pre-clear the LLM-verifier
       // hallucinations that fire on historical pre-2020 reviews ("future date",
       // "wrong venue", "different production") — see feedback_historical_review_recovery.md.
-      humanReviewedWrongProduction: false,
-      humanReviewedWrongArticle: false,
       wrongProductionManualClear: true,
       wrongProductionOverrideSetBy: 'backfill-outlet-from-sitemap.js',
       wrongShowManualClear: true,
       wrongArticleManualClear: true,
-      allowEarlyDate: true,
       allowLateDate: true,
       protectedFields: [
-        'humanReviewedWrongProduction',
-        'humanReviewedWrongArticle',
         'wrongProductionManualClear',
         'wrongShowManualClear',
         'wrongArticleManualClear',
-        'allowEarlyDate',
         'allowLateDate',
         'ingestSource',
         'backfillCandidateConfidence',

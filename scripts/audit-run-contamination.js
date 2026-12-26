@@ -98,7 +98,7 @@ function indexFiles(shows, dir, needText) {
         wrongProduction: r.wrongProduction === true,
         wrongProductionManualClear: r.wrongProductionManualClear === true,
         wrongProductionOverride: r.wrongProductionOverride === true,
-        overrideSetBy: r.wrongProductionOverrideSetBy || null,
+        scriptClear: isScriptWrongProductionClear(r), // judged on the whole record (BRO-9994)
         allowEarlyDate: r.allowEarlyDate === true, routedFromShowId: r.routedFromShowId || null,
         humanReviewedWrongProduction: r.humanReviewedWrongProduction,
         flagVsClear: wrongProductionFlagVsClear(r),
@@ -215,8 +215,7 @@ function class3(ctx) {
     // A human clear (ManualClear without a script setBy) is a recorded verdict, not a miss.
     // Same rule as the write guard (BRO-5261: the bare /\.js$/ test called the guard's known script
     // labels, e.g. clear-own-venue-tour-fps-2026-10, human verdicts and hid their republished hits).
-    const humanCleared = f.wrongProductionManualClear
-      && !isScriptWrongProductionClear({ wrongProductionManualClear: true, wrongProductionOverrideSetBy: f.overrideSetBy });
+    const humanCleared = f.wrongProductionManualClear && !f.scriptClear;
     if (f.republish && f.republish.exclude && !humanCleared) {
       hits.push({ showId: r.showId, file: f.file, outletId: r.outletId, markerYear: f.republish.markerYear, snippet: f.republish.snippet, pub: r.publishDate, inherited: !!r.inheritedFromShowId });
     }

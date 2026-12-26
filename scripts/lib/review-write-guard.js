@@ -683,6 +683,7 @@ const WRONG_PRODUCTION_CLEAR_MARKERS = [
  */
 // One-shot batch clears stamp their script's bare name or a dated label instead of
 // "<file>.js" (BRO-5239): both are machine clears, so a later human flag must win.
+const { isUnstampedScriptClear, backfillClearCompanions } = require('./unstamped-script-clear');
 const SCRIPT_CLEAR_SET_BY = new Set([
   'clear-own-venue-tour-fps-2026-10',
   'reverify-era-venue-wrongprod',
@@ -693,7 +694,8 @@ function isScriptWrongProductionClear(d) {
   if (!d) return false;
   const by = typeof d.wrongProductionOverrideSetBy === 'string' ? d.wrongProductionOverrideSetBy.trim() : '';
   if (by) return /\.js\b/.test(by) || SCRIPT_CLEAR_SET_BY.has(by);
-  return d.wrongProductionManualClear !== true;
+  // BRO-9994: two scripts wrote ManualClear before they signed it; each is recognisable.
+  return d.wrongProductionManualClear !== true || isUnstampedScriptClear(d);
 }
 
 /**
@@ -705,7 +707,10 @@ function isScriptWrongProductionClear(d) {
  * @returns {{retracted: string[], blockedByHumanClear: boolean}}
  */
 function retractScriptWrongProductionClear(d) {
-  const present = WRONG_PRODUCTION_CLEAR_MARKERS.filter((k) => !_isEmptyValue(d && d[k]));
+  // BRO-9994: the sitemap backfill's own humanReviewedWrongProduction:false / allowEarlyDate make
+  // the rebuild ignore the flag, so they go with its clear.
+  const companions = backfillClearCompanions(d);
+  const present = [...WRONG_PRODUCTION_CLEAR_MARKERS.filter((k) => !_isEmptyValue(d && d[k])), ...companions];
   if (present.length === 0) return { retracted: [], blockedByHumanClear: false };
   if (!isScriptWrongProductionClear(d)) return { retracted: [], blockedByHumanClear: true };
   d._previousWrongProductionClear = {
@@ -713,6 +718,7 @@ function retractScriptWrongProductionClear(d) {
     at: d.wrongProductionOverrideSetAt || null,
     reason: d.wrongProductionOverrideReason || d.wrongProductionClearedNote || null,
     retractedAt: new Date().toISOString().split('T')[0],
+    ...(companions.length ? { companions } : {}),
   };
   for (const k of present) delete d[k];
   _recordClearBreadcrumbRetraction(d, present, 'retracted script wrongProduction clear: later human flag (BRO-5000)');
@@ -1267,6 +1273,9 @@ const CLEAR_BREADCRUMBS = {
   // BRO-4998: retractScriptWrongProductionClear removes this marker too.
   // Without this entry merge mode resurrects it and refuses the fix plan.
   wrongProductionClearedNote: _clearBreadcrumbRetracted('wrongProductionClearedNote'),
+  // BRO-9994: the same retraction drops the sitemap backfill's companions.
+  humanReviewedWrongProduction: _clearBreadcrumbRetracted('humanReviewedWrongProduction'),
+  allowEarlyDate: _clearBreadcrumbRetracted('allowEarlyDate'),
   // BRO-4599: retractScriptWrongShowClear deletes these; without entries the guard restores them.
   wrongShowOverride: _clearBreadcrumbRetracted('wrongShowOverride'),
   wrongShowOverrideReason: _clearBreadcrumbRetracted('wrongShowOverrideReason'),
