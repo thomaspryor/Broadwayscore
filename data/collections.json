@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Collections: sets of outside lists (critics' year-end lists and the like) tallied into one page at /collections/<slug>. Add a collection by adding an entry here; the page template needs no code change. Lists of kind 'critic-lists' are found and added daily by scripts/discover-collection-lists.js while autoDiscover.activeUntil has not passed.",
-    "lastUpdated": "2026-12-25"
+    "lastUpdated": "2026-12-26"
   },
   "collections": {
     "best-of-2026": {
@@ -1465,6 +1465,78 @@
             {
               "title": "Birthright",
               "showId": "birthright-off-broadway-2026"
+            }
+          ]
+        },
+        {
+          "id": "mash-kristy-puchko",
+          "outlet": "Mashable",
+          "outletShort": "MASH",
+          "critic": "Kristy Puchko",
+          "url": "https://mashable.com/entertainment/best-theater-2026-broadway",
+          "publishedDate": "2026-12-24",
+          "ranked": false,
+          "rankingNote": "Read automatically as unnumbered.",
+          "source": "original",
+          "addedAt": "2026-12-26",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "The Lost Boys: A New Musical",
+              "showId": null
+            },
+            {
+              "title": "Much Ado About Nothing",
+              "showId": "much-ado-about-nothing-2026"
+            },
+            {
+              "title": "Titanique",
+              "showId": "titanique-2026"
+            },
+            {
+              "title": "Becky Shaw",
+              "showId": "becky-shaw-2026"
+            },
+            {
+              "title": "Broad Strokes",
+              "showId": null,
+              "image": "/images/collections/best-of-2026/broad-strokes.jpg",
+              "imageSource": "https://www.catcohenbroadstrokes.com/"
+            },
+            {
+              "title": "2:22 A Ghost Story",
+              "showId": "222-a-ghost-story-off-broadway-2026"
+            }
+          ]
+        },
+        {
+          "id": "mash-belen-edwards",
+          "outlet": "Mashable",
+          "outletShort": "MASH",
+          "critic": "Belen Edwards",
+          "url": "https://mashable.com/entertainment/best-theater-2026-broadway",
+          "publishedDate": "2026-12-24",
+          "ranked": false,
+          "rankingNote": "Read automatically as unnumbered.",
+          "source": "original",
+          "addedAt": "2026-12-26",
+          "autoAdded": true,
+          "entries": [
+            {
+              "title": "Schmigadoon!",
+              "showId": "schmigadoon-2026"
+            },
+            {
+              "title": "Cats: The Jellicle Ball",
+              "showId": "cats-the-jellicle-ball-2026"
+            },
+            {
+              "title": "Every Brilliant Thing",
+              "showId": "every-brilliant-thing-2026"
+            },
+            {
+              "title": "The Heart",
+              "showId": "the-heart-off-broadway-2026"
             }
           ]
         }
