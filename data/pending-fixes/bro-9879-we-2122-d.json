@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-we-2122-d",
   "planId": "82a396d7-f209-4be9-858a-c94aa8e14eff",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T21:51:36.708Z",
   "submitter": {
     "name": null,
@@ -72,5 +72,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T09:27:15.975Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ride-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added horse-play-off-west-end-2022"
+    }
+  ],
+  "executedIn": "ci"
 }
