@@ -841,5 +841,36 @@
       }
     ],
     "queuedAt": "2026-12-26T05:30:26.869Z"
+  },
+  {
+    "conditionKey": "land:land/bro-8432-drift-false-alarms",
+    "title": "Landing blocked: unit-tests-node red on land/bro-8432-drift-false-alarms",
+    "description": "land.yml did not land land/bro-8432-drift-false-alarms: the unit-tests-node gate went red at e752f52ca8. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51901226836",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8432-drift-false-alarms"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "e752f52ca8ffd593b29dab9b5af4439ca706420d"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51901226836"
+      }
+    ],
+    "queuedAt": "2026-12-26T05:47:27.424Z"
   }
 ]
