@@ -27769,13 +27769,13 @@
       "firstSeen": "2026-10-26T02:13:50.863Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T09:52:00.993Z",
+      "lastSeen": "2026-12-26T10:39:41.061Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.477Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.477Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29677,13 +29677,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T09:52:01.024Z",
+      "lastSeen": "2026-12-26T10:39:41.092Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.502Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.502Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -53108,13 +53108,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T09:52:00.961Z",
+      "lastSeen": "2026-12-26T10:39:41.030Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.456Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.456Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -53294,20 +53294,18 @@
       "resolvedAt": "2026-11-29T12:49:33.003Z"
     },
     "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
       "firstSeen": "2026-11-29T14:27:26.219Z",
-      "incidentOpenedAt": "2026-12-26T08:01:31.960Z",
+      "incidentOpenedAt": "2026-12-26T10:39:40.624Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T08:01:31.960Z",
-      "lastNotifiedAt": "2026-12-26T08:01:31.960Z",
-      "lastSurfacedAt": "2026-12-26T08:01:31.960Z",
-      "notifyCount": 5,
+      "lastSeen": "2026-12-26T10:39:40.624Z",
+      "lastNotifiedAt": "2026-12-26T10:39:40.624Z",
+      "lastSurfacedAt": "2026-12-26T10:39:40.624Z",
+      "notifyCount": 6,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-26T08:33:40.456Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-8498-dead-end": {
       "status": "resolved",
@@ -55831,13 +55829,13 @@
       "firstSeen": "2026-12-05T13:42:28.694Z",
       "incidentOpenedAt": "2026-12-26T02:17:11.115Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T09:52:00.613Z",
+      "lastSeen": "2026-12-26T10:39:40.519Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.115Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.115Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "limbo-refetch-stuck": {
       "status": "open",
@@ -64910,13 +64908,13 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T09:52:00.719Z",
+      "lastSeen": "2026-12-26T10:39:40.656Z",
       "lastNotifiedAt": "2026-12-25T20:08:10.824Z",
       "lastSurfacedAt": "2026-12-25T20:08:10.824Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9924",
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
@@ -65644,13 +65642,13 @@
       "firstSeen": "2026-12-25T14:31:57.717Z",
       "incidentOpenedAt": "2026-12-25T14:31:57.717Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T09:52:00.650Z",
+      "lastSeen": "2026-12-26T10:39:40.556Z",
       "lastNotifiedAt": "2026-12-25T14:31:57.717Z",
       "lastSurfacedAt": "2026-12-25T14:31:57.717Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "cron-health-chronic:Check Cutoff Freshness": {
       "status": "open",
@@ -65714,13 +65712,13 @@
       "firstSeen": "2026-12-25T19:07:21.148Z",
       "incidentOpenedAt": "2026-12-25T19:07:21.148Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T09:52:00.688Z",
+      "lastSeen": "2026-12-26T10:39:40.594Z",
       "lastNotifiedAt": "2026-12-25T19:07:21.148Z",
       "lastSurfacedAt": "2026-12-25T19:07:21.148Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 21
     },
     "live-data-test:scripts/lib/same-title-sibling-guard.live.test.mjs::real files: no review that is still live on the Lyric show is flagged": {
       "status": "resolved",
@@ -65854,7 +65852,7 @@
       "resolvedAt": "2026-12-26T06:31:53.430Z"
     },
     "live-data-test:tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs::no shipped pull quote starts inside a quotation (live data)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no shipped pull quote starts inside a quotation (live data) (tests/unit/stored-pull-quotes-mid-quotation-live.test.mjs)",
       "firstSeen": "2026-12-26T08:01:32.210Z",
@@ -65866,7 +65864,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-26T10:39:41.127Z",
+      "resolveReason": "live-data test green"
     },
     "health-check:Commercial model: Boring Waltz fit": {
       "status": "open",
