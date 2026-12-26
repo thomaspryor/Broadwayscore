@@ -18,6 +18,7 @@
  */
 const { isAnnouncedClose, isCastRunQuote, publisherOf, storedCloseAsOf } = require('./closing-audit-triage');
 const { isCredibleUrl, publishedDateOf, CREDIBLE_HOSTS, WEST_END_CREDIBLE_HOSTS } = require('./closing-date-discovery');
+const { isBroadwayCategory } = require('./venue-classification');
 const { extendPinnedClosingDate } = require('./closing-date-guard');
 
 const HOSTS = [...new Set([...CREDIBLE_HOSTS, ...WEST_END_CREDIBLE_HOSTS, 'people.com', 'nytimes.com', 'hollywoodreporter.com', 'ticketnews.com', 'londonboxoffice.co.uk', 'westendtheatre.com', 'broadwaydirect.com', 'shubert.nyc', 'omdkc.com'])];
@@ -26,7 +27,7 @@ const LONDON_SITES = ['whatsonstage.com', 'londontheatre.co.uk', 'thestage.co.uk
 // Any site may second a trade-press story we read (often the show's own account or the producer); forums may not.
 const CHATTER = /\b(?:reddit|quora|youtube|tiktok|x|twitter|threads)\.(?:com|net)\b/i;
 const LONDON = new Set(['west-end', 'off-west-end']);
-const MARKETS = new Set(['broadway', 'off-broadway', ...LONDON]);
+const MARKETS = new Set(['off-broadway', ...LONDON]); // and Broadway, whose older entries have no category
 const RUNNING = new Set(['open', 'previews', 'upcoming']);
 const MAX_EXTENSION_DAYS = 370; // Operation Mincemeat's 13th extension added 196 days
 const MIN_PUBLISHERS = 2;
@@ -150,7 +151,7 @@ function decidePinnedExtension(show, pages, { todayStr, hiddenRows = [] }) {
     if (!isExt && !(saysEnding(headline) && headlineIsAboutRun(headline, title, ENDS))) continue;
     const text = textOf(p.html);
     const dates = laterRunEnds(text, { after: stored, publishedAt, london });
-    (isExt && !REVERSAL.test(headline) ? extensions : endings).push({ headline, url: p.url, publisher: publisherOf(p.url), publishedAt, dates, venue: namesVenue(text, show.venue) });
+    (isExt && !REVERSAL.test(headline) ? extensions : endings).push({ headline, url: p.url, publisher: publisherOf(p.url), publishedAt, dates, namesTheatre: namesVenue(text, show.venue) });
   }
   const seconds = extensions.length ? hiddenRows.map(r => {
     const url = String(r.displayed_link || '').split(/[\s\u203a]/)[0];
@@ -163,7 +164,7 @@ function decidePinnedExtension(show, pages, { todayStr, hiddenRows = [] }) {
   for (const e of [...extensions, ...endings.filter(x => !REVERSAL.test(x.headline))]) for (const d of e.dates.filter(x => called.has(x))) votes.set(d, [...(votes.get(d) || []), e]);
   // One of them has to name our theatre: the same title can be running somewhere else.
   const publishers = (date, es) => new Set([...es, ...seconds.filter(x => x.dates.includes(date))].map(e => e.publisher));
-  const agreed = [...votes].filter(([d, es]) => publishers(d, es).size >= MIN_PUBLISHERS && es.some(e => e.venue));
+  const agreed = [...votes].filter(([d, es]) => publishers(d, es).size >= MIN_PUBLISHERS && es.some(e => e.namesTheatre));
   if (!agreed.length) return no(extensions.length ? 'not-two-publishers-on-one-date' : 'no-newer-extension-story');
   if (agreed.length > 1) return no('stories-give-several-dates');
   const [date, sources] = agreed[0];
@@ -233,7 +234,7 @@ function within(ms, promise) {
 
 /** Shows whose date the ordinary writers may not move. */
 function needsExtensionCheck(show, todayStr) {
-  if (!show || !RUNNING.has(show.status) || !MARKETS.has(show.category)) return false;
+  if (!show || !RUNNING.has(show.status) || !(MARKETS.has(show.category) || isBroadwayCategory(show))) return false;
   if (!show.closingDate || show.closingDate < todayStr) return false;
   return show.humanCorrectedClosingDate === true || isAnnouncedClose(show.closingDateSource);
 }
@@ -262,7 +263,7 @@ async function settlePinnedExtensions(shows, { todayStr, dryRun = false, budget 
     if (!asOf) { report.failed.push({ id: show.id, reason: 'stored-close-never-dated' }); continue; }
     if (asOf >= todayStr) { report.unchanged.push({ id: show.id, stored: show.closingDate, reason: 'date checked today', pages: [] }); continue; }
     const from = [asOf, addDays(todayStr, -LOOKBACK_DAYS)].sort().pop();
-    const place = LONDON.has(show.category) ? 'London' : show.category === 'broadway' ? 'Broadway' : 'Off-Broadway';
+    const place = LONDON.has(show.category) ? 'London' : isBroadwayCategory(show) ? 'Broadway' : 'Off-Broadway';
     const dateRange = { dateMin: new Date(`${from}T00:00:00Z`), dateMax: new Date(`${addDays(todayStr, 1)}T00:00:00Z`) };
     const sites = (LONDON.has(show.category) ? LONDON_SITES : NEW_YORK_SITES).map(h => `site:${h}`).join(' OR ');
     // The second search also looks for closing news, so an early close announced since is seen before anything is written.
