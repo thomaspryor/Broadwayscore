@@ -37,7 +37,22 @@
     "bach-and-sons-off-west-end-2021/sunday-times--quentin-letts.json",
     "bach-and-sons-off-west-end-2021/telegraph--dominic-cavendish.json",
     "bach-and-sons-off-west-end-2021/thestage--unknown.json",
-    "bach-and-sons-off-west-end-2021/whatsonstage--alex-wood.json"
+    "bach-and-sons-off-west-end-2021/whatsonstage--alex-wood.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json",
+    "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
   ],
   "failed": [
     "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021/daily-mail--unknown.json",
@@ -78,13 +93,27 @@
       "bach-and-sons-off-west-end-2021/artsdesk--rachel-halliburton.json",
       "bach-and-sons-off-west-end-2021/standard--nick-curtis.json",
       "bach-and-sons-off-west-end-2021/thestage--unknown.json",
-      "bach-and-sons-off-west-end-2021/whatsonstage--alex-wood.json"
+      "bach-and-sons-off-west-end-2021/whatsonstage--alex-wood.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "data/review-texts/kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+      "kevin-off-broadway-2026/deadline--anthony-dalessandro.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
-      "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021/daily-mail--unknown.json"
+      "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021/daily-mail--unknown.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [],
@@ -95,10 +124,27 @@
       "statements-after-an-arrest-under-the-immorality-act-off-west-end-2021/artsdesk--unknown.json",
       "bach-and-sons-off-west-end-2021/independent--paul-taylor.json",
       "bach-and-sons-off-west-end-2021/sunday-times--quentin-letts.json",
-      "bach-and-sons-off-west-end-2021/telegraph--dominic-cavendish.json"
+      "bach-and-sons-off-west-end-2021/telegraph--dominic-cavendish.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
     ]
   },
   "startTime": "2026-12-26T17:15:57.571Z",
-  "lastProcessed": "bach-and-sons-off-west-end-2021/whatsonstage--alex-wood.json",
-  "log": []
+  "lastProcessed": "kevin-off-broadway-2026/deadline--anthony-dalessandro.json",
+  "log": [
+    {
+      "t": "2026-12-26T17:44:34.767Z",
+      "event": "bb-session",
+      "session": "f3c924f4",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-26T17:48:05.228Z",
+      "event": "bb-session",
+      "session": "9040b892",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    }
+  ]
 }
