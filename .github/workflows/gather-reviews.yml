@@ -942,6 +942,12 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
+          # Follow-up reads the full private review clone below. Keep the
+          # public action helpers and top-level data files, skip site media.
+          sparse-checkout: |
+            .github/actions
+            scripts
+            data/opening-night
       - name: Checkout review-texts (private repo)
         uses: ./.github/actions/checkout-review-texts
         with:
