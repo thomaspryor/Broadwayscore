@@ -1403,19 +1403,30 @@ const SWF_PATCH_LABEL = 'Carried change (gzip, base64):';
 const escapeRe = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /**
  * A patch as the lines of a note block: ['', label, '```', base64 of the gzip in 100-char rows, '```'].
- * -> null when there is no patch or its blob is over SWF_PATCH_MAX_CHARS (a Linear comment holds it; larger
- * would not post). One encoder for every note that carries a change (the carry notes, BRO-9942's held change).
+ * -> null when there is no patch or its blob is over maxChars (a Linear comment holds SWF_PATCH_MAX_CHARS
+ * with a short note around it; larger would not post). One encoder for every note that carries a change
+ * (the carry notes, BRO-9942's held change).
  */
-function encodeCarriedPatch(patch, label = SWF_PATCH_LABEL) {
+function encodeCarriedPatch(patch, label = SWF_PATCH_LABEL, maxChars = SWF_PATCH_MAX_CHARS) {
   const blob = patch ? require('zlib').gzipSync(Buffer.from(String(patch))).toString('base64') : '';
-  if (!blob || blob.length > SWF_PATCH_MAX_CHARS) return null;
+  if (!blob || blob.length > maxChars) return null;
   return ['', label, '```', blob.match(/.{1,100}/g).join('\n'), '```'];
 }
-/** The patch a note block carries under `label`, or null (no block, or it does not decode). */
-function decodeCarriedPatch(body, label = SWF_PATCH_LABEL) {
-  const m = String(body || '').match(new RegExp(`${escapeRe(label)}\\n\`\`\`\\n([A-Za-z0-9+/=\\n]+?)\\n\`\`\``));
-  if (!m) return null;
-  try { return require('zlib').gunzipSync(Buffer.from(m[1].replace(/\n/g, ''), 'base64')).toString('utf8'); } catch { return null; }
+// What one carried block may inflate to. A comment is text anyone with board access can write, so the
+// decoder never inflates without a bound (a few KB of base64 can hold gigabytes of zeros).
+const CARRIED_PATCH_MAX_BYTES = 32 * 1024 * 1024;
+const carriedBlockRe = (label, flags) => new RegExp(`${escapeRe(label)}\\n\`\`\`\\n([A-Za-z0-9+/=\\n]+?)\\n\`\`\``, flags);
+const inflateCarried = (rows, maxBytes) => {
+  try { return require('zlib').gunzipSync(Buffer.from(rows.replace(/\n/g, ''), 'base64'), { maxOutputLength: maxBytes || CARRIED_PATCH_MAX_BYTES }).toString('utf8'); } catch { return null; }
+};
+/** Every patch a note carries under `label`, in note order (a block that does not decode, or inflates past maxBytes, is left out). */
+function decodeCarriedPatches(body, label = SWF_PATCH_LABEL, { maxBytes } = {}) {
+  return [...String(body || '').matchAll(carriedBlockRe(label, 'g'))].map((m) => inflateCarried(m[1], maxBytes)).filter((t) => t != null);
+}
+/** The first patch a note carries under `label`, or null (no block, or it does not decode). */
+function decodeCarriedPatch(body, label = SWF_PATCH_LABEL, { maxBytes } = {}) {
+  const m = String(body || '').match(carriedBlockRe(label, ''));
+  return m ? inflateCarried(m[1], maxBytes) : null;
 }
 function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudgedRuns = 1 }) {
   const block = encodeCarriedPatch(patch);
@@ -1490,8 +1501,11 @@ function parseSwfCarry(comments, nowMs) {
  * card's base, never trimmed (a patch without its final newline is "corrupt", and a binary hunk
  * then applies only in part). '' when git fails.
  */
-function carryPatch(cwd, base) {
-  const r = require('child_process').spawnSync('git', ['diff', '--binary', `${base}...HEAD`], { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+function carryPatch(cwd, base, { plain = false } = {}) {
+  // plain (BRO-9942's held change): every file under its own unquoted `diff --git a/P b/P` header, a rename
+  // as a delete plus an add, so a reader can match the headers against the paths git itself reports.
+  const args = plain ? ['-c', 'core.quotePath=false', 'diff', '--binary', '--no-renames', `${base}...HEAD`] : ['diff', '--binary', `${base}...HEAD`];
+  const r = require('child_process').spawnSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : '';
 }
 
@@ -2526,6 +2540,7 @@ module.exports = {
   SWF_PATCH_MAX_CHARS,
   encodeCarriedPatch,
   decodeCarriedPatch,
+  decodeCarriedPatches,
   swfCarryBody,
   outOfTimeBody,
   UNJUDGED_CARRY_MAX,
@@ -2575,6 +2590,7 @@ module.exports = {
   neverLandBlock, NEVER_LAND_PREFIX, NAME_LIST_FLAGS, parseNameList,
   bounceClassFor,
   bounceClassLine,
+  isCrashNote,
   bounceTodoNote,
   waitOnlyRemaining,
   trimRemaining,
