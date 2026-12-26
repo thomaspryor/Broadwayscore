@@ -14,6 +14,7 @@ const path = require('path');
 const { stripWikiMarkup, hasWikiMarkup, stripLeadingJunk } = require('./lib/wiki-utils');
 const { loadShows, saveShows } = require('./lib/shows-write-guard');
 
+const { trimToSynopsis } = require('./lib/wikipedia-synopsis-match');
 const { clearSynopsis } = require('./lib/synopsis-source');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -25,33 +26,6 @@ Usage:
 `;
 const SHOWS_PATH = path.join(__dirname, '..', 'data', 'shows.json');
 const DRY_RUN = process.argv.includes('--dry-run');
-
-/**
- * Trim text to a clean synopsis: first 1-2 sentences, max 500 chars.
- * (Same logic as enrich-wikipedia-synopsis.js)
- */
-function trimToSynopsis(text) {
-  const sentences = text.match(/[^.!?]+[.!?]+/g);
-  if (!sentences) return text.substring(0, 500);
-
-  let synopsis = '';
-  for (const sentence of sentences) {
-    const trimmed = sentence.trim();
-    if (trimmed.length < 10) continue;
-    if (/^(The musical|The play|The show|It) (was|is) (based on|adapted|written|composed|directed|produced|set)/i.test(trimmed) && synopsis.length === 0) {
-      synopsis += trimmed + ' ';
-    } else if (synopsis.length === 0 || (synopsis.length + trimmed.length) <= 450) {
-      synopsis += trimmed + ' ';
-    }
-    if (synopsis.length >= 300) break;
-  }
-
-  synopsis = synopsis.trim();
-  if (synopsis.length > 500) {
-    synopsis = synopsis.substring(0, 497) + '...';
-  }
-  return synopsis;
-}
 
 function main() {
   // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
@@ -77,7 +51,7 @@ function main() {
     // Step 3: Only re-trim if content actually changed (avoids trimToSynopsis edge cases
     // with titles containing periods like "Dana H." or exclamation marks like "Oklahoma!")
     if (fixed !== original) {
-      fixed = trimToSynopsis(fixed);
+      fixed = trimToSynopsis(fixed, show.title);
     }
 
     if (hasWikiMarkup(fixed)) {

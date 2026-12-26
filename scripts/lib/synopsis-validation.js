@@ -148,6 +148,43 @@ function isTitleCase(span) {
 // a content-warning block, not story (BRO-5063). "Label•less" (no space) is a title.
 const BULLET_LIST_RE = /(?:^|\s)•\s/;
 
+// Fragments (BRO-10025): 156 live rows opened mid-sentence or stopped at an
+// abbreviation. The old sentence splitters broke at every full stop and skipped
+// pieces under 10 characters, so "Disaster! takes place in 1979" became "takes
+// place in 1979" and "by T. S. Eliot" ended the text at "by T. S.".
+const LOWERCASE_OPENER_RE = /^[^\p{L}\p{N}]*\p{Ll}/u;
+const DANGLING_OPENER_RE = /^(?:Plus|And|Also|But|Or)\b/;
+// A lone initial or a courtesy title cannot end a synopsis. "D.C." has no space
+// before its C; "World War I." and "Act V." are numerals, not initials;
+// "detective L." is a character's whole name (Death Note).
+const ABBREV_CUT_RE = /(?:\b(?:Mr|Mrs|Ms|Dr|St|Prof)|(?<!\bdetective)\s(?![IVX]\.)[A-Z])\.$/;
+// "... the [...]", "read more", or an ellipsis straight after a joining word.
+const TEASER_CUT_RE = /(?:\[\s*(?:\.\.\.|\u2026)\s*\]|\bread more\b\W*(?:&raquo;)?|\b(?:a|an|the|and|or|of|by|to|in|with|for|into|from)\s*(?:\.\.\.|\u2026))$/i;
+// Event-calendar boilerplate ("When: December 3 ... Listed admission: $35").
+const LISTING_BOILERPLATE_RE = /\bListed admission:|\bCheck current availability\b/i;
+
+const foldTitle = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/**
+ * Why a synopsis reads as a fragment, or null. A show's own title may start
+ * lowercase ("yo ho.", "how to roll a blunt"), start with "And" ("And Then
+ * There Were None") or end in an initial ("Dana H."), so pass it when known.
+ * @param {string} text
+ * @param {string} [title]
+ * @returns {'fragment-opener'|'cut-at-abbreviation'|'teaser-cut'|'listing-boilerplate'|null}
+ */
+function synopsisFragmentReason(text, title) {
+  const t = String(text || '').trim();
+  if (!t) return null;
+  const name = foldTitle(title);
+  if ((LOWERCASE_OPENER_RE.test(t) || DANGLING_OPENER_RE.test(t))
+    && !(name && `${foldTitle(t)} `.startsWith(`${name} `))) return 'fragment-opener';
+  if (ABBREV_CUT_RE.test(t) && !(/\.$/.test(String(title || '').trim()) && t.endsWith(String(title).trim()))) return 'cut-at-abbreviation';
+  if (TEASER_CUT_RE.test(t)) return 'teaser-cut';
+  if (LISTING_BOILERPLATE_RE.test(t)) return 'listing-boilerplate';
+  return null;
+}
+
 /** Pitch copy, after folding curly quotes and dropping quoted titles. */
 function isAudiencePitch(text) {
   const plain = String(text || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
@@ -260,7 +297,7 @@ function classifyBadSynopsis(show) {
   if (detectRefusalPattern(text)) return { bad: true, reason: 'refusal' };
   if (isPlaceholderSynopsis(text)) return { bad: true, reason: 'placeholder' };
   if (isStaleSynopsis(show)) return { bad: true, reason: 'stale' };
-  if (!isValidSynopsis(text)) return { bad: true, reason: 'invalid' };
+  if (!isValidSynopsis(text, { title: show.title })) return { bad: true, reason: 'invalid' };
   return { bad: false, reason: null };
 }
 
@@ -296,9 +333,11 @@ function isTruncatedSynopsis(text) {
  * marketing copy, truncated text, or an LLM refusal).
  *
  * @param {string} text - Synopsis text to validate
+ * @param {{ title?: string }} [opts] - the show's title, so a title that is itself
+ *   lowercase or ends in an initial is not read as a fragment
  * @returns {boolean} true if the text is a valid synopsis
  */
-function isValidSynopsis(text) {
+function isValidSynopsis(text, { title } = {}) {
   if (!text || typeof text !== 'string') return false;
 
   const trimmed = text.trim();
@@ -331,6 +370,7 @@ function isValidSynopsis(text) {
   if (isAudiencePitch(trimmed)) return false;
 
   if (isTruncatedSynopsis(trimmed)) return false;
+  if (synopsisFragmentReason(trimmed, title)) return false;
 
   // Reject text that ends mid-sentence (ends with comma, or ends with lowercase letter without period)
   if (/,\s*$/.test(trimmed)) return false;
@@ -350,13 +390,17 @@ function isValidSynopsis(text) {
 function cutToLastSentence(text) {
   if (!text || typeof text !== 'string') return '';
   const trimmed = text.trim();
-  if (/[.!?]['"\u2019\u201D)\]]?$/.test(trimmed)) return trimmed;
+  if (/[.!?]['"\u2019\u201D)\]]?$/.test(trimmed) && !ABBREV_CUT_RE.test(trimmed)) return trimmed;
   let end = -1;
-  for (const m of trimmed.matchAll(/[.!?]['"\u2019\u201D)\]]?(?=\s)/g)) end = m.index + m[0].length;
+  for (const m of trimmed.matchAll(/[.!?]['"\u2019\u201D)\]]?(?=\s)/g)) {
+    const upTo = m.index + m[0].length;
+    if (!ABBREV_CUT_RE.test(trimmed.slice(0, upTo))) end = upTo;
+  }
   return end > 0 ? trimmed.slice(0, end) : '';
 }
 
 module.exports = {
+  synopsisFragmentReason,
   isTruncatedSynopsis,
   synopsisAuthorMismatch,
   PLOT_SIGNAL_RE,

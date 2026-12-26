@@ -10,6 +10,7 @@
 const { stripWikiMarkup, hasWikiMarkup } = require('./wiki-utils');
 const { cleanSearchTitle, titlesMatch } = require('./title-normalization');
 const { classifyBadSynopsis } = require('./synopsis-validation');
+const { storySentences } = require('./synopsis-story-audit');
 const { isTourShow } = require('./tour-family');
 const { selectDailyTargets } = require('./enrichment-targets');
 
@@ -140,8 +141,9 @@ function extractPlotSection(content) {
   const leadEnd = content.match(/\n==/);
   if (leadEnd) {
     const lead = content.substring(0, leadEnd.index);
-    const afterInfobox = lead.replace(/\{\{Infobox[\s\S]*?\n\}\}/gi, '').trim();
-    let cleaned = stripWikiMarkup(afterInfobox);
+    // stripWikiMarkup removes templates innermost first. A regex ending at the
+    // first "}}" line left the rest of an infobox in the text ("premiere_date = ").
+    let cleaned = stripWikiMarkup(lead);
 
     if (cleaned.length >= 50 && !hasWikiMarkup(cleaned)) return cleaned;
   }
@@ -150,27 +152,21 @@ function extractPlotSection(content) {
 }
 
 /**
- * Trim text to a clean synopsis: first 1-2 sentences, max 500 chars.
+ * Trim text to a clean synopsis: whole sentences from the start, about 300
+ * characters, max 500. Sentences come from storySentences, which keeps "T. S.
+ * Eliot", "Mr. Bumble" and a title such as "Disaster!" whole; splitting at
+ * every full stop produced most of the fragments in BRO-10025. Returns '' when
+ * the first sentence alone is over the limit, so a cut text is never saved.
+ * @param {string} text
+ * @param {string} [title]
  */
-function trimToSynopsis(text) {
-  const sentences = text.match(/[^.!?]+[.!?]+/g);
-  if (!sentences) return text.substring(0, 500);
-
+function trimToSynopsis(text, title) {
   let synopsis = '';
-  for (const sentence of sentences) {
-    const trimmed = sentence.trim();
-    if (trimmed.length < 10) continue;
-    if (/^(The musical|The play|The show|It) (was|is) (based on|adapted|written|composed|directed|produced|set)/i.test(trimmed) && synopsis.length === 0) {
-      synopsis += trimmed + ' ';
-    } else if (synopsis.length === 0 || (synopsis.length + trimmed.length) <= 450) {
-      synopsis += trimmed + ' ';
-    }
+  for (const sentence of storySentences(text, title)) {
+    const next = synopsis ? `${synopsis} ${sentence}` : sentence;
+    if (next.length > (synopsis ? 450 : 500)) break;
+    synopsis = next;
     if (synopsis.length >= 300) break;
-  }
-
-  synopsis = synopsis.trim();
-  if (synopsis.length > 500) {
-    synopsis = synopsis.substring(0, 497) + '...';
   }
   return synopsis;
 }

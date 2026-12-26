@@ -155,7 +155,7 @@ function extractVenueSynopsis(html, show, { exclude } = {}) {
     // Event-listing blurbs ("Oct 4 · Woolly Mammoth Theatre Company, Washington. ...") carry a date and venue, not a story.
     if (LISTING_BLURB.test(c) || CRITIC_VOICE.test(c) || COMMERCE_VOICE.test(c)) continue;
     if (exclude && exclude.has(norm(c))) continue; // the venue says this on every page
-    if (isValidSynopsis(c)) return c;
+    if (isValidSynopsis(c, { title: show.title })) return c;
   }
   return null;
 }

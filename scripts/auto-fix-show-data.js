@@ -151,12 +151,12 @@ async function fetchUrl(url) {
 // including the LLM-refusal guard that caught the Graham100 incident).
 
 // Extract synopsis from TodayTix page HTML
-function extractSynopsisFromHtml(html) {
+function extractSynopsisFromHtml(html, title) {
   // Try to find synopsis in meta description
   const metaMatch = html.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i);
   if (metaMatch && metaMatch[1].length > 50) {
     const candidate = metaMatch[1].trim();
-    if (isValidSynopsis(candidate)) return candidate;
+    if (isValidSynopsis(candidate, { title })) return candidate;
   }
 
   // Try to find in JSON-LD
@@ -166,7 +166,7 @@ function extractSynopsisFromHtml(html) {
       const jsonLd = JSON.parse(jsonLdMatch[1]);
       if (jsonLd.description && jsonLd.description.length > 50) {
         const candidate = jsonLd.description.trim();
-        if (isValidSynopsis(candidate)) return candidate;
+        if (isValidSynopsis(candidate, { title })) return candidate;
       }
     } catch {}
   }
@@ -175,7 +175,7 @@ function extractSynopsisFromHtml(html) {
   const aboutMatch = html.match(/about[^>]*>[\s\S]*?<p[^>]*>([^<]{100,500})/i);
   if (aboutMatch) {
     const candidate = aboutMatch[1].trim();
-    if (isValidSynopsis(candidate)) return candidate;
+    if (isValidSynopsis(candidate, { title })) return candidate;
   }
 
   return null;
@@ -258,7 +258,7 @@ async function fetchSynopsisFromTodayTix(show, todayTixInfo) {
     // The meta/JSON-LD description is the same producer copy as product.about
     // (pull quotes, "currently playing at", cut mid-sentence), so it goes
     // through the same story-sentence filter; '' means fall back to the LLM.
-    return { text: cleanTodaytixAbout(extractSynopsisFromHtml(html), show.title) || null, trusted: false };
+    return { text: cleanTodaytixAbout(extractSynopsisFromHtml(html, show.title), show.title) || null, trusted: false };
   } catch {
     return { text: null, trusted: false };
   }
@@ -358,7 +358,7 @@ async function generateSynopsisWithLLM(show, { foundPage = null, fetchHtml = fet
     if (!raw) why = 'no text returned';
     else if (/^UNKNOWN\.?$/i.test(raw)) why = 'replied UNKNOWN';
     else if (!t) why = `no complete sentence: "${raw.slice(0, 120)}"`;
-    else if (!isValidSynopsis(t)) why = `fails isValidSynopsis: "${t.trim().slice(0, 120)}"`;
+    else if (!isValidSynopsis(t, { title: show.title })) why = `fails isValidSynopsis: "${t.trim().slice(0, 120)}"`;
     if (why) console.log(`    · ${model}: ${why}`);
     return why ? null : t;
   };
@@ -567,7 +567,7 @@ async function fixSynopsis(show, todayTixIds, { fetchTodayTix = fetchSynopsisFro
   // leaves the field null in keyless local runs. The cron always has the key.
   const verifier = ANTHROPIC_API_KEY ? (p => callClaudeAPI(p, 200, CLAUDE_OPUS)) : null;
   const accept = async (text, source, { trusted = false } = {}) => {
-    if (!text || !isValidSynopsis(text)) return false;
+    if (!text || !isValidSynopsis(text, { title: show.title })) return false;
     // Same badness test that selected this row (stale future tense etc.), so a
     // saved candidate is not flagged bad again on the next run.
     if (needsSynopsis({ ...show, synopsis: text })) {

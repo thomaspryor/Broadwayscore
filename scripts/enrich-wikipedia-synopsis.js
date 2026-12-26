@@ -289,8 +289,8 @@ async function main() {
       continue;
     }
 
-    const synopsis = trimToSynopsis(stripLeadingJunk(plotText));
-    if (synopsis.length < 20 || hasBadSynopsisContent(synopsis) || !isValidSynopsis(synopsis)) {
+    const synopsis = trimToSynopsis(stripLeadingJunk(plotText), show.title);
+    if (synopsis.length < 20 || hasBadSynopsisContent(synopsis) || !isValidSynopsis(synopsis, { title: show.title })) {
       console.log('synopsis too short or invalid');
       noPlot++;
       await new Promise(r => setTimeout(r, 300));

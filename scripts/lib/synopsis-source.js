@@ -9,11 +9,27 @@ const SYNOPSIS_SOURCES = ['show-score', 'todaytix', 'wikipedia', 'llm', 'manual'
 // 'listing': a regional listing site's own description of the production (theatreinchicago.com
 // and its LA/DC sites, BRO-9410). Separate from 'discovery' so a bad batch can be found and rolled back.
 
+// Markup a source page leaves in otherwise good copy (BRO-10025): "&mdash;",
+// TodayTix's __bold__, an emptied pronunciation "()", "The Dog Show , actors".
+const ENTITIES = { mdash: '\u2014', ndash: '\u2013', amp: '&', nbsp: ' ', thinsp: ' ', hellip: '\u2026', quot: '"', apos: "'", lsquo: '\u2018', rsquo: '\u2019', ldquo: '\u201C', rdquo: '\u201D' };
+function tidySynopsisText(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name.toLowerCase()] ?? m)
+    .replace(/&#0?39;/g, "'")
+    .replace(/__/g, '')
+    .replace(/\(\s*[,;]?\s*\)/g, '')
+    .replace(/\(\s*[,;]\s*/g, '(')
+    .replace(/(\p{L})[^\S\n]+([,;])(?=\s|$)/gu, '$1$2')
+    .replace(/[^\S\n]{2,}/g, ' ')
+    .trim();
+}
+
 function setSynopsis(show, text, source) {
   if (!SYNOPSIS_SOURCES.includes(source)) {
     throw new Error(`setSynopsis: unknown synopsis source "${source}" (expected one of ${SYNOPSIS_SOURCES.join(', ')})`);
   }
-  show.synopsis = text;
+  show.synopsis = source === 'manual' ? text : tidySynopsisText(text);
   if (text) show.synopsisSource = source;
   else delete show.synopsisSource;
   return show;
@@ -41,4 +57,4 @@ function synopsisSourceProblem(show) {
   return null;
 }
 
-module.exports = { SYNOPSIS_SOURCES, setSynopsis, clearSynopsis, synopsisSourceProblem };
+module.exports = { SYNOPSIS_SOURCES, tidySynopsisText, setSynopsis, clearSynopsis, synopsisSourceProblem };
