@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: drives the real writer and name cleaner, which read shows.json, the critic registry and the auto-written critic aliases
 // BRO-9034: a publication run onto the critic's name minted its own critic page ("Scott L. Miley For CNHI News
 // Indiana" beside "Scott L. Miley"). Uses the outlet registry (tracked) and an injected critic registry, so it does not
 // depend on core data. Every string in the first two tables is a real corpus byline.
