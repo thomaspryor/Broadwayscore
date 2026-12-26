@@ -28,7 +28,7 @@ require('./gemini-usage-ledger').install(); // BRO-5043: record-only Gemini usag
 const cheerio = require('cheerio');
 const { titleWordsMatchWithConfidence } = require('./show-matching');
 const { findContainingTitleSibling } = require('./title-containment');
-const { isSameWorkOtherMarketPage } = require('./same-work-other-market');
+const { isSameWorkOtherMarketPage, findTargetShow } = require('./same-work-other-market');
 const { titleVariantInfo, venueTokens } = require('./show-title-tokens');
 const { venueForms } = require('./outlet-listing-helpers');
 const { GEMINI_FLASH, GPT4O_MINI } = require('./models');
@@ -335,7 +335,7 @@ async function validatePageMatchesShow(html, showTitle, options = {}) {
   // BRO-9865: unless the longer title is only another market's run of the same work
   // and this page is dated inside, and names the market of, the target's own run.
   if (containing && !isSameWorkOtherMarketPage({
-    html, pageTitle, show: options.show || uniqueShowByTitle(showTitle, options.shows), sibling: containing.sibling, shows: options.shows,
+    html, pageTitle, show: options.show || findTargetShow(showTitle, options), sibling: containing.sibling, shows: options.shows,
   })) {
     return { valid: false, confidence: 0, reason: `containing-title sibling: headings name "${containing.sibling}", a different show containing "${showTitle}"` };
   }

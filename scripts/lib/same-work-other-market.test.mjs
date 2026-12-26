@@ -11,20 +11,26 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require_ = createRequire(import.meta.url);
-const THIEF = { id: 'the-lightning-thief-2019', title: 'The Lightning Thief', category: 'broadway', previewsStartDate: '2019-09-20', openingDate: '2019-10-16', closingDate: '2020-01-05' };
+const THIEF = { id: 'the-lightning-thief-2019', title: 'The Lightning Thief', type: 'musical', category: 'broadway', previewsStartDate: '2019-09-20', openingDate: '2019-10-16', closingDate: '2020-01-05' };
 const THIEF_LONDON = { id: 'the-lightning-thief-the-percy-jackson-musical-off-west-end-2024', title: 'The Lightning Thief: The Percy Jackson Musical', category: 'off-west-end', openingDate: '2024-11-28' };
 const CAROL = { id: 'a-christmas-carol-2022', title: 'A Christmas Carol', category: 'broadway', openingDate: '2022-11-21' };
 const CAROL_WRONG = { id: 'christmas-carol-goes-wrong-west-end-2025', title: 'Christmas Carol Goes Wrong', category: 'west-end', openingDate: '2025-12-14' };
-const CATS = { id: 'cats-2016', title: 'Cats', category: 'broadway', openingDate: '2016-07-31' };
+const CATS = { id: 'cats-2016', title: 'Cats', type: 'musical', category: 'broadway', openingDate: '2016-07-31' };
 const CATS_BALL = { id: 'cats-the-jellicle-ball-2026', title: 'Cats: The Jellicle Ball', category: 'broadway', openingDate: '2026-04-07' };
-const shows = [THIEF, THIEF_LONDON, CAROL, CAROL_WRONG, CATS, CATS_BALL];
+// Same title twice: the validator must still find the 2019 show by category + year.
+const THIEF_OB = { ...THIEF, id: 'the-lightning-thief-off-broadway-2017', category: 'off-broadway', openingDate: '2017-04-04', previewsStartDate: null, closingDate: '2017-05-06' };
+const DIRTY = { id: 'dirty-dancing-west-end-2026', title: 'Dirty Dancing', type: 'musical', category: 'west-end', openingDate: '2026-03-01' };
+const DIRTY_OWE = { id: 'dirty-dancing-off-west-end-2023', title: 'Dirty Dancing: The Stage Musical', type: 'musical', category: 'off-west-end', openingDate: '2023-02-01' };
+const OTHELLO = { id: 'othello-2025', title: 'Othello', type: 'play', category: 'broadway', openingDate: '2025-03-23' };
+const REMIX = { id: 'othello-the-remix-off-broadway-2016', title: 'Othello: The Remix', category: 'off-broadway', openingDate: '2016-11-16' };
+const shows = [THIEF, THIEF_LONDON, THIEF_OB, CAROL, CAROL_WRONG, CATS, CATS_BALL, DIRTY, DIRTY_OWE, OTHELLO, REMIX];
 const { useShowsFixture } = require_('./shows-json-fixture.js');
 process.on('exit', useShowsFixture(shows));
 
 const { checkArchiveCategory } = require_('./archive-cache-guard.js');
 const { quickTitleCheck } = require_('./quick-title-check.js');
 const { validatePageMatchesShow } = require_('./page-validator.js');
-const { isSubtitledForm } = require_('./same-work-other-market.js');
+const { isMusicalSubtitleForm } = require_('./same-work-other-market.js');
 
 const PLAYBILL = 'Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical | Playbill';
 const page = (title, date) => `<html><head><title>${title}</title>${date ? `<meta property="article:published_time" content="${date}T21:36:47-04:00">` : ''}</head><body></body></html>`;
@@ -44,6 +50,8 @@ test('each missing signal keeps the page rejected', async () => {
     'dated in another run': page(PLAYBILL, '2024-11-29'),
     'no market named': page(PLAYBILL.replace('Broadway’s ', ''), '2019-10-16'),
     'Off-Broadway named': page(PLAYBILL.replace('Broadway’s', 'Off-Broadway’s'), '2019-10-16'),
+    'possessive names a performer': page('Reviews of The Lightning Thief: The Percy Jackson Musical, Starring Broadway’s Jane Doe | Playbill', '2019-10-16'),
+    'Show Score /broadway-shows/ URL only': page('The Lightning Thief: The Percy Jackson Musical', '2019-10-16').replace('</head>', '<link rel="canonical" href="https://www.show-score.com/broadway-shows/the-lightning-thief"></head>'),
     'page-type boilerplate only': page('The Lightning Thief: The Percy Jackson Musical Broadway Reviews', '2019-10-16'),
   };
   for (const [name, html] of Object.entries(rejected)) {
@@ -57,11 +65,14 @@ test('each missing signal keeps the page rejected', async () => {
 test('a different work, or a longer title in the same market, stays rejected', () => {
   assert.equal(reason(page('Reviews for Christmas Carol Goes Wrong on Broadway', '2022-11-22'), CAROL), 'containing-title-sibling');
   assert.equal(reason(page('Reviews for Cats: The Jellicle Ball on Broadway', '2016-08-01'), CATS), 'containing-title-sibling');
+  assert.equal(reason(page('Reviews for Othello: The Remix on Broadway', '2025-03-24'), OTHELLO), 'containing-title-sibling');
+  assert.equal(reason(page('Dirty Dancing: The Stage Musical (West End) Reviews', '2026-03-02'), DIRTY), 'containing-title-sibling');
 });
 
-test('isSubtitledForm needs the short title, whole, before the punctuation', () => {
-  assert.equal(isSubtitledForm('The Lightning Thief: The Percy Jackson Musical', 'The Lightning Thief'), true);
-  assert.equal(isSubtitledForm('Tina – The Tina Turner Musical', 'Tina'), true);
-  assert.equal(isSubtitledForm('Christmas Carol Goes Wrong', 'A Christmas Carol'), false);
-  assert.equal(isSubtitledForm('Fun Home: A Memoir', 'Home'), false);
+test('isMusicalSubtitleForm needs the short title, whole, before the punctuation', () => {
+  assert.equal(isMusicalSubtitleForm('The Lightning Thief: The Percy Jackson Musical', 'The Lightning Thief'), true);
+  assert.equal(isMusicalSubtitleForm('Tina – The Tina Turner Musical', 'Tina'), true);
+  assert.equal(isMusicalSubtitleForm('Christmas Carol Goes Wrong', 'A Christmas Carol'), false);
+  assert.equal(isMusicalSubtitleForm('Fun Home: A Musical', 'Home'), false);
+  assert.equal(isMusicalSubtitleForm('Othello: The Remix', 'Othello'), false);
 });
