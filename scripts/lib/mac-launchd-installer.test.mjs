@@ -74,8 +74,15 @@ test('plistLabel reads the Label key', () => {
   assert.equal(inst.plistLabel('<dict></dict>'), null);
 });
 
+// Both read-only assertions need the same real files. Avoid a second
+// history walk per plist. Either test can still run on its own.
+let snapshot;
+function realPlists() {
+  return snapshot ??= Object.freeze(inst.readRepoPlists(path.join(ROOT, 'scripts', 'launchd')).map(Object.freeze));
+}
+
 test('real repo: the NYT opening-window recovery plist would be installed on a Mac without it', () => {
-  const repoPlists = inst.readRepoPlists(path.join(ROOT, 'scripts', 'launchd'));
+  const repoPlists = realPlists();
   const ow = repoPlists.find((p) => path.basename(p.file) === `${OW}.plist`);
   assert.ok(ow, 'opening-window plist must stay in scripts/launchd');
   assert.equal(ow.label, OW);
@@ -92,7 +99,7 @@ test('real repo: the NYT opening-window recovery plist would be installed on a M
 
 test('real repo: every scripts/launchd plist is installable or retired (label = file name)', () => {
   const retired = inst.readRetiredLabels(path.join(ROOT, 'config', 'mac-retired.json'));
-  for (const p of inst.readRepoPlists(path.join(ROOT, 'scripts', 'launchd'))) {
+  for (const p of realPlists()) {
     const stem = path.basename(p.file, '.plist');
     if (retired.has(stem)) continue;
     assert.equal(p.label, stem, `${stem}.plist: <Label> must equal the file name or the installer skips it`);
