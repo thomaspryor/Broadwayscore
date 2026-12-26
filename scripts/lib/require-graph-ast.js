@@ -129,9 +129,26 @@ function bindingsFromPattern(pattern, requirePath, out) {
   }
 }
 
+// BRO-10012: Each exported name can revisit the same parsed file. Walk it
+// once for the three collectors, keeping the original nodes in encounter
+// order. Only syntax is shared. Each scan still decides what reaches its
+// own targets, and function bodies are searched in their original scope.
+const declarationCache = new WeakMap();
+function declarationNodes(ast) {
+  const cached = declarationCache.get(ast);
+  if (cached) return cached;
+  const nodes = [];
+  walkNode(ast, (node) => {
+    if (node.type === 'VariableDeclarator' || node.type === 'AssignmentExpression' ||
+        node.type === 'FunctionDeclaration') nodes.push(node);
+  });
+  declarationCache.set(ast, nodes);
+  return nodes;
+}
+
 function collectBindings(ast) {
   const bindings = [];
-  walkNode(ast, (node) => {
+  declarationNodes(ast).forEach((node) => {
     if (node.type === 'VariableDeclarator' && isRequireCall(node.init)) {
       bindingsFromPattern(node.id, node.init.arguments[0].value, bindings);
     } else if (
@@ -150,7 +167,7 @@ function collectBindings(ast) {
 // ArrowFunctionExpression assigned to `const name = ...`).
 function collectDefinedFunctions(ast) {
   const fns = new Map();
-  walkNode(ast, (node) => {
+  declarationNodes(ast).forEach((node) => {
     if (node.type === 'FunctionDeclaration' && node.id) {
       fns.set(node.id.name, node);
     } else if (
@@ -181,7 +198,7 @@ function collectExportsMap(ast) {
     }
   };
 
-  walkNode(ast, (node) => {
+  declarationNodes(ast).forEach((node) => {
     if (node.type !== 'AssignmentExpression' || node.left.type !== 'MemberExpression') return;
     const left = node.left;
 
