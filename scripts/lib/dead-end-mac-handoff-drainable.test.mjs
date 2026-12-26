@@ -45,7 +45,13 @@ const decide = (comments) => H.decidePaused({ issue: { ...card(FILED), comments 
 test('decidePaused passes the term that makes the hand-off drainable', () => {
   const d = decide([pause('a', 70), pause('b', 60), pause('Needs the Mac: the launchd job is there.', 50)]);
   assert.equal(d.kind, 'mac');
-  assert.equal(D.isMacOnlyDrainable(card(H.parkedDescription(FILED, d.kind, d.block, d.macTerm))), true);
+  const out = card(H.parkedDescription(FILED, d.kind, d.block, d.macTerm));
+  assert.equal(M.macLaneVerdict(out).verdict, 'mac-queue');
+  assert.equal(D.macOnlyRefusalReason(out), null);
+});
+
+test('an escaped Linear term still counts', () => {
+  assert.equal(H.classifyBlocker('Needs the Mac: it is mac\\-local state.'), 'mac');
 });
 
 test('after a re-scope, only a named Mac-only thing goes to the Mac', () => {

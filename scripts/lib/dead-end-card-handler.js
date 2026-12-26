@@ -147,13 +147,13 @@ const isRescope = (c) => String((c && c.body) || '').trimStart().startsWith(RESC
 
 /** PURE. The Mac-only thing a text names (mac-only-marker MAC_SPECIFIC_RE), or ''. */
 function macTermIn(text) {
-  const m = MAC_SPECIFIC_RE.exec(String(text || ''));
+  const m = MAC_SPECIFIC_RE.exec(unescapeMd(text));
   return m ? m[0] : '';
 }
 
 /** PURE. 'decision' | 'mac' | 'cloud-cannot' | 'paid-spend' | null for the text of a pause report. */
 function classifyBlocker(reportBody) {
-  const t = String(reportBody || '');
+  const t = unescapeMd(reportBody);
   const block = extractDecisionBlock(t);
   if (block && isOwnerCall(formatDecisionBlock(block))) return 'decision';
   // BRO-9993: the Mac lane only takes a card naming something only the Mac has (macLaneVerdict). A bare
