@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([]));
 const { postLoopRowExclusion, screenPostLoopRows, sourceRecordOf, OTHER_PRODUCTION_STAT_KEY } = require('../../scripts/lib/post-loop-row-guard.js');
 
 const show = { id: 'patriots-2026', title: 'Patriots', category: 'broadway', venue: 'Booth Theatre', previewsStartDate: '2026-04-01', openingDate: '2026-04-22' };
