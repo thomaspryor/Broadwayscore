@@ -1,55 +1,31 @@
 {
-  "updatedAt": "2026-12-26T22:46:24.866Z",
-  "processed": 148,
-  "failed": 53,
-  "successRate": "73.6%",
+  "updatedAt": "2026-12-26T23:17:59.320Z",
+  "processed": 63,
+  "failed": 14,
+  "successRate": "81.8%",
   "tierBreakdown": {
-    "playwright": 90,
-    "amp": 1,
-    "browserbase": 6,
-    "directCookies": 1,
-    "scrapingdog": 11,
+    "playwright": 54,
+    "amp": 0,
+    "browserbase": 2,
+    "directCookies": 0,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 7,
-    "archive": 35
+    "brightdata": 0,
+    "archiveToday": 5,
+    "archive": 4
   },
-  "browserbaseSessions": 4,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-26T21:52:24.436Z",
+      "t": "2026-12-26T23:04:10.116Z",
       "event": "bb-session",
-      "session": "f70a97e8",
-      "url": "https://bachtrack.com/es_ES/review-britten-midsummer-nights-dream-eno-2"
+      "session": "6fa3bd25",
+      "url": "https://www.nytimes.com/2018/10/17/theater/review-measure-for-measure-pushkin-th"
     },
     {
-      "t": "2026-12-26T22:18:58.055Z",
-      "event": "bb-session",
-      "session": "96626d73",
-      "url": "https://www.theaterscene.net/plays/broadway-plays/les-liaisons-dangereuses-2008/"
-    },
-    {
-      "t": "2026-12-26T22:19:49.336Z",
-      "event": "bb-session",
-      "session": "de9edd80",
-      "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-n"
-    },
-    {
-      "t": "2026-12-26T22:19:49.564Z",
+      "t": "2026-12-26T23:04:10.339Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-26T22:33:05.207Z",
-      "event": "bb-session",
-      "session": "ffc06c17",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
-    },
-    {
-      "t": "2026-12-26T22:37:19.655Z",
-      "event": "bb-session",
-      "session": "6bec6070",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
     }
   ]
 }
