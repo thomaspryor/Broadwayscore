@@ -1312716,5 +1312716,71 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-26T11:17:46.801Z",
+    "completedAt": "2026-12-26T11:22:38.162Z",
+    "totalReviews": 95534,
+    "processed": 378,
+    "skipped": 94710,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 2219642,
+      "output": 127113,
+      "cacheRead": 1457431,
+      "cacheWrite": 56453,
+      "total": 5747376
+    },
+    "costUsd": 2.118458575,
+    "runId": "51939402402",
+    "source": "index",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-26T11:23:41.759Z",
+    "completedAt": "2026-12-26T11:27:46.524Z",
+    "totalReviews": 95534,
+    "processed": 199,
+    "skipped": 95078,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 1068797,
+      "output": 64698,
+      "cacheRead": 697580,
+      "cacheWrite": 52691,
+      "total": 2803367
+    },
+    "costUsd": 1.072663575,
+    "runId": "51939402402",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "the-rocky-horror-show-2026",
+        "outletId": "washpost",
+        "error": "input_validation_failed:nav_chrome_majority"
+      }
+    ],
+    "logKeepsSince": "2026-12-25T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-26T11:27:48.629Z",
+    "completedAt": "2026-12-26T11:32:02.205Z",
+    "totalReviews": 95,
+    "processed": 95,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 263310,
+      "output": 21863,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 285173
+    },
+    "costUsd": 0.24418074999999997,
+    "runId": "51939402402",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-25T00:00:00.000Z"
   }
 ]
