@@ -3,8 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -12,6 +13,195 @@ const { landVerdict, readLatestRun, prodPlan, prodVerdict, parseArgs, sitePathsI
 const { retroPrompt } = require('./wait-for-land.js');
 const waitForLand = require('./wait-for-land.js');
 const { MAX_ATTEMPTS } = require('./land-retry-on-cancel.js');
+
+const EXAMPLE = (() => {
+  const tip = '1'.repeat(40), sha = '2'.repeat(40), base = '3'.repeat(40);
+  const ref = 'land/bro-9962', run = { head_sha: tip, id: 83 };
+  const runUrl = 'https://github.com/' + (process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore') + '/actions/runs/83';
+  const ts = '2026-12-26T00:00:00.000Z';
+  return { input: { mainSha: '4'.repeat(40), tip, ref, run, now: Date.parse(ts) }, row: { tip, sha, base, branch: ref, runUrl, ts } };
+})();
+
+function pathsFor(args) {
+  if (args[0] === 'merge-base' && args[1] === '--all') return '5'.repeat(40) + '\n';
+  if (args[0] === 'diff-tree') return args.at(-1) === EXAMPLE.input.tip ? 'a\0b\0' : 'unrelated\0';
+  return '';
+}
+
+test('production uses the landed commit recorded at the pinned snapshot, without following the ref', () => {
+  const { input, row } = EXAMPLE;
+  const calls = [];
+  const git = args => {
+    calls.push(args);
+    if (args[0] === 'cat-file' && args[1] === 'blob') return JSON.stringify(row) + '\n';
+    return args[0] === 'cat-file' ? 'commit\n' : pathsFor(args);
+  };
+  const target = waitForLand.productionTarget(input, git);
+  assert.equal(target.sha, row.sha);
+  assert.ok(target.exact);
+  assert.deepEqual(calls.slice(0, 5), [
+    ['cat-file', 'blob', input.mainSha + ':data/audit/landings.jsonl'],
+    ['cat-file', '-t', row.sha], ['merge-base', '--is-ancestor', row.base, row.sha],
+    ['merge-base', '--is-ancestor', row.sha, input.mainSha],
+    ['merge-base', '--all', row.base, input.tip],
+  ]);
+  assert.deepEqual(calls.slice(5).map(args => args.slice(-2)), [['5'.repeat(40), row.tip], [row.tip, row.sha]]);
+});
+
+test('ancestry alone cannot authorize a revision missing any reviewed change', () => {
+  const { input, row } = EXAMPLE;
+  const fork = '5'.repeat(40);
+  const select = (base, changed, different) => waitForLand.productionTarget(input, args => {
+    if (args[0] === 'cat-file') return args[1] === 'blob' ? JSON.stringify(row) : 'commit';
+    if (args[1] === '--all') return base;
+    if (args[0] === 'diff-tree') return args.at(-1) === row.tip ? changed : different;
+    return '';
+  });
+  for (const [base, changed, different] of [
+    [fork, 'a\0b\0', 'a\0'], [fork, 'a\0', 'a\0b\0'], [fork, 'a\0', 'x'], [fork, '', ''],
+    [fork, 'a\0a\0', ''], [fork, 'bad\uFFFD\0', ''], [fork, 'a\0', 'x\0\0'],
+    [fork + '\n' + row.base, 'a\0', ''], ['', 'a\0', ''], [fork, 'a\0', 'x'.repeat(5000) + '\0'],
+  ]) assert.equal(select(base, changed, different).sha, input.mainSha);
+  assert.equal(select(fork, 'a\0-b:*\n\0', 'copy\0').sha, row.sha);
+  assert.equal(select(fork, 'a\0', '').sha, row.sha);
+});
+
+test('a real Git ancestor must carry the reviewed contents, modes, gitlinks and deletions', t => {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'wait-land-revision-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  const env = { PATH: process.env.PATH, HOME: cwd, GIT_CONFIG_NOSYSTEM: '1',
+    GIT_AUTHOR_NAME: 'Test', GIT_COMMITTER_NAME: 'Test',
+    GIT_AUTHOR_EMAIL: 'test@example.invalid', GIT_COMMITTER_EMAIL: 'test@example.invalid' };
+  const git = (args, input) => execFileSync('git', args, { cwd, env, input, encoding: 'utf8', timeout: 5000 });
+  git(['init', '-q', '--bare', '--object-format=sha1']);
+  const blob = value => git(['hash-object', '-w', '--stdin'], value).trim();
+  const old = blob('old'), revised = blob('new\0binary');
+  const file = (name, id, mode = '100644') => mode + ' ' + (mode === '160000' ? 'commit' : 'blob') + ' ' + id + '\t' + name + '\0';
+  const commit = (files, parent) => {
+    const tree = git(['mktree', '-z'], files.join('')).trim();
+    return git(['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', 'test']).trim();
+  };
+  const before = commit([file('deleted', old), file('mode', old)]);
+  const base = commit([file('deleted', old), file('mode', old), file('sub', before, '160000')], before);
+  const branch = [file('mode', old, '100755'), file('sub', base, '160000'), file('odd\n*.bin', revised)];
+  const tip = commit(branch, base);
+  const other = file('independent', old);
+  const unrelated = commit([other], base);
+  const all = [...branch, other];
+  const good = commit(all, unrelated);
+  const { input, row } = EXAMPLE;
+  const check = (sha) => waitForLand.productionTarget({
+    ...input, mainSha: commit([other], sha), tip, run: { ...input.run, head_sha: tip },
+  }, args => args[0] === 'cat-file' && args[1] === 'blob'
+    ? JSON.stringify({ ...row, sha, tip, base }) : git(args));
+  assert.equal(check(good).sha, good);
+  assert.equal(check(unrelated).exact, false);
+  for (const changed of [
+    [file('mode', old), ...all.slice(1)],
+    [branch[0], file('sub', before, '160000'), branch[2], other],
+    [branch[0], branch[1], file('odd\n*.bin', old), other],
+    [...all, file('deleted', old)],
+  ]) assert.equal(check(commit(changed, good)).exact, false);
+});
+
+test('ambiguous, stale, truncated or unidentifiable records leave the production check on main', () => {
+  const { input, row } = EXAMPLE;
+  const raw = JSON.stringify(row);
+  const expectFallback = (text, change = {}) => {
+    let reads = 0;
+    const target = waitForLand.productionTarget({ ...input, ...change }, () => { reads++; return text; });
+    assert.equal(target.sha, input.mainSha);
+    assert.equal(target.exact, false);
+    assert.ok(target.reason && reads <= 1);
+  };
+  for (const value of ['', 'null', raw + '\n' + raw, raw + '\n{', raw + ' '.repeat(70_000)]) expectFallback(value);
+  for (const fields of [
+    { tip: '' }, { branch: 'land/other' }, { runUrl: row.runUrl + '1' }, { ts: null },
+    { sha: ['b'.repeat(40)] }, { sha: 'ABC' }, { sha: 'B'.repeat(40) }, { sha: row.sha + '\n' },
+    { sha: row.tip }, { sha: row.base }, { sha: 'HEAD' }, { base: 'main' },
+    { sha: '$(echo wrong)' }, { ts: '2026-12-26' }, { ts: '2026-12-26T00:00:01.000Z' },
+  ]) expectFallback(JSON.stringify({ ...row, ...fields }));
+  for (const change of [
+    { tip: null }, { run: null }, { run: { ...input.run, head_sha: row.sha } },
+    { run: { ...input.run, identityPending: true } }, { now: input.now + 21_600_000 },
+    { run: { ...input.run, id: 84 } }, { run: { ...input.run, id: '83' } }, { now: NaN },
+  ]) expectFallback(raw, change);
+});
+
+test('unreadable ledger, unavailable object, non-commit and ancestry failures all use main', () => {
+  const { input, row } = EXAMPLE;
+  for (const failure of [1, 2, 3, 4, 'tag']) {
+    let n = 0;
+    const target = waitForLand.productionTarget(input, () => {
+      if (++n === failure) throw Error('untrusted error');
+      if (n === 1) return JSON.stringify(row);
+      return failure === 'tag' ? 'tag' : 'commit';
+    });
+    assert.equal(n, failure === 'tag' ? 2 : failure);
+    assert.equal(target.sha, input.mainSha);
+    assert.equal(target.exact, false);
+    assert.doesNotMatch(target.reason, /untrusted/);
+  }
+});
+
+test('production polling, handoff and retry commands agree, and non-site changes need no lookup', () => {
+  const child = spawnSync(process.execPath, ['-e', `
+    const assert = require('node:assert/strict');
+    const cp = require('node:child_process');
+    const { input, row } = ${JSON.stringify(EXAMPLE)};
+    const logged = [], polled = [], reads = [];
+    const pathsFor = ${pathsFor.toString()};
+    const EXAMPLE = { input };
+    let lookups = 0, fetches = 0;
+    let ledger = JSON.stringify(row), main = input.mainSha, status = 0;
+    Date.now = () => input.now;
+    cp.execFileSync = (cmd, args, options) => {
+      assert.equal(cmd, 'git');
+      if (args[0] === 'ls-remote') { lookups++; return main + '\\trefs/heads/main\\n'; }
+      assert.deepEqual(args.slice(0, 2), ['--no-lazy-fetch', '--no-replace-objects']);
+      assert.ok(options.timeout > 0 && options.timeout <= 2000);
+      reads.push(args);
+      if (args[2] === 'cat-file') return args[3] === 'blob' ? ledger : 'commit\\n';
+      assert.ok(['merge-base','diff-tree'].includes(args[2]));
+      return pathsFor(args.slice(2));
+    };
+    cp.spawnSync = (cmd, args) => {
+      if (cmd === 'git' && args[0] === 'rev-parse') return { status: 0, stdout: 'false' };
+      if (cmd === 'git' && args[0] === 'fetch') { fetches++; return { status: 0, stdout: '' }; }
+      assert.equal(cmd, process.execPath);
+      assert.ok(args[0].endsWith('check-prod-deploy.js'));
+      polled.push(args[1]);
+      return {status, stdout: 'checked', stderr: ''};
+    };
+    const { waitForProd } = require(${JSON.stringify(require.resolve('./wait-for-land.js'))});
+    console.log = s => logged.push(s);
+    const check = opts => waitForProd({ ...input, siteFiles: ['src/app/page.tsx'], prodMin: 1, ...opts });
+    (async () => {
+      assert.equal(await check({siteFiles: []}), 0);
+      assert.equal(reads.length, 0);
+      assert.equal(await check({prodHandoff: true}), 6);
+      assert.ok(logged.at(-1).includes('check-prod-deploy.js ' + row.sha));
+      assert.equal(polled.length, 0);
+      assert.equal(await check({siteFiles: null}), 0);
+      assert.deepEqual(polled, [row.sha]);
+      status = 1;
+      assert.equal(await check({prodMin: 0}), 4);
+      assert.ok(logged.at(-1).endsWith('check-prod-deploy.js ' + row.sha));
+      ledger = JSON.stringify({ ...row, sha: 'not-a-commit' });
+      assert.equal(await check({prodHandoff: true}), 6);
+      assert.ok(logged.at(-2).includes('conservative main fallback'));
+      assert.ok(logged.at(-1).includes('check-prod-deploy.js ' + input.mainSha));
+      assert.ok(!logged.join(' ').includes('not-a-commit'));
+      main = '--help';
+      assert.equal(await check({prodHandoff: true}), 4);
+      assert.equal(lookups, 6);
+      assert.equal(fetches, 5);
+      assert.deepEqual(polled, [row.sha, row.sha]);
+    })().catch(err => { console.error(err); process.exitCode = 1; });
+  `], { encoding: 'utf8', timeout: 30_000 });
+  assert.equal(child.error, undefined);
+  assert.equal(child.status, 0, child.stderr.slice(0, 2000));
+});
 
 test('diagnostic first lines are bounded before parsing large messages', () => {
   assert.equal(firstLine('request failed\nresponse body'), 'request failed');

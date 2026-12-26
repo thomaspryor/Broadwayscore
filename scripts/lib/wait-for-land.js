@@ -29,8 +29,8 @@
  * minutes). If
  * none is a deploy-gate path (should-deploy-gate.js SITE_PATHS), nothing
  * deploys and it stops at LANDED. Otherwise it runs `check-prod-deploy.js
- * <main tip after landing>` every ~5 min (that tip is the landed commit or a
- * descendant, so live means live). It judges the branch's own diff, never a
+ * <verified landed commit>` every ~5 min, falling back to the main tip
+ * after landing when the exact revision is uncertain. It judges the branch's own diff, never a
  * range of main, so another landing in between can't hide or fake a change.
  *
  * Exit codes:
@@ -60,6 +60,7 @@
 'use strict';
 
 const { execFileSync, spawnSync } = require('child_process');
+const { performance } = require('node:perf_hooks');
 const path = require('path');
 const { runGhWithFallback, decideLandRetry, landJobSucceeded, MAX_ATTEMPTS } = require('./land-retry-on-cancel');
 const { readLatestLandRun } = require('./land-run-identity');
@@ -87,7 +88,7 @@ function handoffLine(sha, why, prodMin = PROD_DEFAULT_MIN) {
 
 // Error messages can contain entire API responses: firstLine bounds them
 // (shared with check-prod-deploy.js since BRO-6257).
-const { firstLine } = require('./log-lines');
+const { firstLine, forEachLine } = require('./log-lines');
 const { landedOnMain } = require('./land-check-resources');
 const { LANDINGS_REL, parseLandings, landedShaForTip } = require('./landings-ledger');
 const { summarizeRun } = require('./land-timing-report');
@@ -346,9 +347,87 @@ function prodDetail(res, checkExit) {
   return checkExit !== 0 && checkExit !== 1 && err ? `${out} | ${err}` : out;
 }
 
-async function waitForProd({ siteFiles, prodMin, prodHandoff = false }) {
-  const postSha = remoteSha('main');
-  const plan = prodPlan({ mainSha: postSha && fetchMain() ? postSha : null, siteFiles });
+const fullSha = s => typeof s === 'string' && s.length === 40 && /^[a-f0-9]{40}$/.test(s);
+
+// diff-tree compares tracked object IDs and modes. Any path changed by the
+// branch must be identical (including a deletion) on the landed tree. Never
+// pass names from Git back as pathspecs or assume names fit on one line.
+function changedPaths(local, from, to) {
+  const data = local(['diff-tree', '-r', '--no-relative', '--no-commit-id', '--no-renames',
+    '--no-ext-diff', '--no-textconv', '--ignore-submodules=none', '--name-only', '-z', from, to]);
+  const paths = new Set();
+  for (let start = 0; start < data.length;) {
+    const end = data.indexOf('\0', start);
+    if (end <= start || end - start > 4096 || paths.size >= 10_000) return null;
+    const name = data.slice(start, end);
+    if (name.includes('\uFFFD') || paths.has(name)) return null;
+    paths.add(name);
+    start = end + 1;
+  }
+  return paths;
+}
+
+// BRO-9962. The ledger only selects a target for check-prod-deploy. Look
+// once in the snapshot already fetched. Never wait for a row, dereference
+// a moving branch, or allow Git to fetch missing objects in a partial clone.
+function productionTarget({ mainSha, ref, tip, run, now = Date.now() }, git) {
+  const fallback = reason => ({ sha: mainSha, exact: false, reason });
+  if (!fullSha(mainSha) || !fullSha(tip) || typeof ref !== 'string' || !ref.startsWith('land/') ||
+      !run || run.identityPending || run.head_sha !== tip || !Number.isSafeInteger(run.id) || run.id < 1) {
+    return fallback('no unique observed tip and run');
+  }
+  const deadline = performance.now() + 2000;
+  const local = git || (args => {
+    const timeout = Math.floor(deadline - performance.now());
+    if (timeout <= 0) throw Error('local lookup timed out');
+    return execFileSync('git', ['--no-lazy-fetch', '--no-replace-objects', ...args], {
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout, maxBuffer: 16 << 20,
+    });
+  });
+  let row;
+  try {
+    const text = local(['cat-file', 'blob', mainSha + ':' + LANDINGS_REL]);
+    const invalid = forEachLine(text, (line, index, truncated) => {
+      if (index % 1024 === 0 && performance.now() >= deadline) return true;
+      if (truncated) return true;
+      if (!line.trim()) return;
+      const entry = JSON.parse(line);
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) return true;
+      if (entry.tip !== tip) return;
+      if (row) return true;
+      row = entry;
+    });
+    if (invalid) return fallback('ambiguous or malformed ledger');
+  } catch { return fallback('ledger unavailable or unreadable'); }
+  if (!row) return fallback('no record for this tip');
+  if (row.branch !== ref || row.runUrl !== `https://github.com/${repo}/actions/runs/${run.id}`) {
+    return fallback('branch or run mismatch');
+  }
+  const at = typeof row.ts === 'string' ? Date.parse(row.ts) : NaN;
+  if (!Number.isFinite(at) || new Date(at).toISOString() !== row.ts ||
+      !Number.isFinite(now) || at > now || now - at >= RECENT_LANDING_MS) return fallback('invalid or stale record');
+  if (!fullSha(row.sha) || !fullSha(row.base) || row.sha === tip || row.sha === row.base) {
+    return fallback('invalid landing revision');
+  }
+  try {
+    if (local(['cat-file', '-t', row.sha]).trim() !== 'commit') return fallback('target is not a commit');
+    local(['merge-base', '--is-ancestor', row.base, row.sha]);
+    local(['merge-base', '--is-ancestor', row.sha, mainSha]);
+    const fork = local(['merge-base', '--all', row.base, tip]).trim();
+    if (!fullSha(fork)) return fallback('uncertain original branch base');
+    const changed = changedPaths(local, fork, tip);
+    const different = changedPaths(local, tip, row.sha);
+    if (!changed?.size || !different) return fallback('could not compare reviewed files');
+    for (const name of changed) if (different.has(name)) return fallback('reviewed files differ');
+  } catch { return fallback('could not verify local ancestry'); }
+  return { sha: row.sha, exact: true, reason: 'verified landing' };
+}
+
+async function waitForProd({ siteFiles, prodMin, prodHandoff = false, ref, tip, run }) {
+  // Pin the remote tip before fetching. A concurrent advance must not move
+  // the target. Missing objects or a later ledger update leave it unchanged.
+  const mainSha = remoteSha('main');
+  const plan = prodPlan({ mainSha: fullSha(mainSha) && fetchMain() ? mainSha : null, siteFiles });
   if (!plan.watch) {
     if (plan.nothingToDeploy) {
       console.log(`${stamp()} PROD: nothing to deploy (${plan.why}); done once landed`);
@@ -357,6 +436,9 @@ async function waitForProd({ siteFiles, prodMin, prodHandoff = false }) {
     console.log(`${stamp()} PROD UNCHECKED: ${plan.why}. The landing stands; check by hand: node scripts/check-prod-deploy.js origin/main`);
     return 4;
   }
+  const target = productionTarget({ mainSha, ref, tip, run });
+  const postSha = target.sha;
+  console.log(`${stamp()} PROD TARGET: ${target.exact ? 'pinned' : 'conservative main fallback'} ${postSha} (${target.reason})`);
   const recheck = `node scripts/check-prod-deploy.js ${postSha}`;
   if (prodHandoff) {
     console.log(`${stamp()} ${handoffLine(postSha, plan.why, prodMin)}`);
@@ -519,6 +601,7 @@ async function waitLoop(args, deadline) {
   let errors = 0;
   let lastLine = '';
   let lastSha = null;
+  let tipChanged = false;
   let noRunSince = 0;
   let noRunSha = null;
   for (;;) {
@@ -529,6 +612,7 @@ async function waitLoop(args, deadline) {
       // Remember the tip before the API call: if that call fails and the ref
       // lands before the next good poll, it must still read as landed.
       if (refSha) {
+        if (lastSha && lastSha !== refSha) tipChanged = true;
         if (args.prodMin && refSha !== lastSha) siteFiles = branchSiteFiles(refSha);
         lastSha = refSha;
       }
@@ -553,7 +637,10 @@ async function waitLoop(args, deadline) {
         }
         // After the prod wait the ledger row has usually landed, so the
         // first look (after a fresh fetch) tends to hit.
-        const code = await waitForProd({ siteFiles: v.before ? null : siteFiles, prodMin: args.prodMin, prodHandoff: args.prodHandoff });
+        const code = await waitForProd({
+          siteFiles: v.before ? null : siteFiles, prodMin: args.prodMin, prodHandoff: args.prodHandoff,
+          ref: args.ref, tip: tipChanged ? null : lastSha, run,
+        });
         // --prod-handoff exists to wake the session now; the ledger lookup can block minutes.
         if (code !== PROD_HANDOFF_EXIT) await reportLandedSha(tip);
         return code;
@@ -609,4 +696,4 @@ if (require.main === module) {
   );
 }
 
-module.exports = { PROD_HANDOFF_EXIT, handoffLine, noRunTooLong, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };
+module.exports = { PROD_HANDOFF_EXIT, handoffLine, noRunTooLong, retroPrompt, refusedMessage, nextRef, readRefusalCause, prodDetail, reportLandedSha, landVerdict, readLatestRun, waitForProd, productionTarget, prodPlan, prodVerdict, parseArgs, sitePathsIn, firstLine, lastLine, RED_CONCLUSIONS };
