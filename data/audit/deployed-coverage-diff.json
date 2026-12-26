@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-26T20:54:25.672Z",
+  "generatedAt": "2026-12-26T22:08:40.375Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 353,
-  "clean": 352,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "much-ado-about-nothing-2026",
-      "title": "Much Ado About Nothing",
-      "openingDate": "2026-11-19",
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed cs 77.67 vs local 77.54 (Δ0.13)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 41,
-      "deployedCount": 41,
-      "firstDefectAt": "2026-12-26T20:54:21.911Z"
-    }
-  ],
+  "clean": 353,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
