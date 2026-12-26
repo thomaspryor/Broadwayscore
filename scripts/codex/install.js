@@ -4,6 +4,8 @@
 // Claude has in this repo. Run once per machine (or per fresh cloud container)
 // before `codex exec`; it is idempotent.
 //
+// This is the legacy runner installer. Modern CLI sessions can instead use
+// trusted project settings. See verify-runtime.js for discovery and trust.
 // BRO-4745: Codex 0.160 here does not load the repo's .codex/ layer (only
 // ~/.codex is read, even for a trusted project), so the repo's .codex/hooks.json
 // and .codex/config.toml are the source of truth and this copies them into
@@ -145,10 +147,14 @@ function writeAtomic(file, text) {
 }
 
 function main() {
-  const homeIdx = process.argv.indexOf('--codex-home');
-  const codexHome = homeIdx > 0 ? process.argv[homeIdx + 1] : (process.env.CODEX_HOME || path.join(os.homedir(), '.codex'));
+  // A SessionStart hook that is already running must not install another
+  // copy of itself into the user's global config (cloud-bootstrap.sh).
   const check = process.argv.includes('--check');
   const uninstall = process.argv.includes('--uninstall');
+  if (process.env.CODEX_HOOK_ADAPTER === '1' && process.env.CODEX_HOOK_EVENT === 'SessionStart'
+      && (!check || uninstall)) return;
+  const homeIdx = process.argv.indexOf('--codex-home');
+  const codexHome = homeIdx > 0 ? process.argv[homeIdx + 1] : (process.env.CODEX_HOME || path.join(os.homedir(), '.codex'));
   const repoHooks = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, '.codex', 'hooks.json'), 'utf8'));
   const repoToml = fs.readFileSync(path.join(REPO_ROOT, '.codex', 'config.toml'), 'utf8');
   const hooksPath = path.join(codexHome, 'hooks.json');
@@ -173,7 +179,11 @@ function main() {
       console.error(`Codex not set up for this repo (${[hooksStale && 'hooks', tomlStale && 'config'].filter(Boolean).join(', ')}). Run: node scripts/codex/install.js`);
       process.exit(1);
     }
-    console.log('Codex guards and config are installed.');
+    if (toml.conflicts.length) {
+      console.error('Codex home settings conflict with this repo. Hand-set values were preserved.');
+      process.exit(1);
+    }
+    console.log('Home files match. Check live CLI registration and trust with node scripts/codex/verify-runtime.js');
     return;
   }
   fs.mkdirSync(codexHome, { recursive: true });

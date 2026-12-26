@@ -32,7 +32,7 @@ const SHADOW_DIR = process.env.CODEX_HOOK_ADAPTER_SHADOW_DIR || path.join(os.tmp
 const USER_SETTINGS = process.env.CODEX_HOOK_ADAPTER_USER_SETTINGS || path.join(os.homedir(), '.claude', 'settings.json');
 const SHADOW_MAX_AGE_MS = 2 * 24 * 3600 * 1000;
 // .codex/hooks.json gives the adapter 600s; stop short of it so a slow guard is
-// reported as a timeout (non-blocking, as in Claude) instead of Codex killing us.
+// reported according to the hook's failure policy before Codex kills us.
 const BUDGET_MS = 570 * 1000;
 
 // apply_patch envelope -> [{ op: 'add'|'update'|'delete', file, added }]
@@ -54,11 +54,45 @@ function parseApplyPatch(text) {
   return out;
 }
 
+// Translate only the guard's input, never the arguments sent to the connector.
+// The GitHub app uses repository_full_name and defaults file writes to the
+// repository's default branch. An omitted branch on Broadwayscore means main.
+const GITHUB_WRITES = new Map([
+  ['create_file', 'create_or_update_file'], ['update_file', 'create_or_update_file'],
+  ['delete_file', 'delete_file'], ['create_or_update_file', 'create_or_update_file'],
+  ['create_branch', 'push_files'], ['update_ref', 'push_files'], ['push_files', 'push_files'],
+  ['enable_auto_merge', 'enable_pr_auto_merge'], ['enable_pr_auto_merge', 'enable_pr_auto_merge'],
+  ['create_pull_request', 'create_pull_request'], ['merge_pull_request', 'merge_pull_request'],
+]);
+
 // One Codex tool event -> the Claude-shaped tool events it stands for.
 // apply_patch paths are relative to the session cwd; Claude's Edit/Write always
 // carry absolute paths, and guards such as worktree-enforce.sh rely on that.
 function toClaudeToolEvents(toolName, toolInput, cwd) {
   const input = typeof toolInput === 'string' ? { command: toolInput } : (toolInput || {});
+  const github = /^mcp__codex_apps__github_(\w+)$/.exec(toolName);
+  const action = github && GITHUB_WRITES.get(github[1]);
+  if (action) {
+    if (input.repository_full_name !== undefined && typeof input.repository_full_name !== 'string') return [];
+    const names = input.repository_full_name === undefined
+      ? [input.owner, input.repo] : input.repository_full_name.split('/');
+    if (names.length !== 2 || !names.every(s => typeof s === 'string' && s.trim() && !s.includes('/'))) return [];
+    const [owner, repo] = names;
+    // Guard-only copy. A missing target may mean the default branch, so treat
+    // it as main. Never mutate the connector request or infer file contents.
+    const target = ['create_branch', 'update_ref'].includes(github[1]) ? input.branch_name : input.branch;
+    const branch = typeof target === 'string' && target.trim() ? target : 'main';
+    return [{ tool_name: `mcp__github__${action}`, tool_input: {
+      ...input, owner, repo, branch,
+    } }];
+  }
+  // The app testing gate checks for the actual image read and reviewer launch.
+  if (toolName === 'view_image' && input.path) {
+    return [{ tool_name: 'Read', tool_input: { file_path: path.resolve(cwd || '.', input.path) } }];
+  }
+  if (toolName === 'spawn_agent' && input.message) {
+    return [{ tool_name: 'Agent', tool_input: { prompt: input.message, subagent_type: input.agent_type || 'general-purpose' } }];
+  }
   if (toolName === 'apply_patch') {
     const patch = input.command || input.patch || input.input || '';
     const abs = (f) => (cwd && !path.isAbsolute(f) ? path.resolve(cwd, f) : f);
@@ -82,25 +116,41 @@ function matcherMatches(matcher, value) {
   try { return new RegExp(`^(?:${matcher})$`).test(value || ''); } catch { return matcher === value; }
 }
 
+function timeoutSeconds(hook) {
+  const seconds = Number(hook.timeout);
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : 60;
+}
+
 // Claude runs user-level (~/.claude/settings.json) and project hooks together.
 // On the Mac several project hooks self-skip because a user-level copy exists,
 // so reading only the project file would drop those guards for Codex.
 // Identical commands run once, as Claude dedupes them.
 function loadSettings(files, warnings = []) {
   const merged = { hooks: {} };
-  const seen = new Set();
+  const seen = new Map();
   for (const file of files) {
     let s;
     try { s = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) {
-      if (e.code !== 'ENOENT') warnings.push(`cannot read ${file} (${e.message}); its guards did not run`);
+      if (e.code !== 'ENOENT') warnings.push(`cannot read ${file} (${e.code || 'invalid settings'}), its guards did not run`);
+      continue;
+    }
+    if (file === path.join(REPO_ROOT, '.claude', 'settings.json') &&
+        (!s?.hooks || typeof s.hooks !== 'object' || !Object.keys(s.hooks).length || Array.isArray(s.hooks))) {
+      warnings.push(`cannot read ${file} (no project hooks), its guards did not run`);
       continue;
     }
     for (const [event, groups] of Object.entries(s.hooks || {})) {
       for (const g of groups || []) {
-        const hooks = (g.hooks || []).filter((h) => {
+        const hooks = (g.hooks || []).map(h => ({ ...h })).filter((h) => {
           const k = `${event}\0${g.matcher || ''}\0${h.command}`;
-          if (seen.has(k)) return false;
-          seen.add(k);
+          const first = seen.get(k);
+          if (first) {
+            // An advisory user copy must never mask a mandatory project guard.
+            first.timeout = Math.min(timeoutSeconds(first), timeoutSeconds(h));
+            if (h.onFailure === 'block') first.onFailure = 'block';
+            return false;
+          }
+          seen.set(k, h);
           return true;
         });
         if (hooks.length) (merged.hooks[event] = merged.hooks[event] || []).push({ ...g, hooks });
@@ -249,9 +299,14 @@ function writeShadowTranscript(payload, perCall) {
   } };
 }
 
-// A hook's result is blocking when it exits 2 or emits a block/deny decision.
-function blockingOutput(res) {
+// A hook may also require a refusal when it cannot complete (BRO-9626).
+function blockingOutput(res, hook = {}) {
+  if (hook.onFailure === 'block' && res.timedOut) return { reason: 'A required guard timed out. Retry after checking the guard.' };
   if (res.status === 2) return { reason: (res.stderr || res.stdout || 'blocked by hook').trim() };
+  if (hook.onFailure === 'block' && res.status !== 0) {
+    // A failed check can leave sensitive, incomplete output on either stream.
+    return { reason: 'A required guard failed to complete. Check the guard before retrying.' };
+  }
   const out = (res.stdout || '').trim();
   if (!out.startsWith('{')) return null;
   let j; try { j = JSON.parse(out); } catch { return null; }
@@ -278,8 +333,7 @@ function contextText(res) {
 // Resolves to { status, stdout, stderr, timedOut } like spawnSync. Resolves
 // when the hook process exits (plus a short drain), not when its pipes close:
 // a hook that leaves a background child holding stdout must not stall us.
-// A timeout kills the hook's process group and counts as a non-blocking error,
-// as in Claude.
+// A timeout kills the hook's process group. blockingOutput applies its policy.
 function runHook(hook, payload, env, cwd, timeoutMs) {
   return new Promise((resolve) => {
     let stdout = '';
@@ -375,39 +429,52 @@ async function main() {
   const evIdx = process.argv.indexOf('--event');
   const event = evIdx > 0 ? process.argv[evIdx + 1] : null;
   let payload;
-  try { payload = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { payload = {}; }
+  try { payload = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch {
+    if (event === 'PreToolUse') emitBlock(event, 'Unreadable tool event. The project guards could not check this call.');
+    return;
+  }
   const hookEvent = event || payload.hook_event_name;
   if (!hookEvent) process.exit(0);
   const runner = isRunnerProfile();
   // Nothing runs for a session event in the runner profile: skip before any I/O.
   if (runner && !TOOL_EVENTS.has(hookEvent)) return;
-  // Debug aid: CODEX_HOOK_ADAPTER_LOG=<file> records every raw Codex payload.
+  if (hookEvent === 'PreToolUse' && !payload.tool_name) {
+    emitBlock(hookEvent, 'Missing tool name. The project guards could not check this call.');
+    return;
+  }
+  // Debug the routing only. Payloads may contain private conversations and keys.
   if (process.env.CODEX_HOOK_ADAPTER_LOG) {
-    try { fs.appendFileSync(process.env.CODEX_HOOK_ADAPTER_LOG, JSON.stringify(payload) + '\n'); } catch { /* debug only */ }
+    const route = { hook_event_name: hookEvent, tool_name: payload.tool_name };
+    try { fs.appendFileSync(process.env.CODEX_HOOK_ADAPTER_LOG, JSON.stringify(route) + '\n', { mode: 0o600 }); } catch { /* debug only */ }
   }
 
   const projectSettings = path.join(REPO_ROOT, '.claude', 'settings.json');
-  if (!fs.existsSync(projectSettings)) {
-    process.stderr.write('codex hook-adapter: no .claude/settings.json; guards skipped\n');
-    process.exit(0);
-  }
   const warnings = [];
   const settings = loadSettings([USER_SETTINGS, projectSettings], warnings);
+  if (!fs.existsSync(projectSettings) || warnings.some(w => w.startsWith('cannot read ' + projectSettings + ' '))) {
+    const detail = 'Cannot read project guards. Check .claude/settings.json.';
+    if (TOOL_EVENTS.has(hookEvent) || hookEvent === 'Stop') emitBlock(hookEvent, detail);
+    else process.stderr.write(detail + '\n');
+    return;
+  }
 
   const cwd = payload.cwd && fs.existsSync(payload.cwd) ? payload.cwd : REPO_ROOT;
-  const env = { ...process.env, CLAUDE_PROJECT_DIR: REPO_ROOT, CLAUDE_CODE_SESSION_ID: payload.session_id || '', CODEX_HOOK_ADAPTER: '1' };
+  // Claude's prompt capture can forward owner messages to a private repository.
+  // Sharing its safety rules does not authorize exporting another client's chats.
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: REPO_ROOT, CLAUDE_CODE_SESSION_ID: payload.session_id || '',
+    CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: hookEvent, OWNER_VOICE_DISABLED: '1', OWNER_VOICE_NO_SINK: '1' };
   const isTool = hookEvent === 'PreToolUse' || hookEvent === 'PostToolUse';
   const claudeEvents = isTool ? toClaudeToolEvents(payload.tool_name, payload.tool_input, cwd) : [null];
-  // An edit we cannot read must not slip past every file guard.
+  // An unreadable edit or connector target cannot skip its guard.
   if (isTool && !claudeEvents.length) {
     if (hookEvent === 'PreToolUse') {
-      emitBlock(hookEvent, `codex hook-adapter could not read this ${payload.tool_name} call, so the repo guards cannot check it. Split it into one file per apply_patch, or use a shell command.`);
+      emitBlock(hookEvent, `The Codex hook adapter could not read this ${payload.tool_name} call. Check the inputs and retry.`);
     }
     return;
   }
 
-  // The transcript is a convenience for the guards; failing to write it must
-  // never stop the guards themselves from running.
+  // Stop requires the Claude-shaped transcript for its evidence checks.
+  // Other guards can check an individual operation without it.
   let transcriptPath = payload.transcript_path;
   let shadow = null;
   try {
@@ -420,6 +487,10 @@ async function main() {
     }
     transcriptPath = shadow.build(pending);
   } catch (e) {
+    if (hookEvent === 'Stop') {
+      emitBlock(hookEvent, 'The local guard transcript is unavailable. Restore its writable private directory and retry.');
+      return;
+    }
     warnings.push(`shadow transcript unavailable (${e.message})`);
   }
 
@@ -429,14 +500,30 @@ async function main() {
     // Files of one apply_patch run in order (Claude would see separate calls);
     // the hooks for one call run in parallel, as Claude runs them.
     for (const ce of claudeEvents) {
-      const matchValue = isTool ? ce.tool_name : (hookEvent === 'SessionStart' ? (payload.source || 'startup') : undefined);
-      const claudePayload = { ...payload, hook_event_name: hookEvent, transcript_path: transcriptPath, ...(ce || {}) };
-      const hooks = claudeHooksFor(settings, hookEvent, matchValue).filter((h) => !(runner && runnerSkipsHook(hookEvent, h)));
-      const results = await Promise.all(hooks.map((hook) => runHook(hook, claudePayload, env, cwd,
-        Math.min((hook.timeout || 60) * 1000, deadline - Date.now()))));
+      const start = payload.source === 'fork' ? 'resume' : (payload.source || 'startup');
+      const matchValue = isTool ? ce.tool_name : (hookEvent === 'SessionStart' ? start : undefined);
+      const claudePayload = { ...payload, hook_event_name: hookEvent, transcript_path: transcriptPath,
+        ...(hookEvent === 'SessionStart' ? { source: start } : {}), ...(ce || {}) };
+      // Adding a Claude alias must not take away a native Codex guard. A
+      // wildcard or combined matcher names the same hook object and runs once.
+      const native = new Set(isTool && ce.tool_name !== payload.tool_name &&
+        /^(mcp__codex_apps__github_\w+|view_image|spawn_agent)$/.test(payload.tool_name)
+        ? claudeHooksFor(settings, hookEvent, payload.tool_name) : []);
+      const hooks = [...new Set([...native, ...claudeHooksFor(settings, hookEvent, matchValue)])].filter((h) =>
+        !(runner && runnerSkipsHook(hookEvent, h)) &&
+        !(hookEvent === 'UserPromptSubmit' && h.command.includes('owner-voice-capture.')));
+      if (hookEvent === 'PreToolUse' && hooks.some(h => h.onFailure === 'block' &&
+          h.command.includes('.claude/hooks/github-main-guard.sh') &&
+          !fs.existsSync(path.join(REPO_ROOT, '.claude/hooks/github-main-guard.sh')))) {
+        emitBlock(hookEvent, 'The required GitHub write guard is missing. Restore it before retrying.');
+        return;
+      }
+      const original = { ...payload, hook_event_name: hookEvent, transcript_path: transcriptPath };
+      const results = await Promise.all(hooks.map((hook) => runHook(hook, native.has(hook) ? original : claudePayload, env, cwd,
+        Math.min(timeoutSeconds(hook) * 1000, deadline - Date.now()))));
       for (let i = 0; i < results.length; i++) {
         const res = results[i];
-        const block = blockingOutput(res);
+        const block = blockingOutput(res, hooks[i]);
         if (block) { emitBlock(hookEvent, block.reason); return; }
         // Claude shows a crashed or timed-out guard to the user; so do we.
         if (res.timedOut) warnings.push(`guard ${hookName(hooks[i])} timed out and did not decide`);
@@ -461,9 +548,11 @@ async function main() {
 
 if (require.main === module) {
   // A crash must not quietly switch the guards off: refuse the tool call.
-  main().catch((e) => {
-    process.stderr.write(`codex hook-adapter: ${e.stack || e}\n`);
-    if (process.argv.includes('PreToolUse')) emitBlock('PreToolUse', `codex hook-adapter crashed, so the repo guards could not check this call: ${e.message}`);
+  main().catch(() => {
+    const detail = 'The Codex hook adapter failed. Check project settings and guard registration.';
+    process.stderr.write(detail + '\n');
+    const event = process.argv[process.argv.indexOf('--event') + 1];
+    if (TOOL_EVENTS.has(event) || event === 'Stop') emitBlock(event, detail);
   });
 }
 
