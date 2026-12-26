@@ -9,6 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const { findUrlWipeHolds } = require('../../scripts/lib/url-wipe-hold.js');
 const display = require('../../scripts/lib/critic-display-name.js');
 const { displayCriticName, stripOutletFromByline } = display;
 
@@ -121,4 +122,14 @@ test('a re-scrape with no URL, or a changed one, still lands on the file stored 
       }
     }
   }
+});
+
+test('the url-wipe hold finds a long-byline file behind its bare published row', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9034-hold-'));
+  const dir = path.join(root, 's');
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, 'a.json'), JSON.stringify({ outletId: 'the-herald-bulletin', criticName: 'Scott L. Miley For The Herald Bulletin' }));
+  const row = { showId: 's', outletId: 'the-herald-bulletin', criticName: 'Scott L. Miley' };
+  const { skipped } = findUrlWipeHolds({ previousRows: [row], newRows: [], reviewTextsDir: root });
+  assert.equal(skipped.get('no-source-file'), undefined);
 });

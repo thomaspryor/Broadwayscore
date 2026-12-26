@@ -1137,7 +1137,10 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     const registry = _getCriticRegistry();
     const entry = registry[criticSlug];
     const knownOutlets = entry?.knownOutlets || [];
-    if (entry && !entry.isFreelancer && knownOutlets.length > 0 && !knownOutlets.includes(outletId)) {
+    // Until the registry is regenerated, this critic's history can sit under the long byline's key (BRO-9034).
+    const knownAsLongByline = () => Object.values(registry).some((e) => e && e !== entry && (e.knownOutlets || []).includes(outletId)
+      && normalizeCritic(stripOutletFromByline(e.displayName, outletId)) === criticSlug);
+    if (entry && !entry.isFreelancer && knownOutlets.length > 0 && !knownOutlets.includes(outletId) && !knownAsLongByline()) {
       _misattributionDetected = true;
       _misattributionReason = `critic "${entry.displayName}" has primaryOutlet="${entry.primaryOutlet}" (${entry.totalReviews} reviews); found at "${outletId}" which is not in knownOutlets`;
       console.warn(`  ⚠️  Misattribution guard: ${entry.displayName} at ${outletId} (primary: ${entry.primaryOutlet}) for ${showId}`);
@@ -2061,7 +2064,9 @@ function pageBylineRefusal(filepath, existing, ctx) {
  * hold the file (backfill-unknown-critics.js) rather than an incoming write.
  * @returns {{ applied: boolean, reason?: string, newPath?: string }}
  */
-function applyPageByline(filepath, existing, { showId, criticName, source, pageText = null, dryRun = false, placeholderNamed = false }) {
+function applyPageByline(filepath, existing, { showId, criticName: rawName, source, pageText = null, dryRun = false, placeholderNamed = false }) {
+  // A page byline can carry the outlet run onto the name, as an incoming write can (BRO-9034).
+  const criticName = stripOutletFromByline(rawName, normalizeOutlet((existing && existing.outletId) || path.basename(filepath).split('--')[0]));
   const reason = pageBylineRefusal(filepath, existing, { showId, criticName, pageText, placeholderNamed });
   if (reason) return { applied: false, reason };
   const named = path.join(path.dirname(filepath), generateReviewFilename(normalizeOutlet(existing.outletId || path.basename(filepath).split('--')[0]), criticName));
