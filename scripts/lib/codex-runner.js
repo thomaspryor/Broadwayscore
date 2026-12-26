@@ -56,7 +56,7 @@ function outOfTimeBounceClass({ verdict, hasDiff, rejectRunEnd = true, raw }) {
 const BOUNCE_CLASS_RE = /^<!-- codex-bounce-class: ([a-z-]+) -->[ \t]*$/m;
 // BRO-7133: 'blocked-no-change' is a bounce where Codex changed nothing because something outside the code
 // blocks the card (a later date, another repo, the owner's Mac, telemetry or recordings that do not exist yet).
-const STRUCTURAL_BOUNCE_CLASSES = new Set(['already-fixed', 'owner-decision', 'mac-or-private', 'missing-credential', 'forbidden-files', 'blocked-no-change', 'ui-approval']);
+const STRUCTURAL_BOUNCE_CLASSES = new Set(['already-fixed', 'owner-decision', 'mac-or-private', 'missing-credential', 'forbidden-files', 'blocked-no-change', 'ui-approval', 'automation-hold']);
 const STRUCTURAL_MEMORY_MS = 60 * 24 * 3600_000;
 // Opens every runner note about a landing that leaves card items undone, so whichever
 // path settles the landing (this run, reconcileLanded, recoverOrphans) returns the card
@@ -554,9 +554,12 @@ function neverLandBlock(names) {
  * Only a card with a real blocker is structural; everything unmatched stays 'genuine-failure'
  * and keeps the old time-based ban.
  */
-function classifyBounce({ envBlocked = null, blocked = null, remaining = [], report = '', uiApproval = false } = {}) {
+function classifyBounce({ envBlocked = null, blocked = null, remaining = [], report = '', uiApproval = false, held = null } = {}) {
+  // BRO-9942: the change edits a listed automation file; the whole card is held for a Claude worker. It wins
+  // over the UI hold (that note carries the visual-approval step too): the card belongs to the Claude lane either way.
+  if (held === 'automation') return 'automation-hold';
   // BRO-7636: a UI diff is held for the visual-approval route; Codex's change is not wrong, so it is no failure.
-  if (uiApproval) return 'ui-approval';
+  if (uiApproval || held === 'ui') return 'ui-approval';
   const text = [envBlocked, blocked, ...(Array.isArray(remaining) ? remaining : []), String(report || '').slice(0, 700)]
     .filter(Boolean).join('\n');
   // A pre-review block is Codex's own slip unless it touched workflows (a symlink or token material is not structural).
@@ -593,9 +596,11 @@ const bounceClassLine = (cls) => `<!-- codex-bounce-class: ${cls} -->`;
  * BRO-7639: the Todo note a bounced card gets. A UI hold whose commit reached a ref carries the
  * CODEX-UI-HOLD line (codex-ui-hold.js) that cloud-worker-pick.js prints as pick.uiHold.
  */
-function bounceTodoNote({ bounceClass, holdRef = null, why, summary }) {
-  const holdLine = holdRef ? `\n${require('./codex-ui-hold.js').uiHoldHandoffLine(holdRef)}` : '';
-  return `${BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${bounceClassLine(bounceClass)}${holdLine}\n\n${why} Findings for whoever takes it next:\n\n${summary}`;
+function bounceTodoNote({ bounceClass, holdRef = null, handoffLine = null, appendix = [], why, summary }) {
+  // One parseable hand-off line: BRO-9942's automation hold when given, else BRO-7639's UI hold ref.
+  const holdLine = handoffLine ? `\n${handoffLine}` : holdRef ? `\n${require('./codex-ui-hold.js').uiHoldHandoffLine(holdRef)}` : '';
+  const tailBlock = Array.isArray(appendix) && appendix.length ? `\n${appendix.join('\n')}` : '';
+  return `${BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${bounceClassLine(bounceClass)}${holdLine}\n\n${why} Findings for whoever takes it next:\n\n${summary}${tailBlock}`;
 }
 /** -> the class a bounce note records, or null for a note written before BRO-6144. */
 function bounceClassOf(body) {
@@ -1394,10 +1399,27 @@ function cardsInLocks(subjects, { nowMs = Date.now(), staleMs = Infinity } = {})
 const SWF_CARRY_MARKER = '<!-- codex-runner-swf-carry -->';
 const SWF_CARRY_MAX_MS = 3 * 24 * 3600_000;
 const SWF_PATCH_MAX_CHARS = 60_000;
+const SWF_PATCH_LABEL = 'Carried change (gzip, base64):';
+const escapeRe = (t) => String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * A patch as the lines of a note block: ['', label, '```', base64 of the gzip in 100-char rows, '```'].
+ * -> null when there is no patch or its blob is over SWF_PATCH_MAX_CHARS (a Linear comment holds it; larger
+ * would not post). One encoder for every note that carries a change (the carry notes, BRO-9942's held change).
+ */
+function encodeCarriedPatch(patch, label = SWF_PATCH_LABEL) {
+  const blob = patch ? require('zlib').gzipSync(Buffer.from(String(patch))).toString('base64') : '';
+  if (!blob || blob.length > SWF_PATCH_MAX_CHARS) return null;
+  return ['', label, '```', blob.match(/.{1,100}/g).join('\n'), '```'];
+}
+/** The patch a note block carries under `label`, or null (no block, or it does not decode). */
+function decodeCarriedPatch(body, label = SWF_PATCH_LABEL) {
+  const m = String(body || '').match(new RegExp(`${escapeRe(label)}\\n\`\`\`\\n([A-Za-z0-9+/=\\n]+?)\\n\`\`\``));
+  if (!m) return null;
+  try { return require('zlib').gunzipSync(Buffer.from(m[1].replace(/\n/g, ''), 'base64')).toString('utf8'); } catch { return null; }
+}
 function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudgedRuns = 1 }) {
-  const zlib = require('zlib');
-  const blob = patch ? zlib.gzipSync(Buffer.from(String(patch))).toString('base64') : '';
-  const carried = blob && blob.length <= SWF_PATCH_MAX_CHARS;
+  const block = encodeCarriedPatch(patch);
+  const carried = !!block;
   // BRO-8497: an out-of-time hand-back carries the same way, but nobody has judged the change yet.
   const head = unjudgedBefore
     ? ['## Codex runner: out of time, unjudged change carried to the next run', '',
@@ -1412,7 +1434,7 @@ function swfCarryBody({ attempt, patch, summary, unjudgedBefore = null, unjudged
     `attempt: ${Number(attempt) || 1}`,
     '',
     summary || '',
-    ...(carried ? ['', 'Carried change (gzip, base64):', '```', blob.match(/.{1,100}/g).join('\n'), '```'] : []),
+    ...(carried ? block : []),
   ].join('\n');
 }
 /**
@@ -1457,11 +1479,9 @@ function parseSwfCarry(comments, nowMs) {
   const km = head.match(/^kind: unjudged(?: (\d+))?$/m);
   const unjudged = !!km;
   const unjudgedRuns = km ? Number(km[1]) || 1 : 0;
-  const m = body.match(/Carried change \(gzip, base64\):\n```\n([A-Za-z0-9+/=\n]+?)\n```/);
-  let patch = null;
-  if (m) { try { patch = require('zlib').gunzipSync(Buffer.from(m[1].replace(/\n/g, ''), 'base64')).toString('utf8'); } catch { patch = null; } }
+  const patch = decodeCarriedPatch(body);
   const after = body.split(/^attempt: \d+$/m)[1] || '';
-  const findings = after.split('\nCarried change (gzip, base64):')[0].trim();
+  const findings = after.split(`\n${SWF_PATCH_LABEL}`)[0].trim();
   return { attempt, patch, findings, unjudged, unjudgedRuns };
 }
 
@@ -2503,6 +2523,9 @@ module.exports = {
   laneForLogin,
   cardsInLocks,
   SWF_CARRY_MARKER,
+  SWF_PATCH_MAX_CHARS,
+  encodeCarriedPatch,
+  decodeCarriedPatch,
   swfCarryBody,
   outOfTimeBody,
   UNJUDGED_CARRY_MAX,

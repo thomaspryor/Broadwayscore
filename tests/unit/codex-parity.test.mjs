@@ -274,7 +274,9 @@ test('every land/ push in the runner is preceded by landPreflight, which holds U
   const body = runnerSrc.slice(runnerSrc.indexOf('async function landPreflight'));
   assert.ok(body.indexOf('R.uiApprovalBlock') > 0 && body.indexOf('R.uiApprovalBlock') < body.indexOf('requireSandbox()'));
   // The card loop and the PR path hold UI diffs before spending the review.
-  assert.ok(runnerSrc.indexOf('uiHold({ holdRef') < runnerSrc.indexOf('runCheck(card, body, report'));
+  // BRO-9942: the card loop's hold check is heldChange (UI and automation holds), which asks the same uiApprovalBlock.
+  assert.ok(runnerSrc.indexOf('(held = heldChange(id))') > 0 && runnerSrc.lastIndexOf('(held = heldChange(id))') < runnerSrc.indexOf('runCheck(card, body, report'));
+  assert.match(runnerSrc, /function heldChange\(id\) \{\n  const names = changedNames\(\);\n  const ui = R\.uiApprovalBlock\(names, \{ holdRef: UH\.uiHoldRef\(id\) \}\);/);
   assert.ok(runnerSrc.indexOf('uiHold({ pr: true })') < runnerSrc.indexOf("runCheck(card, body, note"));
 });
 
