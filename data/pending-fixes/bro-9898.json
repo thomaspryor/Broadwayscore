@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9898",
   "planId": "bf80d68d-9a2a-4bc2-bca8-ead2cff5b794",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T17:01:05.439Z",
   "submitter": {
     "name": null,
@@ -304,5 +304,39 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T18:47:54.046Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blooming-in-dry-season-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-approach-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added christmas-eve-in-dikanka-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added i-wanttt-a-unicorn-frappe-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-bad-daters-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-door-slams-a-glass-trembles-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
