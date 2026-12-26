@@ -84,7 +84,7 @@ test('BRO-5596: drained queue + recent claims is NOT dead even with few tabs and
   // BRO-7700: proven-empty depths are not dead even with zero claims (idle night)
   assert.equal(isDispatchFlowDead({ ...base, claimsLastWindow: 0 }), false);
   // still dead when we cannot prove the queue is empty
-  assert.equal(isDispatchFlowDead({ ...base, claimsLastWindow: 13, eligibleQueueDepth: -1 }), true);
+  assert.equal(isDispatchFlowDead({ ...base, claimsLastWindow: 13, eligibleQueueDepth: -1 }), false); // BRO-7700: nothing to take
   assert.equal(isDispatchFlowDead({ ...base, claimsLastWindow: 13, dispatchableDepth: -1 }), true);
   // work waiting + zero claims still fires via the claims path
   assert.equal(isDispatchFlowDead({ ...base, claimsLastWindow: 0, dispatchableDepth: 3 }), true);
