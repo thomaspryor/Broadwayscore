@@ -69,6 +69,7 @@ function urlGuardStandsDown(row, record, show) {
  */
 function inheritedRowSignal(row, show, sibling) {
   if (!sibling) return null;
+  // venue-write-guard-ok: a throwaway prior-run descriptor for the url check, never written to a show
   const run = { openingDate: sibling.previewsStartDate || sibling.openingDate, closingDate: sibling.closingDate, venue: sibling.venue };
   const sig = detectOtherProductionUrl(row, { ...show, priorRuns: [...(show.priorRuns || []), run] });
   return sig && !detectOtherProductionUrl(row, sibling) ? sig : null;
