@@ -94,9 +94,9 @@ function sentryEventSummary(e) {
   for (const entry of (e.entries || [])) {
     // Counts only: breadcrumb text can hold what a visitor typed or the pages they opened.
     if (entry.type === 'breadcrumbs' && entry.data && Array.isArray(entry.data.values)) {
-      const by = {};
-      for (const b of entry.data.values) { const k = /^[\w.-]{1,30}$/.test(b.category || '') ? b.category : 'other'; by[k] = (by[k] || 0) + 1; }
-      out.push(`breadcrumbs (counts only): ${Object.entries(by).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
+      const by = new Map();
+      for (const b of entry.data.values) { const c = String((b && b.category) || ''); const k = /^[\w.-]{1,30}$/.test(c) ? c : 'other'; by.set(k, (by.get(k) || 0) + 1); }
+      out.push(`breadcrumbs (counts only): ${[...by].map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}`);
     }
     if (entry.type !== 'exception') continue;
     for (const v of ((entry.data && entry.data.values) || []).slice(0, 3)) {

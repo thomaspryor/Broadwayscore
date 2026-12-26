@@ -50,6 +50,24 @@ test('a fresh comment buys the daily jobs two days, but never clears a card for 
   assert.equal(step(o, 'needs-safe-check', { grace: false }).by, null);
 });
 
+test('--check: talking on a card clears nothing; a claim or a new runnable check does', () => {
+  const chat = c('Looked at it, still relevant.', 0.1);
+  for (const [o, category] of [[{}, 'ready'], [{ state: { name: 'In Progress', type: 'started' } }, 'started-idle'], [{ description: `MAC-ONLY: needs the installed launchd plists\n${VERIFY}` }, 'mac-lane']]) {
+    assert.equal(step({ ...o, comments: { nodes: [chat] } }, category, { grace: false }).by, null, category);
+    assert.notEqual(step({ ...o, comments: { nodes: [c(`New check.\n${VERIFY.split('\n')[1]}`, 0.1)] } }, category, { grace: false }).by, null, category);
+  }
+});
+
+test('a daily machine note does not keep a stuck card off the list', () => {
+  const o = { description: '## Acceptance criteria\nThe page looks right.', comments: { nodes: [c('Auto-filed by the morning digest again: still failing', 0.2)] } };
+  assert.equal(step(o, 'needs-safe-check').by, null);
+});
+
+test('a Todo card with a RECHECK-AFTER date ahead waits for its date', () => {
+  const s = step({ comments: { nodes: [c('**Session report (paused)**\nRECHECK-AFTER: 2027-01-20', 9)] } }, 'other');
+  assert.equal(s.by, 'date', JSON.stringify(s));
+});
+
 test('strandedCards: longest quiet first', () => {
   const issues = [card({ identifier: 'BRO-1', priority: 0, comments: { nodes: [c('x', 4)] } }), card({ identifier: 'BRO-2', priority: 0 }), card({ identifier: 'BRO-3', comments: { nodes: [c('x', 3)] } })];
   const report = { cards: issues.map((i) => ({ identifier: i.identifier, category: 'other' })) };
@@ -76,9 +94,9 @@ test('idle count: no worker for 7 days and nothing scheduled', () => {
   assert.equal(r.far, 1);
 });
 
-test('claiming and pausing a card takes it out of idle but not out of aged', () => {
+test('claiming and pausing an old card does not take it out of the count', () => {
   const r = I.idleCounts([card({ createdAt: ago(30), comments: { nodes: [c('Claimed by x', 1), c('**Session report (paused)**\nlater', 1)] } })], { nowMs: NOW });
-  assert.equal(r.count, 0);
+  assert.equal(r.count, 1);
   assert.equal(r.aged, 1);
 });
 
@@ -88,8 +106,8 @@ test('the independent count never reads the rule it judges', () => {
   assert.deepEqual([...new Set(required)].sort(), ['./card-not-before.js', './linear-session-reporting.js', './recheck-stamp.js']);
 });
 
-test('idleTrend: newest reading per date; an unmeasured night is left out, not counted as zero', () => {
+test('idleTrend: newest reading per date; a failed night is null, never zero, whatever the file order', () => {
   const row = (date, count) => ({ kind: 'nightly', date, idle: count == null ? null : { count, oldestDays: 9, aged: 0, dated: 0, ids: [] } });
-  const t = I.idleTrend([row('2026-12-25', 30), row('2026-12-26', null), row('2026-12-27', 12), row('2026-12-27', 11), { kind: 'escalated', date: '2026-12-27' }]);
-  assert.deepEqual(t.map((x) => [x.date, x.count]), [['2026-12-25', 30], ['2026-12-27', 11]]);
+  const t = I.idleTrend([row('2026-12-25', 30), row('2026-12-26', null), { ...row('2026-12-27', 11), ts: '2026-12-27T09:30:00Z' }, { ...row('2026-12-27', 12), ts: '2026-12-27T09:00:00Z' }, { kind: 'escalated', date: '2026-12-27' }]);
+  assert.deepEqual(t.map((x) => [x.date, x.count]), [['2026-12-25', 30], ['2026-12-26', null], ['2026-12-27', 11]]);
 });

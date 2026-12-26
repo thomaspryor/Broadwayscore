@@ -9,8 +9,8 @@
  * written on it.
  *
  * Two ways to make `idle` look good without doing the work, and the count that shows each:
- *   - claim a card and pause it again: `aged` counts cards open AGED_DAYS with no date and no
- *     question, however often someone touched them;
+ *   - claim a card and pause it again: a card open AGED_DAYS with no date and no question counts
+ *     however often someone touched it (`aged` says how many are counted only for that);
  *   - put a date on it: `dated` counts the cards a date takes out of `idle`, and `far` those whose
  *     date is more than MAX_DATE_AHEAD_DAYS off (four real ones on 2026-12-26, all Tony season 2027).
  * Recorded nightly on the board-targets ledger row (scripts/board-targets-check.js --record), shown
@@ -76,17 +76,26 @@ function idleCounts(issues, { nowMs, waitingOwnerIds = new Set() }) {
       if (idleDays >= IDLE_DAYS) { dated++; if (date > nowMs + MAX_DATE_AHEAD_DAYS * DAY_MS) far++; }
       continue;
     }
-    if ((nowMs - Date.parse(issue.createdAt)) / DAY_MS >= AGED_DAYS) aged++;
-    if (idleDays >= IDLE_DAYS) idle.push({ id: issue.identifier, days: Math.floor(idleDays) });
+    const agedOnly = idleDays < IDLE_DAYS && (nowMs - Date.parse(issue.createdAt)) / DAY_MS >= AGED_DAYS;
+    if (agedOnly) aged++;
+    if (idleDays >= IDLE_DAYS || agedOnly) idle.push({ id: issue.identifier, days: Math.floor(idleDays) });
   }
   idle.sort((a, b) => b.days - a.days || a.id.localeCompare(b.id));
   return { count: idle.length, oldestDays: idle.length ? idle[0].days : 0, aged, dated, far, ids: idle.map((c) => c.id) };
 }
 
-/** PURE. Board-targets ledger rows -> the newest reading per date, oldest first, last `days`. A night with no reading is absent, never 0. */
+/**
+ * PURE. Board-targets ledger rows -> one entry per nightly date, oldest first, last `days`. A night whose
+ * board read failed is { date, count: null }, never 0 and never silently skipped.
+ */
 function idleTrend(rows, days = 21) {
   const byDay = new Map();
-  for (const r of rows || []) if (r && r.kind === 'nightly' && r.idle && Number.isFinite(r.idle.count)) byDay.set(r.date, { date: r.date, ...r.idle });
+  // The ledger merges by union, so file order is not time order.
+  const nightly = (rows || []).filter((r) => r && r.kind === 'nightly' && r.date && 'idle' in r);
+  for (const r of nightly.sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || '')))) {
+    if (r.idle && Number.isFinite(r.idle.count)) byDay.set(r.date, { date: r.date, ...r.idle });
+    else if (!byDay.has(r.date)) byDay.set(r.date, { date: r.date, count: null });
+  }
   return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date)).slice(-days);
 }
 

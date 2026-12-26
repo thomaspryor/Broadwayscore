@@ -29,9 +29,21 @@ const SETTLE_MS = 2 * DAY_MS;
 const TIER_OF = { 1: 'p0p1', 2: 'p0p1', 3: 'p2', 4: 'p3' };
 const nodesOf = (issue) => ((issue && issue.comments && issue.comments.nodes) || []).filter((c) => c && Number.isFinite(Date.parse(c.createdAt)));
 
-/** PURE. Time since the newest comment, else since filing. Not updatedAt: bot edits move it. */
-function quietMs(issue, nowMs) {
-  const times = nodesOf(issue).map((c) => Date.parse(c.createdAt)).concat(Date.parse(issue.createdAt)).filter(Number.isFinite);
+// A comment that changes what can take the card, as opposed to one that only says something.
+const ROUTE_CHANGE_RE = /^[ \t>*_-]*(?:VERIFY(?: \(correction\))?|RECHECK-AFTER|BLOCKER-CLEARED)[ \t*_]*:/m;
+
+/**
+ * PURE. Time since a person or session last wrote on the card, else since filing. Not updatedAt: bot edits
+ * move it. Machine notes (daily "Auto-filed" refreshes, sweep markers) do not count, or a card one is
+ * posted on every day would never come up. routeOnly also drops comments that only say something.
+ */
+function quietMs(issue, nowMs, { routeOnly = false } = {}) {
+  const { isMachineComment } = require('./cloud-worker-pick.js');
+  const { parseSessionReportStatus } = require('./linear-session-reporting.js');
+  const starts = (body) => /^\s*Claimed by /.test(body);
+  const counts = (body) => starts(body) || (!isMachineComment(body) && !/^\s*Auto-filed by /.test(body)
+    && (!routeOnly || ROUTE_CHANGE_RE.test(body) || parseSessionReportStatus(body.trimStart()) != null));
+  const times = nodesOf(issue).filter((c) => counts(String(c.body || ''))).map((c) => Date.parse(c.createdAt)).concat(Date.parse(issue.createdAt)).filter(Number.isFinite);
   return times.length ? nowMs - Math.max(...times) : 0;
 }
 
@@ -53,12 +65,12 @@ function isStorageCard(issue) {
  * PURE. -> { by, why }: `by` is session | owner | date | storage | probe | root-cause | mac | worker, or null (stranded).
  * @param {object} issue open Linear issue with comments.nodes
  * @param {{category: string, nowMs: number, recurrence?: object|null, grace?: boolean}} ctx category from
- *   categorizeBoard. grace: false judges the card as it stands, without the time a fresh comment buys, so a
- *   session cannot clear a card just by commenting on it (scripts/stuck-cards.js --check).
+ *   categorizeBoard. grace: false judges the card as it stands, without the time a fresh comment buys: only a
+ *   claim, a session report or a new check or date restarts a wait (scripts/stuck-cards.js --check).
  */
 function nextStep(issue, { category, nowMs, recurrence = null, grace = true }) {
   const stateType = issue.state && issue.state.type;
-  const quiet = quietMs(issue, nowMs);
+  const quiet = quietMs(issue, nowMs, { routeOnly: !grace });
   const none = (why) => ({ by: null, why });
   if (category === 'waiting-owner') return { by: 'owner', why: 'has a question the owner sees' };
   if (category === 'dated-future' || category === 'scheduled') return { by: 'date', why: 'waits for its date' };
@@ -78,6 +90,8 @@ function nextStep(issue, { category, nowMs, recurrence = null, grace = true }) {
 
   const skip = pickerSkip(issue, nowMs + HORIZON_MS);
   if (skip === 'dispatch-probe') return { by: 'probe', why: 'pipeline test card' };
+  // Ends when the stamp's date comes; idle-cards.js counts far-off ones apart.
+  if (skip === 'recheck-pending') return { by: 'date', why: 'waits for its RECHECK-AFTER date' };
   if (skip === 'not-before') return { by: 'date', why: 'waits for its NOT-BEFORE time' };
   if (!skip) {
     // Still in a cooldown today: its wait only starts when that ends.
