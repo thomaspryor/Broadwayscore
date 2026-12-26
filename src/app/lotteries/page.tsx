@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -276,7 +277,7 @@ export default function LotteriesPage() {
         <div className="order-4 sm:order-7 mb-8">
           <h2 className="text-lg font-bold text-white mb-3">All Lotteries</h2>
           {showsWithLottery.length > 0 ? (
-            <LotteryTable data={showsWithLottery.map(item => ({ show: item.show, lotteryData: item.lotteryData! }))} />
+            <LotteryTable data={showsWithLottery.map(item => ({ show: ticketTableShow(item.show, 'lottery'), lotteryData: item.lotteryData! }))} />
           ) : (
             <p className="text-sm text-fg-muted">No lotteries running right now. Check back during the week. New lotteries open and close frequently.</p>
           )}

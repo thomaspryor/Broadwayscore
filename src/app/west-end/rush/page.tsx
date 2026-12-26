@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getWestEndShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -303,7 +304,7 @@ export default function WestEndRushPage() {
           <h2 className="text-lg font-bold text-white mb-3">All Rush Tickets</h2>
           {showsWithRush.length > 0 ? (
             <RushTable
-              data={showsWithRush.map(item => ({ show: item.show, rushData: item.rushData! }))}
+              data={showsWithRush.map(item => ({ show: ticketTableShow(item.show, 'rush'), rushData: item.rushData! }))}
               market="west-end"
             />
           ) : (

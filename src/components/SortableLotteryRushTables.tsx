@@ -2,7 +2,6 @@
 
 import { Fragment, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { getOptimizedImageUrl } from '@/lib/images';
 import { ScoreBadge } from '@/components/show-cards';
 import { ensureHttps } from '@/lib/url-utils';
 import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
@@ -103,7 +102,6 @@ interface ShowLotteryData {
     slug: string;
     title: string;
     status: string;
-    images?: { thumbnail?: string } | null;
     criticScore?: { score?: number | null; reviewCount?: number | null } | null;
   };
   lotteryData: LotteryData;
@@ -381,7 +379,6 @@ interface ShowSROData {
     slug: string;
     title: string;
     status: string;
-    images?: { thumbnail?: string } | null;
     criticScore?: { score?: number | null; reviewCount?: number | null } | null;
     officialUrl?: string;
     venue?: string;
@@ -598,7 +595,6 @@ interface ShowRushData {
     slug: string;
     title: string;
     status: string;
-    images?: { thumbnail?: string } | null;
     criticScore?: { score?: number | null; reviewCount?: number | null } | null;
     officialUrl?: string;
   };

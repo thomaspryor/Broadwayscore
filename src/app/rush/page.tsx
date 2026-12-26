@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getBroadwayShows } from '@/lib/data-core';
 import { getLotteryRush, getLotteryRushLastUpdated } from '@/lib/data-lottery';
+import { ticketTableShow } from '@/lib/ticket-table-show';
 import type { ShowLotteryRush } from '@/lib/data-types';
 import { generateBreadcrumbSchema, marketAlternates, BASE_URL } from '@/lib/seo';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -316,7 +317,7 @@ export default function RushPage() {
         <div className="mb-8">
           <h2 className="text-lg font-bold text-white mb-3">All Rush Tickets</h2>
           {showsWithRush.length > 0 ? (
-            <RushTable data={showsWithRush.map(item => ({ show: item.show, rushData: item.rushData! }))} />
+            <RushTable data={showsWithRush.map(item => ({ show: ticketTableShow(item.show, 'rush'), rushData: item.rushData! }))} />
           ) : (
             <p className="text-sm text-fg-muted">No rush tickets available in our database right now. Many shows offer day-of rush at the box office. Call ahead to confirm policies.</p>
           )}
