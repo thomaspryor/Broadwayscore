@@ -44,7 +44,14 @@ function groupOf(category) {
 
 /** True when the capitalization is a sourced figure the prior may use. */
 function hasSourcedCap(commercial) {
-  if (!commercial || !(commercial.capitalization > 0) || UNSOURCED_CAP_BASES.includes(commercial.capitalizationBasis)) return false;
+  return !!commercial && commercial.capitalization > 0 && eligibleCapSource(commercial);
+}
+
+// Separate eligibility from numerical validity. A bad value from an eligible
+// source must fail a refit instead of quietly disappearing from the sample.
+function eligibleCapSource(commercial) {
+  if (!commercial || typeof commercial !== 'object' || Array.isArray(commercial)) return false;
+  if (UNSOURCED_CAP_BASES.includes(commercial.capitalizationBasis)) return false;
   // A Form D offering ceiling with no basis tag still reads as one from its source wording.
   return !require('./public-source-text').isMaximumCapitalization(commercial);
 }
@@ -69,28 +76,74 @@ function costPriorNut({ category, defaultNut, capitalization, eraFactor = 1, cal
 }
 
 // ---- fitting (used by the refit script and tests) ----
+const positive = (value) => Number.isFinite(value) && value > 0;
+function validRow(row) {
+  if (!row || !['play', 'playStar'].includes(row.category) ||
+      ![row.cost, row.defaultNut, row.capitalization, row.eraFactor].every(positive)) return false;
+  if ('rawDefaultNut' in row && (!positive(row.rawDefaultNut) || Math.round(row.rawDefaultNut) !== row.defaultNut)) return false;
+  return positive(row.capitalization / row.eraFactor) && positive(row.cost / row.defaultNut);
+}
+
+// Train on the entire group, but score the prediction estimateWeeklyNut would
+// use with the reported cost hidden. A missing adjustment is only a valid
+// default for an ineligible category or a budget below the live threshold.
+function costPriorLogError(group, row, constants) {
+  if (group !== 'play' || !validRow(row) || !positive(constants?.capRef) || !Number.isFinite(constants.k)) return NaN;
+  const { category, cost, defaultNut, rawDefaultNut = defaultNut, capitalization, eraFactor } = row;
+  const capRatio = capitalization / eraFactor / constants.capRef;
+  if (!positive(capRatio)) return NaN;
+  const predicted = category === 'play' && capRatio >= SPECTACLE_CAP_MULTIPLE
+    ? costPriorNut({ category, defaultNut: rawDefaultNut, capitalization, eraFactor, calibration: { costPrior: { [group]: constants } } })
+    : defaultNut;
+  const dollars = Math.round(predicted);
+  if (!positive(dollars) || !positive(cost / dollars)) return NaN;
+  return Math.abs(Math.log(cost / dollars));
+}
+
 /**
- * Fit one group. rows: [{cost, defaultNut, capitalization, eraFactor}].
+ * Fit one group. rows: [{category, cost, defaultNut, capitalization, eraFactor}].
  * Slope k of ln(cost/default) on ln(cap/era), the intercept dropped (see
  * costPriorNut). Returns the constants plus leave-one-out error of the prior
  * and of the plain default (mean |ln(actual/guess)|, both carrying the same
  * all-in bias), so a refit can refuse one that is not better.
  */
 function fitGroup(group, rows) {
-  if (rows.length < 8) return null;
+  if (group !== 'play' || !Array.isArray(rows) || rows.length < 8 || ![...rows].every(validRow)) return null;
   const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
-  const xs = rows.map((r) => Math.log(r.capitalization / r.eraFactor));
+  const budgets = rows.map(r => r.capitalization / r.eraFactor);
+  const xs = budgets.map(Math.log);
   const ys = rows.map((r) => Math.log(r.cost / r.defaultNut));
-  const slope = (X, Y) => { const mx = mean(X); const my = mean(Y); const den = X.reduce((s, x) => s + (x - mx) ** 2, 0); return den > 0 ? X.reduce((s, x, i) => s + (x - mx) * (Y[i] - my), 0) / den : 0; };
-  const median = (a) => { const b = [...a].sort((p, q) => p - q); return b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2; };
-  const clampLn = (v) => Math.min(Math.max(v, Math.log(MIN_RATIO)), Math.log(MAX_RATIO));
-  const k = slope(xs, ys); const ref = median(xs);
-  const loo = xs.map((x, i) => {
-    const X = xs.filter((_, j) => j !== i); const Y = ys.filter((_, j) => j !== i);
-    return Math.abs(ys[i] - clampLn(slope(X, Y) * (x - median(X))));
-  });
+  if (new Set(xs).size < 2) return null;
+  function slope(X, Y) {
+    // If the only different budget was held out, score its unadjusted
+    // default. That fold still counts and cannot learn from its own cost.
+    if (new Set(X).size < 2) return 0;
+    const mx = mean(X); const my = mean(Y);
+    const den = X.reduce((s, x) => s + (x - mx) ** 2, 0);
+    if (!positive(den)) return NaN;
+    return X.reduce((s, x, i) => s + (x - mx) * (Y[i] - my), 0) / den;
+  }
+  function reference(values) {
+    // The log-space midpoint is the geometric mean. Do not take a lone
+    // middle value through exp(log(x)): a half-thousand can round down,
+    // changing which plays cross the 2x threshold.
+    const sorted = [...values].sort((p, q) => p - q);
+    const low = sorted[Math.floor((sorted.length - 1) / 2)];
+    const high = sorted[Math.floor(sorted.length / 2)];
+    return Math.round((low === high ? low : Math.sqrt(low * high)) / 1000) * 1000;
+  }
   const r3 = (v) => Math.round(v * 1000) / 1000;
-  return { k: r3(k), capRef: Math.round(Math.exp(ref) / 1000) * 1000, n: rows.length, looMae: r3(mean(loo)), defaultMae: r3(mean(ys.map(Math.abs))) };
+  const fit = { k: r3(slope(xs, ys)), capRef: reference(budgets) };
+  if (!rows.every(row => Number.isFinite(costPriorLogError(group, row, fit)))) return null;
+  const loo = rows.map((row, i) => {
+    const training = (_, j) => j !== i;
+    return costPriorLogError(group, row, {
+      k: r3(slope(xs.filter(training), ys.filter(training))),
+      capRef: reference(budgets.filter(training)),
+    });
+  });
+  if (!loo.every(Number.isFinite)) return null;
+  return { ...fit, n: rows.length, looMae: r3(mean(loo)), defaultMae: r3(mean(ys.map(Math.abs))) };
 }
 
-module.exports = { CALIBRATION_PATH, MAX_RATIO, MIN_RATIO, SPECTACLE_CAP_MULTIPLE, loadCalibration, costPriorNut, hasSourcedCap, groupOf, fitGroup };
+module.exports = { CALIBRATION_PATH, MAX_RATIO, MIN_RATIO, SPECTACLE_CAP_MULTIPLE, loadCalibration, costPriorNut, hasSourcedCap, eligibleCapSource, groupOf, fitGroup, costPriorLogError };

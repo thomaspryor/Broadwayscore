@@ -1423,9 +1423,9 @@ function buildWeeklySchedule(show, grossesAllTime, grossesWeekly, previewWeeks, 
 // Helper: Estimate Weekly Nut
 // ---------------------------------------------------------------------------
 
-function estimateWeeklyNut(show, commercial, opts = {}) {
-  const category = classifyShow(show);
-
+// The cost-prior backtest must apply the multiplier before rounding to dollars,
+// just as estimateWeeklyNut does. Keep the defaults and arithmetic in one place.
+function unroundedDefaultNut(show, category, opts = {}) {
   const defaults = {
     musicalSpectacle: 1100000,
     musical: 750000,
@@ -1453,7 +1453,12 @@ function estimateWeeklyNut(show, commercial, opts = {}) {
   // adjust to the show's era and venue size. The lifetime model passes
   // eraAdjust:false — it deflates the current nut to a run-average itself.
   const era = opts.eraAdjust === false ? 1 : eraDeflator(show.openingDate, opts);
-  const nut = base * era * venueSizeFactor(show, category, opts);
+  return base * era * venueSizeFactor(show, category, opts);
+}
+
+function estimateWeeklyNut(show, commercial, opts = {}) {
+  const category = classifyShow(show);
+  const nut = unroundedDefaultNut(show, category, opts);
   // BRO-6188: the type/house default overstates the fixed cost of inexpensive
   // older musicals. In the absence of any cost figure, use capitalization as
   // a scale constraint: at most one sixteenth of the production budget per
@@ -1758,6 +1763,7 @@ module.exports = {
   calcWeeklyProfit,
   calcTheaterOverage,
   estimateWeeklyNut,
+  unroundedDefaultNut,
   isSoloShow,
   eraDeflator,
   SCENARIO_MULTIPLIERS,
