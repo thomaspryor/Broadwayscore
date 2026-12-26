@@ -1,5 +1,6 @@
 'use strict';
 
+const { checkTheatreReviewsPage } = require('./theatre-reviews-page-date');
 const fs = require('fs');
 const { checkRoundupRunWindow } = require('./roundup-link-coverage');
 const {
@@ -119,6 +120,9 @@ function checkArchiveCategory(html, show, siblingCategories) {
     check = { ...check, ok: true, rescued: true };
   }
   if (check.ok) {
+    // BRO-9892: theatre.reviews pages must come from this show's run.
+    const tr = checkTheatreReviewsPage(html, show);
+    if (!tr.ok) return { ok: false, reason: tr.reason, pageTitle: check.pageTitle };
     // BRO-7544: Stage archives can name the right title but hold an earlier
     // production. Share the scraper's date policy at read/write/audit time,
     // including the visible dates in legacy browser archives and prior runs.
