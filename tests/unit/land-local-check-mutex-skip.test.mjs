@@ -11,7 +11,7 @@ const { makeWaiter, MutexTimeout } = require('../../scripts/lib/land-local-check
 const { runEarlyChecks, classify } = require('../../scripts/lib/land-early-checks.js');
 const { INVARIANT_TESTS } = require('../../scripts/lib/land-fast-tests.js');
 
-test('the full early selector includes the same three source checks', () => {
+test('the first three advisory scans are also invariant checks in the fast selector', () => {
   for (const name of ['tests/unit/guidance-refs.test.mjs', 'tests/unit/tmp-git-repo-teardown-retries.test.mjs',
     'scripts/audit-venue-write-guard.test.mjs']) assert.ok(INVARIANT_TESTS.includes(name), name);
 });
@@ -56,6 +56,7 @@ test('one set of bounded source scans, no child output or parent credentials in 
   assert.deepEqual(calls.map(c => c.args.at(-1)), [
     'tests/unit/guidance-refs.test.mjs', 'tests/unit/tmp-git-repo-teardown-retries.test.mjs',
     'scripts/audit-venue-write-guard.test.mjs',
+    'tests/unit/audit-workflow-hygiene-sparse-deps.test.mjs',
   ]);
   for (const { cmd, args, opts } of calls) {
     assert.equal(cmd, process.execPath);
@@ -73,6 +74,26 @@ test('one set of bounded source scans, no child output or parent credentials in 
   assert.equal(runEarlyChecks({ ...h, spawn: () => sample(35) }), 'inconclusive');
   assert.equal(runEarlyChecks({ ...h, spawn: () => sample(36) }), 'passed');
   assert.equal(runEarlyChecks({ ...h, spawn: () => null }), 'inconclusive');
+});
+
+test('the workflow scan needs a complete result and never prints its output', t => {
+  const h = fixture(t);
+  const file = 'tests/unit/audit-workflow-hygiene-sparse-deps.test.mjs';
+  const check = result => runEarlyChecks({
+    ...h, spawn: (_, args) => args.at(-1) === file ? result : sample(36),
+  });
+  const failure = sample(6, 1);
+  assert.equal(check(sample(5)), 'inconclusive');
+  assert.equal(check(sample(6)), 'passed');
+  assert.equal(check(sample(9)), 'passed');
+  assert.equal(check({ ...failure, stdout: failure.stdout.replace(' - x', ' - PRIVATE' + 'x'.repeat(150000)) }), 'failed');
+  assert.equal(check({ ...failure, stdout: failure.stdout.slice(0, -10) }), 'inconclusive');
+  assert.equal(check({ ...failure, error: Error('PRIVATE overflow') }), 'inconclusive');
+  assert.equal(check({ ...failure, signal: 'SIGKILL' }), 'inconclusive');
+  assert.equal(check({ ...failure, stderr: 'PRIVATE' }), 'inconclusive');
+  assert.ok(h.lines.includes('Advisory scan failed: ' + file));
+  assert.doesNotMatch(h.lines.join(' '), /PRIVATE/);
+  assert.equal(check(sample(6)), 'passed'); // still acquires the lock
 });
 
 test('a second waiting session cannot launch another set or release a live holder', t => {
