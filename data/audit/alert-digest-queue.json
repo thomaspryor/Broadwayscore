@@ -469,5 +469,35 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-26T22:57:57.023Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/doubled-market-ids-live-data.test.mjs::the live corpus has zero unallowlisted doubled-market ids",
+    "title": "Live-data test failing: the live corpus has zero unallowlisted doubled-market ids (tests/unit/doubled-market-ids-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"the live corpus has zero unallowlisted doubled-market ids\" in tests/unit/doubled-market-ids-live-data.test.mjs is red against the live corpus.\n\nfix the title, or allowlist the id with the source you checked\n+ actual - expected\n\n+ [\n+   'hamilton-uk-tour-regional-2023 \"Hamilton\"'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/doubled-market-ids-live-data.test.mjs::the live corpus has zero unallowlisted doubled-market ids",
+    "fields": [],
+    "queuedAt": "2026-12-26T23:16:15.558Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/duplicate-images-live-data.test.mjs::real data: no byte-identical art between same-title productions 3+ years apart",
+    "title": "Live-data test failing: real data: no byte-identical art between same-title productions 3+ years apart (tests/unit/duplicate-images-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"real data: no byte-identical art between same-title productions 3+ years apart\" in tests/unit/duplicate-images-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'hamilton-uk-tour-regional-2023 | hamilton-west-end-2021 (/images/shows/hamilton-west-end-2021/poster.webp, /images/shows/hamilton-uk-tour-regional-2023/poster.webp)'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/duplicate-images-live-data.test.mjs::real data: no byte-identical art between same-title productions 3+ years apart",
+    "fields": [],
+    "queuedAt": "2026-12-26T23:16:15.590Z"
   }
 ]
