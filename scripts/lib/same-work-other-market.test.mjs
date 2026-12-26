@@ -51,7 +51,7 @@ test('all three guards accept the show\'s own page under the longer title', asyn
 
 test('numeric apostrophe entities and Off-Broadway wording are read too', async () => {
   for (const e of ['&#8217;', '&#x2019;', '&#39;']) assert.equal(reason(page(PLAYBILL.replace('’', e), '2019-10-16'), THIEF), 'ok', e);
-  for (const t of ['Review Roundup: 44: THE OBAMA MUSICAL Opens Off-Broadway', 'Review Roundup: 44: The Obama Musical Opens Off-Broadway | Broadway World', 'Read Reviews for Off-Broadway’s 44: The Obama Musical | Playbill']) {
+  for (const t of ['Review Roundup: 44: THE OBAMA MUSICAL Opens Off-Broadway', 'Review Roundup: 44: The Obama Musical Opens Off-Broadway | Broadway World', '\n  Review Roundup: 44: The Obama Musical Opens Off-Broadway | Talkin&#39; Broadway\n', 'Read Reviews for Off-Broadway’s 44: The Obama Musical | Playbill']) {
     assert.equal(reason(page(t, '2025-11-07'), OBAMA), 'ok', t);
     assert.equal(quickTitleCheck(page(t, '2025-11-07'), '44', { log() {}, shows, showId: OBAMA.id }), true, t);
     const v = await validatePageMatchesShow(page(t, '2025-11-07'), '44', { targetShow: OBAMA, shows, skipLlm: true });
@@ -70,6 +70,7 @@ test('another title or another market on the page still rejects it', async () =>
   assert.equal(await valid('Some Other Show (Broadway) Reviews', 'The Lightning Thief: The Percy Jackson Musical'), false);
   assert.equal(await valid(PLAYBILL, 'The Lightning Thief Returns'), false);
   assert.equal(await valid(PLAYBILL, 'Read the reviews'), true);
+  assert.equal(await valid('The Lightning Thief - The Percy Jackson Musical on Broadway - Reviews', ''), true);
   assert.equal(await valid(PLAYBILL, 'The Lightning Thief: The Percy Jackson Musical National Tour'), false);
   assert.equal(reason(page('Off-Broadway’s 44: The Obama Musical Transfers to Broadway Direct From Its Sold-Out Run', '2025-11-20'), OBAMA), 'containing-title-sibling');
 });
@@ -90,6 +91,11 @@ test('each missing signal keeps the page rejected', async () => {
     'possessive names a performer': page('Reviews of The Lightning Thief: The Percy Jackson Musical, Starring Broadway’s Jane Doe | Playbill', '2019-10-16'),
     'tour headed to Broadway': page('Review Roundup: The Lightning Thief: The Percy Jackson Musical National Tour, Before It Lands on Broadway', '2019-09-01'),
     'moved Off-Broadway': page(PLAYBILL.replace(' | Playbill', ' Opens Off-Broadway'), '2019-12-01'),
+    'U.K.': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Heads to the U.K. | Playbill', '2019-10-17'),
+    'tours': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Launches National Tours | Playbill', '2019-10-17'),
+    'film': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Movie Announced | Playbill', '2019-10-17'),
+    'album': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Releases Cast Album | Playbill', '2019-10-17'),
+    'regional city': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Opens in Chicago | Playbill', '2019-10-17'),
     'also names London': page(PLAYBILL.replace(' | Playbill', ', Now in the West End | Playbill'), '2019-10-17'),
     'Show Score /broadway-shows/ URL only': page('The Lightning Thief: The Percy Jackson Musical', '2019-10-16').replace('</head>', '<link rel="canonical" href="https://www.show-score.com/broadway-shows/the-lightning-thief"></head>'),
     'page-type boilerplate only': page('The Lightning Thief: The Percy Jackson Musical Broadway Reviews', '2019-10-16'),

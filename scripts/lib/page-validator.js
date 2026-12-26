@@ -336,7 +336,7 @@ async function validatePageMatchesShow(html, showTitle, options = {}) {
   // and this page is dated inside, and names the market of, the target's own run.
   if (containing) {
     if (isSameWorkOtherMarketPage({
-      html, pageTitle, headingText, show: options.targetShow || options.show || findTargetShow(showTitle, options), sibling: containing.sibling, shows: options.shows,
+      html, pageTitle, headings: `${h1Text} ${h2Text}`, show: options.targetShow || options.show || findTargetShow(showTitle, options), sibling: containing.sibling, shows: options.shows,
     })) {
       // Stronger evidence than the word match below, which sends one-word titles to an LLM that knows nothing of the longer name.
       return { valid: true, confidence: 1, reason: `headings name "${containing.sibling}", this show's title in another market` };
