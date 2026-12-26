@@ -5,6 +5,7 @@ import { getBrowseList, getAllBrowseSlugs, getShowById } from '@/lib/data-core';
 import { getShowGrosses } from '@/lib/data-grosses';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { generateBreadcrumbSchema, generateItemListSchema, generateBrowseFAQSchema, BASE_URL, toAbsoluteUrl } from '@/lib/seo';
+import { omitGenericListFAQ } from '@/config/list-faq';
 import { getBrowsePageConfig } from '@/config/browse-pages';
 import { GUIDE_PAGES } from '@/config/guide-pages';
 import { isCategoryEnabled } from '@/lib/markets';
@@ -208,7 +209,7 @@ export default async function BrowsePage(props: { params: Promise<{ slug: string
     config.title
   );
 
-  const faqSchema = generateBrowseFAQSchema(
+  const faqSchema = omitGenericListFAQ(`/browse/${params.slug}`) ? null : generateBrowseFAQSchema(
     config.title,
     shows.map(show => ({
       id: show.id,
