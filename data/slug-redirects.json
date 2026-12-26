@@ -1,8 +1,8 @@
 {
   "_meta": {
     "description": "Versionless slug → most recent production redirect map; criticRedirects = retired critic slug → canonical slug; nameRedirects = per route family, pre-S7-T3 (unfolded) person/place slug → live slug",
-    "generatedAt": "2026-12-25T13:42:22.625Z",
-    "totalRedirects": 6371,
+    "generatedAt": "2026-12-26T13:01:21.950Z",
+    "totalRedirects": 6540,
     "totalCriticRedirects": 72,
     "totalNameRedirects": 526,
     "nameRedirectCounts": {
@@ -6468,7 +6468,7 @@
     },
     "unfortunate-the-untold-story-of-ursula-the-sea-witch-off-west-end": {
       "target": "unfortunate-the-untold-story-of-ursula-the-sea-witch-west-end",
-      "permanent": true
+      "permanent": false
     },
     "sherlock-holmes-off-west-end": {
       "target": "sherlock-holmes-west-end",
@@ -7748,7 +7748,7 @@
     },
     "hex-west-end": {
       "target": "hex-west-end-2022",
-      "permanent": true
+      "permanent": false
     },
     "kerry-jackson-west-end": {
       "target": "kerry-jackson-west-end-2022",
@@ -7759,8 +7759,8 @@
       "permanent": true
     },
     "the-unfriend-west-end": {
-      "target": "the-unfriend-west-end-2023",
-      "permanent": true
+      "target": "the-unfriend-west-end-2024",
+      "permanent": false
     },
     "lemons-lemons-lemons-lemons-lemons-west-end": {
       "target": "lemons-lemons-lemons-lemons-lemons-west-end-2023",
@@ -8343,8 +8343,8 @@
       "permanent": true
     },
     "the-ocean-at-the-end-of-the-lane-west-end": {
-      "target": "the-ocean-at-the-end-of-the-lane-west-end-2019",
-      "permanent": true
+      "target": "the-ocean-at-the-end-of-the-lane-west-end-2023",
+      "permanent": false
     },
     "three-sisters-west-end": {
       "target": "three-sisters-west-end-2019",
@@ -12347,8 +12347,8 @@
       "permanent": true
     },
     "anything-goes-regional": {
-      "target": "anything-goes-regional-2024",
-      "permanent": true
+      "target": "anything-goes-regional-2026",
+      "permanent": false
     },
     "wolves-regional": {
       "target": "wolves-regional-2023",
@@ -12935,8 +12935,8 @@
       "permanent": false
     },
     "jacob-marleys-christmas-carol-regional": {
-      "target": "jacob-marleys-christmas-carol-regional-2025",
-      "permanent": true
+      "target": "jacob-marleys-christmas-carol-regional-2026",
+      "permanent": false
     },
     "sofa-king-queer-regional": {
       "target": "sofa-king-queer-regional-2024",
@@ -17304,7 +17304,7 @@
     },
     "elephant-off-west-end": {
       "target": "elephant-off-west-end-2025",
-      "permanent": true
+      "permanent": false
     },
     "miss-myrtles-garden-off-west-end": {
       "target": "miss-myrtles-garden-off-west-end-2025",
@@ -18131,8 +18131,8 @@
       "permanent": true
     },
     "mrs-president-off-west-end": {
-      "target": "mrs-president-off-west-end-2025",
-      "permanent": true
+      "target": "mrs-president-off-west-end-2026",
+      "permanent": false
     },
     "play-on-off-west-end": {
       "target": "play-on-off-west-end-2025",
@@ -18248,10 +18248,690 @@
     },
     "ride-off-west-end": {
       "target": "ride-off-west-end-2023",
-      "permanent": true
+      "permanent": false
     },
     "la-cage-aux-folles-off-west-end": {
       "target": "la-cage-aux-folles-off-west-end-2023",
+      "permanent": true
+    },
+    "god-of-carnage-off-west-end": {
+      "target": "god-of-carnage-off-west-end-2023",
+      "permanent": true
+    },
+    "police-cops-the-musical-off-west-end": {
+      "target": "police-cops-the-musical-off-west-end-2024",
+      "permanent": false
+    },
+    "red-pitch-off-west-end": {
+      "target": "red-pitch-off-west-end-2023",
+      "permanent": true
+    },
+    "mlimas-tale-off-west-end": {
+      "target": "mlimas-tale-off-west-end-2023",
+      "permanent": true
+    },
+    "beautiful-thing-off-west-end": {
+      "target": "beautiful-thing-off-west-end-2023",
+      "permanent": true
+    },
+    "anthropology-off-west-end": {
+      "target": "anthropology-off-west-end-2023",
+      "permanent": true
+    },
+    "rebecca-off-west-end": {
+      "target": "rebecca-off-west-end-2023",
+      "permanent": true
+    },
+    "unbelievable-west-end": {
+      "target": "unbelievable-west-end-2023",
+      "permanent": true
+    },
+    "its-headed-straight-towards-us-off-west-end": {
+      "target": "its-headed-straight-towards-us-off-west-end-2023",
+      "permanent": true
+    },
+    "operation-epsilon-off-west-end": {
+      "target": "operation-epsilon-off-west-end-2023",
+      "permanent": true
+    },
+    "octopolis-off-west-end": {
+      "target": "octopolis-off-west-end-2023",
+      "permanent": true
+    },
+    "flowers-for-mrs-harris-off-west-end": {
+      "target": "flowers-for-mrs-harris-off-west-end-2023",
+      "permanent": true
+    },
+    "othello-off-west-end": {
+      "target": "othello-off-west-end-2023",
+      "permanent": true
+    },
+    "gentlemen-off-west-end": {
+      "target": "gentlemen-off-west-end-2023",
+      "permanent": true
+    },
+    "clydes-off-west-end": {
+      "target": "clydes-off-west-end-2023",
+      "permanent": true
+    },
+    "meetings-off-west-end": {
+      "target": "meetings-off-west-end-2023",
+      "permanent": true
+    },
+    "portia-coughlan-off-west-end": {
+      "target": "portia-coughlan-off-west-end-2023",
+      "permanent": true
+    },
+    "sputnik-sweetheart-off-west-end": {
+      "target": "sputnik-sweetheart-off-west-end-2023",
+      "permanent": true
+    },
+    "lizzie-off-west-end": {
+      "target": "lizzie-off-west-end-2023",
+      "permanent": true
+    },
+    "to-have-and-to-hold-off-west-end": {
+      "target": "to-have-and-to-hold-off-west-end-2023",
+      "permanent": true
+    },
+    "two-strangers-carry-a-cake-across-new-york-off-west-end": {
+      "target": "two-strangers-carry-a-cake-across-new-york-off-west-end-2023",
+      "permanent": true
+    },
+    "elf-the-musical-west-end": {
+      "target": "elf-the-musical-west-end-2025",
+      "permanent": false
+    },
+    "my-neighbour-totoro-off-west-end": {
+      "target": "my-neighbour-totoro-off-west-end-2023",
+      "permanent": false
+    },
+    "not-your-superwoman-off-west-end": {
+      "target": "not-your-superwoman-off-west-end-2025",
+      "permanent": true
+    },
+    "dracula-off-west-end": {
+      "target": "dracula-off-west-end-2025",
+      "permanent": true
+    },
+    "the-code-off-west-end": {
+      "target": "the-code-off-west-end-2025",
+      "permanent": true
+    },
+    "reunion-off-west-end": {
+      "target": "reunion-off-west-end-2025",
+      "permanent": true
+    },
+    "50-first-dates-the-musical-off-west-end": {
+      "target": "50-first-dates-the-musical-off-west-end-2025",
+      "permanent": true
+    },
+    "entertaining-mr-sloane-off-west-end": {
+      "target": "entertaining-mr-sloane-off-west-end-2025",
+      "permanent": true
+    },
+    "ghost-stories-off-west-end": {
+      "target": "ghost-stories-off-west-end-2025",
+      "permanent": true
+    },
+    "da-vincis-laundry-off-west-end": {
+      "target": "da-vincis-laundry-off-west-end-2025",
+      "permanent": true
+    },
+    "crocodile-fever-off-west-end": {
+      "target": "crocodile-fever-off-west-end-2025",
+      "permanent": true
+    },
+    "wendy-and-peter-off-west-end": {
+      "target": "wendy-and-peter-off-west-end-2025",
+      "permanent": true
+    },
+    "hot-mess-off-west-end": {
+      "target": "hot-mess-off-west-end-2025",
+      "permanent": true
+    },
+    "the-meat-kings-inc-of-brooklyn-heights-off-west-end": {
+      "target": "the-meat-kings-inc-of-brooklyn-heights-off-west-end-2025",
+      "permanent": true
+    },
+    "coven-off-west-end": {
+      "target": "coven-off-west-end-2025",
+      "permanent": true
+    },
+    "lovers-actually-off-west-end": {
+      "target": "lovers-actually-off-west-end-2025",
+      "permanent": true
+    },
+    "ms-holmes-and-ms-watson-apt-2b-off-west-end": {
+      "target": "ms-holmes-and-ms-watson-apt-2b-off-west-end-2025",
+      "permanent": true
+    },
+    "fallen-angels-off-west-end": {
+      "target": "fallen-angels-off-west-end-2025",
+      "permanent": true
+    },
+    "dracapella-off-west-end": {
+      "target": "dracapella-off-west-end-2025",
+      "permanent": true
+    },
+    "most-favoured-off-west-end": {
+      "target": "most-favoured-off-west-end-2025",
+      "permanent": true
+    },
+    "ron-off-west-end": {
+      "target": "ron-off-west-end-2026",
+      "permanent": true
+    },
+    "romeo-and-juliet-globe-off-west-end": {
+      "target": "romeo-and-juliet-globe-off-west-end-2025",
+      "permanent": true
+    },
+    "kiss-me-kate-off-west-end": {
+      "target": "kiss-me-kate-off-west-end-2024",
+      "permanent": true
+    },
+    "marie-curie-off-west-end": {
+      "target": "marie-curie-off-west-end-2024",
+      "permanent": true
+    },
+    "alma-mater-off-west-end": {
+      "target": "alma-mater-off-west-end-2024",
+      "permanent": true
+    },
+    "the-secret-garden-off-west-end": {
+      "target": "the-secret-garden-off-west-end-2024",
+      "permanent": true
+    },
+    "my-fathers-fable-off-west-end": {
+      "target": "my-fathers-fable-off-west-end-2024",
+      "permanent": true
+    },
+    "im-gonna-marry-you-tobey-maguire-off-west-end": {
+      "target": "im-gonna-marry-you-tobey-maguire-off-west-end-2024",
+      "permanent": true
+    },
+    "skeleton-crew-off-west-end": {
+      "target": "skeleton-crew-off-west-end-2024",
+      "permanent": true
+    },
+    "the-childrens-inquiry-off-west-end": {
+      "target": "the-childrens-inquiry-off-west-end-2024",
+      "permanent": true
+    },
+    "the-bakers-wife-off-west-end": {
+      "target": "the-bakers-wife-off-west-end-2024",
+      "permanent": true
+    },
+    "dorian-the-musical-off-west-end": {
+      "target": "dorian-the-musical-off-west-end-2024",
+      "permanent": true
+    },
+    "red-speedo-off-west-end": {
+      "target": "red-speedo-off-west-end-2024",
+      "permanent": true
+    },
+    "fangirls-off-west-end": {
+      "target": "fangirls-off-west-end-2024",
+      "permanent": true
+    },
+    "when-it-happens-to-you-off-west-end": {
+      "target": "when-it-happens-to-you-off-west-end-2024",
+      "permanent": true
+    },
+    "the-fabulist-off-west-end": {
+      "target": "the-fabulist-off-west-end-2024",
+      "permanent": true
+    },
+    "a-night-with-janis-joplin-off-west-end": {
+      "target": "a-night-with-janis-joplin-off-west-end-2024",
+      "permanent": true
+    },
+    "the-memory-of-water-off-west-end": {
+      "target": "the-memory-of-water-off-west-end-2021",
+      "permanent": true
+    },
+    "nw-trilogy-off-west-end": {
+      "target": "nw-trilogy-off-west-end-2021",
+      "permanent": true
+    },
+    "malindadzimu-off-west-end": {
+      "target": "malindadzimu-off-west-end-2021",
+      "permanent": true
+    },
+    "white-noise-off-west-end": {
+      "target": "white-noise-off-west-end-2021",
+      "permanent": true
+    },
+    "a-place-for-we-off-west-end": {
+      "target": "a-place-for-we-off-west-end-2021",
+      "permanent": true
+    },
+    "10-nights-off-west-end": {
+      "target": "10-nights-off-west-end-2021",
+      "permanent": true
+    },
+    "love-and-other-acts-of-violence-off-west-end": {
+      "target": "love-and-other-acts-of-violence-off-west-end-2021",
+      "permanent": true
+    },
+    "rice-off-west-end": {
+      "target": "rice-off-west-end-2021",
+      "permanent": true
+    },
+    "mum-off-west-end": {
+      "target": "mum-off-west-end-2021",
+      "permanent": true
+    },
+    "old-bridge-off-west-end": {
+      "target": "old-bridge-off-west-end-2021",
+      "permanent": true
+    },
+    "night-mother-off-west-end": {
+      "target": "night-mother-off-west-end-2021",
+      "permanent": true
+    },
+    "little-scratch-off-west-end": {
+      "target": "little-scratch-off-west-end-2021",
+      "permanent": true
+    },
+    "vanya-and-sonia-and-masha-and-spike-off-west-end": {
+      "target": "vanya-and-sonia-and-masha-and-spike-off-west-end-2021",
+      "permanent": true
+    },
+    "the-wife-of-willesden-off-west-end": {
+      "target": "the-wife-of-willesden-off-west-end-2021",
+      "permanent": true
+    },
+    "little-women-the-musical-off-west-end": {
+      "target": "little-women-the-musical-off-west-end-2021",
+      "permanent": true
+    },
+    "spring-awakening-off-west-end": {
+      "target": "spring-awakening-off-west-end-2021",
+      "permanent": true
+    },
+    "the-book-of-dust-la-belle-sauvage-off-west-end": {
+      "target": "the-book-of-dust-la-belle-sauvage-off-west-end-2021",
+      "permanent": true
+    },
+    "fair-play-off-west-end": {
+      "target": "fair-play-off-west-end-2021",
+      "permanent": true
+    },
+    "force-majeure-off-west-end": {
+      "target": "force-majeure-off-west-end-2021",
+      "permanent": true
+    },
+    "peggy-for-you-off-west-end": {
+      "target": "peggy-for-you-off-west-end-2021",
+      "permanent": true
+    },
+    "folk-off-west-end": {
+      "target": "folk-off-west-end-2021",
+      "permanent": true
+    },
+    "europe-off-west-end": {
+      "target": "europe-off-west-end-2019",
+      "permanent": true
+    },
+    "rust-off-west-end": {
+      "target": "rust-off-west-end-2019",
+      "permanent": true
+    },
+    "jesus-christ-superstar-off-west-end": {
+      "target": "jesus-christ-superstar-off-west-end-2019",
+      "permanent": true
+    },
+    "blues-in-the-night-off-west-end": {
+      "target": "blues-in-the-night-off-west-end-2019",
+      "permanent": true
+    },
+    "the-view-upstairs-off-west-end": {
+      "target": "the-view-upstairs-off-west-end-2019",
+      "permanent": true
+    },
+    "the-colours-off-west-end": {
+      "target": "the-colours-off-west-end-2019",
+      "permanent": true
+    },
+    "the-doctor-off-west-end": {
+      "target": "the-doctor-off-west-end-2019",
+      "permanent": true
+    },
+    "warheads-off-west-end": {
+      "target": "warheads-off-west-end-2019",
+      "permanent": true
+    },
+    "the-weatherman-off-west-end": {
+      "target": "the-weatherman-off-west-end-2019",
+      "permanent": true
+    },
+    "queen-of-the-mist-off-west-end": {
+      "target": "queen-of-the-mist-off-west-end-2019",
+      "permanent": true
+    },
+    "appropriate-off-west-end": {
+      "target": "appropriate-off-west-end-2019",
+      "permanent": true
+    },
+    "torch-song-off-west-end": {
+      "target": "torch-song-off-west-end-2019",
+      "permanent": true
+    },
+    "falsettos-off-west-end": {
+      "target": "falsettos-off-west-end-2019",
+      "permanent": true
+    },
+    "chiaroscuro-off-west-end": {
+      "target": "chiaroscuro-off-west-end-2019",
+      "permanent": true
+    },
+    "silence-off-west-end": {
+      "target": "silence-off-west-end-2022",
+      "permanent": true
+    },
+    "handbagged-off-west-end": {
+      "target": "handbagged-off-west-end-2022",
+      "permanent": true
+    },
+    "clutch-off-west-end": {
+      "target": "clutch-off-west-end-2022",
+      "permanent": true
+    },
+    "ravenscourt-off-west-end": {
+      "target": "ravenscourt-off-west-end-2022",
+      "permanent": true
+    },
+    "john-gabriel-borkman-off-west-end": {
+      "target": "john-gabriel-borkman-off-west-end-2022",
+      "permanent": true
+    },
+    "the-bands-visit-off-west-end": {
+      "target": "the-bands-visit-off-west-end-2022",
+      "permanent": true
+    },
+    "the-poltergeist-off-west-end": {
+      "target": "the-poltergeist-off-west-end-2022",
+      "permanent": true
+    },
+    "tammy-faye-off-west-end": {
+      "target": "tammy-faye-off-west-end-2022",
+      "permanent": true
+    },
+    "the-solid-life-of-sugar-water-off-west-end": {
+      "target": "the-solid-life-of-sugar-water-off-west-end-2022",
+      "permanent": true
+    },
+    "a-single-man-off-west-end": {
+      "target": "a-single-man-off-west-end-2022",
+      "permanent": true
+    },
+    "mary-off-west-end": {
+      "target": "mary-off-west-end-2022",
+      "permanent": true
+    },
+    "super-high-resolution-off-west-end": {
+      "target": "super-high-resolution-off-west-end-2022",
+      "permanent": true
+    },
+    "from-here-to-eternity-off-west-end": {
+      "target": "from-here-to-eternity-off-west-end-2022",
+      "permanent": true
+    },
+    "blackout-songs-off-west-end": {
+      "target": "blackout-songs-off-west-end-2022",
+      "permanent": true
+    },
+    "dinner-with-groucho-off-west-end": {
+      "target": "dinner-with-groucho-off-west-end-2022",
+      "permanent": true
+    },
+    "arms-and-the-man-off-west-end": {
+      "target": "arms-and-the-man-off-west-end-2022",
+      "permanent": true
+    },
+    "paradise-now-off-west-end": {
+      "target": "paradise-now-off-west-end-2022",
+      "permanent": true
+    },
+    "sons-of-the-prophet-off-west-end": {
+      "target": "sons-of-the-prophet-off-west-end-2022",
+      "permanent": true
+    },
+    "a-christmas-carol-off-west-end": {
+      "target": "a-christmas-carol-off-west-end-2022",
+      "permanent": true
+    },
+    "watch-on-the-rhine-off-west-end": {
+      "target": "watch-on-the-rhine-off-west-end-2022",
+      "permanent": true
+    },
+    "cold-war-off-west-end": {
+      "target": "cold-war-off-west-end-2023",
+      "permanent": true
+    },
+    "ulster-american-off-west-end": {
+      "target": "ulster-american-off-west-end-2023",
+      "permanent": true
+    },
+    "the-homecoming-off-west-end": {
+      "target": "the-homecoming-off-west-end-2023",
+      "permanent": true
+    },
+    "the-time-machine-a-comedy-off-west-end": {
+      "target": "the-time-machine-a-comedy-off-west-end-2023",
+      "permanent": true
+    },
+    "macbeth-off-west-end": {
+      "target": "macbeth-off-west-end-2023",
+      "permanent": true
+    },
+    "dont-destroy-me-off-west-end": {
+      "target": "dont-destroy-me-off-west-end-2024",
+      "permanent": true
+    },
+    "kims-convenience-off-west-end": {
+      "target": "kims-convenience-off-west-end-2024",
+      "permanent": true
+    },
+    "before-after-off-west-end": {
+      "target": "before-after-off-west-end-2024",
+      "permanent": true
+    },
+    "the-merchant-of-venice-1936-west-end": {
+      "target": "the-merchant-of-venice-1936-west-end-2024",
+      "permanent": true
+    },
+    "king-lear-off-west-end": {
+      "target": "king-lear-off-west-end-2024",
+      "permanent": true
+    },
+    "the-human-body-off-west-end": {
+      "target": "the-human-body-off-west-end-2024",
+      "permanent": true
+    },
+    "nachtland-off-west-end": {
+      "target": "nachtland-off-west-end-2024",
+      "permanent": true
+    },
+    "mind-mangler-member-of-the-tragic-circle-west-end": {
+      "target": "mind-mangler-member-of-the-tragic-circle-west-end-2024",
+      "permanent": true
+    },
+    "the-comeuppance-off-west-end": {
+      "target": "the-comeuppance-off-west-end-2024",
+      "permanent": true
+    },
+    "the-ballad-of-hattie-and-james-off-west-end": {
+      "target": "the-ballad-of-hattie-and-james-off-west-end-2024",
+      "permanent": true
+    },
+    "testmatch-off-west-end": {
+      "target": "testmatch-off-west-end-2024",
+      "permanent": true
+    },
+    "the-cherry-orchard-off-west-end": {
+      "target": "the-cherry-orchard-off-west-end-2024",
+      "permanent": true
+    },
+    "passing-strange-off-west-end": {
+      "target": "passing-strange-off-west-end-2024",
+      "permanent": true
+    },
+    "a-song-of-songs-off-west-end": {
+      "target": "a-song-of-songs-off-west-end-2024",
+      "permanent": true
+    },
+    "jerrys-girls-off-west-end": {
+      "target": "jerrys-girls-off-west-end-2024",
+      "permanent": true
+    },
+    "fun-at-the-beach-romp-bomp-a-lomp-off-west-end": {
+      "target": "fun-at-the-beach-romp-bomp-a-lomp-off-west-end-2024",
+      "permanent": true
+    },
+    "closer-to-heaven-off-west-end": {
+      "target": "closer-to-heaven-off-west-end-2024",
+      "permanent": true
+    },
+    "the-haystack-off-west-end": {
+      "target": "the-haystack-off-west-end-2020",
+      "permanent": true
+    },
+    "albion-off-west-end": {
+      "target": "albion-off-west-end-2020",
+      "permanent": true
+    },
+    "far-away-off-west-end": {
+      "target": "far-away-off-west-end-2020",
+      "permanent": true
+    },
+    "the-high-table-off-west-end": {
+      "target": "the-high-table-off-west-end-2020",
+      "permanent": true
+    },
+    "la-cage-aux-folles-the-play-off-west-end": {
+      "target": "la-cage-aux-folles-the-play-off-west-end-2020",
+      "permanent": true
+    },
+    "the-cutting-edge-off-west-end": {
+      "target": "the-cutting-edge-off-west-end-2020",
+      "permanent": true
+    },
+    "pass-over-off-west-end": {
+      "target": "pass-over-off-west-end-2020",
+      "permanent": true
+    },
+    "a-number-off-west-end": {
+      "target": "a-number-off-west-end-2020",
+      "permanent": true
+    },
+    "the-last-five-years-off-west-end": {
+      "target": "the-last-five-years-off-west-end-2020",
+      "permanent": true
+    },
+    "horse-play-off-west-end": {
+      "target": "horse-play-off-west-end-2022",
+      "permanent": true
+    },
+    "a-streetcar-named-desire-off-west-end": {
+      "target": "a-streetcar-named-desire-off-west-end-2022",
+      "permanent": true
+    },
+    "the-art-of-illusion-off-west-end": {
+      "target": "the-art-of-illusion-off-west-end-2022",
+      "permanent": true
+    },
+    "on-the-ropes-off-west-end": {
+      "target": "on-the-ropes-off-west-end-2023",
+      "permanent": true
+    },
+    "george-takeis-allegiance-off-west-end": {
+      "target": "george-takeis-allegiance-off-west-end-2023",
+      "permanent": true
+    },
+    "the-elephant-song-off-west-end": {
+      "target": "the-elephant-song-off-west-end-2023",
+      "permanent": true
+    },
+    "linck-and-mulhahn-off-west-end": {
+      "target": "linck-and-mulhahn-off-west-end-2023",
+      "permanent": true
+    },
+    "winners-curse-off-west-end": {
+      "target": "winners-curse-off-west-end-2023",
+      "permanent": true
+    },
+    "akedah-off-west-end": {
+      "target": "akedah-off-west-end-2023",
+      "permanent": true
+    },
+    "trouble-in-butetown-off-west-end": {
+      "target": "trouble-in-butetown-off-west-end-2023",
+      "permanent": true
+    },
+    "women-beware-the-devil-off-west-end": {
+      "target": "women-beware-the-devil-off-west-end-2023",
+      "permanent": true
+    },
+    "duet-for-one-off-west-end": {
+      "target": "duet-for-one-off-west-end-2023",
+      "permanent": true
+    },
+    "the-beach-house-off-west-end": {
+      "target": "the-beach-house-off-west-end-2023",
+      "permanent": true
+    },
+    "bat-out-of-hell-off-west-end": {
+      "target": "bat-out-of-hell-off-west-end-2023",
+      "permanent": true
+    },
+    "the-walworth-farce-off-west-end": {
+      "target": "the-walworth-farce-off-west-end-2023",
+      "permanent": true
+    },
+    "sleepova-off-west-end": {
+      "target": "sleepova-off-west-end-2023",
+      "permanent": true
+    },
+    "brilliant-jerks-off-west-end": {
+      "target": "brilliant-jerks-off-west-end-2023",
+      "permanent": true
+    },
+    "drive-your-plow-over-the-bones-of-the-dead-off-west-end": {
+      "target": "drive-your-plow-over-the-bones-of-the-dead-off-west-end-2023",
+      "permanent": true
+    },
+    "eugenius-off-west-end": {
+      "target": "eugenius-off-west-end-2023",
+      "permanent": true
+    },
+    "killing-the-cat-off-west-end": {
+      "target": "killing-the-cat-off-west-end-2023",
+      "permanent": true
+    },
+    "berlusconi-off-west-end": {
+      "target": "berlusconi-off-west-end-2023",
+      "permanent": true
+    },
+    "private-lives-off-west-end": {
+      "target": "private-lives-off-west-end-2023",
+      "permanent": true
+    },
+    "worth-off-west-end": {
+      "target": "worth-off-west-end-2023",
+      "permanent": true
+    },
+    "the-secret-life-of-bees-off-west-end": {
+      "target": "the-secret-life-of-bees-off-west-end-2023",
+      "permanent": true
+    },
+    "animal-off-west-end": {
+      "target": "animal-off-west-end-2023",
+      "permanent": true
+    },
+    "retrograde-off-west-end": {
+      "target": "retrograde-off-west-end-2023",
       "permanent": true
     },
     "the-lost-boys-2026": {
@@ -25087,10 +25767,6 @@
       "permanent": true
     },
     "jesus-christ-superstar-off-west-end-2026": {
-      "target": "jesus-christ-superstar-theatre-royal-drury-lane-west-end",
-      "permanent": true
-    },
-    "jesus-christ-superstar-off-west-end": {
       "target": "jesus-christ-superstar-theatre-royal-drury-lane-west-end",
       "permanent": true
     },
