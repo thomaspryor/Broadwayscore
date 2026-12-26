@@ -1,7 +1,7 @@
 {
   "system": "push-retry deadman",
   "status": "error",
-  "lastChecked": "2026-12-25T09:08:51.386Z",
+  "lastChecked": "2026-12-26T08:46:14.341Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Push-retry deadman",
       "status": "error",
-      "message": "14 push-retry failure(s) in the last 7d across Broadwayscore:main [LLM Ensemble Score Reviews x8, Collect Review Texts x3, Fetch Guardian Reviews via API x1, Opening Night Poller x1, Gather Review Data x1]. Most recent reason: api-fallback-exhausted(race-or-other,early-fallback). 45 committed file(s) discarded across 14 run(s). 6 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line)."
+      "message": "9 push-retry failure(s) in the last 7d across Broadwayscore:main [LLM Ensemble Score Reviews x6, Opening Night Poller x1, Gather Review Data x1, Collect Review Texts x1]. Most recent reason: api-fallback-exhausted(race-or-other,early-fallback). 26 committed file(s) discarded across 9 run(s). 3 autostash-conflict(s) (an uncommitted edit lost to an upstream change after the push; see the run's ::error:: line)."
     }
   ]
 }

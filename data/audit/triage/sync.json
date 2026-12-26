@@ -1,7 +1,7 @@
 {
   "system": "sync",
-  "status": "pass",
-  "lastChecked": "2026-12-25T09:08:51.380Z",
+  "status": "warn",
+  "lastChecked": "2026-12-26T08:46:14.332Z",
   "lastAlertTimestamp": null,
   "autoFixAttempts": 0,
   "escalationState": "resolved",
@@ -9,7 +9,7 @@
     {
       "name": "Sync: review-texts vs reviews.json",
       "status": "pass",
-      "message": "92532 files, 57988 reviews (surplus: 34544)"
+      "message": "95070 files, 59911 reviews (surplus: 35159)"
     },
     {
       "name": "Sync: open show coverage",
@@ -28,13 +28,13 @@
     },
     {
       "name": "Sync: baseline drift",
-      "status": "pass",
-      "message": "6608 shows, 322 open, 58160 reviews (no loss against the baseline)"
+      "status": "warn",
+      "message": "1 show(s) lost many of their reviews: my-neighbour-totoro-west-end-2025 25 to 4"
     },
     {
       "name": "Sync: grosses weekEnding",
       "status": "pass",
-      "message": "weekEnding 12/20/2026 (5d ago)"
+      "message": "weekEnding 12/20/2026 (6d ago)"
     }
   ]
 }
