@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-9312-wp",
+  "planId": "1eeac6af-9a18-4009-92a3-0dc0af30b8c9",
+  "status": "pending",
+  "createdAt": "2026-12-26T20:11:41.401Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9312. Use publisher article records to fill four missing local review dates on closed productions. Only publishDate changes.",
+    "steps": [
+      "BRO-9312. musicaltheatrereview.com WordPress post 93889 published 2026-01-29 local time. Confirmed by permalink, production, venue and byline.",
+      "BRO-9312. musicaltheatrereview.com WordPress post 94517 published 2026-03-16 local time. Confirmed by permalink, production, venue and byline.",
+      "BRO-9312. theaterpizzazz.com WordPress post 133198 published 2026-02-26 local time. Confirmed by permalink, production, venue and byline.",
+      "BRO-9312. musicaltheatrereview.com WordPress post 94752 published 2026-04-01 local time. Confirmed by permalink, production, venue and byline."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cable-street-off-west-end-2026/musical-theatre-review--lisa-martland.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-01-29",
+        "description": "BRO-9312. musicaltheatrereview.com WordPress post 93889 published 2026-01-29 local time. Confirmed by permalink, production, venue and byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "children-of-the-night-off-west-end-2026/musical-theatre-review--leon-ferguson.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-03-16",
+        "description": "BRO-9312. musicaltheatrereview.com WordPress post 94517 published 2026-03-16 local time. Confirmed by permalink, production, venue and byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chinese-republicans-off-broadway-2026/theater-pizzazz--ron-fassler.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-02-26",
+        "description": "BRO-9312. theaterpizzazz.com WordPress post 133198 published 2026-02-26 local time. Confirmed by permalink, production, venue and byline."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "choir-boy-off-west-end-2026/musical-theatre-review--scott-matthewman.json",
+        "field": "publishDate",
+        "oldValue": null,
+        "newValue": "2026-04-01",
+        "description": "BRO-9312. musicaltheatrereview.com WordPress post 94752 published 2026-04-01 local time. Confirmed by permalink, production, venue and byline."
+      }
+    ]
+  }
+}
