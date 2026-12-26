@@ -110,6 +110,17 @@ function skeleton(ts, sf, env = process.env) {
   // the normal shape when the callee just became async (BRO-8056 p2), and the visual-qa verdict still has to pass.
   const CLS_ATTR = /^(className|class|style)$/;
   const upParens = (x) => { while (x.parent && ts.isParenthesizedExpression(x.parent)) x = x.parent; return x; };
+  // An extra boolean identifier on an existing disabled OR condition is a control guard.
+  // Mark only the OR wrapper and its added identifier insertable: the original condition,
+  // attribute and element must still match, and calls or changes to other props stay design.
+  const disabledGuardPart = (n) => {
+    let b = ts.isBinaryExpression(n) ? n : n.parent;
+    if (!b || !ts.isBinaryExpression(b) || b.operatorToken.kind !== K.BarBarToken || !ts.isIdentifier(b.right)) return false;
+    if (n !== b && n !== b.operatorToken && n !== b.right) return false;
+    let x = b;
+    while (x.parent && (ts.isParenthesizedExpression(x.parent) || (ts.isBinaryExpression(x.parent) && x.parent.operatorToken.kind === K.BarBarToken && x.parent.left === x))) x = x.parent;
+    return !!(x.parent && ts.isJsxExpression(x.parent) && x.parent.parent && ts.isJsxAttribute(x.parent.parent) && x.parent.parent.name.getText(sf) === 'disabled');
+  };
   const decidesDrawing = (x) => {
     const e = upParens(x), p = e.parent;
     if (!p) return false;
@@ -411,11 +422,11 @@ function skeleton(ts, sf, env = process.env) {
       ts.forEachChild(n, visit);
       return;
     }
-    const insertable = insertableAwait(n) || (ts.isParenthesizedExpression(n) && insertableAwait(n.expression)) || insertableAsync(n);
-    if (insertable && awaitExemptOn) insertableIdx.add(out.length);
+    const insertable = (logicOn && disabledGuardPart(n)) || (awaitExemptOn && (insertableAwait(n) || (ts.isParenthesizedExpression(n) && insertableAwait(n.expression)) || insertableAsync(n)));
+    if (insertable) insertableIdx.add(out.length);
     out.push(K[n.kind]);
     if (ts.isPrefixUnaryExpression(n) || ts.isPostfixUnaryExpression(n)) out.push(`op${n.operator}`);
-    if (ts.isIdentifier(n) || ts.isPrivateIdentifier(n)) out.push(n.text);
+    if (ts.isIdentifier(n) || ts.isPrivateIdentifier(n)) { if (insertable) insertableIdx.add(out.length); out.push(n.text); }
     else if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) out.push(norm(n.text));
     else if (ts.isNumericLiteral(n) || ts.isBigIntLiteral(n) || ts.isRegularExpressionLiteral(n)) out.push(n.text);
     else if (ts.isTemplateHead(n) || ts.isTemplateMiddle(n) || ts.isTemplateTail(n)) out.push(norm(n.text));
