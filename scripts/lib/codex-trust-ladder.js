@@ -318,17 +318,20 @@ function summarize(state, owner, recordQualifies, nowMs) {
 /**
  * Files the runner must never land: Codex cannot edit the rules that grade it, nor the inputs they
  * read (BRO-6303): the run-summary format and parser, the summary reader and the lane-health breaches.
+ * BRO-9942: nor the list of automation files it may edit as a held change.
  */
 const PROTECTED_FILES = new Set([
   'scripts/lib/codex-trust-ladder.js', 'scripts/codex-trust-ladder.js',
   'scripts/lib/codex-runner-grading.js', 'scripts/codex-lane-alarm.js', 'scripts/lib/codex-lane-health.js',
+  // BRO-9942: the list of automation files Codex may edit as a held change. A Codex card must not widen its own list.
+  'scripts/lib/codex-automation-hold.js',
 ]);
 function isProtectedPath(name) {
   const n = String(name || '');
   return PROTECTED_FILES.has(n) || n.startsWith('data/audit/codex-trust-ladder');
 }
 // A card that names a protected file: Codex's change to it would be refused at commit, so it never starts.
-const PROTECTED_CARD_RE = /\b(?:codex-trust-ladder|codex-runner-grading|codex-lane-alarm|codex-lane-health)(?:-owner)?\.(?:js|json)\b/i;
+const PROTECTED_CARD_RE = /\b(?:codex-trust-ladder|codex-runner-grading|codex-lane-alarm|codex-lane-health|codex-automation-hold)(?:-owner)?\.(?:js|json)\b/i;
 
 module.exports = {
   isProtectedPath, PROTECTED_CARD_RE, PROTECTED_FILES, ladderAccess, accessLine, ACCESS_TTL_MS,

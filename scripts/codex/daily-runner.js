@@ -101,6 +101,7 @@ const { verifyCommand } = require(path.join(ROOT, 'scripts/lib/linear-drain-park
 const { makeVerifyCmdEvidence } = require(path.join(ROOT, 'scripts/lib/linear-cmd-execution.js'));
 const R = require(path.join(ROOT, 'scripts/lib/codex-runner.js'));
 const UH = require(path.join(ROOT, 'scripts/lib/codex-ui-hold.js'));
+const AH = require(path.join(ROOT, 'scripts/lib/codex-automation-hold.js'));
 const DF = require(path.join(ROOT, 'scripts/lib/codex-data-fixes.js'));
 const TL = require(path.join(ROOT, 'scripts/lib/codex-trust-ladder.js'));
 const PF = require(path.join(ROOT, 'scripts/lib/codex-sandbox-preflight.js'));
@@ -139,6 +140,11 @@ function arg(name, def) {
 }
 // --pr N (BRO-5646): land one Codex cloud pull request instead of working cards (runPr).
 const PR_NUM = Number(arg('pr', 0)) || 0;
+// BRO-9942: the automation files Codex may edit as a held change (the whole card then goes to a Claude worker, nothing
+// lands here). Card mode only: a --pr landing has no card hand-off, so it keeps the full .github/ block. The list comes
+// from this running checkout (ROOT), never from Codex's worktree. Empty list = off, in both lanes.
+const HOLD_FILES = PR_NUM > 0 ? [] : AH.AUTOMATION_HOLD_FILES;
+const AUTOMATION_HOLD_RULE = HOLD_FILES.length ? `\n- One exception to the .github/ rule, as a DRAFT only: you may edit ${HOLD_FILES.map((f) => `\`${f}\``).join(', ')} in place when the card cannot be finished without it (the card itself asks for a change there, or its acceptance check cannot pass without one). The runner does not land a change that touches such a file: it hands your WHOLE change to a Claude worker, who reviews and lands it, so nothing of yours lands from this run. So prefer a route that needs no workflow edit whenever one exists (for a test, the scripts/lib/ route below), and use the exception only when none does. When you use it: finish every other card item as usual; keep the edit small and in place (no new, renamed or deleted workflow files, nothing that mentions secrets or tokens, no new triggers, permissions or \`uses:\` actions: a change like that is refused and the card bounces); and say in your report exactly what you changed in the file and why. A hook may refuse your first two edits to that file and ask for a plan review: that review is the Claude worker's, not yours, so make the edit again. Every other path under .github/ stays off limits: list that item as \`REMAINING:\`.` : '';
 let timeLimits;
 try {
   timeLimits = R.runnerTimeLimits({ lane: String(arg('lane', 'cloud')), pr: PR_NUM, maxMinutes: arg('max-minutes'), hardStopMinutes: arg('hard-stop-minutes') });
@@ -782,8 +788,10 @@ function commitAttempt(card, attempt, message = null) {
   if (R.isSlimTree(WT)) { try { git(['reset', '-q', '--', ...R.SLIM_EXCLUDED_CI_FILES]); } catch { /* nothing staged there */ } }
   const names = R.parseNameList(git(['diff', '--cached', ...R.NAME_LIST_FLAGS]));
   if (!names.length) return { hasDiff: git(['rev-list', '--count', 'origin/main..HEAD']) !== '0', blocked: null };
-  const barred = R.neverLandBlock(names); // all of .github/: workflows, the shared actions they call, dependabot (BRO-9517)
-  if (barred) return { hasDiff: true, blocked: barred };
+  // All of .github/ is barred: workflows, the shared actions they call, dependabot (BRO-9517). BRO-9942: an in-place
+  // edit to a listed file passes here, so Codex's whole change is committed locally and then held (heldChange), never landed.
+  const auto = AH.automationHoldDecision({ names, patch: names.some((n) => n.startsWith('.github/')) ? git(['diff', '--cached', '--no-renames', '--', '.github']) : '', files: HOLD_FILES });
+  if (auto.kind === 'block') return { hasDiff: true, blocked: auto.reason };
   if (names.some((n) => TL.isProtectedPath(n))) return { hasDiff: true, blocked: 'Codex edited the trust ladder (its own grading rules or the inputs they read), which the runner never lands' };
   // A staged symlink could point at the private data the runner links in (land refuses tracked symlinks too).
   if (/^:\d+ 120000 /m.test(git(['diff', '--cached', '--raw']))) return { hasDiff: true, blocked: 'the change adds a symlink, which the runner never lands' };
@@ -955,6 +963,21 @@ function changedNames(base = cardBase) {
 }
 /** BRO-7636: a UI diff is held for the visual-approval route, never landed by the runner. -> { files, note } | null */
 function uiHold(opts = {}) { return R.uiApprovalBlock(changedNames(), opts); }
+/**
+ * A change the runner may not judge or land by itself, read off the whole branch (an earlier attempt's edit still counts).
+ * BRO-9942: an edit to a listed automation file holds the WHOLE card for a Claude worker; no land checks and no review
+ * run here, because that worker reviews it. BRO-7636: a UI diff is held for the visual-approval route. A change that is
+ * both is an automation hold that also carries the UI requirement.
+ * -> { kind: 'automation', files, ui, checkText } | { kind: 'ui', files, note, checkText } | null
+ */
+function heldChange(id) {
+  const names = changedNames();
+  const ui = R.uiApprovalBlock(names, { holdRef: UH.uiHoldRef(id) });
+  const auto = AH.automationHoldDecision({ names, patch: names.some((n) => n.startsWith('.github/')) ? git(['diff', '--no-renames', `${cardBase}...HEAD`, '--', '.github']) : '', files: HOLD_FILES });
+  if (auto.kind === 'hold') return { kind: 'automation', files: auto.files, ui, checkText: `Held for a Claude worker (not a Codex miss): the change edits ${auto.files.join(', ')}, and the Codex runner never lands an automation file.` };
+  // auto.kind 'block' here means a commit made some other way; landPreflight refuses it, as before.
+  return ui ? { kind: 'ui', ...ui, checkText: `Held for visual approval (not a Codex miss): ${ui.note}` } : null;
+}
 const SITE_BUILD_MS = 20 * 60_000; // autonomous-checks.js BUILD_TIMEOUT_MS
 /** The build and the review after it still fit before the hard stop (R.siteBuildFits, BRO-9921). */
 const siteBuildFitsNow = () => R.siteBuildFits({ nowMs: Date.now(), hardEndMs: HARD_END_MS, wrapUpMs: WRAP_UP_MS, siteBuildMs: SITE_BUILD_MS });
@@ -1273,7 +1296,7 @@ async function workCard(pick, stats, inFlight) {
       const v = makeVerifyCmdEvidence({ timeoutMs: 600_000 })(cmd);
       onMain = `\`${cmd}\` on fresh main: ${v.allowed ? 'PASSES already (the card may be fixed; confirm before changing code)' : `does not pass (${v.verdict}): ${String(v.reason).slice(0, 600)}`}`;
     }
-    const tpl = fs.readFileSync(path.join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8').replace('{{DATA_FIX_RULE}}', DF.dataFixesEnabled() && DF.canDispatchWorkflows() ? DATA_FIX_RULE : '');
+    const tpl = fs.readFileSync(path.join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8').replace('{{DATA_FIX_RULE}}', DF.dataFixesEnabled() && DF.canDispatchWorkflows() ? DATA_FIX_RULE : '').replace('{{AUTOMATION_HOLD_RULE}}', AUTOMATION_HOLD_RULE);
     const prompt = (extra) => R.fillPrompt(tpl, { id, title: card.title, body, extra, data: data.lines.join('\n') });
     // A fix-round exec starts only while 15 min of exec plus the review after it still fit the
     // card budget. The land checks and review after the last exec still run, so
@@ -1348,7 +1371,7 @@ async function workCard(pick, stats, inFlight) {
     };
     const failed = (cx) => `Codex exited ${cx.code}: ${tail(R.stripHookNoise(R.redactSecrets(R.codexExitTransient(cx.out) ? cx.out : cx.report, process.env)).trim(), 400)}`;
     let lastHasDiff = null; // the branch holds a Codex commit after the newest attempt (BRO-7133)
-    let uiHeld = null; // BRO-7636: the change touches UI files; held for the visual-approval route, never landed
+    let held = null; // BRO-7636 / BRO-9942: the change touches UI files or a listed automation file; held (heldChange), never landed here
     let buildRetryUsed = false; // the site build failure goes back to Codex once, like the land-check failures
     for (;;) {
       // The first exec gets the full timeout unless the hard stop is near; fix rounds fit the card budget.
@@ -1365,7 +1388,7 @@ async function workCard(pick, stats, inFlight) {
       let c = commitAttempt(card, attempt);
       lastHasDiff = c.hasDiff;
       if (c.blocked) { check = { verdict: 'REJECT', text: `Blocked before review: ${c.blocked}.` }; step = 'bounce'; break; }
-      if (c.hasDiff && (uiHeld = uiHold({ holdRef: UH.uiHoldRef(id) }))) { check = { verdict: 'REJECT', text: `Held for visual approval (not a Codex miss): ${uiHeld.note}` }; step = 'bounce'; break; }
+      if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
       // Land refuses new unit/audit failures half an hour after the push, when the worktree has
       // moved on; catch them here and hand them straight back to Codex in the same attempt.
       if (c.hasDiff && !fitsBeforeHardStop(landChecksMs + REVIEW_RESERVE_MS)) { outOfTime = 'the land checks and the review'; break; }
@@ -1379,7 +1402,7 @@ async function workCard(pick, stats, inFlight) {
         report = `${report}\n\n--- after fixing the land-check failures ---\n${fx.report}`;
         c = commitAttempt(card, attempt);
         if (c.blocked) { check = { verdict: 'REJECT', text: `Blocked before review: ${c.blocked}.` }; step = 'bounce'; break; }
-        if (c.hasDiff && (uiHeld = uiHold({ holdRef: UH.uiHoldRef(id) }))) { check = { verdict: 'REJECT', text: `Held for visual approval (not a Codex miss): ${uiHeld.note}` }; step = 'bounce'; break; }
+        if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
         keepLock(MAX_STAMP_GAP_MS, 'land-checks');
         try { landFails = throwIfDisk(newLandFailures(), 'the land checks'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
       }
@@ -1398,7 +1421,7 @@ async function workCard(pick, stats, inFlight) {
           report = `${report}\n\n--- after fixing the site build ---\n${fx.report}`;
           c = commitAttempt(card, attempt);
           if (c.blocked) { check = { verdict: 'REJECT', text: `Blocked before review: ${c.blocked}.` }; step = 'bounce'; break; }
-          if (c.hasDiff && (uiHeld = uiHold({ holdRef: UH.uiHoldRef(id) }))) { check = { verdict: 'REJECT', text: `Held for visual approval (not a Codex miss): ${uiHeld.note}` }; step = 'bounce'; break; }
+          if (c.hasDiff && (held = heldChange(id))) { check = { verdict: 'REJECT', text: held.checkText }; step = 'bounce'; break; }
           keepLock(MAX_STAMP_GAP_MS, 'land-checks');
           // The fix changed the branch: the land checks and the build both run again before the review.
           try { landFails = throwIfDisk(newLandFailures(), 'the land checks'); } catch (e) { if (e instanceof LandWaitTimeout) { outOfTime = 'the land checks'; break; } throw e; }
@@ -1483,7 +1506,7 @@ async function workCard(pick, stats, inFlight) {
       return 'done';
     }
     // An environment block is not Codex's miss, so it does not feed the REJECT streak.
-    stats.rejectStreak = uiHeld ? stats.rejectStreak : check.verdict === 'REJECT' && !envBlocked ? stats.rejectStreak + 1 : 0; // a UI hold is no verdict on Codex's work
+    stats.rejectStreak = held ? stats.rejectStreak : check.verdict === 'REJECT' && !envBlocked ? stats.rejectStreak + 1 : 0; // a hold (UI, automation) is no verdict on Codex's work
     let summary = `### Codex report\n${fence(tail(report, 2500))}\n\n### Independent check (${check.verdict})\n${fence(tail(check.text, 2000))}`;
     const lookupLine = LK.transcriptSummaryLine(lookupTranscripts[id] || ''); // BRO-9566: every live look-up is named on the card
     if (lookupLine) summary += `\n\n${lookupLine}`;
@@ -1552,21 +1575,37 @@ async function workCard(pick, stats, inFlight) {
       if (r.code === 5) { refusedClose = true; refusalOut = r.out || ''; }
       if (r.code === 5) summary += `\n\n### Not fixed after all\nThe reviewer judged it already fixed, but the card's own check still fails on main (the Done gate refused to close it):\n${fence(tail(R.redactSecrets(r.out || '', process.env), 800))}`;
     }
+    const uiHeld = held && held.kind === 'ui' ? held : null;
     stats.bounced.push(id);
     let uiHeldRef = null;
-    if (uiHeld && OPTS.land) {
+    // Never a ref for a branch that touches .github/ (BRO-9942): a pushed workflow edit can run as edited.
+    if (uiHeld && OPTS.land && !R.neverLandBlock(changedNames())) {
       // The commit is kept on an inert ref (not land/, not visual-hold/: neither workflow set may fire) so the Claude worker can fetch it.
       const hold = UH.uiHoldRef(id);
       try { git(['push', '--no-verify', '--force', 'origin', `HEAD:refs/heads/${hold}`]); uiHeldRef = hold; } catch (e) { log(`${id}: UI hold ref not pushed (${e.message.split('\n')[0]})`); }
     }
-    const why = uiHeld ? `${uiHeld.note}${uiHeldRef ? `\n\nCodex's commit is on the ref ${uiHeldRef} (git fetch origin ${uiHeldRef}).` : ' Codex\'s commit was not pushed anywhere; redo the change or ask Codex to redo it.'}`
+    // BRO-9942: a held automation change travels on the card as text (gzip, base64), never as a push.
+    let autoHold = null;
+    if (held && held.kind === 'automation') {
+      let base = 'unknown';
+      try { base = git(['rev-parse', cardBase]); } catch { /* the note says unknown */ }
+      const carried = AH.heldPatchBlock(R.carryPatch(WT, cardBase), process.env);
+      autoHold = {
+        line: AH.automationHoldLine({ files: held.files, base, ui: !!held.ui }),
+        block: carried.block,
+        why: `Codex's change edits ${held.files.join(', ')} (an automation file). The Codex runner never lands automation files, so the whole card is held and nothing from this change has landed. ${AH.automationHoldInstructions({ card: id, files: held.files, base, ui: !!held.ui, hasPatch: !carried.reason })}${carried.reason ? ` (The draft is not attached: ${carried.reason}.)` : ''}`,
+      };
+      log(`${id}: automation hold on ${held.files.join(', ')} (${carried.reason ? `draft not carried: ${carried.reason}` : 'draft carried on the card'})`);
+    }
+    const why = autoHold ? autoHold.why
+      : uiHeld ? `${uiHeld.note}${uiHeldRef ? `\n\nCodex's commit is on the ref ${uiHeldRef} (git fetch origin ${uiHeldRef}).` : ' Codex\'s commit was not pushed anywhere; redo the change or ask Codex to redo it.'}`
       : landBlocked ? R.LAND_BLOCKED_WHY
       : remaining.length ? `Nothing needed landing, but these card items are still open:\n${remaining.map((x) => `- ${x}`).join('\n')}`
       : `${attempt} Codex attempt(s) did not pass the checks, so nothing was pushed.`;
     // BRO-6144: name why, so a card that needs the owner, the Mac, a credential or files Codex may not
     // edit (or is already fixed) is not offered to Codex again when a timer runs out. After the heading line.
     const blockedText = /^Blocked before review: /.test(check.text || '') ? check.text : null;
-    const bounceClassRaw = R.bounceClassFor({ refusedClose, refusalOut, uiApproval: !!uiHeld, envBlocked, blocked: blockedText || (landBlocked ? check.text : null), remaining: [...remaining, ...R.parseRemaining(check.text)], report });
+    const bounceClassRaw = R.bounceClassFor({ refusedClose, refusalOut, held: held ? held.kind : null, envBlocked, blocked: blockedText || (landBlocked ? check.text : null), remaining: [...remaining, ...R.parseRemaining(check.text)], report });
     const bounceClass = rejectOutOfTime ? R.outOfTimeBounceClass({ ...rejectOutOfTime, raw: bounceClassRaw }) : bounceClassRaw;
     log(`${id}: bounce class ${bounceClass}`);
     // BRO-7133: Codex changed nothing (a later date, another repo, the owner's Mac, missing telemetry): another
@@ -1584,7 +1623,12 @@ async function workCard(pick, stats, inFlight) {
       log(`${id}: could not park (exit ${parked.code}); bouncing to Todo`);
     }
     // BRO-7639: a pushed hold ref gets a parseable CODEX-UI-HOLD line (cloud-worker-pick.js prints it as pick.uiHold).
-    handedBack = (await moveCard(id, 'Todo', R.bounceTodoNote({ bounceClass, holdRef: uiHeldRef, why, summary }))).code === 0;
+    // BRO-9942: an automation hold gets its own parseable line (pick.automationHold) and carries the change below the findings.
+    const todoNote = R.bounceTodoNote({ bounceClass, holdRef: uiHeldRef, handoffLine: autoHold && autoHold.line, appendix: autoHold ? autoHold.block : [], why, summary });
+    let moved = await moveCard(id, 'Todo', todoNote);
+    // A held automation change exists only in this note (no ref, no landing): a Linear blip must not lose it.
+    for (let i = 0; autoHold && moved.code !== 0 && i < 2; i += 1) { await sleep(20_000); moved = await moveCard(id, 'Todo', todoNote); }
+    handedBack = moved.code === 0;
     disposed = true;
     return 'done';
   } catch (e) {
@@ -2261,7 +2305,7 @@ async function runPr(n) {
 
 module.exports = { newLandFailures, landPreflight, provideData, takeLock, refreshLock, readLock, releaseLock, weeklyPct, recoverOrphans, pruneClaudeWorktrees };
 // BRO-7636: the pieces a live backtest drives against real trees (tests/live/codex-parity-live.mjs).
-module.exports.live = { SB, buildIn, siteBuildFailure, uiHold, changedNames, prepareBase, addWorktree, linkNodeModules, applyTreeMode, cleanTree, WT, BASE_WT, git, setCardBase: (b) => { cardBase = b; } };
+module.exports.live = { SB, buildIn, siteBuildFailure, uiHold, heldChange, commitAttempt, HOLD_FILES, AUTOMATION_HOLD_RULE, changedNames, prepareBase, addWorktree, linkNodeModules, applyTreeMode, cleanTree, WT, BASE_WT, git, setCardBase: (b) => { cardBase = b; } };
 if (require.main === module) {
   main().catch(async (e) => {
     log(`runner failed: ${e && e.stack ? e.stack : e}`);

@@ -404,6 +404,10 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
   const { model, reason: modelReason } = modelOf(pick);
   // BRO-7639: Codex's change was held for visual approval; start from its ref (docs/cloud-routines/board-workers.md step 2.1).
   const uiHold = require('./lib/codex-ui-hold.js').uiHoldFromComments(pick.comments && pick.comments.nodes);
+  // BRO-9942: Codex drafted the whole change, an automation file included, and nothing landed. The draft itself stays
+  // on the card (read it with scripts/codex/held-automation-patch.js); the pick carries only what to do with it.
+  const held = require('./lib/codex-automation-hold.js').automationHoldFromComments(pick.comments && pick.comments.nodes, { nowMs, card: pick.identifier });
+  const automationHold = held && { files: held.files, base: held.base, ui: held.ui, heldAt: held.heldAt, stale: held.stale, hasPatch: !!held.patch, instructions: held.instructions };
   return {
     identifier: pick.identifier,
     title: pick.title,
@@ -417,6 +421,7 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
     // START-NOW is not applied to the P2/P3 tiers (the lib's skipReason), so never report it there.
     startNow: tier === require('./lib/cloud-worker-pick.js').TIER_P0P1 && isStartNow(pick, nowMs),
     ...(uiHold && { uiHold }),
+    ...(automationHold && { automationHold }),
     // BRO-8796: an iPhone-app card is fixed in the app repo, not a Broadwayscore worktree.
     ...(require('./lib/cloud-worker-pick.js').IOS_APP_CARD_RE.test(String(pick.title || '')) && {
       appRepo: { repo: 'thomaspryor/BroadwayScorecard-app', instructions: APP_REPO_INSTRUCTIONS(pick.identifier) },

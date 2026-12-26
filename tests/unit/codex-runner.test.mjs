@@ -1543,8 +1543,10 @@ test('neverLandBlock: the runner lands nothing under .github/ (workflows, shared
   for (const names of [[], null, ['scripts/lib/codex-runner.js', 'src/app/page.tsx'], ['docs/.github/x.md'], ['scripts/github/actions.js'], ['.githubx/workflows/a.yml']]) assert.equal(r.neverLandBlock(names), null, JSON.stringify(names));
   // The runner uses the helper, not its own prefix test, and the prompts tell Codex and its reviewer the same rule.
   const runner = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
-  assert.match(runner, /const barred = R\.neverLandBlock\(names\);/);
-  assert.match(runner, /if \(barred\) return \{ hasDiff: true, blocked: barred \};/);
+  // BRO-9942: commitAttempt asks the automation-hold validator, which keeps neverLandBlock's answer for every path off its list
+  // (tests/unit/codex-automation-hold.test.mjs pins the list, the wording and the off switch).
+  assert.match(runner, /const auto = AH\.automationHoldDecision\(\{ names, patch: [^\n]*files: HOLD_FILES \}\);\n  if \(auto\.kind === 'block'\) return \{ hasDiff: true, blocked: auto\.reason \};/);
+  assert.equal(require('../../scripts/lib/codex-automation-hold.js').automationHoldDecision({ names: ['scripts/a.js', '.github/actions/x/action.yml'] }).reason, r.neverLandBlock(['.github/actions/x/action.yml']));
   assert.doesNotMatch(runner, /startsWith\('\.github\/workflows\/'\)/);
   assert.match(readFileSync(join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8'), /edit anything under \.github\//);
   assert.match(readFileSync(join(ROOT, 'scripts/codex/check-prompt.md'), 'utf8'), /anything under \.github\//);
