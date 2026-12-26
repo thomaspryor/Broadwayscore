@@ -7,9 +7,13 @@
  * Both rules are right about noise and wrong about a later extension: Galileo was stored as
  * closing January 10, extended to January 24 six days later, and nothing could move the date.
  *
- * What moves such a date, and only LATER, is two locks:
- *  1. Text rules propose a date: two different publishers whose headline says this show extended,
- *     published after the stored date was last checked, naming the same new end date.
+ * An announced early closing is the same problem the other way (BRO-9963): nothing in the
+ * pipeline may wait for a person to type it in.
+ *
+ * What moves such a date is two locks:
+ *  1. Text rules propose a date: two different publishers whose headline says this show extended (a
+ *     later date) or is closing (an earlier one), published after the stored date was last checked,
+ *     naming the same new end date.
  *  2. Claude, OpenAI and Gemini read the same stories and must name that date themselves. They are
  *     not told it. Every answer has to match and at least two have to answer; "no date for this
  *     production" (a performer's stint, a tour, a ticket offer) vetoes.
@@ -19,7 +23,7 @@
 const { isAnnouncedClose, isCastRunQuote, publisherOf, storedCloseAsOf } = require('./closing-audit-triage');
 const { isCredibleUrl, publishedDateOf, CREDIBLE_HOSTS, WEST_END_CREDIBLE_HOSTS } = require('./closing-date-discovery');
 const { isBroadwayCategory } = require('./venue-classification');
-const { extendPinnedClosingDate } = require('./closing-date-guard');
+const { extendPinnedClosingDate, shortenPinnedClosingDate } = require('./closing-date-guard');
 
 const HOSTS = [...new Set([...CREDIBLE_HOSTS, ...WEST_END_CREDIBLE_HOSTS, 'people.com', 'nytimes.com', 'hollywoodreporter.com', 'ticketnews.com', 'londonboxoffice.co.uk', 'westendtheatre.com', 'broadwaydirect.com', 'shubert.nyc', 'omdkc.com'])];
 const NEW_YORK_SITES = ['playbill.com', 'broadwayworld.com', 'theatermania.com', 'broadwaynews.com', 'broadway.com', 'newyorktheatreguide.com', 'deadline.com'];
@@ -45,10 +49,10 @@ const MIN_REMAINING_MS = 90000;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const MON = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
 const DAY = '(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)';
-const LEAD = '\\b(?:through(?: to)?|thru|until|till|to|final performance (?:will be )?on|closing date (?:of|is)|clos(?:e|es|ing)(?: on)?)\\s+(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\\s+)?(?:the )?';
+const LEAD = '\\b(?:through(?: to)?|thru|until|till|to|(?:final|last) (?:\\w+ )?(?:performance|show|bow)(?: (?:will be|is|at (?:the )?[^.,;]{2,40}?))?(?: on)?|closing date (?:of|is)|(?:clos(?:e|es|ing)|shutter(?:s|ing)?|ends?|conclud(?:e|es|ing))(?: (?:its|the|their) (?:\\w+ ){0,2}run)?(?: at (?:the )?[^.,;]{2,40}?)?(?: on)?)\\s+(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\\s+)?(?:the )?';
 const END_RE = new RegExp(`${LEAD}(?:${MON}\\s+${DAY}|${DAY}\\s+(?:of )?${MON})(?:,?\\s+(20\\d\\d))?`, 'gi');
 const EXTENDS = /\bextend(?:s|ed|ing)?\b|\bextensions?\b/i;
-const ENDS = /\bclos(?:e|es|ing)\b|\bend(?:s|ing)?\b|\bfinal\b|\bcancel|\bshorten|\bcuts?\b|\bearly\b/i;
+const ENDS = /\bclos(?:e|es|ing)\b|\bend(?:s|ing)?\b|\bfinal\b|\bcancel|\bshorten|\bcuts?\b|\bearly\b|\bshutter/i;
 // "West End" is a place, not an ending.
 const saysEnding = t => ENDS.test(String(t || '').replace(/west[\s-]end/gi, ' '));
 const REVERSAL = /\bearly\b|\bcancel|\bshorten|\bscrap/i;
@@ -90,8 +94,8 @@ function headlineIsAboutRun(headline, title, verb) {
   return !/^(?:s )?(?:star|stars|cast|actor|actress|lead|leads|cast member|tour|national tour|album|film|movie)\b/.test(after);
 }
 
-/** Run-end dates later than `after` that the article's own sentences give, cast stints and other cities left out. */
-function laterRunEnds(text, { after, publishedAt, london }) {
+/** Run-end dates later than `after` (and earlier than `before`, when given) that the article's own sentences give, cast stints and other cities left out. */
+function laterRunEnds(text, { after, before = null, publishedAt, london }) {
   const elsewhere = london ? /\bbroadway\b|\bnew york\b|\btour\b/i : /\bwest end\b|\blondon\b|\btour\b/i;
   const out = new Set();
   // "Jan. 24" must not end a sentence.
@@ -111,7 +115,7 @@ function laterRunEnds(text, { after, publishedAt, london }) {
       const date = `${year}-${md}`;
       const t = new Date(`${date}T00:00:00Z`);
       if (Number.isNaN(t.getTime()) || t.toISOString().slice(0, 10) !== date) continue;
-      if (date > after && date <= addDays(after, MAX_EXTENSION_DAYS)) out.add(date);
+      if (date > after && (before ? date < before : date <= addDays(after, MAX_EXTENSION_DAYS))) out.add(date);
     }
   }
   return [...out];
@@ -125,13 +129,13 @@ function namesVenue(text, venue) {
 }
 
 /**
- * Pure: the date the text rules propose (lock 1).
+ * Pure: the date the text rules propose (lock 1). Later: an extension. Earlier: an announced early close.
  * @param {object} show    shows.json entry
  * @param {{url: string, html: string}[]} pages
  * @param {{todayStr: string, hiddenRows?: {title: string, snippet: string, displayed_link: string}[]}} opts
  *   hiddenRows: search results whose link Google hid. Title and snippet can second a story we
  *   read in full (the search is limited to days after the stored date), never stand on their own.
- * @returns {{apply: boolean, reason: string, date?: string, announcedAt?: string, sources?: string[]}}
+ * @returns {{apply: boolean, reason: string, kind?: 'extension'|'early-close', date?: string, announcedAt?: string, sources?: string[]}}
  */
 function decidePinnedExtension(show, pages, { todayStr, hiddenRows = [] }) {
   const no = reason => ({ apply: false, reason });
@@ -151,13 +155,17 @@ function decidePinnedExtension(show, pages, { todayStr, hiddenRows = [] }) {
     if (!isExt && !(saysEnding(headline) && headlineIsAboutRun(headline, title, ENDS))) continue;
     const text = textOf(p.html);
     const dates = laterRunEnds(text, { after: stored, publishedAt, london });
-    (isExt && !REVERSAL.test(headline) ? extensions : endings).push({ headline, url: p.url, publisher: publisherOf(p.url), publishedAt, dates, namesTheatre: namesVenue(text, show.venue) });
+    // An end before the stored one, no older than the story itself: one already past can still be news to us.
+    const earlier = laterRunEnds(text, { after: addDays(publishedAt, -1), before: stored, publishedAt, london });
+    (isExt && !REVERSAL.test(headline) ? extensions : endings).push({ headline, url: p.url, publisher: publisherOf(p.url), publishedAt, dates, earlier, namesTheatre: namesVenue(text, show.venue) });
   }
-  const seconds = extensions.length ? hiddenRows.map(r => {
+  const seconds = extensions.length || endings.length ? hiddenRows.map(r => {
     const url = String(r.displayed_link || '').split(/[\s\u203a]/)[0];
     if (!/\w\.\w/.test(url) || CHATTER.test(url) || !headlineIsAboutRun(decode(r.title), show.title || show.name, new RegExp(`${EXTENDS.source}|${ENDS.source}`, 'i'))) return null;
-    return { url, publisher: publisherOf(/^https?:/i.test(url) ? url : `https://${url}`), dates: laterRunEnds(decode(r.snippet), { after: stored, publishedAt: todayStr, london }) };
+    return { url, publisher: publisherOf(/^https?:/i.test(url) ? url : `https://${url}`), dates: laterRunEnds(decode(r.snippet), { after: stored, publishedAt: todayStr, london }), earlier: laterRunEnds(decode(r.snippet), { after: addDays(asOf, -1), before: stored, publishedAt: asOf, london }) };
   }).filter(x => x && x.publisher) : [];
+  const early = decideEarlyClose({ extensions, endings, seconds });
+  if (early.apply) return early;
   const votes = new Map();
   // "Sets closing date: June 13" seconds a story that calls it an extension; alone it proves nothing.
   const called = new Set(extensions.flatMap(e => e.dates));
@@ -165,7 +173,7 @@ function decidePinnedExtension(show, pages, { todayStr, hiddenRows = [] }) {
   // One of them has to name our theatre: the same title can be running somewhere else.
   const publishers = (date, es) => new Set([...es, ...seconds.filter(x => x.dates.includes(date))].map(e => e.publisher));
   const agreed = [...votes].filter(([d, es]) => publishers(d, es).size >= MIN_PUBLISHERS && es.some(e => e.namesTheatre));
-  if (!agreed.length) return no(extensions.length ? 'not-two-publishers-on-one-date' : 'no-newer-extension-story');
+  if (!agreed.length) return no(early.reason || (extensions.length ? 'not-two-publishers-on-one-date' : 'no-newer-extension-story'));
   if (agreed.length > 1) return no('stories-give-several-dates');
   const [date, sources] = agreed[0];
   const announcedAt = sources.map(s => s.publishedAt).sort()[0];
@@ -174,7 +182,30 @@ function decidePinnedExtension(show, pages, { todayStr, hiddenRows = [] }) {
   const newest = sources.map(s => s.publishedAt).sort().pop();
   if ([...endings, ...extensions].some(e => e.publishedAt > newest && !e.dates.includes(date))) return no('newer-story-gives-another-date');
   const seconded = seconds.filter(x => x.dates.includes(date) && !sources.some(e => e.publisher === x.publisher)).map(x => x.url);
-  return { apply: true, reason: 'two-publishers-announce-extension', date, announcedAt, sources: [...sources.map(s => s.url), ...new Set(seconded)] };
+  return { apply: true, kind: 'extension', reason: 'two-publishers-announce-extension', date, announcedAt, sources: [...sources.map(s => s.url), ...new Set(seconded)] };
+}
+
+/**
+ * Lock 1 for an early close: two publishers with a closing headline name the same date before ours.
+ * A story that says nothing about dates does not stop it (there are many once a show posts notice),
+ * a newer extension or a newer closing story with some other date does.
+ */
+function decideEarlyClose({ extensions, endings, seconds }) {
+  const by = new Map();
+  for (const e of endings) for (const d of e.earlier) by.set(d, [...(by.get(d) || []), e]);
+  if (!by.size) return { apply: false, reason: null };
+  const no = reason => ({ apply: false, reason });
+  const publishers = (date, es) => new Set([...es, ...seconds.filter(x => x.earlier.includes(date))].map(e => e.publisher));
+  const agreed = [...by].filter(([d, es]) => publishers(d, es).size >= MIN_PUBLISHERS && es.some(e => e.namesTheatre));
+  if (!agreed.length) return no('early-close-not-two-publishers-on-one-date');
+  if (agreed.length > 1) return no('stories-give-several-dates');
+  const [date, sources] = agreed[0];
+  const days = sources.map(s => s.publishedAt).sort();
+  const newest = days[days.length - 1];
+  if (extensions.some(e => e.publishedAt >= newest)) return no('newer-story-gives-another-date');
+  if (endings.some(e => e.publishedAt > newest && [...e.dates, ...e.earlier].some(d => d !== date))) return no('newer-story-gives-another-date');
+  const seconded = seconds.filter(x => x.earlier.includes(date) && !sources.some(e => e.publisher === x.publisher)).map(x => x.url);
+  return { apply: true, kind: 'early-close', reason: 'two-publishers-announce-early-close', date, announcedAt: days[0], sources: [...sources.map(s => s.url), ...new Set(seconded)] };
 }
 
 /** The article from its headline on, short enough for a prompt. */
@@ -267,12 +298,13 @@ async function settlePinnedExtensions(shows, { todayStr, dryRun = false, log = c
     const dateRange = { dateMin: new Date(`${from}T00:00:00Z`), dateMax: new Date(`${addDays(todayStr, 1)}T00:00:00Z`) };
     const sites = (LONDON.has(show.category) ? LONDON_SITES : NEW_YORK_SITES).map(h => `site:${h}`).join(' OR ');
     // The second search also looks for closing news, so an early close announced since is seen before anything is written.
-    const queries = [`"${title}" (extends OR extension OR extended) (${sites})`, `"${title}" ${place} (extension OR closing OR "final performance")`];
+    const queries = [`"${title}" (extends OR extension OR extended) (${sites})`, `"${title}" ${place} (extension OR closing OR "to close" OR "closing early" OR "final performance")`];
     const pages = [];
     const urls = [];
     const hiddenRows = [];
     const rows = [];
     let gap = null; // evidence we know we did not see
+    let unreadExtension = null; // the same, for an early close: a story that might undo it
     for (const query of queries) {
       let results = null;
       try {
@@ -291,20 +323,28 @@ async function settlePinnedExtensions(shows, { todayStr, dryRun = false, log = c
       for (const row of fresh) {
         const { url } = row;
         const closingNews = saysEnding(about(row));
+        const undoes = EXTENDS.test(about(row)) && !REVERSAL.test(about(row));
         if (!canStart(MIN_REMAINING_MS / 2)) { gap = 'out of time'; break; }
         urls.push(url);
         try {
           const page = await within(READ_TIMEOUT_MS, fetchPage(url, { source: 'pinned-closing-extension' }));
           if (page && page.content) pages.push({ url, html: page.content });
-          else if (closingNews) gap = `could not read ${url}`;
+          else {
+            if (closingNews) gap = `could not read ${url}`;
+            if (undoes) unreadExtension = `could not read ${url}`;
+          }
         } catch (e) {
           if (closingNews) gap = `could not read ${url}`;
+          if (undoes) unreadExtension = `could not read ${url}`;
           log(`  [pinned-extension] ${show.id}: ${url} failed: ${e.message.slice(0, 80)}`);
         }
       }
       if (gap === 'out of time') break;
     }
     const d = decidePinnedExtension(show, pages, { todayStr, hiddenRows });
+    // An unread closing story cannot undo an early close two others agree on; an unread extension could.
+    if (d.kind === 'early-close' && /^could not read/.test(gap || '')) gap = null;
+    if (d.kind === 'early-close' && !gap) gap = unreadExtension;
     // A gap matters only when there is a date to write, or when nothing could be searched at all.
     if (gap && (d.apply || gap === 'search did not answer')) { report.failed.push({ id: show.id, reason: gap }); continue; }
     if (d.apply && voters.length < 2) { report.failed.push({ id: show.id, reason: `${d.date} proposed, but fewer than two models are available to confirm it` }); continue; }
@@ -316,9 +356,10 @@ async function settlePinnedExtensions(shows, { todayStr, dryRun = false, log = c
       report.unchanged.push({ id: show.id, stored: show.closingDate, reason: `models did not confirm ${d.date} (${said})`, pages: urls });
       continue;
     }
-    const row = { id: show.id, from: show.closingDate, to: d.date, sources: d.sources, votes: said };
+    const row = { id: show.id, kind: d.kind, from: show.closingDate, to: d.date, sources: d.sources, votes: said };
     // "closing date" keeps an unpinned announced close protected (isAnnouncedClose) after the move.
-    if (!dryRun) extendPinnedClosingDate(show, d.date, `new closing date, extension announced ${d.announcedAt} (${d.sources.slice(0, 3).join(' ; ')})`, { todayStr, announcedAt: d.announcedAt, log });
+    if (!dryRun && d.kind === 'early-close') shortenPinnedClosingDate(show, d.date, `new closing date, early close announced ${d.announcedAt} (${d.sources.slice(0, 3).join(' ; ')})`, { todayStr, log });
+    else if (!dryRun) extendPinnedClosingDate(show, d.date, `new closing date, extension announced ${d.announcedAt} (${d.sources.slice(0, 3).join(' ; ')})`, { todayStr, announcedAt: d.announcedAt, log });
     report.moved.push(row);
   }
   return report;

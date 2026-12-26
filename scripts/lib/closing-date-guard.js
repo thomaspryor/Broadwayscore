@@ -108,8 +108,19 @@ function extendPinnedClosingDate(show, newDate, source, opts = {}) {
   return writeClosingDate(show, newDate, source, { force: true, todayStr: opts.todayStr, log: opts.log });
 }
 
+/**
+ * Move a hand-set (pinned) date EARLIER once an early close is confirmed (pinned-closing-extension.js).
+ * Not an extension, so none is recorded; a later or equal date is refused.
+ */
+function shortenPinnedClosingDate(show, newDate, source, opts = {}) {
+  if (!show || !ISO_DATE.test(newDate || '') || !show.closingDate || newDate >= show.closingDate) return false;
+  if (show.openingDate && newDate < show.openingDate) return false;
+  return writeClosingDate(show, newDate, source, { force: true, todayStr: opts.todayStr, log: opts.log });
+}
+
 module.exports = {
   extendPinnedClosingDate,
+  shortenPinnedClosingDate,
   canWriteClosingDate,
   writeClosingDate,
   recordClosingExtension,

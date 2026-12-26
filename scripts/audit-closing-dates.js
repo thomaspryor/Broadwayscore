@@ -373,7 +373,7 @@ async function main() {
   });
 
   // BRO-9936: hand-set and announced closes, every market. The audit below may not move
-  // those, so an extension announced since is looked for in the press first. Saved at once:
+  // those, so an extension or early close announced since is looked for in the press first. Saved at once:
   // a job timeout further down must not lose it.
   // Its failure must never stop the audit below.
   const pinned = await settlePinnedExtensions(
@@ -381,10 +381,10 @@ async function main() {
     { todayStr: TODAY, dryRun: DRY_RUN },
     timeBudget,
   ).catch(e => ({ voters: [], checked: 0, moved: [], unchanged: [], failed: [{ id: 'all', reason: String(e.message).slice(0, 200) }], deferred: 0 }));
-  console.log(`Hand-set closing dates (models: ${pinned.voters.join(', ') || 'none'}): ${pinned.checked} checked, ${pinned.moved.length} extended, ${pinned.failed.length} could not be checked, ${pinned.deferred} deferred`);
-  for (const m of pinned.moved) console.log(`  PINNED-EXT ${m.id}: ${m.from} → ${m.to} [${m.votes}] (${m.sources.join(', ')})`);
+  console.log(`Hand-set closing dates (models: ${pinned.voters.join(', ') || 'none'}): ${pinned.checked} checked, ${pinned.moved.length} moved, ${pinned.failed.length} could not be checked, ${pinned.deferred} deferred`);
+  for (const m of pinned.moved) console.log(`  PINNED-MOVE ${m.id} (${m.kind}): ${m.from} → ${m.to} [${m.votes}] (${m.sources.join(', ')})`);
   for (const u of pinned.unchanged) console.log(`  pinned ${u.id}: stays ${u.stored} [${u.reason}]`);
-  for (const f of pinned.failed) console.log(`::warning::hand-set closing date not checked for an extension: ${f.id} (${f.reason})`);
+  for (const f of pinned.failed) console.log(`::warning::hand-set closing date not checked for a change: ${f.id} (${f.reason})`);
   if (pinned.moved.length && !DRY_RUN) saveShows(data);
 
   console.log(`Auditing ${candidates.length} open Broadway shows...`);
