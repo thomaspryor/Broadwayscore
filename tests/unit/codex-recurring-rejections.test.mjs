@@ -165,21 +165,33 @@ test('the adapter can be reached through a runner-shaped path, so a test can cov
 // The adapter does nothing for these events in the runner profile, so a test that starts it from
 // its own checkout for one of them passes everywhere except inside the runner's worktree, where
 // the runner's land checks run. Such a test must reach the adapter through shaped paths instead.
-test('no unit test starts the hook adapter from its own checkout for a session event', () => {
+// This pin reads literals only: an event passed in a variable is not seen here, and the lane
+// alarm above (one check turning back several cards) is what catches that within a day.
+test('no test starts the hook adapter for a session event except through a shaped path', () => {
   const adapterSrc = readFileSync(join(ROOT, 'scripts/codex/hook-adapter.js'), 'utf8');
   const toolEvents = /const TOOL_EVENTS = new Set\(\[([^\]]+)\]\)/.exec(adapterSrc);
   assert.ok(toolEvents, 'hook-adapter.js still names its TOOL_EVENTS');
   const tool = new Set(toolEvents[1].split(',').map((x) => x.trim().replace(/['"]/g, '')));
   assert.ok(tool.has('PreToolUse') && !tool.has('UserPromptSubmit'));
+  const offendersIn = (src) => {
+    const out = [];
+    if (!src.includes('hook-adapter.js')) return out;
+    for (const m of src.matchAll(/['"]--event['"]\s*,\s*['"](\w+)['"]/g)) {
+      // Shaped starts pass --preserve-symlinks-main just before the adapter path.
+      if (!tool.has(m[1]) && !src.slice(Math.max(0, m.index - 300), m.index).includes('--preserve-symlinks-main')) out.push(m[1]);
+    }
+    return out;
+  };
+  // The pin itself: the old form is caught whether the path is inline or held in a variable.
+  assert.deepEqual(offendersIn("spawnSync(process.execPath, [join(ROOT, 'scripts/codex/hook-adapter.js'), '--event', 'UserPromptSubmit'], {})"), ['UserPromptSubmit']);
+  assert.deepEqual(offendersIn("const a = join(ROOT, 'scripts/codex/hook-adapter.js');\nspawnSync('node', [a, '--event', 'Stop'])"), ['Stop']);
+  assert.deepEqual(offendersIn("spawnSync('node', [join(ROOT, 'scripts/codex/hook-adapter.js'), '--event', 'PreToolUse'])"), []);
+  assert.deepEqual(offendersIn("spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', join(root, 'scripts/codex/hook-adapter.js'), '--event', 'UserPromptSubmit'])"), []);
   const offenders = [];
-  for (const dir of ['tests/unit', 'scripts/lib']) {
+  for (const dir of ['tests/unit', 'tests/live', 'scripts/lib', 'scripts/tests', 'scripts']) {
     for (const f of readdirSync(join(ROOT, dir))) {
-      if (!/\.test\.[cm]?[jt]s$/.test(f)) continue;
-      const src = readFileSync(join(ROOT, dir, f), 'utf8');
-      // join(ROOT, 'scripts/codex/hook-adapter.js'), '--event', '<Literal>'
-      for (const m of src.matchAll(/join\(\s*ROOT\s*,\s*['"]scripts\/codex\/hook-adapter\.js['"]\s*\)\s*,\s*['"]--event['"]\s*,\s*['"](\w+)['"]/g)) {
-        if (!tool.has(m[1])) offenders.push(`${dir}/${f}: ${m[1]}`);
-      }
+      if (!/\.test\.[cm]?[jt]sx?$/.test(f) || `${dir}/${f}` === 'tests/unit/codex-recurring-rejections.test.mjs') continue;
+      for (const ev of offendersIn(readFileSync(join(ROOT, dir, f), 'utf8'))) offenders.push(`${dir}/${f}: ${ev}`);
     }
   }
   assert.deepEqual(offenders, [], 'start the adapter through a shaped path (see codex-parity.test.mjs "a Codex prompt does not go to...")');

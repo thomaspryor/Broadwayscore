@@ -619,7 +619,8 @@ function handBackFindings({ report, verdict, checkText }) {
 function landFailureLine(f) {
   return `- ${f.file}::${f.name}${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`;
 }
-const LAND_FAILURE_LINE_RE = /^- ([A-Za-z0-9_.\/-]+)::(.+?)(?: \[[A-Za-z]+\])?\s*$/;
+// The file part is any run without spaces (a route test can sit under a [slug] folder).
+const LAND_FAILURE_LINE_RE = /^- (\S+?)::(.+?)(?: \[[A-Za-z]+\])?\s*$/;
 /**
  * -> the checks a runner hand-back note names as new failures ("<file>::<name>", no "[kind]" tag),
  * in order, each once. Read only from the note's "### Independent check (...)" block, so a
