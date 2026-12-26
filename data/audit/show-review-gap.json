@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-26T00:26:11.778Z",
+  "generatedAt": "2026-12-26T01:43:13.752Z",
   "windowDays": 1095,
-  "targets": 1,
-  "auditedThisRun": 1,
-  "carriedForward": 3320,
+  "targets": 22,
+  "auditedThisRun": 22,
+  "carriedForward": 3299,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 723,
-    "missingCurrentRun": 1876,
+    "withGap": 722,
+    "missingCurrentRun": 1875,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 898,
+    "totalFlaggedMisses": 897,
     "totalRecoverable": 43,
     "totalRecovered": 197,
     "humanExcluded": 61,
     "automatedExcluded": 935,
-    "automatedExcludedListed": 735,
-    "priorProductionCitations": 9901
+    "automatedExcludedListed": 734,
+    "priorProductionCitations": 9900
   },
   "results": [
     {
@@ -397,12 +397,12 @@
         "count": 98,
         "byReason": {
           "non-review-host": 20,
-          "bare-host": 1,
-          "aggregator-internal-nav": 56,
           "not-http-url": 5,
           "production-database-listing": 10,
           "aggregator-section-root": 4,
-          "non-stage-review": 2
+          "aggregator-internal-nav": 56,
+          "non-stage-review": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -467,6 +467,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -543,7 +544,7 @@
         "liveCount": 6,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "1536-off-west-end-2026",
@@ -11750,18 +11751,77 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Christmas Carol\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Christmas Carol\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Christmas Carol\" review olney",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Christmas Carol Olney Theatre Center, Olney, MD review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Christmas Carol Olney Theatre Center, Olney, MD review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Christmas Carol Olney Theatre Center, Olney, MD review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 420,
+        "count": 431,
         "byReason": {
-          "non-review-host": 46,
-          "aggregator-internal-nav": 279,
+          "non-review-host": 53,
+          "show-hub": 1,
           "not-http-url": 74,
           "production-database-listing": 11,
           "aggregator-section-root": 8,
-          "non-stage-review": 2
+          "aggregator-internal-nav": 281,
+          "non-stage-review": 2,
+          "ticketing-reseller": 1
         }
       },
       "dedupedVariants": [],
@@ -11839,6 +11899,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -11911,7 +11972,7 @@
         "liveCount": 3,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "a-christmas-carol-regional-2026-paramount-theatre",
@@ -21650,49 +21711,28 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
-        "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/",
-        "https://featurepresentationvideo.substack.com/p/review-a-midsummer-nights-dream-at",
         "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
-        "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-        "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-        "https://www.newyorktheatreguide.com/reviews/a-midsummer-nights-dream",
         "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review"
       ],
       "dirFiles": 9,
       "dirClean": 8,
       "inReviewsJson": 8,
-      "missing": [
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "serpCensus": true,
-          "priorRun": true,
-          "priorRunSource": "sibling-held:a-midsummer-nights-dream-jentes-regional-2026",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-          "host": "letsplaytheatricalreview.com",
-          "knownOutletId": "letsplaytheatricalreview",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        }
-      ],
+      "missing": [],
       "dirOnly": [
         {
+          "host": "broadwayworld.com",
+          "count": 1
+        },
+        {
           "host": "dctheaterarts.org",
+          "count": 1
+        },
+        {
+          "host": "featurepresentationvideo.substack.com",
+          "count": 1
+        },
+        {
+          "host": "mdtheatreguide.com",
           "count": 1
         },
         {
@@ -21742,137 +21782,20 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Midsummer Night's Dream\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Midsummer Night's Dream\" review harman",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"A Midsummer Night's Dream\" Shakespeare review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Midsummer Night's Dream Harman Hall, Washington, DC review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 14,
-        "byReason": {
-          "non-review-host": 4,
-          "no-review-evidence": 1,
-          "aggregator-internal-nav": 4,
-          "news-roundup-site": 2,
-          "live-under-other-show": 1,
-          "census-junk-host": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.newyorktheatreguide.com/reviews/a-midsummer-nights-dream",
-          "host": "newyorktheatreguide.com",
-          "knownOutletId": "nytg",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2017-09-22"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [],
-      "weIngestBlocked": [
-        {
-          "url": "https://www.chicagotribune.com/2026/11/23/review-midsummer-nights-dream-chicago-shakes/",
-          "host": "chicagotribune.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        }
-      ],
-      "ingestResults": [
-        {
-          "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-          "host": "letsplaytheatricalreview.com",
-          "outletId": "letsplaytheatricalreview",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": true,
-          "conflictReason": "cross-show-url-owned",
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "a-midsummer-nights-dream-harman-regional-2026: https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream is already owned by a-midsummer-nights-dream-jentes-regional-2026 — one of the two is contaminated. Inspect data/review-texts/a-midsummer-nights-dream-jentes-regional-2026/ for this URL; if that copy is the misfiled one, flag it wrongShow with a manual wrongShowReason (that releases ownership), then re-ingest here."
-        }
-      ],
-      "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "letsplaytheatricalreview",
-            "outlet": "letsplaytheatricalreview",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream"
-          },
           {
             "outletId": "metrmag",
             "outlet": "metrmag",
@@ -21884,35 +21807,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.broadwayworld.com/chicago/article/Review-A-MIDSUMMER-NIGHTS-DREAM-at-Chicago-Shakespeare-Theater-20261121",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-25T12:46:16.179Z"
-          },
-          {
-            "url": "https://mdtheatreguide.com/2026/12/theatre-review-a-midsummer-nights-dream-at-shakespeare-theatre-company/",
-            "outletId": "mdtheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-25T12:46:16.179Z"
-          },
-          {
-            "url": "https://featurepresentationvideo.substack.com/p/review-a-midsummer-nights-dream-at",
-            "outletId": "featurepresentationvideo.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-25T12:46:16.179Z"
-          },
-          {
             "url": "https://morristheatredc.com/reviews/a-midsummer-night-s-dream",
             "outletId": "morristheatredc.com",
             "state": "live",
             "firstSeenAt": "2026-12-24T11:32:37.233Z"
-          },
-          {
-            "url": "https://www.letsplaytheatricalreview.com/blog/a-midsummer-nights-dream",
-            "outletId": "letsplaytheatricalreview",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-25T12:46:16.179Z"
           },
           {
             "url": "https://www.metrmag.com/latest-reviews/a-midsummer-night-s-dream-by-william-shakespeare-hanover-theatre-tht-rep-worcester-ma-review",
@@ -21923,17 +21821,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.newyorktheatreguide.com/reviews/a-midsummer-nights-dream",
-            "host": "newyorktheatreguide.com",
-            "reason": "page-date-before-run"
-          }
-        ],
-        "liveCount": 4,
-        "candidateCount": 6
+        "excluded": [],
+        "liveCount": 1,
+        "candidateCount": 2
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "a-midsummer-nights-dream-jentes-regional-2026",
@@ -34231,78 +34123,17 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players\" review hollywood",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players Theatre West, West Hollywood, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players Theatre West, West Hollywood, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 6,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Acclaimed Director Boyd J. Belmont III Presents A Christmas Carol Performed by The Turtle Springs Community Players Theatre West, West Hollywood, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 15,
-        "byReason": {
-          "non-review-host": 10,
-          "aggregator-internal-nav": 1,
-          "tag-index-page": 3,
-          "news-roundup-site": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -34320,7 +34151,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "act-of-god-off-west-end-2026",
@@ -41795,6 +41626,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -41839,7 +41671,7 @@
         "liveCount": 3,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "alice-in-wonderland-off-broadway-2026",
@@ -42229,6 +42061,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -42252,7 +42085,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "alice-in-wonderland-west-end-2025",
@@ -51777,12 +51610,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"An Irish Carol\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"An Irish Carol\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"An Irish Carol\" review keegan",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"An Irish Carol\" Keenan review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "An Irish Carol Keegan Theatre, Washington, DC review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "An Irish Carol Keegan Theatre, Washington, DC review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "An Irish Carol Keegan Theatre, Washington, DC review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 6,
+          "show-hub": 2,
+          "write-path-blocked": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 3,
@@ -51805,6 +51709,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -51893,7 +51798,7 @@
         "liveCount": 1,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "an-oak-tree-off-west-end-2025",
@@ -109004,15 +108909,76 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" review commonwealth",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 5,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -109023,7 +108989,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-25T05:04:36.208Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "charlie-and-the-chocolate-factory-moonlight-regional-2026",
@@ -167839,10 +167805,10 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209",
-        "https://www.artsbeatla.com/2026/12/the-troubies-elfton/",
         "https://stagescenela.com/2026/12/elfton/",
-        "https://www.artsbeatla.com/2026/12/the-troubies-elfton"
+        "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209",
+        "https://www.artsbeatla.com/2026/12/the-troubies-elfton",
+        "https://www.artsbeatla.com/2026/12/the-troubies-elfton/"
       ],
       "dirFiles": 4,
       "dirClean": 3,
@@ -167853,33 +167819,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Elfton\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Elfton\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Elfton\" review colony",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Elfton Colony Theater, Burbank, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Elfton Colony Theater, Burbank, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Elfton Colony Theater, Burbank, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 3,
+          "no-review-evidence": 3,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209",
-            "outletId": "broadwayworld.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-12T06:43:09.243Z"
-          },
-          {
-            "url": "https://www.artsbeatla.com/2026/12/the-troubies-elfton/",
-            "outletId": "artsbeatla.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-24T06:20:23.024Z"
-          },
           {
             "url": "https://stagescenela.com/2026/12/elfton/",
             "outletId": "stagescenela.com",
@@ -167887,10 +167903,22 @@
             "firstSeenAt": "2026-12-13T02:56:15.201Z"
           },
           {
+            "url": "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209",
+            "outletId": "broadwayworld.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T06:43:09.243Z"
+          },
+          {
             "url": "https://www.artsbeatla.com/2026/12/the-troubies-elfton",
             "outletId": "artsbeatla.com",
             "state": "live",
             "firstSeenAt": "2026-12-12T19:09:16.892Z"
+          },
+          {
+            "url": "https://www.artsbeatla.com/2026/12/the-troubies-elfton/",
+            "outletId": "artsbeatla.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-24T06:20:23.024Z"
           }
         ],
         "censusSchema": 4,
@@ -167898,7 +167926,7 @@
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-25T05:04:36.208Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "elvis-presley-was-a-black-man-named-joe-regional-2025",
@@ -186436,22 +186464,10 @@
         "https://oazis.app/en/event/finn-2026-12-13",
         "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/"
       ],
-      "dirFiles": 2,
+      "dirFiles": 3,
       "dirClean": 1,
       "inReviewsJson": 1,
       "missing": [
-        {
-          "url": "https://brooklyn.kidsoutandabout.com/content/atlantic-kids-presents-finn",
-          "host": "kidsoutandabout.com",
-          "knownOutletId": "kidsoutandabout",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://www.nytimes.com/finn-cohen",
           "host": "nytimes.com",
@@ -186497,6 +186513,39 @@
       ],
       "flaggedMisses": [
         {
+          "url": "https://brooklyn.kidsoutandabout.com/content/atlantic-kids-presents-finn",
+          "host": "kidsoutandabout.com",
+          "knownOutletId": "kidsoutandabout",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "kidsoutandabout--unknown.json",
+              "flag": "clean",
+              "urlInDir": "https://brooklyn.kidsoutandabout.com/content/atlantic-kids-presents-finn"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
           "url": "https://www.theaterscene.net/spotlight/william-finn/jack-quinn/",
           "host": "theaterscene.net",
           "knownOutletId": "theater-scene",
@@ -186529,93 +186578,17 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Finn\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Finn\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Finn\" review atlantic",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 0,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Finn Atlantic Stage 2 review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 5,
-          "no-review-evidence": 1,
-          "ticketing-listing": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
-        {
-          "url": "https://brooklyn.kidsoutandabout.com/content/atlantic-kids-presents-finn",
-          "host": "kidsoutandabout.com",
-          "outletId": "kidsoutandabout",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://www.nytimes.com/finn-cohen",
           "host": "nytimes.com",
@@ -186663,16 +186636,10 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "kidsoutandabout",
-            "outlet": "kidsoutandabout",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://brooklyn.kidsoutandabout.com/content/atlantic-kids-presents-finn"
-          },
           {
             "outletId": "nytimes",
             "outlet": "nytimes",
@@ -186705,13 +186672,6 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://brooklyn.kidsoutandabout.com/content/atlantic-kids-presents-finn",
-            "outletId": "kidsoutandabout",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-25T12:46:16.179Z"
-          },
-          {
             "url": "https://www.nytimes.com/finn-cohen",
             "outletId": "nytimes",
             "state": "GAP",
@@ -186741,11 +186701,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://brooklyn.kidsoutandabout.com/content/atlantic-kids-presents-finn",
+            "host": "kidsoutandabout.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 0,
-        "candidateCount": 5
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "fiorello-off-broadway-2016",
@@ -191095,7 +191061,6 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/chicago/article/Review-FLYING-MONKEYS-at-Redtwist-Theatre-20261208",
-        "https://www.chicagotribune.com/2026/12/09",
         "https://www.conversationswithedtracy.com/picksinsix/2026/12/8/picksinsix-review-flying-monkeys-redtwist-theatre",
         "https://chicagoreader.com/theater-review/flying-monkeys-redtwist-theatre",
         "https://chicago.suntimes.com/theater/2026/12/09/flying-monkeys-chicago-theater-bob-falls-red-twist-review",
@@ -191119,6 +191084,10 @@
           "count": 1
         },
         {
+          "host": "chicagotribune.com",
+          "count": 1
+        },
+        {
           "host": "entertainingchicago.com",
           "count": 1
         },
@@ -191131,121 +191100,24 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.chicagotribune.com/2026/12/09",
-          "host": "chicagotribune.com",
-          "knownOutletId": "chicagotribune",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "chicagotribune--unknown.json",
-              "flag": "emptyBody",
-              "urlInDir": "https://www.chicagotribune.com/2026/12/09"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "noTextOrScoreSignal"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": true
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Flying Monkeys\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Flying Monkeys\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Flying Monkeys\" review redtwist",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Flying Monkeys Redtwist Theatre, Chicago, IL review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 2,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 8,
-          "census-junk-host": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 1,
+      "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "incomplete",
-        "missing": [
-          {
-            "outletId": "chicagotribune",
-            "outlet": "chicagotribune",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.chicagotribune.com/2026/12/09"
-          }
-        ],
+        "verdict": "complete",
+        "missing": [],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -191277,21 +191149,14 @@
             "outletId": "aroundthetownchicago.com",
             "state": "live",
             "firstSeenAt": "2026-12-18T17:30:27.129Z"
-          },
-          {
-            "url": "https://www.chicagotribune.com/2026/12/09",
-            "outletId": "chicagotribune",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-25T12:46:16.179Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 5,
-        "candidateCount": 6
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "follow-the-signs-tobacco-factory-regional-2024",
@@ -192758,6 +192623,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -192982,7 +192848,7 @@
         "liveCount": 17,
         "candidateCount": 20
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "frankenstein-leeds-regional-2024",
@@ -267202,16 +267068,78 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody\" review chicago",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody Theater Wit, Chicago, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody Theater Wit, Chicago, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "It's a Horrible Life - A Golden Girls Lost Episodes Musical Parody Theater Wit, Chicago, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 10,
+        "byReason": {
+          "non-review-host": 8,
+          "write-path-blocked": 1,
+          "census-junk-host": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -267235,7 +267163,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "its-a-wonderful-life-a-live-radio-play-2026",
@@ -286466,8 +286394,8 @@
       "category": "off-broadway",
       "previewsStartDate": "2026-11-28",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-the-critics-think-of-the-kilgallen-musical-starring-donna-vivino",
-        "https://www.broadwayworld.com/article/Review-Roundup-Donna-Vivino-Led-KILGALLEN-is-Now-Playing-Off-Broadway-20261207"
+        "https://www.broadwayworld.com/article/Review-Roundup-Donna-Vivino-Led-KILGALLEN-is-Now-Playing-Off-Broadway-20261207",
+        "https://playbill.com/article/reviews-what-do-the-critics-think-of-the-kilgallen-musical-starring-donna-vivino"
       ],
       "aggregatorListedUrls": [
         "https://cititour.com/NYC_Broadway/Kilgallen/1417",
@@ -286527,10 +286455,10 @@
         "count": 404,
         "byReason": {
           "non-review-host": 45,
-          "aggregator-internal-nav": 248,
           "not-http-url": 89,
           "production-database-listing": 9,
           "aggregator-section-root": 9,
+          "aggregator-internal-nav": 248,
           "non-stage-review": 2,
           "roundup-page": 2
         }
@@ -286538,6 +286466,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -286591,7 +286520,7 @@
         "liveCount": 5,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "kimberly-akimbo-2022",
@@ -297545,75 +297474,16 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"King Philip's Head Is Still On That Pike Just Down The Road\" review apollinaire",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "King Philip's Head Is Still On That Pike Just Down The Road Apollinaire Theatre Company, Chelsea, MA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 10,
-        "byReason": {
-          "non-review-host": 9,
-          "venue-production-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -297624,7 +297494,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "kinky-boots-the-musical-west-end-2026",
@@ -426907,7 +426777,6 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
         "https://www.sfchronicle.com/entertainment/theater/article/sf-playhouse-rent-review-22560767.php",
         "https://broadwaywithaj.com/2026/12/19/review-rent-at-san-francisco-playhouse",
         "https://www.sfgate.com/performance/article/Theater-review-Touring-Rent-pays-off-3214813.php",
@@ -426922,7 +426791,7 @@
       ],
       "dirFiles": 11,
       "dirClean": 3,
-      "inReviewsJson": 2,
+      "inReviewsJson": 3,
       "missing": [
         {
           "url": "https://www.sfgate.com/performance/article/Theater-review-Touring-Rent-pays-off-3214813.php",
@@ -427004,39 +426873,6 @@
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
-          "host": "picturethispost.com",
-          "knownOutletId": "picture-this-post",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "picture-this-post--unknown.json",
-              "flag": "clean",
-              "urlInDir": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://www.leagueofcincytheatres.info/review-rent-showcases-fabulous-voices-of-ccm-musical-theatre-students/",
           "host": "leagueofcincytheatres.info",
@@ -427128,72 +426964,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Rent\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Rent\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Rent\" review francisco",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Rent San Francisco Playhouse, San Francisco, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
-        "byReason": {
-          "non-review-host": 6,
-          "aggregator-internal-nav": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 3,
@@ -427242,7 +427018,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=web.archive.org): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArchive snapshot 20210211023244 holds no review body (0 chars extracted); refusing to write"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://mountainx.com/arts/theater/review_of_rent/",
@@ -427261,6 +427037,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -427407,17 +427184,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.picturethispost.com/san-francisco-playhouse-presents-rent-preview/",
-            "host": "picturethispost.com",
-            "reason": "confirmed-non-review"
-          }
-        ],
+        "excluded": [],
         "liveCount": 2,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "rent-west-end-2026",
@@ -500494,6 +500265,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -500570,7 +500342,7 @@
         "liveCount": 4,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "the-circuit-an-immersive-silent-disco-ballet-off-broadway-2026",
@@ -543641,10 +543413,8 @@
         "https://www.thestage.co.uk/reviews/ballo-arthur-pita-the-little-match-girl-review",
         "https://www.allthatdazzles.co.uk/post/review-the-little-match-girl-wilton-s-music-hall",
         "https://www.thereviewshub.com/the-little-match-girl-wiltons-music-hall-london/",
-        "https://theviewfrommyseat.co.uk/the-little-match-girl",
         "https://closeupculture.com/2026/12/07/the-little-match-girl-theatre-review",
         "https://www.liftedleg.com/2026/12/ballo-arthur-pita-the-little-match-girl-review",
-        "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
         "https://thespyinthestalls.com/2026/12/the-little-match-girl",
         "https://www.london-unattached.com/the-little-match-girl-wiltons-music-hall/",
         "https://fairypoweredproductions.com/the-little-match-girl-review/",
@@ -543657,6 +543427,8 @@
         "https://www.seeingdance.com/arthur-pita-the-little-match-girl-020416/",
         "https://www.seeingdance.com/arthur-pita-little-match-girl-261206/",
         "https://whatsgoodtodo.com/the-little-match-girl-at-wiltons-music-hall-review",
+        "https://theviewfrommyseat.co.uk/the-little-match-girl",
+        "https://www.theguardian.com/stage/dec/the-little-match-girl-review",
         "https://fringereview.co.uk/review/brighton-year-round/the-little-match-girl",
         "https://www.theguardian.com/stage/feb/theatre-review-little-match-girl",
         "https://www.theguardian.com/music/nov/little-match-girl-passion-review",
@@ -543809,8 +543581,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -543845,74 +543616,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Little Match Girl\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Little Match Girl\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Little Match Girl\" review wilton",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Little Match Girl Wilton's Music Hall review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Little Match Girl Wilton's Music Hall review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Little Match Girl Wilton's Music Hall review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 8,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 9,
-        "byReason": {
-          "non-review-host": 5,
-          "write-path-blocked": 1,
-          "roundup-page": 2,
-          "tag-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -544011,6 +543720,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -544229,7 +543939,7 @@
         "liveCount": 11,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "the-little-mermaid-bristol-old-vic-regional-2025",
@@ -558552,9 +558262,9 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.timeout.com/newyork/theater/the-parlour-of-deceptions",
-        "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/",
         "https://www.mapquest.com/us/new-york/daniel-roys-parlour-of-deceptions-467514610",
-        "https://www.mapquest.com/us/new-york/nyc-magic-show-the-parlour-of-deceptions-525211505"
+        "https://www.mapquest.com/us/new-york/nyc-magic-show-the-parlour-of-deceptions-525211505",
+        "https://local.yahoo.com/info-231525886-nyc-magic-show-the-parlour-of-deceptions-new-york/"
       ],
       "dirFiles": 1,
       "dirClean": 0,
@@ -558630,7 +558340,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -558650,8 +558360,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 1,
             "error": null
           },
           {
@@ -558660,8 +558370,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 2,
+            "results": 3,
+            "accepted": 0,
             "error": null
           },
           {
@@ -558677,15 +558387,14 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 2,
+        "resultCount": 1,
         "error": null
       },
       "candidatesRejected": {
         "count": 6,
         "byReason": {
-          "non-review-host": 4,
-          "no-review-evidence": 1,
-          "show-hub": 1
+          "non-review-host": 5,
+          "no-review-evidence": 1
         }
       },
       "dedupedVariants": [],
@@ -558718,6 +558427,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -558778,7 +558488,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "the-pass-off-broadway-2026",
@@ -603740,9 +603450,11 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/",
+        "https://www.chicagotribune.com/2026/12/14",
+        "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
         "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
         "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
-        "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
         "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
         "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
         "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
@@ -603756,6 +603468,18 @@
       "dirClean": 7,
       "inReviewsJson": 7,
       "missing": [
+        {
+          "url": "https://www.chicagotribune.com/2026/12/14",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
           "host": "thirdcoastreview.com",
@@ -603789,6 +603513,39 @@
       ],
       "flaggedMisses": [
         {
+          "url": "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicagotribune--web-behrens.json",
+              "flag": "clean",
+              "urlInDir": "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
           "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
           "host": "chicagotribune.com",
           "knownOutletId": "chicagotribune",
@@ -603821,17 +603578,94 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tituba\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tituba\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tituba\" review rockefeller",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 2,
+          "no-review-evidence": 1,
+          "aggregator-internal-nav": 2,
+          "event-listing": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
+        {
+          "url": "https://www.chicagotribune.com/2026/12/14",
+          "host": "chicagotribune.com",
+          "outletId": "chicagotribune",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
         {
           "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
           "host": "thirdcoastreview.com",
@@ -603864,9 +603698,17 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "chicagotribune",
+            "outlet": "chicagotribune",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.chicagotribune.com/2026/12/14"
+          },
           {
             "outletId": "third-coast-review",
             "outlet": "third-coast-review",
@@ -603892,6 +603734,12 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
+            "outletId": "chicagoreader.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T07:55:34.655Z"
+          },
+          {
             "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
             "outletId": "chicago.suntimes.com",
             "state": "live",
@@ -603902,12 +603750,6 @@
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
-          },
-          {
-            "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
-            "outletId": "chicagoreader.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-16T07:55:34.655Z"
           },
           {
             "url": "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
@@ -603940,6 +603782,13 @@
             "firstSeenAt": "2026-12-16T20:31:51.862Z"
           },
           {
+            "url": "https://www.chicagotribune.com/2026/12/14",
+            "outletId": "chicagotribune",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-26T01:43:13.752Z"
+          },
+          {
             "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
             "outletId": "third-coast-review",
             "state": "GAP",
@@ -603962,11 +603811,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/",
+            "host": "chicagotribune.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 6,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-25T05:04:36.208Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",
@@ -612527,8 +612382,8 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.thegeorgetowndish.com/articles/tropical-secrets",
         "https://www.broadwayworld.com/washington-dc/article/Review-TROPICAL-SECRETS-at-Theater-J-20261208",
+        "https://www.thegeorgetowndish.com/articles/tropical-secrets",
         "https://www.eventscozy.com/us/events/tropical-secrets-edlavitch-dcjcc-theater-j-washington-dc-usa"
       ],
       "dirFiles": 5,
@@ -612558,12 +612413,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tropical Secrets\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tropical Secrets\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tropical Secrets\" review washington",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 0,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tropical Secrets Theater J, Washington, DC review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tropical Secrets Theater J, Washington, DC review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tropical Secrets Theater J, Washington, DC review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 2,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 12,
+        "byReason": {
+          "non-review-host": 8,
+          "show-hub": 2,
+          "census-junk-host": 1,
+          "tag-index-page": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -612579,6 +612496,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -612593,16 +612511,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.thegeorgetowndish.com/articles/tropical-secrets",
-            "outletId": "thegeorgetowndish.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-13T14:17:02.156Z"
-          },
-          {
             "url": "https://www.broadwayworld.com/washington-dc/article/Review-TROPICAL-SECRETS-at-Theater-J-20261208",
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-11T13:30:41.403Z"
+          },
+          {
+            "url": "https://www.thegeorgetowndish.com/articles/tropical-secrets",
+            "outletId": "thegeorgetowndish.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-13T14:17:02.156Z"
           },
           {
             "url": "https://www.eventscozy.com/us/events/tropical-secrets-edlavitch-dcjcc-theater-j-washington-dc-usa",
@@ -612617,7 +612535,7 @@
         "liveCount": 2,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "tru-off-broadway-2026",
@@ -632635,6 +632553,7 @@
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -632651,7 +632570,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-25T05:04:36.208Z"
+      "computedAt": "2026-12-26T01:43:13.752Z"
     },
     {
       "showId": "west-side-story-regional-2026",
@@ -646847,16 +646766,24 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-26T00:26:11.778Z",
+    "at": "2026-12-26T01:43:13.751Z",
     "reserveEvery": 4,
-    "reservedAttempted": [],
+    "reservedAttempted": [
+      "the-parlour-of-deceptions-off-broadway-2026",
+      "charles-dickens-a-christmas-carol-regional-2026",
+      "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
+      "13-going-on-30-toronto-regional-2026"
+    ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "the-little-match-girl-off-west-end-2026",
+      "fourteen-again-off-west-end-2026"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "a-beautiful-noise-regional-2026",
-      "computedAt": "2026-12-18T23:57:13.068Z",
-      "ageHours": 168.5
+      "showId": "tituba-regional-2026",
+      "computedAt": "2026-12-25T05:04:36.208Z",
+      "ageHours": 20.5
     },
     "oldestDueRowAfterRun": null
   }
