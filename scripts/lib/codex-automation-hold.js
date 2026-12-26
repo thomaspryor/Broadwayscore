@@ -30,16 +30,27 @@
  *   automationHoldFromComments(comments, { nowMs })  the hold on a card -> { files, base, ui, patch, stale, instructions } | null
  *                                                    (cloud-worker-pick.js prints it as pick.automationHold)
  *   heldPatchProblem({ hold, names, files })         why scripts/codex/held-automation-patch.js refuses a hold, or null
+ *
+ * What a reader trusts in a note: only the four lines the runner writes at its head (marker, heading, bounce
+ * class, hold line). Everything below can quote Codex's own report, so the draft is the block whose sha256
+ * the hold line names, never just the first block in the note.
  */
 
+const crypto = require('crypto');
+
 const AUTOMATION_HOLD_FILES = Object.freeze(['.github/workflows/test.yml']);
-const AUTOMATION_HOLD_LINE_RE = /^[ \t]*CODEX-AUTOMATION-HOLD: files=(\S+) base=([0-9a-f]{7,40}|unknown) ui=(yes|no)\b/m;
+// One whole line, the fourth of the note. sha: the first 16 hex of the carried draft's sha256, or none when no draft is carried.
+const AUTOMATION_HOLD_LINE_RE = /^CODEX-AUTOMATION-HOLD: files=(\S+) base=([0-9a-f]{7,40}|unknown) ui=(yes|no) sha=([0-9a-f]{16}|none)$/;
+const NOTE_HEADING = '## Codex runner: not landed, left for the Claude worker';
 // A hold nobody picked up in this long is stale: main has moved, so the change is redone from the card.
 const AUTOMATION_HOLD_MAX_AGE_DAYS = 21;
 const HELD_PATCH_LABEL = 'Held change (gzip, base64):';
 // Decoded size the CLI will write. Half the infra plan-review gate's own patch-read cap
 // (.claude/hooks/infra-plan-review-gate.sh MAX_PATCH_BYTES), so the gate always reads what is applied.
 const HELD_PATCH_MAX_BYTES = 512 * 1024;
+// The encoded draft's share of a Linear comment. The rest of the note (the hand-off paragraph, the fenced
+// check text and Codex report) is under 8,000 characters, so the whole note stays under the 60,000 the carry notes use.
+const HELD_BLOB_MAX_CHARS = 48_000;
 const CLI = 'node scripts/codex/held-automation-patch.js';
 
 // Lines a draft ADDS to a listed file. Each is [regex, what it is called in the block reason].
@@ -48,8 +59,13 @@ const ADDED_LINE_TRIPWIRES = [
   [/\bGITHUB_TOKEN\b|\bgithub\.token\b/, 'it adds a line that uses the workflow token'],
   [/\bpull_request_target\b|\bworkflow_run\b/, 'it adds a privileged trigger'],
   [/^\s*(?:on|schedule|workflow_dispatch|workflow_call|repository_dispatch|issue_comment|pull_request\w*)\s*:/, 'it adds a trigger'],
-  [/^\s*permissions\s*:|\bwrite-all\b|^\s*[a-z-]+\s*:\s*write\s*(?:#.*)?$/, 'it changes permissions'],
-  [/^\s*(?:-\s*)?uses\s*:/, 'it adds or swaps an action'],
+  // Block style, flow style ({uses: x}) and quoted keys ("uses": x) alike.
+  [/(?:^|[\s{,])["']?permissions["']?\s*:|\bwrite-all\b|(?:^|[\s{,])["']?[a-z-]+["']?\s*:\s*["']?write["']?\s*(?:[,}#].*)?$/, 'it changes permissions'],
+  [/(?:^|[\s{,])["']?uses["']?\s*:/, 'it adds or swaps an action'],
+];
+// Lines a draft REMOVES from a listed file.
+const REMOVED_LINE_TRIPWIRES = [
+  [/(?:^|[\s{,])["']?permissions["']?\s*:|(?:^|[\s{,])["']?[a-z-]+["']?\s*:\s*["']?(?:read|none)["']?\s*(?:[,}#].*)?$/, 'it removes a permissions line'],
 ];
 // Section headers that mean more than an in-place text edit.
 const SECTION_TRIPWIRES = [
@@ -76,6 +92,8 @@ function sectionTripwire(section) {
   for (const [re, why] of SECTION_TRIPWIRES) if (re.test(head)) return why;
   const added = section.split('\n').filter((l) => l.startsWith('+') && !l.startsWith('+++')).map((l) => l.slice(1));
   for (const line of added) for (const [re, why] of ADDED_LINE_TRIPWIRES) if (re.test(line)) return why;
+  const removed = section.split('\n').filter((l) => l.startsWith('-') && !l.startsWith('---')).map((l) => l.slice(1));
+  for (const line of removed) for (const [re, why] of REMOVED_LINE_TRIPWIRES) if (re.test(line)) return why;
   return null;
 }
 
@@ -99,19 +117,22 @@ function automationHoldDecision({ names, patch = '', files = AUTOMATION_HOLD_FIL
   return { kind: 'hold', files: gh };
 }
 
-/** The parseable line for the bounce note (one line). ui: the change also touches UI files. */
-function automationHoldLine({ files, base, ui = false }) {
-  return `CODEX-AUTOMATION-HOLD: files=${(files || []).join(',')} base=${/^[0-9a-f]{7,40}$/.test(String(base || '')) ? base : 'unknown'} ui=${ui ? 'yes' : 'no'}`;
+/** The name a draft goes by: the first 16 hex of its sha256. The hold line carries it, --show prints it, --out demands it. */
+const patchSha = (patch) => crypto.createHash('sha256').update(String(patch || '')).digest('hex').slice(0, 16);
+
+/** The parseable line for the bounce note (one line). ui: the change also touches UI files. sha: patchSha of the carried draft, or none. */
+function automationHoldLine({ files, base, ui = false, sha = null }) {
+  return `CODEX-AUTOMATION-HOLD: files=${(files || []).join(',')} base=${/^[0-9a-f]{7,40}$/.test(String(base || '')) ? base : 'unknown'} ui=${ui ? 'yes' : 'no'} sha=${/^[0-9a-f]{16}$/.test(String(sha || '')) ? sha : 'none'}`;
 }
 
 /** What the Claude worker does with a hold. One paragraph, plain text. */
-function automationHoldInstructions({ card = '<this card>', files = [], base = 'unknown', ui = false, hasPatch = true, stale = false } = {}) {
+function automationHoldInstructions({ card = '<this card>', files = [], base = 'unknown', ui = false, hasPatch = true, stale = false, sha = '<sha>' } = {}) {
   const what = `Codex drafted this card's whole change, including ${files.join(', ') || 'an automation file'}, and NOTHING from it has landed (the Codex runner never lands automation files).`;
   if (stale) return `${what} That draft is over ${AUTOMATION_HOLD_MAX_AGE_DAYS} days old, so do the card from scratch; read the draft only as a reference (${CLI} ${card} --show).`;
   if (!hasPatch) return `${what} The draft could not be carried on the card, so do the card from scratch, automation edit included, with your own plan review first.`;
   return `${what} Treat it as an unreviewed first draft, not as reviewed work. 1) Read every line: ${CLI} ${card} --show. `
-    + '2) Run /second-opinion on it and record the plan verdict (CLAUDE.md section 18), exactly as if you had written the automation edit yourself. '
-    + `3) In your worktree: ${CLI} ${card} --out <file> && git apply --check <file> && git apply <file>. It was drafted against main at ${base}; if the check fails, do not force it: redo the change by hand with the draft as a reference. `
+    + `2) Run /second-opinion on it and record the plan verdict (CLAUDE.md section 18), exactly as if you had written the automation edit yourself, with the draft's name in the note: --note="held-draft ${sha}: <what the review found>". `
+    + `3) In your worktree: ${CLI} ${card} --sha ${sha} --out <file> && git apply --check <file> && git apply <file>. It was drafted against main at ${base}; if the check fails, do not force it: redo the change by hand with the draft as a reference. `
     + '4) Fix what your review found, run the card\'s checks and /ship-check, then land as usual.'
     + (ui ? ' 5) It also touches UI files: run /visual-qa and get the owner\'s yes with node scripts/visual-approval.js request before landing.' : '');
 }
@@ -119,7 +140,7 @@ function automationHoldInstructions({ card = '<this card>', files = [], base = '
 /**
  * The patch block for the note. A change is carried only when nothing in it looks like token material
  * (the encoded blob would hide it from every later redaction) and it fits a Linear comment.
- * -> { block: string[], reason: null } | { block: [], reason }
+ * -> { block: string[], reason: null, sha } | { block: [], reason }
  */
 function heldPatchBlock(patch, env = {}) {
   const R = require('./codex-runner.js');
@@ -127,32 +148,54 @@ function heldPatchBlock(patch, env = {}) {
   if (!text.trim()) return { block: [], reason: 'the runner could not read the change back from git' };
   if (R.looksLikeSecretLeak(text) || R.redactSecrets(text, env) !== text) return { block: [], reason: 'the change looks like it carries token material' };
   if (Buffer.byteLength(text) > HELD_PATCH_MAX_BYTES) return { block: [], reason: 'the change is too large to carry on the card' };
-  const block = R.encodeCarriedPatch(text, HELD_PATCH_LABEL);
-  return block ? { block, reason: null } : { block: [], reason: 'the change is too large to carry on the card' };
+  const block = R.encodeCarriedPatch(text, HELD_PATCH_LABEL, HELD_BLOB_MAX_CHARS);
+  return block ? { block, reason: null, sha: patchSha(text) } : { block: [], reason: 'the change is too large to carry on the card' };
 }
 
 /**
  * The automation hold on a card, from its Linear comment nodes ({ body, createdAt }).
  * Valid only while it is the newest Codex runner note: a later runner note (a retry that landed part,
- * another bounce) replaces whatever this one said. -> { files, base, ui, patch, stale, heldAt, instructions } | null
+ * another bounce) replaces whatever this one said. A "stopped mid-card" note does not: it only says a
+ * run ended early, and the hand-off can post its note and then fail to move the card.
+ * Only the note's four head lines are read as the runner's; the draft is the block the hold line's sha names.
+ * -> { files, base, ui, sha, patch, stale, heldAt, instructions } | null
  */
 function automationHoldFromComments(comments, { nowMs = Date.now(), card = '<this card>' } = {}) {
   const R = require('./codex-runner.js');
   const runnerNotes = (Array.isArray(comments) ? comments : [])
-    .filter((c) => c && /^(?:<!-- codex-runner|## Codex runner\b)/.test(String(c.body || '')))
+    .filter((c) => c && /^(?:<!-- codex-runner|## Codex runner\b)/.test(String(c.body || '')) && !R.isCrashNote(c.body))
     .map((c) => ({ body: String(c.body), t: Date.parse(c.createdAt || '') || 0 }))
     .sort((a, b) => b.t - a.t);
   const newest = runnerNotes[0];
-  const m = newest && R.isCodexBounce(newest.body) ? AUTOMATION_HOLD_LINE_RE.exec(newest.body) : null;
+  if (!newest || !R.isCodexBounce(newest.body)) return null;
+  const head = newest.body.split('\n', 4);
+  const m = head[1] === NOTE_HEADING && head[2] === R.bounceClassLine('automation-hold') ? AUTOMATION_HOLD_LINE_RE.exec(head[3] || '') : null;
   if (!m) return null;
   const files = m[1].split(',').filter(Boolean);
-  const patch = R.decodeCarriedPatch(newest.body, HELD_PATCH_LABEL);
+  const sha = m[4] === 'none' ? null : m[4];
+  const patch = sha ? R.decodeCarriedPatches(newest.body, HELD_PATCH_LABEL, { maxBytes: HELD_PATCH_MAX_BYTES }).find((t) => patchSha(t) === sha) || null : null;
   const stale = nowMs - newest.t > AUTOMATION_HOLD_MAX_AGE_DAYS * 86400000;
   const ui = m[3] === 'yes';
   return {
-    files, base: m[2], ui, patch, stale, heldAt: new Date(newest.t).toISOString(),
-    instructions: automationHoldInstructions({ card, files, base: m[2], ui, hasPatch: !!patch, stale }),
+    files, base: m[2], ui, sha, patch, stale, heldAt: new Date(newest.t).toISOString(),
+    instructions: automationHoldInstructions({ card, files, base: m[2], ui, hasPatch: !!patch, stale, sha: sha || '<sha>' }),
   };
+}
+
+/**
+ * The path each `diff --git` header of a patch names, in order, or null when any header is not the plain
+ * form `diff --git a/P b/P` (a quoted path, or two different paths: git reads those, a line match does not).
+ */
+function patchHeaderPaths(patch) {
+  const out = [];
+  for (const line of String(patch || '').split('\n')) {
+    if (!line.startsWith('diff --git ')) continue;
+    const rest = line.slice('diff --git '.length);
+    const p = rest.slice(2, 2 + (rest.length - 5) / 2);
+    if ((rest.length - 5) % 2 !== 0 || !p || rest !== `a/${p} b/${p}` || /^"|[\t\r\\]/.test(p)) return null;
+    out.push(p);
+  }
+  return out;
 }
 
 /**
@@ -167,6 +210,14 @@ function heldPatchProblem({ hold, names, files = AUTOMATION_HOLD_FILES } = {}) {
   if (hold.stale) return `the draft is over ${AUTOMATION_HOLD_MAX_AGE_DAYS} days old, so do the card from scratch (use --show to read it as a reference)`;
   if (Buffer.byteLength(hold.patch) > HELD_PATCH_MAX_BYTES) return 'the draft is larger than this tool hands over';
   if (/^(?:new file mode|new mode|old mode) 120000$/m.test(hold.patch)) return 'the draft adds or changes a symlink';
+  if (/^(?:rename|copy) (?:from|to) |^(?:similarity|dissimilarity) index /m.test(hold.patch)) return 'the draft renames or copies a file, which this tool does not hand over';
+  // The headers a line match can read and the paths git itself reports must be the same set, each once:
+  // a quoted header, a header-less section or a second section for one file would be applied but not checked.
+  const heads = patchHeaderPaths(hold.patch);
+  const listed = Array.isArray(names) ? names.map(String) : [];
+  if (!heads) return 'the draft has a file header this tool cannot read plainly (a quoted path)';
+  if (new Set(heads).size !== heads.length || new Set(listed).size !== listed.length) return 'the draft changes one file in two places';
+  if ([...heads].sort().join('\n') !== [...listed].sort().join('\n')) return 'the files git reads from the draft are not the files its headers name';
   if (require('./codex-runner.js').looksLikeSecretLeak(hold.patch)) return 'the draft looks like it carries token material';
   const d = automationHoldDecision({ names, patch: hold.patch, files });
   if (d.kind === 'block') return `the draft is not one this tool hands over: ${d.reason}`;
@@ -178,6 +229,6 @@ function heldPatchProblem({ hold, names, files = AUTOMATION_HOLD_FILES } = {}) {
 
 module.exports = {
   heldPatchProblem,
-  AUTOMATION_HOLD_FILES, AUTOMATION_HOLD_LINE_RE, AUTOMATION_HOLD_MAX_AGE_DAYS, HELD_PATCH_LABEL, HELD_PATCH_MAX_BYTES,
-  patchSection, sectionTripwire, automationHoldDecision, automationHoldLine, automationHoldInstructions, heldPatchBlock, automationHoldFromComments,
+  AUTOMATION_HOLD_FILES, AUTOMATION_HOLD_LINE_RE, AUTOMATION_HOLD_MAX_AGE_DAYS, HELD_PATCH_LABEL, HELD_PATCH_MAX_BYTES, HELD_BLOB_MAX_CHARS,
+  patchSha, patchHeaderPaths, patchSection, sectionTripwire, automationHoldDecision, automationHoldLine, automationHoldInstructions, heldPatchBlock, automationHoldFromComments,
 };

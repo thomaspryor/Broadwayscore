@@ -407,7 +407,7 @@ function pickJson(chosen, nowMs, verifyCommand, isStartNow, modelOf) {
   // BRO-9942: Codex drafted the whole change, an automation file included, and nothing landed. The draft itself stays
   // on the card (read it with scripts/codex/held-automation-patch.js); the pick carries only what to do with it.
   const held = require('./lib/codex-automation-hold.js').automationHoldFromComments(pick.comments && pick.comments.nodes, { nowMs, card: pick.identifier });
-  const automationHold = held && { files: held.files, base: held.base, ui: held.ui, heldAt: held.heldAt, stale: held.stale, hasPatch: !!held.patch, instructions: held.instructions };
+  const automationHold = held && { files: held.files, base: held.base, ui: held.ui, sha: held.sha, heldAt: held.heldAt, stale: held.stale, hasPatch: !!held.patch, instructions: held.instructions };
   return {
     identifier: pick.identifier,
     title: pick.title,

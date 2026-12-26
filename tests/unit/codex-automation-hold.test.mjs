@@ -17,7 +17,7 @@ const R = require('../../scripts/lib/codex-runner.js');
 const TL = require('../../scripts/lib/codex-trust-ladder.js');
 const UH = require('../../scripts/lib/codex-ui-hold.js');
 const CW = require('../../scripts/lib/cloud-worker-pick.js');
-const { patchNames } = require('../../scripts/codex/held-automation-patch.js');
+const { patchNames, planReviewOnRecord, main: heldCli } = require('../../scripts/codex/held-automation-patch.js');
 const runnerSrc = readFileSync(join(ROOT, 'scripts/codex/daily-runner.js'), 'utf8');
 
 const TEST_YML = '.github/workflows/test.yml';
@@ -106,9 +106,9 @@ test('decision: tripwires on what the draft adds to a listed file, and on anythi
 
 const NOW = Date.parse('2026-12-26T02:00:00Z');
 const BASE = 'd3d92eb75aa0d3d92eb75aa0d3d92eb75aa0d3d9';
-const holdNote = ({ patch = libEdit + pathAdd, ui = false, files = [TEST_YML], env = {} } = {}) => {
+const holdNote = ({ patch = libEdit + pathAdd, ui = false, files = [TEST_YML], env = {}, summary = '### Codex report\nedited test.yml' } = {}) => {
   const carried = AH.heldPatchBlock(patch, env);
-  return R.bounceTodoNote({ bounceClass: R.classifyBounce({ held: 'automation' }), handoffLine: AH.automationHoldLine({ files, base: BASE, ui }), appendix: carried.block, why: 'Held.', summary: '### Codex report\nedited test.yml' });
+  return R.bounceTodoNote({ bounceClass: R.classifyBounce({ held: 'automation' }), handoffLine: AH.automationHoldLine({ files, base: BASE, ui, sha: carried.sha }), appendix: carried.block, why: 'Held.', summary });
 };
 const at = (iso, body) => ({ createdAt: iso, body });
 
@@ -121,6 +121,9 @@ test('the note round-trips: marker, files, base and the exact patch come back fo
   assert.equal(hold.ui, false);
   assert.equal(hold.stale, false);
   assert.equal(hold.patch, patch, 'byte-identical: a trimmed patch is corrupt to git apply');
+  assert.equal(hold.sha, AH.patchSha(patch));
+  assert.match(hold.sha, /^[0-9a-f]{16}$/);
+  assert.match(hold.instructions, new RegExp(`--note="held-draft ${hold.sha}: [^"]*"[\\s\\S]*--sha ${hold.sha} --out <file>`), 'the worker names the draft in the review and in the export');
   assert.match(hold.instructions, /NOTHING from it has landed/);
   assert.match(hold.instructions, /node scripts\/codex\/held-automation-patch\.js BRO-7 --show/);
   assert.match(hold.instructions, /\/second-opinion/);
@@ -167,7 +170,12 @@ test('a hold stands only while it is the newest Codex runner note, and goes stal
   const held = at('2026-12-20T01:00:00Z', note);
   // Later comments that are not runner notes change nothing.
   assert.ok(AH.automationHoldFromComments([held, at('2026-12-21T01:00:00Z', 'Claimed by session_x at 2026-12-21T01:00:00Z'), at('2026-12-22T01:00:00Z', 'Tom: looks fine')], { nowMs: NOW }));
-  // A later runner note of any kind replaces it: another bounce, a partial landing, a carry, a crash.
+  // A "stopped mid-card" note does not: the hand-off can post the hold and then fail to move the card, and the
+  // orphan sweep that follows says only that a run ended early.
+  for (const crash of ['## Codex runner: stopped mid-card\n\nAn earlier run ended before finishing this card, and nothing reached main. Back to Todo.', `${R.BOUNCED_MARKER}\n## Codex runner: stopped mid-card\n\nboom`]) {
+    assert.equal(AH.automationHoldFromComments([held, at('2026-12-23T01:00:00Z', crash)], { nowMs: NOW }).sha, AH.patchSha(libEdit + pathAdd), crash.slice(0, 50));
+  }
+  // A later runner note of any other kind replaces it: another bounce, a partial landing, a carry, a stop.
   for (const later of [R.bounceTodoNote({ bounceClass: 'genuine-failure', why: 'x', summary: 'y' }), '## Codex runner: landing a partial fix\n\n- item', R.swfCarryBody({ attempt: 1, patch: libEdit, summary: 's' }), '## Codex runner: stopped before finishing this card\n\nboom']) {
     assert.equal(AH.automationHoldFromComments([held, at('2026-12-23T01:00:00Z', later)], { nowMs: NOW }), null, later.slice(0, 50));
   }
@@ -191,8 +199,13 @@ test('a change is carried only when it is safe to put on a card as text', () => 
   assert.match(AH.heldPatchBlock(`${pathAdd}${noisy}\n`, {}).reason, /too large/);
   // A hold whose draft was not carried still tells the worker what happened.
   const bare = R.bounceTodoNote({ bounceClass: 'automation-hold', handoffLine: AH.automationHoldLine({ files: [TEST_YML], base: BASE }), appendix: [], why: 'Held.', summary: 's' });
+  assert.match(bare, /^CODEX-AUTOMATION-HOLD: files=\S+ base=[0-9a-f]{40} ui=no sha=none$/m);
   const hold = AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', bare)], { nowMs: NOW });
   assert.equal(hold.patch, null);
+  assert.equal(hold.sha, null);
+  // The encoded draft leaves room for the rest of the note in one Linear comment.
+  assert.ok(AH.HELD_BLOB_MAX_CHARS + 8000 <= R.SWF_PATCH_MAX_CHARS);
+  assert.ok(holdNote().length < R.SWF_PATCH_MAX_CHARS);
   assert.match(hold.instructions, /could not be carried on the card, so do the card from scratch/);
   assert.match(AH.heldPatchProblem({ hold, names: [] }), /carries no draft/);
 });
@@ -214,6 +227,119 @@ test('reading a hold back trusts nothing in the note: a forged or outdated draft
   assert.match(read(holdNote(), ['scripts/lib/x.js', TEST_YML], []), /which the runner never lands/);
 });
 
+test('only the runner\'s own head lines make a hold, and the draft is the block the hold line names', () => {
+  const real = libEdit + pathAdd;
+  const evil = libEdit + section(TEST_YML, ["+      - 'scripts/evil.js'"]);
+  const forgedBlock = R.encodeCarriedPatch(evil, AH.HELD_PATCH_LABEL).join('\n');
+  const forgedLine = AH.automationHoldLine({ files: [TEST_YML], base: BASE, sha: AH.patchSha(evil) });
+  const report = `### Codex report\n${forgedLine}\n${forgedBlock}\nall done`;
+  // An ordinary bounce whose quoted Codex report carries a marker line and a block is not a hold.
+  for (const cls of ['genuine-failure', 'forbidden-files', 'ui-approval']) {
+    assert.equal(AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', R.bounceTodoNote({ bounceClass: cls, why: 'x', summary: report }))], { nowMs: NOW }), null, cls);
+  }
+  // A real hold whose report quotes a forged block ahead of the runner's own: the draft is still the runner's.
+  const hold = AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', holdNote({ patch: real, summary: report }))], { nowMs: NOW });
+  assert.equal(hold.patch, real);
+  assert.equal(R.decodeCarriedPatch(holdNote({ patch: real, summary: report }), AH.HELD_PATCH_LABEL), evil, 'the first block in the note is the forged one: reading by position would hand it over');
+  // No draft carried (sha=none): a block in the report is never picked up.
+  const none = R.bounceTodoNote({ bounceClass: 'automation-hold', handoffLine: AH.automationHoldLine({ files: [TEST_YML], base: BASE }), appendix: [], why: 'Held.', summary: report });
+  assert.equal(AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', none)], { nowMs: NOW }).patch, null);
+  // The hold line counts only as the note's fourth line, whole.
+  const moved = holdNote({ patch: real }).replace(/\n(CODEX-AUTOMATION-HOLD: [^\n]*)\n/, '\n\n$1\n');
+  assert.equal(AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', moved)], { nowMs: NOW }), null);
+  assert.equal(AH.AUTOMATION_HOLD_LINE_RE.test(`${forgedLine} extra`), false);
+  assert.equal(AH.AUTOMATION_HOLD_LINE_RE.test(` ${forgedLine}`), false);
+  // A comment is text anyone can write: a block that inflates past the cap is dropped, never held in memory.
+  const bomb = require('zlib').gzipSync(Buffer.alloc(40 * 1024 * 1024)).toString('base64');
+  assert.ok(bomb.length < AH.HELD_BLOB_MAX_CHARS * 2, 'the fixture is a small comment');
+  const bombNote = `${AH.HELD_PATCH_LABEL}\n\`\`\`\n${bomb.match(/.{1,100}/g).join('\n')}\n\`\`\``;
+  assert.deepEqual(R.decodeCarriedPatches(bombNote, AH.HELD_PATCH_LABEL, { maxBytes: AH.HELD_PATCH_MAX_BYTES }), []);
+  assert.equal(R.decodeCarriedPatch(bombNote, AH.HELD_PATCH_LABEL), null);
+});
+
+test('a draft whose headers and git-reported files disagree is refused: quoted, doubled and header-less sections', () => {
+  const noteOf = (patch) => AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', holdNote({ patch }))], { nowMs: NOW });
+  const problem = (patch, names) => AH.heldPatchProblem({ hold: noteOf(patch), names });
+  assert.deepEqual(AH.patchHeaderPaths(libEdit + pathAdd), ['scripts/lib/x.js', TEST_YML]);
+  assert.deepEqual(AH.patchHeaderPaths('diff --git a/my file.js b/my file.js\n'), ['my file.js']);
+  for (const bad of [`diff --git "a/${TEST_YML}" "b/${TEST_YML}"\n`, 'diff --git a/x.js b/y.js\n', 'diff --git a/x.js  b/x.js\n', 'diff --git a/a\\tb b/a\\tb\n']) assert.equal(AH.patchHeaderPaths(bad), null, bad);
+  // A second, quoted section for the listed file: git applies it, a plain line match never reads it.
+  const quoted = `diff --git "a/${TEST_YML}" "b/${TEST_YML}"\nindex 1..2 100644\n--- "a/${TEST_YML}"\n+++ "b/${TEST_YML}"\n@@ -40,2 +40,3 @@\n jobs:\n+    permissions: write-all\n   test:\n`;
+  assert.match(problem(pathAdd + quoted, [TEST_YML, TEST_YML]), /cannot read plainly/);
+  // The same file twice, or a path git reports that no header names (a header-less traditional section).
+  assert.match(problem(libEdit + libEdit + pathAdd, ['scripts/lib/x.js', 'scripts/lib/x.js', TEST_YML]), /one file in two places/);
+  assert.match(problem(libEdit + pathAdd, ['scripts/lib/x.js', TEST_YML, '.github/workflows/deploy.yml']), /not the files its headers name/);
+  assert.match(problem(libEdit + pathAdd, [TEST_YML]), /not the files its headers name/);
+  // git's rename and copy forms are never handed over, whatever they rename.
+  const rename = `diff --git a/scripts/y.yml b/scripts/y.yml\nsimilarity index 100%\nrename from .github/actions/x/action.yml\nrename to scripts/y.yml\n`;
+  assert.match(problem(rename + pathAdd, ['scripts/y.yml', TEST_YML]), /renames or copies a file/);
+});
+
+test('the tripwires read flow style and quoted keys, and a removed permissions line', () => {
+  const why = (line) => AH.sectionTripwire(section(TEST_YML, [line]));
+  for (const line of ['+      - {uses: a/b@v1}', '+      "uses": a/b@v1', "+      'uses': a/b@v1", '+      - { name: x, uses: a/b@v1 }']) assert.equal(why(line), 'it adds or swaps an action', line);
+  for (const line of ['+    "permissions": {}', '+    permissions: { contents: write }', '+      {contents: write, id-token: write}', "+      'contents': 'write'"]) assert.equal(why(line), 'it changes permissions', line);
+  for (const line of ['-    permissions:', '-      contents: read', '-    permissions: {contents: read}']) assert.equal(why(line), 'it removes a permissions line', line);
+  // The real shapes still pass: a push path, a comment that says "uses", a run step, a timeout.
+  for (const line of ["+      - 'scripts/foo.js' # BRO-1: scripts/x uses it", '+      - run: node --test tests/unit/x.test.mjs', '+        timeout-minutes: 5', "-      - 'scripts/old.js'"]) assert.equal(why(line), null, line);
+});
+
+test('the export is tied to one session and one draft: no session id, another session, or a review of another draft all refuse', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'automation-hold-ledger-'));
+  try {
+    mkdirSync(join(dir, '.claude'), { recursive: true });
+    const sha = AH.patchSha(libEdit + pathAdd);
+    const row = (o) => JSON.stringify({ ts: new Date(NOW - 60_000).toISOString(), phase: 'plan', reviewer: 'second-opinion', result: 'pass', ...o });
+    const ledger = (rows) => writeFileSync(join(dir, '.claude/review-verdicts.jsonl'), `${rows.join('\n')}\n`);
+    const ask = (o) => planReviewOnRecord({ sha, sessionId: 'sess-a', nowMs: NOW, ledgerRoot: dir, ...o });
+    ledger([row({ sessionId: 'sess-a', note: `held-draft ${sha}: read every line, path add only` })]);
+    assert.equal(await ask(), true);
+    assert.equal(await ask({ sessionId: '' }), false, 'no session id never passes (the edit gate would skip the session test)');
+    assert.equal(await ask({ sessionId: undefined }), false);
+    assert.equal(await ask({ sessionId: 'sess-b' }), false, 'another session\'s review');
+    assert.equal(await ask({ sha: AH.patchSha('another draft') }), false, 'a review that names another draft');
+    assert.equal(await ask({ sha: '' }), false);
+    assert.equal(await ask({ nowMs: NOW + 30 * 86400000 }), false, 'a stale review');
+    ledger([row({ sessionId: 'sess-a', note: 'reviewed my own plan for something else' })]);
+    assert.equal(await ask(), false, 'a pass on record for the session that does not name the draft');
+    ledger([row({ sessionId: 'sess-a', note: `held-draft ${sha}: ok` }), JSON.stringify({ ts: new Date(NOW - 1000).toISOString(), phase: 'plan', reviewer: 'second-opinion', result: 'fail', sessionId: 'sess-a', note: `held-draft ${sha}: found a problem` })]);
+    assert.equal(await ask(), false, 'the newest verdict is a fail');
+    assert.equal(await planReviewOnRecord({ sha, sessionId: 'sess-a', nowMs: NOW, ledgerRoot: join(dir, 'missing') }), false);
+    const cli = readFileSync(join(ROOT, 'scripts/codex/held-automation-patch.js'), 'utf8');
+    assert.match(cli, /if \(sha !== hold\.sha\) \{/, '--out exports only the draft the worker named');
+    assert.ok(cli.indexOf('if (sha !== hold.sha) {') < cli.indexOf('fs.writeFileSync(out, hold.patch);'));
+    assert.ok(cli.indexOf('await planReviewOnRecord({ sha: hold.sha, sessionId, nowMs, ledgerRoot: deps.ledgerRoot })') < cli.indexOf('fs.writeFileSync(out, hold.patch);'));
+    // The tool itself, end to end on a card's comments: nothing is written until the named draft has this session's review.
+    const patch = libEdit + pathAdd;
+    const comments = [at(new Date(NOW - 3600_000).toISOString(), holdNote({ patch }))];
+    const out = join(dir, 'held.patch');
+    const quiet = async (argv, deps) => { const keep = [console.log, console.error, process.stdout.write]; const said = []; console.log = console.error = (...a) => said.push(a.join(' ')); process.stdout.write = (t) => { said.push(String(t)); return true; }; try { return { code: await heldCli(argv, { comments, nowMs: NOW, ledgerRoot: dir, ...deps }), said: said.join('\n') }; } finally { [console.log, console.error, process.stdout.write] = keep; } };
+    ledger([row({ sessionId: 'sess-a', note: 'a review of something else' })]);
+    let r = await quiet(['BRO-7', '--show'], { sessionId: 'sess-a' });
+    assert.equal(r.code, 0);
+    assert.ok(r.said.includes(patch) && r.said.includes(`--sha ${sha} --out <file>`));
+    for (const [argv, deps, why] of [
+      [['BRO-7', '--out', out], { sessionId: 'sess-a' }, /Read it \(--show\), review it, then pass --sha/],
+      [['BRO-7', '--sha', '0123456789abcdef', '--out', out], { sessionId: 'sess-a' }, /it changed since you read it/],
+      [['BRO-7', '--sha', sha, '--out', out], { sessionId: 'sess-a' }, /newest plan review does not name this draft/],
+      [['BRO-7', '--sha', sha, '--out', out], { sessionId: '' }, /CLAUDE_CODE_SESSION_ID is not set/],
+      [['BRO-7', '--sha', sha, '--out', out, '--show'], { sessionId: 'sess-a' }, /usage:/],
+    ]) {
+      r = await quiet(argv, deps);
+      assert.equal(r.code, 1, argv.join(' '));
+      assert.match(r.said, why);
+      assert.equal(existsSync(out), false, 'nothing written on a refusal');
+    }
+    ledger([row({ sessionId: 'sess-a', note: `held-draft ${sha}: read every line` })]);
+    r = await quiet(['BRO-7', '--sha', sha, '--out', out], { sessionId: 'sess-a' });
+    assert.equal(r.code, 0, r.said);
+    assert.equal(readFileSync(out, 'utf8'), patch);
+    // A card with no hold, and a hold replaced by a later runner note.
+    assert.equal((await quiet(['BRO-7', '--show'], { comments: [at('2026-12-26T01:00:00Z', 'Claimed by a session')] })).code, 1);
+    assert.equal((await quiet(['BRO-7', '--show'], { comments: [...comments, at(new Date(NOW - 60_000).toISOString(), R.bounceTodoNote({ bounceClass: 'genuine-failure', why: 'x', summary: 'y' }))] })).code, 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('git names the files of a real draft, and the draft applies cleanly to the commit it was written on', () => {
   const dir = mkdtempSync(join(tmpdir(), 'automation-hold-'));
   const g = (...a) => { const r = spawnSync('git', a, { cwd: dir, encoding: 'utf8' }); assert.equal(r.status, 0, `git ${a.join(' ')}: ${r.stderr}`); return r.stdout; };
@@ -228,18 +354,34 @@ test('git names the files of a real draft, and the draft applies cleanly to the 
     writeFileSync(join(dir, TEST_YML), "on:\n  push:\n    paths:\n      - 'scripts/lib/**'\n      - 'scripts/caf\u00e9-audit.js'\njobs:\n  test:\n    steps:\n      - run: npm test\n");
     writeFileSync(join(dir, 'scripts/caf\u00e9-audit.js'), 'console.log(1);\n');
     g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'codex');
-    const patch = R.carryPatch(dir, base);
+    const patch = R.carryPatch(dir, base, { plain: true });
+    assert.match(patch, /^diff --git a\/scripts\/caf\u00e9-audit\.js b\/scripts\/caf\u00e9-audit\.js$/m, 'the plain form never quotes a path');
     const names = R.parseNameList(g('diff', ...R.NAME_LIST_FLAGS, `${base}...HEAD`));
     assert.deepEqual(decide(names, patch), { kind: 'hold', files: [TEST_YML] });
     const hold = AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', holdNote({ patch }))], { nowMs: NOW });
     assert.equal(hold.patch, patch);
-    // The CLI's name list comes from git, so a quoted (non-ASCII) path is still seen as what it is.
+    // The CLI's name list comes from git, and it is the same set the plain headers name.
     assert.deepEqual(patchNames(hold.patch).sort(), [...names].sort());
     assert.equal(AH.heldPatchProblem({ hold, names: patchNames(hold.patch) }), null);
     g('checkout', '-q', base);
     const check = spawnSync('git', ['apply', '--check', '-'], { cwd: dir, input: hold.patch, encoding: 'utf8' });
     assert.equal(check.status, 0, check.stderr);
     assert.equal(patchNames('not a patch'), null);
+    // A rename: the plain form writes it as a delete plus an add, so the tool hands it over; git's own rename
+    // form is refused outright (its old path could be the one under .github/).
+    g('checkout', '-q', '-');
+    g('mv', 'scripts/lib/x.js', 'scripts/lib/y.js');
+    g('-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'rename');
+    const plain = R.carryPatch(dir, base, { plain: true });
+    assert.doesNotMatch(plain, /^rename from /m);
+    const plainHold = AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', holdNote({ patch: plain }))], { nowMs: NOW });
+    assert.equal(AH.heldPatchProblem({ hold: plainHold, names: patchNames(plainHold.patch) }), null);
+    const renamed = R.carryPatch(dir, base);
+    assert.match(renamed, /^rename from scripts\/lib\/x\.js$/m);
+    // git 2.43 reports only the NEW path of a rename here, which is why the rename form itself is refused.
+    assert.ok(patchNames(renamed).includes('scripts/lib/y.js'));
+    const renamedHold = AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', holdNote({ patch: renamed }))], { nowMs: NOW });
+    assert.match(AH.heldPatchProblem({ hold: renamedHold, names: patchNames(renamedHold.patch) }), /renames or copies a file/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -257,8 +399,9 @@ test('the runner holds before it spends a review, never pushes a held automation
   const bounce = runnerSrc.slice(runnerSrc.indexOf("if (held && held.kind === 'automation') {"), runnerSrc.indexOf('handedBack = moved.code === 0;'));
   assert.ok(bounce.length > 200);
   assert.doesNotMatch(bounce, /git\(\['push'/, 'a held automation change is never pushed');
-  assert.match(bounce, /AH\.heldPatchBlock\(R\.carryPatch\(WT, cardBase\), process\.env\)/);
-  assert.match(bounce, /for \(let i = 0; autoHold && moved\.code !== 0 && i < 2; i \+= 1\)/, 'the only copy of the draft: the hand-off is retried');
+  assert.match(bounce, /AH\.heldPatchBlock\(R\.carryPatch\(WT, cardBase, \{ plain: true \}\), process\.env\)/);
+  assert.match(bounce, /AH\.automationHoldLine\(\{ files: held\.files, base, ui: !!held\.ui, sha: carried\.sha \}\)/);
+  assert.match(bounce, /for \(const waitMs of autoHold \? \[20_000, 45_000, 90_000\] : \[\]\) \{ if \(moved\.code === 0\) break; await sleep\(waitMs\); moved = await moveCard\(id, 'Todo', todoNote\); \}/, 'the only copy of the draft: the hand-off is retried');
   // The last gate before any land/ push is unchanged: the whole branch, all of .github/, no exception for the list.
   const preflight = runnerSrc.slice(runnerSrc.indexOf('async function landPreflight'), runnerSrc.indexOf('requireSandbox();', runnerSrc.indexOf('async function landPreflight')));
   assert.match(preflight, /const barred = R\.neverLandBlock\(branchNames\)/);

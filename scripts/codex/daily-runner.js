@@ -1589,11 +1589,11 @@ async function workCard(pick, stats, inFlight) {
     if (held && held.kind === 'automation') {
       let base = 'unknown';
       try { base = git(['rev-parse', cardBase]); } catch { /* the note says unknown */ }
-      const carried = AH.heldPatchBlock(R.carryPatch(WT, cardBase), process.env);
+      const carried = AH.heldPatchBlock(R.carryPatch(WT, cardBase, { plain: true }), process.env);
       autoHold = {
-        line: AH.automationHoldLine({ files: held.files, base, ui: !!held.ui }),
+        line: AH.automationHoldLine({ files: held.files, base, ui: !!held.ui, sha: carried.sha }),
         block: carried.block,
-        why: `Codex's change edits ${held.files.join(', ')} (an automation file). The Codex runner never lands automation files, so the whole card is held and nothing from this change has landed. ${AH.automationHoldInstructions({ card: id, files: held.files, base, ui: !!held.ui, hasPatch: !carried.reason })}${carried.reason ? ` (The draft is not attached: ${carried.reason}.)` : ''}`,
+        why: `Codex's change edits ${held.files.join(', ')} (an automation file). The Codex runner never lands automation files, so the whole card is held and nothing from this change has landed. ${AH.automationHoldInstructions({ card: id, files: held.files, base, ui: !!held.ui, hasPatch: !carried.reason, sha: carried.sha })}${carried.reason ? ` (The draft is not attached: ${carried.reason}.)` : ''}`,
       };
       log(`${id}: automation hold on ${held.files.join(', ')} (${carried.reason ? `draft not carried: ${carried.reason}` : 'draft carried on the card'})`);
     }
@@ -1627,7 +1627,9 @@ async function workCard(pick, stats, inFlight) {
     const todoNote = R.bounceTodoNote({ bounceClass, holdRef: uiHeldRef, handoffLine: autoHold && autoHold.line, appendix: autoHold ? autoHold.block : [], why, summary });
     let moved = await moveCard(id, 'Todo', todoNote);
     // A held automation change exists only in this note (no ref, no landing): a Linear blip must not lose it.
-    for (let i = 0; autoHold && moved.code !== 0 && i < 2; i += 1) { await sleep(20_000); moved = await moveCard(id, 'Todo', todoNote); }
+    // Three more tries over about two and a half minutes; past that the card goes back without the draft and is redone from scratch.
+    for (const waitMs of autoHold ? [20_000, 45_000, 90_000] : []) { if (moved.code === 0) break; await sleep(waitMs); moved = await moveCard(id, 'Todo', todoNote); }
+    if (autoHold && moved.code !== 0) log(`${id}: the held change could not be posted (exit ${moved.code}); the card will be redone from scratch`);
     handedBack = moved.code === 0;
     disposed = true;
     return 'done';
