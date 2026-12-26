@@ -1,32 +1,17 @@
 {
-  "generatedAt": "2026-12-25T23:46:45.150Z",
+  "generatedAt": "2026-12-26T00:27:48.908Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
-    {
-      "id": "fly-you-fools-off-broadway-2026",
-      "title": "Fly, You Fools!",
-      "openingDate": "2026-12-19"
-    },
     {
       "id": "tim-and-scrooge-off-broadway-2026",
       "title": "Tim and Scrooge",
       "openingDate": "2026-12-21"
     },
     {
-      "id": "dickens-christmas-off-west-end-2026",
-      "title": "A Dickens of a Christmas",
-      "openingDate": "2026-12-19"
-    },
-    {
       "id": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
       "title": "The Nutcracker And The Mouse King",
       "openingDate": "2026-12-23"
-    },
-    {
-      "id": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
-      "title": "Hairspray",
-      "openingDate": "2026-12-19"
     },
     {
       "id": "west-end-does-christmas-2026-off-west-end-2026",
@@ -42,6 +27,10 @@
   "skipped": [],
   "feedsChecked": 116,
   "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
     {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
@@ -67,28 +56,10 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1269,
-  "matchedGaps": 2,
+  "itemsScanned": 1268,
+  "matchedGaps": 0,
   "possibleGaps": 1,
   "gaps": [
-    {
-      "showId": "fly-you-fools-off-broadway-2026",
-      "title": "Fly, You Fools!",
-      "level": "matched",
-      "outletId": "adriandimanlig",
-      "url": "https://www.adriandimanlig.com/viewpoints-parody-reins-at-soho-playhouse-recent-cutbacks-fly-you-fools-and-kevin-as-well-as-awkward-prods-the-very-gay-christmas-prince/",
-      "headline": "VIEWPOINTS – Parody reins at SoHo Playhouse: Recent Cutbacks’ FLY, YOU FOOLS! and KEVIN!!!!!, as well as Awkward Prods’ THE (VERY GAY) CHRISTMAS PRINCE",
-      "publishDate": "2026-12-25"
-    },
-    {
-      "showId": "fly-you-fools-off-broadway-2026",
-      "title": "Fly, You Fools!",
-      "level": "matched",
-      "outletId": "pinkprincetheatre",
-      "url": "https://www.pinkprincetheatre.com/post/review-fly-you-fools-southwark-playhouse-borough",
-      "headline": "REVIEW: FLY, YOU FOOLS! @ SOUTHWARK PLAYHOUSE BOROUGH",
-      "publishDate": "2026-12-22"
-    },
     {
       "showId": "odyssey-regional-2026",
       "title": "Odyssey",
