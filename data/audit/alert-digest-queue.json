@@ -64,21 +64,6 @@
     "queuedAt": "2026-12-25T09:11:23.264Z"
   },
   {
-    "conditionKey": "live-data-test:scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)",
-    "title": "Live-data test failing: no zero-score-impact self-contradictory-clear remains undrained (BRO-185) (scripts/audit-self-contradictory-clear-drained.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no zero-score-impact self-contradictory-clear remains undrained (BRO-185)\" in scripts/audit-self-contradictory-clear-drained.test.mjs is red against the live corpus.\n\n1 zero-score-impact contradiction(s) left undrained (showing first 10) — run: node scripts/audit-self-contradictory-clears.js --fix-safe\n+ actual - expected\n\n+ [\n+   'the-lion-the-witch-and-the-wardrobe-west-end-2022/musicalmanda--unknown.json (wrongProduction+wrongProductionAutoCleared)'\n+ ]\n- []\n",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)",
-    "fields": [],
-    "queuedAt": "2026-12-25T12:17:22.830Z"
-  },
-  {
     "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-aggregator-archive-integrity.js: baseline holds no stale entries",
     "title": "Live-data test failing: audit-aggregator-archive-integrity.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs) (still open — BRO-9551)",
     "description": "Still firing after 17 notifications since it was filed. Tracked at BRO-9551.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-aggregator-archive-integrity.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-aggregator-archive-integrity.js --check-stale exited 1; prune with: node scripts/audit-aggregator-archive-integrity.js --prune-stale\n- bww-reviews/in-the-heights-off-broadway-2026\n- bww-reviews/jesus-christ-superstar-west-end-2026\n- bww-reviews/kimberly-akimbo-off-west-end-2026\n- bww-reviews/king-lear-off-broadway-2026\n- bww-reviews/macbeth-off-broadway-2026\n- bww-reviews/matilda-the-musical-theatre-row-off-broadway-2026\n- bww-reviews/spring-awakening-off-broadway-2026\n- bww-reviews/stripped-gertrude-or-aspargus-soup-in-august-off-broadway-2027\n- bww-reviews/the-children-off-west-end-2026\n- bww-reviews/the-last-ship-west-end-2026\n- bww-reviews/the-master-builder-off-west-end-2026\n- bww-reviews/the-price-off-west-end-2026\n- bww-reviews/twelfth-night-off-west-end-2026\n- bww-reviews/war-horse-west-end-2026\nA stale entry would silently re-excuse the same regression later. Prune: node scripts/audit-aggregator-archive-integrity.js --prune-stale (or --update-baseline when the scan has no new bad archives)\n\n1 !== 0\n",
@@ -707,5 +692,65 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-26T02:00:36.019Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)",
+    "title": "Live-data test failing: no zero-score-impact self-contradictory-clear remains undrained (BRO-185) (scripts/audit-self-contradictory-clear-drained.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no zero-score-impact self-contradictory-clear remains undrained (BRO-185)\" in scripts/audit-self-contradictory-clear-drained.test.mjs is red against the live corpus.\n\n1 zero-score-impact contradiction(s) left undrained (showing first 10) — run: node scripts/audit-self-contradictory-clears.js --fix-safe\n+ actual - expected\n\n+ [\n+   'a-christmas-carol-west-end-2021/metro-uk--unknown.json (wrongProduction+wrongProductionAutoCleared)'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)",
+    "fields": [],
+    "queuedAt": "2026-12-26T02:17:11.115Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap",
+    "title": "Live-data test failing: every national tour has a runtime, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every national tour has a runtime, or is a documented gap\" in tests/unit/tour-runtime-coverage.test.mjs is red against the live corpus.\n\ntours with no runtime (the daily Fetch Tour Schedules run fills these from the tour's Tours To You page; list a tour in KNOWN_NO_RUNTIME only when its source publishes none): freestyle-love-supreme-tour-2022\n+ actual - expected\n\n+ [\n+   'freestyle-love-supreme-tour-2022'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap",
+    "fields": [],
+    "queuedAt": "2026-12-26T02:17:11.457Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a synopsis, or is a documented gap",
+    "title": "Live-data test failing: every national tour has a synopsis, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every national tour has a synopsis, or is a documented gap\" in tests/unit/tour-runtime-coverage.test.mjs is red against the live corpus.\n\ntours with no synopsis (>= 40 chars): freestyle-love-supreme-tour-2022\n+ actual - expected\n\n+ [\n+   'freestyle-love-supreme-tour-2022'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/tour-runtime-coverage.test.mjs::every national tour has a synopsis, or is a documented gap",
+    "fields": [],
+    "queuedAt": "2026-12-26T02:17:11.477Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/venue-complex-live-data.test.mjs::no West End venue-complex has an unlinked bare-form/keyword-overlap sub-venue slug",
+    "title": "Live-data test failing: no West End venue-complex has an unlinked bare-form/keyword-overlap sub-venue slug (tests/unit/venue-complex-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no West End venue-complex has an unlinked bare-form/keyword-overlap sub-venue slug\" in tests/unit/venue-complex-live-data.test.mjs is red against the live corpus.\n\nunlinked West End candidate sub-venue slugs: {\n\"southbank-centre\": [\n{\n\"slug\": \"queen-elizabeth-hall\",\n\"rawStrings\": [\n\"Queen Elizabeth Hall\"\n],\n\"showCount\": 2\n}\n]\n}\n+ actual - expected\n\n+ {\n+   'southbank-centre': [\n+     {\n+       rawStrings: [\n+         'Queen Elizabeth Hall'\n+       ],\n+       showCount: 2,\n+       slug: 'queen-elizabeth-hall'\n+     }\n+   ]\n+ }\n- {}\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/venue-complex-live-data.test.mjs::no West End venue-complex has an unlinked bare-form/keyword-overlap sub-venue slug",
+    "fields": [],
+    "queuedAt": "2026-12-26T02:17:11.505Z"
   }
 ]
