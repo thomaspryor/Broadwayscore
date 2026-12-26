@@ -959,3 +959,6 @@ scripts/**/_tmp_*.js
 # BRO-9524: per-run London listing rows, read by the near-opening check in the same job
 /data/audit/london-listing-rows.json
 app-watch-state.json
+
+# BRO-9868: retain the historical press-night audit explanation.
+!/docs/bro-9868-press-night-audit.md
