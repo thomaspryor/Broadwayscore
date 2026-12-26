@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9986",
   "planId": "7cc56891-9e67-400d-8892-733487089b7c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T11:26:10.389Z",
   "submitter": {
     "name": null,
@@ -44,5 +44,19 @@
         "description": "Prevent the 2023 fetcher from restoring that same refused URL."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T11:58:05.675Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: images updated for the-ocean-at-the-end-of-the-lane-west-end-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for the-ocean-at-the-end-of-the-lane-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
