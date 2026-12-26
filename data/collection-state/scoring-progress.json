@@ -1,14 +1,18 @@
 {
   "pipeline": "llm-ensemble-scoring",
-  "processed": 50,
-  "total": 71,
-  "pct": 70,
-  "skipped": 0,
+  "processed": 388,
+  "total": 400,
+  "pct": 97,
+  "skipped": 12,
   "errors": 0,
-  "filesModified": 53,
-  "elapsedSeconds": 241,
-  "rateSecondsPerReview": 4.8,
-  "estimatedRemainingMinutes": 2,
-  "lastUpdated": "2026-12-26T16:42:16.598Z",
-  "runId": "51975937070"
+  "filesModified": 412,
+  "elapsedSeconds": 218,
+  "rateSecondsPerReview": 0.6,
+  "estimatedRemainingMinutes": 0,
+  "lastUpdated": "2026-12-26T16:44:02.348Z",
+  "runId": "51975734625",
+  "globalTotalFiles": 96726,
+  "globalScored": 64146,
+  "globalUnscored": 6842,
+  "globalSkipped": 25738
 }
