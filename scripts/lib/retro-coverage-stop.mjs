@@ -161,8 +161,10 @@ export function scriptWriteTargets(command) {
       // receiver.write_text(..) / receiver.open('w'): the receiver must be Path('literalOf') or a variable we can targetOf.
       const before = c.slice(Math.max(0, m.index - 200), m.index);
       const rm = /(Path\(\s*['"][^'"\n]+['"]\s*\)|[A-Za-z_]\w*)\s*$/.exec(before);
+      // fs.open / io.open / codecs.open take a path first, not a mode: not readable here.
+      if (m[0].startsWith('.open') && /\b(?:fs|promises|io|codecs|os|gzip)\s*$/.test(before)) return null;
       if (m[0].startsWith('.open')) { const mode = args.map((x) => x.replace(/^mode\s*=\s*/, '')).find((x) => /^['"]/.test(x));
-        if (!mode) { if (args.some((x) => /^(?:mode\s*=|[A-Za-z_]\w*$)/.test(x))) return null; continue; } // computed mode: cannot tell
+        if (!mode) { if (args.some((x) => x && !/^(?:encoding|errors|newline|buffering)\s*=/.test(x))) return null; continue; } // computed mode: cannot tell
         if (!/[wax+]/.test(mode)) continue; }
       const t = rm && targetOf(rm[1]); if (!t) return null;
       found.add(t); writes++; continue;
@@ -235,16 +237,16 @@ function clauseWrites(clause, resolve) {
     while (/^-[Cc]$/.test(args[0] || '')) args = args.slice(2);
     if (args[0] === 'mv') { name = 'mv'; args = args.slice(1); } else if (args[0] === 'apply') name = 'patch';
   }
-  const inPlace = (list) => list.some((x) => /^(?:-[a-zA-Z]*i(?:\.\w+)?|--in-place(?:=.*)?)$/.test(x));
+  const inPlace = (list) => list.some((x) => /^(?:-[nrEszplw0]*i.*|--in-place(?:=.*)?)$/.test(x));
   if (name === 'tee') args.filter((x) => !x.startsWith('-')).forEach(add);
   else if ((name === 'sed' || name === 'perl') && inPlace(args)) {
-    const files = []; let scripted = false;
+    // Every operand that is not a script: guessing which one is the script dropped the first file when the script was
+    // blanked (it held spaces) or attached to its flag. A stray script word is harmless, a dropped file is not.
+    const files = [];
     for (let i = 0; i < args.length; i++) {
-      if (/^(?:-[a-zA-Z]*[ef]|--expression|--file)$/.test(args[i])) { scripted = true; i++; continue; }
-      if (/^(?:-[nrEszpl]*[ef].|--(?:expression|file)=)/.test(args[i])) { scripted = true; continue; } // script attached to the flag
-      if (args[i] && !args[i].startsWith('-')) files.push(args[i]);
+      if (/^(?:-[a-zA-Z]*[ef]|--expression|--file)$/.test(args[i])) { i++; continue; }
+      if (args[i] && !args[i].startsWith('-') && !/^[sy]([\/|#,@:!]).*\1/.test(args[i])) files.push(args[i]);
     }
-    if (!scripted) files.shift();
     if (!files.length) unknown = true;
     files.forEach(add);
   } else if (/^(?:cp|mv|install|rsync)$/.test(name)) {
@@ -260,7 +262,7 @@ function clauseWrites(clause, resolve) {
       const to = add(dest);
       // Into a directory the written files are dir/<source name>.
       if (to !== null && (targetDir || pos.length > 1 || /\/$|^\.{1,2}$/.test(to) || !/\.\w+$/.test(to))) {
-        for (const src of pos) { const from = resolve(src); if (/[$`*{}]/.test(from)) unknown = true; else paths.push(normalizeToken(`${to.replace(/\/$/, '')}/${from.replace(/\/$/, '').replace(/^.*\//, '')}`)); }
+        for (const src of pos) { const from = resolve(src); if (!from || /[$`*{}]/.test(from)) unknown = true; else paths.push(normalizeToken(`${to.replace(/\/$/, '')}/${from.replace(/\/$/, '').replace(/^.*\//, '')}`)); }
       }
       if (name === 'mv') pos.forEach(add);
     }
