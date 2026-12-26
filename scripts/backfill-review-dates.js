@@ -335,7 +335,10 @@ async function main() {
       {
         const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
         if (data.fullText && !recheckDates) {
-          const textDate = extractDateFromText(data.fullText);
+          // Same vetoes as the dateline pass: a date refused there is not written here (BRO-9312).
+          const t = storedTextDateline(data, { show: showById.get(show) || null, readDate: extractDateFromText });
+          if (t && t.skip) console.log(`  – Text date ${t.skip}`);
+          const textDate = t && t.date;
           if (textDate) {
             console.log(`  ✓ Date from text regex (no fetch needed): ${textDate}`);
             if (!dryRun) {

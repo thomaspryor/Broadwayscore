@@ -113,16 +113,20 @@ function bodyTextPublishDate(text, { url = null, show = null, fetchedAt = null, 
 /**
  * May the backfill date this stored record from the dateline its text prints? Same vetoes as every other
  * writer: a disagreeing URL date (BRO-5351) and a date implausible for this production.
- * @returns {{date: string, method: string}|{skip: string}|null}  null when the text prints no dateline
+ * @param {(text: string) => string|null} [opts.readDate]  a second reader, asked only when the text prints no
+ *   dateline (never after a refused one) and held to the same vetoes
+ * @returns {{date: string, method: string}|{skip: string}|null}  null when the text prints no date
  */
-function storedTextDateline(data, { show = null, now = new Date() } = {}) {
+function storedTextDateline(data, { show = null, now = new Date(), readDate = null } = {}) {
   const fetchedAt = data.textFetchedAt || data.firstSeenAt || null;
   const printed = printedDateline(data.fullText, { show, fetchedAt, now });
-  if (!printed) return null;
-  const r = bodyTextPublishDate(data.fullText, { url: data.url, show, fetchedAt, now });
-  if (!r.publishDate) return { skip: `${printed.date} not stored: ${r.reason}` };
+  const read = printed || !readDate || !data.fullText ? null : readDate(data.fullText);
+  if (!printed && !read) return null;
+  const r = printed ? bodyTextPublishDate(data.fullText, { url: data.url, show, fetchedAt, now })
+    : require('./publish-date-provenance').bodyPublishDateFallback({ textDate: read, urlDate: data.url ? require('./url-date').extractDateFromUrl(data.url) : null });
+  if (!r.publishDate) return { skip: `${printed ? printed.date : read} not stored: ${r.reason}` };
   const refusal = require('./gap-acceptance').pageDateRefusal(r.publishDate, data, show);
-  return refusal ? { skip: `not stored: ${refusal}` } : { date: r.publishDate, method: printed.method };
+  return refusal ? { skip: `not stored: ${refusal}` } : { date: r.publishDate, method: printed ? printed.method : 'text-regex' };
 }
 
 module.exports = {

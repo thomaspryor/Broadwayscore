@@ -225,6 +225,40 @@ describe('backfill: same vetoes as the ingest writers', () => {
   });
   test('"Until (8 June 2026)" is a run date, not the LSA stamp', () => {
     assert.equal(extractPublishDateDetailed(`<body>${P}<p>Until <b>(8 June 2026)</b></p></body>`, 'https://x.com/a'), null);
-    assert.equal(extractPublishDateDetailed(`<body>${P}<p>Until</p><p>(8 June 2026)</p></body>`, 'https://x.com/a'), null);
+    assert.equal(extractPublishDateDetailed(`<body>${P}<p>It runs: <i>(8 June 2026)</i></p></body>`, 'https://x.com/a'), null);
+    // LSA: the stamp's own block follows a last paragraph that ends on a run word, or a sentence that does.
+    for (const lead of ['<p>a towering performance</p><p>', '<p>go before it closes</p><p>', '<p>He owns the opening. ', '<p>a fine performance ', '<p>that is how it runs.</p><table><tr><td>']) {
+      assert.equal((extractPublishDateDetailed(`<body>${P}${lead}<font>(8 June 2026)</font></p></body>`, 'https://x.com/a') || {}).date, '2026-06-08', lead);
+    }
+  });
+  test('second reader: held to the same vetoes, and never asked after a refused dateline', () => {
+    const readDate = () => '2009-04-17';
+    const plain = { fullText: GOOD };
+    assert.match(storedTextDateline(plain, { show: SHOW, now, readDate }).skip, /before the show's earliest date/);
+    assert.deepEqual(storedTextDateline(plain, { show: SHOW, now, readDate: () => '2026-03-16' }), { date: '2026-03-16', method: 'text-regex' });
+    assert.match(storedTextDateline({ ...plain, url: 'https://x.com/2026/03/01/a/' }, { show: SHOW, now, readDate: () => '2026-03-16' }).skip, /body-url-conflict/);
+    const refused = rec('Wed, 02/03/2016 - 1:00pm');
+    assert.match(storedTextDateline(refused, { show: SHOW, now, readDate: () => '2026-03-16' }).skip, /2016-02-03/);
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/backfill-review-dates.js'), 'utf8');
+    assert.equal((src.match(/extractDateFromText\(/g) || []).length, 1, 'only its definition: every use goes through storedTextDateline');
+  });
+  test('the article itself is never stripped; a later teaser <article> is', () => {
+    const line = '<span class="post-date">March 16, 2026</span>';
+    const at = (html) => (extractPublishDateDetailed(html, 'https://x.com/a') || {}).date;
+    for (const open of ['<article class="post category-latest-news">', '<article class="latest-news">', '<main class="latest-news">', '<div class="post category-latest-news tag-recent-reviews">']) {
+      assert.equal(at(`<body>${open}${line}${P}</${open.match(/\w+/)[0]}></body>`), '2026-03-16', open);
+    }
+    assert.equal(at(`<body><article>${P}</article><article class="related-post"><span class="post-date">June 9, 2026</span></article></body>`), undefined);
+  });
+  test('a stored prose date is held to the 7-day rule and the refusal', () => {
+    assert.ok(gate.backfillDateRefusal('2009-04-17', { publishDate: 'April 2, 2026' }, SHOW));
+    assert.ok(gate.backfillDateRefusal('2009-04-17', { publishDate: '2026-04' }, SHOW), 'month-only confirms nothing');
+    assert.equal(gate.backfillDateRefusal('2009-04-17', { publishDate: 'April 18, 2009' }, SHOW), null);
+    const f = gate.recoveredDateFields({ publishDate: 'April 2, 2026', dateSource: 'roundup-article' }, { pageDate: '2026-05-20', show: SHOW, now });
+    assert.deepEqual(f, { pageDateCandidate: '2026-05-20', pageDateCandidateSource: 'html-page', needsDateRecheck: true });
+  });
+  test('a refused page date falls through to the text dateline and keeps the candidate', () => {
+    const f = gate.recoveredDateFields({}, { pageDate: '2009-04-17', rawText: `Thursday, 19th March — By Lucy Popescu ${GOOD}`, show: SHOW, now });
+    assert.deepEqual(f, { publishDate: '2026-03-19', dateSource: 'text-regex', pageDateCandidate: '2009-04-17', pageDateCandidateSource: 'html-page' });
   });
 });

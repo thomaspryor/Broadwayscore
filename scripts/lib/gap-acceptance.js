@@ -917,7 +917,8 @@ const RECOVERY_META_FIELDS = Object.freeze(['textRecoveryProvenance', 'previousU
  * (within the 7-day rule) is always allowed: it says where the date came from, not a new claim.
  */
 function backfillDateRefusal(pageDate, data, show) {
-  if (data.publishDate && require('./publish-date-provenance').resolvePageDateReplacement({ storedDate: data.publishDate, pageDate }).replace) return null;
+  const held = require('./publish-date-provenance').resolvePageDateReplacement({ storedDate: data.publishDate || null, pageDate });
+  if (held.replace && held.divergentDays !== null) return null; // null days: nothing readable stored, so nothing confirmed
   return pageDateRefusal(pageDate, data, show);
 }
 
@@ -938,21 +939,22 @@ function recoveredDateFields(data, { pageDate = null, rawText = '', url = null, 
   const P = require('./publish-date-provenance');
   if (data.publishDate && !movedUrl && !P.isProvisionalPublishDate(data)) return null;
   const tomorrow = new Date(now.getTime() + 86400000).toISOString().slice(0, 10);
+  let candidate = null;
   if (typeof pageDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pageDate) && pageDate <= tomorrow) {
     const src = P.htmlDateSourceFor(via);
     const plausible = !pageDateRefusal(pageDate, data, show);
     if (!plausible || !P.resolvePageDateReplacement({ storedDate: movedUrl ? null : data.publishDate, pageDate }).replace) {
-      return { pageDateCandidate: pageDate, pageDateCandidateSource: src, ...(data.publishDate ? { needsDateRecheck: true } : {}) };
+      candidate = { pageDateCandidate: pageDate, pageDateCandidateSource: src, ...(data.publishDate ? { needsDateRecheck: true } : {}) };
     }
     // null, not delete: a merge-mode safeWriteReview copies a deleted field back from disk.
     const settled = data.pageDateCandidate ? { pageDateCandidate: null, pageDateCandidateSource: null, needsDateRecheck: null } : {};
-    return { publishDate: pageDate, dateSource: src, ...settled };
+    if (!candidate) return { publishDate: pageDate, dateSource: src, ...settled };
   }
   // A provisional date is not replaced by a body-text match (collect-review-texts.js, BRO-5090).
-  if (data.publishDate && !movedUrl) return null;
+  if (data.publishDate && !movedUrl) return candidate;
   const t = require('./printed-dateline').bodyTextPublishDate(rawText, { url, show, now });
-  if (!t.publishDate || t.publishDate > tomorrow || pageDateRefusal(t.publishDate, data, show)) return null;
-  return { publishDate: t.publishDate, dateSource: t.dateSource };
+  if (!t.publishDate || t.publishDate > tomorrow || pageDateRefusal(t.publishDate, data, show)) return candidate;
+  return { publishDate: t.publishDate, dateSource: t.dateSource, ...candidate };
 }
 
 /**

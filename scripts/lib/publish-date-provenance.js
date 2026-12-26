@@ -184,6 +184,8 @@ const MAX_PAGE_DATE_DIVERGENCE_DAYS = 7;
  */
 function resolvePageDateReplacement({ storedDate, pageDate, allowDivergent = false } = {}) {
   if (typeof pageDate !== 'string' || !YMD.test(pageDate)) return { replace: false, divergentDays: null };
+  // A stored "April 2, 2026" is a real day too (BRO-9312); a month-only "2026-04" is not one and stays unread.
+  if (typeof storedDate === 'string' && !YMD.test(storedDate.slice(0, 10))) storedDate = require('./html-publish-date').parseWrittenDate(storedDate);
   if (typeof storedDate !== 'string' || !YMD.test(storedDate.slice(0, 10))) return { replace: true, divergentDays: null };
   const days = Math.abs(Date.parse(`${pageDate}T00:00:00Z`) - Date.parse(`${storedDate.slice(0, 10)}T00:00:00Z`)) / 864e5;
   if (days <= MAX_PAGE_DATE_DIVERGENCE_DAYS || allowDivergent) return { replace: true, divergentDays: days };

@@ -168,21 +168,29 @@ function fromOutletDateline(html) {
 }
 
 /** Elements whose dates are never the article's: comment threads, related-post teasers, sidebars. ("widget" is not here: Blogger wraps the post itself in class="widget Blog".) */
-const NON_ARTICLE_BLOCK = /\b(?:class|id)=["'][^"']*(?:comment|related|recommend|teaser|more-stories|read-next|sidebar|(?:recent|latest|popular)[-_]?(?:post|entr|article|stor|news|review)|widget_(?:recent|rpwe))[^"']*["']/i;
+const NON_ARTICLE_NAME = /(?:comment|related|recommend|teaser|more-stories|read-next|sidebar|(?:recent|latest|popular)[-_]?(?:post|entr|article|stor|news|review)|widget_(?:recent|rpwe))/i;
+/** "category-latest-news", "tag-recent-reviews": the post's own taxonomy (WordPress), not what the element is. */
+const TAXONOMY_TOKEN = /^(?:category|tag)-/i;
+function isNonArticleBlock(attrs) {
+  return [...attrs.matchAll(/\b(?:class|id)=["']([^"']*)["']/gi)]
+    .some((m) => m[1].split(/\s+/).some((t) => !TAXONOMY_TOKEN.test(t) && NON_ARTICLE_NAME.test(t)));
+}
 /** A site header (its "today" date is the fetch date). An article's own <header class="entry-header"> is kept. */
 const SITE_HEADER = /<header\b(?=[^>]*(?:role=["']banner["']|(?:class|id)=["'][^"']*(?:site|masthead|global|top-?bar|navbar|page-header)[^"']*["']))[^>]*>[\s\S]*?<\/header>/gi;
 
-/** Remove every element (and its content) whose opening-tag attributes match attrRe. Balanced on the tag name. */
-function stripBlocks(html, attrRe) {
+/** Remove every isNonArticleBlock element (and its content). Balanced on the tag name. */
+function stripBlocks(html) {
+  const firstArticle = html.search(/<article\b/i);
   const open = /<([a-z][a-z0-9]*)\b([^>]*)>/gi;
   let out = '';
   let pos = 0;
   let m;
   while ((m = open.exec(html)) !== null) {
-    if (!attrRe.test(m[2] || '')) continue;
+    if (!isNonArticleBlock(m[2] || '')) continue;
     const tag = m[1].toLowerCase();
     // <body class="... one-sidebar"> describes the layout; removing it emptied the whole page (Drupal, BRO-9312).
-    if (tag === 'html' || tag === 'body') continue;
+    // Same for <main> and the page's first <article>; a later <article class="related-post"> is a teaser card.
+    if (tag === 'html' || tag === 'body' || tag === 'main' || m.index === firstArticle) continue;
     if (/\/\s*$/.test(m[2] || '')) continue; // self-closing
     const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
     re.lastIndex = m.index + m[0].length;
@@ -210,7 +218,7 @@ function articleHtml(html) {
     // Drupal prints the post's own dateline in a <footer><p class="submitted"> (BRO-9312).
     .replace(/<(nav|footer|aside)\b[\s\S]*?<\/\1>/gi, (b) => (/^<footer\b[^>]*>\s*<p\s+class=["']submitted["']/i.test(b) ? b : ' '))
     .replace(SITE_HEADER, ' ');
-  h = stripBlocks(h, NON_ARTICLE_BLOCK);
+  h = stripBlocks(h);
   // A page without <article> keeps everything left, minus a leading top-level
   // <header> (Webflow/static sites put the site banner there).
   const start = h.search(/<article\b/i);
@@ -241,6 +249,9 @@ const NOT_PUBLISH_NAME = /(current|today|clock|update|modif|edited|print|comment
 const NOT_PUBLISH_PREFIX = /\b(updated|modified|edited|revised|print|opening|opens|opened|closing|closes|closed|previews?|through|until|runs?|playing|performances?|comments?|replied)\b(?:\W+[a-z]{1,10}){0,3}\W*$/i;
 
 const ANY_DATE = new RegExp(`(?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4}`, 'gi');
+
+const RUN_WORD_AGAINST = /\b(?:until|through|from|runs?|opens?|closes?)\s*:?\s*$/i;
+const BLOCK_TAG = /<\/?(?:p|div|td|tr|table|li|ul|ol|h[1-6]|br|hr|section|article|main|blockquote)\b[^>]*>/i;
 
 /** First written date in text whose preceding words do not mark it as an edit/print/show date. */
 function firstPublishDateIn(text) {
@@ -325,9 +336,10 @@ function fromVisibleDateline(html, pageUrl) {
   // name sits in another element (BRO-9312). Only when the page has exactly one.
   const alone = new RegExp(`>\\s*\\(((?:${MONTH_RE})\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}\\s+(?:${MONTH_RE}),?\\s+\\d{4})\\)\\s*<`, 'gi');
   const stamps = [...body.matchAll(alone)];
-  // "Until <b>(8 June 2026)</b>" is a run date, not the stamp.
-  const before = stamps.length === 1 ? stripTags(body.slice(Math.max(0, stamps[0].index - 300), stamps[0].index + 1).replace(/^[^<>]*>/, '')) : '';
-  if (stamps.length === 1 && !NOT_PUBLISH_PREFIX.test(before.slice(-50))) {
+  // "Until <b>(8 June 2026)</b>" is a run date, not the stamp: only a run word directly against it in the same
+  // block. LSA's stamp follows the review's last paragraph, which often ends on "performance" or "runs".
+  const lead = stamps.length === 1 ? body.slice(Math.max(0, stamps[0].index - 300), stamps[0].index + 1).split(BLOCK_TAG).pop() : '';
+  if (stamps.length === 1 && !RUN_WORD_AGAINST.test(stripTags(lead))) {
     const d = parseWrittenDate(stamps[0][1]);
     if (d) return { date: d, method: 'html-dateline-parenthesised' };
   }
