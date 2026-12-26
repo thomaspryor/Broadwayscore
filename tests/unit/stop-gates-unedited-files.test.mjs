@@ -109,7 +109,7 @@ for (const [label, cmd] of REAL_EDITS) {
 test('a real write is never dropped: continuation lines and writers the reader does not follow', () => {
   const file = 'scripts/zz-mine.js';
   for (const command of [
-    `sed -i 's/a/b/' scripts/zz-other.js \\\n  ${file}`,
+    `sed -i.bak 's/a/b/' scripts/zz-other.js \\\n  ${file}`,
     `python3 - <<'PY'\nimport os\nopen('/tmp/z','w').write('1'); os.replace('/tmp/z','${file}')\nPY`,
     `python3 - <<'PY'\nimport fileinput\nopen('/tmp/z','w').write('1')\nfor l in fileinput.input('${file}', inplace=True): print(l)\nPY`,
     `python3 - <<'PY'\nopen('/tmp/z','w').write('1')\ndf.to_csv('${file}')\nPY`,
