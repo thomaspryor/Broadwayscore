@@ -38,4 +38,49 @@ function previewWeeksFromWeekly(weekDates, openingDate, previewWeeks, previewsSt
   return { covered: rows.length, toEstimate: n - rows.length, previewRowDates: new Set(rows) };
 }
 
-module.exports = { previewWeeksFromWeekly };
+const DAY_MS = 86_400_000;
+function parseDay(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value ? time : NaN;
+}
+const sunday = time => time + ((7 - new Date(time).getUTCDay()) % 7) * DAY_MS;
+// Add integer cents so an exact $1 difference works in both directions.
+// Reject sub-cent data instead of rounding each row toward a match.
+function grossCents(dollars) {
+  if (!Number.isFinite(dollars) || dollars <= 0) return NaN;
+  const cents = Math.round(dollars * 100);
+  return Number.isSafeInteger(cents) && cents / 100 === dollars ? cents : NaN;
+}
+
+// BRO-9964. A closed production's entire calendar and separate lifetime
+// figure must reconcile before we can remove a synthetic week. The lookup
+// already selects this production. Never use a sum of the same weekly rows
+// as corroboration. Rows are USD and may include cents. Allow at most one
+// dollar across the entire run. A larger difference leaves the run alone.
+function completeGrossCalendar(show, allTime, weekly, now = Date.now()) {
+  if (show?.category !== 'broadway' || show.status !== 'closed'
+      || !weekly || typeof weekly !== 'object' || Array.isArray(weekly)
+      || allTime?.fromWeekly) return false;
+  const lifetime = grossCents(allTime?.gross);
+  if (!Number.isFinite(lifetime)) return false;
+  const start = parseDay(show.previewsStartDate);
+  const opening = parseDay(show.openingDate);
+  const end = parseDay(show.closingDate);
+  if (!(start < opening && opening <= end)) return false;
+  const first = sunday(start);
+  const last = sunday(end);
+  const dates = Object.keys(weekly).sort();
+  // Beyond 520 rows a complete calendar would exceed MAX_SIMULATION_WEEKS.
+  if (!(last + DAY_MS <= now) || !dates.length || dates.length > 520
+      || first + (dates.length - 1) * 7 * DAY_MS !== last) return false;
+  let sum = 0;
+  for (const [i, date] of dates.entries()) {
+    const cents = grossCents(weekly[date]?.gross);
+    if (parseDay(date) !== first + i * 7 * DAY_MS || !Number.isFinite(cents)) return false;
+    sum += cents;
+  }
+  return Number.isSafeInteger(sum) && Math.abs(sum - lifetime) <= 100;
+}
+
+module.exports = { previewWeeksFromWeekly, completeGrossCalendar };

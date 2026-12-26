@@ -18,7 +18,7 @@
  */
 
 const { isCitedReportedWeeklyCost, isReportedWeeklyCost, REPORTED_COST_METHODOLOGIES, costSourceBasis } = require('./waltz-cost-gap-fill');
-const { previewWeeksFromWeekly } = require('./preview-weeks');
+const { previewWeeksFromWeekly, completeGrossCalendar } = require('./preview-weeks');
 const { runWindow, weeksInOwnRun, COVID_DARK_START, COVID_DARK_END } = require('./run-window');
 const { taxCreditCited } = require('./tax-credit-cited');
 const { nyTaxCredit, QUALIFYING_WEEKS, TAX_CREDIT_MAX, TAX_CREDIT_RATE, TAX_CREDIT_PROGRAM_START, TAX_CREDIT_PROGRAM_END } = require('./ny-tax-credit');
@@ -726,6 +726,8 @@ function ownProductionWeeks(schedule, show) {
  * @param {boolean} [opts.previewsFromWeekly] - (BRO-5002) estimate only the
  *   preview weeks the weekly history does not already cover. Live for every
  *   category (ALL_LIVE_OPTS, BRO-6217); false restores the old double count.
+ * @param {boolean} [opts.reconcilePreviews] - backtest only (BRO-9964). Skip a
+ *   synthetic preview when every Broadway week and the lifetime sum agree.
  * @param {boolean} [opts.playedWeeksOnly] - shadow only (BRO-5003): count a
  *   running show's weeks to today, not to an announced closing date. Off
  *   (live behavior) by default.
@@ -879,6 +881,7 @@ function calculateRecoupment(show, commercial, grossesAllTime, grossesWeekly, op
   }
   if (opts.ownRunOnly) {
     const own = weeksInOwnRun(grossesWeekly, show);
+    if (own.dropped.length && opts.reconcilePreviews) opts = { ...opts, reconcilePreviews: false };
     if (own.dropped.length) warnings.push(`Dropped ${own.dropped.length} weekly rows from outside this production's run (${own.dropped[0]}..${own.dropped[own.dropped.length - 1]})`);
     grossesWeekly = own.weekly;
   }
@@ -1331,12 +1334,20 @@ function buildWeeklySchedule(show, grossesAllTime, grossesWeekly, previewWeeks, 
     // Tier 1: Weekly data covers most of the run
     const avgGross = weekDates.reduce((sum, d) => sum + (weeklyData[d]?.gross || 0), 0) / weekDates.length;
 
-    // Weekly grosses start at first preview, so rows before opening already
-    // are the previews. Live still estimates all of them on top (counted
-    // twice); the shadow option estimates only the uncovered ones (BRO-5002).
+    // Live estimates only the uncovered previews (BRO-5002).
     const covers = opts.previewsFromWeekly
       ? previewWeeksFromWeekly(weekDates, show.openingDate, previewWeeks, show.previewsStartDate)
       : { toEstimate: previewWeeks, previewRowDates: new Set() };
+
+    // Near a weekend opening, rounding the preview duration can leave one
+    // extra week. The opening Sunday's receipts already include those days.
+    // Do not replace the row with a gap filler or reclassify any actual sale.
+    if (opts.reconcilePreviews === true && opts.previewsFromWeekly && !opts.asOf
+        && covers.toEstimate === 1 && totalRunWeeks <= weekDates.length
+        && completeGrossCalendar(show, grossesAllTime, weeklyData)) {
+      covers.toEstimate = 0;
+      warnings.push('Skipped one estimated preview week in the backtest. The complete calendar matches lifetime sales.');
+    }
 
     // Add preview weeks (estimated) before the weekly data
     for (let pw = 1; pw <= covers.toEstimate; pw++) {
