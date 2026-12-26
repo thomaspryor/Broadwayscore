@@ -81,6 +81,8 @@ async function main(argv = process.argv.slice(2), { graphql = null, now = new Da
   if (has('--record')) {
     const row = { kind: 'nightly', date: result.date, ts: result.generatedAt, values: result.values, unknown: result.unknown,
       rows: result.rows.map(({ key, value, status }) => ({ key, value, status })),
+      // BRO-10028: null when the board could not be read, so a failed night never counts as a good day.
+      idle: result.detail.idle || null, stranded: result.detail.stranded || null,
       closes14d: result.detail.closes14d ?? null, reopened: (result.detail.reopened || []).map((r) => r.identifier),
       autoClosedRecurred: (result.detail.autoClosedRecurred || []).map((r) => r.identifier) };
     // Like board-dispatch.js: a bare hand run never writes the committed ledger (the nightly job owns it).

@@ -1045,7 +1045,10 @@ function blockedParkBody({ reason, recheckAfter = null, summary = '' }) {
     `BLOCKED: ${String(reason || '').replace(/\s+/g, ' ').trim()}`,
     ...(recheckAfter ? [`RECHECK-AFTER: ${recheckAfter}`] : []),
     '',
-    'Codex changed nothing: the card is blocked outside this repo\'s code. Parked so it stops going back to Codex; a person\'s comment or a CODEX-OK line sends it back.',
+    `Codex changed nothing: the card is blocked outside this repo's code, so it does not go back to Codex. ${recheckAfter
+      ? `Next: the nightly recheck runs its check on ${recheckAfter}.`
+      // BRO-10028: this used to say a person's comment sends it back, and nobody ever came.
+      : 'Next: a Claude worker, or the 4-hourly stalled-card check (docs/cloud-routines/stalled-cards.md) when no worker can take it as written.'}`,
     '',
     summary,
   ].join('\n');

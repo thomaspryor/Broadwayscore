@@ -418,6 +418,12 @@ async function measureBoardTargets({ graphql, now = new Date(), fetchOpenBoard, 
     values['never-touched'] = detail.neverTouched.length;
     detail.alertKeyDupes = alertKeyDupes(issues);
     values['alert-key-dupes'] = detail.alertKeyDupes.length;
+    // BRO-10028: the daily "nobody on it, nothing scheduled" count, and beside it the ids the next-step rule lists.
+    const nowMs = now.getTime();
+    const waitingOwnerIds = new Set((report.cards || []).filter((c) => c.category === 'waiting-owner').map((c) => c.identifier));
+    detail.idle = require('./idle-cards.js').idleCounts(issues, { nowMs, waitingOwnerIds });
+    const N = require('./card-next-step.js');
+    detail.stranded = N.strandedCards(issues, report, { nowMs, recurrence: N.readRecurrence() }).map((c) => c.identifier);
   } catch (err) {
     unknown.push(`open board read failed (${String(err.message).slice(0, 100)})`);
   }

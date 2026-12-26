@@ -367,3 +367,24 @@ test('BRO-9895: every category has exactly one place in the email list, and the 
   assert.match(renderBoardSummaryHtml(model(), null, undefined, { compact: true, report: one }), /Waiting for a check date/);
   assert.doesNotMatch(renderBoardSummaryHtml(model(), null, undefined, { report: one }), /Where the/);
 });
+
+test('BRO-10028: a card nothing will move leaves the row it sits in, so it is never listed as fine', () => {
+  const { cardPlaces } = require('./board-summary.js');
+  const report = { categories: [{ key: 'paused', exclusive: 5 }, { key: 'needs-safe-check', exclusive: 3 }], stranded: [{ category: 'paused' }, { category: 'paused' }, { category: 'needs-safe-check' }, { category: 'gone' }] };
+  const by = Object.fromEntries(cardPlaces(report).map((r) => [r.title, r.count]));
+  assert.deepEqual(by, { 'On hold on purpose': 3, 'Nothing lined up to move them': 3, 'Not ready for a worker': 2 });
+});
+
+test('BRO-10028: the daily stuck number shows a bad day as bad, a missing night as missing, and goes stale loudly', () => {
+  const { renderIdleHtml } = require('./board-summary.js');
+  const t = (date, count) => ({ date, count, oldestDays: 12, aged: 4, dated: 7 });
+  const now = new Date('2026-12-28T12:00:00Z');
+  assert.equal(renderIdleHtml([], undefined, { now }), '');
+  const bad = renderIdleHtml([t('2026-12-26', 3), t('2026-12-28', 19)], undefined, { now });
+  assert.match(bad, /Bad day/);
+  assert.match(bad, />\?<div/, 'Dec 27 was not measured');
+  assert.match(renderIdleHtml([t('2026-12-28', 2)], undefined, { now }), /Good day/);
+  const stale = renderIdleHtml([t('2026-12-20', 0)], undefined, { now });
+  assert.match(stale, /Not measured since Dec 20/);
+  assert.doesNotMatch(stale, /Good day/);
+});

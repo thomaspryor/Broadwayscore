@@ -323,6 +323,19 @@ test('sentryEventSummary drops user, request and breadcrumbs and strips URL quer
   assert.match(s, /at f \(\/a\.js:3\)/);
 });
 
+test('sentryEventSummary gives the column of a minified frame, how many frames were cut, and breadcrumb counts without their text', () => {
+  const frames = Array.from({ length: 20 }, (_, i) => ({ function: `f${i}`, filename: '/chunk.js', lineNo: 1, colNo: 100 + i, inApp: false }));
+  const s = H.sentryEventSummary({
+    eventID: 'e1', dateCreated: '2026-12-26', tags: [],
+    entries: [{ type: 'breadcrumbs', data: { values: [{ category: 'ui.click', message: 'typed a@b.com' }, { category: 'ui.click' }, { category: 'a@b.com' }] } },
+      { type: 'exception', data: { values: [{ type: 'NotFoundError', value: 'removeChild', stacktrace: { frames } }] } }],
+  });
+  assert.match(s, /at f19 \(\/chunk\.js:1:119\)/);
+  assert.match(s, /12 of 20 frames shown, 0 in our own code/);
+  assert.match(s, /breadcrumbs \(counts only\): ui\.click 2, other 1/);
+  assert.ok(!s.includes('a@b.com'));
+});
+
 test('gh log returns the tail of the job log', async () => {
   const doFetch = async () => ({ ok: true, text: async () => Array.from({ length: 50 }, (_, i) => `line ${i}`).join('\n') });
   const out = await H.github({ verb: 'gh log', positional: ['1'], flags: { tail: '3' } }, { env: ENV, doFetch });
