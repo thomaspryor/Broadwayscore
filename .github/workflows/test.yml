@@ -11,6 +11,7 @@ on:
       - 'scripts/adjustable-mockup.mjs' # BRO-9797: scripts/adjustable-mockup.test.mjs covers it
       - 'scripts/verify-stranded-commit.js' # BRO-2781: crown loop runs this before pushing a stranded commit
       - 'scripts/collect-audience-text.js' # BRO-9266: scripts/lib/audience-text-store.test.mjs requires it
+      - 'scripts/generate-show-takes.js' # BRO-9941: tests/unit/show-takes-workflows.test.mjs runs the CLI
       - 'scripts/accrue-revenue.js' # BRO-9395: scripts/lib/affiliate-stats.test.mjs reads it (CI timeout guard)
       - 'scripts/affiliate-report.js' # BRO-9395: scripts/lib/affiliate-stats.test.mjs reads it (CI timeout guard)
       - 'scripts/send-welcome-series.js' # BRO-9316: scripts/lib/welcome-series.test.mjs requires it

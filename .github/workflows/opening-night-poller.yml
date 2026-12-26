@@ -1511,6 +1511,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHOWS: ${{ steps.find.outputs.shows }}
+          # The downstream actor will be our bot even for an owner-started poller.
+          AUTO_TAKES: ${{ github.event_name == 'workflow_dispatch' && github.repository == 'thomaspryor/Broadwayscore' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]' && github.run_attempt == 1 }}
         run: |
           SHOWS="${SHOWS//[[:space:]]/}"
           if [ -z "$SHOWS" ]; then
@@ -1518,7 +1520,9 @@ jobs:
             exit 0
           fi
           echo "Dispatching Critics' Take generation once for: $SHOWS"
-          gh workflow run update-critic-consensus.yml -f show="$SHOWS" || echo "::warning::Critics' Take dispatch failed for $SHOWS"
+          EXTRA=()
+          if [ "$AUTO_TAKES" = true ]; then EXTRA+=(-f automatic_show_takes=true); fi
+          gh workflow run update-critic-consensus.yml -f show="$SHOWS" "${EXTRA[@]}" || echo "::warning::Critics' Take dispatch failed for $SHOWS"
         continue-on-error: true
         timeout-minutes: 2
 

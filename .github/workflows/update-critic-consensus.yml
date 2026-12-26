@@ -1,5 +1,5 @@
 name: Update Critics' Take
-# ledger-exempt: contents: read token cannot push the ledger; spend seen via vendor receipts (BRO-7521)
+# ledger-exempt: contents: read cannot push the public ledger. Show Takes uses the private data checkout.
 
 on:
   # Weekly full pass: Sundays at 2 AM UTC (9 PM ET Saturday)
@@ -29,6 +29,11 @@ on:
         required: false
         type: string
         default: ''
+      automatic_show_takes:
+        description: 'Automatic poller batch only. Owner runs always regenerate named lists.'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   # concurrency-queue-ok: an unfiltered run (rebuild-reviews.yml dispatches one after most
@@ -171,11 +176,28 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           SHOW: ${{ inputs.show }}
+          FORCE: ${{ inputs.force }}
+          # Measurement only. These checks classify the batch, never grant access or skip work.
+          AUTO_TAKES: ${{ inputs.automatic_show_takes && !inputs.force && github.event_name == 'workflow_dispatch' && github.repository == 'thomaspryor/Broadwayscore' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]' && github.run_attempt == 1 }}
         run: |
+          core=/tmp/core-data-checkout
+          test -d "$core/.git" || { echo "::error::Private checkout missing"; exit 1; }
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]] || exit 1
+          base="$core/analytics/show-takes"
+          month="$base/$(date -u +%Y-%m)"
+          export GEMINI_USAGE_LEDGER_PATH="$month/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.jsonl"
+          for entry in "$core" "$core/.git" "$core/analytics" "$base" "$month" "$GEMINI_USAGE_LEDGER_PATH"; do
+            if [ -L "$entry" ]; then echo "::error::Unexpected private checkout link"; exit 1; fi
+          done
           SHOW="${SHOW//[[:space:]]/}"
-          ARGS="--max=40"
-          if [ -n "$SHOW" ]; then ARGS="$ARGS --shows=$SHOW"; fi
-          timeout 1200 node scripts/generate-show-takes.js $ARGS
+          ARGS=(--max=40)
+          if [ -n "$SHOW" ]; then
+            ARGS+=("--shows=$SHOW")
+            if [ "$AUTO_TAKES" = true ] && [ "$FORCE" = false ]; then
+              ARGS+=(--observe-identical)
+            fi
+          fi
+          timeout 1200 node scripts/generate-show-takes.js "${ARGS[@]}"
 
       - name: Push Show Takes to private repo
         if: always()

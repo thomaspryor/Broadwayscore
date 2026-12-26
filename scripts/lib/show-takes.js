@@ -302,4 +302,101 @@ function isDue(kind, prev, cur, now = new Date()) {
   return cur.count >= before * 1.15 || (cur.count !== before && ageDays >= 28);
 }
 
-module.exports = { BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents, audienceEligible, AUDIENCE_MIN_REVIEWS, sameNamedPoint, wellFormed };
+const nonempty = s => typeof s === 'string' && s.trim().length > 0;
+const record = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const positive = n => Number.isSafeInteger(n) && n > 0;
+const validDate = date => nonempty(date) && Number.isFinite(Date.parse(date));
+
+function validCatalog(shows) {
+  return Array.isArray(shows) && shows.every(s => nonempty(s?.id) && !/[/\\]/.test(s.id) &&
+    !['.', '..', '__proto__', 'constructor', 'prototype'].includes(s.id) &&
+    nonempty(s.status) && nonempty(s.title)) && shows.some(s => s.status === 'open') &&
+    new Set(shows.map(s => s.id)).size === shows.length;
+}
+
+// Read earlier lists without metadata or comparison markers. Keep unknown
+// fields, but a partial row must never be replaced by a blank collection.
+function validLists(file) {
+  const outlets = a => Array.isArray(a) && a.every(nonempty);
+  function valid(row, critic) {
+    if (!record(row) || !Array.isArray(row.loved) || !Array.isArray(row.gripes) ||
+        !validDate(row.generatedAt) || !positive(row.reviewCount) || !positive(row.minSupport) ||
+        typeof row.good !== 'boolean' || !nonempty(row.model) || !positive(row.rulesVersion)) return false;
+    const points = [...row.loved, ...row.gripes];
+    if (!points.every(p => nonempty(p?.phrase))) return false;
+    if (critic) return nonempty(row.inputKey) && points.every(p => outlets(p.outlets)) &&
+      Array.isArray(row.split) && row.split.every(s => nonempty(s?.topic) && outlets(s.praised) && outlets(s.panned));
+    return positive(row.totalReviews) && row.totalReviews >= row.reviewCount &&
+      points.every(p => positive(p.count) && p.count <= row.reviewCount);
+  }
+  return record(file) && record(file.shows) && (!('_meta' in file) || record(file._meta)) &&
+    Object.values(file.shows).every(v => record(v) && ('critic' in v || 'audience' in v) &&
+      (!('critic' in v) || valid(v.critic, true)) && (!('audience' in v) || valid(v.audience, false)));
+}
+
+// Eligibility for reuse is stricter than the tolerant display parser. A
+// partial extraction or an ambiguous source ID must be retried next time.
+function completeDraft(kind, answer, count) {
+  const prefix = kind === 'critic' ? /^R[1-9]\d*$/ : /^A[1-9]\d*$/;
+  const ids = a => Array.isArray(a) && a.length > 0 && new Set(a).size === a.length &&
+    a.every(x => typeof x === 'string' && prefix.test(x) && Number(x.slice(1)) <= count);
+  const phrase = x => typeof x === 'string' && x.trim().length > 0;
+  const valid = a => Array.isArray(a) && a.every(r => phrase(r?.phrase) && ids(r.ids));
+  if (!valid(answer?.loved) || !answer.loved.length || !valid(answer?.gripes)) return false;
+  if (kind === 'audience') return !('split' in answer) || (Array.isArray(answer.split) && !answer.split.length);
+  return kind === 'critic' && Array.isArray(answer.split) && answer.split.every(s =>
+    phrase(s?.topic) && ids(s.praised) && ids(s.panned) && !s.praised.some(x => s.panned.includes(x)));
+}
+
+// A missing cleanup verdict is tolerated for display, never for reuse.
+function completeCleanup(res, answer) {
+  const rows = cleanupRows(res);
+  if (!rows.length || !Array.isArray(answer?.lines) || answer.lines.length !== rows.length) return false;
+  const pending = new Set(rows.map(r => r.n));
+  for (const line of answer.lines) {
+    if (!pending.delete(line?.n) || !['keep', 'drop', 'rewrite'].includes(line.verdict)) return false;
+    if (line.verdict === 'rewrite' &&
+        (typeof line.phrase !== 'string' || phraseProblems(cleanPhrase(line.phrase)).length)) return false;
+  }
+  return pending.size === 0;
+}
+
+// Only this digest goes into the private record. Never persist source text,
+// instructions, cast, or audience IDs here. Check the actual saved result too.
+const DIGEST_VERSION = 2;
+function reuseDigest(kind, { showId, title, good, items, names, total, policy }, model, row) {
+  if (!policy || !showId || !title || typeof good !== 'boolean' || !Array.isArray(names) || !Array.isArray(items) ||
+      !row || !Array.isArray(row.loved) || !row.loved.length || !Array.isArray(row.gripes) ||
+      !validDate(row.generatedAt) || row.reviewCount !== items.length ||
+      row.model !== model || row.rulesVersion !== RULES_VERSION || row.good !== good ||
+      row.minSupport !== minSupport(kind, items.length)) return null;
+  const points = [...row.loved, ...row.gripes];
+  if (!points.every(x => typeof x?.phrase === 'string' && x.phrase.trim())) return null;
+  if (kind === 'critic') {
+    if (!Array.isArray(row.split) || !items.every(i => nonempty(i?.key) && nonempty(i.outlet)) ||
+        new Set(items.map(i => i.key)).size !== items.length || row.inputKey !== items.map(i => i.key).join('|')) return null;
+    const outlets = new Set(items.map(it => it.outlet));
+    if (outlets.size !== items.length) return null;
+    const valid = a => Array.isArray(a) && new Set(a).size === a.length && a.every(o => outlets.has(o));
+    if (!points.every(x => valid(x.outlets) && x.outlets.length >= row.minSupport)
+        || !row.split.every(x => nonempty(x?.topic) && valid(x.praised) && valid(x.panned) &&
+          x.praised.length && x.panned.length && !x.praised.some(o => x.panned.includes(o)))) return null;
+  } else {
+    if (kind !== 'audience' || row.totalReviews !== total || !Number.isSafeInteger(total) || total < items.length ||
+        items.some(it => !it?.id || !it.sourceRef || !it.source) ||
+        new Set(items.map(it => JSON.stringify([it.source, it.id]))).size !== items.length ||
+        !points.every(x => Number.isInteger(x.count) && x.count >= row.minSupport && x.count <= items.length)) return null;
+  }
+  const { reuseDigest: ignored, ...saved } = row;
+  const data = [DIGEST_VERSION, policy, kind, showId, title, good, names, total, items, model, RULES_VERSION, saved];
+  return require('node:crypto').createHash('sha256').update(JSON.stringify(data)).digest('hex');
+}
+
+function reusable(kind, input, model, row, now = new Date()) {
+  if (typeof row?.reuseDigest !== 'string') return false;
+  const days = (now - Date.parse(row.generatedAt)) / 86400000;
+  return Number.isFinite(days) && days >= 0 && days < (kind === 'critic' ? 14 : 28)
+    && row.reuseDigest === reuseDigest(kind, input, model, row);
+}
+
+module.exports = { validCatalog, validLists, completeDraft, completeCleanup, reuseDigest, reusable, BANNED, AUDIENCE_SOURCES, minSupport, slots, pickAudienceReviews, buildPrompt, applyRules, isRealSplit, phraseProblems, cleanPhrase, sentenceCase, samePoint, isDue, RULES_VERSION, capLists, buildCleanupPrompt, applyCleanup, vagueProblem, restoreNameAccents, audienceEligible, AUDIENCE_MIN_REVIEWS, sameNamedPoint, wellFormed };
