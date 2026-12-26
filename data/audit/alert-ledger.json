@@ -40087,14 +40087,15 @@
       "firstSeen": "2026-11-09T03:33:12.490Z",
       "incidentOpenedAt": "2026-12-26T05:47:40.026Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T05:47:40.026Z",
+      "lastSeen": "2026-12-26T06:01:13.903Z",
       "lastNotifiedAt": "2026-12-26T05:47:40.026Z",
       "lastSurfacedAt": "2026-12-26T05:47:40.026Z",
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-9295",
       "notifyCountAtRelease": 16,
-      "sweptTracker": "BRO-8225"
+      "sweptTracker": "BRO-8225",
+      "silentRefires": 1
     },
     "gap:iphigenie-en-tauride-english-national-opera-west-end-2026/sunday-times--unknown.json": {
       "status": "resolved",
@@ -40813,7 +40814,7 @@
       "resolvedAt": "2026-11-09T18:54:18.217Z"
     },
     "test-yml:data-validation-red:audit-review-contamination": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Data audit failing: Audit review contamination",
       "firstSeen": "2026-11-09T20:22:26.713Z",
@@ -40827,7 +40828,9 @@
       "linearIdentifier": "BRO-9677",
       "notifyCountAtRelease": 4,
       "sweptTracker": "BRO-7500",
-      "silentRefires": 11
+      "silentRefires": 11,
+      "resolvedAt": "2026-12-26T06:01:13.856Z",
+      "resolveReason": "step passed"
     },
     "land:land/bro-7239-hub-closing-guard": {
       "status": "resolved",
@@ -41830,13 +41833,13 @@
       "firstSeen": "2026-11-10T15:36:09.437Z",
       "incidentOpenedAt": "2026-12-26T01:52:08.104Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T05:47:40.771Z",
+      "lastSeen": "2026-12-26T06:01:13.944Z",
       "lastNotifiedAt": "2026-12-26T01:52:08.104Z",
       "lastSurfacedAt": "2026-12-26T01:52:08.104Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
       "status": "resolved",
