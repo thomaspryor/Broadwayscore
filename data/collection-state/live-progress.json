@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-26T23:40:12.595Z",
-  "processed": 217,
-  "failed": 79,
-  "successRate": "73.3%",
+  "updatedAt": "2026-12-26T23:53:28.247Z",
+  "processed": 280,
+  "failed": 121,
+  "successRate": "69.8%",
   "tierBreakdown": {
-    "playwright": 136,
+    "playwright": 178,
     "amp": 3,
     "browserbase": 8,
-    "directCookies": 1,
-    "scrapingdog": 15,
+    "directCookies": 2,
+    "scrapingdog": 22,
     "scrapingbee": 0,
-    "brightdata": 8,
-    "archiveToday": 8,
-    "archive": 51
+    "brightdata": 9,
+    "archiveToday": 11,
+    "archive": 61
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 11,
   "recentActivity": [
     {
       "t": "2026-12-26T21:52:24.436Z",
@@ -79,6 +79,34 @@
       "event": "bb-session",
       "session": "4d5e908e",
       "url": "https://www.hollywoodreporter.com/lifestyle/arts/the-outsiders-broadway-review/"
+    },
+    {
+      "t": "2026-12-26T23:22:39.759Z",
+      "event": "bb-session",
+      "session": "951f5661",
+      "url": "https://variety.com/2022/legit/reviews/mj-the-musical-review-broadway-1235175916"
+    },
+    {
+      "t": "2026-12-26T23:29:47.045Z",
+      "event": "bb-session",
+      "session": "269386a2",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-26T23:29:47.341Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
+    },
+    {
+      "t": "2026-12-26T23:30:03.588Z",
+      "event": "bb-session",
+      "session": "15a77089",
+      "url": "http://www.northjersey.com/story-archives/theater-review-the-book-of-mormon-1.11"
+    },
+    {
+      "t": "2026-12-26T23:30:03.852Z",
+      "event": "bb-cookie-inject",
+      "domain": "northjersey.com"
     }
   ]
 }
