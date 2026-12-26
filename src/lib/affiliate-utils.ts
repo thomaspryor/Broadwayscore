@@ -87,6 +87,19 @@ export function buildAffiliateUrl(
 }
 
 /**
+ * What a page renders for a ticket/lottery/rush <a>: the seller's plain URL,
+ * plus a marker for data-affiliate-platform. affiliate-arm.ts swaps in the
+ * tracking URL when somebody uses the link. Never put buildAffiliateUrl()'s
+ * result in an href: crawlers open every URL they can read (BRO-9845).
+ */
+export function affiliateLink(url: string, platform: string, pageType: string): {
+  url: string; isAffiliate: boolean; marker?: string;
+} {
+  const { isAffiliate } = buildAffiliateUrl(url, platform, pageType);
+  return { url, isAffiliate, marker: isAffiliate ? platform : undefined };
+}
+
+/**
  * rel attribute for a ticket/lottery/rush <a> tag. Affiliate links (Impact,
  * Partnerize, UTM-tracked) need sponsored+nofollow so crawlers don't follow
  * them and inflate Impact click counts / trip Google's paid-link policy.
