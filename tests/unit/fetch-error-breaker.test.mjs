@@ -1,6 +1,7 @@
 // BRO-9989: dead links on one site must not end the critic-name run; a real scraper outage must.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const { createFetchErrorBreaker } = require('../../scripts/lib/fetch-error-breaker');
@@ -37,4 +38,12 @@ test('a site is skipped after three failures in a row, others are not', () => {
   assert.equal(b.skipHost('https://b.com/1'), false);
   b.success('https://a.com/5');
   assert.equal(b.skipHost('https://a.com/6'), false);
+});
+
+test('the critic-name run skips a failing site before stamping the file, and the skip does not use up the limit', () => {
+  const src = readFileSync(new URL('../../scripts/backfill-unknown-critics.js', import.meta.url), 'utf8');
+  const loop = src.slice(src.indexOf('async function phaseB'));
+  const skip = loop.indexOf('breaker.skipHost(u.url)');
+  assert.ok(skip > 0 && skip < loop.indexOf("stampAttempt(u, 'fetch-error')"));
+  assert.match(loop, /i - counts\.siteFailing >= maxTried/);
 });
