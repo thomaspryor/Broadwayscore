@@ -81,9 +81,10 @@ const AUTH_KEYS = ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'];
  * the saved value in the main checkout's .env beats an inherited one. The key is
  * replaced in .env while long-lived dispatchers keep the old one in memory; on
  * 2026-12-25 a watchdog started 8 days earlier handed a revoked key to a job
- * spawned after the new one was saved. Same rule as relaunch-claude-tab.sh. Only
- * the main checkout's .env counts, so a stale copy in a worktree can't win. In
- * GitHub Actions an injected secret stays authoritative.
+ * spawned after the new one was saved. relaunch-claude-tab.sh also lets .env beat
+ * an inherited key. The override reads only the main checkout's .env, so a stale
+ * copy in a worktree can't beat a fresh inherited key. In GitHub Actions an
+ * injected secret stays authoritative, and a caller's opts.env still wins.
  *
  * @param {string} [repoRoot] directory holding .env, for tests
  * @returns {Record<string,string>} the auth keys to layer above process.env —
