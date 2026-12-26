@@ -91,6 +91,9 @@ jobs:
           DISCORD_WEBHOOK_ALERTS: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The other two votes on an announced extension of a hand-set close (BRO-9936).
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           INPUT_TIME_BUDGET_MIN: ${{ github.event.inputs.time_budget_min }}
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |

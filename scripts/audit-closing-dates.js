@@ -379,8 +379,8 @@ async function main() {
     data.shows.filter(s => !SHOWS_FILTER.length || SHOWS_FILTER.includes(s.id)),
     { todayStr: TODAY, dryRun: DRY_RUN, budget: timeBudget },
   );
-  console.log(`Hand-set closing dates: ${pinned.checked} checked, ${pinned.moved.length} extended, ${pinned.failed.length} could not be checked, ${pinned.deferred} deferred`);
-  for (const m of pinned.moved) console.log(`  PINNED-EXT ${m.id}: ${m.from} → ${m.to} (${m.sources.join(', ')})`);
+  console.log(`Hand-set closing dates (models: ${pinned.voters.join(', ') || 'none'}): ${pinned.checked} checked, ${pinned.moved.length} extended, ${pinned.failed.length} could not be checked, ${pinned.deferred} deferred`);
+  for (const m of pinned.moved) console.log(`  PINNED-EXT ${m.id}: ${m.from} → ${m.to} [${m.votes}] (${m.sources.join(', ')})`);
   for (const u of pinned.unchanged) console.log(`  pinned ${u.id}: stays ${u.stored} [${u.reason}]`);
   for (const f of pinned.failed) console.log(`::warning::hand-set closing date not checked for an extension: ${f.id} (${f.reason})`);
   if (pinned.moved.length && !DRY_RUN) saveShows(data);

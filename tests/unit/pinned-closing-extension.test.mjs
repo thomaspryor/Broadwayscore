@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { decidePinnedExtension, settlePinnedExtensions, needsExtensionCheck, headlineIsAboutRun, laterRunEnds } = require('../../scripts/lib/pinned-closing-extension.js');
+const { decidePinnedExtension, settlePinnedExtensions, parseVote, voteConfirms, buildVotePrompt, needsExtensionCheck, headlineIsAboutRun, laterRunEnds } = require('../../scripts/lib/pinned-closing-extension.js');
 const { extendPinnedClosingDate } = require('../../scripts/lib/closing-date-guard.js');
 const { applyDataEdit } = require('../../scripts/lib/data-edit-action.js');
 
@@ -88,10 +88,12 @@ test('the same title at another theatre does not count', () => {
 });
 
 test('the date moves, the pin stays, the extension is recorded; dry run and a silent search change nothing', async () => {
+  const says = d => ['a', 'b'].map(model => ({ model, ask: async () => JSON.stringify({ finalPerformance: d }) }));
   const byUrl = { [PLAYBILL.url]: PLAYBILL.html, [PEOPLE.url]: PEOPLE.html };
   const deps = {
     serpQuery: async () => [{ url: PLAYBILL.url, title: 'Galileo Delays Broadway Closing With 2-Week Extension' }, { url: PEOPLE.url, title: 'Galileo Extends' }],
     fetchPage: async url => ({ content: byUrl[url] }),
+    voters: says('2027-01-24'),
   };
   const opts = { todayStr: TODAY, log: () => {}, deps };
   const dry = galileo();
@@ -104,6 +106,27 @@ test('the date moves, the pin stays, the extension is recorded; dry run and a si
   assert.deepEqual(show.closingExtensions.map(e => [e.announcedAt, e.from, e.to]), [['2026-12-21', '2027-01-10', '2027-01-24']]);
   // Settled: the same stories do not move it again.
   assert.equal((await settlePinnedExtensions([show], opts)).moved.length, 0);
+  // Fail closed: a model that sees no date for this run, only one model, or a closing story nobody could read.
+  for (const [voters, want] of [[says(null), 'unchanged'], [says('2027-01-24').slice(1), 'failed'], [[...says('2027-01-24'), ...says('2027-01-03')], 'unchanged']]) {
+    const s = galileo();
+    const r = await settlePinnedExtensions([s], { ...opts, deps: { ...deps, voters } });
+    assert.equal(r[want].length, 1);
+    assert.equal(s.closingDate, '2027-01-10');
+  }
+  const unread = galileo();
+  const early = { url: 'https://deadline.com/galileo-to-close-early', title: 'Galileo To Close Early On Broadway' };
+  const r2 = await settlePinnedExtensions([unread], { ...opts, deps: { ...deps, serpQuery: async () => [...await deps.serpQuery(), early] } });
+  assert.match(r2.failed[0].reason, /could not read/);
+  assert.equal(unread.closingDate, '2027-01-10');
+  const second = galileo();
+  let n = 0;
+  await settlePinnedExtensions([second], { ...opts, deps: { ...deps, serpQuery: async () => (n++ ? null : deps.serpQuery()) } });
+  assert.equal(second.closingDate, '2027-01-10', 'the closing-news search has to answer too');
+  // An announced close that was never pinned stays protected after the move.
+  const announced = { ...galileo(), humanCorrectedClosingDate: undefined };
+  await settlePinnedExtensions([announced], opts);
+  assert.equal(announced.closingDate, '2027-01-24');
+  assert.equal(needsExtensionCheck(announced, TODAY), true);
   const failed = await settlePinnedExtensions([galileo()], { ...opts, deps: { ...deps, serpQuery: async () => null } });
   assert.equal(failed.failed.length, 1, 'a search that did not answer is reported, not read as "no news"');
 });
@@ -124,4 +147,19 @@ test('a hand fix stamps when the date was checked, and the daily audit runs the 
   assert.equal(data.shows[0].closingDateUpdatedAt, '2026-12-26');
   const audit = fs.readFileSync(new URL('../../scripts/audit-closing-dates.js', import.meta.url), 'utf8');
   assert.match(audit, /await settlePinnedExtensions\(/);
+});
+
+test('a vote: "no date" is an answer and vetoes, an unreadable reply is not, and the proposed date is never leaked', () => {
+  assert.equal(parseVote('{"finalPerformance": null, "why": "performer"}'), 'none');
+  assert.equal(parseVote('sorry'), null);
+  const v = (...a) => a.map(verdict => ({ verdict }));
+  assert.equal(voteConfirms(v('2027-01-24', '2027-01-24', null), '2027-01-24'), true);
+  assert.equal(voteConfirms(v('2027-01-24', '2027-01-24', 'none'), '2027-01-24'), false);
+  assert.equal(voteConfirms(v('2027-01-24', null, null), '2027-01-24'), false);
+  assert.doesNotMatch(buildVotePrompt(galileo(), [], [], { todayStr: TODAY }), /2027-01-24|2027-01-10/);
+});
+
+test('the daily job has all three model keys', () => {
+  const yml = fs.readFileSync(new URL('../../.github/workflows/audit-closing-dates.yml', import.meta.url), 'utf8');
+  for (const k of ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GEMINI_API_KEY']) assert.match(yml, new RegExp(`${k}: \\$\\{\\{ secrets\\.${k}`));
 });
