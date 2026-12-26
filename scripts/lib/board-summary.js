@@ -365,8 +365,8 @@ function renderCardPlacesHtml(report, esc = (s) => String(s)) {
 function renderIdleHtml(trend, esc = (s) => String(s), { now = new Date(), days = 21 } = {}) {
   const { GOOD_DAY_MAX, IDLE_DAYS, AGED_DAYS, MAX_DATE_AHEAD_DAYS } = require('./idle-cards.js');
   const measured = (trend || []).filter((t) => Number.isFinite(t.count));
-  if (!measured.length) return '';
-  const last = measured[measured.length - 1];
+  if (!(trend || []).length) return '';
+  const last = measured[measured.length - 1] || { count: null };
   const DAY = 86_400_000;
   const newest = trend[trend.length - 1];
   const end = Date.parse(`${newest.date}T00:00:00Z`);
@@ -385,15 +385,15 @@ function renderIdleHtml(trend, esc = (s) => String(s), { now = new Date(), days 
     cells.push(`<td style="width:14px;padding:0 2px 0 0;vertical-align:bottom;font-size:10px;line-height:12px;text-align:center;color:${MUTED};">${t ? t.count : '?'}<div style="height:${h}px;line-height:${h}px;font-size:0;background-color:${t ? (t.count <= GOOD_DAY_MAX ? GREEN : RED) : '#c9c9c3'};">&nbsp;</div></td>`);
   }
   const short = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-  const verdict = stale ? `Not measured since ${short(Date.parse(`${last.date}T00:00:00Z`))}.` : good ? `Good day (${GOOD_DAY_MAX} or fewer).` : `Bad day. It should be ${GOOD_DAY_MAX} or fewer.`;
+  const verdict = last.count == null ? 'The count failed, so this is unknown.' : stale ? `Not measured since ${short(Date.parse(`${last.date}T00:00:00Z`))}.` : good ? `Good day (${GOOD_DAY_MAX} or fewer).` : `Bad day. It should be ${GOOD_DAY_MAX} or fewer.`;
   const extra = [
-    last.count ? `Oldest: ${last.oldestDays} days.` : '',
+    last.count ? `Longest quiet: ${last.oldestDays} days.` : '',
     last.aged ? `${last.aged} of them were touched this week but have been open ${AGED_DAYS}+ days.` : '',
-    last.dated ? `${last.dated} more are quiet but have a check date${last.far ? `, ${last.far} of them over ${MAX_DATE_AHEAD_DAYS} days away` : ''}.` : '',
+    last.dated ? `${last.dated} more have a check date${last.far ? `, ${last.far} of them over ${MAX_DATE_AHEAD_DAYS} days away` : ''}.` : '',
   ].filter(Boolean).join(' ');
   return `<p style="font-size:14px;font-weight:700;color:${INK};margin:16px 0 6px;">Stuck: quiet for ${IDLE_DAYS} days or open for ${AGED_DAYS}, nothing scheduled</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>
-<td style="width:64px;vertical-align:top;font-size:32px;line-height:36px;font-weight:700;color:${good ? GREEN : RED};">${last.count}</td>
+<td style="width:64px;vertical-align:top;font-size:32px;line-height:36px;font-weight:700;color:${good ? GREEN : RED};">${last.count == null ? '?' : last.count}</td>
 <td style="vertical-align:top;"><div style="font-size:13px;font-weight:700;color:${good ? INK : RED};">${esc(verdict)}</div><div style="font-size:12px;color:${MUTED};line-height:1.35;">${esc(extra)}</div></td></tr></table>
 <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:8px 0 0;"><tr>${cells.join('')}</tr></table>
 <p style="font-size:11px;color:${MUTED};margin:2px 0 0;">${start === end ? `First measured ${short(end)}.` : `One bar a day, ${short(start)} to ${short(end)}. Red is above ${GOOD_DAY_MAX}.`}</p>`;

@@ -72,11 +72,12 @@ function idleCounts(issues, { nowMs, waitingOwnerIds = new Set() }) {
     if (!issue || STANDING_CARDS[issue.identifier] || waitingOwnerIds.has(issue.identifier)) continue;
     const idleDays = (nowMs - lastWorkedMs(issue)) / DAY_MS;
     const date = dateAheadMs(issue, nowMs);
+    const old = (nowMs - Date.parse(issue.createdAt)) / DAY_MS >= AGED_DAYS;
     if (date != null) {
-      if (idleDays >= IDLE_DAYS) { dated++; if (date > nowMs + MAX_DATE_AHEAD_DAYS * DAY_MS) far++; }
+      if (idleDays >= IDLE_DAYS || old) { dated++; if (date > nowMs + MAX_DATE_AHEAD_DAYS * DAY_MS) far++; }
       continue;
     }
-    const agedOnly = idleDays < IDLE_DAYS && (nowMs - Date.parse(issue.createdAt)) / DAY_MS >= AGED_DAYS;
+    const agedOnly = idleDays < IDLE_DAYS && old;
     if (agedOnly) aged++;
     if (idleDays >= IDLE_DAYS || agedOnly) idle.push({ id: issue.identifier, days: Math.floor(idleDays) });
   }
