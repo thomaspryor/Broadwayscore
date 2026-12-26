@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-26T03:00:29.245Z",
+  "generatedAt": "2026-12-26T04:12:07.403Z",
   "windowDays": 1095,
-  "targets": 5,
-  "auditedThisRun": 5,
-  "carriedForward": 3316,
+  "targets": 10,
+  "auditedThisRun": 10,
+  "carriedForward": 3311,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 722,
-    "missingCurrentRun": 1874,
+    "missingCurrentRun": 1875,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 897,
     "totalRecoverable": 43,
     "totalRecovered": 197,
     "humanExcluded": 61,
-    "automatedExcluded": 935,
+    "automatedExcluded": 934,
     "automatedExcludedListed": 734,
-    "priorProductionCitations": 9910
+    "priorProductionCitations": 9914
   },
   "results": [
     {
@@ -85951,10 +85951,10 @@
         "https://www.standard.co.uk/goingout/theatre/big-fish-theatre-review-kelsey-grammer-makes-a-splash-in-this-strange-and-sentimental-show-a3686061.html",
         "http://www.whatsonstage.com/london-theatre/reviews/big-fish-the-other-palace-kelsey-grammer_45093.html",
         "https://www.broadwayworld.com/los-angeles/article/Review-BIG-FISH-at-The-Broadwater-Theater-Main-Stage-20261206",
-        "https://stageraw.com/stage-raw-review-big-fish",
-        "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see",
         "https://stageraw.com/stage-raw-review-big-fish/",
         "https://bctyro.com/activities/big-fish-review",
+        "https://stageraw.com/stage-raw-review-big-fish",
+        "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see",
         "https://variety.com/legit/reviews/broadway-review-big-fish-1200700284",
         "https://aroundthetownchicago.com/theatre-reviews/big-fish",
         "https://www.thebarefootreview.com.au/menu/theatre/1404-big-fish",
@@ -86036,8 +86036,8 @@
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see",
-          "host": "marriotttheatre.com",
+          "url": "https://bctyro.com/activities/big-fish-review",
+          "host": "bctyro.com",
           "knownOutletId": null,
           "serpCensus": true,
           "sources": [
@@ -86048,8 +86048,8 @@
           ]
         },
         {
-          "url": "https://bctyro.com/activities/big-fish-review",
-          "host": "bctyro.com",
+          "url": "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see",
+          "host": "marriotttheatre.com",
           "knownOutletId": null,
           "serpCensus": true,
           "sources": [
@@ -86257,8 +86257,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 3,
             "error": null
           },
           {
@@ -86267,8 +86267,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 6,
-            "accepted": 3,
+            "results": 5,
+            "accepted": 2,
             "error": null
           },
           {
@@ -86277,7 +86277,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 0,
             "error": null
           },
@@ -86294,22 +86294,21 @@
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 3,
+        "resultCount": 5,
         "error": null
       },
       "candidatesRejected": {
-        "count": 590,
+        "count": 588,
         "byReason": {
+          "non-review-host": 57,
+          "write-path-blocked": 1,
           "not-http-url": 88,
           "aggregator-internal-nav": 428,
           "aggregator-section-root": 8,
-          "non-review-host": 58,
-          "production-database-listing": 1,
-          "write-path-blocked": 1,
-          "no-review-evidence": 1,
           "bare-host": 3,
-          "venue-production-page": 1,
-          "unparseable-url": 1
+          "unparseable-url": 1,
+          "no-review-evidence": 1,
+          "production-database-listing": 1
         }
       },
       "dedupedVariants": [],
@@ -86367,15 +86366,15 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see",
-          "host": "marriotttheatre.com",
+          "url": "https://bctyro.com/activities/big-fish-review",
+          "host": "bctyro.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
         },
         {
-          "url": "https://bctyro.com/activities/big-fish-review",
-          "host": "bctyro.com",
+          "url": "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see",
+          "host": "marriotttheatre.com",
           "priorRun": false,
           "reason": "unregistered-host",
           "censusGateOn": true
@@ -86438,33 +86437,34 @@
           "outletId": "around-the-town-chicago",
           "provisional": false,
           "ok": false,
-          "noop": true,
+          "noop": false,
           "conflict": false,
           "conflictReason": null,
-          "expected": true,
-          "expectedReason": "publish-date-unresolved",
+          "expected": false,
+          "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "big-fish-regional-2026: https://aroundthetownchicago.com/theatre-reviews/big-fish has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
+          "reason": "❌ Refusing to ingest — collision with around-the-town-chicago--unknown.json\n   reason: stale-flag-on-existing-file\n   detail: {\n  \"existingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/big-fish-3\",\n  \"existingFlags\": {\n    \"wrongProduction\": true,\n    \"wrongShow\": false,\n    \"wrongProductionAutoCleared\": false\n  },\n  \"existingPublishDate\": null,\n  \"incomingUrl\": \"https://aroundthetownchicago.com/theatre-reviews/big-fish\",\n  \"incomingPublishDate\": \"2013-04-20\"\n}\n\nManual remediation required: rename or clear the existing file."
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "marriotttheatre.com",
-            "outlet": "marriotttheatre.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see"
-          },
           {
             "outletId": "bctyro.com",
             "outlet": "bctyro.com",
             "critic": "Unknown",
             "stars": null,
             "url": "https://bctyro.com/activities/big-fish-review"
+          },
+          {
+            "outletId": "marriotttheatre.com",
+            "outlet": "marriotttheatre.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see"
           },
           {
             "outletId": "variety",
@@ -86546,23 +86546,16 @@
             "firstSeenAt": "2026-12-08T00:57:01.044Z"
           },
           {
-            "url": "https://stageraw.com/stage-raw-review-big-fish",
-            "outletId": "stageraw.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-10T01:35:35.901Z"
-          },
-          {
             "url": "https://stageraw.com/stage-raw-review-big-fish/",
             "outletId": "stageraw.com",
             "state": "live",
             "firstSeenAt": "2026-12-10T17:49:30.153Z"
           },
           {
-            "url": "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see",
-            "outletId": "marriotttheatre.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-12T19:09:16.892Z"
+            "url": "https://stageraw.com/stage-raw-review-big-fish",
+            "outletId": "stageraw.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-10T01:35:35.901Z"
           },
           {
             "url": "https://bctyro.com/activities/big-fish-review",
@@ -86570,6 +86563,13 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-17T10:04:20.110Z"
+          },
+          {
+            "url": "https://www.marriotttheatre.com/review/marriott-theatres-big-fish-is-a-must-see",
+            "outletId": "marriotttheatre.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-12T19:09:16.892Z"
           },
           {
             "url": "https://variety.com/legit/reviews/broadway-review-big-fish-1200700284",
@@ -86647,7 +86647,7 @@
         "liveCount": 2,
         "candidateCount": 12
       },
-      "computedAt": "2026-12-25T07:19:01.123Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "big-man-little-man-off-west-end-2026",
@@ -149571,76 +149571,17 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Degenerates\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Degenerates\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Degenerates\" review playwrights",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Degenerates Playwrights Horizons review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Degenerates Playwrights Horizons review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Degenerates Playwrights Horizons review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 7,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 12,
-        "byReason": {
-          "non-review-host": 11,
-          "tag-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -149658,7 +149599,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-25T15:17:03.145Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "degenerates-off-broadway-2026",
@@ -239622,6 +239563,7 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.broadwayworld.com/chicago/article/Review-Theatre-Arcanas-HENCHMEN-at-Bramble-Arts-Loft-20261206",
+        "https://chicagoreader.com/performing-arts/theater/theater-review/henchmen-theatre-arcana/",
         "https://thirdcoastreview.com/stages/theater/2026/12/07/review-theatre-arcana-henchmen",
         "https://chicago.suntimes.com/theater/2026/12/07/henchmen-chicago-theatre-arcana-heist-drama-comedy"
       ],
@@ -239629,12 +239571,7 @@
       "dirClean": 4,
       "inReviewsJson": 4,
       "missing": [],
-      "dirOnly": [
-        {
-          "host": "chicagoreader.com",
-          "count": 1
-        }
-      ],
+      "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": null,
@@ -239659,7 +239596,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 1,
             "error": null
           },
@@ -239669,7 +239606,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 6,
             "accepted": 0,
             "error": null
           },
@@ -239679,8 +239616,8 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 0,
+            "results": 5,
+            "accepted": 1,
             "error": null
           },
           {
@@ -239689,27 +239626,28 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 1,
             "error": null
           }
         ],
         "queriesOk": 5,
         "queriesTotal": 5,
-        "resultCount": 2,
+        "resultCount": 3,
         "error": null
       },
       "candidatesRejected": {
-        "count": 12,
+        "count": 11,
         "byReason": {
-          "non-review-host": 8,
-          "census-junk-host": 2,
+          "non-review-host": 6,
+          "census-junk-host": 3,
           "tag-index-page": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -239720,6 +239658,12 @@
             "outletId": "broadwayworld.com",
             "state": "live",
             "firstSeenAt": "2026-12-08T00:57:01.044Z"
+          },
+          {
+            "url": "https://chicagoreader.com/performing-arts/theater/theater-review/henchmen-theatre-arcana/",
+            "outletId": "chicagoreader.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
             "url": "https://thirdcoastreview.com/stages/theater/2026/12/07/review-theatre-arcana-henchmen",
@@ -239736,10 +239680,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 3,
-        "candidateCount": 3
+        "liveCount": 4,
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-25T07:19:01.123Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "henry-iv-off-broadway-2025",
@@ -251509,15 +251453,79 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"How to Write a Holiday\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"How to Write a Holiday\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"How to Write a Holiday\" review coast",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "How to Write a Holiday North Coast Repertory Theatre, Solana Beach, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 14,
+        "byReason": {
+          "non-review-host": 8,
+          "aggregator-internal-nav": 2,
+          "no-review-evidence": 2,
+          "ticketing-reseller": 1,
+          "venue-production-page": 1
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -251528,7 +251536,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-25T15:17:03.145Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "hugo-marchand-artists-at-the-center-off-broadway-2026",
@@ -348587,8 +348595,6 @@
       "previewsStartDate": "2026-12-02",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley",
-        "https://theatresoutheast.com/miss-bennet-chistmas-at-pemberley-park-theatre-review/",
         "https://loureviews.blog/2026/12/10/play-review-miss-bennet-christmas-at-pemberley-at-park-theatre/",
         "https://www.londontheatre1.com/reviews/miss-bennet-christmas-at-pemberley-park-theatre/",
         "https://playstosee.com/reviews/uk-reviews/miss-bennet-christmas-at-pemberley/",
@@ -348641,6 +348647,10 @@
           "count": 1
         },
         {
+          "host": "theatresoutheast.com",
+          "count": 1
+        },
+        {
           "host": "thetimes.com",
           "count": 1
         },
@@ -348649,41 +348659,7 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [
-        {
-          "url": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley",
-          "host": "bestoftheatre.co.uk",
-          "knownOutletId": "bestoftheatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "bestoftheatre--arthur-fisher.json",
-              "flag": "clean",
-              "urlInDir": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "confirmedNonReview": true,
-          "confirmedBasis": [
-            "non-review"
-          ],
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        }
-      ],
+      "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 17,
@@ -348740,62 +348716,13 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Miss Bennet: Christmas at Pemberley\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Miss Bennet: Christmas at Pemberley\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 4,
-        "queriesTotal": 4,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
+        "count": 2,
         "byReason": {
-          "non-review-host": 4,
-          "write-path-blocked": 2,
-          "tag-index-page": 2
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [
@@ -348809,17 +348736,12 @@
       ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://theatresoutheast.com/miss-bennet-chistmas-at-pemberley-park-theatre-review/",
-            "outletId": "theatresoutheast.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-25T07:19:01.123Z"
-          },
           {
             "url": "https://loureviews.blog/2026/12/10/play-review-miss-bennet-christmas-at-pemberley-at-park-theatre/",
             "outletId": "loureviews.blog",
@@ -348948,17 +348870,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.bestoftheatre.co.uk/blog/post/interview-yasmine-meaden-anne-de-bourgh-miss-bennet-christmas-at-pemberley",
-            "host": "bestoftheatre.co.uk",
-            "reason": "confirmed-non-review"
-          }
-        ],
-        "liveCount": 19,
-        "candidateCount": 19
+        "excluded": [],
+        "liveCount": 18,
+        "candidateCount": 18
       },
-      "computedAt": "2026-12-25T07:19:01.123Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -351645,7 +351561,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -351684,65 +351601,8 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Monument\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Monument\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Monument\" review court",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Monument Royal Court review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Monument Royal Court review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Monument Royal Court review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
         "count": 0,
@@ -351762,6 +351622,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -351914,7 +351775,7 @@
         "liveCount": 18,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-25T15:17:03.145Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "moon-man-walk-regional-2026",
@@ -401566,81 +401427,23 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Penelope: An Epic New Musical\" review classic",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Penelope: An Epic New Musical Classic Stage Company review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Penelope: An Epic New Musical Classic Stage Company review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Penelope: An Epic New Musical Classic Stage Company review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 1,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 306,
+        "count": 299,
         "byReason": {
+          "non-review-host": 26,
           "not-http-url": 55,
-          "aggregator-internal-nav": 210,
+          "aggregator-internal-nav": 212,
           "aggregator-section-root": 4,
-          "non-review-host": 33,
-          "roundup-page": 2,
-          "show-listing-page": 1,
-          "ticketing-listing": 1
+          "roundup-page": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -401694,7 +401497,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-25T07:19:01.123Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "people-of-the-book-off-broadway-2024",
@@ -435733,7 +435536,7 @@
       ],
       "dirFiles": 13,
       "dirClean": 10,
-      "inReviewsJson": 9,
+      "inReviewsJson": 10,
       "missing": [],
       "dirOnly": [
         {
@@ -435856,18 +435659,19 @@
       "candidatesRejected": {
         "count": 299,
         "byReason": {
+          "non-review-host": 33,
           "not-http-url": 51,
           "aggregator-internal-nav": 202,
           "aggregator-section-root": 4,
-          "non-review-host": 33,
-          "roundup-page": 5,
           "production-database-listing": 3,
+          "roundup-page": 5,
           "show-listing-page": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -435936,7 +435740,7 @@
         "liveCount": 7,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-25T07:19:01.123Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "saint-joan-citizens-regional-2026",
@@ -444917,13 +444721,7 @@
       "previewsStartDate": "2026-12-10",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://playstosee.com/reviews/uk-reviews/london/sherlocks-last-tape/",
         "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
-        "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
-        "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
-        "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
-        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
-        "https://www.britishtheatreguide.info/sherlock-s-last-southwark-playh-26326",
         "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
         "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
         "https://oazis.app/en/event/sherlock-s-last-tape",
@@ -444932,9 +444730,11 @@
         "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://loureviews.blog/2026/12/20/play-review-sherlocks-last-tape-at-southwark-playhouse-borough/",
         "https://viewfromthegods.co.uk/2026/12/19/the-last-sherlock-tapes-southwark-playhouse-borough/",
+        "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
         "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape/",
+        "https://playstosee.com/reviews/uk-reviews/london/sherlocks-last-tape/",
         "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
         "https://www.theupcoming.co.uk/2026/12/17/sherlocks-last-tape-at-southwark-playhouse-theatre-review/",
         "https://theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough/",
@@ -444946,7 +444746,9 @@
         "https://www.britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
         "https://notesfromrowh.com/2026/12/17/review-sherlocks-last-tape-at-the-southwark-playhouse/",
         "https://revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse/",
-        "https://www.londontheatrereviews.co.uk/post.cfm?p=30105"
+        "https://www.londontheatrereviews.co.uk/post.cfm?p=30105",
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
+        "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/"
       ],
       "dirFiles": 36,
       "dirClean": 31,
@@ -444958,11 +444760,11 @@
           "count": 1
         },
         {
-          "host": "onin.london",
+          "host": "londongrip.co.uk",
           "count": 1
         },
         {
-          "host": "southlondon.co.uk",
+          "host": "onin.london",
           "count": 1
         },
         {
@@ -445044,7 +444846,7 @@
       ],
       "citedNoUrl": [],
       "weReference": {
-        "rowCount": 27,
+        "rowCount": 29,
         "sources": {
           "westendtheatre": {
             "found": false,
@@ -445058,7 +444860,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": true,
@@ -445069,7 +444872,7 @@
           },
           "bestoftheatre": {
             "found": true,
-            "rows": 26,
+            "rows": 28,
             "emptyParse": false,
             "error": null,
             "fetchErrors": 0
@@ -445083,92 +444886,33 @@
           }
         },
         "allSourcesFailed": false,
-        "currentRunRows": 27,
-        "corroborated": 24,
+        "currentRunRows": 29,
+        "corroborated": 26,
         "perSource": {
           "lbo-roundup": {
             "cited": 1,
             "corroborated": 1
           },
           "bestoftheatre": {
-            "cited": 25,
-            "corroborated": 24
+            "cited": 27,
+            "corroborated": 26
           }
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Sherlock's Last Tape\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Sherlock's Last Tape\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Sherlock's Last Tape\" review southwark",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Sherlock's Last Tape Southwark Playhouse review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 13,
+        "count": 2,
         "byReason": {
-          "non-review-host": 6,
-          "roundup-page": 1,
-          "write-path-blocked": 4,
-          "census-junk-host": 2
+          "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -445183,46 +444927,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://playstosee.com/reviews/uk-reviews/london/sherlocks-last-tape/",
-            "outletId": "playstosee.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T20:14:58.808Z"
-          },
-          {
             "url": "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
             "outletId": "harrytheatrelife.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-17T20:23:19.092Z"
-          },
-          {
-            "url": "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
-            "outletId": "thereviewshub.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
-          },
-          {
-            "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
-            "outletId": "musicaltheatremusings.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-25T07:19:01.123Z"
-          },
-          {
-            "url": "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape",
-            "outletId": "ayoungishperspective.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-25T07:19:01.123Z"
-          },
-          {
-            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis/",
-            "outletId": "londongrip.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-25T07:19:01.123Z"
-          },
-          {
-            "url": "https://www.britishtheatreguide.info/sherlock-s-last-southwark-playh-26326",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-12-25T07:19:01.123Z"
           },
           {
             "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
@@ -445261,6 +444969,12 @@
             "firstSeenAt": "2026-12-21T12:09:29.786Z"
           },
           {
+            "url": "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
             "url": "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
             "outletId": "everything-theatre.co.uk",
             "state": "live",
@@ -445277,6 +444991,12 @@
             "outletId": "ayoungishperspective.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-20T11:17:49.786Z"
+          },
+          {
+            "url": "https://playstosee.com/reviews/uk-reviews/london/sherlocks-last-tape/",
+            "outletId": "playstosee.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T20:14:58.808Z"
           },
           {
             "url": "https://theatreandtonic.co.uk/blog/sherlocks-last-tape-southwark-playhouse-borough-review",
@@ -445351,6 +445071,18 @@
             "firstSeenAt": "2026-12-23T20:14:58.808Z"
           },
           {
+            "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape/",
+            "outletId": "musicaltheatremusings.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
+          },
+          {
+            "url": "https://southlondon.co.uk/area/southwark/review-sherlocks-last-tape-southwark-playhouse/",
+            "outletId": "southlondon.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
+          },
+          {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
             "outletId": "oazis",
             "state": "GAP",
@@ -445369,7 +445101,7 @@
         "liveCount": 26,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-25T07:19:01.123Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -499791,8 +499523,19 @@
       ],
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
+        "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
+        "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
+        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
+        "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
+        "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+        "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
+        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
+        "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
+        "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
         "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch",
+        "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
+        "https://www.timeout.com/london/theatre/the-choir-of-man",
+        "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
         "https://www.curtaincallreviews.co.uk/the-choir-of-man-5",
         "https://www.allthatdazzles.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch",
         "https://www.harrytheatrelife.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch-london",
@@ -499827,6 +499570,18 @@
       "inReviewsJson": 27,
       "missing": [
         {
+          "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
+          "host": "thereviewshub.com",
+          "knownOutletId": "thereviewshub",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
           "host": "fringereview.co.uk",
           "knownOutletId": "fringereview",
@@ -499858,6 +499613,130 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "theatreandtonic--emmie-newitt.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-07-10",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
+          "host": "alwaystimefortheatre.com",
+          "knownOutletId": "always-time-for-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "always-time-for-theatre--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-07-01",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
+          "host": "enjoy-things.com",
+          "knownOutletId": "enjoy-things",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "enjoy-things--kyle-pedley.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://enjoy-things.com/the-choir-of-man-uk-tour-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-07-14",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
+          "host": "alwaystimefortheatre.com",
+          "knownOutletId": "always-time-for-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "always-time-for-theatre--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-07-01",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
         {
           "url": "https://www.londonboxoffice.co.uk/news/post/review-choir-of-man-arts-theatre",
           "host": "londonboxoffice.co.uk",
@@ -499943,19 +499822,153 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Choir of Man\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Choir of Man\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Choir of Man\" review marble",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Choir of Man\" Doodson review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 5,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 14,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 7,
         "byReason": {
+          "non-review-host": 5,
           "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
+        },
+        {
+          "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
+          "host": "londontheatre1.com",
+          "knownOutletId": "londontheatre1",
+          "publishDate": "2025-10-08",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-10-08"
+        },
+        {
+          "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
+          "host": "lisainthetheatre.com",
+          "knownOutletId": "lisa-in-the-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-04-29"
+        },
+        {
+          "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+          "host": "bradeymillsshow.substack.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-10-19"
+        },
+        {
+          "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
+          "host": "theatreweekly.com",
+          "knownOutletId": "theatre-weekly",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2021-11-09"
+        },
+        {
+          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "publishDate": "2022-02-20",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2022-02-20"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
+        {
+          "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
+          "host": "thereviewshub.com",
+          "outletId": "thereviewshub",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
           "host": "fringereview.co.uk",
@@ -499969,13 +499982,21 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "thereviewshub",
+            "outlet": "thereviewshub",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/"
+          },
           {
             "outletId": "fringereview",
             "outlet": "fringereview",
@@ -499987,16 +500008,16 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
-            "outletId": "boxofficeradio.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T02:02:28.062Z"
-          },
-          {
             "url": "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch",
             "outletId": "musicaltheatrereview.com",
             "state": "live",
             "firstSeenAt": "2026-12-22T02:17:58.270Z"
+          },
+          {
+            "url": "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
+            "outletId": "boxofficeradio.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T02:02:28.062Z"
           },
           {
             "url": "https://www.curtaincallreviews.co.uk/the-choir-of-man-5",
@@ -500155,6 +500176,13 @@
             "firstSeenAt": "2026-12-23T13:00:41.770Z"
           },
           {
+            "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
+            "outletId": "thereviewshub",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
+          },
+          {
             "url": "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
             "outletId": "fringereview",
             "state": "GAP",
@@ -500163,11 +500191,42 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          },
+          {
+            "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
+            "host": "londontheatre1.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
+            "host": "lisainthetheatre.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+            "host": "bradeymillsshow.substack.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
+            "host": "theatreweekly.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
+            "host": "theatreandtonic.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 23,
-        "candidateCount": 24
+        "candidateCount": 25
       },
-      "computedAt": "2026-12-25T15:17:03.145Z"
+      "computedAt": "2026-12-26T04:12:07.403Z"
     },
     {
       "showId": "the-choir-of-man-off-west-end-2026",
@@ -647376,18 +647435,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-26T03:00:29.245Z",
+    "at": "2026-12-26T04:12:07.403Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-lion-king-tour-2021"
+      "monument-west-end-2026",
+      "penelope-an-epic-new-musical-off-broadway-2026",
+      "how-to-write-a-holiday-regional-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "the-lion-king-tour-2021",
-      "computedAt": "2026-12-19T02:10:25.228Z",
-      "ageHours": 168.7
+      "showId": "sherlocks-last-tape-off-west-end-2026",
+      "computedAt": "2026-12-25T07:19:01.123Z",
+      "ageHours": 20.8
     },
     "oldestDueRowAfterRun": null
   }
