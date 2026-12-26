@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-26T10:59:33.778Z",
+    "generatedAt": "2026-12-26T11:41:35.239Z",
     "windowDays": 3,
     "minChurn": 30,
     "degraded": true,
@@ -9,18 +9,18 @@
   "summary": {
     "minChurn": 30,
     "flaggedCount": 4,
-    "exemptCount": 17,
+    "exemptCount": 16,
     "coveredCount": 40,
-    "highChurnTracked": 61
+    "highChurnTracked": 60
   },
   "flagged": [
     {
       "path": "data/audit/simulated-opening-night.json",
-      "churn": 135
+      "churn": 134
     },
     {
       "path": "data/audit/outlet-feed-health.json",
-      "churn": 60
+      "churn": 59
     },
     {
       "path": "data/audit/outlet-feed-reconcile.json",
@@ -34,31 +34,31 @@
   "exempt": [
     {
       "path": "data/audit/alert-ledger.json",
-      "churn": 426
+      "churn": 423
     },
     {
       "path": "public/data/admin/critic-coverage.json",
-      "churn": 181
+      "churn": 179
     },
     {
       "path": "public/data/admin/locks.json",
-      "churn": 181
+      "churn": 179
     },
     {
       "path": "public/data/mobile-shows.json",
-      "churn": 181
+      "churn": 179
     },
     {
       "path": "public/data/stats-reviews.json",
-      "churn": 140
+      "churn": 138
     },
     {
       "path": "data/audit/alert-digest-queue.json",
-      "churn": 135
+      "churn": 130
     },
     {
       "path": "data/llm-scoring-runs.json",
-      "churn": 101
+      "churn": 98
     },
     {
       "path": "public/opening-night-status.json",
@@ -66,7 +66,7 @@
     },
     {
       "path": "data/audit/processed-feedback.json",
-      "churn": 72
+      "churn": 71
     },
     {
       "path": "data/audit/t1-outlet-breaker.json",
@@ -81,16 +81,12 @@
       "churn": 42
     },
     {
-      "path": "public/data/shows/galileo-2026.json",
-      "churn": 38
-    },
-    {
-      "path": "public/data/shows/private-jones-off-west-end-2026.json",
-      "churn": 34
-    },
-    {
       "path": "public/data/shows/the-choir-of-man-marble-arch-off-west-end-2026.json",
-      "churn": 34
+      "churn": 35
+    },
+    {
+      "path": "public/data/shows/galileo-2026.json",
+      "churn": 33
     },
     {
       "path": "public/data/shows/the-nutcracker-suite-dorrance-dance-off-broadway-2026.json",
@@ -104,62 +100,62 @@
   "covered": [
     {
       "path": "data/audit/scraper-spend-ledger.jsonl",
-      "churn": 1190,
+      "churn": 1174,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/gemini-usage-ledger.jsonl",
-      "churn": 483,
+      "churn": 475,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/stage-latency.jsonl",
-      "churn": 478,
+      "churn": 466,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/deploy-watermark.json",
-      "churn": 464,
+      "churn": 454,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/needs-human-review.json",
-      "churn": 388,
+      "churn": 378,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/rebuild-score-drift.json",
-      "churn": 388,
+      "churn": 378,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/cross-show-fingerprint-collisions.json",
-      "churn": 338,
+      "churn": 330,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/landings.jsonl",
-      "churn": 234,
+      "churn": 232,
       "mergeAttr": "union"
     },
     {
       "path": "data/audit/opening-night-completeness-state.json",
-      "churn": 222,
+      "churn": 220,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/exclusion-daily-totals.json",
-      "churn": 219,
+      "churn": 211,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/live-progress.json",
-      "churn": 212,
+      "churn": 206,
       "mergeAttr": "ours"
     },
     {
       "path": "data/collection-state/progress.json",
-      "churn": 212,
+      "churn": 206,
       "mergeAttr": "ours"
     },
     {
@@ -169,7 +165,7 @@
     },
     {
       "path": "data/collection-state/scoring-progress.json",
-      "churn": 121,
+      "churn": 128,
       "mergeAttr": "ours"
     },
     {
@@ -184,12 +180,12 @@
     },
     {
       "path": "data/collection-state/browserbase-usage.json",
-      "churn": 92,
+      "churn": 89,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/verify-all-scored-state.json",
-      "churn": 85,
+      "churn": 83,
       "mergeAttr": "ours"
     },
     {
@@ -199,27 +195,32 @@
     },
     {
       "path": "data/audit/url-mismatch-suspects.json",
-      "churn": 72,
+      "churn": 69,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/the-nutcracker-and-the-mouse-king-off-west-end-2026.json",
-      "churn": 68,
+      "churn": 66,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/room-on-the-broom-live-on-stage-west-end-2026.json",
-      "churn": 60,
+      "churn": 58,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/poller-backoff/the-smartest-giant-in-town-west-end-2026.json",
-      "churn": 60,
+      "churn": 58,
       "mergeAttr": "ours"
     },
     {
       "path": "data/audit/session-retro.jsonl",
-      "churn": 56,
+      "churn": 55,
+      "mergeAttr": "union"
+    },
+    {
+      "path": "data/audit/bww-roundup-miss-ledger.jsonl",
+      "churn": 52,
       "mergeAttr": "union"
     },
     {
@@ -231,11 +232,6 @@
       "path": "data/audit/autoclear-shadow-report.json",
       "churn": 51,
       "mergeAttr": "ours"
-    },
-    {
-      "path": "data/audit/bww-roundup-miss-ledger.jsonl",
-      "churn": 51,
-      "mergeAttr": "union"
     },
     {
       "path": "data/audit/coverage-digest-snapshot.json",
@@ -293,12 +289,12 @@
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/lane-rehearsal.json",
-      "churn": 35,
+      "path": "data/audit/score-public-since.json",
+      "churn": 36,
       "mergeAttr": "ours"
     },
     {
-      "path": "data/audit/score-public-since.json",
+      "path": "data/audit/lane-rehearsal.json",
       "churn": 35,
       "mergeAttr": "ours"
     }
