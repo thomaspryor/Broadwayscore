@@ -194,10 +194,12 @@ function collect(o, { exec = require('child_process').execFileSync, spawn = requ
     if (now() >= deadline) { log(`node-shard: local, no part 2/2 within the ${Math.round(waitMs / 60000)} min wait`); source = 'local'; break; }
     let job; let artifactId = null;
     try {
-      job = lastNamed(jobsOfAttempt(o, exec, callMs(GH_TIMEOUT_MS)), SHARD_JOB_NAME);
       const arts = JSON.parse(gh([`repos/${o.repo}/actions/runs/${o['run-id']}/artifacts?name=${encodeURIComponent(name)}&per_page=10`], bounded(exec, callMs(GH_TIMEOUT_MS)))).artifacts || [];
       const a = arts.find((x) => x.name === name && !x.expired);
       artifactId = a ? a.id : null;
+      // Status only decides whether to wait for a missing part. A jobs API
+      // outage must not hide an uploaded part from the usual validation.
+      if (!artifactId) job = lastNamed(jobsOfAttempt(o, exec, callMs(GH_TIMEOUT_MS)), SHARD_JOB_NAME);
       apiErrors = 0;
     } catch (err) {
       if (isTimeout(err)) { log(`node-shard: local, a GitHub API call timed out: ${firstLine(err)}`); source = 'local'; break; }
