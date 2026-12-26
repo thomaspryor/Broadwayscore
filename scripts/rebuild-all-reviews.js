@@ -6524,8 +6524,8 @@ for (const [excludedShowId, showStats] of Object.entries(stats.byShow)) {
 // BRO-4919: rows added from here on (inherited, lease carry-over, lane floor, url-wipe hold, hand rows)
 // never went through the per-file loop, so they get its early and other-production-url gates here.
 const { screenPostLoopRows, OTHER_PRODUCTION_STAT_KEY } = require('./lib/post-loop-row-guard');
-function admitPostLoopRows(rows, label) {
-  const { kept, refused } = screenPostLoopRows(rows, {
+function screenRows(rows) {
+  return screenPostLoopRows(rows, {
     showById,
     canonicalizeUrl: (u) => canonicalizeUrlForDedup(u) || u,
     urlGuardApplies: (sid) => preOpeningPassScope(showDateMap[sid], showLongRunWE.has(sid)).guards,
@@ -6539,12 +6539,20 @@ function admitPostLoopRows(rows, label) {
       return records;
     },
   });
+}
+function admitPostLoopRows(rows, label) {
+  const { kept, refused } = screenRows(rows);
   for (const { row, statKey, detail } of refused) {
     console.log(`  [POST-LOOP GATE] ${label}: not adding ${row.showId} ${row.outletId} (${row.criticName || 'unknown'}): ${detail} | ${row.url}`);
     // Literal key so the reason-class and scoring-delta site checks see it; the early gates reuse the loop's keys.
     if (statKey === OTHER_PRODUCTION_STAT_KEY) logExclusion("skippedPostLoopOtherProductionUrl", row.showId, '-', row, { addedBy: label, detail });
     else logExclusion(statKey, row.showId, '-', row, { addedBy: label, detail });
     stats[statKey] = (stats[statKey] || 0) + 1;
+  }
+  // The per-show audit files were flushed above, so re-flush the shows refused here.
+  for (const sid of new Set(refused.map(x => x.row.showId))) {
+    const showStats = stats.byShow[sid];
+    if (showStats && showStats.exclusions && showStats.exclusions.length > 0) writeShowExclusionsFile(sid, showStats.exclusions);
   }
   return { kept, refused: refused.map(x => x.row) };
 }
@@ -6560,7 +6568,8 @@ function admitPostLoopRows(rows, label) {
     : [];
   const { inherited, links } = inheritPriorRunReviews(allReviews, showsData.shows, {
     canonicalizeUrl: canonicalizeUrlForDedup,
-    leasedReviews,
+    // A leased row the carry-over below will refuse must not reach a returning entry by inheritance.
+    leasedReviews: screenRows(leasedReviews).kept,
   });
   const admitted = admitPostLoopRows(inherited, 'prior-run inherit').kept;
   for (const r of admitted) allReviews.push(r);
