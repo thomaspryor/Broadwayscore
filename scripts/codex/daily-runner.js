@@ -202,6 +202,7 @@ function log(msg) {
   console.log(line);
   fs.appendFileSync(RUN_LOG, `${line}\n`);
 }
+const timings = require('./runner-timings').createRunnerTimings({ slot: SLOT, card: () => current, write: log });
 
 function sh(cmd, args, opts = {}) {
   // No git hooks, ever: core.hooksPath (set by npm ci's postinstall) is relative, so a hook
@@ -633,7 +634,7 @@ function runCodex(id, prompt, tag, timeoutMs = CODEX_TIMEOUT_MS) {
     { cwd: WT, timeoutMs, env: { ...scrubbedEnv(), ...(srv ? { CODEX_LOOKUP_DIR: srv.dir } : {}) }, input: '' }) };
   };
   try {
-    return runCodexExec(id, tag, cfg, exec, last);
+    return runCodexExec(id, tag, cfg, () => timings.time('exec', exec), last);
   } finally {
     stopLookupServer(id, srv);
   }
@@ -666,6 +667,9 @@ let oauthTokenFailed = false; // BRO-7596: the subscription token failed on auth
 /** The reviewer's whole tool list: reading only (see runCheck). */
 const CHECK_TOOLS = 'Read,Grep,Glob';
 function runCheck(card, body, codexReport, tag, data) {
+  return timings.time('review', () => runCheckNow(card, body, codexReport, tag, data));
+}
+function runCheckNow(card, body, codexReport, tag, data) {
   const tpl = fs.readFileSync(path.join(ROOT, 'scripts/codex/check-prompt.md'), 'utf8');
   // Fresh main beside the change, so the reviewer counts only test failures the change adds
   // (BRO-5384: 16 of BRO-4820's 17 cited failures failed on main too). Same tree land judges against.
@@ -836,6 +840,9 @@ function cleanTree(cwd) {
   git(['clean', '-qfdx', '-e', 'node_modules'], cwd);
 }
 function prepareBase() {
+  return timings.time('prepare-base', prepareBaseNow);
+}
+function prepareBaseNow() {
   if (SB.dropStale(BASE_WT, { gitCommon: gitCommonDir() })) log(`removed ${BASE_WT}: a sandboxed run that did not finish left it owned by the sandbox`);
   if (!fs.existsSync(path.join(BASE_WT, '.git'))) {
     sh('git', ['worktree', 'prune'], { cwd: ROOT });
@@ -849,7 +856,9 @@ function prepareBase() {
 }
 function newLandFailures() {
   const t0 = Date.now();
-  try { return withLandMutex(newLandFailuresNow); } finally { landChecksMs = Math.min(2 * R.LAND_CHECKS_MS, Math.max(R.LAND_CHECKS_MS, Date.now() - t0)); }
+  try {
+    return timings.locked('land', enter => withLandMutex(enter), newLandFailuresNow);
+  } finally { landChecksMs = Math.min(2 * R.LAND_CHECKS_MS, Math.max(R.LAND_CHECKS_MS, Date.now() - t0)); }
 }
 function newLandFailuresNow() {
   const D = require(path.join(ROOT, 'scripts/lib/land-gate-delta.js'));
@@ -877,7 +886,7 @@ function isolatedBranchRuns(D, red, branch) {
     SB.withTrees([WT], () => {
       for (const { b, scope } of plans) {
         keepLock();
-        const r = b.run(WT, scope.files);
+        const r = timings.time('isolated', () => b.run(WT, scope.files), b.gate, scope.files.length);
         if (typeof r.exit === 'number') out.set(b.gate, r); // no exit code: keep the batch verdict
       }
     });
@@ -911,7 +920,8 @@ function landFailuresWith(D, gauntlet) {
     for (const b of batches) {
       keepLock();
       const empty = R.emptyBatchVerdict(b.gate, b.files);
-      branch.set(b.gate, empty ? { ...empty, root: WT } : b.run(WT, b.files));
+      branch.set(b.gate, empty ? { ...empty, root: WT }
+        : timings.time('branch', () => b.run(WT, b.files), b.gate, b.files?.length));
     }
   });
   // Some tests rewrite tracked files (data/audit/*.json). The attempt is already committed,
@@ -945,8 +955,9 @@ function landFailuresWith(D, gauntlet) {
       if (b.files) {
         const failing = [...new Set([...D.parseGateFailures(b.gate, br.text, WT).values()].map((f) => f.file))].filter((f) => f && f !== '?');
         const onBase = failing.filter((f) => fs.existsSync(path.join(BASE_WT, f)));
-        base = onBase.length ? b.run(BASE_WT, onBase) : { exit: 0, text: '', root: BASE_WT };
-      } else base = b.run(BASE_WT);
+        base = onBase.length ? timings.time('base', () => b.run(BASE_WT, onBase), b.gate, onBase.length)
+          : { exit: 0, text: '', root: BASE_WT };
+      } else base = timings.time('base', () => b.run(BASE_WT), b.gate);
       const d = D.decideGateDelta({ gate: b.gate, base, branch: br });
       if (d.verdict === 'pass') continue;
       const lines = d.newFailures.map((f) => `- ${f.file}::${f.name}${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`);
@@ -993,7 +1004,8 @@ function buildIn(tree) {
   try {
     SB.withTrees([tree], () => {
       keepLock(MAX_STAMP_GAP_MS, 'site-build');
-      r = SB.run(tree, 'npm', ['run', 'build'], { timeoutMs: SITE_BUILD_MS, env: { ...require(path.join(ROOT, 'scripts/lib/autonomous-checks.js')).BUILD_ENV, NODE_OPTIONS: '--max-old-space-size=6144' } });
+      r = timings.time(tree === BASE_WT ? 'build-base' : 'build-branch', () =>
+        SB.run(tree, 'npm', ['run', 'build'], { timeoutMs: SITE_BUILD_MS, env: { ...require(path.join(ROOT, 'scripts/lib/autonomous-checks.js')).BUILD_ENV, NODE_OPTIONS: '--max-old-space-size=6144' } }));
     });
   } finally {
     cleanTree(tree);
@@ -1008,14 +1020,14 @@ function buildIn(tree) {
  */
 function siteBuildFailure() {
   requireSandbox();
-  return withLandMutex(() => {
+  return timings.locked('build', enter => withLandMutex(enter, siteBuildFitsNow), () => {
     // R.judgeSiteBuild asks siteBuildFitsNow before each build: the wait for the slot is not in the caller's
     // gate, and a red build's comparison build on fresh main is a second 20 minutes (BRO-9921).
     const j = R.judgeSiteBuild({ fits: siteBuildFitsNow, buildBranch: () => buildIn(WT), buildBase: () => { prepareBase(); return buildIn(BASE_WT); } });
     if (j.outOfTime) throw new LandWaitTimeout(`the site build and the review no longer fit (${j.outOfTime})`);
     if (j.baseFailure) log(`site build: fails on fresh main too (not counted against this change): ${tail(j.baseFailure, 200).replace(/\s+/g, ' ')}`);
     return j.failure;
-  }, siteBuildFitsNow);
+  });
 }
 
 // main's land-preflight.mjs judges the tree, but loads and runs the tree's own collector, audit and

@@ -220,7 +220,8 @@ test('the site-build gate reserves the build and the review, not the land checks
   assert.match(fn, /R\.judgeSiteBuild\(\{ fits: siteBuildFitsNow, buildBranch: \(\) => buildIn\(WT\), buildBase: \(\) => \{ prepareBase\(\); return buildIn\(BASE_WT\); \} \}\)/);
   assert.match(fn, /if \(j\.outOfTime\) throw new LandWaitTimeout\(/);
   assert.match(fn, /return j\.failure;/);
-  assert.match(fn, /\}, siteBuildFitsNow\);/);
+  assert.match(fn, /timings\.locked\('build', enter => withLandMutex\(enter, siteBuildFitsNow\), \(\) => \{/);
+  assert.match(src, /timings\.locked\('land', enter => withLandMutex\(enter\), newLandFailuresNow\)/);
   assert.match(src, /priorUnjudged: carry \? carry\.unjudgedRuns : 0, comments, nowMs: Date\.now\(\) \}\)/, 'the hand-back note is given the card history');
 });
 
