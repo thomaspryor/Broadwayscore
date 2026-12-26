@@ -63,7 +63,7 @@ test('the lease reader requires an app reservation on this disk with a live proc
   assert.deepEqual(read(), expected);
   const old = { lowSince: iso(Date.now() - 70 * MIN) };
   assert.equal(decide({ state: old, free: 23.8, floorGb: 41, nowMs: Date.now(), appTestLease: read() }).file, false);
-  const exited = spawnSync('/bin/true');
+  const exited = spawnSync(process.execPath, ['-e', '']);
   assert.equal(exited.status, 0);
   for (const overrides of [
     { device: app.device + 1 }, { bytes: 4 * 1024 ** 3, floor: 15 * 1024 ** 3 },

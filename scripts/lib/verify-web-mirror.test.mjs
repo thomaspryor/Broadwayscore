@@ -74,7 +74,7 @@ test('only public main can run the existing schedule or manual path, with no set
 test('main validation also rejects wrong workflow SHA, branch, owner and event in the shell', () => {
   const vars = { GITHUB_REPOSITORY: repo, GITHUB_REF: ref, GITHUB_SHA: sha, GITHUB_WORKFLOW_SHA: sha,
     GITHUB_WORKFLOW_REF: repo + '/.github/workflows/mirror-to-gitlab.yml@' + ref, GITHUB_EVENT_NAME: 'schedule' };
-  const run = extra => spawnSync('bash', ['-c', setup.run], { env: { ...vars, ...extra }, timeout: 2000 }).status;
+  const run = extra => spawnSync('bash', ['-c', setup.run], { env: { PATH: process.env.PATH, ...vars, ...extra }, timeout: 2000 }).status; // no PATH = macOS bash 3.2, where a failed [[ ]] does not trip set -e
   assert.equal(run({}), 0);
   // GitHub expressions compare strings without regard to case. The shell
   // guard decides whether either notification step can run on a rejection.
