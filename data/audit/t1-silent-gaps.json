@@ -1,7 +1,31 @@
 {
-  "generatedAt": "2026-12-26T19:30:53.910Z",
+  "generatedAt": "2026-12-26T20:50:18.507Z",
   "windowDays": 45,
-  "showsScanned": 274,
-  "gaps": [],
+  "showsScanned": 275,
+  "gaps": [
+    {
+      "showId": "charles-dickens-a-christmas-carol-tour-2026",
+      "title": "Charles Dickens' A Christmas Carol",
+      "openingDate": "2026-11-29",
+      "file": "latimes--emma-madden.json",
+      "outletId": "latimes",
+      "tier": 1,
+      "type": "unscored",
+      "dispatchable": true,
+      "skipReason": null,
+      "fetchAbandoned": false,
+      "recoverable": false,
+      "url": "https://www.latimes.com/entertainment-arts/story/2026-12-17/how-to-see-sold-out-christmas-carol-starring-bryan-cranston",
+      "recovery": null,
+      "recoveryCount": 0,
+      "forumLinkRecoveryCount": 0,
+      "fix": "gh workflow run \"LLM Ensemble Score Reviews\" -f show_id=charles-dickens-a-christmas-carol-tour-2026",
+      "firstSeen": "2026-12-26T20:21:58.390Z",
+      "fileAgeHours": 0.4722544444444444,
+      "gapSeenAt": "2026-12-26T20:50:18.507Z",
+      "nonTerminalAgeHours": 0,
+      "needsManualRecovery": false
+    }
+  ],
   "contradictions": []
 }
