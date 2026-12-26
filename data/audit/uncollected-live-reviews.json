@@ -1,37 +1,13 @@
 {
-  "generatedAt": "2026-12-26T22:08:04.464Z",
+  "generatedAt": "2026-12-26T23:23:02.951Z",
   "maxAgeHours": 12,
-  "showsAffected": 1,
-  "strandedFiles": 3,
+  "showsAffected": 0,
+  "strandedFiles": 0,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 25,
-  "agedStubShows": 22,
+  "agedStubFiles": 17,
+  "agedStubShows": 16,
   "agedStubs": [
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater",
-      "status": "open",
-      "stubs": [
-        {
-          "file": "nydailynews--chris-jones.json",
-          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
-          "outlet": "New York Daily News",
-          "ageHours": null
-        },
-        {
-          "file": "nysr--michael-sommers.json",
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
-          "outlet": "New York Stage Review",
-          "ageHours": null
-        },
-        {
-          "file": "nytimes--laura-collins-hughes.json",
-          "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-          "outlet": "The New York Times",
-          "ageHours": null
-        }
-      ]
-    },
     {
       "showId": "rodgers-hammersteins-cinderella-2013",
       "status": "closed",
@@ -47,30 +23,6 @@
           "url": "https://www.vulture.com/2013/03/theater-review-rodgers-hammersteins-cinderella.html",
           "outlet": "Vulture",
           "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "fallen-angels-2026",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "washpost--thomas-floyd.json",
-          "url": "https://www.washingtonpost.com/entertainment/theater/2026/04/24/fear-of-13-proof-rocky-horror-broadway-review/",
-          "outlet": "The Washington Post",
-          "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "art-2025",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "boston-globe--marc-hirsh.json",
-          "url": "https://www.bostonglobe.com/2025/12/03/arts/wonder-art-rj-palacio/",
-          "outlet": "Boston Globe",
-          "ageHours": 4045.47874
         }
       ]
     },
@@ -183,18 +135,6 @@
       ]
     },
     {
-      "showId": "a-life-in-the-theatre-2010",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "backstage--unknown.json",
-          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story",
-          "outlet": "Backstage",
-          "ageHours": null
-        }
-      ]
-    },
-    {
       "showId": "come-fly-away-2010",
       "status": "closed",
       "stubs": [
@@ -203,18 +143,6 @@
           "url": "http://www.hollywoodreporter.com/hr/film-reviews/come-fly-away-theater-review-1004078494.story",
           "outlet": "The Hollywood Reporter",
           "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "les-liaisons-dangereuses-2008",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "theater-scene--simon-saltzman.json",
-          "url": "https://www.theaterscene.net/plays/broadway-plays/les-liaisons-dangereuses-2008/simon-saltzman/",
-          "outlet": "Theater Scene",
-          "ageHours": 54.91921277777778
         }
       ]
     },
@@ -267,18 +195,6 @@
       ]
     },
     {
-      "showId": "jersey-boys-2005",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "nytimes--unknown.json",
-          "url": "http://theater2.nytimes.com/2005/11/07/theater/reviews/07jers.html",
-          "outlet": "The New York Times",
-          "ageHours": null
-        }
-      ]
-    },
-    {
       "showId": "death-of-a-salesman-1975",
       "status": "closed",
       "stubs": [
@@ -286,7 +202,7 @@
           "file": "guardian--unknown.json",
           "url": "https://www.theguardian.com/stage/feb/death-of-a-salesman-review",
           "outlet": "The Guardian",
-          "ageHours": 55.322341944444446
+          "ageHours": 56.57192166666667
         }
       ]
     }
@@ -330,10 +246,6 @@
       "usable": 2
     },
     {
-      "showId": "menopause-the-musical-tour-2026",
-      "usable": 1
-    },
-    {
       "showId": "potus-off-broadway-2026",
       "usable": 5
     },
@@ -354,37 +266,5 @@
       "usable": 1
     }
   ],
-  "findings": [
-    {
-      "showId": "its-a-wonderful-life-a-live-radio-play-regional-2026-oil-lamp-theater",
-      "title": "It's a Wonderful Life - A Live Radio Play",
-      "status": "open",
-      "stranded": [
-        {
-          "file": "nydailynews--chris-jones.json",
-          "url": "https://www.nydailynews.com/2026/11/23/broadway-review-its-a-wonderful-life-fails-to-earn-its-wings/",
-          "outlet": "New York Daily News",
-          "ageHours": null
-        },
-        {
-          "file": "nysr--michael-sommers.json",
-          "url": "https://nystagereview.com/2026/11/23/its-a-wonderful-life-a-broadway-broadcast-about-bedford-falls/",
-          "outlet": "New York Stage Review",
-          "ageHours": null
-        },
-        {
-          "file": "nytimes--laura-collins-hughes.json",
-          "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
-          "outlet": "The New York Times",
-          "ageHours": null
-        }
-      ],
-      "usable": 4,
-      "discovered": 8,
-      "siteCount": 7,
-      "diskNotOnSite": false,
-      "pendingCollection": 0,
-      "totalBlackout": false
-    }
-  ]
+  "findings": []
 }
