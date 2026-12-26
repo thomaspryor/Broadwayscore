@@ -339,6 +339,10 @@ function pingFailureDetail(r) {
   return String(r.stdout || `exit ${r.status}${r.signal ? ` signal=${r.signal}` : ''}`).slice(0, 300);
 }
 
+function envelopeResult(stdout) {
+  try { return String(JSON.parse(stdout).result || ''); } catch { return ''; }
+}
+
 function authPing(extraEnv) {
   // Same effective-env-before-resolve fix as runClaudeCli (task #1780): probe
   // the SAME binary the real spawn would use, including any CLAUDE_BIN pin
@@ -367,7 +371,7 @@ function authPing(extraEnv) {
       ok: false,
       reason: classifyAuthPingFailure(r),
       detail: pingFailureDetail(r),
-      output: `${r.stdout || ''}\n${r.stderr || ''}`.slice(-4000), // stderr noise must not hide the login error (BRO-9199)
+      resultText: envelopeResult(r.stdout), // the CLI's own sentence, whatever stderr says (BRO-9199)
     };
   }
   // Positive validation, never a grep for the error string (it may get reworded):

@@ -76,7 +76,7 @@ function checkLoginAdmission({ readEntries, ping } = {}) {
     const entries = (readEntries || require('./dispatch-ledger.js').readEntries)();
     if (!lastWorkerFailedLogin(entries)) return { ok: true };
     const r = (ping || (() => require('./claude-cli.js').authPing({})))();
-    if (r.ok || r.reason !== 'auth-rejected' || !AUTH_ERROR_RE.test(`${r.detail || ''}\n${r.output || ''}`)) return { ok: true };
+    if (r.ok || r.reason !== 'auth-rejected' || !AUTH_ERROR_RE.test(r.resultText || r.detail || '')) return { ok: true };
     return { ok: false, detail: `the last worker could not log in and Claude login still fails (${String(r.detail || '').slice(0, 160)})` };
   } catch (e) {
     console.error(`[login-outage] admission check failed, allowing the launch: ${e.message}`);
@@ -84,7 +84,11 @@ function checkLoginAdmission({ readEntries, ping } = {}) {
   }
 }
 
+/** Sessions a login-dead worker was resuming: their job-retried row led to no work. */
+const loginDeadResumedSessions = (rows, dead = loginDeadJobIds(rows)) => new Set((rows || [])
+  .filter((r) => r && r.event === 'job-spawned' && r.resumeOfSession && dead.has(r.jobId)).map((r) => r.resumeOfSession));
+
 module.exports = {
   LOGIN_FAILURE_CLASS, LOGIN_REFUSAL_STAGE, isMachineRefusal,
-  classifyRunFailure, isLoginFailure, loginDeadJobIds, lastWorkerFailedLogin, checkLoginAdmission,
+  classifyRunFailure, isLoginFailure, loginDeadJobIds, loginDeadResumedSessions, lastWorkerFailedLogin, checkLoginAdmission,
 };

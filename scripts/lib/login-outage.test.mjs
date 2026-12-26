@@ -52,7 +52,8 @@ test('admission: pings only after a login death, refuses only on a real login er
   assert.equal(admit(down, () => ({ ok: true })), true, 'clears itself once login works');
   assert.equal(admit(down, () => ({ ok: false, reason: 'auth-rejected', detail: 'exit 1: Overloaded' })), true);
   assert.equal(admit(down, () => ({ ok: false, reason: 'spawn-starved', detail: 'ETIMEDOUT' })), true);
-  assert.equal(admit(down, () => ({ ok: false, reason: 'auth-rejected', detail: 'warning: noise', output: DETAIL })), false, 'noise on stderr does not hide it');
+  assert.equal(admit(down, () => ({ ok: false, reason: 'auth-rejected', detail: 'warning: noise', resultText: 'Failed to authenticate: OAuth token revoked.' })), false, 'noise on stderr does not hide it');
+  assert.equal(admit(down, () => ({ ok: false, reason: 'auth-rejected', detail: 'hook: 401 from api.linear.app', resultText: 'API Error: Overloaded' })), true, 'nor does another service\'s 401 refuse');
   const err = console.error; console.error = () => {};
   try { assert.equal(admit(down, () => { throw new Error('boom'); }), true); } finally { console.error = err; }
 });
@@ -76,6 +77,11 @@ test('a login death at the end of a chain does not hide the failure before it', 
   const issues = [{ identifier: 'BRO-9936', title: 'x', state: { type: 'started', name: 'In Progress' }, comments: { nodes: [] } }];
   const sweep = (ledgerEntries) => classifyOrphanedInFlight({ issues, ledgerEntries, nowMs: NOW }).skipped.map((s) => s.reason);
   assert.deepEqual(sweep(chain(timeout)), ['login-dead-resume']);
+  const orphan = { ts: at(180), event: 'job-orphaned', taskId: T, jobId: 'j1', sessionId: 's1' };
+  assert.ok(!sweep(chain(orphan)).includes('login-dead-resume'), 'nothing resumes an orphan twice, so the card must move');
+  const stranded = { ts: at(180), event: 'job-stranded', taskId: T, jobId: 'j1', sessionId: 's1', costUSD: 9, sha: 'abc' };
+  const late = computeJobLaneOutcomeRate(chain(stranded), { nowMs: NOW, windowDays: 1, isStrandedShaLanded: () => true });
+  assert.deepEqual([late.done, late.failed], [1, 0], 'work that landed late still counts as landed');
   assert.ok(!sweep([spawned('j', 300), loginDeath('j', 299)]).includes('login-dead-resume'), 'a first run is re-dispatched');
 });
 

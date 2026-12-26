@@ -2,7 +2,7 @@
 
 const { foldAttempts, laneOf, tsOf, CMUX_LANE, OTHER_LANE, PAIR_WINDOW_MS, DAY_MS } = require('./dispatch-attempts.js');
 const { JOB_EVENTS, TERMINAL_JOB_EVENTS } = require('./dispatch-ledger.js');
-const { isMachineRefusal, loginDeadJobIds } = require('./login-outage.js');
+const { isMachineRefusal, loginDeadJobIds, loginDeadResumedSessions } = require('./login-outage.js');
 const FAILURE_ROW_EVENTS = new Set([JOB_EVENTS.FAILED, 'launch-failed', 'dead']);
 
 /**
@@ -294,6 +294,7 @@ function computeJobLaneOutcomeRate(entries, { nowMs, windowDays = DEFAULTS.windo
   // BRO-9199: a leg that could not log in did no work, so the chain is judged by
   // its other legs. claude-auth-health.js pages about the login itself.
   const loginDead = loginDeadJobIds(rows);
+  const loginDeadResumes = loginDeadResumedSessions(rows, loginDead);
 
   const results = [];
   for (const [taskId, launches] of byTask) {
@@ -311,6 +312,7 @@ function computeJobLaneOutcomeRate(entries, { nowMs, windowDays = DEFAULTS.windo
         const t = tsOf(e);
         if (t === null || t < launch.ts || t >= upperBound) continue;
         if (e.jobId && loginDead.has(e.jobId)) { sawLoginDeath = true; continue; }
+        if (e.event === JOB_EVENTS.RETRIED && loginDeadResumes.has(e.sessionId)) continue; // that hand-out did no work
         if (!last || t >= last.ts) last = { ...e, ts: t };
         if (e.event === JOB_EVENTS.SPAWNED) spawnedInWindow = true;
       }
