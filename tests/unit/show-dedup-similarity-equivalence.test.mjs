@@ -177,3 +177,106 @@ test('subtitle and title-order comparisons follow edits on the same two rows', (
   a.title = 'Été / Jour / Nuit';
   assert.equal(compare().isDuplicate, false);
 });
+
+// BRO-9998: only compare a catalog row with earlier rows in its market.
+// The separate work-identity advisory can see later rows and other markets.
+const { findCatalogDuplicates } = require('../../scripts/lib/deduplication.js');
+const { findIndistinguishableSiblings } = require('../../scripts/lib/work-identity.js');
+
+function production(id, category, extra = {}) {
+  return { id, slug: id, title: 'Snowlight', venue: 'Example Hall', category, ...extra };
+}
+
+test('catalog audit retains skipped priors, original order, reason and identity', () => {
+  const westEnd = production('gb', 'west-end');
+  const first = production('prior', 'broadway');
+  const second = production('next', 'off-broadway');
+  const later = production('later', 'broadway');
+  const london = production('uk', 'off-west-end');
+  const rows = [westEnd, first, second, later, london];
+  const hits = findCatalogDuplicates(rows, new Set([first.id]), new Set([second.slug]));
+  assert.equal(hits.length, 2);
+  assert.equal(hits[0].show, later);
+  assert.equal(hits[0].check.existingShow, first);
+  assert.equal(hits[1].show, london);
+  assert.equal(hits[1].check.existingShow, westEnd);
+  assert.deepEqual(hits[0].check, checkForDuplicate(later, rows.slice(0, 3)));
+  assert.deepEqual(hits[1].check, checkForDuplicate(london, rows.slice(0, 4)));
+  // A slug-skipped row still counts when the earlier prior is a declared transfer.
+  later.transferOf = first.id;
+  assert.equal(findCatalogDuplicates(rows, new Set([first.id]), new Set([second.slug]))[0].check.existingShow, second);
+});
+
+test('a catalog audit skips cross-market work but retains untyped opera matches and current links', () => {
+  let reads = 0;
+  const ny = production('us', 'broadway');
+  Object.defineProperty(ny, 'category', { get() { reads++; return 'broadway'; } });
+  const gb = production('opera', 'west-end', { type: 'opera' });
+  const listing = production('listing', 'off-west-end');
+  const rows = [ny, gb, listing];
+  const hits = findCatalogDuplicates(rows, new Set(), new Set());
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].check.existingShow, gb);
+  assert.equal(reads, 1, 'do not reconsider the New York row for each London query');
+  listing.distinctFrom = [gb.id];
+  assert.deepEqual(findCatalogDuplicates(rows, new Set(), new Set()), []);
+  listing.category = 'regional';
+  assert.equal(findCatalogDuplicates(rows, new Set(), new Set())[0].check.existingShow, ny);
+});
+
+test('the first row in a later market is checked even against an empty pool', () => {
+  const bad = production('bad', 'west-end', { title: null });
+  const valid = production('valid', 'broadway');
+  assert.deepEqual(findCatalogDuplicates([bad, valid], new Set(), new Set()), []);
+  // Preserve the existing validation error. Parsed records can have null fields.
+  assert.throws(() => checkForDuplicate(bad, [valid]), TypeError);
+  assert.throws(() => findCatalogDuplicates([valid, bad], new Set(), new Set()), TypeError);
+});
+
+test('work audit includes later siblings in other markets, in order, using the work title key', () => {
+  const bare = production('new', 'west-end', { title: 'Snowlight!', type: 'play' });
+  const sibling = production('old', 'broadway', {
+    type: 'musical', creativeTeam: [{ role: 'Book', name: 'Example Writer' }],
+  });
+  const next = { ...sibling, id: 'second' };
+  const all = [bare, sibling, next];
+  const hits = findIndistinguishableSiblings([bare, sibling], all);
+  assert.deepEqual(hits, [{ s: bare, sib: sibling.id }]);
+  assert.equal(hits[0].s, bare);
+  bare.sameWorkAs = [sibling.id];
+  assert.deepEqual(findIndistinguishableSiblings([bare], all), [{ s: bare, sib: next.id }]);
+  next.title = 'Another Show';
+  assert.deepEqual(findIndistinguishableSiblings([bare], all), []);
+});
+
+test('catalog matches the full prefix for mixed pools, transfers and missing categories', () => {
+  const us = production('one', 'broadway');
+  const uk = production('two', 'west-end', { transferredTo: us.id });
+  const rows = [us, uk, production('local', 'off-broadway', { transferOf: uk.id }),
+    production('unknown', undefined), production('away', 'off-west-end'),
+    production('tba', null), production('other', 'unknown-category')];
+  // Exercise every prefix with the real checker as the oracle, including
+  // the first UK query. A transfer is an exemption, never a positive match.
+  const hits = findCatalogDuplicates(rows, new Set(), new Set());
+  for (let i = 1; i < rows.length; i++) {
+    const expected = checkForDuplicate(rows[i], rows.slice(0, i));
+    const actual = hits.find(hit => hit.show === rows[i]);
+    assert.equal(!!actual, expected.isDuplicate);
+    if (actual) {
+      assert.equal(actual.check.existingShow, expected.existingShow);
+      assert.equal(actual.check.reason, expected.reason);
+    }
+  }
+});
+
+test('work audit falls back to the original lazy title reads on malformed data', () => {
+  const odd = { id: 'odd', title: { toString: 0 }, workKey: 'known' };
+  // An already identified work does not read its title. Indexing it would throw.
+  assert.deepEqual(findIndistinguishableSiblings([odd], [odd]), []);
+  assert.deepEqual(findIndistinguishableSiblings([], [odd]), []);
+  const known = production('regular', 'broadway');
+  const credited = { ...odd, workKey: null, creativeTeam: [{ role: 'Book', name: 'Example Writer' }] };
+  assert.deepEqual(findIndistinguishableSiblings([odd, credited], [known]), []);
+  const missing = { id: 'new', title: null, workKey: null, creativeTeam: [] };
+  assert.deepEqual(findIndistinguishableSiblings([missing], [missing, known]), []);
+});

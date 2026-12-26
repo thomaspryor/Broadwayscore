@@ -1321,6 +1321,30 @@ function checkForDuplicate(newShow, existingShows, { creditTypoGuard = false } =
 }
 
 /**
+ * Validate a single catalog in input order. The very first pair check in
+ * checkForDuplicate excludes other pools, so keep only this pool's prefix.
+ * Do not split by type (an untyped listing can match an opera) or venue.
+ */
+function findCatalogDuplicates(shows, dupIds, dupSlugs) {
+  const pools = new Map();
+  const duplicates = [];
+  for (let i = 0; i < shows.length; i++) {
+    const show = shows[i];
+    const pool = getMarketPool(show.category);
+    if (!pools.has(pool)) pools.set(pool, []);
+    const earlier = pools.get(pool);
+    // Only the catalog's first row is exempt, even if a later pool is empty.
+    if (i > 0 && !dupIds.has(show.id) && !dupSlugs.has(show.slug)) {
+      const check = checkForDuplicate(show, earlier);
+      if (check.isDuplicate) duplicates.push({ show, check });
+    }
+    // Rows already reported by ID or slug can still match later titles.
+    earlier.push(show);
+  }
+  return duplicates;
+}
+
+/**
  * Batch check multiple shows against existing shows
  * Returns { duplicates: [], newShows: [] }
  */
@@ -1483,6 +1507,7 @@ module.exports = {
   slugify,
   normalizeTitle,
   checkForDuplicate,
+  findCatalogDuplicates,
   filterDuplicates,
   levenshteinDistance,
   areTitlesSimilar,

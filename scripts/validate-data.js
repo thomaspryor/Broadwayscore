@@ -213,13 +213,12 @@ Exit codes: 0 = OK, 1 = errors found (unchanged by --dry-run).
 
 // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
 if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); process.exit(0); }
-let checkForDuplicate;
+let dedup;
 try {
-  const dedup = require('./lib/deduplication');
-  checkForDuplicate = dedup.checkForDuplicate;
+  dedup = require('./lib/deduplication');
 } catch (e) {
   console.warn('Deduplication module not found, using basic duplicate check');
-  checkForDuplicate = null;
+  dedup = null;
 }
 
 // Import review normalization for critic-outlet validation
@@ -522,14 +521,14 @@ function validateNoDuplicates(shows) {
   // sibling's Other Productions. Advisory first (CLAUDE.md §19), scoped to rows discovered on or after
   // 2026-11-13; the existing groups are in docs/audits/same-title-works.md. A malformed workKey also only warns (§19).
   {
-    const { undistinguishableSibling } = require('./lib/work-identity');
+    const { findIndistinguishableSiblings } = require('./lib/work-identity');
     const { workKeyValueProblem } = require('./lib/feedback-pipeline-fields.js');
     for (const s of shows) {
       const p = s.workKey === undefined ? null : workKeyValueProblem(s.workKey);
       if (p) warn(`Show "${s.title}" (${s.id}): ${p}`);
     }
     const fresh = shows.filter(s => (s.discoveredAt || '') >= '2026-11-13');
-    const indistinct = fresh.map(s => ({ s, sib: undistinguishableSibling(s, shows) })).filter(x => x.sib);
+    const indistinct = findIndistinguishableSiblings(fresh, shows);
     if (indistinct.length > 0) warn(`${indistinct.length} new show(s) cannot be told apart from a same-title musical/play (no writers, no workKey): ${indistinct.slice(0, 8).map(x => `${x.s.id} vs ${x.sib}`).join(', ')}. Add creativeTeam writers (cited), workKey or sameWorkAs.`);
     else ok('No new same-title row is indistinguishable from a different kind of work');
   }
@@ -559,34 +558,13 @@ function validateNoDuplicates(shows) {
   }
 
   // Use deduplication module for comprehensive title matching
-  if (checkForDuplicate) {
+  if (dedup) {
     info('Running comprehensive duplicate detection...');
-    const duplicatesFound = [];
-
-    // Fast-path: Set-based O(1) lookup to skip shows already caught as exact ID/slug dupes
-    const dupIdSet = new Set(dupIds);
-    const dupSlugSet = new Set(dupSlugs);
-
-    for (let i = 1; i < shows.length; i++) {
-      const show = shows[i];
-      if (dupIdSet.has(show.id) || dupSlugSet.has(show.slug)) continue;
-
-      const check = checkForDuplicate(show, shows.slice(0, i));
-
-      if (check.isDuplicate) {
-        duplicatesFound.push({
-          show: show.title,
-          showId: show.id,
-          existingShow: check.existingShow?.title,
-          existingId: check.existingShow?.id,
-          reason: check.reason,
-        });
-      }
-    }
-
-    if (duplicatesFound.length > 0) {
-      for (const dup of duplicatesFound) {
-        error(`Duplicate: "${dup.show}" (${dup.showId}) matches "${dup.existingShow}" (${dup.existingId}) - ${dup.reason}`);
+    const hits = dedup.findCatalogDuplicates(shows, new Set(dupIds), new Set(dupSlugs));
+    if (hits.length > 0) {
+      for (const { show, check } of hits) {
+        const prior = check.existingShow;
+        error(`Duplicate: "${show.title}" (${show.id}) matches "${prior?.title}" (${prior?.id}) - ${check.reason}`);
       }
     } else {
       ok('No duplicate titles detected by deduplication module');

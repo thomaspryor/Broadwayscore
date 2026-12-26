@@ -110,6 +110,29 @@ function undistinguishableSibling(show, allShows) {
   return null;
 }
 
+// The validator checks recent discoveries against the entire catalog. Unlike
+// the duplicate scan, siblings can be in another market or later in the file.
+function findIndistinguishableSiblings(candidates, allShows) {
+  if (!candidates.length) return [];
+  const titles = new Map();
+  // Keep the original scan for malformed data, including its lazy title reads.
+  const indexable = allShows.every(s => typeof s?.title === 'string');
+  if (indexable) {
+    for (const show of allShows) {
+      const key = normalizeTitle(show.title);
+      if (!titles.has(key)) titles.set(key, []);
+      titles.get(key).push(show);
+    }
+  }
+  const matches = [];
+  for (const s of candidates) {
+    const rows = indexable && typeof s?.title === 'string' ? titles.get(normalizeTitle(s.title)) : allShows;
+    const sib = undistinguishableSibling(s, rows);
+    if (sib) matches.push({ s, sib });
+  }
+  return matches;
+}
+
 /**
  * Discovery-time resolver (BRO-7429): a page's own text (a venue blurb, a listing description) that names
  * a same-title sibling's writer is evidence the page is that sibling's work. Returns the sibling id or null.
@@ -146,4 +169,4 @@ function playedBroadway(show, allShows) {
     && (linked(show, s) || (normalizeTitle(s.title) === title && !differentWorks(show, s))));
 }
 
-module.exports = { playedBroadway, sameWorkFromText, writerSurnames, workIdentity, differentWorks, undistinguishableSibling, normalizeTitle, typeConflict };
+module.exports = { playedBroadway, sameWorkFromText, writerSurnames, workIdentity, differentWorks, undistinguishableSibling, findIndistinguishableSiblings, normalizeTitle, typeConflict };
