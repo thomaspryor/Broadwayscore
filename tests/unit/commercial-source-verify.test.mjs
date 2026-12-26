@@ -11,9 +11,31 @@ const show = { title: 'Example', openingDate: '2025-04-01' };
 const source = { type: 'trade', url: 'https://variety.com/example', date: '2025-03-01' };
 const entry = { capitalization: 12500000, weeklyRunningCost: 700000, capitalizationSource: 'GPT Deep Research: budget', confidence: 'high', sources: [source] };
 
+// Short fixture pages also trigger archive lookup. Supply both inputs so the
+// tests don't contact the Internet Archive or consume its rate limit (BRO-9995).
+function fixtureVerifier({ fetchPage, waybackLookup = async () => null, ...options }, budget) {
+  assert.equal(typeof fetchPage, 'function');
+  return createSourceVerifier({ ...options, fetchPage, waybackLookup }, budget);
+}
+
+
+test('short and failed fixture pages never use the live archive index', async (t) => {
+  const index = t.mock.method(require('../../scripts/lib/archive-cdx'), 'fetchArchiveIndex',
+    async () => ({ ok: true, text: '{"archived_snapshots":{}}' }));
+  const failed = { fetchPage: async () => null };
+  const silent = { fetchPage: async () => ({ content: 'Short article' }) };
+  assert.deepEqual(await fixtureVerifier(failed)(entry, show), { fetchFailed: true });
+  assert.equal((await fixtureVerifier(silent)(entry, show)).fetchFailed, undefined);
+  // The verifier catches index errors. Check the calls independently.
+  assert.equal(index.mock.callCount(), 0);
+  // Control: real default lookup, a simulated empty index, and the same retry decision.
+  assert.deepEqual(await createSourceVerifier(failed)(entry, show), { fetchFailed: true });
+  assert.equal(index.mock.calls[0].arguments[0], 'https://archive.org/wayback/available?url=' + encodeURIComponent(source.url));
+});
+
 for (const format of ['$12.5 million', '$12,500,000', '$12.5M', '12.5 million']) {
   test(`number format ${format} is verified and applies as fact`, async () => {
-    const verify = createSourceVerifier({ fetchPage: async () => ({ content: `Example's 2025 capitalization was ${format}.` }) });
+    const verify = fixtureVerifier({ fetchPage: async () => ({ content: `Example's 2025 capitalization was ${format}.` }) });
     const evidence = await verify(entry, show);
     const result = buildCommercialEntry(entry, null, { figureEvidence: evidence });
     assert.equal(result.isEstimate.capitalization, false);
@@ -23,14 +45,14 @@ for (const format of ['$12.5 million', '$12,500,000', '$12.5M', '12.5 million'])
 }
 test('silent, failed, missing and wrong-production sources default to estimates', async () => {
   for (const content of ['', 'Example opened in 2025.', 'Example had a $12.5 million capitalization in 2012.', 'Other Show had a $12.5 million capitalization in 2025.']) {
-    const verify = createSourceVerifier({ fetchPage: async () => ({ content }) });
+    const verify = fixtureVerifier({ fetchPage: async () => ({ content }) });
     const result = buildCommercialEntry(entry, null, { figureEvidence: await verify(entry, show) });
     assert.equal(result.isEstimate.capitalization, true);
     assert.equal(result.isEstimate.weeklyRunningCost, true);
     assert.equal(result.capitalizationSource, undefined);
     assert.equal(result.costMethodology, 'deep-research');
   }
-  const verify = createSourceVerifier({ fetchPage: async () => { throw Error('403'); } });
+  const verify = fixtureVerifier({ fetchPage: async () => { throw Error('403'); } });
   assert.deepEqual(await verify(entry, show), { fetchFailed: true }, 'a fetch that threw is flagged, not read as a silent page');
   assert.equal(buildCommercialEntry(entry, null).isEstimate.capitalization, true);
 });
@@ -39,7 +61,7 @@ test('SEC Form D XML amounts verify as fact without computing midpoints', async 
   for (const amount of [12500000, 15000000]) assert.equal(verifyFigure(amount, xml).found, true);
   assert.equal(verifyFigure(13750000, xml).found, false);
   const secSource = { ...source, type: 'sec', url: 'https://www.sec.gov/Archives/example.xml' };
-  const verify = createSourceVerifier({ fetchPage: async () => ({ content: xml }) });
+  const verify = fixtureVerifier({ fetchPage: async () => ({ content: xml }) });
   const evidence = await verify({ ...entry, sources: [secSource] }, show);
   assert.equal(buildCommercialEntry(entry, null, { figureEvidence: evidence }).isEstimate.capitalization, false);
 });
@@ -72,7 +94,7 @@ test('SEC fetchPage keeps XML and sends the site admin User-Agent', async () => 
   } finally { globalThis.fetch = originalFetch; }
 });
 test('weekly cost evidence, explicit estimates and independent flags survive', async () => {
-  const verify = createSourceVerifier({ fetchPage: async () => ({ content: 'Example in 2025 has a weekly running cost of $700,000.' }) });
+  const verify = fixtureVerifier({ fetchPage: async () => ({ content: 'Example in 2025 has a weekly running cost of $700,000.' }) });
   const evidence = await verify(entry, show);
   const result = buildCommercialEntry(entry, null, { figureEvidence: evidence });
   assert.equal(result.isEstimate.capitalization, true);
@@ -83,7 +105,7 @@ test('weekly cost evidence, explicit estimates and independent flags survive', a
 });
 test('fetch cache and cap include failures and reject untrusted hosts', async () => {
   let calls = 0;
-  const verify = createSourceVerifier({ maxFetches: 1, fetchPage: async () => { calls++; throw Error('offline'); } });
+  const verify = fixtureVerifier({ maxFetches: 1, fetchPage: async () => { calls++; throw Error('offline'); } });
   await verify(entry, show);
   await verify(entry, show);
   await verify({ ...entry, sources: [{ ...source, url: 'https://deadline.com/other' }] }, show);
@@ -93,10 +115,10 @@ test('fetch cache and cap include failures and reject untrusted hosts', async ()
 test('title in the headline far from the figure still verifies; a far-off wrong year does not', async () => {
   const filler = ' lorem ipsum dolor sit amet'.repeat(40);
   const headline = `<html><head><title>Example sets opening date</title></head><body>${filler} The musical raised $12.5 million for its 2025 run.</body></html>`;
-  const verify = createSourceVerifier({ fetchPage: async () => ({ content: headline }) });
+  const verify = fixtureVerifier({ fetchPage: async () => ({ content: headline }) });
   assert.equal((await verify(entry, show)).capitalization.found, true);
   const wrongYear = `<title>Example sets opening date</title>${filler} The 2012 production raised $12.5 million.${filler}${filler} Opens 2025.`;
-  const verify2 = createSourceVerifier({ fetchPage: async () => ({ content: wrongYear }) });
+  const verify2 = fixtureVerifier({ fetchPage: async () => ({ content: wrongYear }) });
   assert.equal((await verify2(entry, show)).capitalization, undefined);
 });
 test('a roundup page that names other shows near the figure does not verify, even if the title is in its nav', async () => {
@@ -125,17 +147,17 @@ test('quotes start and end on whole words', () => {
 });
 test('a capped second field keeps the whole entry pending even when the first field verified', async () => {
   const two = { ...entry, sources: [source] };
-  const verify = createSourceVerifier({ maxFetches: 1, fetchPage: async () => ({ content: 'Example 2025 capitalization $12.5 million' }) });
+  const verify = fixtureVerifier({ maxFetches: 1, fetchPage: async () => ({ content: 'Example 2025 capitalization $12.5 million' }) });
   const ev = await verify({ ...two, weeklyRunningCost: 700000, sources: [source, { ...source, url: 'https://deadline.com/two' }] }, show);
   assert.equal(ev.capitalization.found, true);
   assert.equal(ev.capped, true);
 });
 test('fetch cap reached before a cited page is read marks the entry capped, not silently unverified', async () => {
-  const verify = createSourceVerifier({ maxFetches: 1, fetchPage: async () => ({ content: 'Example in 2025: nothing here.' }) });
+  const verify = fixtureVerifier({ maxFetches: 1, fetchPage: async () => ({ content: 'Example in 2025: nothing here.' }) });
   const other = { ...entry, sources: [{ ...source, url: 'https://variety.com/two' }] };
   assert.equal((await verify(entry, show)).capped, undefined, 'first entry reads its page');
   assert.equal((await verify(other, show)).capped, true, 'second entry hits the cap');
-  const found = createSourceVerifier({ maxFetches: 1, fetchPage: async () => ({ content: 'Example 2025 capitalization $12.5 million' }) });
+  const found = fixtureVerifier({ maxFetches: 1, fetchPage: async () => ({ content: 'Example 2025 capitalization $12.5 million' }) });
   await found(entry, show);
   assert.equal((await found(other, show)).capped, true);
 });
@@ -158,20 +180,20 @@ test('fixture apply CLI dry run marks high-confidence unverified figures as esti
 });
 
 test('fetch failure vs silent page: only a failed fetch leaves the entry pending, a loaded page that does not state the figure is a real "not confirmed"', async () => {
-  const loadedSilent = createSourceVerifier({ fetchPage: async () => ({ content: 'Example opened in 2025. No figures here.' }) });
+  const loadedSilent = fixtureVerifier({ fetchPage: async () => ({ content: 'Example opened in 2025. No figures here.' }) });
   const silent = await loadedSilent(entry, show);
   assert.equal(silent.fetchFailed, undefined, 'the page loaded: the figure is genuinely unconfirmed');
-  const threw = createSourceVerifier({ fetchPage: async () => { throw Object.assign(new Error('missing credentials'), { status: 401 }); } });
+  const threw = fixtureVerifier({ fetchPage: async () => { throw Object.assign(new Error('missing credentials'), { status: 401 }); } });
   assert.equal((await threw(entry, show)).fetchFailed, true);
-  const empty = createSourceVerifier({ fetchPage: async () => ({ content: '' }) });
+  const empty = fixtureVerifier({ fetchPage: async () => ({ content: '' }) });
   assert.equal((await empty(entry, show)).fetchFailed, true, 'a page that came back with no text was not read');
-  const nullRes = createSourceVerifier({ fetchPage: async () => null });
+  const nullRes = fixtureVerifier({ fetchPage: async () => null });
   assert.equal((await nullRes(entry, show)).fetchFailed, true);
 });
 
 test('one failing source does not hide confirmation from another source on the same entry', async () => {
   const two = { ...entry, sources: [{ ...source, url: 'https://variety.com/down' }, { ...source, url: 'https://deadline.com/up' }] };
-  const verify = createSourceVerifier({ fetchPage: async (url) => { if (url.includes('down')) throw new Error('503'); return { content: 'Example in 2025 capitalization $12.5 million' }; } });
+  const verify = fixtureVerifier({ fetchPage: async (url) => { if (url.includes('down')) throw new Error('503'); return { content: 'Example in 2025 capitalization $12.5 million' }; } });
   const ev = await verify(two, show);
   assert.equal(ev.capitalization.found, true);
   assert.equal(ev.fetchFailed, true, 'weekly cost stayed unconfirmed because its page failed: the entry is incomplete, not downgraded');
@@ -231,12 +253,12 @@ test('apply --no-source-verify (hourly RSS poll): figure-bearing entries stay pe
 test('an exhausted run budget stops new page reads and marks the entry capped (left pending), not downgraded', async () => {
   let calls = 0;
   const spent = { exceeded: () => true };
-  const verify = createSourceVerifier({ fetchPage: async () => { calls++; return { content: 'Example 2025 capitalization $12.5 million' }; } }, spent);
+  const verify = fixtureVerifier({ fetchPage: async () => { calls++; return { content: 'Example 2025 capitalization $12.5 million' }; } }, spent);
   const ev = await verify(entry, show);
   assert.equal(calls, 0, 'no page is read once the budget is spent');
   assert.equal(ev.capped, true);
   const fresh = { exceeded: () => false };
-  const ok = createSourceVerifier({ fetchPage: async () => ({ content: 'Example 2025 capitalization $12.5 million' }) }, fresh);
+  const ok = fixtureVerifier({ fetchPage: async () => ({ content: 'Example 2025 capitalization $12.5 million' }) }, fresh);
   assert.equal((await ok(entry, show)).capitalization.found, true, 'with budget left it verifies normally');
 });
 
@@ -297,9 +319,11 @@ test('blocked live page verifies through its Wayback snapshot and records verifi
   // Non-archive snapshot hosts are refused.
   assert.equal(await waybackSnapshotUrl('https://x.com/a', async () => ({ archived_snapshots: { closest: { available: true, status: '200', timestamp: 'x', url: 'https://evil.com/web/1/x' } } })), null);
 });
-test('a full live page that states the figure never touches the archive', async () => {
+test('a full live page that states the figure never touches the archive', async (t) => {
   const content = `Example's 2025 capitalization was $12.5 million. ${'filler '.repeat(300)}`;
-  const evidence = await createSourceVerifier({ fetchPage: async () => ({ content }), waybackLookup: async () => { throw Error('should not be called'); } })(entry, show);
+  const waybackLookup = t.mock.fn(async () => null);
+  const evidence = await createSourceVerifier({ fetchPage: async () => ({ content }), waybackLookup })(entry, show);
+  assert.equal(waybackLookup.mock.callCount(), 0);
   assert.equal(evidence.capitalization.verifiedVia, undefined);
   assert.equal(evidence.capitalization.found, true);
 });
@@ -310,11 +334,12 @@ test('an archived stub that lacks the figure keeps the fetch-failure retry; stal
   const stale = buildCommercialEntry(entry, { figureVerifiedVia: { capitalization: 'wayback' } }, { mergeExisting: true, figureEvidence: {} });
   assert.equal(stale.figureVerifiedVia, undefined);
 });
-test('archive reads count toward maxFetches', async () => {
+test('archive reads count toward maxFetches', async (t) => {
   let calls = 0;
-  const waybackLookup = async () => ({ archived_snapshots: { closest: { available: true, status: '200', timestamp: '20251027000000', url: 'x' } } });
+  const waybackLookup = t.mock.fn(async () => ({ archived_snapshots: { closest: { available: true, status: '200', timestamp: '20251027000000', url: 'x' } } }));
   await createSourceVerifier({ fetchPage: async () => { calls++; return null; }, waybackLookup, maxFetches: 1 })(entry, show);
   assert.equal(calls, 1);
+  assert.equal(waybackLookup.mock.callCount(), 0);
 });
 test('a redirect (3xx) capture is not used as the article', async () => {
   const { waybackSnapshotUrl } = require('../../scripts/lib/commercial-source-verify');
