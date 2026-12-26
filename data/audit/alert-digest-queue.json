@@ -754,6 +754,33 @@
     "queuedAt": "2026-12-26T02:33:10.192Z"
   },
   {
+    "conditionKey": "test-yml:data-validation-red:run-data-validation",
+    "title": "Data audit failing: Run data validation — escalated after 33 notifications",
+    "description": "Filed BRO-9295 for owner triage after 33 repeats with no tracker.\n\nThe \"Run data validation\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51888250402",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9295",
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Run data validation"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/51888250402)"
+      }
+    ],
+    "queuedAt": "2026-12-26T03:23:33.317Z"
+  },
+  {
     "conditionKey": "land:land/bro-9948-codex-guard-parity-v3",
     "title": "Landing blocked: unit-tests-node red on land/bro-9948-codex-guard-parity-v3",
     "description": "land.yml did not land land/bro-9948-codex-guard-parity-v3: the unit-tests-node gate went red at 69c8b13ba8. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51885430634",
