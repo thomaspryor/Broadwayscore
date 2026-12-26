@@ -66,7 +66,7 @@ const MAC_PARK_REFUSAL = 'PARK-REFUSED: this reason is Mac work, not something o
 // of these may not need the Mac at all (the dead-end handler's generic "Needs the Mac Studio" park is
 // the common case), so the Mac-lane sweep flags it for a cloud worker instead of leaving it to wait.
 // "Mac" alone is not on the list: nearly every reason says it.
-const MAC_SPECIFIC_RE = /(?:~|\\~)?\/\.claude\b|claude-(?:config|sync)|~?\/Library\b|\blaunch(?:d|ctl|agents?)\b|\bcmux\b|chrome profiles?|\bcookies?\b|\bkeychain\b|broadwayscore-state|gap-recovery state|\blocal (?:mac )?(?:tooling|state|ledgers?)\b|\bsimulator\b|\bmaestro\b|\bxcode\b|crown loop|dispatch watchdog|bsc dispatch|worktrees and disk/i;
+const MAC_SPECIFIC_RE = /(?:~|\\~)?\/\.claude\b|claude-(?:config|sync)|~?\/Library\b|\blaunch(?:d|ctl|agents?)\b|\bcmux\b|chrome profiles?|\bcookies?\b|\bkeychain\b|broadwayscore-state|gap-recovery state|\blocal (?:mac )?(?:tooling|state|ledgers?)\b|\bmac-local\b|\bscraper (?:api )?(?:keys|credentials)\b|\bmac['\u2019]s (?:own )?(?:ledger|state|workspaces)\b|\bsimulator\b|\bmaestro\b|\bxcode\b|crown loop|dispatch watchdog|bsc dispatch|worktrees and disk/i;
 
 /** The text after a card's MAC-ONLY line, or '' (label-only cards). */
 function macOnlyReason(text) {

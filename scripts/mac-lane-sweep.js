@@ -16,14 +16,18 @@ const M = require('./lib/mac-only-marker.js');
 function planMacLane(issues, categoryOf) {
   const lane = M.orderMacQueue((issues || []).filter((i) => categoryOf.get(i.identifier) === 'mac-lane'));
   const rows = lane.map((i) => ({ identifier: i.identifier, priority: i.priority, title: String(i.title || '').slice(0, 80), ...M.macLaneVerdict(i) }));
-  return { total: rows.length, macQueue: rows.filter((r) => r.verdict === 'mac-queue'), cloudFit: rows.filter((r) => r.verdict === 'cloud-fit') };
+  // BRO-9993: every open card, not just the 'mac-lane' category: some refused cards are filed elsewhere.
+  const D = require('./lib/linear-drain-parked.js');
+  const refused = (issues || []).map((i) => ({ identifier: i.identifier, title: String(i.title || '').slice(0, 80), reason: D.macOnlyRefusalReason(i) })).filter((r) => r.reason);
+  return { refused, total: rows.length, macQueue: rows.filter((r) => r.verdict === 'mac-queue'), cloudFit: rows.filter((r) => r.verdict === 'cloud-fit') };
 }
 
 function render(plan, nowMs) {
   const L = [`# Mac lane sweep ${new Date(nowMs).toISOString().slice(0, 10)} (report only)`, '',
     `${plan.total} cards wait for the Mac. ${plan.macQueue.length} name something only the Mac has; ${plan.cloudFit.length} do not and should get a cloud look first.`, '',
     '## Mac drain order', ...plan.macQueue.map((r, n) => `${n + 1}. ${r.identifier} P${r.priority} ${r.title}`), '',
-    '## Cloud-fit (no Mac-only thing named)', ...plan.cloudFit.map((r) => `- ${r.identifier} P${r.priority} ${r.title} (${r.reason})`)];
+    '## Cloud-fit (no Mac-only thing named)', ...plan.cloudFit.map((r) => `- ${r.identifier} P${r.priority} ${r.title} (${r.reason})`), '',
+    `## Todo Mac cards the Mac drain will not take (${plan.refused.length})`, ...plan.refused.map((r) => `- ${r.identifier} ${r.title}: ${r.reason}`)];
   return L.join('\n');
 }
 

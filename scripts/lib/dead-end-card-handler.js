@@ -26,6 +26,7 @@ const pick = require('./cloud-worker-pick.js');
 const hd = require('./headless-dispatchability.js');
 const { parseSessionReportStatus } = require('./linear-session-reporting.js');
 const { evaluateVerifiability } = require('./verify-gate.js');
+const { MAC_SPECIFIC_RE } = require('./mac-only-marker.js');
 const { extractPrRef } = require('./linear-pr-evidence.js');
 
 const DAY_MS = 24 * 3600 * 1000;
@@ -144,12 +145,20 @@ function surfaceableBlock(comments) {
 
 const isRescope = (c) => String((c && c.body) || '').trimStart().startsWith(RESCOPE_MARKER);
 
+/** PURE. The Mac-only thing a text names (mac-only-marker MAC_SPECIFIC_RE), or ''. */
+function macTermIn(text) {
+  const m = MAC_SPECIFIC_RE.exec(String(text || ''));
+  return m ? m[0] : '';
+}
+
 /** PURE. 'decision' | 'mac' | 'cloud-cannot' | 'paid-spend' | null for the text of a pause report. */
 function classifyBlocker(reportBody) {
   const t = String(reportBody || '');
   const block = extractDecisionBlock(t);
   if (block && isOwnerCall(formatDecisionBlock(block))) return 'decision';
-  if (MAC_CANNOT_RE.test(t)) return 'mac';
+  // BRO-9993: the Mac lane only takes a card naming something only the Mac has (macLaneVerdict). A bare
+  // "needs the Mac" falls through to a re-scope, so a cloud worker looks first.
+  if (MAC_CANNOT_RE.test(t) && macTermIn(t)) return 'mac';
   if (CLOUD_CANNOT_RE.test(t)) return 'cloud-cannot';
   if (PAID_RE.test(t)) return 'paid-spend';
   return null;
@@ -187,26 +196,36 @@ function decidePaused({ issue, comments, nowMs = Date.now() } = {}) {
   if (rescope) {
     // Re-scoped after the newest pause: the card is waiting for a worker to take the slice.
     if (Date.parse(rescope.createdAt) > Date.parse(newest.createdAt)) return leave('rescope-pending');
+    // A Mac blocker named after the re-scope goes to the Mac lane, not to a 'no-progress' park.
+    if (classifyBlocker(newest.body) === 'mac') return { action: 'park', kind: 'mac', macTerm: macTermIn(newest.body), ...info };
     return { action: 'park', kind: 'no-progress', ...info };
   }
   const kind = classifyBlocker(newest.body);
-  if (kind) return { action: 'park', kind, ...info, ...(kind === 'decision' ? { block: extractDecisionBlock(newest.body) } : {}) };
+  if (kind) return { action: 'park', kind, ...info, ...(kind === 'decision' ? { block: extractDecisionBlock(newest.body) } : {}), ...(kind === 'mac' ? { macTerm: macTermIn(newest.body) } : {}) };
   return { action: 'rescope', kind: 'rescope', ...info };
 }
 
 /** BRO-8925: a 'mac' park is not a park: the card goes to Todo with the mac-only label for the Mac lane. */
 function parkGoesToMacLane(kind) { return kind === 'mac'; }
 
-function parkLine(kind) {
+function parkLine(kind, macTerm) {
   // A MAC-ONLY line, not a PARKED one: the cloud picker skips it and the Mac lane takes it (BRO-8925).
-  if (kind === 'mac') return `MAC-ONLY: ${PARK_MARKER} ${PARK_TEXT.mac}`;
+  if (kind === 'mac') return `MAC-ONLY: ${PARK_MARKER} ${PARK_TEXT.mac}${macTerm ? ` Mac-only: ${macTerm}.` : ''}`;
   return `PARKED: ${PARK_MARKER} ${PARK_TEXT[kind]} Comment on the card to reopen it.`;
 }
 
 /** PURE. The description with the park line first. */
-function parkedDescription(description, kind, block) {
+function parkedDescription(description, kind, block, macTerm) {
+  // BRO-9993: the filer's machine PARKED line would make the Mac drain refuse the card. Rewritten, not
+  // removed, so the filer's dedup marker survives. A person's PARKED line is left alone.
+  let body = String(description || '');
+  if (kind === 'mac') {
+    let index = 0;
+    body = body.replace(/^(\s*(?:[-*>]\s*)?)\**PARKED\**\s*:(.*)$/gim, (line, lead, reason) => (
+      hd.isMachineParkLine(unescapeMd(reason), index++) ? `${lead}UNPARKED (BRO-9993 mac hand-off):${reason}` : line));
+  }
   const q = kind === 'decision' && block ? `\n\n${formatDecisionBlock(block)}` : '';
-  return `${parkLine(kind)}${q}\n\n${String(description || '')}`.trimEnd();
+  return `${parkLine(kind, macTerm)}${q}\n\n${body}`.trimEnd();
 }
 
 /**

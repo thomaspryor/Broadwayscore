@@ -153,7 +153,32 @@ function drainDispatchOpts(issue) {
   const mac = require('./mac-only-marker.js').hasMacOnlyLine(issue && issue.description) ? { macHeadless: true } : {};
   if (isSessionParkedDrainable(issue)) return { allowSessionParked: true, ...mac };
   if (isAutoFiledParked(issue)) return { allowAutofixFiled: true, allowAutomationParked: true, ...mac };
-  return { macHeadless: true };
+  // BRO-9993: a card handed to the Mac lane may still carry an autofix title ("BSC Daily:"), which
+  // linear-next's autofixFiledIssueGuard refuses without this waiver.
+  return require('./autofix-filed-marker.js').isAutofixFiledIssue(issue) ? { allowAutofixFiled: true, macHeadless: true } : { macHeadless: true };
+}
+
+/**
+ * PURE. Why the Mac drain will not take this Todo mac-only card, or null (BRO-9993: three cards sat a
+ * month with nothing reporting it). Null for cards outside this population (not Todo, not mac-only).
+ */
+function macOnlyRefusalReason(issue, nowMs = Date.now()) {
+  const marker = require('./mac-only-marker.js');
+  if (!issue || !issue.state || issue.state.type !== 'unstarted' || !marker.isMacOnlyCard(issue)) return null;
+  if (!marker.hasMacOnlyLine(issue.description)) return 'mac-only label but no MAC-ONLY: line';
+  if (!MAC_ONLY_PRIORITIES.has(Number(issue.priority))) return 'no priority set';
+  if (require('./no-dispatch-marker.js').hasNoDispatchMarker(issue.description)) return 'NO-DISPATCH marker';
+  if (require('./owner-approval-channel.js').isAwaitingOwner(issue)) return 'awaiting the owner';
+  const cmd = verifyCommand(issue);
+  if (!cmd) return 'no safe-form VERIFY command';
+  const hd = require('./headless-dispatchability.js');
+  const { blockers } = hd.classifyHeadlessDispatchability(
+    { subject: issue.title, notes: issue.description || '', comments: require('./linear-dispatch.js').sortedCommentBodies(issue) }, { verifyCmd: cmd });
+  if (blockers.length) return `blocker ${blockers.map((b) => b.code).join(', ')}`;
+  if (marker.macLaneVerdict(issue).verdict !== 'mac-queue') return 'names nothing only the Mac has (cloud pickers skip it too)';
+  if (require('./linear-dispatch.js').pausedHoldReason(issue, nowMs)) return 'temporary: paused-card hold';
+  if (require('./card-not-before.js').notBeforeHoldReason(issue, nowMs)) return 'temporary: NOT-BEFORE';
+  return null;
 }
 
 // Shortlist before fetching: never read comments for active issues, owner
@@ -246,6 +271,7 @@ module.exports = {
   isSessionParkedDrainable,
   MAC_ONLY_PRIORITIES,
   isMacOnlyDrainable,
+  macOnlyRefusalReason,
   drainDispatchOpts,
   isDrainEligible,
   selectDrainCandidates,

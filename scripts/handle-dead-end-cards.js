@@ -119,7 +119,7 @@ async function main(argv = process.argv.slice(2)) {
           if (next === fresh.description) { note('changed-since-plan', a.issue.identifier); continue; }
           await linear.updateIssue(fresh.id, { description: next });
         } else if (a.action === 'park') {
-          const input = { description: H.parkedDescription(fresh.description, a.kind, a.block) };
+          const input = { description: H.parkedDescription(fresh.description, a.kind, a.block, a.macTerm) };
           // BRO-8925: a Mac card goes to Todo with the mac-only label, where the Mac lane takes it.
           if (H.parkGoesToMacLane(a.kind)) {
             if (!todoStateId) {
