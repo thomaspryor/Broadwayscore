@@ -89,8 +89,7 @@ const { SKIP_DOMAINS } = require('./lib/date-backfill-skip-domains');
 
 // --- Date extraction from HTML: shared with collect-review-texts.js (BRO-5674) ---
 const { pageDatePreferringRecord, normalizeExtractedDate } = require('./lib/html-publish-date');
-const { storedTextDateline } = require('./lib/printed-dateline');
-const { backfillDateRefusal } = require('./lib/gap-acceptance');
+const { backfillDateRefusal, storedTextDateline } = require('./lib/gap-acceptance');
 const { wpRestPublishDate } = require('./lib/wp-rest-publish-date');
 
 function extractDateFromText(text) {

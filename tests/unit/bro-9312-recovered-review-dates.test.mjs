@@ -22,7 +22,8 @@ process.env.REVIEW_TEXTS_LOCK_PATH = path.join(TMP, 'review-texts.lock');
 fs.writeFileSync(process.env.SHOWS_JSON_PATH, JSON.stringify([SHOW]));
 
 const gate = require('../../scripts/lib/gap-acceptance.js');
-const { printedDateline, bodyTextPublishDate, storedTextDateline } = require('../../scripts/lib/printed-dateline.js');
+const { printedDateline, bodyTextPublishDate } = require('../../scripts/lib/printed-dateline.js');
+const { storedTextDateline } = gate;
 const { extractPublishDateDetailed, resolveMissingPublishDate, pageDatePreferringRecord } = require('../../scripts/lib/html-publish-date.js');
 const { fillPublishDateFromHtml } = require('../../scripts/lib/fill-publish-date-from-html.js');
 

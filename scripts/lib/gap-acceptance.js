@@ -923,6 +923,26 @@ function backfillDateRefusal(pageDate, data, show) {
 }
 
 /**
+ * May the backfill date this stored record from the dateline its text prints? Same vetoes as every other
+ * writer: a disagreeing URL date (BRO-5351) and a date implausible for this production.
+ * @param {(text: string) => string|null} [opts.readDate]  a second reader, asked only when the text prints no
+ *   dateline (never after a refused one) and held to the same vetoes
+ * @returns {{date: string, method: string}|{skip: string}|null}  null when the text prints no date
+ */
+function storedTextDateline(data, { show = null, now = new Date(), readDate = null } = {}) {
+  const PD = require('./printed-dateline');
+  const fetchedAt = data.textFetchedAt || data.firstSeenAt || null;
+  const printed = PD.printedDateline(data.fullText, { show, fetchedAt, now });
+  const read = printed || !readDate || !data.fullText ? null : readDate(data.fullText);
+  if (!printed && !read) return null;
+  const r = printed ? PD.bodyTextPublishDate(data.fullText, { url: data.url, show, fetchedAt, now })
+    : require('./publish-date-provenance').bodyPublishDateFallback({ textDate: read, urlDate: data.url ? require('./url-date').extractDateFromUrl(data.url) : null });
+  if (!r.publishDate) return { skip: `${printed ? printed.date : read} not stored: ${r.reason}` };
+  const refusal = pageDateRefusal(r.publishDate, data, show);
+  return refusal ? { skip: `not stored: ${refusal}` } : { date: r.publishDate, method: printed ? printed.method : 'text-regex' };
+}
+
+/**
  * BRO-9312: the date fields a recovered text brings with it. The driver read the page's date for the
  * production check above and then dropped it, so 30% of gap-recovered reviews stayed undated; and a
  * url move clears the old article's date (url-change-invariant), so a found review LOST its date.
@@ -1222,6 +1242,7 @@ module.exports = {
   recoverReviewText,
   recoveredDateFields,
   backfillDateRefusal,
+  storedTextDateline,
   recoverReviewTextVerified,
   verifyMovedReview,
   noNewProseRefusal,
