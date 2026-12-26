@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-totoro-d",
   "planId": "c25d5dee-8057-4532-bd72-506b581f0067",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T06:47:47.994Z",
   "submitter": {
     "name": null,
@@ -158,5 +158,89 @@
         "description": "BRO-9879: reviews the 2022 Barbican run"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T07:09:13.713Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/artsdesk--saskia-baron.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/artsdesk--saskia-baron.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/broadwayworld--gary-naylor.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/broadwayworld--gary-naylor.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/guardian--arifa-akbar.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/guardian--arifa-akbar.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/london-box-office--miriam-gibson.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/london-box-office--miriam-gibson.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/london-box-office--stuart-king.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/london-box-office--stuart-king.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/london-theatre--marianka-swain.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/london-theatre--marianka-swain.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/thestage--sam-marlowe.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/thestage--sam-marlowe.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/times-uk--clive-davis.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "my-neighbour-totoro-off-west-end-2022/times-uk--clive-davis.json wrongProductionManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
