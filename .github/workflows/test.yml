@@ -20,6 +20,7 @@ on:
       - 'scripts/enrich-olivier-awards.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/scrape-tony-nominees.js' # BRO-7151: scripts/verify-annual-task-docs.test.mjs
       - 'scripts/send-weekly-scraper-cost-email.js' # BRO-8974: tests/unit/scraper-cost-summary-handoff.test.mjs covers it
+      - 'scripts/scrape-boring-waltz-costs.js' # BRO-9946: tests/unit/waltz-archive-status.test.mjs runs the CLI
       - 'scripts/inbox-review.js' # BRO-9530: tests/unit/inbox-check-handoff.test.mjs covers it
       - 'scripts/audit-closing-date-claims.js' # BRO-9171: tests/unit/money-schedules.test.mjs covers it
       - 'scripts/audit-person-holds.js' # BRO-9400: tests/unit/person-holds-guard.test.mjs covers it
