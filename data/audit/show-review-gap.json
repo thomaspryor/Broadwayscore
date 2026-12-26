@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-26T16:15:16.475Z",
-  "windowDays": 1095,
-  "targets": 9,
-  "auditedThisRun": 9,
-  "carriedForward": 3331,
+  "generatedAt": "2026-12-26T17:04:43.482Z",
+  "windowDays": 21,
+  "targets": 11,
+  "auditedThisRun": 11,
+  "carriedForward": 3329,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 720,
-    "missingCurrentRun": 1876,
+    "withGap": 721,
+    "missingCurrentRun": 1877,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 894,
+    "totalFlaggedMisses": 895,
     "totalRecoverable": 42,
     "totalRecovered": 259,
-    "humanExcluded": 61,
+    "humanExcluded": 62,
     "automatedExcluded": 932,
     "automatedExcludedListed": 730,
-    "priorProductionCitations": 10058
+    "priorProductionCitations": 10059
   },
   "results": [
     {
@@ -116921,6 +116921,7 @@
         "https://www.theguardian.com/stage/2026/dec/22/cinderella-london-palladium-review-french-and-saunders",
         "https://www.timeout.com/london/theatre/cinderella-58",
         "https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/",
+        "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
         "https://www.londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
         "https://www.timeout.com/london/news/cinderella-2026-french-saunders-palladium-review-122226",
         "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
@@ -117050,14 +117051,83 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Cinderella\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Cinderella\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Cinderella\" review london",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Cinderella London Palladium review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Cinderella London Palladium review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Cinderella London Palladium review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 4,
+        "byReason": {
+          "non-review-host": 4
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2016-12-14"
+        }
+      ],
       "automatedExcludedListed": 1,
       "unextractable": [
         {
@@ -117102,7 +117172,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -117203,11 +117273,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
+            "host": "britishtheatreguide.info",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 8,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-26T12:24:29.064Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -354908,6 +354984,7 @@
         "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
         "https://www.allthatdazzles.co.uk/post/review-mother-russia-hampstead-theatre",
         "https://theatreandtonic.co.uk/blog/mother-russia-at-hampstead-theatre-london-review",
+        "https://www.timeout.com/london/theatre/mother-russia",
         "https://therecs.co.uk/mother-russia-hampstead-theatre/",
         "https://www.londonboxoffice.co.uk/news/post/mother-russia-hampstead-theatre-review",
         "https://www.thetimes.com/culture/theatre-dance/article/mother-russia-review-ngh9sqkjc",
@@ -355061,17 +355138,77 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Mother Russia\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Mother Russia\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Mother Russia\" review hampstead",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 287,
+        "count": 293,
         "byReason": {
-          "non-review-host": 27,
           "not-http-url": 52,
-          "aggregator-internal-nav": 199,
           "aggregator-section-root": 4,
-          "roundup-page": 5
+          "aggregator-internal-nav": 199,
+          "non-review-host": 30,
+          "roundup-page": 5,
+          "venue-production-page": 1,
+          "write-path-blocked": 1,
+          "non-review-path": 1
         }
       },
       "dedupedVariants": [],
@@ -355079,6 +355216,15 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223",
           "publishDate": "2026-02-23"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/mother-russia",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
         }
       ],
       "automatedExcludedListed": 0,
@@ -355242,11 +355388,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/theatre/mother-russia",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          }
+        ],
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-26T10:54:13.002Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -377194,12 +377346,72 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Nutcracker\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Nutcracker\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Nutcracker\" review london",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Nutcracker London Coliseum review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Nutcracker London Coliseum review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Nutcracker London Coliseum review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "write-path-blocked": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -377276,7 +377488,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         },
         {
           "url": "https://www.voicemag.uk/review/nutcracker-ballet-review",
@@ -377291,7 +377503,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -377438,7 +377650,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-26T10:54:13.002Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -386423,6 +386635,7 @@
         "https://theatreandtonic.co.uk/blog/one-day-the-muscial-at-garrick-theatre-review",
         "https://www.jonathanbaz.com/2026/12/one-day-musical-review",
         "https://musicaltheatrereview.com/one-day-the-musical-garrick-theatre",
+        "https://www.londontheatrereviews.co.uk/post.cfm?p=30058",
         "https://everything-theatre.co.uk/2026/12/review-one-day-the-musical-garrick-theatre/",
         "https://juliarank.substack.com/review-one-day-garrick-theatre",
         "https://www.londontheatre1.com/reviews/one-day-the-musical-garrick-theatre",
@@ -386512,10 +386725,6 @@
         },
         {
           "host": "liamodell.com",
-          "count": 1
-        },
-        {
-          "host": "londontheatrereviews.co.uk",
           "count": 1
         },
         {
@@ -386750,12 +386959,73 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"One Day – The Musical\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"One Day – The Musical\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"One Day – The Musical\" review garrick",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "One Day – The Musical Garrick Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "One Day – The Musical Garrick Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "One Day – The Musical Garrick Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "write-path-blocked": 1,
+          "non-review-path": 1,
+          "bare-host": 4
+        }
       },
       "dedupedVariants": [
         {
@@ -386894,6 +387164,12 @@
             "outletId": "musicaltheatrereview.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T09:03:04.085Z"
+          },
+          {
+            "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058",
+            "outletId": "londontheatrereviews.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T17:04:43.482Z"
           },
           {
             "url": "https://everything-theatre.co.uk/2026/12/review-one-day-the-musical-garrick-theatre/",
@@ -387044,10 +387320,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 24,
-        "candidateCount": 27
+        "liveCount": 25,
+        "candidateCount": 28
       },
-      "computedAt": "2026-12-26T14:11:26.486Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -442145,9 +442421,11 @@
       "previewsStartDate": "2026-12-23",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
+        "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
         "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
-        "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review"
+        "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
+        "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+        "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html"
       ],
       "dirFiles": 3,
       "dirClean": 1,
@@ -442157,6 +442435,18 @@
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
           "host": "timeout.com",
           "knownOutletId": "timeout-london",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
+          "host": "allthatdazzles.co.uk",
+          "knownOutletId": "all-that-dazzles-uk",
           "serpCensus": true,
           "sources": [
             {
@@ -442214,7 +442504,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -442244,17 +442535,125 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Scrooge: Cirque Extravaganza\" West End review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Scrooge: Cirque Extravaganza\" West End review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Scrooge: Cirque Extravaganza\" review excel",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Scrooge: Cirque Extravaganza Excel London review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 3,
+          "no-review-evidence": 1,
+          "bare-host": 1,
+          "ticket-seller-product-page": 1,
+          "census-junk-host": 1,
+          "ticketing-listing": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
-      "unextractable": [],
+      "unextractable": [
+        {
+          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+          "host": "number9reviews.blogspot.com",
+          "knownOutletId": "number9reviews",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "zeroCharAttempts": 4
+        }
+      ],
       "ingestResults": [
+        {
+          "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
+          "host": "allthatdazzles.co.uk",
+          "outletId": "all-that-dazzles-uk",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
+        {
+          "url": "https://number9reviews.blogspot.com/2026/12/theatre-review-scrooge-cirque",
+          "host": "number9reviews.blogspot.com",
+          "outletId": "number9reviews",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": true,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=number9reviews.blogspot.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
+        },
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
           "host": "timeout.com",
@@ -442284,6 +442683,13 @@
             "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza"
           },
           {
+            "outletId": "all-that-dazzles-uk",
+            "outlet": "all-that-dazzles-uk",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house"
+          },
+          {
             "outletId": "theatreandtonic",
             "outlet": "theatreandtonic",
             "critic": "Unknown",
@@ -442307,6 +442713,13 @@
             "firstSeenAt": "2026-12-23T07:18:20.710Z"
           },
           {
+            "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
+            "outletId": "all-that-dazzles-uk",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-26T17:04:43.482Z"
+          },
+          {
             "url": "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
             "outletId": "theatreandtonic",
             "state": "IN_FLIGHT",
@@ -442317,9 +442730,9 @@
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 1,
-        "candidateCount": 3
+        "candidateCount": 4
       },
-      "computedAt": "2026-12-26T14:11:26.486Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -452416,10 +452829,10 @@
       "openingDate": "2021-10-03",
       "status": "open",
       "category": "broadway",
+      "previewsStartDate": "2020-02-13",
       "aggregatorArticles": [
         "https://playbill.com/article/read-the-reviews-for-six-on-broadway",
-        "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six",
-        "https://playbill.com/article/reviews-what-are-critics-saying-about-why-am-i-so-single-from-six-creators-toby-marlow-and-lucy-moss"
+        "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
       ],
       "aggregatorListedUrls": [
         "https://www.amny.com/entertainment/broadway/review-english-renaissance-royalty-meets-the-real-housewives-in-female-empowerment-musical-six/",
@@ -452451,11 +452864,6 @@
         "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
         "https://www.nwherald.com/2019/05/28/review-shakespeare-theaters-six-is-electrifying/afbsmv7/",
         "https://news.wttw.com/2019/05/23/six-chicago-shakespeare-theater-review",
-        "https://www.cityam.com/why-am-i-so-single-review-six-the-musical-creators-return-with-the-most-fun-new-show-in-the-west-end/",
-        "https://inews.co.uk/culture/arts/why-am-i-so-single-geniuses-behind-six-musical-hit-3273738",
-        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/why-am-i-so-single-review-six-b2611645.html",
-        "https://liamodell.com/2024/09/12/why-am-i-so-single-review-a-big-fancy-musical-garrick-theatre-west-end-six-toby-marlow-lucy-moss-jo-foster-leesa-tulley/",
-        "https://www.thetimes.com/culture/theatre-dance/article/why-am-i-so-single-review-the-makers-of-six-serve-up-a-laugh-a-minute-feast-x6cnwfjrd",
         "https://www.newyorktheatreguide.com/reviews/six-broadway-review-a-%E2%80%98one-of-a-kind-no-category%E2%80%99-musical",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=-WBRPD6",
         "http://nystagereview.com/2021/10/03/six-hold-on-to-your-heads-with-cheers-and-huzzahs/",
@@ -452467,27 +452875,37 @@
         "https://pagesonstages.wordpress.com/2021/11/02/six-the-musical/",
         "https://www.chicagotribune.com/entertainment/theater/broadway/ny-six-broadway-review-20211004-z47qffczybffrl4jwlxnsfduiu-story.html",
         "https://mashable.com/article/six-broadway-review",
-        "https://observer.com/2021/10/these-queens-will-rock-you-in-broadways-six/",
-        "https://www.washingtonpost.com/theater-dance/2022/07/15/six-musical-national-theatre/"
+        "https://observer.com/2021/10/these-queens-will-rock-you-in-broadways-six/"
       ],
-      "dirFiles": 69,
-      "dirClean": 36,
-      "inReviewsJson": 33,
+      "dirFiles": 70,
+      "dirClean": 37,
+      "inReviewsJson": 34,
       "missing": [
-        {
-          "url": "https://cititour.com/NYC_Broadway/Six/1045",
-          "host": "cititour.com",
-          "knownOutletId": "cititour"
-        },
         {
           "url": "https://www.nydailynews.com/entertainment/broadway/ny-six-broadway-review-20211004-ackz6fiiqrekvpppczvam7ks3m-story.html",
           "host": "nydailynews.com",
-          "knownOutletId": "nydailynews"
+          "knownOutletId": "nydailynews",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-six-on-broadway"
+            },
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
         },
         {
           "url": "https://www.chicagoreader.com/chicago/six-chicago-shakespeare/Content",
           "host": "chicagoreader.com",
           "knownOutletId": "chicago-reader",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
@@ -452495,6 +452913,25 @@
           "url": "https://chicago.suntimes.com/2019/5/26/18640538/six-chicago-shakespeare-review-queens-are-wild-and-wonderful-in-a-masterful-production",
           "host": "suntimes.com",
           "knownOutletId": "chicago-sun-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.chicagotribune.com/entertainment/theater/ct-ent-six-chicago-shakes-review-ttd-0524-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
@@ -452502,6 +452939,12 @@
           "url": "https://www.dailyherald.com/entlife/20190524/henry-viiis-wives-rock-out-in-rousing-six-at-chicago-shakespeare",
           "host": "dailyherald.com",
           "knownOutletId": "daily-herald",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
@@ -452509,6 +452952,25 @@
           "url": "https://www.newcitystage.com/2019/05/27/herstory-lesson-a-review-of-six-at-chicago-shakespeare-theater/",
           "host": "newcitystage.com",
           "knownOutletId": "new-city-stage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
@@ -452516,6 +452978,12 @@
           "url": "https://www.nwherald.com/2019/05/28/review-shakespeare-theaters-six-is-electrifying/afbsmv7/",
           "host": "nwherald.com",
           "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
@@ -452523,41 +452991,12 @@
           "url": "https://news.wttw.com/2019/05/23/six-chicago-shakespeare-theater-review",
           "host": "wttw.com",
           "knownOutletId": "wttw",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.cityam.com/why-am-i-so-single-review-six-the-musical-creators-return-with-the-most-fun-new-show-in-the-west-end/",
-          "host": "cityam.com",
-          "knownOutletId": "city-am",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://inews.co.uk/culture/arts/why-am-i-so-single-geniuses-behind-six-musical-hit-3273738",
-          "host": "inews.co.uk",
-          "knownOutletId": "i-paper",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/why-am-i-so-single-review-six-b2611645.html",
-          "host": "independent.co.uk",
-          "knownOutletId": "independent",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://liamodell.com/2024/09/12/why-am-i-so-single-review-a-big-fancy-musical-garrick-theatre-west-end-six-toby-marlow-lucy-moss-jo-foster-leesa-tulley/",
-          "host": "liamodell.com",
-          "knownOutletId": "liamodell",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/why-am-i-so-single-review-the-makers-of-six-serve-up-a-laugh-a-minute-feast-x6cnwfjrd",
-          "host": "thetimes.com",
-          "knownOutletId": "sunday-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six"
+            }
+          ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         }
@@ -452592,16 +453031,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 329,
+        "count": 224,
         "byReason": {
-          "aggregator-internal-nav": 202,
-          "not-http-url": 17,
-          "production-database-listing": 32,
-          "aggregator-section-root": 12,
-          "non-review-host": 60,
-          "non-stage-review": 4,
+          "not-http-url": 12,
+          "production-database-listing": 21,
+          "aggregator-section-root": 8,
+          "aggregator-internal-nav": 135,
+          "non-review-host": 40,
+          "non-stage-review": 5,
           "roundup-page": 1,
-          "bare-host": 1
+          "other-place": 2
         }
       },
       "dedupedVariants": [],
@@ -452609,10 +453048,6 @@
         {
           "url": "https://playbill.com/article/read-what-critics-thought-of-the-us-premiere-of-six",
           "publishDate": "2019-05-30"
-        },
-        {
-          "url": "https://playbill.com/article/reviews-what-are-critics-saying-about-why-am-i-so-single-from-six-creators-toby-marlow-and-lucy-moss",
-          "publishDate": "2024-09-13"
         }
       ],
       "automatedExcludedListed": 0,
@@ -452633,6 +453068,13 @@
           "censusGateOn": true
         },
         {
+          "url": "https://www.chicagotribune.com/entertainment/theater/ct-ent-six-chicago-shakes-review-ttd-0524-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
           "url": "https://www.dailyherald.com/entlife/20190524/henry-viiis-wives-rock-out-in-rousing-six-at-chicago-shakespeare",
           "host": "dailyherald.com",
           "priorRun": true,
@@ -452642,6 +453084,13 @@
         {
           "url": "https://www.newcitystage.com/2019/05/27/herstory-lesson-a-review-of-six-at-chicago-shakespeare-theater/",
           "host": "newcitystage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
+          "host": "nytimes.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -452659,48 +453108,13 @@
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
-        },
-        {
-          "url": "https://www.cityam.com/why-am-i-so-single-review-six-the-musical-creators-return-with-the-most-fun-new-show-in-the-west-end/",
-          "host": "cityam.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://inews.co.uk/culture/arts/why-am-i-so-single-geniuses-behind-six-musical-hit-3273738",
-          "host": "inews.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/why-am-i-so-single-review-six-b2611645.html",
-          "host": "independent.co.uk",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://liamodell.com/2024/09/12/why-am-i-so-single-review-a-big-fancy-musical-garrick-theatre-west-end-six-toby-marlow-lucy-moss-jo-foster-leesa-tulley/",
-          "host": "liamodell.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.thetimes.com/culture/theatre-dance/article/why-am-i-so-single-review-the-makers-of-six-serve-up-a-laugh-a-minute-feast-x6cnwfjrd",
-          "host": "thetimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
         }
       ],
       "ingestResults": [
         {
-          "url": "https://cititour.com/NYC_Broadway/Six/1045",
-          "host": "cititour.com",
-          "outletId": "cititour",
+          "url": "https://www.nydailynews.com/entertainment/broadway/ny-six-broadway-review-20211004-ackz6fiiqrekvpppczvam7ks3m-story.html",
+          "host": "nydailynews.com",
+          "outletId": "nydailynews",
           "provisional": false,
           "ok": true,
           "noop": false,
@@ -452711,21 +453125,6 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": null
-        },
-        {
-          "url": "https://www.nydailynews.com/entertainment/broadway/ny-six-broadway-review-20211004-ackz6fiiqrekvpppczvam7ks3m-story.html",
-          "host": "nydailynews.com",
-          "outletId": "nydailynews",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -452738,21 +453137,15 @@
           "skipped": false,
           "provisional": false,
           "starFallback": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture",
-          "recoveryCount": 2,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture",
+          "recoveryCount": 3,
           "uncited": true
         }
       ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "cititour",
-            "outlet": "cititour",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://cititour.com/NYC_Broadway/Six/1045"
-          },
           {
             "outletId": "nydailynews",
             "outlet": "nydailynews",
@@ -452772,6 +453165,12 @@
           {
             "url": "https://broadwaynews.com/2021/10/03/review-six-pops-back-on-broadway/",
             "outletId": "broadwaynews.com",
+            "state": "live",
+            "firstSeenAt": "2026-10-23T19:01:04.708Z"
+          },
+          {
+            "url": "https://cititour.com/NYC_Broadway/Six/1045",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-10-23T19:01:04.708Z"
           },
@@ -452878,18 +453277,6 @@
             "firstSeenAt": "2026-10-23T19:01:04.708Z"
           },
           {
-            "url": "https://www.chicagotribune.com/entertainment/theater/ct-ent-six-chicago-shakes-review-ttd-0524-story.html",
-            "outletId": "chicagotribune.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-23T19:01:04.708Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2019/06/02/theater/six-musical-chicago-next-to-normal.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-23T19:01:04.708Z"
-          },
-          {
             "url": "https://www.newyorktheatreguide.com/reviews/six-broadway-review-a-%E2%80%98one-of-a-kind-no-category%E2%80%99-musical",
             "outletId": "newyorktheatreguide.com",
             "state": "live",
@@ -452962,19 +453349,6 @@
             "firstSeenAt": "2026-10-23T19:01:04.708Z"
           },
           {
-            "url": "https://www.washingtonpost.com/theater-dance/2022/07/15/six-musical-national-theatre/",
-            "outletId": "washingtonpost.com",
-            "state": "live",
-            "firstSeenAt": "2026-10-23T19:01:04.708Z"
-          },
-          {
-            "url": "https://cititour.com/NYC_Broadway/Six/1045",
-            "outletId": "cititour",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-10-23T19:01:04.708Z"
-          },
-          {
             "url": "https://www.nydailynews.com/entertainment/broadway/ny-six-broadway-review-20211004-ackz6fiiqrekvpppczvam7ks3m-story.html",
             "outletId": "nydailynews",
             "state": "GAP",
@@ -452984,10 +453358,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 27,
+        "liveCount": 28,
         "candidateCount": 29
       },
-      "computedAt": "2026-11-01T17:11:29.366Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "six-characters-off-broadway-2024",
@@ -489404,6 +489778,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -489427,7 +489802,7 @@
         "liveCount": 2,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-25T12:46:16.179Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "that-parenting-musical-off-broadway-2024",
@@ -503178,8 +503553,19 @@
       ],
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
+        "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
+        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
+        "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
+        "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+        "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
+        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
+        "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
+        "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
         "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch",
         "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
+        "https://www.timeout.com/london/theatre/the-choir-of-man",
+        "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
         "https://www.curtaincallreviews.co.uk/the-choir-of-man-5",
         "https://www.allthatdazzles.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch",
         "https://www.harrytheatrelife.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch-london",
@@ -503205,7 +503591,6 @@
         "https://northwestend.com/the-choir-of-man-the-arts-at-marble-arch/",
         "https://theatrevibe.co.uk/2026/12/22/review-the-choir-of-man-arts-marble-arch-2026/",
         "https://www.theatre-news.com/review/UK/6772/Theatre/The-Choir-of-Man",
-        "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
         "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
         "https://www.londonboxoffice.co.uk/news/post/review-choir-of-man-arts-theatre",
         "https://www.londontheatrereviews.co.uk/post.cfm?p=30112"
@@ -503246,6 +503631,130 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "theatreandtonic--emmie-newitt.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-07-10",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
+          "host": "alwaystimefortheatre.com",
+          "knownOutletId": "always-time-for-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "always-time-for-theatre--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-07-01",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
+          "host": "enjoy-things.com",
+          "knownOutletId": "enjoy-things",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "enjoy-things--kyle-pedley.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://enjoy-things.com/the-choir-of-man-uk-tour-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-07-14",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
+          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
+          "host": "alwaystimefortheatre.com",
+          "knownOutletId": "always-time-for-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "always-time-for-theatre--unknown.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "priorRun": true,
+          "priorRunSource": "flagged-file-date:2026-07-01",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
         {
           "url": "https://www.londonboxoffice.co.uk/news/post/review-choir-of-man-arts-theatre",
           "host": "londonboxoffice.co.uk",
@@ -503331,16 +503840,135 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Choir of Man\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Choir of Man\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 4,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Choir of Man\" review marble",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Choir of Man\" Doodson review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 6,
+            "accepted": 5,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 14,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 7,
         "byReason": {
+          "non-review-host": 5,
           "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
+        },
+        {
+          "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
+          "host": "londontheatre1.com",
+          "knownOutletId": "londontheatre1",
+          "publishDate": "2025-10-08",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2025-10-08"
+        },
+        {
+          "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
+          "host": "lisainthetheatre.com",
+          "knownOutletId": "lisa-in-the-theatre",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-04-29"
+        },
+        {
+          "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+          "host": "bradeymillsshow.substack.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-10-19"
+        },
+        {
+          "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
+          "host": "theatreweekly.com",
+          "knownOutletId": "theatre-weekly",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2021-11-09"
+        },
+        {
+          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
+          "host": "theatreandtonic.co.uk",
+          "knownOutletId": "theatreandtonic",
+          "publishDate": "2022-02-20",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2022-02-20"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
@@ -503357,7 +503985,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
@@ -503375,6 +504003,12 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-26T04:12:07.403Z"
+          },
           {
             "url": "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch",
             "outletId": "musicaltheatrereview.com",
@@ -503538,12 +504172,6 @@
             "firstSeenAt": "2026-12-23T13:00:41.770Z"
           },
           {
-            "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
-            "outletId": "thereviewshub.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-26T04:12:07.403Z"
-          },
-          {
             "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30112",
             "outletId": "londontheatrereviews.co.uk",
             "state": "live",
@@ -503558,11 +504186,42 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          },
+          {
+            "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
+            "host": "londontheatre1.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
+            "host": "lisainthetheatre.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+            "host": "bradeymillsshow.substack.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
+            "host": "theatreweekly.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
+            "host": "theatreandtonic.co.uk",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 23,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-26T16:15:16.475Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "the-choir-of-man-off-west-end-2026",
@@ -558825,6 +559484,7 @@
       "previewsStartDate": "2026-12-22",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.timeout.com/london/the-nutcracker-and-the-mouse-king-review",
         "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/"
       ],
       "dirFiles": 3,
@@ -558837,7 +559497,37 @@
           "count": 1
         }
       ],
-      "flaggedMisses": [],
+      "flaggedMisses": [
+        {
+          "url": "https://www.timeout.com/london/the-nutcracker-and-the-mouse-king-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "timeout-london--unknown.json",
+              "flag": "nonReview",
+              "urlInDir": "https://www.timeout.com/london/the-nutcracker-and-the-mouse-king-review"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "nonReview"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        }
+      ],
       "citedNoUrl": [],
       "weReference": {
         "rowCount": 0,
@@ -558854,7 +559544,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -558884,12 +559575,73 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Nutcracker And The Mouse King\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Nutcracker And The Mouse King\" review soho",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Nutcracker And The Mouse King Soho Theatre Walthamstow review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 9,
+        "byReason": {
+          "non-review-host": 5,
+          "venue-production-page": 1,
+          "bare-host": 3
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -558908,11 +559660,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/london/the-nutcracker-and-the-mouse-king-review",
+            "host": "timeout.com",
+            "reason": "collected-and-excluded"
+          }
+        ],
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-26T14:11:26.486Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -558923,6 +559681,7 @@
       "previewsStartDate": "2026-12-23",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball",
         "https://www.timeout.com/newyork/dance/dorrance-dance-nutcracker-suite",
         "https://www.timeout.com/newyork/dance/dorrance-dance-the-nutcracker-suite",
         "https://www.ladancechronicle.com/dorrance-dance-the-nutcracker-suite-amazing-syncopated-footwork-and-rhythmic-perfection/",
@@ -558932,6 +559691,18 @@
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
+        {
+          "url": "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball",
+          "host": "newsbreak.com",
+          "knownOutletId": "newsbreak",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://www.timeout.com/newyork/dance/dorrance-dance-nutcracker-suite",
           "host": "timeout.com",
@@ -558986,17 +559757,96 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Nutcracker Suite: Dorrance Dance\" Off-Broadway review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Nutcracker Suite: Dorrance Dance\" review skirball",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Nutcracker Suite: Dorrance Dance NYU Skirball review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 2,
+          "write-path-blocked": 1,
+          "no-review-evidence": 1,
+          "ticketing-listing": 2,
+          "institutional-press-release": 1,
+          "show-hub": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
+        {
+          "url": "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball",
+          "host": "newsbreak.com",
+          "outletId": "newsbreak",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        },
         {
           "url": "https://www.timeout.com/newyork/dance/dorrance-dance-nutcracker-suite",
           "host": "timeout.com",
@@ -559124,11 +559974,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.newsbreak.com/broadwayworld-417742930/5063090871548-dorrance-dance-s-the-nutcracker-suite-offers-holiday-ticket-deal-at-nyu-skirball",
+            "host": "newsbreak.com",
+            "reason": "syndication-portal"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-26T14:11:26.486Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -603759,6 +604615,7 @@
       "aggregatorListedUrls": [
         "https://thefrontrowcenter.com/2026/12/tim-and-scrooge/",
         "https://synthesizer-accordion-e2w3.squarespace.com/tim-and-scrooge-at-59e59-theaters-review",
+        "https://www.timeout.com/newyork/theater/tim-and-scrooge",
         "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
         "https://thefrontrowcenter.com/2026/12/tim-and-scrooge",
         "https://theaterscene.com/reviews/tim-and-scrooge",
@@ -603809,12 +604666,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tim and Scrooge\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tim and Scrooge\" review 59e59",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tim and Scrooge 59E59 Theaters review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 11,
+        "byReason": {
+          "aggregator-internal-nav": 2,
+          "non-review-host": 6,
+          "show-listing-page": 1,
+          "no-review-evidence": 2
+        }
       },
       "dedupedVariants": [
         {
@@ -603830,6 +604749,15 @@
           "matchedUrl": "https://www.theaterscene.net/musicals/tim-and-scrooge/jack-quinn/",
           "outletId": "theater-scene",
           "reason": "same outlet \"theater-scene\" already held at theaterscene.net; theaterscene.com is a registered alias of it"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "nonReviewVerdict": "timeout-listing-blurb",
+          "nonReviewDetail": "unauthored-and-pre-opening"
         }
       ],
       "automatedExcludedListed": 0,
@@ -603925,11 +604853,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.timeout.com/newyork/theater/tim-and-scrooge",
+            "host": "timeout.com",
+            "reason": "timeout-listing-blurb"
+          }
+        ],
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-26T14:11:26.486Z"
+      "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
       "showId": "time-and-the-conways-2017",
