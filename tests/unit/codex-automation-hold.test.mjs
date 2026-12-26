@@ -337,7 +337,7 @@ test('the export is tied to one session and one draft: no session id, another se
     // A card with no hold, and a hold replaced by a later runner note.
     assert.equal((await quiet(['BRO-7', '--show'], { comments: [at('2026-12-26T01:00:00Z', 'Claimed by a session')] })).code, 1);
     assert.equal((await quiet(['BRO-7', '--show'], { comments: [...comments, at(new Date(NOW - 60_000).toISOString(), R.bounceTodoNote({ bounceClass: 'genuine-failure', why: 'x', summary: 'y' }))] })).code, 1);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('git names the files of a real draft, and the draft applies cleanly to the commit it was written on', () => {
@@ -382,7 +382,7 @@ test('git names the files of a real draft, and the draft applies cleanly to the 
     assert.ok(patchNames(renamed).includes('scripts/lib/y.js'));
     const renamedHold = AH.automationHoldFromComments([at('2026-12-26T01:00:00Z', holdNote({ patch: renamed }))], { nowMs: NOW });
     assert.match(AH.heldPatchProblem({ hold: renamedHold, names: patchNames(renamedHold.patch) }), /renames or copies a file/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }); }
 });
 
 test('the runner holds before it spends a review, never pushes a held automation change, and still refuses to land one', () => {
