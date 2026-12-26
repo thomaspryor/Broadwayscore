@@ -168,7 +168,7 @@ function fromOutletDateline(html) {
 }
 
 /** Elements whose dates are never the article's: comment threads, related-post teasers, sidebars. ("widget" is not here: Blogger wraps the post itself in class="widget Blog".) */
-const NON_ARTICLE_BLOCK = /\b(?:class|id)=["'][^"']*(?:comment|related|recommend|teaser|more-stories|read-next|sidebar)[^"']*["']/i;
+const NON_ARTICLE_BLOCK = /\b(?:class|id)=["'][^"']*(?:comment|related|recommend|teaser|more-stories|read-next|sidebar|(?:recent|latest|popular)[-_]?(?:post|entr|article|stor|news|review)|widget_(?:recent|rpwe))[^"']*["']/i;
 /** A site header (its "today" date is the fetch date). An article's own <header class="entry-header"> is kept. */
 const SITE_HEADER = /<header\b(?=[^>]*(?:role=["']banner["']|(?:class|id)=["'][^"']*(?:site|masthead|global|top-?bar|navbar|page-header)[^"']*["']))[^>]*>[\s\S]*?<\/header>/gi;
 
@@ -325,7 +325,9 @@ function fromVisibleDateline(html, pageUrl) {
   // name sits in another element (BRO-9312). Only when the page has exactly one.
   const alone = new RegExp(`>\\s*\\(((?:${MONTH_RE})\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}\\s+(?:${MONTH_RE}),?\\s+\\d{4})\\)\\s*<`, 'gi');
   const stamps = [...body.matchAll(alone)];
-  if (stamps.length === 1) {
+  // "Until <b>(8 June 2026)</b>" is a run date, not the stamp.
+  const before = stamps.length === 1 ? stripTags(body.slice(Math.max(0, stamps[0].index - 300), stamps[0].index + 1).replace(/^[^<>]*>/, '')) : '';
+  if (stamps.length === 1 && !NOT_PUBLISH_PREFIX.test(before.slice(-50))) {
     const d = parseWrittenDate(stamps[0][1]);
     if (d) return { date: d, method: 'html-dateline-parenthesised' };
   }
@@ -382,6 +384,19 @@ function extractPublishDateDetailed(html, pageUrl) {
   return fromVisibleDateline(html, pageUrl);
 }
 
+/**
+ * BRO-9312: the page date for a caller that can also ask the site's WordPress record. Metadata wins; a date only
+ * READ OFF the visible page yields to the post's own record, because a page without <article> can offer a
+ * recent-posts date first. No record: the visible date stands.
+ * @param {() => Promise<string|null>} wpDate  wpRestPublishDate for this page (null for an archived copy)
+ */
+async function pageDatePreferringRecord(html, pageUrl, wpDate) {
+  const r = extractPublishDateDetailed(html, pageUrl);
+  if (r && !r.method.startsWith('html-dateline')) return r.date;
+  const record = wpDate ? await Promise.resolve().then(wpDate).catch(() => null) : null;
+  return record || (r ? r.date : null);
+}
+
 /** YYYY-MM-DD read from the article page, or null. */
 function extractPublishDateFromHtml(html, pageUrl) {
   const r = extractPublishDateDetailed(html, pageUrl);
@@ -408,6 +423,7 @@ function resolveMissingPublishDate({ html, fullText, url, show = null, now = new
 
 module.exports = {
   resolveMissingPublishDate,
+  pageDatePreferringRecord,
   extractPublishDateFromHtml,
   extractPublishDateDetailed,
   fromVisibleDateline,

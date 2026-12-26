@@ -110,4 +110,20 @@ function bodyTextPublishDate(text, { url = null, show = null, fetchedAt = null, 
   });
 }
 
-module.exports = { printedDateline, resolveYearlessDate, bodyTextPublishDate };
+/**
+ * May the backfill date this stored record from the dateline its text prints? Same vetoes as every other
+ * writer: a disagreeing URL date (BRO-5351) and a date implausible for this production.
+ * @returns {{date: string, method: string}|{skip: string}|null}  null when the text prints no dateline
+ */
+function storedTextDateline(data, { show = null, now = new Date() } = {}) {
+  const fetchedAt = data.textFetchedAt || data.firstSeenAt || null;
+  const printed = printedDateline(data.fullText, { show, fetchedAt, now });
+  if (!printed) return null;
+  const r = bodyTextPublishDate(data.fullText, { url: data.url, show, fetchedAt, now });
+  if (!r.publishDate) return { skip: `${printed.date} not stored: ${r.reason}` };
+  const refusal = require('./gap-acceptance').pageDateRefusal(r.publishDate, data, show);
+  return refusal ? { skip: `not stored: ${refusal}` } : { date: r.publishDate, method: printed.method };
+}
+
+module.exports = {
+  storedTextDateline, printedDateline, resolveYearlessDate, bodyTextPublishDate };

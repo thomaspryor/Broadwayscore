@@ -22,8 +22,8 @@ process.env.REVIEW_TEXTS_LOCK_PATH = path.join(TMP, 'review-texts.lock');
 fs.writeFileSync(process.env.SHOWS_JSON_PATH, JSON.stringify([SHOW]));
 
 const gate = require('../../scripts/lib/gap-acceptance.js');
-const { printedDateline, bodyTextPublishDate } = require('../../scripts/lib/printed-dateline.js');
-const { extractPublishDateDetailed, resolveMissingPublishDate } = require('../../scripts/lib/html-publish-date.js');
+const { printedDateline, bodyTextPublishDate, storedTextDateline } = require('../../scripts/lib/printed-dateline.js');
+const { extractPublishDateDetailed, resolveMissingPublishDate, pageDatePreferringRecord } = require('../../scripts/lib/html-publish-date.js');
 const { fillPublishDateFromHtml } = require('../../scripts/lib/fill-publish-date-from-html.js');
 
 const GOOD = "Joe Turner's Come and Gone returned to the stage this week in a production that finds new urgency in August Wilson's text. ".repeat(30);
@@ -60,6 +60,26 @@ describe('a recovered text stores the date its page carries', () => {
   test('a real stored date at the same url is kept; a provisional one is replaced', () => {
     assert.equal(recover(record({ publishDate: '2026-03-15', dateSource: 'html-page' }), { pageDate: '2026-03-16' }).publishDate, '2026-03-15');
     assert.equal(recover(record({ publishDate: '2026-03-14', dateSource: 'llm-scoring' }), { pageDate: '2026-03-16' }).publishDate, '2026-03-16');
+  });
+  test('same url, implausible page date: not stored, no wrongProduction flag, kept as a candidate', () => {
+    const d = recover(record(), { pageDate: '2009-04-17' });
+    assert.equal(d.publishDate, undefined);
+    assert.ok(!d.wrongProduction);
+    assert.equal(d.pageDateCandidate, '2009-04-17');
+    assert.ok(!d.needsDateRecheck, 'the recheck sweep would store it on an undated record');
+    assert.ok(d.fullText.length > 1000, 'the text itself still lands');
+  });
+  test('a page date over 7 days from the provisional date is a candidate, not a replacement', () => {
+    const d = recover(record({ publishDate: '2026-03-14', dateSource: 'roundup-article' }), { pageDate: '2026-05-20' });
+    assert.equal(d.publishDate, '2026-03-14');
+    assert.equal(d.dateSource, 'roundup-article');
+    assert.equal(d.pageDateCandidate, '2026-05-20');
+    assert.equal(d.needsDateRecheck, true);
+  });
+  test('an accepted page date settles an old candidate', () => {
+    const d = recover(record({ publishDate: '2026-03-14', dateSource: 'llm-scoring', pageDateCandidate: '2026-05-20', needsDateRecheck: true }), { pageDate: '2026-03-16' });
+    assert.equal(d.publishDate, '2026-03-16');
+    assert.ok(!d.pageDateCandidate && !d.needsDateRecheck);
   });
   test('a url move keeps a date the new page confirms, and takes the new page date over the old', () => {
     const move = (publishDate) => recover(record({ publishDate, dtliExcerpt: GOOD.slice(0, 240) }), { url: URL_B, expectUrl: URL_A, pageDate: '2026-03-16' });
@@ -168,5 +188,43 @@ describe('page datelines', () => {
     const d = { url: 'http://x.com/a' };
     assert.equal(fillPublishDateFromHtml(d, `<body>${P}<p>(8 June 2026)</p></body>`, { source: 'html-archive', notAfter: '2026-07-01' }), '2026-06-08');
     assert.equal(fillPublishDateFromHtml({ url: 'http://x.com/a' }, `<body>${P}<p>(8 June 2026)</p></body>`, { notAfter: '2026-06-01' }), null);
+  });
+});
+
+describe('backfill: same vetoes as the ingest writers', () => {
+  const now = new Date('2026-12-26T00:00:00Z');
+  const rec = (stamp, extra = {}) => ({ fullText: `${stamp} by x ${GOOD}`, ...extra });
+  test('stored-text dateline: stored, vetoed by the URL date, refused when implausible', () => {
+    assert.deepEqual(storedTextDateline(rec('Mon, 03/16/2026 - 5:50pm'), { show: SHOW, now }), { date: '2026-03-16', method: 'drupal-submitted' });
+    assert.match(storedTextDateline(rec('Mon, 03/16/2026 - 5:50pm', { url: 'https://x.com/2026/03/01/a/' }), { show: SHOW, now }).skip, /body-url-conflict/);
+    assert.match(storedTextDateline(rec('Wed, 02/03/2016 - 1:00pm'), { show: SHOW, now }).skip, /before the show's earliest date/);
+    assert.equal(storedTextDateline({ fullText: GOOD }, { show: SHOW, now }), null);
+  });
+  test('fetched date: implausible refused; a page confirming the stored date allowed', () => {
+    assert.match(gate.backfillDateRefusal('2009-04-17', {}, SHOW), /before the show's earliest date/);
+    assert.equal(gate.backfillDateRefusal('2026-03-16', {}, SHOW), null);
+    assert.equal(gate.backfillDateRefusal('2009-04-17', { publishDate: '2009-04-18' }, SHOW), null);
+    assert.ok(gate.backfillDateRefusal('2009-04-17', { publishDate: '2026-03-16' }, SHOW));
+  });
+  test('the script uses those deciders', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'scripts/backfill-review-dates.js'), 'utf8');
+    for (const re of [/storedTextDateline\(data, \{ show:/, /backfillDateRefusal\(date, current,/, /await pageDatePreferringRecord\(html, url,/]) assert.match(src, re);
+  });
+  const P = `<p>${'Lorem ipsum dolor sit amet. '.repeat(10)}</p>`;
+  const recent = (cls) => `<body class="has-sidebar"><div class="${cls}"><span class="post-date">June 9, 2026</span></div>${P}</body>`;
+  test('a recent-posts list never dates the article', () => {
+    for (const c of ['widget_recent_entries', 'recent-posts', 'latest-news']) assert.equal(extractPublishDateDetailed(recent(c), 'https://x.com/a'), null, c);
+  });
+  test('the WordPress record beats a date read off the visible page, never metadata', async () => {
+    const visible = recent('list');
+    assert.equal(await pageDatePreferringRecord(visible, 'https://x.com/a', async () => '2026-03-16'), '2026-03-16');
+    assert.equal(await pageDatePreferringRecord(visible, 'https://x.com/a', async () => { throw new Error('x'); }), '2026-06-09');
+    assert.equal(await pageDatePreferringRecord(visible, 'https://x.com/a', null), '2026-06-09');
+    const meta = `<html><head><meta property="article:published_time" content="2026-03-15T09:00:00-04:00"></head>${visible}</html>`;
+    assert.equal(await pageDatePreferringRecord(meta, 'https://x.com/a', async () => '2026-03-16'), '2026-03-15');
+  });
+  test('"Until (8 June 2026)" is a run date, not the LSA stamp', () => {
+    assert.equal(extractPublishDateDetailed(`<body>${P}<p>Until <b>(8 June 2026)</b></p></body>`, 'https://x.com/a'), null);
+    assert.equal(extractPublishDateDetailed(`<body>${P}<p>Until</p><p>(8 June 2026)</p></body>`, 'https://x.com/a'), null);
   });
 });

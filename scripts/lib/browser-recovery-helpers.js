@@ -264,7 +264,8 @@ async function processPendingCandidate(candidate, html, opts = {}) {
  * @param {object} labels - { fetchMethod, sourceMethod, contentTierReasonFallback }
  * @param {{dryRun?: boolean, tracker?: Set<string>, headline?: string}} [opts]  headline: the
  *   fetched page's own og:title/h1 (gap-acceptance headlineIdentity, The Stage only)
- * @param {string} [opts.html]  the page itself; its publish date is checked and stored (BRO-9312)
+ * @param {string} [opts.html]  the page itself. Its publish date fills an undated or provisional record; one
+ *   implausible for this production is kept as pageDateCandidate, not stored (recoveredDateFields, BRO-9312)
  * @returns {{ok: boolean, code: string, reason?: string, newLen?: number}}
  */
 function processRecoveredText(candidate, rawText, labels, opts = {}) {

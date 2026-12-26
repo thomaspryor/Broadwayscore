@@ -88,8 +88,9 @@ const HIGH_YIELD_DOMAINS = new Set([
 const { SKIP_DOMAINS } = require('./lib/date-backfill-skip-domains');
 
 // --- Date extraction from HTML: shared with collect-review-texts.js (BRO-5674) ---
-const { extractPublishDateFromHtml, normalizeExtractedDate } = require('./lib/html-publish-date');
-const { printedDateline } = require('./lib/printed-dateline');
+const { pageDatePreferringRecord, normalizeExtractedDate } = require('./lib/html-publish-date');
+const { storedTextDateline } = require('./lib/printed-dateline');
+const { backfillDateRefusal } = require('./lib/gap-acceptance');
 const { wpRestPublishDate } = require('./lib/wp-rest-publish-date');
 
 function extractDateFromText(text) {
@@ -252,8 +253,9 @@ async function main() {
           : !data.publishDate;
         if (wanted && data.url && !data.wrongProduction && !data.wrongShow) {
           if (!recheckDates && !domainMode) {
-            const p = printedDateline(data.fullText, { show: showById.get(show) || null, fetchedAt: data.textFetchedAt || data.firstSeenAt });
-            if (p) { printed.push({ show, file, filePath: path.join(dir, file), ...p }); continue; }
+            const p = storedTextDateline(data, { show: showById.get(show) || null });
+            if (p && p.skip) console.log(`  – ${show}/${file}: printed dateline ${p.skip}`);
+            else if (p) { printed.push({ show, file, filePath: path.join(dir, file), ...p }); continue; }
           }
           // Skip previously-attempted files unless --retry-failed is set
           const attempted = recheckDates ? data.dateRecheckAttempted : data.dateBackfillAttempted;
@@ -421,15 +423,30 @@ async function main() {
         continue;
       }
 
-      let date = extractPublishDateFromHtml(html, url);
-      // BRO-9312: a WordPress page that prints no date names its own REST record (one free direct request;
+      // BRO-9312: a WordPress page without date metadata names its own REST record (one free direct request;
       // the ingest path already does this, BRO-8710). Live pages only: an archived copy rewrites the link.
-      if (!date && dateSource !== 'html-archive-org') date = await wpRestPublishDate(html, url).catch(() => null);
+      const date = await pageDatePreferringRecord(html, url, dateSource === 'html-archive-org' ? null : () => wpRestPublishDate(html, url));
 
       if (date) {
         console.log(`  ✓ Extracted date: ${date} (${dateSource})`);
         extracted++;
         const current = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        // Never store a date implausible for this production (another run's page, a recent-posts date): kept as a
+        // candidate. needsDateRecheck only on a dated record, or the recheck sweep would store it later.
+        const refusal = backfillDateRefusal(date, current, showById.get(show) || null);
+        if (refusal) {
+          console.log(`  ✗ Not stored, kept as pageDateCandidate: ${refusal}`);
+          extracted--;
+          failed++;
+          if (!dryRun) {
+            current.pageDateCandidate = date;
+            current.pageDateCandidateSource = dateSource;
+            if (current.publishDate) current.needsDateRecheck = true;
+            safeWriteReview(filePath, current);
+            markAttempted(filePath, 'page-date-implausible');
+          }
+          continue;
+        }
         // BRO-5674: a page date more than 7 days from the stored one replaces it
         // only when the stored date is already in doubt (early, non-page).
         const decision = resolvePageDateReplacement({

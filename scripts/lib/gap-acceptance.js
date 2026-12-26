@@ -913,20 +913,40 @@ function fabricatedFlagClearDecision({ filePath, preDiscovery, fetchedText, url,
 const RECOVERY_META_FIELDS = Object.freeze(['textRecoveryProvenance', 'previousUrl', 'urlDiscoveredAt', 'urlDiscoveryMethod', 'urlCorrectedFrom']);
 
 /**
+ * Why a page date the backfill fetched must not be stored, or null. A page that confirms the stored date
+ * (within the 7-day rule) is always allowed: it says where the date came from, not a new claim.
+ */
+function backfillDateRefusal(pageDate, data, show) {
+  if (data.publishDate && require('./publish-date-provenance').resolvePageDateReplacement({ storedDate: data.publishDate, pageDate }).replace) return null;
+  return pageDateRefusal(pageDate, data, show);
+}
+
+/**
  * BRO-9312: the date fields a recovered text brings with it. The driver read the page's date for the
  * production check above and then dropped it, so 30% of gap-recovered reviews stayed undated; and a
  * url move clears the old article's date (url-change-invariant), so a found review LOST its date.
  *   - page date (JSON-LD, meta, dateline) first, then the date printed in the text itself;
  *   - fills an undated or provisional record; on a url move it is the new article's date;
- *   - never over a real stored date at the same url.
- * Pure. @returns {{publishDate: string, dateSource: string}|null}
+ *   - never over a real stored date at the same url;
+ *   - a page date that is implausible for this production (pageDateRefusal; the gate itself only checks it on a
+ *     url move) or more than 7 days from the provisional date it would replace (BRO-5674) is not stored: it goes
+ *     to pageDateCandidate. Stored, it got the record flagged wrongProduction. needsDateRecheck only when a
+ *     date is stored: the recheck sweep has nothing to hold an undated record's candidate against.
+ * Pure. @returns {object|null} fields to assign: publishDate + dateSource, or the candidate fields
  */
 function recoveredDateFields(data, { pageDate = null, rawText = '', url = null, movedUrl = false, show = null, via = '', now = new Date() } = {}) {
   const P = require('./publish-date-provenance');
   if (data.publishDate && !movedUrl && !P.isProvisionalPublishDate(data)) return null;
   const tomorrow = new Date(now.getTime() + 86400000).toISOString().slice(0, 10);
   if (typeof pageDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pageDate) && pageDate <= tomorrow) {
-    return { publishDate: pageDate, dateSource: P.htmlDateSourceFor(via) };
+    const src = P.htmlDateSourceFor(via);
+    const plausible = !pageDateRefusal(pageDate, data, show);
+    if (!plausible || !P.resolvePageDateReplacement({ storedDate: movedUrl ? null : data.publishDate, pageDate }).replace) {
+      return { pageDateCandidate: pageDate, pageDateCandidateSource: src, ...(data.publishDate ? { needsDateRecheck: true } : {}) };
+    }
+    // null, not delete: a merge-mode safeWriteReview copies a deleted field back from disk.
+    const settled = data.pageDateCandidate ? { pageDateCandidate: null, pageDateCandidateSource: null, needsDateRecheck: null } : {};
+    return { publishDate: pageDate, dateSource: src, ...settled };
   }
   // A provisional date is not replaced by a body-text match (collect-review-texts.js, BRO-5090).
   if (data.publishDate && !movedUrl) return null;
@@ -975,7 +995,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const text = decision.cleanedText;
     // BRO-9269: what this run stamps, as it was, so a rolled-back write can put it back.
     const dated = recoveredDateFields(data, { pageDate, rawText, url: url || data.url || null, movedUrl: moveUrl, show: ctx.show, via: `${labels.fetchMethod || ''} ${String(via || '').replace(/^url-find:[^:]*:/, '')}` }); // "url-find:WAYBACK_CDX:direct" is a live page
-    const metaFields = dated ? [...RECOVERY_META_FIELDS, 'publishDate', 'dateSource'] : RECOVERY_META_FIELDS;
+    const metaFields = [...RECOVERY_META_FIELDS, ...Object.keys(dated || {})];
     const priorRecoveryMeta = Object.fromEntries(metaFields.map((k) => [k, Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null]));
     data.textRecoveryProvenance = {
       priorFullTextHash: data.fullText ? sha256(data.fullText) : null,
@@ -1039,7 +1059,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
       { filePath, data, trailingNewline: true },
       // `dated` was read from the NEW page; without the exemption a new page that confirms the old day
       // reads as a carried-over date and is cleared (BRO-9312).
-      moveUrl ? { preserveUrlDerivedFields: [...require('./rediscovery-candidate').AGGREGATOR_FIELDS, ...(dated ? ['publishDate'] : [])] } : {},
+      moveUrl ? { preserveUrlDerivedFields: [...require('./rediscovery-candidate').AGGREGATOR_FIELDS, ...(dated && dated.publishDate ? ['publishDate'] : [])] } : {},
     );
     if (tracker && write.wrote) tracker.add(path.resolve(filePath));
     if (!write.wrote) {
@@ -1199,6 +1219,7 @@ module.exports = {
   HEADLINE_IDENTITY_OUTLETS,
   recoverReviewText,
   recoveredDateFields,
+  backfillDateRefusal,
   recoverReviewTextVerified,
   verifyMovedReview,
   noNewProseRefusal,
