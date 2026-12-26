@@ -363,6 +363,14 @@ const CORE_DATA_MERGE_REGISTRY = [
   // say "only apiFallbackSafe", which had silently stopped matching the
   // runtime disqualifier when BRO-2413 taught it to accept apiFallbackMerge.
   {
+    file: 'audit/outlet-ground-truth.json',
+    surface: 'public-repo',
+    status: 'single-writer',
+    apiFallbackSafe: true,
+    concurrencyGroup: 'audit-aggregator-gap',
+    verifiedBy: 'BRO-9916: scripts/audit-outlet-ground-truth.js writes this regenerated report; audit-aggregator-gap.yml invokes and stages it and serializes its runs in audit-aggregator-gap.',
+  },
+  {
     file: 'audit/health-digest-snapshot.json',
     surface: 'public-repo',
     status: 'single-writer',
