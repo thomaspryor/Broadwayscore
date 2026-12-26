@@ -390,4 +390,7 @@ test('BRO-10028: the daily stuck number shows a bad day as bad, a missing night 
   const failed = renderIdleHtml([t('2026-12-27', 2), { date: '2026-12-28', count: null }], undefined, { now });
   assert.match(failed, /Not measured since Dec 27/);
   assert.doesNotMatch(failed, /Good day/);
+  const never = renderIdleHtml([{ date: '2026-12-28', count: null }], undefined, { now });
+  assert.match(never, /The count failed/);
+  assert.doesNotMatch(never, /Good day|null|NaN|undefined/);
 });

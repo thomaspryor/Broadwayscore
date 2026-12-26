@@ -50,10 +50,11 @@ test('a fresh comment buys the daily jobs two days, but never clears a card for 
   assert.equal(step(o, 'needs-safe-check', { grace: false }).by, null);
 });
 
-test('--check: talking on a card clears nothing; a claim or a new runnable check does', () => {
+test('--check: talking, or claiming and pausing, clears nothing; a new runnable check does', () => {
   const chat = c('Looked at it, still relevant.', 0.1);
   for (const [o, category] of [[{}, 'ready'], [{ state: { name: 'In Progress', type: 'started' } }, 'started-idle'], [{ description: `MAC-ONLY: needs the installed launchd plists\n${VERIFY}` }, 'mac-lane']]) {
     assert.equal(step({ ...o, comments: { nodes: [chat] } }, category, { grace: false }).by, null, category);
+    if (category !== 'started-idle') assert.equal(step({ ...o, comments: { nodes: [c('Claimed by x', 0.2), c('**Session report (paused)**\nlater', 0.1)] } }, category, { grace: false }).by, null, `${category}: claim and pause`);
     assert.notEqual(step({ ...o, comments: { nodes: [c(`New check.\n${VERIFY.split('\n')[1]}`, 0.1)] } }, category, { grace: false }).by, null, category);
   }
 });
@@ -98,6 +99,9 @@ test('claiming and pausing an old card does not take it out of the count', () =>
   const r = I.idleCounts([card({ createdAt: ago(30), comments: { nodes: [c('Claimed by x', 1), c('**Session report (paused)**\nlater', 1)] } })], { nowMs: NOW });
   assert.equal(r.count, 1);
   assert.equal(r.aged, 1);
+  // Pushing it out with a date moves it to `dated`; it never leaves both.
+  const d = I.idleCounts([card({ createdAt: ago(30), comments: { nodes: [c('RECHECK-AFTER: 2027-05-10', 1)] } })], { nowMs: NOW });
+  assert.deepEqual([d.count, d.dated, d.far], [0, 1, 1]);
 });
 
 test('the independent count never reads the rule it judges', () => {

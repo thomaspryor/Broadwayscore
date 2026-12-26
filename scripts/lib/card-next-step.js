@@ -35,14 +35,16 @@ const ROUTE_CHANGE_RE = /^[ \t>*_-]*(?:VERIFY(?: \(correction\))?|RECHECK-AFTER|
 /**
  * PURE. Time since a person or session last wrote on the card, else since filing. Not updatedAt: bot edits
  * move it. Machine notes (daily "Auto-filed" refreshes, sweep markers) do not count, or a card one is
- * posted on every day would never come up. routeOnly also drops comments that only say something.
+ * posted on every day would never come up. routeOnly also drops comments that only say something, and on a
+ * card nobody holds now, past claims and session reports: claiming and pausing moves nothing.
  */
 function quietMs(issue, nowMs, { routeOnly = false } = {}) {
   const { isMachineComment } = require('./cloud-worker-pick.js');
   const { parseSessionReportStatus } = require('./linear-session-reporting.js');
-  const starts = (body) => /^\s*Claimed by /.test(body);
+  const held = !routeOnly || (issue.state && issue.state.type === 'started');
+  const starts = (body) => held && /^\s*Claimed by /.test(body);
   const counts = (body) => starts(body) || (!isMachineComment(body) && !/^\s*Auto-filed by /.test(body)
-    && (!routeOnly || ROUTE_CHANGE_RE.test(body) || parseSessionReportStatus(body.trimStart()) != null));
+    && (!routeOnly || ROUTE_CHANGE_RE.test(body) || (held && parseSessionReportStatus(body.trimStart()) != null)));
   const times = nodesOf(issue).filter((c) => counts(String(c.body || ''))).map((c) => Date.parse(c.createdAt)).concat(Date.parse(issue.createdAt)).filter(Number.isFinite);
   return times.length ? nowMs - Math.max(...times) : 0;
 }
@@ -66,7 +68,7 @@ function isStorageCard(issue) {
  * @param {object} issue open Linear issue with comments.nodes
  * @param {{category: string, nowMs: number, recurrence?: object|null, grace?: boolean}} ctx category from
  *   categorizeBoard. grace: false judges the card as it stands, without the time a fresh comment buys: only a
- *   claim, a session report or a new check or date restarts a wait (scripts/stuck-cards.js --check).
+ *   new check or date, or a claim or report on a card still in progress, restarts a wait (scripts/stuck-cards.js --check).
  */
 function nextStep(issue, { category, nowMs, recurrence = null, grace = true }) {
   const stateType = issue.state && issue.state.type;
@@ -95,7 +97,7 @@ function nextStep(issue, { category, nowMs, recurrence = null, grace = true }) {
   if (skip === 'not-before') return { by: 'date', why: 'waits for its NOT-BEFORE time' };
   if (!skip) {
     // Still in a cooldown today: its wait only starts when that ends.
-    return quiet < PICK_WAIT_MAX_MS || pickerSkip(issue, nowMs) ? { by: 'worker', why: 'a worker takes it' } : none('ready, but no worker has picked it');
+    return quiet < PICK_WAIT_MAX_MS || (grace && pickerSkip(issue, nowMs)) ? { by: 'worker', why: 'a worker takes it' } : none('ready, but no worker has picked it');
   }
   return settling ? { by: 'worker', why: `settling: ${skip}` } : none(skip);
 }
@@ -114,7 +116,7 @@ function strandedCards(issues, report, { nowMs, recurrence = null, grace = true 
     let step;
     // A card the rules crash on is one nothing will move either.
     try { step = nextStep(issue, { category, nowMs, recurrence, grace }); } catch (err) { step = { by: null, why: `unreadable: ${String(err.message).slice(0, 80)}` }; }
-    if (step.by === null) out.push({ identifier: issue.identifier, title: issue.title, priority: issue.priority, category, why: step.why, quietDays: Math.floor(quietMs(issue, nowMs) / DAY_MS) });
+    if (step.by === null) out.push({ identifier: issue.identifier, title: issue.title, priority: issue.priority, category, why: step.why, quietDays: Math.floor(quietMs(issue, nowMs, { routeOnly: !grace }) / DAY_MS) });
   }
   return out.sort((a, b) => b.quietDays - a.quietDays || a.identifier.localeCompare(b.identifier));
 }
