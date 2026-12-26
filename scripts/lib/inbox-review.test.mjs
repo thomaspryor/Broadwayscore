@@ -352,7 +352,8 @@ test('card titles are scrubbed and topics round-trip to the same key', () => {
   assert.equal(R.issueKey(topics[0]), `${R.ISSUE_PREFIX}affiliate-commission-drop`);
   assert.match(R.buildVerifyPrompt({ issue: 'x' }, { knownTopics: topics }), /"affiliate commission drop"/);
   // BRO-9980: a revoked login was filed under "opening night automation failure" because it stopped that job.
-  assert.match(R.buildVerifyPrompt({ issue: 'x' }, { knownTopics: topics }), /same cause[^\n]*only touches the same area[^\n]*gets its own topic/);
+  assert.match(R.buildVerifyPrompt({ issue: 'x' }, { knownTopics: topics }), /only when its words name that same broken thing/);
+  assert.match(R.buildVerifyPrompt({ issue: 'x' }), /thing that actually broke[^\n]*not the job or area it stops/);
 });
 
 test('the note only says a fix started when a card was filed', () => {
