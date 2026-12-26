@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-25T16:16:35.830Z",
+  "generatedAt": "2026-12-26T15:34:03.104Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-25T15:57:38.019Z",
-    "reviewsJsonAgeHours": 0.3,
+    "reviewsJsonLastUpdated": "2026-12-26T15:23:52.050Z",
+    "reviewsJsonAgeHours": 0.2,
     "freshnessBreach": false,
-    "showsScanned": 7,
-    "allShowsScanned": 5371,
-    "filesScanned": 92785,
+    "showsScanned": 4,
+    "allShowsScanned": 5589,
+    "filesScanned": 95779,
     "showsOverThreshold": 0,
-    "newOffenders": 2,
+    "newOffenders": 4,
     "blindShows": 34,
     "orphanReviews": 2
   },
@@ -19,6 +19,36 @@
   },
   "showsOverThreshold": [],
   "newOffenders": [
+    {
+      "showDir": "retrograde-off-west-end-2023",
+      "suppressed": 5,
+      "actual": 10,
+      "files": [
+        "artsdesk--helen-hawkins.json",
+        "guardian--unknown.json",
+        "i-paper--fiona-mountford.json",
+        "liamodell--liam-odell.json",
+        "londontheatre1--mary-beer.json"
+      ],
+      "newFiles": [
+        "artsdesk--helen-hawkins.json",
+        "guardian--unknown.json",
+        "i-paper--fiona-mountford.json",
+        "liamodell--liam-odell.json",
+        "londontheatre1--mary-beer.json"
+      ]
+    },
+    {
+      "showDir": "a-christmas-carol-off-west-end-2020",
+      "suppressed": 1,
+      "actual": 0,
+      "files": [
+        "corrblimey--dominic-corr.json"
+      ],
+      "newFiles": [
+        "corrblimey--dominic-corr.json"
+      ]
+    },
     {
       "showDir": "awake-and-sing-2026",
       "suppressed": 1,
@@ -71,6 +101,22 @@
   ],
   "perShow": [
     {
+      "showDir": "a-christmas-carol-off-west-end-2020",
+      "actual": 0,
+      "scanned": 21,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "corrblimey--dominic-corr.json",
+          "outletId": "corrblimey",
+          "criticName": "Dominic Corr",
+          "publishDate": "2020-11-29",
+          "url": "https://corrblimey.uk/2020/11/29/a-christmas-carol-review"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
       "showDir": "awake-and-sing-2026",
       "actual": 0,
       "scanned": 1,
@@ -87,27 +133,55 @@
       "overThreshold": false
     },
     {
-      "showDir": "dickens-christmas-off-west-end-2026",
-      "actual": 7,
-      "scanned": 9,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
-      "showDir": "hairspray-regional-2026-north-shore-center-for-the-performing-arts",
-      "actual": 12,
-      "scanned": 12,
-      "suppressedCount": 0,
-      "suppressed": [],
-      "overThreshold": false
-    },
-    {
       "showDir": "odyssey-regional-2026",
       "actual": 1,
       "scanned": 1,
       "suppressedCount": 0,
       "suppressed": [],
+      "overThreshold": false
+    },
+    {
+      "showDir": "retrograde-off-west-end-2023",
+      "actual": 10,
+      "scanned": 20,
+      "suppressedCount": 5,
+      "suppressed": [
+        {
+          "file": "artsdesk--helen-hawkins.json",
+          "outletId": "artsdesk",
+          "criticName": "Helen Hawkins",
+          "publishDate": "2023-04-28",
+          "url": "https://theartsdesk.com/retrograde-kiln-theatre-review-powerful-reworking-pivotal-moment-black-actors"
+        },
+        {
+          "file": "guardian--unknown.json",
+          "outletId": "guardian",
+          "criticName": "Unknown",
+          "publishDate": "2023-04-27",
+          "url": "https://www.theguardian.com/stage/2023/apr/27/retrograde-review-sidney-poitier-kiln-theatre-london"
+        },
+        {
+          "file": "i-paper--fiona-mountford.json",
+          "outletId": "i-paper",
+          "criticName": "Fiona Mountford",
+          "publishDate": "2023-04-27",
+          "url": "https://inews.co.uk/culture/arts/retrograde-kiln-theatre-review-sharply-skewers-race-and-power-in-hollywoods-golden-age-2302512?srsltid=AY6E963GFYT1hXBVvPF9ISsnAqXKgsRyWMGNZ2pntEGrZ_1qT_uxL0Ip"
+        },
+        {
+          "file": "liamodell--liam-odell.json",
+          "outletId": "liamodell",
+          "criticName": "Liam O'Dell",
+          "publishDate": "2023-04-30",
+          "url": "https://liamodell.com/2023/04/30/retrograde-kiln-theatre-review-ryan-calais-cameron-for-black-boys-ivanno-jeremiah-sidney-poitier/"
+        },
+        {
+          "file": "londontheatre1--mary-beer.json",
+          "outletId": "londontheatre1",
+          "criticName": "Mary Beer",
+          "publishDate": "2023-04-26",
+          "url": "https://www.londontheatre1.com/reviews/retrograde-by-ryan-calais-cameron/"
+        }
+      ],
       "overThreshold": false
     },
     {
