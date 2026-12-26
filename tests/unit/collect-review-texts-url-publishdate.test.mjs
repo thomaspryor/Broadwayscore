@@ -61,7 +61,7 @@ test('malformed inputs are rejected', () => {
 test('collect-review-texts.js never assigns a URL date to publishDate', () => {
   const src = fs.readFileSync(path.join(ROOT, 'scripts/collect-review-texts.js'), 'utf8');
   assert.equal(src.includes('Extracted publishDate from URL'), false);
-  assert.match(src, /bodyPublishDateFallback\(\{/);
+  assert.match(src, /bodyTextPublishDate\(data\.fullText, \{ url: data\.url/); // vetoes on the URL date (printed-dateline.js)
   // No assignment of an extractDateFromUrl result (or its source) onto the record.
   assert.doesNotMatch(src, /data\.publishDate\s*=\s*urlDate/i);
   assert.doesNotMatch(src, /data\.dateSource\s*=\s*urlDate/i);

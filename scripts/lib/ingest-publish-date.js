@@ -8,8 +8,7 @@
 // <head> (TheWrap's A Few Good Men review) landed undated.
 
 const { extractPublishDate } = require('./article-extractor');
-const { extractDateFromText } = require('./body-date-mismatch');
-const { bodyPublishDateFallback } = require('./publish-date-provenance');
+const { bodyTextPublishDate } = require('./printed-dateline');
 const { extractDateFromUrl } = require('./url-date');
 
 /**
@@ -97,15 +96,14 @@ function visiblePageDate(html, url) {
   return urlDate && !date.startsWith(urlDate) ? null : date;
 }
 
-function resolveIngestPublishDate({ publishDateArg = null, html = null, url, text = null, stagePublishDate = null, showOpeningDate = null, showTitle = null, showVenue = null, otherVenues = [] } = {}) {
+function resolveIngestPublishDate({ publishDateArg = null, html = null, url, text = null, stagePublishDate = null, showOpeningDate = null, showTitle = null, showVenue = null, otherVenues = [], show = null } = {}) {
   if (publishDateArg) return { publishDate: publishDateArg, dateSource: null, from: 'arg' };
   const page = html ? extractPublishDate(html, url) : null;
   if (page) return { publishDate: page, dateSource: null, from: 'page' };
   if (stagePublishDate) return { publishDate: stagePublishDate, dateSource: null, from: 'stage' };
   // Same floor as the collector: under 100 chars there is no byline to read.
-  const fallback = (typeof text !== 'string' || text.length <= 100)
-    ? { publishDate: null, reason: 'no-body-date' }
-    : bodyPublishDateFallback({ textDate: extractDateFromText(text), urlDate: url ? extractDateFromUrl(url) : null });
+  // BRO-9312: `show` lets it read a dateline printed without a year ("Thursday, 17th December — By X").
+  const fallback = bodyTextPublishDate(text, { url, show });
   if (fallback.publishDate) return { publishDate: fallback.publishDate, dateSource: fallback.dateSource, from: 'text' };
   // Last resort, never over a page or byline date: the listing's run block names
   // THIS production's opening night, so the review is dated to it.

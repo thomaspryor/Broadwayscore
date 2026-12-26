@@ -912,7 +912,34 @@ function fabricatedFlagClearDecision({ filePath, preDiscovery, fetchedText, url,
 // Stamps recoverReviewText writes that describe the recovered text or the url move (BRO-9269).
 const RECOVERY_META_FIELDS = Object.freeze(['textRecoveryProvenance', 'previousUrl', 'urlDiscoveredAt', 'urlDiscoveryMethod', 'urlCorrectedFrom']);
 
-function recoverReviewText({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, beforeWrite }) {
+/**
+ * BRO-9312: the date fields a recovered text brings with it. The driver read the page's date for the
+ * production check above and then dropped it, so 30% of gap-recovered reviews stayed undated; and a
+ * url move clears the old article's date (url-change-invariant), so a found review LOST its date.
+ *   - page date (JSON-LD, meta, dateline) first, then the date printed in the text itself;
+ *   - fills an undated or provisional record; on a url move it is the new article's date;
+ *   - never over a real stored date at the same url.
+ * Pure. @returns {{publishDate: string, dateSource: string}|null}
+ */
+function recoveredDateFields(data, { pageDate = null, rawText = '', url = null, movedUrl = false, show = null, via = '', now = new Date() } = {}) {
+  const P = require('./publish-date-provenance');
+  if (data.publishDate && !movedUrl && !P.isProvisionalPublishDate(data)) return null;
+  const tomorrow = new Date(now.getTime() + 86400000).toISOString().slice(0, 10);
+  if (typeof pageDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pageDate) && pageDate <= tomorrow) {
+    return { publishDate: pageDate, dateSource: P.htmlDateSourceFor(via) };
+  }
+  // A provisional date is not replaced by a body-text match (collect-review-texts.js, BRO-5090).
+  if (data.publishDate && !movedUrl) return null;
+  const t = require('./printed-dateline').bodyTextPublishDate(rawText, { url, show, now });
+  if (!t.publishDate || t.publishDate > tomorrow || pageDateRefusal(t.publishDate, data, show)) return null;
+  return { publishDate: t.publishDate, dateSource: t.dateSource };
+}
+
+/**
+ * @param {string} [via] how the page was fetched ('direct', 'archive:<ts>', ...): an archived copy's date
+ *   is stored as 'html-archive', which a live page may still replace.
+ */
+function recoverReviewText({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, via = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, beforeWrite }) {
   const { withReviewTextsLock } = require('./review-texts-lock');
   const run = () => {
     const { readReviewForUpdate, persistReviewViaSafeWrite } = require('./persist-review-snapshot');
@@ -947,7 +974,9 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const at = new Date().toISOString();
     const text = decision.cleanedText;
     // BRO-9269: what this run stamps, as it was, so a rolled-back write can put it back.
-    const priorRecoveryMeta = Object.fromEntries(RECOVERY_META_FIELDS.map((k) => [k, Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null]));
+    const dated = recoveredDateFields(data, { pageDate, rawText, url: url || data.url || null, movedUrl: moveUrl, show: ctx.show, via: `${labels.fetchMethod || ''} ${String(via || '').replace(/^url-find:[^:]*:/, '')}` }); // "url-find:WAYBACK_CDX:direct" is a live page
+    const metaFields = dated ? [...RECOVERY_META_FIELDS, 'publishDate', 'dateSource'] : RECOVERY_META_FIELDS;
+    const priorRecoveryMeta = Object.fromEntries(metaFields.map((k) => [k, Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null]));
     data.textRecoveryProvenance = {
       priorFullTextHash: data.fullText ? sha256(data.fullText) : null,
       priorTextLength: (data.fullText || '').length,
@@ -980,6 +1009,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     data.textWordCount = countWords(text);
     data.textFetchedAt = at;
     data.fetchMethod = labels.fetchMethod;
+    if (dated) Object.assign(data, dated);
     data.sourceMethod = labels.sourceMethod;
     data.contentTier = decision.newTier;
     data.contentTierReason = decision.newTierReason || labels.contentTierReasonFallback || null;
@@ -1007,7 +1037,9 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const storedUrl = (moveUrl || repairUrl) ? url : (data.url || null);
     const write = persistReviewViaSafeWrite(
       { filePath, data, trailingNewline: true },
-      moveUrl ? { preserveUrlDerivedFields: require('./rediscovery-candidate').AGGREGATOR_FIELDS } : {},
+      // `dated` was read from the NEW page; without the exemption a new page that confirms the old day
+      // reads as a carried-over date and is cleared (BRO-9312).
+      moveUrl ? { preserveUrlDerivedFields: [...require('./rediscovery-candidate').AGGREGATOR_FIELDS, ...(dated ? ['publishDate'] : [])] } : {},
     );
     if (tracker && write.wrote) tracker.add(path.resolve(filePath));
     if (!write.wrote) {
@@ -1034,7 +1066,7 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
         restore = true;
       }
       if (landed.fullText !== text && landed.textRecoveryProvenance && landed.textRecoveryProvenance.at === at) {
-        for (const k of RECOVERY_META_FIELDS) fix[k] = priorRecoveryMeta[k];
+        for (const k of metaFields) fix[k] = priorRecoveryMeta[k];
         restore = true;
       }
       let restoreNote = '';
@@ -1114,8 +1146,8 @@ function noNewProseRefusal(filePath, cleanedText) {
  * @param {(decision:object) => Promise<((data:object)=>void)|null>} [a.prepareWrite]
  * @returns {Promise<{ok:boolean, code:string, reason:string, newLen?:number, decision?:object, llmAsked?:boolean}>}
  */
-async function recoverReviewTextVerified({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, show = null, prepareWrite, log = console.log }) {
-  const base = { filePath, rawText, url, headline, pageDate, pageByline, expectUrl, labels, ctxOpts };
+async function recoverReviewTextVerified({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, via = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, show = null, prepareWrite, log = console.log }) {
+  const base = { filePath, rawText, url, headline, pageDate, pageByline, via, expectUrl, labels, ctxOpts };
   let pre = recoverReviewText({ ...base, dryRun: true });
   let llmAsked = false;
   // identity_unproven is the one refusal an LLM verdict can overturn, and only
@@ -1166,6 +1198,7 @@ module.exports = {
   pageHeadline,
   HEADLINE_IDENTITY_OUTLETS,
   recoverReviewText,
+  recoveredDateFields,
   recoverReviewTextVerified,
   verifyMovedReview,
   noNewProseRefusal,

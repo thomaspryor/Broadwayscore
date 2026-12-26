@@ -174,6 +174,7 @@ async function fetchArticle(url, cookieHeader) {
       isUnlocked,
       paywallIndex: pageProps.paywallIndex,
       fullText,
+      html,
     };
   } catch (e) {
     clearTimeout(timeout);
@@ -313,7 +314,7 @@ function showMetaFor(showId) {
   return _showsById.get(showId) || null;
 }
 
-function processRecoveredText(candidate, text) {
+function processRecoveredText(candidate, text, html = null) {
   // Clean the text
   let cleanedText = cleanText(text);
   cleanedText = stripTrailingJunk(cleanedText, candidate.outletId);
@@ -366,6 +367,7 @@ function processRecoveredText(candidate, text) {
   data.textFetchedAt = new Date().toISOString();
   data.fetchMethod = 'wsj-subscriber-cookie';
   data.sourceMethod = 'wsj-subscriber-recovery';
+  require('./lib/fill-publish-date-from-html').fillPublishDateFromHtml(data, html, { url: data.url, source: 'html-page' }); // BRO-9312
 
   // Content tier reclassification
   const tierResult = classifyContentTier(data);
@@ -563,7 +565,7 @@ async function main() {
     }
 
     // Process the recovered text
-    const success = processRecoveredText(c, result.fullText);
+    const success = processRecoveredText(c, result.fullText, result.html);
     if (success) {
       stats.recovered++;
       if (c.existingChars > 0) stats.upgraded++;

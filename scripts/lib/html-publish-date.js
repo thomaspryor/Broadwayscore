@@ -181,6 +181,8 @@ function stripBlocks(html, attrRe) {
   while ((m = open.exec(html)) !== null) {
     if (!attrRe.test(m[2] || '')) continue;
     const tag = m[1].toLowerCase();
+    // <body class="... one-sidebar"> describes the layout; removing it emptied the whole page (Drupal, BRO-9312).
+    if (tag === 'html' || tag === 'body') continue;
     if (/\/\s*$/.test(m[2] || '')) continue; // self-closing
     const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
     re.lastIndex = m.index + m[0].length;
@@ -205,7 +207,8 @@ function articleHtml(html) {
   let h = html
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<(nav|footer|aside)\b[\s\S]*?<\/\1>/gi, ' ')
+    // Drupal prints the post's own dateline in a <footer><p class="submitted"> (BRO-9312).
+    .replace(/<(nav|footer|aside)\b[\s\S]*?<\/\1>/gi, (b) => (/^<footer\b[^>]*>\s*<p\s+class=["']submitted["']/i.test(b) ? b : ' '))
     .replace(SITE_HEADER, ' ');
   h = stripBlocks(h, NON_ARTICLE_BLOCK);
   // A page without <article> keeps everything left, minus a leading top-level
@@ -231,7 +234,7 @@ function stripTags(s) {
 
 // class / id / itemprop values that mark a dateline element.
 const DATELINE_ATTR = /\b(?:class|id|itemprop)=["']([^"']*)["']/gi;
-const DATELINE_NAME = /(publish|pub-?date|post-?date|posted|entry-date|article-date|date-published|datepublished|dateline|byline|post-meta|entry-meta|article-meta|meta-date|(?:^|[\s_-])date(?:$|[\s_-]))/i;
+const DATELINE_NAME = /(publish|submitted|pub-?date|post-?date|posted|entry-date|article-date|date-published|datepublished|dateline|byline|post-meta|entry-meta|article-meta|meta-date|(?:^|[\s_-])date(?:$|[\s_-]))/i;
 // Named date elements that are not the publish date (fetch date, show dates, edits, print edition).
 const NOT_PUBLISH_NAME = /(current|today|clock|update|modif|edited|print|comment|event|show-?date|opening|closing|preview|performance|(?:^|[\s_-])run|schedule|booking)/i;
 // A date preceded by one of these words is not the publish date.
@@ -274,7 +277,9 @@ function fromVisibleDateline(html, pageUrl) {
     const close = after.search(new RegExp(`</${m[1]}>`, 'i'));
     const inner = stripTags(close >= 0 ? after.slice(0, close) : after.slice(0, 200));
     if (inner.length > 160) continue; // a container, not a dateline
-    const d = firstPublishDateIn(inner);
+    // Drupal's <p class="submitted">Mon, 10/26/2026 - 5:50pm by X</p> (Spotlight on Lake, BRO-9312).
+    const stamp = require('./printed-dateline').printedDateline(inner);
+    const d = (stamp && stamp.date) || firstPublishDateIn(inner);
     if (d) return { date: d, method: 'html-dateline-element' };
   }
 
@@ -301,8 +306,8 @@ function fromVisibleDateline(html, pageUrl) {
     const d = parseWrittenDate(by[1]);
     if (d) return { date: d, method: 'html-dateline-byline' };
   }
-  // 5d. "Published October 19, 2026" / "Posted on October 19, 2026".
-  const label = new RegExp(`\\b(?:Published|Posted)(?:\\s+on)?:?\\s+((?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4})`, 'i');
+  // 5d. "Published October 19, 2026" / "Posted on October 19, 2026" / "Review date: 18 Dec 2026" (Chortle).
+  const label = new RegExp(`\\b(?:Published|Posted|Review date)(?:\\s+on)?:?\\s+((?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4})`, 'i');
   const lab = text.match(label);
   if (lab) {
     const d = parseWrittenDate(lab[1]);
@@ -315,6 +320,14 @@ function fromVisibleDateline(html, pageUrl) {
   if (signs.length === 1) {
     const d = parseWrittenDate(signs[0]);
     if (d) return { date: d, method: 'html-dateline-signoff' };
+  }
+  // 5f. An element whose whole text is "(8 June 2026)": the same LSA stamp when the critic's
+  // name sits in another element (BRO-9312). Only when the page has exactly one.
+  const alone = new RegExp(`>\\s*\\(((?:${MONTH_RE})\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}\\s+(?:${MONTH_RE}),?\\s+\\d{4})\\)\\s*<`, 'gi');
+  const stamps = [...body.matchAll(alone)];
+  if (stamps.length === 1) {
+    const d = parseWrittenDate(stamps[0][1]);
+    if (d) return { date: d, method: 'html-dateline-parenthesised' };
   }
   return null;
 }
@@ -382,11 +395,13 @@ function extractPublishDateFromHtml(html, pageUrl) {
  * source every date guard already treats as a body-derived date). Never a URL.
  * @returns {{date: string, dateSource: string}|null}
  */
-function resolveMissingPublishDate({ html, fullText, url, now = new Date() } = {}) {
+function resolveMissingPublishDate({ html, fullText, url, show = null, now = new Date() } = {}) {
   const ok = (d) => d && d >= '2000-01-01' && d <= now.toISOString().slice(0, 10);
   const fromHtml = extractPublishDateDetailed(html, url);
   if (fromHtml && ok(fromHtml.date)) return { date: fromHtml.date, dateSource: 'html-page' };
-  const d = require('./body-date-mismatch').extractDateFromText(fullText);
+  // BRO-9312: a posted stamp or a yearless "Thursday, 17th December — By X" dateline, then the full-date byline.
+  const printed = require('./printed-dateline').printedDateline(fullText, { show, now });
+  const d = printed ? printed.date : require('./body-date-mismatch').extractDateFromText(fullText);
   if (ok(d)) return { date: d, dateSource: 'text-regex' };
   return null;
 }

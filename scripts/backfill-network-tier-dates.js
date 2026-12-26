@@ -56,9 +56,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const REVIEW_TEXTS_DIR = path.join(REPO_ROOT, 'data', 'review-texts');
 const PROGRESS_PATH = path.join(REPO_ROOT, 'data', 'audit', 'bro70-network-tier-progress.json');
 
-const SKIP_DOMAINS = new Set([
-  'cititour.com', 'nytheatre.com', 'stagedoor.com', 'lightingandsoundamerica.com',
-]);
+const { SKIP_DOMAINS } = require('./lib/date-backfill-skip-domains');
 
 // ---- HTML date extraction: shared with collect-review-texts.js (BRO-5674) ----
 const { extractPublishDateFromHtml, normalizeExtractedDate } = require('./lib/html-publish-date');

@@ -601,6 +601,7 @@ if (!show) {
     showTitle: show && show.title,
     showVenue: show && show.venue,
     otherVenues: otherProductionVenues(show),
+    show,
   });
   let publishDate = resolvedDate.publishDate;
   let fallbackDateSource = null;

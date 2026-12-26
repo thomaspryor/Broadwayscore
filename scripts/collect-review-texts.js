@@ -190,7 +190,7 @@ const {
 const { shouldRetryGarbageConsentWall, storedTextNeedsConsentRefetch, shouldReleaseConsentLayerNonReview, salvageConsentPrefixedStoredText, salvageSourceHash, applyVerifiedRetryOutcome } = require('./lib/consent-refetch');
 const { shouldRetryDatelessHoldFetch } = require('./lib/review-slot-guards');
 const { needsSerpUrlDiscovery } = require('./lib/serp-discovery-gate');
-const { isProvisionalPublishDate, isReplaceableByPageDate, needsOpeningWindowDateRecheck, resolvePageDateReplacement, htmlDateSourceFor, bodyPublishDateFallback, ingestGateDate } = require('./lib/publish-date-provenance');
+const { isProvisionalPublishDate, isReplaceableByPageDate, needsOpeningWindowDateRecheck, resolvePageDateReplacement, htmlDateSourceFor, ingestGateDate } = require('./lib/publish-date-provenance');
 const { decidePrintedByline, buildKnownCriticsIndex, mergeCorpusCritics, knownCriticsForOutlet } = require('./lib/printed-byline-conflict');
 const { checkBrowserbaseCaps, countBrowserbaseAttempt, resolveMaxSessionsPerDay, resolveRecoveryReserve, resolveUseReserve, isDeniedHost, isTier1RecoveryHost, tier1BoostForCaller, resolveExemptScripts: resolveBbExemptScripts } = require('./lib/browserbase-caps');
 const { isExemptCaller: isBbExemptCaller } = require('./lib/brightdata-caps');
@@ -4614,6 +4614,14 @@ function classifyTextQuality(text, showId, wordCount, excerptLength = 0) {
 // scripts/lib/html-publish-date.js (BRO-5674): one copy for the collector and
 // both backfill scripts.
 const { extractPublishDateFromHtml } = require('./lib/html-publish-date');
+const { bodyTextPublishDate } = require('./lib/printed-dateline');
+/** shows.json record for a show id (cached), or null. */
+function showForDateline(showId) {
+  try {
+    if (!_showsJsonCache) _showsJsonCache = JSON.parse(fs.readFileSync('data/shows.json', 'utf8'));
+    return _showsJsonCache.shows.find((s) => s.id === showId) || null;
+  } catch { return null; }
+}
 
 // URL-path dates come from the canonical scripts/lib/rebuild-helpers.js
 // extractDateFromUrl. They are never stored as publishDate here (BRO-5351,
@@ -4929,10 +4937,8 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
   // dateless and the rebuild's backfill settles the derived date.
   let bylineVetoed = false;
   if (!data.publishDate && !provisionalPublishDate && data.fullText && data.fullText.length > 100) {
-    const fallback = bodyPublishDateFallback({
-      textDate: extractDateFromText(data.fullText),
-      urlDate: data.url ? extractDateFromUrlCanonical(data.url) : null,
-    });
+    // BRO-9312: also reads datelines with no year ("Thursday, 17th December — By X"), which need the show's run.
+    const fallback = bodyTextPublishDate(data.fullText, { url: data.url, show: showForDateline(review.showId || data.showId) });
     if (fallback.publishDate) {
       data.publishDate = fallback.publishDate;
       data.dateSource = fallback.dateSource;

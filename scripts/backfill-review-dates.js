@@ -29,6 +29,8 @@
  *   3. Direct fetch with cookies (free, paywalled sites)
  *   4. Archive.org Wayback Machine (free)
  *   5. ScrapingBee/Bright Data (paid, only if --free-only NOT set)
+ * Before the fetched batch, every undated candidate whose stored text already prints a dateline is dated
+ * (printed-dateline.js: no fetch, so --limit and the attempted markers do not apply; BRO-9312).
  */
 
 const fs = require('fs');
@@ -87,6 +89,8 @@ const { SKIP_DOMAINS } = require('./lib/date-backfill-skip-domains');
 
 // --- Date extraction from HTML: shared with collect-review-texts.js (BRO-5674) ---
 const { extractPublishDateFromHtml, normalizeExtractedDate } = require('./lib/html-publish-date');
+const { printedDateline } = require('./lib/printed-dateline');
+const { wpRestPublishDate } = require('./lib/wp-rest-publish-date');
 
 function extractDateFromText(text) {
   if (!text || text.length < 50) return null;
@@ -219,17 +223,20 @@ async function main() {
   const shows = listShowDirs(baseDir);
 
   let showById = new Map();
-  if (recheckDates || openedYears) {
+  {
     try {
       const sj = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'shows.json'), 'utf8'));
       showById = new Map((sj.shows || sj).map(s => [s.id, s]));
     } catch (e) {
-      console.error('ERROR: --recheck-dates / --opened-year need data/shows.json');
-      process.exit(1);
+      if (recheckDates || openedYears) {
+        console.error('ERROR: --recheck-dates / --opened-year need data/shows.json');
+        process.exit(1);
+      }
     }
   }
 
   const candidates = [];
+  const printed = [];
   let skippedDomain = 0;
   let skippedAttempted = 0;
   for (const show of shows) {
@@ -244,6 +251,10 @@ async function main() {
           ? isDateRecheckCandidate(data, showById.get(show))
           : !data.publishDate;
         if (wanted && data.url && !data.wrongProduction && !data.wrongShow) {
+          if (!recheckDates && !domainMode) {
+            const p = printedDateline(data.fullText, { show: showById.get(show) || null, fetchedAt: data.textFetchedAt || data.firstSeenAt });
+            if (p) { printed.push({ show, file, filePath: path.join(dir, file), ...p }); continue; }
+          }
           // Skip previously-attempted files unless --retry-failed is set
           const attempted = recheckDates ? data.dateRecheckAttempted : data.dateBackfillAttempted;
           if (attempted && !retryFailed) { skippedAttempted++; continue; }
@@ -291,6 +302,22 @@ async function main() {
 
   let extracted = 0, failed = 0, errors = 0;
   const touchedFiles = new Set();
+
+  // BRO-9312: the stored text already prints the date; no fetch, so not part of the batch.
+  let printedDated = 0;
+  for (const p of printed) {
+    console.log(`  ✓ ${p.show}/${p.file}: ${p.date} printed in the stored text (${p.method})`);
+    if (dryRun) { printedDated++; continue; }
+    const data = JSON.parse(fs.readFileSync(p.filePath, 'utf8'));
+    if (data.publishDate) continue;
+    data.publishDate = p.date;
+    data.dateSource = 'text-regex-backfill';
+    const result = safeWriteReview(p.filePath, data);
+    if (result && result.wrote === false) continue;
+    printedDated++;
+    touchedFiles.add(path.relative(baseDir, p.filePath));
+  }
+  console.log(`Dated from the stored text's own dateline: ${printedDated} of ${printed.length}`);
 
   for (let i = 0; i < batch.length; i++) {
     const { show, file, url, filePath } = batch[i];
@@ -394,7 +421,10 @@ async function main() {
         continue;
       }
 
-      const date = extractPublishDateFromHtml(html, url);
+      let date = extractPublishDateFromHtml(html, url);
+      // BRO-9312: a WordPress page that prints no date names its own REST record (one free direct request;
+      // the ingest path already does this, BRO-8710). Live pages only: an archived copy rewrites the link.
+      if (!date && dateSource !== 'html-archive-org') date = await wpRestPublishDate(html, url).catch(() => null);
 
       if (date) {
         console.log(`  ✓ Extracted date: ${date} (${dateSource})`);

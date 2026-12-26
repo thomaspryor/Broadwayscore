@@ -262,6 +262,7 @@ async function processRecovered(candidate, text, html, newUrl, method) {
     filePath: candidate.filePath,
     rawText: text,
     url,
+    pageDate: require('./lib/gap-acceptance').pagePublishDate(html, url), // BRO-9312
     // The record must still carry the url this candidate was built from; a
     // concurrent writer that moved it wins and this recovery is refused.
     expectUrl: candidate.url || null,

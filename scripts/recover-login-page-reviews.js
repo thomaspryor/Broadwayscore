@@ -163,7 +163,7 @@ async function fetchWithCookies(url) {
       throw new Error('Still got login page content');
     }
 
-    return text;
+    return { text, html };
   } catch (error) {
     clearTimeout(timeout);
     if (error.name === 'AbortError') throw new Error('Timeout (30s)');
@@ -199,7 +199,7 @@ async function fetchFromArchiveOrg(url) {
   const text = extractTextFromHtml(html, url);
   if (!text || text.length < 200) throw new Error(`Archive text too short: ${text?.length || 0}`);
 
-  return text;
+  return { text, html };
 }
 
 function determineContentTier(text) {
@@ -256,16 +256,17 @@ async function main() {
     }
 
     let text = null;
+    let html = null;
     let source = null;
 
     // Try 1: Direct HTTP with cookies
     try {
-      text = await fetchWithCookies(data.url);
+      ({ text, html } = await fetchWithCookies(data.url));
       source = 'cookies';
     } catch (e) {
       // Try 2: Archive.org
       try {
-        text = await fetchFromArchiveOrg(data.url);
+        ({ text, html } = await fetchFromArchiveOrg(data.url));
         source = 'archive.org';
       } catch (e2) {
         const errMsg = `${e.message} → archive: ${e2.message}`;
@@ -284,6 +285,7 @@ async function main() {
 
       // Update the review file
       data.fullText = text;
+      require('./lib/fill-publish-date-from-html').fillPublishDateFromHtml(data, html, { url: data.url, source: source === 'archive.org' ? 'html-archive' : 'html-page' }); // BRO-9312
       delete data.wrongFullText;
       data.contentTier = tier;
       data.recoveredAt = new Date().toISOString();

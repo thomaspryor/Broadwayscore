@@ -12,11 +12,13 @@
  * for an archived copy, 'html-page' for the live page).
  * Returns the date set, or null. Mutates `data` only when it sets one.
  */
-const { extractPublishDate } = require('./article-extractor');
+const { extractPublishDateFromHtml } = require('./html-publish-date');
 
 function fillPublishDateFromHtml(data, html, { url, source, notAfter } = {}) {
   if (!data || data.publishDate || !html || typeof html !== 'string') return null;
-  const date = extractPublishDate(html, url || data.url || '');
+  // BRO-9312: the full page reader (metadata, then the visible dateline). The metadata-only reader left
+  // every outlet that only prints its date (LSA, Chortle, Theatrely) undated.
+  const date = extractPublishDateFromHtml(html, url || data.url || '');
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   if (notAfter && date > notAfter) return null;
   data.publishDate = date;

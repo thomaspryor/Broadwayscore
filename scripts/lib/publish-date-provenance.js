@@ -164,7 +164,7 @@ function isPageDateSource(dateSource) {
 
 /** The dateSource to store for a date read from fetched HTML: 'html-archive' when the HTML came from an archive. */
 function htmlDateSourceFor(fetchMethod) {
-  return /archive/i.test(String(fetchMethod || '')) ? 'html-archive' : 'html-page';
+  return /archive|wayback/i.test(String(fetchMethod || '')) ? 'html-archive' : 'html-page';
 }
 
 /** A page date this many days away from a stored carried date is not trusted on its own. */

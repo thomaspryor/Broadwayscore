@@ -477,7 +477,7 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // truly dateless pages stay undated. Works on a copy: the caller's `fields` is not mutated.
   if (!fields.publishDate && !input.publishDate) {
     const r = require('./html-publish-date').resolveMissingPublishDate({
-      html: input.html || fields.html, fullText: fields.fullText || input.fullText, url: input.url,
+      html: input.html || fields.html, fullText: fields.fullText || input.fullText, url: input.url, show: _getShowById(showId),
     });
     if (r) {
       input = { ...input, _publishDateResolved: true };
