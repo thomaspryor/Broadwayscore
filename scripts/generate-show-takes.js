@@ -9,8 +9,9 @@
  * removed, or any change after 14 days; audience: written reviews grew 15%+, or 28+ days old with
  * new ones), so a weekly run costs little after the first pass.
  *
- * Named batches normally force an update. The poller only observes matching
- * inputs. --reuse-identical is for explicit offline trials. --force always wins.
+ * Named batches normally force an update. Only the automatic poller can keep
+ * exact matches less than a day old in CI. --reuse-identical is for explicit
+ * offline trials. --force always wins.
  *
  * Reads review texts (broadway-review-texts checkout) and audience text
  * (core-data checkout audience-text/). Writes show-takes.json to the core-data
@@ -40,12 +41,31 @@ const OUT = fs.existsSync(GIT_DIR) ? path.join(CI_CHECKOUT, 'show-takes.json') :
 const CRITIC_MIN_REVIEWS = 8;
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 
+// BRO-9968: classify one known invocation. This does not grant access.
+// A renamed workflow, retry, extra flag or stale checkout regenerates as usual.
+function automaticBatch(o, argv) {
+  const e = process.env;
+  const repo = 'thomaspryor/Broadwayscore', ref = 'refs/heads/main';
+  return privateRun(o) && !o.force && !o.observe && !o.reuse &&
+    argv.length === 3 && argv[0] === '--max=40' && argv[2] === '--reuse-automatic' &&
+    o.shows?.length > 0 && argv[1] === '--shows=' + o.shows.join(',') &&
+    o.shows.every(id => /^[a-z0-9][a-z0-9-]*$/.test(id)) &&
+    e.AUTO_TAKES === 'true' && e.FORCE === 'false' && e.TAKES_AUTO_POLICY === 'fresh-v1' &&
+    e.GITHUB_ACTIONS === 'true' && e.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
+    e.GITHUB_REPOSITORY === repo && e.GITHUB_REF === ref &&
+    e.GITHUB_WORKFLOW_REF === repo + '/.github/workflows/update-critic-consensus.yml@' + ref &&
+    e.GITHUB_ACTOR === 'github-actions[bot]' && e.GITHUB_TRIGGERING_ACTOR === e.GITHUB_ACTOR &&
+    e.GITHUB_RUN_ATTEMPT === '1' && /^[1-9][0-9]*$/.test(e.GITHUB_RUN_ID);
+}
+
 function parseArgs(argv) {
   const o = { shows: null, max: 80, force: false, observe: false, reuse: false, dryRun: false, budgetMin: 16 };
+  let automatic = false;
   for (const a of argv) {
     // Naming shows means "redo these now": a hand dispatch for one show should not be skipped as not due.
     if (a.startsWith('--shows=')) o.shows = a.slice(8).split(',').filter(Boolean);
     else if (a === '--reuse-identical') o.reuse = true;
+    else if (a === '--reuse-automatic') automatic = true; // internal poller option only
     else if (a === '--observe-identical') o.observe = true;
     else if (a.startsWith('--max=')) o.max = parseInt(a.slice(6), 10);
     else if (a === '--force') o.force = true;
@@ -53,9 +73,9 @@ function parseArgs(argv) {
     else if (a === '--dry-run') o.dryRun = true;
   }
   // A named hand run and --force always regenerate. Never change scheduled due checks.
-  o.measure = Boolean(o.shows?.length && !o.force && (o.observe || o.reuse));
-  // A changed workflow or a stale runner must not accidentally turn on skipping.
-  o.reuse = o.measure && o.reuse && !o.observe && process.env.GITHUB_ACTIONS !== 'true';
+  o.automatic = automatic && automaticBatch(o, argv);
+  o.measure = Boolean(o.shows?.length && !o.force && (o.observe || o.reuse || o.automatic));
+  o.reuse = o.automatic || (o.measure && !automatic && o.reuse && !o.observe && process.env.GITHUB_ACTIONS !== 'true');
   o.policy = o.measure ? policyFingerprint() : null;
   return o;
 }
@@ -308,7 +328,16 @@ function needed(opts, kind, previous, input, current, now) {
   if (!opts.shows) return T.isDue(kind, previous, current, now);
   if (!opts.measure || !input.policy) return true;
   try {
-    if (!T.reusable(kind, input, SHOW_TAKES_MODEL, previous, now)) return true;
+    // Generating a critic list can take the audience list past its own
+    // expiry. Compare each prior row at decision time, without restamping.
+    const at = opts.automatic ? new Date() : now;
+    if (opts.automatic) {
+      const t = Date.parse(previous?.generatedAt);
+      const age = at.getTime() - t;
+      if (!(age >= 0 && age < 86400000) || new Date(t).toISOString() !== previous.generatedAt) return true;
+    }
+    if (!T.reusable(kind, input, SHOW_TAKES_MODEL, previous, at)) return true;
+    // In observation mode a match still uses the provider.
     decisions[kind].matched++;
     if (!opts.reuse) return true;
     decisions[kind].skipped++;

@@ -177,7 +177,11 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           SHOW: ${{ inputs.show }}
           FORCE: ${{ inputs.force }}
-          # Measurement only. These checks classify the batch, never grant access or skip work.
+          # BRO-9968: set DISABLE_AUTO_TAKES_REUSE to any nonempty value to
+          # measure repeats without skipping them. A watch started by the
+          # orchestrator is automatic. Direct hand runs here or of the poller
+          # never opt in.
+          TAKES_AUTO_POLICY: ${{ vars.DISABLE_AUTO_TAKES_REUSE == '' && 'fresh-v1' || 'observe' }}
           AUTO_TAKES: ${{ inputs.automatic_show_takes && !inputs.force && github.event_name == 'workflow_dispatch' && github.repository == 'thomaspryor/Broadwayscore' && github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]' && github.run_attempt == 1 }}
         run: |
           core=/tmp/core-data-checkout
@@ -194,7 +198,11 @@ jobs:
           if [ -n "$SHOW" ]; then
             ARGS+=("--shows=$SHOW")
             if [ "$AUTO_TAKES" = true ] && [ "$FORCE" = false ]; then
-              ARGS+=(--observe-identical)
+              if [ "$TAKES_AUTO_POLICY" = fresh-v1 ]; then
+                ARGS+=(--reuse-automatic)
+              else
+                ARGS+=(--observe-identical)
+              fi
             fi
           fi
           timeout 1200 node scripts/generate-show-takes.js "${ARGS[@]}"
