@@ -27,7 +27,7 @@ globalThis.React = React;
 const { act } = React;
 const { createRoot } = require('react-dom/client');
 const { renderToStaticMarkup } = require('react-dom/server');
-const { installAffiliateArming } = require('../../src/lib/affiliate-arm.ts');
+const { installAffiliateArming } = require('../../src/lib/affiliate-arm');
 installAffiliateArming(document);
 const LotteryRushCard = require('../../src/components/LotteryRushCard.tsx').default;
 const TicketLink = require('../../src/components/TicketLink.tsx').default;
@@ -165,7 +165,7 @@ test('the production probe passes the new markup and fails an exposed tracking U
 });
 
 test('a TodayTix lottery scraped under another name is still a TodayTix link', () => {
-  const { nameTodayTixOptions } = require('../../src/lib/data-lottery.ts');
+  const { nameTodayTixOptions } = require('../../src/lib/data-lottery');
   const out = nameTodayTixOptions({
     lottery: { platform: 'show website', url: 'https://www.todaytix.com/london/shows/40713', price: 25 },
     rush: { platform: 'Telecharge', url: 'https://rush.telecharge.com/', price: 40 },

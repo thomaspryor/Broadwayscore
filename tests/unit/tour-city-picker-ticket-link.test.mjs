@@ -101,7 +101,7 @@ test('selecting Chicago renders real TicketLink anchors in Playing now and Comin
   assert.match(document.body.textContent, /Coming to Chicago/);
   for (const [i, link] of links.entries()) {
     assert.equal(link.getAttribute('href'), ticketFile.tours[show.id][i].url);
-    require('../../src/lib/affiliate-arm.ts').installAffiliateArming(document);
+    require('../../src/lib/affiliate-arm').installAffiliateArming(document);
   await act(async () => link.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true })));
     assert.equal(link.href, buildAffiliateUrl(ticketFile.tours[show.id][i].url, 'TodayTix', 'browse').url);
     assert.equal(link.target, '_blank');

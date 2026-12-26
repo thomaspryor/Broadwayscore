@@ -230,7 +230,7 @@ test('Off-West End tickets keep the London destination, GBP price and affiliate 
   assert.equal(link.target, '_blank');
   assert.match(link.rel, /sponsored/);
   assert.equal(link.getAttribute('href'), show.ticketLinks[0].url);
-  require('../../src/lib/affiliate-arm.ts').installAffiliateArming(document);
+  require('../../src/lib/affiliate-arm').installAffiliateArming(document);
   await act(async () => link.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true })));
   const url = new URL(link.href);
   assert.equal(url.protocol, 'https:');
