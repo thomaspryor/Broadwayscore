@@ -56,7 +56,14 @@ function readRemote({ repoDir, remote = 'origin', branch = DEFAULT_BRANCH, file 
   git(repoDir, ['fetch', '--no-tags', '--quiet', remote, `+refs/heads/${branch}:refs/opening-night-lane/${branch}`]);
   const sha = git(repoDir, ['rev-parse', `refs/opening-night-lane/${branch}`]);
   const text = git(repoDir, ['show', `${sha}:${file}`], { allowFail: true });
-  if (text === null) return { sha, state: lease.emptyState() };
+  if (text === null) {
+    // A filtered clone can fetch the tip but fail to download the file.
+    // Only probe on a failed read. The same tree must prove absence before
+    // a writer can start from empty. A failed tree lookup must also throw.
+    const entry = git(repoDir, ['ls-tree', '--full-tree', '--name-only', '-z', sha, '--', file], { allowFail: false });
+    if (entry !== '') throw new Error('remote lease state could not be read');
+    return { sha, state: lease.emptyState() };
+  }
   const parsed = JSON.parse(text); // corrupt state throws: refuse, never assume empty
   if (!parsed || typeof parsed.leases !== 'object' || !parsed.leases) throw new Error('remote lease state has no leases object');
   return { sha, state: parsed };
