@@ -251,7 +251,7 @@ const NOT_PUBLISH_PREFIX = /\b(updated|modified|edited|revised|print|opening|ope
 const ANY_DATE = new RegExp(`(?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4}`, 'gi');
 
 const RUN_WORD_AGAINST = /\b(?:until|through|from|runs?|opens?|closes?)\s*:?\s*$/i;
-const BLOCK_TAG = /<\/?(?:p|div|td|tr|table|li|ul|ol|h[1-6]|br|hr|section|article|main|blockquote)\b[^>]*>/i;
+const BLOCK_TAG = /<\/?(?:p|div|td|tr|table|li|ul|ol|h[1-6]|hr|section|article|main|blockquote)\b[^>]*>/i;
 
 /** First written date in text whose preceding words do not mark it as an edit/print/show date. */
 function firstPublishDateIn(text) {

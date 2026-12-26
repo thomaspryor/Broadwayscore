@@ -226,6 +226,7 @@ describe('backfill: same vetoes as the ingest writers', () => {
   });
   test('"Until (8 June 2026)" is a run date, not the LSA stamp', () => {
     assert.equal(extractPublishDateDetailed(`<body>${P}<p>Until <b>(8 June 2026)</b></p></body>`, 'https://x.com/a'), null);
+    assert.equal(extractPublishDateDetailed(`<body>${P}<p>Runs until<br/>(8 June 2026)</p></body>`, 'https://x.com/a'), null);
     assert.equal(extractPublishDateDetailed(`<body>${P}<p>It runs: <i>(8 June 2026)</i></p></body>`, 'https://x.com/a'), null);
     // LSA: the stamp's own block follows a last paragraph that ends on a run word, or a sentence that does.
     for (const lead of ['<p>a towering performance</p><p>', '<p>go before it closes</p><p>', '<p>He owns the opening. ', '<p>a fine performance ', '<p>that is how it runs.</p><table><tr><td>']) {
