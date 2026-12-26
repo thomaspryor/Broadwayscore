@@ -220,6 +220,8 @@ function skeleton(ts, sf, env = process.env) {
       || cmp.operatorToken.kind !== K.EqualsEqualsEqualsToken || !ts.isTypeOfExpression(cmp.left) || !ts.isIdentifier(cmp.left.expression)) return false;
     const c = cmp.parent;
     if (!c || !ts.isConditionalExpression(c) || c.condition !== cmp) return false;
+    // Inside `try`, the old throw may have driven a catch fallback the guard now skips.
+    for (let a = c.parent; a; a = a.parent) if (ts.isTryStatement(a)) return false;
     const off = c.whenTrue, on = c.whenFalse;
     return (off.kind === K.NullKeyword || (ts.isIdentifier(off) && off.text === 'undefined'))
       && ts.isNewExpression(on) && ts.isIdentifier(on.expression) && on.expression.text === cmp.left.expression.text;

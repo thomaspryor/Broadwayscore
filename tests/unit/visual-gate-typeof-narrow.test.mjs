@@ -23,4 +23,11 @@ test('only a crash guard around the same constructor is fix-only', () => {
   const old = effect('const ro = new ResizeObserver(update);');
   assert.equal(design(old, effect("const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);")), false);
   assert.equal(design(old, effect("const ro = typeof MutationObserver === 'undefined' ? null : new ResizeObserver(update);")), true);
+  assert.equal(design(old, effect("const ro = typeof ResizeObserver !== 'undefined' ? null : new ResizeObserver(update);")), true);
+  assert.equal(design(old, effect("const ro = typeof ResizeObserver === 'undefined' ? fallback : new ResizeObserver(update);")), true);
+});
+
+test('a guard inside try stays design: it can skip a catch fallback', () => {
+  const old = effect('try { const o = new ResizeObserver(cb); } catch { setV(true); }');
+  assert.equal(design(old, old.replace('new ResizeObserver(cb)', "typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(cb)")), true);
 });
