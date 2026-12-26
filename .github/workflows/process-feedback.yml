@@ -282,7 +282,7 @@ jobs:
                 // after the owner has the reply draft in hand, and offers no
                 // root-cause button when this router already reads it as
                 // already-in-catalog (Proposal.routerAlreadyInCatalog).
-                if (!willAutoDispatch && String(process.env.FEEDBACK_PROPOSAL_DISABLED || '').toLowerCase() !== 'true' && process.env.STORE_PUSH_OUTCOME !== 'failure') {
+                if (!willAutoDispatch && !issueText.isOutOfScope(contentActions) && String(process.env.FEEDBACK_PROPOSAL_DISABLED || '').toLowerCase() !== 'true' && process.env.STORE_PUSH_OUTCOME !== 'failure') {
                   try {
                     await github.rest.actions.createWorkflowDispatch({
                       owner: context.repo.owner,

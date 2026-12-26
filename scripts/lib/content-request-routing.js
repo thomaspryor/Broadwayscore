@@ -214,7 +214,9 @@ const MARKET_TOKEN_RE = new RegExp(
   // BRO-10016 (#1254): "Hamilton (UK Tour)" kept its label in the title, matched
   // every Hamilton and was parked as ambiguous. First alternative, so the label
   // is read before anything else.
-  `\\s*(?:[(\\[]\\s*${UK_TOUR_LABEL}\\s*[)\\]]|(?:[-–—:]\\s*)?\\b${UK_TOUR_LABEL}\\b)|` +
+  // A bracket holding the label goes whole ("(UK Tour 2025)"), so no leftover becomes a title.
+  `\\s*(?:[(\\[][^()\\[\\]]*\\b${UK_TOUR_LABEL}\\b[^()\\[\\]]*[)\\]]` +
+  `|(?:[-–—:]\\s*)?\\b${UK_TOUR_LABEL}\\b(?:\\s+(?:company|20\\d\\d(?:\\s*[-–/]\\s*(?:20)?\\d\\d)?))*)|` +
   /\s*(?:\((regional|broadway|off[-\s]?broadway|west[-\s]?end|tryout|pre[-\s]?broadway)\)|\b(regional|broadway|off[-\s]?broadway|west[-\s]?end|pre[-\s]?broadway)\b)/.source,
   'gi'
 );
@@ -421,7 +423,9 @@ function showYear(show) {
 }
 
 function parseRequestedTitles(raw) {
-  const field = String(raw || '').trim();
+  // "UK Tour: Hamilton" reads the same as "Hamilton (UK Tour)".
+  const field = String(raw || '').trim()
+    .replace(new RegExp(`^(${UK_TOUR_LABEL})\\s*(?::|[-–—]|\\bof\\b)\\s*(.+)$`, 'i'), '$2 ($1)');
   if (!field) return [];
 
   const out = [];

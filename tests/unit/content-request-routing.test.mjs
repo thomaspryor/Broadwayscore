@@ -670,7 +670,7 @@ describe('a UK tour ask is answered by the router (we list North American tours 
   const { isOutOfScope, buildNeedsReviewBody } = require('../../scripts/lib/feedback-issue-body.js');
   const { isOutOfScopeIssue } = require('../../scripts/lib/parked-feedback.js');
 
-  for (const field of ['Hamilton (UK Tour)', 'Hamilton UK Tour', 'Hamilton (UK & Ireland Tour)', 'Hamilton - UK and Ireland tour', 'Zzyzx Road (UK Tour)', 'Zzyzx Road [UK Tour]']) {
+  for (const field of ['Hamilton (UK Tour)', 'Hamilton UK Tour', 'Hamilton (UK & Ireland Tour)', 'Hamilton - UK and Ireland tour', 'Zzyzx Road (UK Tour)', 'Zzyzx Road [UK Tour]', 'Hamilton (UK Tour 2025)', 'Zzyzx Road (National UK Tour)', 'Zzyzx Road UK Touring Company', 'UK Tour: Hamilton', 'UK tour of Zzyzx Road', 'Hamilton UK Tour 2023-2025']) {
     test(`"${field}" is out of scope: no dispatch, no ambiguity park`, () => {
       const actions = plan(field);
       assert.equal(isOutOfScope(actions), true, JSON.stringify(actions));
