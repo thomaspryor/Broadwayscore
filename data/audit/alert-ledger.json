@@ -65603,7 +65603,7 @@
       "title": "Test red on main: london matcher on the real data: Benjamin Button matches, the known false-positive traps do not [testCodeFailure]",
       "firstSeen": "2026-12-25T13:14:00.675Z",
       "incidentOpenedAt": "2026-12-25T13:14:00.675Z",
-      "lastSeen": "2026-12-26T02:14:21.318Z",
+      "lastSeen": "2026-12-26T02:15:47.277Z",
       "lastNotifiedAt": "2026-12-25T13:14:00.675Z",
       "lastSurfacedAt": "2026-12-25T13:14:00.675Z",
       "notifyCount": 1,
@@ -65673,7 +65673,7 @@
       "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
       "firstSeen": "2026-12-25T18:56:41.383Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
-      "lastSeen": "2026-12-26T02:14:21.359Z",
+      "lastSeen": "2026-12-26T02:15:47.212Z",
       "lastNotifiedAt": "2026-12-25T18:56:41.383Z",
       "lastSurfacedAt": "2026-12-25T18:56:41.383Z",
       "notifyCount": 1,
@@ -65687,7 +65687,7 @@
       "title": "Test red on main: Mezzanine override collision auditor",
       "firstSeen": "2026-12-25T18:56:41.411Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
-      "lastSeen": "2026-12-26T02:14:21.393Z",
+      "lastSeen": "2026-12-26T02:15:47.247Z",
       "lastNotifiedAt": "2026-12-25T18:56:41.411Z",
       "lastSurfacedAt": "2026-12-25T18:56:41.411Z",
       "notifyCount": 1,
@@ -65782,7 +65782,7 @@
       "resolvedAt": "2026-12-26T01:41:26.374Z"
     },
     "land:land/bro-9942-codex-drafts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9942-codex-drafts",
       "firstSeen": "2026-12-26T01:40:31.828Z",
@@ -65792,7 +65792,8 @@
       "lastSurfacedAt": "2026-12-26T01:40:31.828Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-26T02:15:47.088Z"
     }
   }
 }
