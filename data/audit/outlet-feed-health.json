@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:53:10.467Z",
+  "generatedAt": "2026-12-26T16:01:38.250Z",
   "staleDays": 45,
   "aliveDays": 30,
   "stale": [],
@@ -1473,6 +1473,19 @@
       "stale": false,
       "failStreak": 0,
       "checkedAt": "2026-12-26T12:21:12.510Z"
+    },
+    "broadwayworld": {
+      "strategy": "rss",
+      "url": "https://news.google.com/rss/search?q=site:broadwayworld.com/westend+intitle:Review+when:10d&hl=en-GB&gl=GB&ceid=GB:en",
+      "newestAny": "2026-12-24",
+      "oldestAny": "2026-12-17",
+      "newestFiltered": "2026-12-23",
+      "directBlocked": false,
+      "filteredCount": 10,
+      "latestReviewDate": "2026-12-20",
+      "stale": false,
+      "failStreak": 0,
+      "checkedAt": "2026-12-26T16:01:38.250Z"
     }
   }
 }
