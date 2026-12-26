@@ -210,24 +210,9 @@
     "queuedAt": "2026-12-26T13:55:55.939Z"
   },
   {
-    "conditionKey": "live-data-test:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names",
-    "title": "Live-data test failing: live reviews.json carries at most 3100 Unknown/missing critic names (tests/unit/unknown-critic-backlog-live-data.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"live reviews.json carries at most 3100 Unknown/missing critic names\" in tests/unit/unknown-critic-backlog-live-data.test.mjs is red against the live corpus.\n\n3112 reviews have no critic name (ceiling 3100); fix the source parser, do not raise the ceiling",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names",
-    "fields": [],
-    "queuedAt": "2026-12-26T14:11:24.998Z"
-  },
-  {
     "conditionKey": "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e",
     "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
-    "description": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9995-offline-commercial-fixtures. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51955816074",
+    "description": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9620. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51956786038",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -246,15 +231,15 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51955816074"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51956786038"
       }
     ],
-    "queuedAt": "2026-12-26T14:11:20.322Z"
+    "queuedAt": "2026-12-26T14:15:14.994Z"
   },
   {
     "conditionKey": "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling",
     "title": "Test red on main: Unknown-critic backlog ceiling",
-    "description": "tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9995-offline-commercial-fixtures. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51955816074",
+    "description": "tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9620. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51956786038",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -273,9 +258,24 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51955816074"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51956786038"
       }
     ],
-    "queuedAt": "2026-12-26T14:11:20.350Z"
+    "queuedAt": "2026-12-26T14:15:15.037Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names",
+    "title": "Live-data test failing: live reviews.json carries at most 3100 Unknown/missing critic names (tests/unit/unknown-critic-backlog-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"live reviews.json carries at most 3100 Unknown/missing critic names\" in tests/unit/unknown-critic-backlog-live-data.test.mjs is red against the live corpus.\n\n3112 reviews have no critic name (ceiling 3100); fix the source parser, do not raise the ceiling",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names",
+    "fields": [],
+    "queuedAt": "2026-12-26T14:11:24.998Z"
   }
 ]
