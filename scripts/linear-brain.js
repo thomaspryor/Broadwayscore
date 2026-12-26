@@ -78,8 +78,9 @@ Usage:
           Work needing the owner's own hands (a browser login to renew a
           cookie) still goes to the owner, not a card.
           A session card with no safe VERIFY (and no real-block park or
-          owner-judgment marker) prints VERIFY-ADVISORY; --no-verify
-          "<reason>" files it with the reason on the card.
+          owner-judgment marker) is refused, and nothing is filed (a --self or
+          --child card only warns); --no-verify "<reason>" files it with the
+          reason on the card.
           --not-before <time> (BRO-7880, with --dispatch only): "check this
           again later" with no owner tap. Writes a NOT-BEFORE line; every board
           picker (cloud worker, Codex runner, Mac drain, linear-next) leaves the

@@ -198,6 +198,7 @@ function effectiveCreatePriority({ priority, mode, title }) {
 // LINEAR_CREATE_VERIFY_ENFORCE=0 goes back to warning.
 const VERIFY_GATE_ENFORCE = process.env.LINEAR_CREATE_VERIFY_ENFORCE !== '0';
 const MISSING_VERIFY_MESSAGE = 'add a VERIFY: <safe command> or mark it as an owner/access card';
+// `claimed: true` (linear-session.js claim) files in dispatch mode but the session starts it at once.
 const VERIFY_HOW_TO = 'No worker takes a card whose check it may not run (node -e, gh, cd, pipes and grep are refused). Write the condition as a test the work will add, on two lines: "CREATES: tests/unit/<name>.test.mjs" and "VERIFY: node --test tests/unit/<name>.test.mjs"';
 
 /** PURE. Refuse this filing for its missing check? Only a card handed to a worker. */
@@ -287,7 +288,7 @@ function vacuousVerifyReason(body, existsFn = defaultExistsOnOriginMain) {
     + 'check-workflow-run-status.js for a workflow, check-remote-branch-absent.js for a branch';
 }
 
-async function createLinearIssue({ title, description, dispatch, park, self, priority, projectId, model, client, reuseTwin = false, source, dedupeOptOut, newAnyway, noVerify, macOnly, child, coversRow, notBefore, verifyAlreadyPasses, runPrepass, conditionKey }) {
+async function createLinearIssue({ title, description, dispatch, park, self, priority, projectId, model, client, reuseTwin = false, source, dedupeOptOut, newAnyway, noVerify, macOnly, child, coversRow, notBefore, verifyAlreadyPasses, runPrepass, conditionKey, claimed }) {
   if (dedupeOptOut !== undefined && !Object.prototype.hasOwnProperty.call(cardDedupe.DEDUPE_OPT_OUTS, dedupeOptOut)) {
     throw new Error(`createLinearIssue: dedupeOptOut "${dedupeOptOut}" is not in card-dedupe.js DEDUPE_OPT_OUTS; add it there with its reason, or drop it`);
   }
@@ -572,7 +573,7 @@ async function createLinearIssue({ title, description, dispatch, park, self, pri
   } catch (e) {
     console.warn(`[linear-issue-create] VERIFY check failed open: ${e.message}`);
   }
-  if (refusesMissingVerify({ missing: missingVerify, mode: selfFiled ? 'self' : mode })) {
+  if (refusesMissingVerify({ missing: missingVerify, mode: selfFiled || claimed ? 'self' : mode })) {
     const err = new Error(`Card refused: ${missingVerify}. ${VERIFY_HOW_TO}. Or pass --no-verify "<reason>". Nothing was filed.`);
     err.missingVerify = true;
     throw err;
