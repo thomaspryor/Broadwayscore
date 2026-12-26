@@ -10,6 +10,7 @@ import { featureFlags } from '@/config/feature-flags';
 import Breadcrumb from '@/components/Breadcrumb';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 import { jsonLdHtml } from '@/lib/json-ld';
+import { affiliateLink, affiliateRel } from '@/lib/affiliate-utils';
 
 const currentYear = new Date().getFullYear();
 
@@ -597,6 +598,9 @@ export default function CheapBroadwayTicketsGuide() {
           <div className="space-y-4">
             {openShowsWithDiscounts.map((show) => {
               const lr = show.lotteryRush!;
+              const affiliateResult = lr.lottery?.url
+                ? affiliateLink(lr.lottery.url, lr.lottery.platform, 'guide')
+                : null;
               return (
                 <div key={show.id} className="card p-4 sm:p-5">
                   <div className="flex items-start gap-3 sm:gap-4">
@@ -657,8 +661,20 @@ export default function CheapBroadwayTicketsGuide() {
                     {lr.lottery && (
                       <p className="mb-1">
                         <strong className="text-gray-300">Lottery:</strong> {lr.lottery.platform} • {lr.lottery.time}
-                        {lr.lottery.url && (
-                          <> • <a href={lr.lottery.url} target="_blank" rel="noopener noreferrer" className="text-brand hover:text-brand-hover">Enter lottery →</a></>
+                        {affiliateResult && (
+                          <> • <a
+                            href={affiliateResult.url}
+                            target="_blank"
+                            rel={affiliateRel(affiliateResult.isAffiliate)}
+                            data-affiliate-platform={affiliateResult.marker}
+                            data-affiliate-page={affiliateResult.marker && 'guide'}
+                            data-ticket-click={JSON.stringify({
+                              showId: show.id, showName: show.title, showStatus: show.status,
+                              platform: lr.lottery.platform, pageType: 'guide',
+                              isAffiliate: affiliateResult.isAffiliate, placement: 'lottery',
+                            })}
+                            className="text-brand hover:text-brand-hover"
+                          >Enter lottery →</a></>
                         )}
                       </p>
                     )}
