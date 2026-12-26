@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { ScoreBadge } from '@/components/show-cards';
 import { ensureHttps } from '@/lib/url-utils';
-import { buildAffiliateUrl, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
+import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 import { formatTicketPrice } from '@/lib/formatting';
 
 type SortDirection = 'asc' | 'desc';
@@ -251,12 +251,13 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                       const rawUrl = ensureHttps(lottery?.url || special?.url);
                       if (!platform) return <span className="text-fg-muted">–</span>;
                       if (rawUrl) {
-                        const { url, isAffiliate } = buildAffiliateUrl(rawUrl, platform || '', 'lottery');
+                        const { url, isAffiliate, marker } = affiliateLink(rawUrl, platform || '', 'lottery');
                         return (
                           <a
                             href={url}
                             target="_blank"
                             rel={affiliateRel(isAffiliate)}
+                            data-affiliate-platform={marker}
                             className="inline-flex items-center text-purple-400 hover:text-purple-300 font-medium transition-colors"
                             onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: platform || '', pageType: 'lottery', showStatus: item.show.status, isAffiliate }); }}
                           >
@@ -308,12 +309,13 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                                 <p className="text-gray-400 text-xs leading-relaxed">{lottery.instructions}</p>
                               )}
                               {lottery.url && (() => {
-                                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(lottery.url)!, lottery.platform || '', 'lottery');
+                                const { url, isAffiliate, marker } = affiliateLink(ensureHttps(lottery.url)!, lottery.platform || '', 'lottery');
                                 return (
                                   <a
                                     href={url}
                                     target="_blank"
                                     rel={affiliateRel(isAffiliate)}
+                                    data-affiliate-platform={marker}
                                     className="inline-flex items-center gap-1.5 text-purple-400 hover:text-purple-300 font-medium text-xs mt-2 transition-colors"
                                     onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: lottery.platform || '', pageType: 'lottery', showStatus: item.show.status, isAffiliate }); }}
                                   >
@@ -334,12 +336,13 @@ export function LotteryTable({ data, market = 'broadway' }: LotteryTableProps) {
                                 <p className="text-gray-400 text-xs leading-relaxed">{special.instructions}</p>
                               )}
                               {special.url && (() => {
-                                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(special.url)!, special.platform || '', 'lottery');
+                                const { url, isAffiliate, marker } = affiliateLink(ensureHttps(special.url)!, special.platform || '', 'lottery');
                                 return (
                                   <a
                                     href={url}
                                     target="_blank"
                                     rel={affiliateRel(isAffiliate)}
+                                    data-affiliate-platform={marker}
                                     className="inline-flex items-center gap-1.5 text-purple-400 hover:text-purple-300 font-medium text-xs mt-2 transition-colors"
                                     onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: special.platform || '', pageType: 'lottery', showStatus: item.show.status, isAffiliate }); }}
                                   >
@@ -758,8 +761,8 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                         const rawUrl = ensureHttps(rush.url) || (rush.platform ? undefined : ensureHttps(item.show.officialUrl));
                         const label = rush.platform || 'Box Office';
                         if (rawUrl) {
-                          const affiliateResult = rush.url ? buildAffiliateUrl(rawUrl, rush.platform || '', 'rush') : { url: rawUrl, isAffiliate: false };
-                          return <a href={affiliateResult.url} target="_blank" rel={affiliateRel(affiliateResult.isAffiliate)} className="inline-flex items-center text-emerald-400 hover:text-emerald-300 font-medium transition-colors" onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: rush.platform || '', pageType: 'rush', showStatus: item.show.status, isAffiliate: affiliateResult.isAffiliate }); }}>{label}<ExternalLinkIcon /></a>;
+                          const affiliateResult = rush.url ? affiliateLink(rawUrl, rush.platform || '', 'rush') : { url: rawUrl, isAffiliate: false, marker: undefined };
+                          return <a href={affiliateResult.url} target="_blank" rel={affiliateRel(affiliateResult.isAffiliate)} data-affiliate-platform={affiliateResult.marker} className="inline-flex items-center text-emerald-400 hover:text-emerald-300 font-medium transition-colors" onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: rush.platform || '', pageType: 'rush', showStatus: item.show.status, isAffiliate: affiliateResult.isAffiliate }); }}>{label}<ExternalLinkIcon /></a>;
                         }
                         return <span className="text-emerald-400">{label}</span>;
                       })()}
@@ -768,8 +771,8 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                         const label = digital.platform || 'Digital';
                         const prefix = rush ? ' + ' : '';
                         if (rawUrl) {
-                          const { url, isAffiliate } = buildAffiliateUrl(rawUrl, digital.platform || '', 'rush');
-                          return <>{prefix && <span className="text-fg-muted">{prefix}</span>}<a href={url} target="_blank" rel={affiliateRel(isAffiliate)} className="inline-flex items-center text-blue-400 hover:text-blue-300 font-medium transition-colors" onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: digital.platform || '', pageType: 'rush', showStatus: item.show.status, isAffiliate }); }}>{label}<ExternalLinkIcon /></a></>;
+                          const { url, isAffiliate, marker } = affiliateLink(rawUrl, digital.platform || '', 'rush');
+                          return <>{prefix && <span className="text-fg-muted">{prefix}</span>}<a href={url} target="_blank" rel={affiliateRel(isAffiliate)} data-affiliate-platform={marker} className="inline-flex items-center text-blue-400 hover:text-blue-300 font-medium transition-colors" onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: digital.platform || '', pageType: 'rush', showStatus: item.show.status, isAffiliate }); }}>{label}<ExternalLinkIcon /></a></>;
                         }
                         return <span className="text-blue-400">{prefix}{label}</span>;
                       })()}
@@ -822,12 +825,13 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                               {(() => {
                                 const rawUrl = ensureHttps(rush.url) || (rush.platform ? undefined : ensureHttps(item.show.officialUrl));
                                 if (rawUrl) {
-                                  const affiliateResult = rush.url ? buildAffiliateUrl(rawUrl, rush.platform || '', 'rush') : { url: rawUrl, isAffiliate: false };
+                                  const affiliateResult = rush.url ? affiliateLink(rawUrl, rush.platform || '', 'rush') : { url: rawUrl, isAffiliate: false, marker: undefined };
                                   return (
                                     <a
                                       href={affiliateResult.url}
                                       target="_blank"
                                       rel={affiliateRel(affiliateResult.isAffiliate)}
+                                      data-affiliate-platform={affiliateResult.marker}
                                       className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-medium text-xs mt-2 transition-colors"
                                       onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: rush.platform || '', pageType: 'rush', showStatus: item.show.status, isAffiliate: affiliateResult.isAffiliate }); }}
                                     >
@@ -859,12 +863,13 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                                 <p className="text-gray-400 text-xs leading-relaxed">{digital.instructions}</p>
                               )}
                               {digital.url && (() => {
-                                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(digital.url)!, digital.platform || '', 'rush');
+                                const { url, isAffiliate, marker } = affiliateLink(ensureHttps(digital.url)!, digital.platform || '', 'rush');
                                 return (
                                   <a
                                     href={url}
                                     target="_blank"
                                     rel={affiliateRel(isAffiliate)}
+                                    data-affiliate-platform={marker}
                                     className="inline-flex items-center gap-1.5 text-blue-400 hover:text-blue-300 font-medium text-xs mt-2 transition-colors"
                                     onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: digital.platform || '', pageType: 'rush', showStatus: item.show.status, isAffiliate }); }}
                                   >
@@ -894,12 +899,13 @@ export function RushTable({ data, market = 'broadway' }: RushTableProps) {
                                 <p className="text-gray-400 text-xs leading-relaxed">{student.instructions}</p>
                               )}
                               {student.url && (() => {
-                                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(student.url)!, student.platform || '', 'rush');
+                                const { url, isAffiliate, marker } = affiliateLink(ensureHttps(student.url)!, student.platform || '', 'rush');
                                 return (
                                   <a
                                     href={url}
                                     target="_blank"
                                     rel={affiliateRel(isAffiliate)}
+                                    data-affiliate-platform={marker}
                                     className="inline-flex items-center gap-1.5 text-pink-400 hover:text-pink-300 font-medium text-xs mt-2 transition-colors"
                                     onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: item.show.id, showName: item.show.title, platform: student.platform || '', pageType: 'rush', showStatus: item.show.status, isAffiliate }); }}
                                   >
