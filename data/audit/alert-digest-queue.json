@@ -209,21 +209,6 @@
     "queuedAt": "2026-12-25T16:26:26.817Z"
   },
   {
-    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
-    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 11 closed shows without scored reviews (max 5): beautiful-thing-off-west-end-2023, its-headed-straight-towards-us-off-west-end-2023, operation-epsilon-off-west-end-2023, octopolis-off-west-end-2023, flowers-for-mrs-harris-off-west-end-2023, gentlemen-off-west-end-2023, the-ocean-at-the-end-of-the-lane-west-end-2023, portia-coughlan-off-west-end-2023, lizzie-off-west-end-2023, to-have-and-to-hold-off-west-end-2023, elf-the-musical-west-end-2023",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
-    "fields": [],
-    "queuedAt": "2026-12-25T18:22:42.574Z"
-  },
-  {
     "conditionKey": "land:land/bro-9615-jacob-marley",
     "title": "Landing blocked: toplevel-regression red on land/bro-9615-jacob-marley",
     "description": "land.yml did not land land/bro-9615-jacob-marley: the toplevel-regression gate went red at 8fe52ac7f5. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51824614438",
@@ -825,6 +810,21 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-26T05:20:52.177Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 6 closed shows without scored reviews (max 5): silence-off-west-end-2022, from-here-to-eternity-off-west-end-2022, blackout-songs-off-west-end-2022, dinner-with-groucho-off-west-end-2022, sons-of-the-prophet-off-west-end-2022, watch-on-the-rhine-off-west-end-2022",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "fields": [],
+    "queuedAt": "2026-12-26T05:37:55.192Z"
   },
   {
     "conditionKey": "land:land/bro-8237-wait-for-land",

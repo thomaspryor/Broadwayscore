@@ -22894,7 +22894,7 @@
       "resolvedAt": "2026-10-20T22:22:57.440Z"
     },
     "live-data-test:tests/unit/review-pullquotes-live-data.test.mjs::no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no review missing a pullQuote has a recoverable excerpt sitting unused in review-texts (tests/unit/review-pullquotes-live-data.test.mjs)",
       "firstSeen": "2026-10-20T21:59:17.665Z",
@@ -22907,7 +22907,9 @@
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
-      "sweptTracker": "BRO-7012"
+      "sweptTracker": "BRO-7012",
+      "resolvedAt": "2026-12-26T05:37:55.318Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-5776-commercial-coverage": {
       "status": "resolved",
@@ -26409,13 +26411,13 @@
       "firstSeen": "2026-10-24T13:07:31.042Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.197Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:14.918Z",
+      "lastSeen": "2026-12-26T05:37:54.781Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.192Z",
       "lastSurfacedAt": "2026-12-25T01:58:51.197Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9676",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -27767,13 +27769,13 @@
       "firstSeen": "2026-10-26T02:13:50.863Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:15.319Z",
+      "lastSeen": "2026-12-26T05:37:55.263Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.477Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.477Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29675,13 +29677,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:15.344Z",
+      "lastSeen": "2026-12-26T05:37:55.288Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.502Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.502Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -47200,13 +47202,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:14.970Z",
+      "lastSeen": "2026-12-26T05:37:54.825Z",
       "lastNotifiedAt": "2026-12-25T12:17:22.931Z",
       "lastSurfacedAt": "2026-12-25T12:17:22.931Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -53103,13 +53105,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:15.294Z",
+      "lastSeen": "2026-12-26T05:37:55.240Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.456Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.456Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -53289,20 +53291,18 @@
       "resolvedAt": "2026-11-29T12:49:33.003Z"
     },
     "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
       "firstSeen": "2026-11-29T14:27:26.219Z",
-      "incidentOpenedAt": "2026-12-25T18:22:42.574Z",
+      "incidentOpenedAt": "2026-12-26T05:37:55.191Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-25T18:22:42.574Z",
-      "lastNotifiedAt": "2026-12-25T18:22:42.574Z",
-      "lastSurfacedAt": "2026-12-25T18:22:42.574Z",
-      "notifyCount": 3,
+      "lastSeen": "2026-12-26T05:37:55.191Z",
+      "lastNotifiedAt": "2026-12-26T05:37:55.191Z",
+      "lastSurfacedAt": "2026-12-26T05:37:55.191Z",
+      "notifyCount": 4,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-25T19:07:21.294Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-8498-dead-end": {
       "status": "resolved",
@@ -55826,13 +55826,13 @@
       "firstSeen": "2026-12-05T13:42:28.694Z",
       "incidentOpenedAt": "2026-12-26T02:17:11.115Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:14.852Z",
+      "lastSeen": "2026-12-26T05:37:54.723Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.115Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.115Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "limbo-refetch-stuck": {
       "status": "open",
@@ -56335,13 +56335,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-24T16:25:16.694Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:14.944Z",
+      "lastSeen": "2026-12-26T05:37:54.802Z",
       "lastNotifiedAt": "2026-12-25T16:26:26.548Z",
       "lastSurfacedAt": "2026-12-25T16:26:26.548Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 16
+      "silentRefires": 17
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -64895,13 +64895,13 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:15.265Z",
+      "lastSeen": "2026-12-26T05:37:55.214Z",
       "lastNotifiedAt": "2026-12-25T20:08:10.824Z",
       "lastSurfacedAt": "2026-12-25T20:08:10.824Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9924",
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
@@ -65629,13 +65629,13 @@
       "firstSeen": "2026-12-25T14:31:57.717Z",
       "incidentOpenedAt": "2026-12-25T14:31:57.717Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:14.885Z",
+      "lastSeen": "2026-12-26T05:37:54.751Z",
       "lastNotifiedAt": "2026-12-25T14:31:57.717Z",
       "lastSurfacedAt": "2026-12-25T14:31:57.717Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 18
     },
     "cron-health-chronic:Check Cutoff Freshness": {
       "status": "open",
@@ -65699,13 +65699,13 @@
       "firstSeen": "2026-12-25T19:07:21.148Z",
       "incidentOpenedAt": "2026-12-25T19:07:21.148Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T04:35:15.211Z",
+      "lastSeen": "2026-12-26T05:37:55.169Z",
       "lastNotifiedAt": "2026-12-25T19:07:21.148Z",
       "lastSurfacedAt": "2026-12-25T19:07:21.148Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "live-data-test:scripts/lib/same-title-sibling-guard.live.test.mjs::real files: no review that is still live on the Lyric show is flagged": {
       "status": "resolved",
