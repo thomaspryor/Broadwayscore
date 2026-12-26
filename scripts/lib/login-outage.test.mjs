@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -116,4 +117,52 @@ test('runJob stamps the worker that hit the login error', async (t) => {
       assert.ok(lo.isLoginFailure(failed));
     });
   } finally { if (prev === undefined) delete process.env.CLAUDE_BIN; else process.env.CLAUDE_BIN = prev; }
+});
+
+// The held claim is what parked the four cards: the next dispatch refused
+// ("another dispatch attempt claimed it very recently") and never launched.
+function linearNext(result) {
+  const script = `
+    const { main } = require('./scripts/linear-next.js');
+    const issue = {
+      id: 'uuid-9398', identifier: 'BRO-9398', title: 'Login outage fixture',
+      description: '## Acceptance criteria\\n\`node --test scripts/lib/login-outage.test.mjs\`',
+      url: 'https://linear.app/x/issue/BRO-9398/x', priority: 1,
+      state: { id: 't', name: 'Todo', type: 'unstarted' },
+      labels: { nodes: [{ name: 'mac-only' }] }, comments: { nodes: [] },
+    };
+    main(['--id', issue.identifier, '--no-detach', '--mac-headless'], {
+      getIssue: async () => issue,
+      launchCmux: () => { throw new Error('no tab expected'); },
+      runJobFn: async () => (${JSON.stringify(result)}),
+      cmuxAvailable: () => true, listWorkspaces: () => [], isDoneTitle: () => false,
+      claudeAliveIn: () => false, terminalSurfaceAliveIn: () => false,
+      readLedgerEntries: () => [], appendLedgerEntry: () => {},
+      listOpenIssuesWithDescriptions: async () => [], loadNotionMirrorTasks: () => [],
+      acquireDispatchClaim: () => ({ ok: true, nonce: 'n' }), releaseDispatchClaim: () => console.error('CLAIM_RELEASED'),
+      listWorkBranchStatuses: () => [],
+      linear: { createComment: async () => { console.error('CARD_COMMENT'); }, getTeam: async () => ({ states: [] }), getIssue: async () => issue, updateIssue: async () => {}, TEAM_KEY: 'BRO' },
+    });
+  `;
+  const env = { ...process.env };
+  delete env.CLAUDE_CODE_REMOTE;
+  delete env.LINEAR_NEXT_DISABLED;
+  return spawnSync(process.execPath, ['-e', script], { cwd: path.resolve(import.meta.dirname, '../..'), encoding: 'utf8', timeout: 30000, env });
+}
+
+for (const [name, result] of [
+  ['refused before spawn', { ok: false, jobId: 'j', stage: 'auth-rejected' }],
+  ['died at login', { ok: false, jobId: 'j', stage: 'implementer-error', failureClass: 'auth' }],
+]) {
+  test(`linear-next releases the card when the worker ${name}`, () => {
+    const { status, stderr } = linearNext(result);
+    assert.match(stderr, /CLAIM_RELEASED/, stderr);
+    assert.doesNotMatch(stderr, /CARD_COMMENT/);
+    assert.equal(status, 1);
+  });
+}
+
+test('linear-next still holds the claim when a worker really failed', () => {
+  const { stderr } = linearNext({ ok: false, jobId: 'j', stage: 'implementer-error', failureClass: null });
+  assert.doesNotMatch(stderr, /CLAIM_RELEASED|did not run/, stderr);
 });
