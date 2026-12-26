@@ -64,6 +64,18 @@ test('terminalA: each verdict needs its own stored evidence; a row with show evi
   assert.equal(h.terminalA(abandoned({ criticName: 'Unknown' }), SHOW, { now: NOW, published: [{ ...pub[0], url: 'http://www.smallblog.example/2026/10/a-post?utm=x' }] }).verdict, 'outlet-counted', 'same URL');
 });
 
+test('outlet-counted: a photo page, or an address missing .html, of a published review is that review; a section index is not', () => {
+  const art = 'https://smallblog.example/a-fixture-show-is-a-slow-burn/';
+  const v = (url, published) => h.terminalA(abandoned({ criticName: 'Unknown', url }), SHOW, { now: NOW, published: [{ outletId: 'smallblog', criticName: 'Pat Critic', url: published }] });
+  assert.equal(v(`${art}cast-photo/`, art)?.verdict, 'outlet-counted', 'photo page under the article');
+  assert.equal(v('https://smallblog.example/article/review-fixture-show', 'https://smallblog.example/article/review-fixture-show.html')?.verdict, 'outlet-counted', 'same address without .html');
+  assert.equal(v('https://smallblog.example/reviews/another-post/', 'https://smallblog.example/reviews/'), null, 'a section index never claims its articles');
+  assert.equal(v(art, `${art}cast-photo/`), null, 'the article is not covered by its photo page');
+  assert.equal(v(`${art.slice(0, -1)}-again/`, art), null, 'a longer slug is another article');
+  assert.equal(v(`${art}a/b/`, art), null, 'one step only');
+  assert.equal(h.sameArticle('', ''), false);
+});
+
 test('sweep: A rows get their verdict from their own record (url-dead, unverified, outlet-counted, retry-scheduled); the rest stay open', () => {
   const fresh = { textRetryAttemptedAt: '2026-10-15T00:00:00Z' };
   const files = {

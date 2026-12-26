@@ -1418,6 +1418,33 @@
       "card": "BRO-5825",
       "date": "2026-12-21",
       "recheckAfter": "2027-01-04"
+    },
+    {
+      "class": "A",
+      "file": "hadestown-2019/nyt-theater--unknown.json",
+      "verdict": "url-non-review",
+      "reason": "page re-read 2026-12-26: a list of filmed stage shows on screen in 2026, one mention of Hadestown; not a review of this production",
+      "card": "BRO-5825",
+      "date": "2026-12-26",
+      "recheckAfter": "2027-01-20"
+    },
+    {
+      "class": "A",
+      "file": "cinderella-west-end-2026/times-uk--allan-radcliffe.json",
+      "verdict": "url-content-mismatch",
+      "reason": "review of Scottish Ballet's Cinders! (Christopher Hampson, Scottish tour), dated 2026-12-13, before the London Palladium Cinderella opened on 2026-12-17",
+      "card": "BRO-5825",
+      "date": "2026-12-26",
+      "recheckAfter": "2027-01-20"
+    },
+    {
+      "class": "A",
+      "file": "tituba-regional-2026/talkinbroadway--unknown.json",
+      "verdict": "url-non-review",
+      "reason": "stored URL is a Talkin' Broadway All That Chat forum post, not a review page; no review page from this outlet is known for the show",
+      "card": "BRO-5825",
+      "date": "2026-12-26",
+      "recheckAfter": "2027-01-20"
     }
   ]
 }
