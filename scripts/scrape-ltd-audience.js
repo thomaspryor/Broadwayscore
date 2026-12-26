@@ -38,9 +38,7 @@ const { batchDiscoverSlugs } = require('./lib/serp-slug-discovery');
 const { fetchAudiencePage, fetchWithBrightDataViaFetchPage: fetchWithBrightData, brightDataWasCapped } = require('./lib/audience-page-fetch');
 const { loadAudienceBuzz, saveAudienceBuzz } = require('./lib/audience-buzz-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
-// Shared JSON-LD reader — handles schema.org @graph, which a hand-rolled
-// `Array.isArray(x) ? x : [x]` silently misses (scripts/lib/jsonld.js).
-const { parseJsonLd, hasJsonLdType } = require('./lib/jsonld');
+const { readLtdListing } = require('./lib/ltd-rating');
 
 const BRIGHTDATA_TOKEN = process.env.BRIGHTDATA_TOKEN;
 
@@ -159,42 +157,6 @@ function buildLtdUrls(title) {
   return urls;
 }
 
-// --- Data extraction ---
-
-/**
- * Extract aggregate rating from JSON-LD Product schema.
- * LTD embeds schema.org Product with aggregateRating in <script type="application/ld+json">
- */
-function extractReviewData(html) {
-  // Find all JSON-LD blocks
-  const jsonLdRegex = /<script\s+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi;
-  let match;
-
-  while ((match = jsonLdRegex.exec(html)) !== null) {
-    try {
-      const items = parseJsonLd(match[1]);
-      for (const data of items) {
-        if (hasJsonLdType(data, 'Product') && data.aggregateRating) {
-          const agg = data.aggregateRating;
-          if (typeof agg.ratingValue === 'number' && typeof agg.reviewCount === 'number') {
-            return {
-              showName: data.name || null,
-              ratingValue: agg.ratingValue,
-              reviewCount: agg.reviewCount,
-              bestRating: agg.bestRating || 5,
-              worstRating: agg.worstRating || 1,
-            };
-          }
-        }
-      }
-    } catch {
-      // Not valid JSON, skip
-    }
-  }
-
-  return null;
-}
-
 function fetchLtdPage(url) {
   return fetchAudiencePage(url, {
     budget: timeBudget, httpsGet, fetchWithBrightData, brightDataEnabled: !!BRIGHTDATA_TOKEN,
@@ -291,31 +253,14 @@ async function main() {
       continue;
     }
 
-    // Extract review data from JSON-LD
-    const data = extractReviewData(html);
+    const { data, reason } = readLtdListing(html, show);
     if (!data) {
-      console.log(`  ⚠️  No aggregateRating found in JSON-LD`);
-      stats.errors++;
-      missedShows.push({ id: show.id, title, reason: 'no-rating' });
+      console.log(`  ⚠️  Skipping LTD listing: ${reason}`);
+      if (reason === 'no-rating') stats.errors++;
+      else stats.skipped++;
+      missedShows.push({ id: show.id, title, reason });
       if (i < toProcess.length - 1) await sleep(RATE_LIMIT_MS);
       continue;
-    }
-
-    // Validate: page title should match our show title
-    if (data.showName) {
-      const norm = s => s
-        .replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&[a-z]+;/g, '')
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9\s]/g, '').trim();
-      const pageNorm = norm(data.showName.split(':')[0].split('(')[0]);
-      const ourNorm = norm(title.split(':')[0].split('(')[0]);
-      if (!pageNorm.includes(ourNorm) && !ourNorm.includes(pageNorm)) {
-        console.log(`  ⚠️  Title mismatch! Page: "${data.showName}" vs Ours: "${title}" — SKIPPING`);
-        stats.skipped++;
-        missedShows.push({ id: show.id, title, reason: 'title-mismatch' });
-        if (i < toProcess.length - 1) await sleep(RATE_LIMIT_MS);
-        continue;
-      }
     }
 
     // Convert to 0-100 scale (handle non-standard bestRating if needed)
@@ -394,7 +339,7 @@ async function main() {
   console.log(`  Processed: ${stats.processed}`);
   console.log(`  Found:     ${stats.found}`);
   console.log(`  Not found: ${stats.notFound}`);
-  console.log(`  Skipped:   ${stats.skipped} (title mismatch)`);
+  console.log(`  Skipped:   ${stats.skipped} (listing identity)`);
   console.log(`  Errors:    ${stats.errors}`);
   if (stats.budgetExit) {
     console.log(`  ⏱ Unprocessed (time budget): ${stats.unprocessedShows}`);
