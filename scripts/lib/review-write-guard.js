@@ -1041,6 +1041,9 @@ const _wrongArticleCleared = (d) =>
 // fix-cross-outlet-attributions-fulltext.js:332, fix-playbill-bleed-attributions.js:129).
 const CLEAR_RETRACTION_FRESH_DAYS = 7;
 
+const _companionRetracted = (d, field) => d.wrongProduction === true && d[field] == null
+  && ((d._previousWrongProductionClear || {}).companions || []).includes(field);
+
 const _clearBreadcrumbRetracted = (field) => (d) => {
   if (_isEmptyValue(d.clearBreadcrumbRetracted)) return false;
   const fields = d.clearBreadcrumbRetractedFields;
@@ -1274,8 +1277,10 @@ const CLEAR_BREADCRUMBS = {
   // Without this entry merge mode resurrects it and refuses the fix plan.
   wrongProductionClearedNote: _clearBreadcrumbRetracted('wrongProductionClearedNote'),
   // BRO-9994: the same retraction drops the sitemap backfill's companions.
-  humanReviewedWrongProduction: _clearBreadcrumbRetracted('humanReviewedWrongProduction'),
-  allowEarlyDate: _clearBreadcrumbRetracted('allowEarlyDate'),
+  // The second test has no 7-day expiry: a companion restored alone mutes the flag and no rebuild
+  // step would notice, so the retraction stands for as long as the flag does.
+  humanReviewedWrongProduction: (d) => _clearBreadcrumbRetracted('humanReviewedWrongProduction')(d) || _companionRetracted(d, 'humanReviewedWrongProduction'),
+  allowEarlyDate: (d) => _clearBreadcrumbRetracted('allowEarlyDate')(d) || _companionRetracted(d, 'allowEarlyDate'),
   // BRO-4599: retractScriptWrongShowClear deletes these; without entries the guard restores them.
   wrongShowOverride: _clearBreadcrumbRetracted('wrongShowOverride'),
   wrongShowOverrideReason: _clearBreadcrumbRetracted('wrongShowOverrideReason'),

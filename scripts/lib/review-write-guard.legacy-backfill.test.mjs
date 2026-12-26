@@ -60,6 +60,8 @@ for (const [name, record] of Object.entries({
   'a hand-written note (the-history-boys-2006)': { ...legacy(), wrongProductionClearedNote: 'BRO-8673: audit flag wrong (review inside this production window)' },
   'a later manual ingest': { ...legacy(), ...require('./manual-review-fields.js').buildManualReviewFields({}) },
   'an approved clear plan': { ...legacy(), approvedFixes: [{ fixId: 'x', field: 'wrongProductionManualClear', newValue: true, at: '2026-12-01' }] },
+  'a named reviewer': { ...legacy(), manualReviewedBy: 'owner' },
+  'an approved early publication': { ...legacy(), humanReviewedEarlyPublish: true },
   'a human score': { ...legacy(), humanReviewScore: 80 },
   'a sweep note plus a manual ingest': { wrongProductionManualClear: true, wrongProductionOverride: true, wrongProductionClearedNote: SWEEP_NOTE },
 })) {
@@ -89,6 +91,23 @@ test('the guarded write and the push restore both keep the retraction', () => {
       for (const f of ['wrongProductionManualClear', 'humanReviewedWrongProduction', 'allowEarlyDate']) assert.ok(rec[f] == null, f);
     }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the retraction outlives the 7-day breadcrumb', () => {
+  const aged = { ...flagged(legacy()), clearBreadcrumbRetractedAt: '2020-01-01' };
+  for (const f of ['humanReviewedWrongProduction', 'allowEarlyDate']) {
+    assert.equal(guard.isIntentionalClear(f, aged, legacy()), true, f);
+    assert.equal(guard.isIntentionalClear(f, { ...aged, wrongProduction: false }, legacy()), false, `${f} once the flag is gone`);
+  }
+});
+
+test('a stale copy that won a rebase is healed by the rebuild: approved flag + script clear', () => {
+  const { humanFlagOutranksScriptClear } = require('./run-contamination.js');
+  const stale = { ...legacy(), wrongProduction: true, approvedFixes: [{ fixId: 'x', field: 'wrongProduction', newValue: true, at: '2026-12-26T00:00:00Z' }] };
+  assert.equal(humanFlagOutranksScriptClear(stale), true);
+  guard.retractScriptWrongProductionClear(stale);
+  assert.equal(isEffectivelyWrongProductionOrShow(stale).effectivelyWrongProduction, true);
+  assert.equal(shouldSkipWrongProductionAudit(stale), false);
 });
 
 test('losing the companions without a retraction is still treated as data loss', () => {

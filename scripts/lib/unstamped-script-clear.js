@@ -30,7 +30,8 @@ function hasPersonClearSignal(d) {
   if (!d) return false;
   if (d.wrongProductionOverride === true || d.allowCrossMarket === true
     || d.nonReviewManualClear === true || d.humanReviewedWrongProduction === true
-    || d.humanReviewScore != null) return true;
+    || d.humanReviewScore != null || d.manualReviewedBy || d.manuallyVerified === true
+    || d.humanReviewedEarlyPublish === true) return true;
   if (typeof d.wrongProductionClearedNote === 'string' && d.wrongProductionClearedNote.trim() && !isSweepNote(d)) return true;
   return (Array.isArray(d.approvedFixes) ? d.approvedFixes : []).some((f) => f
     && ((f.field === 'wrongProductionManualClear' && f.newValue === true)

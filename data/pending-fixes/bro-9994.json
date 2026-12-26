@@ -1,0 +1,72 @@
+{
+  "issueNumber": "bro-9994",
+  "planId": "0ea06a7b-8ed4-4ee6-935d-371e5afa5f80",
+  "status": "pending",
+  "createdAt": "2026-12-26T14:00:02.066Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Three Komisar Scoop reviews are of earlier runs, not the Broadway run they count on (BRO-9994)",
+    "steps": [
+      "Review of the 2015 Jim Parsons run (published 2015-07-22), not the 2016 Booth run. The clear on file was made by a script, not a person (BRO-9994).",
+      "Reason for the flag",
+      "Review of the Public Theater run (page: opened April 6, closes June 27, 2010), not the Broadway run. The clear on file was made by a script, not a person (BRO-9994).",
+      "Reason for the flag",
+      "Review of the Delacorte Theater run (page: opened June 30, closes August 1, 2010), not the Broadway run. The clear on file was made by a script, not a person (BRO-9994).",
+      "Reason for the flag"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "an-act-of-god-2016/the-komisar-scoop--lucy-komisar.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Review of the 2015 Jim Parsons run (published 2015-07-22), not the 2016 Booth run. The clear on file was made by a script, not a person (BRO-9994)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "an-act-of-god-2016/the-komisar-scoop--lucy-komisar.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Review of the 2015 Jim Parsons run (published 2015-07-22), not the 2016 Booth run",
+        "description": "Reason for the flag"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bloody-bloody-andrew-jackson-2010/the-komisar-scoop--lucy-komisar.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Review of the Public Theater run (page: opened April 6, closes June 27, 2010), not the Broadway run. The clear on file was made by a script, not a person (BRO-9994)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bloody-bloody-andrew-jackson-2010/the-komisar-scoop--lucy-komisar.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Review of the Public Theater run (page: opened April 6, closes June 27, 2010), not the Broadway run",
+        "description": "Reason for the flag"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-merchant-of-venice-2010/the-komisar-scoop--lucy-komisar.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "Review of the Delacorte Theater run (page: opened June 30, closes August 1, 2010), not the Broadway run. The clear on file was made by a script, not a person (BRO-9994)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-merchant-of-venice-2010/the-komisar-scoop--lucy-komisar.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Review of the Delacorte Theater run (page: opened June 30, closes August 1, 2010), not the Broadway run",
+        "description": "Reason for the flag"
+      }
+    ]
+  }
+}
