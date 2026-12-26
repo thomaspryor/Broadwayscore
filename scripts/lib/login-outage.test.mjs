@@ -75,49 +75,49 @@ test('a resume that died on login uses up no continuation', () => {
   assert.equal(d.continuationsRan, 0);
 });
 
-// Runs the real runJob; only the ledger writer, the lease root's disk floor and the binary are swapped.
-async function withRunner(fn) {
+// Runs the real runJob with a stub `claude`, always: if the gate under test is ever
+// missing, runJob goes on to spawn, and that must never be a real worker.
+async function withRunner(t, opts, fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'login-out-'));
+  // Long tail after the sentence: errorDetail alone would lose it.
+  const envelope = JSON.stringify({ type: 'result', is_error: true, result: 'Failed to authenticate: OAuth token revoked.', session_id: 's', total_cost_usd: 0, pad: 'y'.repeat(900) });
+  fs.writeFileSync(path.join(dir, 'claude'), `#!/bin/sh\ncat >/dev/null\ntouch '${dir}/spawned'\necho '${envelope}'\nexit 1\n`, { mode: 0o755 });
+  const env = { CLAUDE_BIN: path.join(dir, 'claude'), BSC_DISPATCH_DISK_FLOOR_GB: '0' };
+  const prev = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
   const rows = [];
   const saved = ledger.appendEntry;
   const savedErr = console.error;
-  const floor = process.env.BSC_DISPATCH_DISK_FLOOR_GB;
   ledger.appendEntry = (e) => { rows.push(e); return e; };
   console.error = () => {};
-  process.env.BSC_DISPATCH_DISK_FLOOR_GB = '0';
-  try { return await fn(require('./bsc-runner.js'), rows); } finally {
+  Object.assign(process.env, env);
+  try {
+    const res = await require('./bsc-runner.js').runJob({
+      prompt: 'x', killSwitchEnv: 'NO_SUCH_SWITCH', memoryPressureFn: () => null, jobToWaitForFn: () => null,
+      isolate: false, cwd: dir, taskId: `test:login-${process.pid}-${t.name.length}`, ...opts,
+    });
+    if (res.stage === 'disk-pressure') { t.skip(`Mac storage budget refused the fixture: ${res.detail}`); return; }
+    fn(res, rows, fs.existsSync(path.join(dir, 'spawned')));
+  } finally {
     ledger.appendEntry = saved; console.error = savedErr;
-    if (floor === undefined) delete process.env.BSC_DISPATCH_DISK_FLOOR_GB; else process.env.BSC_DISPATCH_DISK_FLOOR_GB = floor;
+    for (const [k, v] of Object.entries(prev)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 }
-const base = { prompt: 'x', killSwitchEnv: 'NO_SUCH_SWITCH', memoryPressureFn: () => null, jobToWaitForFn: () => null };
 
-test('runJob spawns nothing while login is broken', () => withRunner(async (runner, rows) => {
-  const res = await runner.runJob({ ...base, taskId: 'test:login-refused', loginAdmissionFn: () => ({ ok: false, detail: 'token revoked' }) });
+test('runJob spawns nothing while login is broken', (t) => withRunner(t, { loginAdmissionFn: () => ({ ok: false, detail: 'token revoked' }) }, (res, rows, didSpawn) => {
+  assert.equal(didSpawn, false);
   assert.equal(res.stage, 'auth-rejected');
   assert.deepEqual(rows.map((r) => r.event), ['job-abandoned']);
   assert.ok(lo.isMachineRefusal(rows[0].reason));
 }));
 
-test('runJob stamps the worker that hit the login error', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'login-out-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const bin = path.join(dir, 'claude');
-  // Long tail after the sentence: errorDetail alone would lose it.
-  const envelope = JSON.stringify({ type: 'result', is_error: true, result: 'Failed to authenticate: OAuth token revoked.', session_id: 's', total_cost_usd: 0, pad: 'y'.repeat(900) });
-  fs.writeFileSync(bin, `#!/bin/sh\ncat >/dev/null\necho '${envelope}'\nexit 1\n`, { mode: 0o755 });
-  const prev = process.env.CLAUDE_BIN;
-  process.env.CLAUDE_BIN = bin;
-  try {
-    await withRunner(async (runner, rows) => {
-      const res = await runner.runJob({ ...base, taskId: `test:login-stamp-${process.pid}`, isolate: false, cwd: dir, loginAdmissionFn: () => ({ ok: true }) });
-      if (res.stage === 'disk-pressure') return t.skip('Mac storage budget refused the fixture');
-      assert.equal(res.failureClass, 'auth');
-      const failed = rows.find((r) => r.event === 'job-failed');
-      assert.equal(failed.failureClass, 'auth');
-      assert.ok(lo.isLoginFailure(failed));
-    });
-  } finally { if (prev === undefined) delete process.env.CLAUDE_BIN; else process.env.CLAUDE_BIN = prev; }
-});
+test('runJob stamps the worker that hit the login error', (t) => withRunner(t, { loginAdmissionFn: () => ({ ok: true }) }, (res, rows, didSpawn) => {
+  assert.equal(didSpawn, true);
+  assert.equal(res.failureClass, 'auth');
+  const failed = rows.find((r) => r.event === 'job-failed');
+  assert.equal(failed.failureClass, 'auth');
+  assert.ok(lo.isLoginFailure(failed));
+}));
 
 // The held claim is what parked the four cards: the next dispatch refused
 // ("another dispatch attempt claimed it very recently") and never launched.
