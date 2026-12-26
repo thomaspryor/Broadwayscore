@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10023-b",
   "planId": "e8ff4b25-a19a-4406-9df7-b0c1487450e9",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T21:55:07.721Z",
   "submitter": {
     "name": null,
@@ -63,5 +63,29 @@
         "description": "shows.json: the-other-place-off-broadway-2026.isRevival"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T23:28:13.822Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for the-other-place-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-other-place-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for just-in-time-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: isRevival updated for the-other-place-off-broadway-2026 (tags: [])"
+    }
+  ],
+  "executedIn": "ci"
 }
