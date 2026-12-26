@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { pendingShows, emptyShows, formatUrlsInput, queueHasRoom, DEFAULT_MAX_ACTIVE } = require('./ingest-batch-pacing.js');
+const { pendingShows, emptyShows, formatUrlsInput, queueHasRoom, runCountQuery, DEFAULT_MAX_ACTIVE } = require('./ingest-batch-pacing.js');
 
 test('pendingShows skips checkpointed and empty shows, keeps plan order; emptyShows names the empties', () => {
   const plan = { a: [{ url: 'https://x/1', outlet: 'o' }], b: [], c: [{ url: 'https://x/2', outlet: 'o' }], d: [{ url: 'https://x/3', outlet: 'o' }] };
@@ -40,4 +40,11 @@ test('queueHasRoom waits at the cap and when the count is unknown', () => {
   assert.equal(queueHasRoom(318, 15), false);
   assert.equal(queueHasRoom(NaN), false);
   assert.equal(queueHasRoom(undefined), false);
+});
+
+test('runCountQuery ignores runs GitHub left queued weeks ago (BRO-9879)', () => {
+  const q = new URLSearchParams(runCountQuery('queued', Date.parse('2026-12-26T09:43:00Z')));
+  assert.equal(q.get('status'), 'queued');
+  assert.equal(q.get('created'), '>=2026-12-25T09:43:00Z');
+  assert.equal(q.get('per_page'), '1');
 });

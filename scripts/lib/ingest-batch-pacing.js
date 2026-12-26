@@ -49,4 +49,14 @@ function queueHasRoom(activeCount, maxActive = DEFAULT_MAX_ACTIVE) {
   return Number.isFinite(activeCount) && activeCount < maxActive;
 }
 
-module.exports = { DEFAULT_MAX_ACTIVE, pendingShows, emptyShows, formatUrlsInput, queueHasRoom };
+/**
+ * Query string for counting runs in one status. Only runs created in the last day count:
+ * GitHub can leave a run "queued" for good (18 from Sep to Dec 7 2026 could not be cancelled),
+ * and they alone held the count over DEFAULT_MAX_ACTIVE, so no batch could ever start (BRO-9879).
+ */
+function runCountQuery(status, now = Date.now()) {
+  const since = new Date(now - 24 * 3600 * 1000).toISOString().slice(0, 19) + 'Z';
+  return `status=${status}&created=${encodeURIComponent(`>=${since}`)}&per_page=1`;
+}
+
+module.exports = { DEFAULT_MAX_ACTIVE, runCountQuery, pendingShows, emptyShows, formatUrlsInput, queueHasRoom };
