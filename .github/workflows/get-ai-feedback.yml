@@ -11,6 +11,10 @@ on:
         description: 'Optional specific question to ask (leave empty for default review)'
         required: false
         default: ''
+      source_only:
+        description: 'Fast public code review (scripts, src, tests, workflows, AGENTS.md or CLAUDE.md). Leave off for documents and data.'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,15 +23,71 @@ permissions:
 jobs:
   get-feedback:
     runs-on: ubuntu-latest
+    env:
+      # BRO-9954: constant patterns only. Build dependencies (e.g. config)
+      # and ledger retry inputs are separate from the reviewable roots below.
+      SOURCE_PATHS: |
+        /.github/
+        /scripts/
+        /src/
+        /tests/
+        /config/
+        /AGENTS.md
+        /CLAUDE.md
+        /package.json
+        /package-lock.json
+        /.gitignore
+        /.gitattributes
+        /data/west-end-venues.json
+        /data/off-broadway-venues.json
+        /data/audit/scraper-spend-ledger.jsonl
+        /data/audit/gemini-usage-ledger.jsonl
+        /data/audit/cross-show-url-holds.jsonl
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           # BRO-2388 (task #466 class): depth 1000 keeps push-with-retry.sh's shallow boundary an ancestor
           # of main for this 360-min job's final ledger commit; depth-1 aborted when churn outran it.
           fetch-depth: 1000
+          sparse-checkout: ${{ inputs.source_only && env.SOURCE_PATHS || '' }}
+          sparse-checkout-cone-mode: false
 
+      - name: Verify public review source
+        id: source_guard
+        if: ${{ inputs.source_only }}
+        env:
+          PLAN_FILE: ${{ inputs.plan_file }}
+        shell: bash
+        run: |
+          # Never put user input into a checkout pattern or a shell command.
+          reject() {
+            echo "::error::Source-only reviews require an unmodified, tracked public code file. Leave source_only off for documents and data."
+            exit 1
+          }
+          allowed='^(AGENTS\.md|CLAUDE\.md|(scripts|src|tests|\.github/workflows)(/([A-Za-z0-9_][A-Za-z0-9._-]*|\[[A-Za-z0-9_-]+\]))+)$'
+          [[ "$PLAN_FILE" =~ $allowed && -f "$PLAN_FILE" && ! -L "$PLAN_FILE" ]] || reject
+          [[ "$(realpath "$PLAN_FILE")" == "$PWD/$PLAN_FILE" ]] || reject
+          if (( $(wc -c < "$PLAN_FILE") > 131072 )); then
+            echo "::error::Review a smaller public source file (128 KiB maximum in source-only mode)."
+            exit 1
+          fi
+          blob=$(git hash-object --no-filters -- "$PLAN_FILE") || reject
+          entry=$(git --literal-pathspecs ls-tree HEAD -- "$PLAN_FILE") || reject
+          [[ "$entry" == "100644 blob $blob"$'\t'"$PLAN_FILE" || "$entry" == "100755 blob $blob"$'\t'"$PLAN_FILE" ]] || reject
+          # The existing summary publisher takes the first matching output.
+          if [[ -L docs ]] || compgen -G 'docs/ai-feedback-*.md' >/dev/null; then
+            echo "::error::Unexpected prior feedback output in a fresh checkout."
+            exit 1
+          fi
+          mkdir -p docs
+
+      - name: Check source review ledger dependencies
+        if: ${{ inputs.source_only }}
+        # push-with-retry loads venue data on rebase, even on a ledger-only write.
+        run: node -e "require('./scripts/lib/reconcile-merged-json.js')"
 
       - name: Checkout core data
+        if: ${{ !inputs.source_only }}
         uses: ./.github/actions/checkout-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
@@ -237,7 +297,7 @@ jobs:
       # docs/* is gitignored on purpose (internal docs stay out of the repo), so the
       # feedback goes to the run summary page instead of a commit (BRO-7511 follow-on).
       - name: Publish feedback to the run summary
-        if: always()
+        if: always() && (!inputs.source_only || steps.source_guard.outcome == 'success')
         run: |
           f=$(ls docs/ai-feedback-*.md 2>/dev/null | head -1)
           if [ -n "$f" ]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; else echo "no feedback file written"; fi
