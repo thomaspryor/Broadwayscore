@@ -31,6 +31,7 @@ const { normalizeOutlet, normalizeCritic, findExistingReviewFile } = require('./
 const { resolveUrlEditionOutletId } = require('./lib/outlet-canonicalize');
 const { isAggregatorPageUrl } = require('./lib/review-slot-guards');
 const { safeWriteReview } = require('./lib/review-write-guard');
+const { EXCERPT_FIELDS } = require('./lib/excerpt-fields');
 const { isLondonMarket } = require('./lib/venue-classification');
 const { serpQuery } = require('./lib/url-discovery');
 const { isScrapingBeeOff, scrapingBeeKey } = require('./lib/sb-switch');
@@ -447,10 +448,13 @@ function writeReview(review, showId) {
   if (review.url && !data.url && !(isExistingFile && isAggregatorPageUrl(review.url))) data.url = review.url;
 
   // Source-specific excerpt fields
+  const excerptsBefore = JSON.stringify(EXCERPT_FIELDS.map((f) => data[f] || null));
   if (review.source === 'westendtheatre' && review.excerpt) data.westEndTheatreExcerpt = review.excerpt;
   if (review.source === 'theatre-reviews' && review.excerpt) data.theatreReviewsExcerpt = review.excerpt;
   if (review.source === 'thestage-roundup' && review.excerpt) data.theStageExcerpt = review.excerpt;
   if (review.source === 'stagedoor' && review.excerpt) data.stagedoorExcerpt = review.excerpt;
+  // BRO-7505: an excerpt added with no stamp reads as a wiring gap until the next rebuild.
+  if (JSON.stringify(EXCERPT_FIELDS.map((f) => data[f] || null)) !== excerptsBefore) data.excerptAddedAt = new Date().toISOString();
 
   // Aggregator star rating → aggregatorStars only (never originalScore).
   // WE aggregators (WET, TR, SD, TS) provide third-party compilations of outlet scores,

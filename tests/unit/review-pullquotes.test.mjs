@@ -214,6 +214,8 @@ test('BRO-7505: both roundup merges in gather-reviews stamp the file they rewrit
   assert.match(src, /data\.bwwExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
   assert.match(src, /data\.lboRoundupExcerpt = [^\n]+\n\s*data\.excerptAddedAt = new Date/);
   assert.match(src, /stub\.excerptAddedAt = new Date[^\n]+\n\s*safeWriteReview\(filePath, preserveFlaggedFields\(filePath, stub\)\)/);
+  const sweep = fs.readFileSync(new URL('../../scripts/sweep-we-aggregators.js', import.meta.url), 'utf8');
+  assert.match(sweep, /!== excerptsBefore\) data\.excerptAddedAt = new Date/);
   // A duplicate folded into another file must carry the stamp along with the excerpt.
   assert.equal(require('../../scripts/lib/merge-review-fields.js').isTransferableField('excerptAddedAt'), true);
 });
