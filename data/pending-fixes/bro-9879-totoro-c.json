@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-totoro-c",
   "planId": "a064b3d6-6d96-48d3-b1cb-48a9b7c4f2c3",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T05:47:35.879Z",
   "submitter": {
     "name": null,
@@ -49,5 +49,34 @@
         "description": "BRO-9879: empty search stub for a review whose full copy is moving here"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T05:58:41.522Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-off-west-end-2022/artsdesk--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-off-west-end-2022/financialtimes--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-off-west-end-2022/i-paper--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-off-west-end-2022/thereviewshub--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted my-neighbour-totoro-off-west-end-2022/london-box-office--unknown.json"
+    }
+  ],
+  "executedIn": "ci"
 }
