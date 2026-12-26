@@ -156,6 +156,7 @@ test('every repeating check is a breach, most cards first; at most three such ca
   assert.deepEqual(got.map((g) => g.name), ['e::5', 'd::4', 'c::3', 'b::2', 'a::1']);
   assert.equal(new Set(got.map((g) => g.slug)).size, 5);
   assert.match(got[0].slug, /^e-5-[0-9a-f]{8}$/);
+  assert.match(H.checkSlug('tests/unit/café.test.mjs::Señor Évita'), /^tests-unit-cafe-test-mjs-senor-evita-[0-9a-f]{8}$/);
   // The health function emits all five, so a card already filed for the least busy one is never
   // read as healthy and closed while its check still turns cards back.
   const breaches = H.codexLaneHealth({ nowMs: NOW, handBacks }).breaches.filter(H.isRepeatRejection);

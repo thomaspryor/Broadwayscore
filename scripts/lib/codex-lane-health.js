@@ -17,6 +17,7 @@
 // The summary parser and lane attribution come from the protected grading file itself (BRO-6303).
 const { runnerSummaryFacts, parseSummaryHeading, laneOfSummary } = require('./codex-runner-grading.js');
 const { landedPerLane, parseStandDownNote, DISK_STOP_RE } = require('./codex-runner.js');
+const { foldDiacritics } = require('./url-slug');
 
 const HOUR = 3600_000;
 
@@ -112,7 +113,9 @@ function breachesForTrustLadder(report) {
 }
 
 function checkSlug(name) {
-  const head = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '');
+  // Accents are folded first (a test named after "Café" slugs as cafe, not caf), the repo rule for
+  // any name-to-slug strip (tests/unit/sibling-matchers-diacritics.test.mjs).
+  const head = foldDiacritics(String(name)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48).replace(/-+$/, '');
   return `${head}-${require('crypto').createHash('sha1').update(String(name)).digest('hex').slice(0, 8)}`;
 }
 
