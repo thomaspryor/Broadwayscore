@@ -28,6 +28,11 @@ test('the shared archive guard refuses a later revival filed under an old run', 
   assert.match(v.reason, /outside this run/);
 });
 
+test('accepts a page dated in an earlier run of the same production', () => {
+  const show = { openingDate: '2025-09-26', closingDate: '2025-11-29', priorRuns: [{ openingDate: '2025-03-06', closingDate: '2025-04-12' }] };
+  assert.equal(checkTheatreReviewsPage(page('Punch at Young Vic', '2025-03-09'), show).ok, true);
+});
+
 test('keeps a later transfer page that reprints this run under a year heading', () => {
   const show = { openingDate: '2024-01-31', closingDate: '2024-03-16' };
   const html = page('Reviews Roundup: Till The Stars Come Down', '2025-01-06', '2025-07-13', '<h2>2024 reviews of Dorfman premiere</h2>');

@@ -25,9 +25,20 @@ function metaDate(html, prop) {
   return Number.isNaN(t) ? null : t;
 }
 
+/** [from, to] in ms for one run, or null when it has no start date. */
+function runWindow(run) {
+  const first = run.previewsStartDate || run.openingDate;
+  const start = Date.parse(first || '');
+  if (Number.isNaN(start)) return null;
+  // A closing date on or before opening night is bad data (Cabaret 2021), not a one-night run.
+  const closing = Date.parse(run.closingDate || '');
+  const hasEnd = closing > Date.parse(run.openingDate || first);
+  return [start - LEAD_DAYS * DAY_MS, hasEnd ? closing + TRAIL_DAYS * DAY_MS : Infinity];
+}
+
 /**
  * @param {string} html
- * @param {{previewsStartDate?:string, openingDate?:string, closingDate?:string}} show
+ * @param {{previewsStartDate?:string, openingDate?:string, closingDate?:string, priorRuns?:object[]}} show
  * @returns {{ok:boolean, reason:(string|null)}}
  */
 function checkTheatreReviewsPage(html, show) {
@@ -35,15 +46,12 @@ function checkTheatreReviewsPage(html, show) {
   // Only theatre.reviews' own pages: other sources date their pages differently.
   if (!/(?:rel="canonical" href|property="og:url" content)="https?:\/\/(?:www\.)?theatre\.reviews\//i.test(html)) return pass;
   const first = show.previewsStartDate || show.openingDate;
-  const start = Date.parse(first || '');
-  if (Number.isNaN(start)) return pass;
-  // A closing date on or before opening night is bad data (Cabaret 2021), not a one-night run.
-  const closing = Date.parse(show.closingDate || '');
-  const hasEnd = closing > Date.parse(show.openingDate || first);
-  const lo = start - LEAD_DAYS * DAY_MS;
-  const hi = hasEnd ? closing + TRAIL_DAYS * DAY_MS : Infinity;
+  if (Number.isNaN(Date.parse(first || ''))) return pass;
+  // The show's own run plus any earlier run of the same production (priorRuns).
+  const runs = [show, ...(Array.isArray(show.priorRuns) ? show.priorRuns : [])];
+  const windows = runs.map(runWindow).filter(Boolean);
   const dates = [metaDate(html, 'published_time'), metaDate(html, 'modified_time')].filter(d => d !== null);
-  if (!dates.length || dates.some(d => d >= lo && d <= hi)) return pass;
+  if (!dates.length || dates.some(d => windows.some(([lo, hi]) => d >= lo && d <= hi))) return pass;
   const years = [first, show.openingDate].filter(Boolean).map(d => String(d).slice(0, 4));
   if (new RegExp(`\\b(?:${years.join('|')}) reviews\\b`, 'i').test(html)) return pass;
   const shown = dates.map(d => new Date(d).toISOString().slice(0, 10)).join(' / ');
