@@ -26405,7 +26405,7 @@
       "resolveReason": "job-green"
     },
     "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)",
       "firstSeen": "2026-10-24T13:07:31.042Z",
@@ -26417,7 +26417,9 @@
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9676",
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-26T07:22:35.462Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-6101-aggregator-repair": {
       "status": "resolved",
@@ -27769,13 +27771,13 @@
       "firstSeen": "2026-10-26T02:13:50.863Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.768Z",
+      "lastSeen": "2026-12-26T07:22:35.396Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.477Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.477Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29677,13 +29679,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.807Z",
+      "lastSeen": "2026-12-26T07:22:35.431Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.502Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.502Z",
       "notifyCount": 12,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -47203,13 +47205,13 @@
       "firstSeen": "2026-11-20T13:18:47.633Z",
       "incidentOpenedAt": "2026-12-15T23:12:23.812Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.309Z",
+      "lastSeen": "2026-12-26T07:22:35.071Z",
       "lastNotifiedAt": "2026-12-25T12:17:22.931Z",
       "lastSurfacedAt": "2026-12-25T12:17:22.931Z",
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9551",
-      "silentRefires": 20
+      "silentRefires": 21
     },
     "live-data-test:tests/unit/opening-night-lane-sources.test.mjs::live history (when data/reviews.json is present): every on-time outlet has a source or a gap": {
       "status": "resolved",
@@ -53106,13 +53108,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.733Z",
+      "lastSeen": "2026-12-26T07:22:35.365Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.456Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.456Z",
       "notifyCount": 3,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -55829,13 +55831,13 @@
       "firstSeen": "2026-12-05T13:42:28.694Z",
       "incidentOpenedAt": "2026-12-26T02:17:11.115Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.149Z",
+      "lastSeen": "2026-12-26T07:22:34.960Z",
       "lastNotifiedAt": "2026-12-26T02:17:11.115Z",
       "lastSurfacedAt": "2026-12-26T02:17:11.115Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "limbo-refetch-stuck": {
       "status": "open",
@@ -56338,13 +56340,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-24T16:25:16.694Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.271Z",
+      "lastSeen": "2026-12-26T07:22:35.038Z",
       "lastNotifiedAt": "2026-12-25T16:26:26.548Z",
       "lastSurfacedAt": "2026-12-25T16:26:26.548Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 18
+      "silentRefires": 19
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -64900,13 +64902,13 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.699Z",
+      "lastSeen": "2026-12-26T07:22:35.335Z",
       "lastNotifiedAt": "2026-12-25T20:08:10.824Z",
       "lastSurfacedAt": "2026-12-25T20:08:10.824Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": "BRO-9924",
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
@@ -65634,13 +65636,13 @@
       "firstSeen": "2026-12-25T14:31:57.717Z",
       "incidentOpenedAt": "2026-12-25T14:31:57.717Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.191Z",
+      "lastSeen": "2026-12-26T07:22:34.999Z",
       "lastNotifiedAt": "2026-12-25T14:31:57.717Z",
       "lastSurfacedAt": "2026-12-25T14:31:57.717Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "cron-health-chronic:Check Cutoff Freshness": {
       "status": "open",
@@ -65704,13 +65706,13 @@
       "firstSeen": "2026-12-25T19:07:21.148Z",
       "incidentOpenedAt": "2026-12-25T19:07:21.148Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-26T06:28:28.658Z",
+      "lastSeen": "2026-12-26T07:22:35.298Z",
       "lastNotifiedAt": "2026-12-25T19:07:21.148Z",
       "lastSurfacedAt": "2026-12-25T19:07:21.148Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 15
+      "silentRefires": 16
     },
     "live-data-test:scripts/lib/same-title-sibling-guard.live.test.mjs::real files: no review that is still live on the Lyric show is flagged": {
       "status": "resolved",
