@@ -683,15 +683,22 @@ describe('a UK tour ask is answered by the router (we list North American tours 
     const other = buildNeedsReviewBody({ item: {}, submission: {}, contentActions: plan('Zzyzx Road'), isContentRequest: true });
     assert.equal(isOutOfScopeIssue({ body: other }), false);
   });
-  test('a second, real ask in the same field keeps the issue for a worker', () => {
-    const actions = plan('Hamilton (UK Tour) and Zzyzx Road (West End)');
-    assert.equal(isOutOfScope(actions), false);
-    assert.equal(actions.some((a) => a.kind === 'missing-show' && a.title === 'Zzyzx Road'), true);
-  });
-  test('a show that records a UK tour leg is not refused', () => {
-    assert.equal(isOutOfScope(plan('Fences (UK Tour)')), false);
-  });
-  test('a title ending in Tour is not a UK tour', () => {
-    assert.equal(isOutOfScope(plan('The Apology Tour')), false);
+  // Anything unclear keeps normal routing: closing would swallow a real ask.
+  for (const [field, message] of [
+    ['Hamilton (UK Tour) and Zzyzx Road (West End)', ''],
+    ['UK Tour: Hamilton and Zzyzx Road (West End)', ''],
+    ['Hamilton (West End / UK Tour)', ''],
+    ['Hamilton (UK Tour)', 'Please add Hamilton. Also please correct the cast for Fences.'],
+    ['Hamilton (UK Tour)', 'Missing reviews on the West End page too.'],
+    ['Fences (UK Tour)', 'not added'],
+    ['The Apology Tour', 'not added'],
+  ]) {
+    test(`not refused: "${field}" / "${message}"`, () => {
+      assert.equal(plan(field, message).some((a) => a.outOfScope), false);
+    });
+  }
+  test('a review-gap phrasing on a UK tour ask dispatches nothing', () => {
+    const actions = plan('Hamilton (UK Tour)', 'The Hamilton UK tour has no reviews yet.');
+    assert.deepEqual(actions.map((a) => a.outOfScope), ['uk-tour']);
   });
 });

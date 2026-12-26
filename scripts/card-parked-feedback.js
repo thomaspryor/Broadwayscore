@@ -64,12 +64,16 @@ async function main() {
   const parked = selectParkedIssues(issues.filter((i) => !strandedNums.has(i.number))).sort((a, b) => a.number - b.number).slice(0, limit);
   console.log(`parked feedback issues needing a card: ${parked.length}`);
   for (const issue of parked) {
-    if (isOutOfScopeIssue(issue)) {
+    // A reopened issue means a person wants it looked at: it falls through to a card.
+    if (isOutOfScopeIssue(issue) && Proposal.isStillClosable(issue)) {
       if (dryRun) { console.log(`  would close #${issue.number} (out of scope)`); continue; }
       try {
         const fresh = await gh('GET', `/repos/${REPO}/issues/${issue.number}`);
         if (!Proposal.isStillClosable(fresh)) continue;
-        await gh('POST', `/repos/${REPO}/issues/${issue.number}/comments`, { body: OUT_OF_SCOPE_COMMENT });
+        const comments = await gh('GET', `/repos/${REPO}/issues/${issue.number}/comments?per_page=100`);
+        if (!comments.some((c) => c.body === OUT_OF_SCOPE_COMMENT)) {
+          await gh('POST', `/repos/${REPO}/issues/${issue.number}/comments`, { body: OUT_OF_SCOPE_COMMENT });
+        }
         await gh('PATCH', `/repos/${REPO}/issues/${issue.number}`, { state: 'closed', state_reason: 'not_planned' });
         console.log(`  closed #${issue.number} (out of scope)`);
       } catch (e) {

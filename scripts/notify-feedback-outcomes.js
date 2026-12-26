@@ -48,6 +48,7 @@
  * fires — an alerting system that can fail silently is what this replaces.
  */
 
+const { isOutOfScope } = require('./lib/feedback-issue-body.js');
 const fs = require('fs');
 const path = require('path');
 const { routeAlert } = require('./lib/owner-alert-router.js');
@@ -89,7 +90,7 @@ function describeOutcome(item) {
       needsYou: true,
     };
   }
-  if (parked.length > 0 && parked.every((a) => a.outOfScope) && dispatched.length === 0) {
+  if (isOutOfScope(item.plannedActions) && dispatched.length === 0) {
     return {
       rank: 3,
       state: 'NOT SOMETHING WE LIST',
