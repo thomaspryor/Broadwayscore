@@ -5,6 +5,7 @@ import type { ShowSchedule, WeekSchedule } from '@/lib/data-types';
 import TicketLink from '@/components/TicketLink';
 import type { TicketLinkData } from '@/lib/ticket-utils';
 import type { TodayTixShowtimeData } from '@/lib/data-showtimes';
+import { isBookingFeedCurrent } from '@/lib/booking-freshness';
 import { getCurrencySymbol } from '@/lib/market-utils';
 // Extracted to src/lib/calendar so the showtime picker formats clock times
 // identically to this grid (it reads its suggestions from the same data).
@@ -19,7 +20,7 @@ interface ShowtimesCardProps {
   currentMonday: string;
   showStatus: string;
   ticketLinks?: TicketLinkData[];
-  todaytixShowtimes?: TodayTixShowtimeData;
+  todaytixShowtimes?: TodayTixShowtimeData & { importedAt?: number };
   showName?: string;
   showId?: string;
   showSlug?: string;
@@ -106,6 +107,8 @@ export default function ShowtimesCard({ schedule, currentMonday, showStatus, tic
   function getTicketUrl(dayIndex: number, slot: 'm' | 'e'): string | undefined {
     if (!hasTicketLink) return undefined;
     if (!isTodayTixPrimary) return primaryLink!.url;
+    // The server matched the exact time. Recheck feed age after hydration on cached pages.
+    if (clientNow && !isBookingFeedCurrent(todaytixShowtimes?.importedAt, clientNow.getTime())) return primaryLink!.url;
     const dateStr = getMondayPlusDayDate(selectedMonday, dayIndex);
     const showtimeId = todaytixShowtimes!.showtimes[dateStr]?.[slot];
     if (showtimeId) {

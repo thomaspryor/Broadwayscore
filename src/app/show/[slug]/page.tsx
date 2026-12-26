@@ -21,7 +21,8 @@ import { showRefreshConfigured, isRefreshedRev, SHOW_REFRESH_REV_META } from '@/
 import { getCriticsTakeDisplayMode } from '../../../../scripts/lib/critics-take-display';
 import { getPriorRunLabel } from '../../../../scripts/lib/prior-run-label';
 import { getLotteryRush } from '@/lib/data-lottery';
-import { getShowSchedule, getScheduleCurrentMonday, getShowShowtimeIds } from '@/lib/data-showtimes';
+import { getShowSchedule, getScheduleCurrentMonday } from '@/lib/data-showtimes';
+import { getBookingTimes } from '@/lib/data-booking';
 import { getShowCommercial, getRecoupmentTrend, getClosingOutlook, getShowBoxOfficeV2, getBoxOfficeFacts } from '@/lib/data-commercial';
 import { toBoxOfficeV2Card, toFactsCard, showsBreakEven } from '@/lib/box-office-v2-display';
 import { toPublicShowCommercial, hasCommercialCard } from '@/lib/commercial-display';
@@ -518,7 +519,7 @@ export default async function ShowPage(props: { params: Promise<{ slug: string }
       .filter((entry): entry is [string, string] => entry[1] != null)
   ) : {};
   const currentMonday = getScheduleCurrentMonday();
-  const showtimeIds = getShowShowtimeIds(show.id);
+  const showtimeIds = getBookingTimes(show.id, showSchedule, sortedTicketLinks[0]);
   const castTonyMap = featureFlags.castPages ? getShowCastTonyMap(show.id) : {};
   const recoupmentTrend = featureFlags.commercial ? getRecoupmentTrend(show.slug) : 'unknown';
   const closingOutlook = featureFlags.commercial && show.category === 'broadway' ? getClosingOutlook(show.slug) : null;
