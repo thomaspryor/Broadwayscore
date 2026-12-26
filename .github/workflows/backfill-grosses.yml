@@ -3,6 +3,16 @@ name: Backfill Grosses History
 on:
   workflow_dispatch:
     inputs:
+      preview_week:
+        description: 'Check missing preview starts for one Sunday (YYYY-MM-DD). Leave other modes at defaults.'
+        required: false
+        type: string
+        default: ''
+      preview_digest:
+        description: 'Leave blank for a report. Apply only with a matching independently verified preview digest.'
+        required: false
+        type: string
+        default: ''
       weeks:
         description: 'Number of weeks to backfill (default 55 for ~1 year)'
         required: false
@@ -78,32 +88,56 @@ jobs:
         uses: ./.github/actions/setup-playwright
 
       - name: Run backfill
-        run: |
-          ARGS="--weeks ${INPUT_WEEKS}"
-          if [ -n "${INPUT_START_FROM}" ]; then
-            ARGS="$ARGS --start-from ${INPUT_START_FROM}"
-          fi
-          if [ "${{ inputs.refill_gaps }}" = "true" ]; then
-            ARGS="--refill-gaps"
-          fi
-          if [ "${{ inputs.recheck_totals }}" = "true" ]; then
-            ARGS="--recheck-totals"
-          fi
-          if [ "${{ inputs.refill_preview_perfs }}" = "true" ]; then
-            [[ "${INPUT_MAX_WEEKS:-150}" =~ ^[1-9][0-9]*$ ]] || { echo "max_weeks must be a positive integer"; exit 1; }
-            ARGS="--refill-preview-perfs --max-weeks ${INPUT_MAX_WEEKS:-150}"
-            if [ -n "${INPUT_AFTER_WEEK}" ]; then
-              [[ "${INPUT_AFTER_WEEK}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "after_week must be YYYY-MM-DD"; exit 1; }
-              ARGS="$ARGS --after ${INPUT_AFTER_WEEK}"
-            fi
-          fi
-          npx tsx scripts/backfill-grosses-history.ts $ARGS
+        id: backfill
         env:
           NODE_ENV: production
           INPUT_WEEKS: ${{ github.event.inputs.weeks || '55' }}
           INPUT_AFTER_WEEK: ${{ github.event.inputs.after_week }}
           INPUT_MAX_WEEKS: ${{ github.event.inputs.max_weeks || '150' }}
           INPUT_START_FROM: ${{ github.event.inputs.start_from }}
+          REFILL: ${{ inputs.refill_gaps }}
+          TOTALS: ${{ inputs.recheck_totals }}
+          PERFS: ${{ inputs.refill_preview_perfs }}
+          PREVIEW_WEEK: ${{ inputs.preview_week }}
+          PREVIEW_DIGEST: ${{ inputs.preview_digest }}
+        run: |
+          if [[ -n "$PREVIEW_WEEK" || -n "$PREVIEW_DIGEST" ]]; then
+            [[ "$PREVIEW_WEEK" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "Expected a preview week"; exit 1; }
+            if [[ "$REFILL" == true || "$TOTALS" == true || "$PERFS" == true ||
+                  "$INPUT_WEEKS" != 55 || "$INPUT_MAX_WEEKS" != 150 || -n "$INPUT_START_FROM" || -n "$INPUT_AFTER_WEEK" ]]; then
+              echo "Run preview recovery on its own"
+              exit 1
+            fi
+            args=("--preview-week=$PREVIEW_WEEK")
+            if [[ -n "$PREVIEW_DIGEST" ]]; then
+              [[ "$PREVIEW_DIGEST" =~ ^[a-f0-9]{64}$ ]] || { echo "Invalid preview digest"; exit 1; }
+              cmp -s /tmp/core-data-snapshot/grosses-history.json data/grosses-history.json || exit 1
+              args+=("--preview-digest=$PREVIEW_DIGEST")
+            fi
+          elif [[ "$PERFS" == true ]]; then
+            [[ "$INPUT_MAX_WEEKS" =~ ^[1-9][0-9]*$ ]] || { echo "max_weeks must be a positive integer"; exit 1; }
+            args=(--refill-preview-perfs --max-weeks "$INPUT_MAX_WEEKS")
+            if [[ -n "$INPUT_AFTER_WEEK" ]]; then
+              [[ "$INPUT_AFTER_WEEK" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "after_week must be YYYY-MM-DD"; exit 1; }
+              args+=(--after "$INPUT_AFTER_WEEK")
+            fi
+          elif [[ "$TOTALS" == true ]]; then
+            args=(--recheck-totals)
+          elif [[ "$REFILL" == true ]]; then
+            args=(--refill-gaps)
+          else
+            [[ "$INPUT_WEEKS" =~ ^[0-9]+$ ]] || { echo "Expected a week count"; exit 1; }
+            args=(--weeks "$INPUT_WEEKS")
+            if [[ -n "$INPUT_START_FROM" ]]; then
+              [[ "$INPUT_START_FROM" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "Expected YYYY-MM-DD"; exit 1; }
+              args+=(--start-from "$INPUT_START_FROM")
+            fi
+          fi
+          npx tsx scripts/backfill-grosses-history.ts "${args[@]}"
+          if [[ -n "$PREVIEW_DIGEST" ]]; then
+            test -s /tmp/core-data-snapshot/grosses-history.json
+            echo "preview_applied=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check for changes
         if: always()
@@ -120,15 +154,24 @@ jobs:
           fi
 
       - name: Push core data to private repo
-        if: always()
+        # Preserve partial progress in legacy modes. Reports and failed preview runs must never push.
+        if: >-
+          always() && ((inputs.preview_week == '' && inputs.preview_digest == '') ||
+          (success() && !cancelled() && inputs.preview_week != '' && inputs.preview_digest != '' &&
+          steps.backfill.outputs.preview_applied == 'true' && steps.changes.outputs.has_changes == 'true'))
         uses: ./.github/actions/push-core-data
         with:
           token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
           message: 'data: Update from backfill-grosses'
       - name: Summary
         if: always()
+        env:
+          PREVIEW_MODE: ${{ inputs.preview_week != '' || inputs.preview_digest != '' }}
         run: |
-          if [ "${{ inputs.refill_preview_perfs }}" = "true" ]; then
+          if [ "$PREVIEW_MODE" = "true" ]; then
+            echo "## Preview recovery" >> "$GITHUB_STEP_SUMMARY"
+            echo "Check the proposal and step results. A report alone never pushes changes." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${{ inputs.refill_preview_perfs }}" = "true" ]; then
             echo "## Preview-perf refill: ${{ steps.changes.outputs.has_changes == 'true' && 'rows patched' || 'no rows changed' }}" >> $GITHUB_STEP_SUMMARY
             echo "Resume the next batch with after_week from the job log's last RESUME_AFTER line." >> $GITHUB_STEP_SUMMARY
           elif [ "${{ steps.changes.outputs.has_changes }}" = "true" ]; then

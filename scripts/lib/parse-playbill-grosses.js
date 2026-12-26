@@ -126,6 +126,7 @@ function cellParts($, td) {
  * Parse one Playbill grosses page.
  *
  * @param {string} html
+ * @param {{strict?: boolean}} [opts] Require a complete, unambiguous table for staging.
  * @returns {{
  *   weekEnding: string|null,        // YYYY-MM-DD of the week actually shown (the selected <option>)
  *   availableWeeks: string[],       // every YYYY-MM-DD in the week <select>, newest first
@@ -143,11 +144,12 @@ function cellParts($, td) {
  *   }>
  * }}
  */
-function parsePlaybillGrossesHtml(html) {
+function parsePlaybillGrossesHtml(html, { strict = false } = {}) {
   const $ = cheerio.load(html || '');
 
   const availableWeeks = [];
   let weekEnding = null;
+  let ambiguousWeek = false;
   $('option').each((_i, el) => {
     // The week is the option's text ("2026-09-13"). The ?week= link in its
     // value is only a fallback, should Playbill ever relabel the options.
@@ -156,7 +158,10 @@ function parsePlaybillGrossesHtml(html) {
     const week = ISO_WEEK_RE.test(text) ? text : fromValue;
     if (!week) return;
     availableWeeks.push(week);
-    if (weekEnding === null && $(el).attr('selected') !== undefined) weekEnding = week;
+    if ($(el).attr('selected') !== undefined) {
+      if (weekEnding || (fromValue && fromValue !== week)) ambiguousWeek = true;
+      if (weekEnding === null) weekEnding = week;
+    }
   });
 
   let weekTotalGross = null;
@@ -164,7 +169,8 @@ function parsePlaybillGrossesHtml(html) {
     if (weekTotalGross === null) weekTotalGross = parseMoney($(el).text());
   });
 
-  const $table = $('table').filter((_i, el) => $(el).find('td[data-label]').length > 0).first();
+  const $tables = $('table').filter((_i, el) => $(el).find('td[data-label]').length > 0);
+  const $table = $tables.first();
   // Main header label only: each <th> is "<a>Label</a><span class="subtext">
   // Paired label</span>", and the subtext must not leak into the match.
   const headerCells = $table.find('thead th').map((_i, el) => {
@@ -174,6 +180,13 @@ function parsePlaybillGrossesHtml(html) {
   }).get();
 
   const result = { weekEnding, availableWeeks, weekTotalGross, headerCells, schemaError: null, rows: [] };
+  const money = /^\$?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/;
+  if (strict && (!weekEnding || ambiguousWeek || $tables.length !== 1 ||
+      $('.week-total .accent').length !== 1 || !money.test($('.week-total .accent').text().trim()) ||
+      new Set(headerCells.map(normalizeLabel)).size !== headerCells.length)) {
+    result.schemaError = 'Ambiguous week, total or table';
+    return result;
+  }
 
   try {
     assertTableSchema([headerCells], TABLE_SCHEMA);
@@ -202,10 +215,17 @@ function parsePlaybillGrossesHtml(html) {
 
   $table.find('tbody tr').each((_i, tr) => {
     const tds = $(tr).find('td');
+    if (strict && (tds.length !== headerCells.length || $(tr).children().length !== tds.length ||
+        tds.toArray().some((td, i) => normalizeLabel($(td).attr('data-label') || '') !== normalizeLabel(headerCells[i]) ||
+          $(td).find('.data-value').length > 1 || $(td).find('.subtext').length > 1))) {
+      result.schemaError = 'Incomplete row';
+      return;
+    }
     if (tds.length <= maxIdx) return;
 
     const showCell = cellParts($, tds[idx.show]);
     const show = showCell.main;
+    if (strict && !show) result.schemaError = 'Missing show name';
     // Playbill's table has no total row today (the total sits above it); only
     // an exact "Total(s)" label is skipped, so a show whose title merely
     // starts with "Total" is never dropped.
@@ -215,6 +235,14 @@ function parsePlaybillGrossesHtml(html) {
     const atpCell = cellParts($, tds[idx.atp]);
     const seatsCell = cellParts($, tds[idx.seats]);
     const perfsCell = cellParts($, tds[idx.perfs]);
+    if (strict && (!money.test(grossCell.main) || !money.test(atpCell.main) ||
+        !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(seatsCell.main) ||
+        !/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(seatsCell.sub) ||
+        !/^\d+$/.test(perfsCell.main) || !/^\d+$/.test(perfsCell.sub) ||
+        !/^\d+(?:\.\d+)?%$/.test(cellParts($, tds[idx.cap]).main))) {
+      result.schemaError = 'Malformed performance or sales figures';
+      return;
+    }
 
     const grossRaw = parseMoney(grossCell.main);
     const grossDiff = parseMoney(cellParts($, tds[idx.grossDiff]).main);

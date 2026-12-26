@@ -18,6 +18,10 @@
  * either side (a week scraped short) and adds only the rows they lack; it
  * never changes a stored row (BRO-5016).
  *
+ * --preview-week=YYYY-MM-DD checks one historic Sunday for missing
+ * preview-only rows. It is a report unless --preview-digest=<hex> matches
+ * the independent review of that exact history and all proposed additions.
+ *
  * --recheck-totals re-fetches every week whose rows miss the saved League
  * total (integrity rules total-mismatch / total-matches-prev-week) and settles
  * it with reconcilePublishedTotal against the page's own table: rows that
@@ -56,6 +60,10 @@ const {
   findUnstoredRunWeeks,
   addMissingRows,
 } = require('./lib/parse-playbill-grosses');
+
+const {
+  parsePreviewRequest, previewCandidates, stageLeadingPreviews, previewDigest, savePreviews,
+} = require('./lib/grosses-preview-starts');
 
 const HISTORY_PATH = path.join(__dirname, '../data/grosses-history.json');
 const SHOWS_PATH = path.join(__dirname, '../data/shows.json');
@@ -181,9 +189,39 @@ async function scrapeWeek(weekDate: string): Promise<{ snapshot: Record<string, 
   return { snapshot, matched, rows: parsed.rows.length, weekTotalGross: parsed.weekTotalGross ?? null, tableGross };
 }
 
+// Keep this one-week operation outside the legacy normalization, save and retry paths.
+async function recoverPreviews(request: { week: string; digest: string | null }): Promise<void> {
+  const { week, digest } = request;
+  const before = fs.readFileSync(HISTORY_PATH);
+  const history = JSON.parse(before.toString('utf8'));
+  loadShows();
+  if (!previewCandidates(history, allShows, week).length) {
+    throw new Error('No eligible missing preview starts for this week');
+  }
+  const page = await fetchPage(playbillGrossesUrl(week));
+  const parsed = parsePlaybillGrossesHtml(page?.content || '', { strict: true });
+  const additions: Record<string, HistoryEntry & { gross: number }> =
+    stageLeadingPreviews(history, allShows, week, parsed, findMatchingSlug);
+  // Never print a value that can be pasted back to authorize an apply.
+  // The full digest must be calculated separately from reviewed figures.
+  const comparison = previewDigest(before, week, additions).slice(0, 12);
+  const rows = Object.values(additions);
+  const sales = rows.reduce((n, r) => n + r.gross, 0);
+  console.log(`Preview proposal ${week}: ${rows.length} additions, $${sales}, comparison=${comparison}`);
+  if (!digest) {
+    console.log('Report only. Verify the figures independently before applying.');
+    return;
+  }
+  savePreviews(HISTORY_PATH, before, additions, request);
+  console.log('Verified the saved week. Only missing preview rows were added.');
+}
+
 async function backfillHistory(): Promise<void> {
   // Parse args
   const args = process.argv.slice(2);
+  const preview = parsePreviewRequest(args);
+  if (preview) return recoverPreviews(preview);
+
   let numWeeks = 55; // Default: ~1 year of data
   let startFrom: string | undefined;
   const dryRun = args.includes('--dry-run');
