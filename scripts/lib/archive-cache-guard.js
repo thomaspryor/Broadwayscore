@@ -11,6 +11,7 @@ const {
   detectPageMarketQualifier,
 } = require('./show-matching');
 const { categoriesOfCoreTitle } = require('./title-containment');
+const { isSameWorkOtherMarketPage } = require('./same-work-other-market');
 const path = require('path');
 const { pageTitleTypoMatch } = require('./fuzzy-title-token');
 const { canonicalizeLboTitle } = require('./lbo-roundup-match');
@@ -105,6 +106,12 @@ function checkArchiveCategory(html, show, siblingCategories) {
     if (qualifier && qualifier === show.category && siblingCats.length && !siblingCats.includes(qualifier)) {
       check = { ok: true, reason: 'matched-other-market-sibling', pageTitle: check.pageTitle, confidence: check.confidence, rescued: true };
     }
+  }
+  // BRO-9865: outside the hand-verified list, the same call needs a subtitle match,
+  // the page's own market and a publish date inside this show's run.
+  if (check.reason === 'containing-title-sibling'
+      && isSameWorkOtherMarketPage({ html, pageTitle: check.pageTitle, show, sibling: check.sibling })) {
+    check = { ok: true, reason: 'matched-other-market-sibling', pageTitle: check.pageTitle, confidence: check.confidence, rescued: true };
   }
   if (check.reason === 'page-title-mismatch'
       && (isPunctuationFalsePositive(check.pageTitle, show.title) || typoRescue())) {
