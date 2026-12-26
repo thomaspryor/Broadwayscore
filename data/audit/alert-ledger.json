@@ -65600,13 +65600,13 @@
       "title": "Test red on main: london matcher on the real data: Benjamin Button matches, the known false-positive traps do not [testCodeFailure]",
       "firstSeen": "2026-12-25T13:14:00.675Z",
       "incidentOpenedAt": "2026-12-25T13:14:00.675Z",
-      "lastSeen": "2026-12-26T03:37:17.455Z",
+      "lastSeen": "2026-12-26T03:47:18.698Z",
       "lastNotifiedAt": "2026-12-25T13:14:00.675Z",
       "lastSurfacedAt": "2026-12-25T13:14:00.675Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 34
+      "silentRefires": 35
     },
     "land:land/bro-9875-model-ids": {
       "status": "resolved",
@@ -65670,13 +65670,13 @@
       "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
       "firstSeen": "2026-12-25T18:56:41.383Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
-      "lastSeen": "2026-12-26T03:37:17.393Z",
+      "lastSeen": "2026-12-26T03:47:18.636Z",
       "lastNotifiedAt": "2026-12-25T18:56:41.383Z",
       "lastSurfacedAt": "2026-12-25T18:56:41.383Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor": {
       "status": "open",
@@ -65684,13 +65684,13 @@
       "title": "Test red on main: Mezzanine override collision auditor",
       "firstSeen": "2026-12-25T18:56:41.411Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
-      "lastSeen": "2026-12-26T03:37:17.427Z",
+      "lastSeen": "2026-12-26T03:47:18.670Z",
       "lastNotifiedAt": "2026-12-25T18:56:41.411Z",
       "lastSurfacedAt": "2026-12-25T18:56:41.411Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "live-data-test:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title": {
       "status": "open",
@@ -65794,7 +65794,7 @@
       "resolvedAt": "2026-12-26T02:15:47.088Z"
     },
     "land:land/bro-9948-codex-guard-parity-v3": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-9948-codex-guard-parity-v3",
       "firstSeen": "2026-12-26T03:11:41.323Z",
@@ -65804,7 +65804,8 @@
       "lastSurfacedAt": "2026-12-26T03:11:41.323Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-26T03:47:18.515Z"
     }
   }
 }
