@@ -83,6 +83,20 @@
     "queuedAt": "2026-12-26T08:50:20.308Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-26.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T09:28:45.346Z"
+  },
+  {
     "conditionKey": "aggregator-health:thestage-roundups:workflow-stale:scrape-thestage-roundups.yml",
     "title": "The Stage roundups: scrape-thestage-roundups.yml last succeeded 24 days ago",
     "description": "The Stage roundups: scrape-thestage-roundups.yml last succeeded 24 days ago\n\nMonitor: node scripts/audit-aggregator-health.js (BRO-6098). Coverage compares the last 2 full quarters with the 4 before; workflow checks use the last 30 scheduled runs.",
