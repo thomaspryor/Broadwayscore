@@ -307,11 +307,14 @@ async function main() {
   // BRO-9312: the stored text already prints the date; no fetch, so not part of the batch.
   let printedDated = 0;
   for (const p of printed) {
-    console.log(`  ✓ ${p.show}/${p.file}: ${p.date} printed in the stored text (${p.method})`);
-    if (dryRun) { printedDated++; continue; }
+    if (dryRun) { console.log(`  ✓ ${p.show}/${p.file}: ${p.date} printed in the stored text (${p.method})`); printedDated++; continue; }
     const data = JSON.parse(fs.readFileSync(p.filePath, 'utf8'));
     if (data.publishDate) continue;
-    data.publishDate = p.date;
+    // Read again from the file being written: its text or url may have changed since the scan.
+    const t = storedTextDateline(data, { show: showById.get(p.show) || null });
+    if (!t || t.skip) { console.log(`  – ${p.show}/${p.file}: changed since the scan${t ? `, printed dateline ${t.skip}` : ''}`); continue; }
+    console.log(`  ✓ ${p.show}/${p.file}: ${t.date} printed in the stored text (${t.method})`);
+    data.publishDate = t.date;
     data.dateSource = 'text-regex-backfill';
     const result = safeWriteReview(p.filePath, data);
     if (result && result.wrote === false) continue;

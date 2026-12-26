@@ -250,6 +250,7 @@ const NOT_PUBLISH_PREFIX = /\b(updated|modified|edited|revised|print|opening|ope
 
 const ANY_DATE = new RegExp(`(?:${MONTH_RE})\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{1,2}(?:st|nd|rd|th)?\\s+(?:${MONTH_RE}),?\\s+\\d{4}`, 'gi');
 
+const LSA_URL = /^https?:\/\/(?:www\.)?lightingandsoundamerica\.com\//i;
 const RUN_WORD_AGAINST = /\b(?:until|through|from|runs?|opens?|closes?)\s*:?\s*$/i;
 const BLOCK_TAG = /<\/?(?:p|div|td|tr|table|li|ul|ol|h[1-6]|hr|section|article|main|blockquote)\b[^>]*>/i;
 
@@ -335,7 +336,8 @@ function fromVisibleDateline(html, pageUrl) {
   // 5f. An element whose whole text is "(8 June 2026)": the same LSA stamp when the critic's
   // name sits in another element (BRO-9312). Only when the page has exactly one.
   const alone = new RegExp(`>\\s*\\(((?:${MONTH_RE})\\s+\\d{1,2},?\\s+\\d{4}|\\d{1,2}\\s+(?:${MONTH_RE}),?\\s+\\d{4})\\)\\s*<`, 'gi');
-  const stamps = [...body.matchAll(alone)];
+  // Lighting & Sound America only: elsewhere a lone "(8 June 2027)" is as likely an extension or run date.
+  const stamps = LSA_URL.test(String(pageUrl || '')) ? [...body.matchAll(alone)] : [];
   // "Until <b>(8 June 2026)</b>" is a run date, not the stamp: only a run word directly against it in the same
   // block. LSA's stamp follows the review's last paragraph, which often ends on "performance" or "runs".
   const lead = stamps.length === 1 ? body.slice(Math.max(0, stamps[0].index - 300), stamps[0].index + 1).split(BLOCK_TAG).pop() : '';
@@ -429,7 +431,9 @@ function resolveMissingPublishDate({ html, fullText, url, show = null, now = new
   // BRO-9312: a posted stamp or a yearless "Thursday, 17th December — By X" dateline, then the full-date byline.
   const printed = require('./printed-dateline').printedDateline(fullText, { show, now });
   const d = printed ? printed.date : require('./body-date-mismatch').extractDateFromText(fullText);
-  if (ok(d)) return { date: d, dateSource: 'text-regex' };
+  // A disagreeing URL date vetoes a body date, as in every other writer (BRO-5351).
+  const body = require('./publish-date-provenance').bodyPublishDateFallback({ textDate: d, urlDate: url ? require('./url-date').extractDateFromUrl(url) : null });
+  if (ok(body.publishDate)) return { date: body.publishDate, dateSource: body.dateSource };
   return null;
 }
 

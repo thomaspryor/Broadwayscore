@@ -913,13 +913,30 @@ function fabricatedFlagClearDecision({ filePath, preDiscovery, fetchedText, url,
 const RECOVERY_META_FIELDS = Object.freeze(['textRecoveryProvenance', 'previousUrl', 'urlDiscoveredAt', 'urlDiscoveryMethod', 'urlCorrectedFrom']);
 
 /**
+ * BRO-9312: may this date be written to an undated record? The one check every date writer shares (gap recovery,
+ * fillPublishDateFromHtml, both backfills): not in the future (one day of timezone slack) and plausible for this
+ * production. @returns {string|null} why not, or null
+ */
+function dateWriteRefusal(date, data, show, { now = new Date() } = {}) {
+  if (date > new Date(now.getTime() + 86400000).toISOString().slice(0, 10)) return `page dated ${date}, in the future`;
+  return pageDateRefusal(date, data, show);
+}
+
+/** shows.json record for a show id, for callers of the check above that hold none. */
+function showById(showId) {
+  return getShowById(showId, defaultShowsPath());
+}
+
+/**
  * Why a page date the backfill fetched must not be stored, or null. A page that confirms the stored date
  * (within the 7-day rule) is always allowed: it says where the date came from, not a new claim.
  */
-function backfillDateRefusal(pageDate, data, show) {
+function backfillDateRefusal(pageDate, data, show, opts) {
+  const refusal = dateWriteRefusal(pageDate, data, show, opts);
+  if (!refusal || / in the future$/.test(refusal)) return refusal;
   const held = require('./publish-date-provenance').resolvePageDateReplacement({ storedDate: data.publishDate || null, pageDate });
   if (held.replace && held.divergentDays !== null) return null; // null days: nothing readable stored, so nothing confirmed
-  return pageDateRefusal(pageDate, data, show);
+  return refusal;
 }
 
 /**
@@ -938,7 +955,7 @@ function storedTextDateline(data, { show = null, now = new Date(), readDate = nu
   const r = printed ? PD.bodyTextPublishDate(data.fullText, { url: data.url, show, fetchedAt, now })
     : require('./publish-date-provenance').bodyPublishDateFallback({ textDate: read, urlDate: data.url ? require('./url-date').extractDateFromUrl(data.url) : null });
   if (!r.publishDate) return { skip: `${printed ? printed.date : read} not stored: ${r.reason}` };
-  const refusal = pageDateRefusal(r.publishDate, data, show);
+  const refusal = dateWriteRefusal(r.publishDate, data, show, { now });
   return refusal ? { skip: `not stored: ${refusal}` } : { date: r.publishDate, method: printed ? printed.method : 'text-regex' };
 }
 
@@ -958,13 +975,12 @@ function storedTextDateline(data, { show = null, now = new Date(), readDate = nu
 function recoveredDateFields(data, { pageDate = null, rawText = '', url = null, movedUrl = false, show = null, via = '', now = new Date() } = {}) {
   const P = require('./publish-date-provenance');
   if (data.publishDate && !movedUrl && !P.isProvisionalPublishDate(data)) return null;
-  const tomorrow = new Date(now.getTime() + 86400000).toISOString().slice(0, 10);
   let candidate = null;
-  if (typeof pageDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pageDate) && pageDate <= tomorrow) {
+  if (typeof pageDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(pageDate)) {
     const src = P.htmlDateSourceFor(via);
-    const plausible = !pageDateRefusal(pageDate, data, show);
+    const plausible = !dateWriteRefusal(pageDate, data, show, { now });
     if (!plausible || !P.resolvePageDateReplacement({ storedDate: movedUrl ? null : data.publishDate, pageDate }).replace) {
-      candidate = { pageDateCandidate: pageDate, pageDateCandidateSource: src, ...(data.publishDate ? { needsDateRecheck: true } : {}) };
+      candidate = { pageDateCandidate: pageDate, pageDateCandidateSource: src, ...(data.publishDate && !movedUrl ? { needsDateRecheck: true } : {}) }; // a move clears the old date
     }
     // null, not delete: a merge-mode safeWriteReview copies a deleted field back from disk.
     const settled = data.pageDateCandidate ? { pageDateCandidate: null, pageDateCandidateSource: null, needsDateRecheck: null } : {};
@@ -973,7 +989,7 @@ function recoveredDateFields(data, { pageDate = null, rawText = '', url = null, 
   // A provisional date is not replaced by a body-text match (collect-review-texts.js, BRO-5090).
   if (data.publishDate && !movedUrl) return candidate;
   const t = require('./printed-dateline').bodyTextPublishDate(rawText, { url, show, now });
-  if (!t.publishDate || t.publishDate > tomorrow || pageDateRefusal(t.publishDate, data, show)) return candidate;
+  if (!t.publishDate || dateWriteRefusal(t.publishDate, data, show, { now })) return candidate;
   return { publishDate: t.publishDate, dateSource: t.dateSource, ...candidate };
 }
 
@@ -1242,6 +1258,8 @@ module.exports = {
   recoverReviewText,
   recoveredDateFields,
   backfillDateRefusal,
+  dateWriteRefusal,
+  showById,
   storedTextDateline,
   recoverReviewTextVerified,
   verifyMovedReview,

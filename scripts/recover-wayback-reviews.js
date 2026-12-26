@@ -1400,6 +1400,7 @@ async function processRecoveredText(candidate, text, html, archiveData) {
   fillPublishDateFromHtml(data, html, {
     url: candidate.url || data.url,
     source: 'html-archive',
+    show: showMetaFor(candidate.showId),
     notAfter: archiveData.source === 'archive.org' ? waybackTimestampDate(archiveData.timestamp) : null,
   });
 

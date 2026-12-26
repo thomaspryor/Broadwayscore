@@ -60,6 +60,7 @@ const { SKIP_DOMAINS } = require('./lib/date-backfill-skip-domains');
 
 // ---- HTML date extraction: shared with collect-review-texts.js (BRO-5674) ----
 const { extractPublishDateFromHtml, normalizeExtractedDate } = require('./lib/html-publish-date');
+const { backfillDateRefusal, storedTextDateline, showById } = require('./lib/gap-acceptance');
 
 const RUN_DATE_WORDS = /\b(through|until|closing|effective|expires|ends|extended|running|booking|playing|performances?|opens|opening|previews?)\b/i;
 function extractDateFromText(text) {
@@ -259,7 +260,9 @@ async function processOne(cand, stats) {
 
     const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
     if (raw.fullText) {
-      const textDate = extractDateFromText(raw.fullText);
+      const t = storedTextDateline(raw, { show: showById(showId), readDate: extractDateFromText });
+      if (t && t.skip) console.log(`  [text-refused] ${showId}: ${t.skip}`);
+      const textDate = t && t.date;
       if (textDate) {
         if (!dryRun) {
           raw.publishDate = textDate;
@@ -350,7 +353,12 @@ async function processOne(cand, stats) {
     }
 
     const date = extractPublishDateFromHtml(html, url);
-    if (date) {
+    const refusal = date ? backfillDateRefusal(date, raw, showById(showId)) : null;
+    if (refusal) {
+      stats.failed++;
+      console.log(`  [date-refused] ${showId} (${dateSource}): ${refusal}`);
+      if (!dryRun) markAttempted(filePath, 'page-date-implausible');
+    } else if (date) {
       if (!dryRun) {
         const data = JSON.parse(fs.readFileSync(filePath, 'utf8'));
         data.publishDate = date;

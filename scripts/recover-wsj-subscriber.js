@@ -367,7 +367,7 @@ function processRecoveredText(candidate, text, html = null) {
   data.textFetchedAt = new Date().toISOString();
   data.fetchMethod = 'wsj-subscriber-cookie';
   data.sourceMethod = 'wsj-subscriber-recovery';
-  require('./lib/fill-publish-date-from-html').fillPublishDateFromHtml(data, html, { url: data.url, source: 'html-page' }); // BRO-9312
+  require('./lib/fill-publish-date-from-html').fillPublishDateFromHtml(data, html, { url: data.url, source: 'html-page', show: showMetaFor(candidate.showId) }); // BRO-9312
 
   // Content tier reclassification
   const tierResult = classifyContentTier(data);

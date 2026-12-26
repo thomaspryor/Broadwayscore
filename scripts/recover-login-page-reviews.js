@@ -285,7 +285,7 @@ async function main() {
 
       // Update the review file
       data.fullText = text;
-      require('./lib/fill-publish-date-from-html').fillPublishDateFromHtml(data, html, { url: data.url, source: source === 'archive.org' ? 'html-archive' : 'html-page' }); // BRO-9312
+      require('./lib/fill-publish-date-from-html').fillPublishDateFromHtml(data, html, { url: data.url, source: source === 'archive.org' ? 'html-archive' : 'html-page', show: require('./lib/gap-acceptance').showById(showDir) }); // BRO-9312
       delete data.wrongFullText;
       data.contentTier = tier;
       data.recoveredAt = new Date().toISOString();
