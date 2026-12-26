@@ -23,7 +23,9 @@ const DIRTY = { id: 'dirty-dancing-west-end-2026', title: 'Dirty Dancing', type:
 const DIRTY_OWE = { id: 'dirty-dancing-off-west-end-2023', title: 'Dirty Dancing: The Stage Musical', type: 'musical', category: 'off-west-end', openingDate: '2023-02-01' };
 const OTHELLO = { id: 'othello-2025', title: 'Othello', type: 'play', category: 'broadway', openingDate: '2025-03-23' };
 const REMIX = { id: 'othello-the-remix-off-broadway-2016', title: 'Othello: The Remix', category: 'off-broadway', openingDate: '2016-11-16' };
-const shows = [THIEF, THIEF_LONDON, THIEF_OB, CAROL, CAROL_WRONG, CATS, CATS_BALL, DIRTY, DIRTY_OWE, OTHELLO, REMIX];
+const OBAMA = { id: '44-off-broadway-2025', title: '44', type: 'musical', category: 'off-broadway', openingDate: '2025-11-06' };
+const OBAMA_REG = { id: '44-the-obama-musical-regional-2024', title: '44: The Obama Musical', category: 'regional', openingDate: '2024-03-01' };
+const shows = [OBAMA, OBAMA_REG, THIEF, THIEF_LONDON, THIEF_OB, CAROL, CAROL_WRONG, CATS, CATS_BALL, DIRTY, DIRTY_OWE, OTHELLO, REMIX];
 const { useShowsFixture } = require_('./shows-json-fixture.js');
 process.on('exit', useShowsFixture(shows));
 
@@ -44,6 +46,21 @@ test('all three guards accept the show\'s own page under the longer title', asyn
   assert.equal(v.valid, true, v.reason);
 });
 
+test('numeric apostrophe entities and Off-Broadway wording are read too', async () => {
+  for (const e of ['&#8217;', '&#x2019;', '&#39;']) assert.equal(reason(page(PLAYBILL.replace('’', e), '2019-10-16'), THIEF), 'ok', e);
+  for (const t of ['Review Roundup: 44: THE OBAMA MUSICAL Opens Off-Broadway', 'Read Reviews for Off-Broadway’s 44: The Obama Musical | Playbill']) {
+    assert.equal(reason(page(t, '2025-11-07'), OBAMA), 'ok', t);
+    assert.equal(quickTitleCheck(page(t, '2025-11-07'), '44', { log() {}, shows, showId: OBAMA.id }), true, t);
+  }
+});
+
+test('targetShow settles a title that repeats within one year', async () => {
+  const twins = [...shows, { ...THIEF, id: 'the-lightning-thief-off-broadway-2019', category: 'off-broadway' }];
+  const run = (extra) => validatePageMatchesShow(page(PLAYBILL, '2019-10-16'), THIEF.title, { openingYear: 2019, shows: twins, skipLlm: true, ...extra });
+  assert.equal((await run({})).valid, false);
+  assert.equal((await run({ targetShow: THIEF })).valid, true);
+});
+
 test('each missing signal keeps the page rejected', async () => {
   const rejected = {
     undated: page(PLAYBILL),
@@ -51,6 +68,7 @@ test('each missing signal keeps the page rejected', async () => {
     'no market named': page(PLAYBILL.replace('Broadway’s ', ''), '2019-10-16'),
     'Off-Broadway named': page(PLAYBILL.replace('Broadway’s', 'Off-Broadway’s'), '2019-10-16'),
     'possessive names a performer': page('Reviews of The Lightning Thief: The Percy Jackson Musical, Starring Broadway’s Jane Doe | Playbill', '2019-10-16'),
+    'tour headed to Broadway': page('Review Roundup: The Lightning Thief: The Percy Jackson Musical National Tour, Before It Lands on Broadway', '2019-09-01'),
     'Show Score /broadway-shows/ URL only': page('The Lightning Thief: The Percy Jackson Musical', '2019-10-16').replace('</head>', '<link rel="canonical" href="https://www.show-score.com/broadway-shows/the-lightning-thief"></head>'),
     'page-type boilerplate only': page('The Lightning Thief: The Percy Jackson Musical Broadway Reviews', '2019-10-16'),
   };

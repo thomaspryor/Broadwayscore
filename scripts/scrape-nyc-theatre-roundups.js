@@ -280,7 +280,7 @@ async function scrapeNYCTheatreRoundups() {
       // file on disk). A prior version of this fix REPLACED the year check
       // with the category check instead of adding it — flagged in review as
       // a real regression.
-      const cacheValidation = await validatePageMatchesShow(html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
+      const cacheValidation = await validatePageMatchesShow(html, show.title, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
       const catCheck = checkArchiveCategory(html, show, siblingCategoriesByShowId()[showId]);
       if (!cacheValidation.valid || !catCheck.ok) {
         const reason = !cacheValidation.valid ? cacheValidation.reason : catCheck.reason;
@@ -342,7 +342,7 @@ async function scrapeNYCTheatreRoundups() {
       }
 
       // Verify page is actually about this show (prevent cross-show contamination)
-      const validation = await validatePageMatchesShow(html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
+      const validation = await validatePageMatchesShow(html, show.title, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
       if (!validation.valid) {
         console.log(`  [SKIP] Page doesn't match "${show.title}" — ${validation.reason}`);
         continue;

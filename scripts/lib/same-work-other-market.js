@@ -38,14 +38,32 @@ function isMusicalSubtitleForm(longTitle, shortTitle) {
   return [...long.matchAll(/:|\s[-–—]\s/g)].some((m) => coreTitle(long.slice(0, m.index)) === target);
 }
 
+/** phraseNorm with numeric entities decoded first ("Broadway&#8217;s", "&#x27;"). */
+function headline(pageTitle) {
+  const decode = (n) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : ' ');
+  return phraseNorm(String(pageTitle || '')
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_, h) => decode(parseInt(h, 16)))
+    .replace(/&#(\d{1,7});/g, (_, d) => decode(Number(d))));
+}
+
+// The wording has to be attached to the title: "Starring Broadway's Jane Doe" and
+// "National Tour, Before It Lands on Broadway" both mention Broadway without being there.
 function pageNamesMarket(html, pageTitle, category, sibling) {
+  const text = headline(pageTitle);
+  if (/\b(?:tour|touring|tryout|pre broadway|broadway bound|before|ahead of)\b/.test(text)) return false;
   const signal = detectPageMarketSignal(html, pageTitle);
-  // Not 'canonical-path': Show Score's /broadway-shows/ bucket also holds Off-Broadway pages.
-  if (signal) return signal.category === category && ['explicit', 'jsonld-location'].includes(signal.strength);
-  // "Read Reviews for Broadway's X": the possessive must own the title itself,
-  // not a performer ("Starring Broadway's Jane Doe").
-  return category === 'broadway'
-    && new RegExp(`(?<!off )\\bbroadway s (?:new )?(?:the |a |an )?${sibling}\\b`).test(phraseNorm(pageTitle));
+  if (category === 'broadway' || category === 'off-broadway') {
+    const market = category === 'broadway' ? '(?<!off )broadway' : 'off broadway';
+    const link = category === 'broadway' ? 'on ' : '';
+    if (new RegExp(`\\b${market} s (?:new )?(?:the |a |an )?${sibling}\\b`).test(text)) return true;
+    // "X on Broadway", "X Opens Off-Broadway"; never the page-type "X Off-Broadway Reviews".
+    if (new RegExp(`\\b${sibling} (?:opens |returns )?${link}${market}\\b(?! reviews)`).test(text)) return true;
+    const label = category === 'broadway' ? /\(broadway\)/i : /\(off[\s-]?broadway\)/i;
+    if (label.test(String(pageTitle || ''))) return true;
+    // Not 'canonical-path': Show Score's /broadway-shows/ bucket also holds Off-Broadway pages.
+    return !!signal && signal.category === category && signal.strength === 'jsonld-location';
+  }
+  return !!signal && signal.category === category;
 }
 
 /**

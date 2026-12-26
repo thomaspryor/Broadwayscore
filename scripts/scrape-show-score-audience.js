@@ -515,7 +515,7 @@ async function discoverShowScoreUrl(show) {
       const validationTitle = html ? showScoreValidationTitle(show, url, extractJsonLdName(html)) : show.title;
       if (validationTitle !== show.title) console.log(`  Reviewed Show Score alias for ${show.id}: "${validationTitle}"`);
       if (isValidShowScorePage(html, url, validationTitle, { allowOffBroadway: show.category === 'off-broadway', allowWestEnd: isLondonMarket(show.category) || allowsUkShowScorePage(show) })) {
-        let pageValidation = await validatePageMatchesShow(html, validationTitle, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
+        let pageValidation = await validatePageMatchesShow(html, validationTitle, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
         // BRO-9224: the page may bill only the title head ("Shuffle Along").
         pageValidation = headFallback(pageValidation, extractJsonLdName(html), show, showsData.shows);
         if (pageValidation.valid && pageValidation.headMatch) console.log(`  ${pageValidation.reason}`);

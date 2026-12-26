@@ -258,7 +258,7 @@ async function findDTLIPage(show) {
       // Verify this is a show page, not the homepage or listing
       if (result.html.includes('review-item') && result.html.includes('READ THE REVIEW')) {
         // Validate page is about the target show (LLM tiebreaker for edge cases)
-        const validation = await validatePageMatchesShow(result.html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
+        const validation = await validatePageMatchesShow(result.html, show.title, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
         if (dtliPagePredatesProduction(result.html, show).skip) {
           console.log('  [SKIP] DTLI review dates predate this production');
           continue;
@@ -474,7 +474,7 @@ async function processShow(show) {
     // category check instead of adding it — flagged in review as a real
     // regression (a stale-era cached page would no longer be caught).
     const dateCheck = dtliPagePredatesProduction(archiveContent, show);
-    const cacheValidation = await validatePageMatchesShow(archiveContent, show.title, { skipLlm: !!process.env.SKIP_LLM, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
+    const cacheValidation = await validatePageMatchesShow(archiveContent, show.title, { targetShow: show, skipLlm: !!process.env.SKIP_LLM, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
     const catCheck = checkArchiveCategory(archiveContent, show, siblingCategoriesByShowId()[show.id]);
     if (!cacheValidation.valid || !catCheck.ok) {
       const reason = !cacheValidation.valid ? cacheValidation.reason : catCheck.reason;

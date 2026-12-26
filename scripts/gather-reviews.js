@@ -4604,7 +4604,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
     }
   }
   if (dtliResult && dtliResult.html) {
-    const dtliValidation = await validatePageMatchesShow(dtliResult.html, show.title, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
+    const dtliValidation = await validatePageMatchesShow(dtliResult.html, show.title, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null });
     // checkArchiveCategory (BRO-3610), run ALONGSIDE validatePageMatchesShow
     // (not instead of it) — year/LLM checks catch a same-title stale revival
     // that the category-aware check alone can't see, while checkArchiveCategory
@@ -4658,7 +4658,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
     // BRO-9172: a reviewed per-show Show Score alias (exact page + page name)
     // swaps only the compared title; the year and category checks still run.
     const ssTitle = showScoreValidationTitle(show, showScoreResult.url, jsonLdShowName(showScoreResult.html));
-    const ssValidation = await validatePageMatchesShow(showScoreResult.html, ssTitle, { openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
+    const ssValidation = await validatePageMatchesShow(showScoreResult.html, ssTitle, { targetShow: show, openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null, pageType: 'audience-aggregator', skipLlm: true });
     // checkArchiveCategory (BRO-3610), run ALONGSIDE validatePageMatchesShow —
     // see the DTLI site above for why both must pass (BRO-2565 review caught
     // "replace instead of add" as a regression).
@@ -4815,7 +4815,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
   let bwwResult = await searchBWWRoundup(show, year, { openingNight: options.openingNight });
   // Validate page matches target show (prevents cross-show contamination)
   if (bwwResult && bwwResult.html) {
-    const validation = await validatePageMatchesShow(bwwResult.html, show.title, {
+    const validation = await validatePageMatchesShow(bwwResult.html, show.title, { targetShow: show,
       openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null,
       pageUrl: bwwResult.url,
     });
@@ -6054,7 +6054,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
         try {
           const pageResult = await fetchPage(review.url, { timeout: 15000 });
           if (pageResult && pageResult.content) {
-            const validation = await validatePageMatchesShow(pageResult.content, show.title, {
+            const validation = await validatePageMatchesShow(pageResult.content, show.title, { targetShow: show,
               openingYear: year,
             });
             health.urlValidation.checked++;

@@ -592,7 +592,7 @@ async function runAggregators(show) {
       console.log('  Checking DTLI...');
       const dtli = await searchDTLI(show);
       if (dtli && dtli.html) {
-        const validation = await validatePageMatchesShow(dtli.html, show.title, {
+        const validation = await validatePageMatchesShow(dtli.html, show.title, { targetShow: show,
           openingYear: year,
         });
         // checkArchiveCategory (BRO-3616), run ALONGSIDE validatePageMatchesShow
@@ -633,7 +633,7 @@ async function runAggregators(show) {
       // Score pages (see page-validator.js / scrape-show-score-audience.js
       // fix) — keeps the deterministic year-mismatch + short-title guards,
       // drops only the flaky LLM step.
-      const validation = await validatePageMatchesShow(ss.html, show.title, {
+      const validation = await validatePageMatchesShow(ss.html, show.title, { targetShow: show,
         openingYear: year,
         pageType: 'audience-aggregator',
         skipLlm: true,

@@ -265,6 +265,7 @@ async function checkArchivePageIdentity(html, show, siblingCategories, { validat
   if (!cat.ok) return { ok: false, reason: cat.reason, pageTitle: cat.pageTitle };
   const validate = validatePage || require('./page-validator').validatePageMatchesShow;
   const v = await validate(html, show.title, {
+    targetShow: show,
     openingYear: show.openingDate ? new Date(show.openingDate).getFullYear() : null,
     category: show.category,
   });
