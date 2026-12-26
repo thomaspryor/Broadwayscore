@@ -18,4 +18,15 @@ function neutralizeSkipCiMarkers(message) {
   return result;
 }
 
-module.exports = { SKIP_MARKER, hasSkipCiMarker, neutralizeSkipCiMarkers };
+/**
+ * A commit made by someone else (Codex committing by itself) can still be the
+ * tip with a marker in it. Put a clean empty commit on top rather than rewrite
+ * it, which may already be pushed. `git` is (argv) => stdout. -> true if added.
+ */
+function ensureTipStartsCi(git, identity = []) {
+  if (!hasSkipCiMarker(git(['log', '-1', '--format=%B']))) return false;
+  git([...identity, 'commit', '--allow-empty', '-q', '-m', 'chore(land): trigger land.yml']);
+  return true;
+}
+
+module.exports = { SKIP_MARKER, hasSkipCiMarker, neutralizeSkipCiMarkers, ensureTipStartsCi };

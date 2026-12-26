@@ -523,6 +523,9 @@ function noRunTooLong(why, since, now, limit) {
 }
 
 const NO_RUN_MS = Number(process.env.WAIT_FOR_LAND_NO_RUN_MS) || 15 * 60 * 1000;
+// BRO-8237: a fresh push or hand dispatch takes a moment to be listed, so the
+// CI-skip diagnosis waits this long with no run before it gives up.
+const SKIP_GRACE_MS = Number(process.env.WAIT_FOR_LAND_SKIP_GRACE_MS ?? 3 * 60 * 1000);
 
 async function waitLoop(args, deadline) {
   let siteFiles = null;
@@ -591,19 +594,19 @@ async function waitLoop(args, deadline) {
       // No run ever registered for this tip: land.yml starts none for a ref pushed unchanged (the commit it already refused).
       if (lastSha !== noRunSha) { noRunSha = lastSha; noRunSince = 0; }
       if (NO_RUN_RE.test(v.why)) {
-        if (lastSha && checkedSkipSha !== lastSha) {
+        noRunSince = noRunSince || Date.now();
+        if (lastSha && checkedSkipSha !== lastSha && Date.now() - noRunSince >= SKIP_GRACE_MS) {
           try {
             const skipped = skipCiNoRun({ refSha: lastSha, why: v.why });
             checkedSkipSha = lastSha;
             if (skipped) {
-              console.error(`${stamp()} NO RUN: ${args.ref} tip ${lastSha.slice(0, 9)} has a CI-skip marker in its commit message. Run git commit --allow-empty -m "chore(land): trigger land.yml", then push the same ref ${args.ref} (do not amend or rebase), or dispatch land.yml by hand.`);
+              console.error(`${stamp()} NO RUN: ${args.ref} tip ${lastSha.slice(0, 9)} has a CI-skip marker in its commit message. In a checkout whose HEAD is that commit, run git commit --allow-empty -m "chore(land): trigger land.yml", then push the same ref ${args.ref} (do not amend or rebase), or dispatch land.yml by hand.`);
               return 5;
             }
           } catch (err) {
             console.error(`${stamp()} could not check the remote tip message: ${firstLine(err.message || err)}`);
           }
         }
-        noRunSince = noRunSince || Date.now();
         if (noRunTooLong(v.why, noRunSince, Date.now(), NO_RUN_MS)) {
           console.log(`${stamp()} NO RUN: ${args.ref} tip ${(lastSha || '').slice(0, 9)} has had no land.yml run for ${Math.round((Date.now() - noRunSince) / 60000)} min (${v.why}). It is probably a commit land.yml already refused: push a new commit.`);
           return 5;

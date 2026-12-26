@@ -595,12 +595,28 @@ test('BRO-8237: the waiter exits promptly with the remote tip diagnosis', () => 
     writeFileSync(path.join(dir, 'gh'), '#!/bin/sh\ncase "$2" in\n  */commits/*) printf \'{"commit":{"message":"audit: update [skip ci]"}}\' ;;\n  *) printf \'{"workflow_runs":[]}\' ;;\nesac\n', { mode: 0o755 });
     const result = spawnSync(process.execPath, [require.resolve('./wait-for-land.js'), 'land/example', '1'], {
       encoding: 'utf8', timeout: 5000,
-      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RESTART_RECOVERY_DISABLED: 'true' },
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RESTART_RECOVERY_DISABLED: 'true', WAIT_FOR_LAND_SKIP_GRACE_MS: '0' },
     });
     assert.equal(result.status, 5, result.stderr);
     assert.match(result.stderr, /CI-skip marker.*git commit --allow-empty -m "chore\(land\): trigger land\.yml"/);
     assert.match(result.stderr, /push the same ref land\/example \(do not amend or rebase\)/);
     assert.match(result.stderr, /dispatch land\.yml by hand/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('BRO-8237: the CI-skip exit waits out the grace period before giving up', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wait-land-grace-'));
+  try {
+    writeFileSync(path.join(dir, 'git'), '#!/bin/sh\nprintf "abcdef0123456789 refs/heads/land/example\\n"\n', { mode: 0o755 });
+    writeFileSync(path.join(dir, 'gh'), '#!/bin/sh\ncase "$2" in\n  */commits/*) printf \'{"commit":{"message":"audit [skip ci]"}}\' ;;\n  *) printf \'{"workflow_runs":[]}\' ;;\nesac\n', { mode: 0o755 });
+    const result = spawnSync(process.execPath, [require.resolve('./wait-for-land.js'), 'land/example', '1'], {
+      encoding: 'utf8', timeout: 4000,
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RESTART_RECOVERY_DISABLED: 'true' },
+    });
+    assert.notEqual(result.status, 5, result.stderr);
+    assert.doesNotMatch(result.stderr, /CI-skip marker/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
