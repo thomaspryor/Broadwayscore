@@ -142,7 +142,9 @@ function callArgs(c, open) {
  */
 export function scriptWriteTargets(command) {
   const c = String(command || '');
-  if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|cpSync|truncate(?:Sync)?|openSync|writeSync|outputFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run)\s*\(/.test(c.replace(/\.replace\s*\(/g, ''))) return null;
+  if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|cpSync|truncate(?:Sync)?|openSync|writeSync|outputFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run)\s*\(/.test(c.replace(/(?<!\bos)\.replace\s*\(/g, ''))) return null;
+  // Writers whose target this reader does not follow: keep the broad read.
+  if (/\bfileinput\b|\.to_[a-z]+\s*\(/.test(c)) return null;
   const found = new Set();
   let writes = 0;
   const literalOf = (a) => { const m = /^(?:Path\(\s*)?(['"])([^'"\n]+)\1\s*\)?$/.exec(a || ''); return m ? m[2] : null; };
@@ -282,7 +284,8 @@ function clauseWrites(clause, resolve) {
  * read it is editPathText (every path the command names).
  */
 export function writtenPathText(command) {
-  const raw = String(command || '');
+  // A backslash-newline joins one command; split there, the second line's targets were dropped.
+  const raw = String(command || '').replace(/\\\r?\n/g, ' ');
   const norm = normalizePaths(raw);
   const code = (runShellCode(norm) || '').replace(/>\|/g, '>'); // the tokenizer reads >| as >
   const vars = new Map();
