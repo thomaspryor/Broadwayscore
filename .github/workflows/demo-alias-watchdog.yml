@@ -40,6 +40,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # Both the check and notify-failure need local code and alert data.
+          # Keep the full helper trees without downloading site images.
+          sparse-checkout: |
+            .github
+            scripts
+            config
+            data
+            src
 
       - name: Check and re-pin demo alias if drifted
         env:

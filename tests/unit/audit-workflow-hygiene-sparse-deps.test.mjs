@@ -107,3 +107,25 @@ test('a second repo checked out into a subdir neither supplies nor hides the roo
     assert.equal(hits.length, 1, `second repo sparse=${sparse}`);
   }
 });
+
+// BRO-10024. Both checks read the public tree. The failure action also
+// loads scripts and alert state, so checking only the happy path can
+// silently lose notifications. Keep the whole data and helper directories.
+for (const [name, script] of [
+  ['demo-alias-watchdog', 'scripts/lib/demo-pin.js'],
+  ['guard-no-orphan-commit', 'scripts/check-orphan-commits.js'],
+]) {
+  test(name + ' downloads the check and its failure path without the site images', () => {
+    const file = path.join(ROOT, '.github/workflows', name + '.yml');
+    const workflow = require('js-yaml').load(readFileSync(file, 'utf8'));
+    const { steps } = workflow.jobs.check;
+    const checkouts = steps.filter(s => s.uses?.startsWith('actions/checkout@'));
+    assert.equal(checkouts.length, 1);
+    assert.equal(steps[0], checkouts[0]);
+    assert.deepEqual(steps[0].with, {
+      'sparse-checkout': '.github\nscripts\nconfig\ndata\nsrc\n',
+    });
+    assert.ok(steps.some(s => s.run?.includes('node ' + script)));
+    assert.ok(steps.some(s => s.uses === './.github/actions/notify-failure' && s.if === 'failure()'));
+  });
+}
