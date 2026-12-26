@@ -46,32 +46,38 @@ function headline(pageTitle) {
     .replace(/&#(\d{1,7});/g, (_, d) => decode(Number(d))));
 }
 
+/** A trailing "| Broadway World" / "- Talkin' Broadway" is the publisher, not a market. */
+function withoutSiteName(pageTitle) {
+  return String(pageTitle || '').replace(/\s*(?:\||\s[-–—]\s)[^|]*\b(?:Talkin\W+Broadway|Broadway\s?(?:World|\.com|News|Direct))\s*$/i, '');
+}
+
+/** Does this normalised text mention a tour, a tryout, or a market other than `category`? */
+function namesOtherMarket(text, category) {
+  if (/\b(?:tour|touring|tryout|pre broadway|broadway bound|before|ahead of)\b/.test(text)) return true;
+  if (isLondonMarket(category)) return /\bbroadway\b/.test(text);
+  return /\b(?:west end|london|uk)\b/.test(text)
+    || (isBroadwayCategory({ category }) ? /\boff broadway\b/ : /(?<!off )\bbroadway\b/).test(text);
+}
+
 // The wording has to be attached to the title: "Starring Broadway's Jane Doe" and
 // "National Tour, Before It Lands on Broadway" both mention Broadway without being there.
 function pageNamesMarket(html, pageTitle, category, sibling) {
-  // Site names are not markets ("| Broadway World").
-  const text = headline(pageTitle).replace(/\b(?:talkin broadway|broadway (?:world|com|news|direct))\b/g, ' ').replace(/ +/g, ' ').trim();
-  if (/\b(?:tour|touring|tryout|pre broadway|broadway bound|before|ahead of)\b/.test(text)) return false;
+  const title = withoutSiteName(pageTitle);
+  const text = headline(title);
   if (!containsAsWords(text, sibling)) return false; // sibling came from an h1/h2, title is about something else
+  if (namesOtherMarket(text, category)) return false;
   const signal = detectPageMarketSignal(html, pageTitle);
-  // Names another market as well ("X, Off-Broadway Hit, Opens on Broadway").
   if (signal && signal.category !== category) return false;
   const onBroadway = isBroadwayCategory({ category });
-  if (onBroadway || category === 'off-broadway') {
-    if (/\b(?:west end|london|uk)\b/.test(text)) return false; // "..., Now in the West End"
-    // Any mention of the other New York market: "Opens Off-Broadway", "Transfers to Broadway".
-    if ((onBroadway ? /\boff broadway\b/ : /(?<!off )\bbroadway\b/).test(text)) return false;
-    const market = onBroadway ? '(?<!off )broadway' : 'off broadway';
-    const link = onBroadway ? 'on ' : '';
-    if (new RegExp(`\\b${market} s (?:new )?(?:the |a |an )?${sibling}\\b`).test(text)) return true;
-    // "X on Broadway", "X Opens Off-Broadway"; never the page-type "X Off-Broadway Reviews".
-    if (new RegExp(`\\b${sibling} (?:opens |returns )?${link}${market}\\b(?! reviews)`).test(text)) return true;
-    const label = onBroadway ? /\(broadway\)/i : /\(off[\s-]?broadway\)/i;
-    if (label.test(String(pageTitle || ''))) return true;
-    // Not 'canonical-path': Show Score's /broadway-shows/ bucket also holds Off-Broadway pages.
-    return !!signal && signal.strength === 'jsonld-location';
-  }
-  return !!signal && !/\bbroadway\b/.test(text);
+  if (!onBroadway && category !== 'off-broadway') return !!signal;
+  const market = onBroadway ? '(?<!off )broadway' : 'off broadway';
+  const link = onBroadway ? 'on ' : '';
+  if (new RegExp(`\\b${market} s (?:new )?(?:the |a |an )?${sibling}\\b`).test(text)) return true;
+  // "X on Broadway", "X Opens Off-Broadway"; never the page-type "X Off-Broadway Reviews".
+  if (new RegExp(`\\b${sibling} (?:opens |returns )?${link}${market}\\b(?! reviews)`).test(text)) return true;
+  if ((onBroadway ? /\(broadway\)/i : /\(off[\s-]?broadway\)/i).test(title)) return true;
+  // Not 'canonical-path': Show Score's /broadway-shows/ bucket also holds Off-Broadway pages.
+  return !!signal && signal.strength === 'jsonld-location';
 }
 
 /**
@@ -97,6 +103,8 @@ function isSameWorkOtherMarketPage({ html, pageTitle, headingText, show, sibling
   if (isLondonMarket(show.category) && siblings.some((s) => isLondonMarket(s.category))) return false;
   if (!siblings.every((s) => isMusicalSubtitleForm(s.title, show.title))) return false;
   if (!pageNamesMarket(html, pageTitle, show.category, sibling)) return false;
+  // An h1/h2 may contradict a fine <title> ("... National Tour").
+  if (headingText && namesOtherMarket(headline(headingText.replace(pageTitle, ' ')), show.category)) return false;
   // The guard reports only the longest hit; any other longer title still rejects the page.
   const rest = maskLongerTitles(headingText || pageTitle, coreTitle(show.title), [sibling], phraseNorm);
   if (findContainingTitleSibling(rest, show.title, shows ? { shows } : {})) return false;

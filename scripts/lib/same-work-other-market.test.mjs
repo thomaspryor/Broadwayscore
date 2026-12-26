@@ -70,6 +70,8 @@ test('another title or another market on the page still rejects it', async () =>
   assert.equal(await valid('Some Other Show (Broadway) Reviews', 'The Lightning Thief: The Percy Jackson Musical'), false);
   assert.equal(await valid(PLAYBILL, 'The Lightning Thief Returns'), false);
   assert.equal(await valid(PLAYBILL, 'Read the reviews'), true);
+  assert.equal(await valid(PLAYBILL, 'The Lightning Thief: The Percy Jackson Musical National Tour'), false);
+  assert.equal(reason(page('Off-Broadway’s 44: The Obama Musical Transfers to Broadway Direct From Its Sold-Out Run', '2025-11-20'), OBAMA), 'containing-title-sibling');
 });
 
 test('targetShow settles a title that repeats within one year', async () => {
