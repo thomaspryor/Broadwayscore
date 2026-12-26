@@ -54,7 +54,7 @@ test('the static list supplies the provider code, local actions, merge attribute
 
 test('source-only mode accepts clean tracked files, rejecting unexpected input before any paid step', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'review-source-'));
-  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  t.after(() => rmSync(cwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
   const env = { PATH: process.env.PATH, HOME: cwd, GIT_CONFIG_NOSYSTEM: '1' };
   const git = (...args) => execFileSync('git', args, { cwd, env, stdio: 'pipe' });
   git('init', '-q');
