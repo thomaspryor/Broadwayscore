@@ -121,7 +121,7 @@ function cleanCandidateText(rawText, { url, showId }) {
   // creditsSection: the text is one item of a wrap whose items each name a critic,
   // so criticName (null = Unknown) replaces the page byline for this text.
   const { creditsSection, criticName } = sectionCriticFor(url || '', iso, null);
-  return { refused: false, text, creditsSection, criticName };
+  return { refused: false, text, creditsSection, criticName, isolated: iso.action === 'isolated' };
 }
 
 /** The byline identity proof should test: the section's own for an isolated Nine item, else the page's. */
@@ -994,10 +994,11 @@ function recoveredDateFields(data, { pageDate = null, rawText = '', url = null, 
 }
 
 /**
+ * @param {string} [pageHtml] the page rawText was read from: its printed star is stored with the text (BRO-10032).
  * @param {string} [via] how the page was fetched ('direct', 'archive:<ts>', ...): an archived copy's date
  *   is stored as 'html-archive', which a live page may still replace.
  */
-function recoverReviewText({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, via = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, beforeWrite }) {
+function recoverReviewText({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, pageHtml = null, via = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, beforeWrite }) {
   const { withReviewTextsLock } = require('./review-texts-lock');
   const run = () => {
     const { readReviewForUpdate, persistReviewViaSafeWrite } = require('./persist-review-snapshot');
@@ -1033,7 +1034,9 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     const text = decision.cleanedText;
     // BRO-9269: what this run stamps, as it was, so a rolled-back write can put it back.
     const dated = recoveredDateFields(data, { pageDate, rawText, url: url || data.url || null, movedUrl: moveUrl, show: ctx.show, via: `${labels.fetchMethod || ''} ${String(via || '').replace(/^url-find:[^:]*:/, '')}` }); // "url-find:WAYBACK_CDX:direct" is a live page
-    const metaFields = [...RECOVERY_META_FIELDS, ...Object.keys(dated || {})];
+    const { captureStarFromTextOrPage, STAR_CAPTURE_FIELDS } = require('./published-star-capture');
+    // A star read at an unchanged url is this review's own, so it stays even when the text does not land.
+    const metaFields = [...RECOVERY_META_FIELDS, ...(moveUrl ? STAR_CAPTURE_FIELDS : []), ...Object.keys(dated || {})];
     const priorRecoveryMeta = Object.fromEntries(metaFields.map((k) => [k, Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null]));
     data.textRecoveryProvenance = {
       priorFullTextHash: data.fullText ? sha256(data.fullText) : null,
@@ -1086,6 +1089,10 @@ function recoverReviewText({ filePath, rawText, url, headline = null, pageDate =
     // Accepted on the page's own headline (body never prints the title): persist that
     // evidence so evaluateShowMentionGuard does not re-flag the body as wrong-show.
     if (decision.identityHeadline) data.showIdentityHeadline = decision.identityHeadline;
+    captureStarFromTextOrPage(data, pageHtml, {
+      show: ctx.show || undefined, filePath,
+      sectionOfPage: !!pageHtml && cleanCandidateText(rawText, { url: url || data.url, showId: path.basename(path.dirname(filePath)) }).isolated === true,
+    });
     if (beforeWrite) beforeWrite(data, decision);
     if (data.llmScore && data.llmScore.score) {
       require('./rescore-flagging').markRescoreNeeded(data, `fullText recovered via ${labels.sourceMethod}`, undefined, { requeue: true });
@@ -1204,8 +1211,8 @@ function noNewProseRefusal(filePath, cleanedText) {
  * @param {(decision:object) => Promise<((data:object)=>void)|null>} [a.prepareWrite]
  * @returns {Promise<{ok:boolean, code:string, reason:string, newLen?:number, decision?:object, llmAsked?:boolean}>}
  */
-async function recoverReviewTextVerified({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, via = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, show = null, prepareWrite, log = console.log }) {
-  const base = { filePath, rawText, url, headline, pageDate, pageByline, via, expectUrl, labels, ctxOpts };
+async function recoverReviewTextVerified({ filePath, rawText, url, headline = null, pageDate = null, pageByline = null, pageHtml = null, via = null, expectUrl, labels, dryRun = false, tracker, ctxOpts = {}, show = null, prepareWrite, log = console.log }) {
+  const base = { filePath, rawText, url, headline, pageDate, pageByline, pageHtml, via, expectUrl, labels, ctxOpts };
   let pre = recoverReviewText({ ...base, dryRun: true });
   let llmAsked = false;
   // identity_unproven is the one refusal an LLM verdict can overturn, and only

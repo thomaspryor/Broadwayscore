@@ -395,7 +395,14 @@ function extractAllThatDazzlesScore(html, text) {
     }
   }
   // Check body HTML for emoji star clusters (ATD puts them in <span> tags)
-  const bodyMatch = html.match(/((?:⭐️?|🌟|★){2,5})/);
+  // Visible page only: the related-posts data in its scripts carries other shows' stars, and a
+  // one-star verdict (Opening Night 2024) was skipped for the first five-star one there (BRO-10032).
+  const visible = html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ');
+  // First verdict in page order. A lone star counts only as the single one in an element of its own
+  // (several are one verdict split over elements, which this cannot count), and never as a link.
+  const lone = /(?<=<(?!a\b)[a-z][^>]*>\s*)(?:⭐️?|🌟|★)(?=\s*<)/g;
+  const loneIsVerdict = (visible.match(lone) || []).length === 1;
+  const bodyMatch = visible.match(loneIsVerdict ? new RegExp(`((?:⭐️?|🌟|★){2,5}|${lone.source})`) : /((?:⭐️?|🌟|★){2,5})/);
   if (bodyMatch) {
     const starCount = (bodyMatch[1].match(/⭐️|⭐|🌟|★/g) || []).length;
     if (starCount >= 1 && starCount <= 5) {
@@ -1247,7 +1254,12 @@ function extractUKStarRating(html, text, showTitle, opts) {
     && /\b(?:href|content)=["']https?:\/\/(?:www\.)?thestage\.co\.uk\/news\//i.test(tag));
   if (!stageNewsPage && (html.includes('StarRating') || html.includes('stageStar.svg'))) {
     const blockMatch = html.match(/StarRating[^"]*">((?:<img[^>]*>[\s]*){1,5})/);
-    if (blockMatch) {
+    // BRO-10032: an older review with no star of its own starts with the "More Reviews" list. Old Times 2013
+    // read A Christmas Carol: The Panto's 2/5 that way. A list card's headline is a link to the other review;
+    // the article's own headline is not.
+    const headBefore = blockMatch && html.slice(0, blockMatch.index).match(/<h\d[^>]*ArticleTitle[^>]*>(?![\s\S]*<h\d[^>]*ArticleTitle)\s*(<a\b)?/);
+    const inOtherReviewCard = !!(headBefore && headBefore[1]);
+    if (blockMatch && !inOtherReviewCard) {
       const block = blockMatch[1];
       const filled = (block.match(/stageStar\.svg/g) || []).length;
       const empty = (block.match(/stageNoStar\.svg/g) || []).length;

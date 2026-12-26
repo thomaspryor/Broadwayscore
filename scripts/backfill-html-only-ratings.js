@@ -6,9 +6,10 @@
  * url-ingest path BEFORE BRO-4764 (scripts/lib/ingest-html-score.js), which left
  * originalScore null so the review was scored unanchored by the LLM alone.
  *
- * Candidates: ANCHORED_MARKETS shows, source/sources includes
- * 'submit-review-form' or 'theatre-record', or never fetched from the outlet
- * (BRO-5081), originalScore blank, no aggregatorStars, not
+ * Candidates: ANCHORED_MARKETS and regional shows, source/sources includes
+ * 'submit-review-form' or 'theatre-record', saved by a writer that dropped the
+ * page (ingest-urls and the recovery writers, BRO-10032), or never fetched from
+ * the outlet (BRO-5081), originalScore blank, no aggregatorStars, not
  * originalScoreCleared, an outlet WITH a registered extractor (generic
  * extractors never run, so page chrome cannot invent a rating).
  * For each: fetchPage(url) -> recoverScoreFromHtml -> setExtractedScore, then
@@ -30,6 +31,8 @@ const { setExtractedScore } = require('./lib/score-routing');
 const { extractArticleTextFromUrl } = require('./lib/article-extractor');
 const { shouldUseAnchoredMode } = require('./lib/star-reliability');
 const { isIncludableForRebuild } = require('./lib/review-guards');
+const { sectionRecordKind } = require('./lib/gap-acceptance');
+const { pageIsAboutShow } = require('./lib/submission-show-match');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
@@ -52,6 +55,22 @@ const { markRescoreNeeded } = require('./lib/rescore-flagging');
 // in this way; 6 of 149 sampled WE reviews sat outside their printed star band).
 const STARLESS_TEXT_SOURCES = new Set(['submit-review-form', 'theatre-record']);
 
+// BRO-10032: writers that fetched the page but saved only its text until the shared save step read the
+// page's star (published-star-capture captureStarFromTextOrPage). Of 122 sampled ingest-urls files at 11
+// star outlets, 119 pages printed a star nobody had stored. HTML_DROPPED_OUTLETS_NONE: outlets whose
+// sampled pages never yielded one; not worth paying to fetch several hundred of them.
+const HTML_DROPPED_FETCH = /^(gap-recovery-|wayback-recovery$|serp-text-recovery-)|browser/;
+const HTML_DROPPED_OUTLETS_NONE = new Set(['broadwayworld', 'british-theatre', 'observer', 'timeout']);
+function pageWasDropped(d, srcs) {
+  if (HTML_DROPPED_OUTLETS_NONE.has(d.outletId)) return false;
+  return srcs.includes('ingest-urls') || HTML_DROPPED_FETCH.test(String(d.fetchMethod || ''));
+}
+
+// Regional shows are never scored from a star anchor (ANCHORED_MARKETS), but their stored star still decides
+// the published score (rebuild-helpers getBestScore), so they are read too and only the re-score is skipped.
+const marketOf = (show) => show.market || show.category;
+const isAnchoredShow = (show) => shouldUseAnchoredMode({ category: marketOf(show), envFlag: false });
+
 function isCandidate(d, show, f) {
   if (!d || !d.url || !d.outletId) return false;
   const srcs = [d.source, ...(Array.isArray(d.sources) ? d.sources : [])];
@@ -63,7 +82,9 @@ function isCandidate(d, show, f) {
   // as a rebuilt pending stub): before BRO-6900 it saved the text and never
   // read the page's star (needsTextRetry false / pendingRefetchedAt mark it).
   const retryRecovered = d.needsTextRetry === false || !!d.pendingRefetchedAt;
-  if (!neverFetched && !retryRecovered && !srcs.some(s => STARLESS_TEXT_SOURCES.has(s))) return false;
+  if (!neverFetched && !retryRecovered && !srcs.some(s => STARLESS_TEXT_SOURCES.has(s)) && !pageWasDropped(d, srcs)) return false;
+  // One section of a multi-show page: the page's star may belong to another show.
+  if (sectionRecordKind(d)) return false;
   if (d.scoreExtractedFrom === 'scraped-html') return false;
   // A page already read with no rating found: skip until its marker is 30
   // days old, so batched runs make progress instead of re-reading it.
@@ -75,7 +96,7 @@ function isCandidate(d, show, f) {
   // report noRating here.
   if (!(KNOWN_STAR_OUTLETS.has(d.outletId) || HOST_GATED_STAR_OUTLETS.has(d.outletId)) || !OUTLET_EXTRACTORS[d.outletId]) return false;
   if (d.humanReviewScore != null || d.adjudicatedScore != null) return false;
-  if (!shouldUseAnchoredMode({ category: show.market || show.category, envFlag: false })) return false;
+  if (!isAnchoredShow(show) && marketOf(show) !== 'regional') return false;
   return !!isIncludableForRebuild(d, show, f);
 }
 
@@ -126,6 +147,8 @@ if (require.main === module) (async () => {
       // line (BRO-6900, DM "Rating: Four out of five stars"), and a spelled-out
       // star is only read near the top or bottom of the text it is given.
       const freshText = extractArticleTextFromUrl(page, u, d.criticName) || '';
+      // A page that is not about the show cannot vouch for its star (moved url, listing page, sidebar mention).
+      if (!pageIsAboutShow(page, freshText, show.title)) continue;
       rec = recoverScoreFromHtml(page, freshText, d.outletId, show.title)
         || recoverScoreFromHtml(page, d.fullText || '', d.outletId, show.title);
       if (rec) { html = page; break; }
@@ -148,7 +171,7 @@ if (require.main === module) (async () => {
     const routed = setExtractedScore(d, { value: rec.originalScore, normalizedValue: rec.normalizedScore, source: rec.source });
     d.scoreExtractedFrom = 'scraped-html';
     d.scoreRecoveredAt = new Date().toISOString();
-    if (routed.field === 'originalScore') {
+    if (routed.field === 'originalScore' && isAnchoredShow(show)) {
       markRescoreNeeded(d, 'late-star-anchor', undefined, { requeue: true });
       delete d.rescoreCompletedAt;
     }

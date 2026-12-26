@@ -286,6 +286,7 @@ async function main() {
                 if (datedText && datedText.length >= 200) {
                   fullText = require('./lib/page-furniture').stripPageFurniture(datedText);
                   fetchMethod = dated.source;
+                  paywallHtml = dated.content; // the page the text now comes from, not the index
                   try { criticName = readPageByline({ html: dated.content, text: datedText, url: ob.url, outletId }).criticName || null; } catch { criticName = null; }
                   bylineConflict = null;
                   try { publishDate = extractPublishDate(dated.content, ob.url) || null; } catch { publishDate = null; }
@@ -297,7 +298,7 @@ async function main() {
               } catch { /* falls through to drop */ }
             }
             if (!resolved) {
-              fullText = null; criticName = null; publishDate = null; bylineConflict = null;
+              fullText = null; criticName = null; publishDate = null; bylineConflict = null; paywallHtml = null;
               results.warnings.push(`TB OB index ${url} not resolved (${ob.reason || 'dated page re-fetch failed'}); stored without text so another show's review is never saved under it`);
             }
           }
@@ -318,6 +319,7 @@ async function main() {
     // this show's section and that section's critic, as ingest-review-from-url does; a page
     // where the section can't be found uniquely is refused rather than stored whole.
     let isolatedFields = {};
+    let sectionOfPage = false; // the page then carries other shows' stars too (BRO-10032)
     if (fullText) {
       const cut = isolateForIngest({
         url, text: fullText, showTitle: show.title, criticName,
@@ -336,6 +338,7 @@ async function main() {
         criticName = cut.criticName;
         bylineConflict = null; // the page byline belongs to the page, not this section
         isolatedFields = cut.writeFields;
+        sectionOfPage = true;
       }
     }
 
@@ -374,6 +377,7 @@ async function main() {
       url,
       source: 'ingest-urls',
       html: paywallHtml,
+      sectionOfPage,
       // BRO-7934: a run with no named dispatcher is a person or session: record that as 'manual'
       // instead of leaving the file with no caller (164 files in one week).
       fields: { ingestSource: ingestCaller || 'manual', ...isolatedFields },
