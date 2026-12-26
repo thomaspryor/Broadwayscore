@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readLtdListing } from './ltd-rating.js';
+import { readLtdListing, selectLtdShows } from './ltd-rating.js';
 
 const show = { title: 'Curtain', type: 'musical', venue: 'Rose Theatre',
   previewsStartDate: '2026-04-21', openingDate: '2026-05-01', closingDate: '2026-07-02', status: 'open' };
@@ -16,6 +16,95 @@ const read = (nodes, s = show, plus) => readLtdListing(script(nodes, plus), s);
 const listing = (name, place, change = {}) => [
   { ...product, name }, { ...event, name: name + ', ' + place + ', London', location: { name: place + ', London' }, ...change },
 ];
+
+test('a bounded LTD run reaches playing shows first and retains every eligible entry', () => {
+  const closed = { id: 'a', status: 'closed' };
+  const preview = { id: 'b', status: 'previews' };
+  const unknown = { id: 'c' };
+  const open = { id: 'd', status: 'open' };
+  const announced = { id: 'e', status: 'announced' };
+  const other = { id: 'f', status: 'unknown' };
+  const eligible = Object.freeze([closed, preview, unknown, open, announced, other]);
+  const result = selectLtdShows(eligible, { budgetEnabled: true });
+  const expected = [preview, open, closed, unknown, announced, other];
+  assert.equal(result.length, expected.length);
+  expected.forEach((entry, i) => assert.equal(result[i], entry));
+  for (const group of [[closed, unknown, announced, other], [open, preview, open]]) {
+    assert.deepEqual(selectLtdShows(group, { budgetEnabled: true }), group);
+  }
+  assert.deepEqual(selectLtdShows([], { budgetEnabled: true }), []);
+});
+
+test('conflicting rows for one ID never swap write or discovery order', () => {
+  const closed = { id: 'x', status: 'closed' };
+  const preview = { id: 'y', status: 'previews' };
+  const open = { id: 'x', status: 'open' };
+  for (const catalog of [[closed, preview, open], [open, closed, preview]]) {
+    assert.deepEqual(selectLtdShows(Object.freeze(catalog), { budgetEnabled: true }), catalog);
+  }
+});
+
+test('two productions checked under one anchor name retain the original validation order', () => {
+  const old = { id: 'a', title: 'HAMILTON', status: 'closed' };
+  const live = { id: 'b', title: 'Hamilton', status: 'open' };
+  const opts = { budgetEnabled: true, anchorNames: ['hamilton', 'wicked'] };
+  assert.deepEqual(selectLtdShows([old, live], opts), [old, live]);
+  const other = { ...old, title: 'A different show' };
+  assert.deepEqual(selectLtdShows([other, live], opts), [live, other]);
+});
+
+test('unlimited LTD runs and explicit ID or slug matches keep catalog order', () => {
+  const old = { id: 'a', status: 'closed' };
+  const current = { id: 'b', slug: 'a', status: 'open' };
+  const catalog = Object.freeze([old, current, { id: 'c', status: 'previews' }]);
+  assert.deepEqual(selectLtdShows(catalog, { budgetEnabled: false }), catalog);
+  for (const budgetEnabled of [false, true]) {
+    assert.deepEqual(selectLtdShows(catalog, { budgetEnabled, showFilter: 'a' }), [old, current]);
+    assert.deepEqual(selectLtdShows(catalog, { budgetEnabled, showFilter: 'b' }), [current]);
+    assert.deepEqual(selectLtdShows(catalog, { budgetEnabled, showFilter: 'none' }), []);
+  }
+});
+
+test('the LTD CLI filters out other markets and future runs before prioritizing a bounded batch', () => {
+  const shows = [
+    { id: 'old', status: 'closed' },
+    { id: 'later', status: 'previews', previewsStartDate: '2999-01-01' },
+    { id: 'ny', status: 'open', category: 'broadway' },
+    { id: 'now', status: 'open', category: 'off-west-end', slug: 'old' },
+    { id: 'preview', status: 'previews' },
+  ].map(s => ({ title: s.id, category: 'west-end', ...s }));
+
+  // Isolate I/O in a child. A no-rating page exercises the real loop without discovery.
+  const code = `
+    const fs = require('node:fs'), read = fs.readFileSync;
+    const data = require('node:path').resolve('../../data/shows.json');
+    fs.readFileSync = (f, ...args) => f === data ? process.argv[1] : read(f, ...args);
+    // Avoid loading provider credentials, even on a developer's checkout.
+    require.cache[require.resolve('./serp-slug-discovery')] = {
+      loaded: true, exports: { batchDiscoverSlugs() { throw new Error('Unexpected slug discovery'); } },
+    };
+    require('./audience-page-fetch').fetchAudiencePage = async () => '<html></html>';
+    global.setTimeout = (fn, ms) => { console.log('wait', ms); fn(); };
+    require('../scrape-ltd-audience');
+  `;
+  function run(...flags) {
+    const out = execFileSync(process.execPath, ['-e', code, JSON.stringify({ shows }), '--dry-run', ...flags], {
+      cwd: fileURLToPath(new URL('.', import.meta.url)), env: {}, encoding: 'utf8', timeout: 10000,
+    });
+    const items = [...out.matchAll(/^\[\d+\/\d+\] \w+ \((\w+)\)$/gm)].map(m => m[1]);
+    assert.deepEqual(out.match(/^wait \d+/gm), items.slice(1).map(() => 'wait 2000'));
+    return items;
+  }
+  assert.deepEqual(run('--time-budget-min=22'), ['now', 'preview', 'old']);
+  assert.deepEqual(run('--time-budget-min=0'), ['old', 'now', 'preview']);
+  // One ID and one slug match. Neither targeted result should jump the queue.
+  assert.deepEqual(run('--time-budget-min=22', '--show=old'), ['old', 'now']);
+
+  // Different IDs, same lowercase anchor. Preserve which one is checked last.
+  shows[0].title = 'HAMILTON';
+  shows[3].title = 'Hamilton';
+  assert.deepEqual(run('--time-budget-min=22'), ['old', 'now', 'preview']);
+});
 
 test('the weekly LTD job can read a rating with only Node and repository files', () => {
   // update-ltd.yml runs the scraper with no npm install. Use a fresh process

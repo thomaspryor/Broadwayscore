@@ -103,4 +103,28 @@ function readLtdListing(html, show) {
   return { data: { showName: product.name, ratingValue, reviewCount, bestRating, worstRating } };
 }
 
-module.exports = { readLtdListing };
+function selectLtdShows(eligible, { showFilter, budgetEnabled, anchorNames = [] }) {
+  if (showFilter) return eligible.filter(s => s.id === showFilter || s.slug === showFilter);
+  if (!budgetEnabled) return eligible;
+
+  // BRO-9970. A weekly run can exhaust its budget before reaching a new show.
+  // Keep catalog order within each group and let longer runs reach both.
+  const playing = [];
+  const rest = [];
+  for (const show of eligible) {
+    if (show.status === 'open' || show.status === 'previews') playing.push(show);
+    else rest.push(show);
+  }
+  // Writes and slug discovery are keyed by ID. Conflicting statuses for
+  // one ID could reverse its writes or change which listing gets a lookup.
+  const playingIds = new Set(playing.map(show => show.id));
+  if (rest.some(show => playingIds.has(show.id))) return eligible;
+  // Anchor validation uses the last score per lowercase title, even across IDs.
+  for (const name of anchorNames) {
+    const matches = show => show.title?.toLowerCase() === name;
+    if (playing.some(matches) && rest.some(matches)) return eligible;
+  }
+  return playing.concat(rest);
+}
+
+module.exports = { readLtdListing, selectLtdShows };

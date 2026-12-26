@@ -38,7 +38,7 @@ const { batchDiscoverSlugs } = require('./lib/serp-slug-discovery');
 const { fetchAudiencePage, fetchWithBrightDataViaFetchPage: fetchWithBrightData, brightDataWasCapped } = require('./lib/audience-page-fetch');
 const { loadAudienceBuzz, saveAudienceBuzz } = require('./lib/audience-buzz-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
-const { readLtdListing } = require('./lib/ltd-rating');
+const { readLtdListing, selectLtdShows } = require('./lib/ltd-rating');
 
 const BRIGHTDATA_TOKEN = process.env.BRIGHTDATA_TOKEN;
 
@@ -177,13 +177,12 @@ async function main() {
   console.log(`   Dry run: ${dryRun}`);
   console.log('');
 
-  let toProcess = weShows;
-  if (showFilter) {
-    toProcess = weShows.filter(s => s.id === showFilter || s.slug === showFilter);
-    if (toProcess.length === 0) {
-      console.log(`⚠️  Show not found in WE catalog: ${showFilter} (may be Broadway — skipping)`);
-      process.exit(0);
-    }
+  const toProcess = selectLtdShows(weShows, {
+    showFilter, budgetEnabled: timeBudget.enabled, anchorNames: Object.keys(ANCHOR_SHOWS),
+  });
+  if (showFilter && toProcess.length === 0) {
+    console.log(`⚠️  Show not found in WE catalog: ${showFilter} (may be Broadway — skipping)`);
+    process.exit(0);
   }
 
   console.log(`   Processing: ${toProcess.length} shows\n`);
