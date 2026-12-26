@@ -1,37 +1,19 @@
 {
-  "updatedAt": "2026-12-26T03:52:33.275Z",
-  "processed": 104,
-  "failed": 18,
-  "successRate": "85.2%",
+  "updatedAt": "2026-12-26T04:16:39.389Z",
+  "processed": 88,
+  "failed": 22,
+  "successRate": "80.0%",
   "tierBreakdown": {
-    "playwright": 82,
+    "playwright": 62,
     "amp": 0,
     "browserbase": 1,
     "directCookies": 0,
-    "scrapingdog": 10,
+    "scrapingdog": 0,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 4,
-    "archive": 13
+    "brightdata": 5,
+    "archiveToday": 13,
+    "archive": 16
   },
-  "browserbaseSessions": 2,
-  "recentActivity": [
-    {
-      "t": "2026-12-26T03:05:38.115Z",
-      "event": "bb-session",
-      "session": "e11013bc",
-      "url": "https://www.nytimes.com/2021/11/11/theater/zadie-smith-wife-of-willesden"
-    },
-    {
-      "t": "2026-12-26T03:05:38.882Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-26T03:48:29.136Z",
-      "event": "bb-session",
-      "session": "d8f7ba03",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
