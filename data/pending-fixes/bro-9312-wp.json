@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9312-wp",
   "planId": "1eeac6af-9a18-4009-92a3-0dc0af30b8c9",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T20:11:41.401Z",
   "submitter": {
     "name": null,
@@ -50,5 +50,29 @@
         "description": "BRO-9312. musicaltheatrereview.com WordPress post 94752 published 2026-04-01 local time. Confirmed by permalink, production, venue and byline."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T20:58:00.982Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cable-street-off-west-end-2026/musical-theatre-review--lisa-martland.json publishDate: null -> \"2026-01-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "children-of-the-night-off-west-end-2026/musical-theatre-review--leon-ferguson.json publishDate: null -> \"2026-03-16\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "chinese-republicans-off-broadway-2026/theater-pizzazz--ron-fassler.json publishDate: null -> \"2026-02-26\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "choir-boy-off-west-end-2026/musical-theatre-review--scott-matthewman.json publishDate: null -> \"2026-04-01\""
+    }
+  ],
+  "executedIn": "ci"
 }
