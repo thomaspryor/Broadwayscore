@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T17:21:24.821Z",
+  "generatedAt": "2026-12-26T19:32:27.507Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -28,10 +28,6 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
@@ -54,9 +50,13 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "exeunt-magazine",
+      "error": "Timeout fetching https://exeuntnyc.com/reviews/feed/"
     }
   ],
-  "itemsScanned": 1250,
+  "itemsScanned": 1245,
   "matchedGaps": 0,
   "possibleGaps": 1,
   "gaps": [
