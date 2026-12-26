@@ -49,7 +49,8 @@ function headline(pageTitle) {
 // The wording has to be attached to the title: "Starring Broadway's Jane Doe" and
 // "National Tour, Before It Lands on Broadway" both mention Broadway without being there.
 function pageNamesMarket(html, pageTitle, category, sibling) {
-  const text = headline(pageTitle);
+  // Site names are not markets ("| Broadway World").
+  const text = headline(pageTitle).replace(/\b(?:talkin broadway|broadway (?:world|com|news|direct))\b/g, ' ').replace(/ +/g, ' ').trim();
   if (/\b(?:tour|touring|tryout|pre broadway|broadway bound|before|ahead of)\b/.test(text)) return false;
   if (!containsAsWords(text, sibling)) return false; // sibling came from an h1/h2, title is about something else
   const signal = detectPageMarketSignal(html, pageTitle);
@@ -70,7 +71,7 @@ function pageNamesMarket(html, pageTitle, category, sibling) {
     // Not 'canonical-path': Show Score's /broadway-shows/ bucket also holds Off-Broadway pages.
     return !!signal && signal.strength === 'jsonld-location';
   }
-  return !!signal;
+  return !!signal && !/\bbroadway\b/.test(text);
 }
 
 /**

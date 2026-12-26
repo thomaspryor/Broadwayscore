@@ -26,7 +26,9 @@ const REMIX = { id: 'othello-the-remix-off-broadway-2016', title: 'Othello: The 
 const OBAMA = { id: '44-off-broadway-2025', title: '44', type: 'musical', category: 'off-broadway', openingDate: '2025-11-06' };
 const OBAMA_REG = { id: '44-the-obama-musical-regional-2024', title: '44: The Obama Musical', category: 'regional', openingDate: '2024-03-01' };
 const THIEF_RETURNS = { id: 'the-lightning-thief-returns-regional-2022', title: 'The Lightning Thief Returns', category: 'regional', openingDate: '2022-03-01' };
-const shows = [THIEF_RETURNS, OBAMA, OBAMA_REG, THIEF, THIEF_LONDON, THIEF_OB, CAROL, CAROL_WRONG, CATS, CATS_BALL, DIRTY, DIRTY_OWE, OTHELLO, REMIX];
+const WINK = { id: 'wink-west-end-2024', title: 'Wink', type: 'musical', category: 'west-end', openingDate: '2024-05-01' };
+const WINK_BWAY = { id: 'wink-the-pat-musical-2025', title: 'Wink: The Pat Musical', category: 'broadway', openingDate: '2025-05-01' };
+const shows = [WINK, WINK_BWAY, THIEF_RETURNS, OBAMA, OBAMA_REG, THIEF, THIEF_LONDON, THIEF_OB, CAROL, CAROL_WRONG, CATS, CATS_BALL, DIRTY, DIRTY_OWE, OTHELLO, REMIX];
 const { useShowsFixture } = require_('./shows-json-fixture.js');
 process.on('exit', useShowsFixture(shows));
 
@@ -49,7 +51,7 @@ test('all three guards accept the show\'s own page under the longer title', asyn
 
 test('numeric apostrophe entities and Off-Broadway wording are read too', async () => {
   for (const e of ['&#8217;', '&#x2019;', '&#39;']) assert.equal(reason(page(PLAYBILL.replace('’', e), '2019-10-16'), THIEF), 'ok', e);
-  for (const t of ['Review Roundup: 44: THE OBAMA MUSICAL Opens Off-Broadway', 'Read Reviews for Off-Broadway’s 44: The Obama Musical | Playbill']) {
+  for (const t of ['Review Roundup: 44: THE OBAMA MUSICAL Opens Off-Broadway', 'Review Roundup: 44: The Obama Musical Opens Off-Broadway | Broadway World', 'Read Reviews for Off-Broadway’s 44: The Obama Musical | Playbill']) {
     assert.equal(reason(page(t, '2025-11-07'), OBAMA), 'ok', t);
     assert.equal(quickTitleCheck(page(t, '2025-11-07'), '44', { log() {}, shows, showId: OBAMA.id }), true, t);
     const v = await validatePageMatchesShow(page(t, '2025-11-07'), '44', { targetShow: OBAMA, shows, skipLlm: true });
@@ -59,6 +61,9 @@ test('numeric apostrophe entities and Off-Broadway wording are read too', async 
 
 test('another title or another market on the page still rejects it', async () => {
   assert.equal(reason(page('Off-Broadway’s 44: The Obama Musical Transfers to Broadway', '2025-12-20'), OBAMA), 'containing-title-sibling');
+  const w = (t) => reason(page(t, '2024-05-02'), WINK);
+  assert.equal(w('Wink: The Pat Musical (West End) Reviews'), 'ok');
+  assert.equal(w('Wink: The Pat Musical (West End) Transfers to Broadway'), 'containing-title-sibling');
   const both = page('Review Roundup: 44: THE OBAMA MUSICAL, Off-Broadway Hit, Opens on Broadway', '2025-12-20');
   assert.equal(reason(both, OBAMA), 'containing-title-sibling');
   const valid = async (title, h2) => (await validatePageMatchesShow(page(title, '2019-10-16').replace('<body>', `<body><h2>${h2}</h2>`), THIEF.title, { targetShow: THIEF, shows, skipLlm: true })).valid;
