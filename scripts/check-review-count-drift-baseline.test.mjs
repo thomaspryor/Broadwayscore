@@ -80,6 +80,10 @@ test('a show the rebuild skips whole (Broadway previews, upcoming) is not an off
   assert.equal(run('broadway', 'upcoming', day(30)), 0);
   // Off-Broadway previews are rebuilt, so a hidden review there still alerts.
   assert.equal(run('off-broadway', 'previews', day(30)), 2);
+  // Held and inside the opening window: the threshold does not apply either.
+  const files = { 'old-show-2020': [1, 2, 3, 4].map(n => [`outlet${n}--critic-${n}.json`, { ...review, outletId: `outlet${n}`, criticName: `Critic ${n}`, url: `https://example.com/${n}` }]) };
+  const near = fixture({ shows: [{ id: 'old-show-2020', category: 'broadway', status: 'previews', previewsStartDate: day(-30), openingDate: day(5) }], files });
+  try { assert.equal(near.run('--strict').status, 0); } finally { near.cleanup(); }
   // Status never flipped after opening: that stall must still alert.
   assert.equal(run('broadway', 'previews', day(-10)), 2);
 });

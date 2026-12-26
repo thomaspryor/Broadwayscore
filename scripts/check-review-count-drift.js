@@ -396,6 +396,10 @@ function main() {
   }
   const windowIds = new Set(targetShows.filter((id) => isInOpeningWindow(showById[id], now)));
 
+  // BRO-9673: a show the rebuild skips whole (Broadway in previews, any market upcoming) is held on
+  // purpose, not suppressed. Same decision the rebuild calls; --show and the window threshold are unchanged.
+  // A show still marked previews/upcoming on or after its opening date is a stall, so it still alerts.
+  const isHeld = (s) => { const why = wholeShowSkipReason(s); return Boolean(why) && isHeldBeforeOpening(why, s.openingDate, new Date(now)); };
   const perShow = [];
   const showsOverThreshold = [];
   let totalScanned = 0;
@@ -409,7 +413,7 @@ function main() {
     // legitimately in flight between collection and rebuild, so a small gap is tolerated there
     // (the pre-broadcast gate tightens it). Every other show is long settled, so a dark show is
     // an offender at any size; it is judged against the baseline by findNewOffenders below.
-    const thresholdApplies = Boolean(showFilter) || windowIds.has(showDir);
+    const thresholdApplies = Boolean(showFilter) || (windowIds.has(showDir) && !isHeld(showById[showDir]));
     const overThreshold = thresholdApplies && suppressed.length > SHOW_DELTA_THRESHOLD;
     if (overThreshold) showsOverThreshold.push({ showDir, suppressed: suppressed.length, actual });
     perShow.push({ showDir, actual, scanned, suppressedCount: suppressed.length, suppressed, overThreshold });
@@ -419,10 +423,6 @@ function main() {
   // The per-show broadcast gate (--show) never consults the baseline, so a broken baseline file
   // cannot turn that gate into an exit-1 "cannot run" that the workflow treats as non-blocking.
   const baseline = showFilter ? { shows: {} } : loadSuppressionBaseline();
-  // BRO-9673: a show the rebuild skips whole (Broadway in previews, any market upcoming) is held on
-  // purpose, not suppressed. Same decision the rebuild calls; --show and the window threshold are unchanged.
-  // A show still marked previews/upcoming on or after its opening date is a stall, so it still alerts.
-  const isHeld = (s) => { const why = wholeShowSkipReason(s); return Boolean(why) && isHeldBeforeOpening(why, s.openingDate, new Date(now)); };
   const outOfWindowRows = showFilter ? [] : perShow.filter((r) => !windowIds.has(r.showDir) && !isHeld(showById[r.showDir]));
   let newOffenders = findNewOffenders(outOfWindowRows, baseline, SHOW_DELTA_THRESHOLD);
   if (updateBaseline) {
