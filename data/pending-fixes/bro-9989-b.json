@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9989-b",
   "planId": "4b60f3a3-2140-4082-9e70-1a1f48bece12",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T16:59:18.129Z",
   "submitter": {
     "name": null,
@@ -225,5 +225,146 @@
         "description": "BRO-9989: file name follows the corrected critic"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T19:22:11.688Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-getaway-driver-central-regional-2026/boston-globe--joanne-chang.json criticName: \"Joanne Chang\" -> \"Don Aucoin\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-getaway-driver-central-regional-2026/boston-globe--joanne-chang.json → the-getaway-driver-central-regional-2026/boston-globe--don-aucoin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-notebook-tour-2025/boston-globe--jonathan-kaufman.json criticName: \"Jonathan Kaufman\" -> \"Alyssa Vaughn\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-notebook-tour-2025/boston-globe--jonathan-kaufman.json → the-notebook-tour-2025/boston-globe--alyssa-vaughn.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sound-of-music-tour-2025/boston-globe--joanne-chang.json criticName: \"Joanne Chang\" -> \"Don Aucoin\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-sound-of-music-tour-2025/boston-globe--joanne-chang.json → the-sound-of-music-tour-2025/boston-globe--don-aucoin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-visitors-off-broadway-2026/boston-globe--garrett-m-graff.json criticName: \"Garrett M. Graff\" -> \"Diane Bair\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-visitors-off-broadway-2026/boston-globe--garrett-m-graff.json → the-visitors-off-broadway-2026/boston-globe--diane-bair.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blithe-spirit-west-end-2014/a-younger-theatre--there-was.json criticName: \"There Was\" -> \"Daniel Harrison\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved blithe-spirit-west-end-2014/a-younger-theatre--there-was.json → blithe-spirit-west-end-2014/a-younger-theatre--daniel-harrison.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "good-people-west-end-2014/a-younger-theatre--adam-foster.json criticName: \"Adam Foster\" -> \"Daniel Harrison\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved good-people-west-end-2014/a-younger-theatre--adam-foster.json → good-people-west-end-2014/a-younger-theatre--daniel-harrison.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jeeves-and-wooster-in-perfect-nonsense-west-end-2013/a-younger-theatre--victoria-dyson.json criticName: \"Victoria Dyson\" -> \"Lisa Carroll\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jeeves-and-wooster-in-perfect-nonsense-west-end-2013/a-younger-theatre--victoria-dyson.json → jeeves-and-wooster-in-perfect-nonsense-west-end-2013/a-younger-theatre--lisa-carroll.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-west-end-2013/a-younger-theatre--camilla-gurtler.json criticName: \"Camilla Gurtler\" -> \"Emma Mottram\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved macbeth-west-end-2013/a-younger-theatre--camilla-gurtler.json → macbeth-west-end-2013/a-younger-theatre--emma-mottram.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "nos-knife-west-end-2016/a-younger-theatre--phoebe-graham.json criticName: \"Phoebe Graham\" -> \"James Bell\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved nos-knife-west-end-2016/a-younger-theatre--phoebe-graham.json → nos-knife-west-end-2016/a-younger-theatre--james-bell.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-ferryman-west-end-2017/a-younger-theatre--unknown.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-ferryman-west-end-2017/a-younger-theatre--fergus-morgan.json criticName: \"Fergus Morgan\" -> \"Franciska Éry\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-ferryman-west-end-2017/a-younger-theatre--fergus-morgan.json → the-ferryman-west-end-2017/a-younger-theatre--franciska-ery.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-nether-west-end-2015/a-younger-theatre--laura-cress.json criticName: \"Laura Cress\" -> \"Rebecca Pinnington\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-nether-west-end-2015/a-younger-theatre--laura-cress.json → the-nether-west-end-2015/a-younger-theatre--rebecca-pinnington.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-2003/frontmezzjunkies--stanford-friedman.json criticName: \"Stanford Friedman\" -> \"Cheryl\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wicked-2003/frontmezzjunkies--stanford-friedman.json → wicked-2003/frontmezzjunkies--cheryl.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
