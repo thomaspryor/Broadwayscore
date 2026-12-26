@@ -5572,10 +5572,13 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
 
   // 1B-iii. AUTHOR ENRICHMENT — resolve "Unknown" critics from HTML metadata
   // Skip if criticNameManual is set — this means the name was manually verified and should not be overwritten
-  if ((!data.criticName || data.criticName === 'Unknown') && html && !data.criticNameManual && !sectionCredited) {
+  // The Guardian Content API returns no page, only fields; its byline field is the critic (BRO-9989).
+  const apiByline = (!html && apiMeta && apiMeta.byline) || null;
+  if ((!data.criticName || data.criticName === 'Unknown') && (html || apiByline) && !data.criticNameManual && !sectionCredited) {
     // BRO-7792: the shared reader (outlet rules, printed credit) that ingest, the sweep and the lane use.
     let extractedAuthor = null;
-    try {
+    if (apiByline) extractedAuthor = require('./lib/content-quality').isExcludedName(apiByline, bylineExcludeNames) ? null : apiByline;
+    else try {
       // normalizeOutlet('') is the literal 'unknown', which would switch off the outlet rules and printed
       // credit; with no outlet the reader resolves it from the url instead.
       const enrichOutlet = normalizeOutlet(data.outletId || data.outlet || review.outletId);
@@ -5588,7 +5591,7 @@ async function updateReviewJson(review, text, validation, archivePath, method, a
     if (extractedAuthor) {
       console.log(`    → Author enriched: "Unknown" → "${extractedAuthor}"`);
       data.criticName = extractedAuthor;
-      data.criticEnrichedFrom = 'html-extraction';
+      data.criticEnrichedFrom = apiByline ? 'guardian-api' : 'html-extraction';
       // Clear stale byline mismatch flag (it was "mismatched" against "Unknown")
       delete data.misattributedFullText;
       delete data.extractedByline;

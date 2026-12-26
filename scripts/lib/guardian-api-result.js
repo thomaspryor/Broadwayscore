@@ -76,6 +76,17 @@ function guardianMentionWaiver(result, showTitle) {
   return !!result && result.method === 'guardian-api' && apiHeadlineLeadsWithShow(result.pageTitle, showTitle);
 }
 
+/**
+ * The one critic a Content API `byline` names, or null: a joint credit ("X and Y"), a desk
+ * ("Guardian staff") and an empty field name nobody.
+ */
+function guardianBylineCritic(byline) {
+  const name = String(byline || '').replace(/\s+/g, ' ').trim();
+  if (!name || /[,&]|\band\b|\b(?:guardian|observer|staff|agenc(?:y|ies)|reporters?|correspondents?|editor)\b/i.test(name)) return null;
+  const { isPlausiblePersonName, isJunkCriticName } = require('./byline-recovery');
+  return isPlausiblePersonName(name) && !isJunkCriticName(name) ? name : null;
+}
+
 function guardianContentToResult(content, { show = null } = {}) {
   const fields = content && content.fields;
   if (!fields || !(fields.bodyText || fields.body)) return { result: null, reason: 'no usable body' };
@@ -99,6 +110,8 @@ function guardianContentToResult(content, { show = null } = {}) {
       pageTitle: content.webTitle || fields.headline || null,
       apiMeta: {
         publication: fields.publication || null,
+        // The critic. html is empty here, so no page reader can recover it later (BRO-9989).
+        byline: guardianBylineCritic(fields.byline),
         score: stars
           ? { originalScore: `${stars}/5 stars`, normalizedScore: Math.round((stars / 5) * 100), source: 'guardian-api' }
           : null,
@@ -159,4 +172,4 @@ function markGuardianDateAsked(data, now = new Date()) {
   return true;
 }
 
-module.exports = { guardianContentToResult, applyGuardianApiDate, markGuardianDateAsked, londonDay, titleHtmlFor, apiHeadlineLeadsWithShow, guardianMentionWaiver };
+module.exports = { guardianContentToResult, guardianBylineCritic, applyGuardianApiDate, markGuardianDateAsked, londonDay, titleHtmlFor, apiHeadlineLeadsWithShow, guardianMentionWaiver };

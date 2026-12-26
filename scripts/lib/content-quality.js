@@ -3939,6 +3939,13 @@ function outletBylineOverride(html, text, options = {}) {
   // pass it (ingest-urls "URL | Critic"), backfill-tic-bylines.js fixes the rest.
   if (options && isSiteWideAuthorSource(options)) return null;
 
+  // Outlets that print the critic in their own page layout (BRO-9989). A miss falls through.
+  {
+    const own = require('./outlet-page-author').outletPageAuthor(html, options || {});
+    if (own === null) return null;
+    if (own && isValidAuthorName(own)) return cleanAuthorName(own);
+  }
+
   // Outlet override: thestage.co.uk prints the critic as an inline anchor
   // right under the headline — <a class="aos-ArticleAuthor ..." title="Holly
   // O'Mahony" href="/hollyom">by&nbsp;Holly O'Mahony</a>. The title attribute
@@ -4700,7 +4707,7 @@ function validateContentMentionsShow(text, html, showTitle, showId, opts = {}) {
   };
 }
 
-module.exports = { detectScriptResidue, outletBylineOverride, withPrintedCredit, extractTheRecsByline, isSiteWideAuthorSource, isSiteWideAuthorAccount,
+module.exports = { detectScriptResidue, isExcludedName, outletBylineOverride, withPrintedCredit, extractTheRecsByline, isSiteWideAuthorSource, isSiteWideAuthorAccount,
   PROMO_BOOKING_COPY_PATTERNS,
   PROMO_BOOKING_COPY_STRONG_PATTERNS,
   PROMO_BOOKING_COPY_WEAK_PATTERNS,

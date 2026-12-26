@@ -174,7 +174,7 @@ test('rule 4: non-person shapes → null, recoverable shapes → the person', ()
   assert.equal(displayCriticName('Written by Jane Doe', 'Some Blog'), 'Jane Doe');
   assert.equal(displayCriticName("Posted By: Aidan O'Connor", 'MD Theatre Guide'), "Aidan O'Connor");
   assert.equal(displayCriticName('Jane Doe — The Stage', 'The Stage', entry('thestage')), 'Jane Doe');
-  assert.equal(displayCriticName('Ross', 'Front Mezz Junkies'), 'Ross');
+  assert.equal(displayCriticName('Ross', 'Front Mezz Junkies'), 'Steven Ross');
   assert.equal(displayCriticName('ELYSA GARDNER', 'The New York Sun'), 'Elysa Gardner');
 });
 

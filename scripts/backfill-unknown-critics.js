@@ -31,6 +31,7 @@ require('./lib/load-env').loadEnv();
 const { safeWriteReview, safeRenameReview, safeUnlinkReview, shouldSkipLockedEnrichment } = require('./lib/review-write-guard');
 const { mergeUniqueReviewFields } = require('./lib/merge-review-fields');
 const { listShowDirs } = require('./lib/list-show-dirs');
+const { pageReaderVersion } = require('./lib/outlet-page-author');
 
 let lockedSkipCount = 0;
 
@@ -360,6 +361,8 @@ function orderCriticCandidates(entries, { openShowIds = new Set(), now = Date.no
     // BRO-7165: a cooldown exists to avoid re-fetching a page; a name the stored text already
     // prints costs no fetch, so a no-author stamp from before a pattern existed must not hide it.
     if (attempt.result === 'no-author' && attempt.textV !== STORED_TEXT_VERSION && d.fullText && extractCriticFromFullText(u.outletId || d.outletId, d.fullText, { showTitle: d.showTitle })) return true;
+    // BRO-9989: the same for a page rule written after the stamp; that page is worth one more fetch.
+    if (attempt.result === 'no-author' && (attempt.pageV || 0) < pageReaderVersion(u.outletId || d.outletId)) return true;
     const days = attempt.result === 'fetch-error' ? FETCH_ERROR_RETRY_DAYS : retryDays;
     return at <= now - days * 24 * 3600 * 1000;
   });
@@ -417,7 +420,7 @@ function loadOpenShowIds() {
 
 function stampAttempt(u, result) {
   if (dryRun) return;
-  u.data.criticBackfillAttempt = { at: new Date().toISOString(), result, textV: STORED_TEXT_VERSION };
+  u.data.criticBackfillAttempt = { at: new Date().toISOString(), result, textV: STORED_TEXT_VERSION, pageV: pageReaderVersion(u.outletId || u.data.outletId) };
   const r = safeWriteReview(u.filePath, u.data);
   if (r && r.lockedSkipped) lockedSkipCount++;
 }
