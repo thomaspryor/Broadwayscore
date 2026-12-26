@@ -6,6 +6,9 @@
 // pure scripts/lib/codex-lane-health.js, and (with --alert) files ONE Linear card per lane:class
 // confirmed on two consecutive hourly evaluations. Shadow by default: without --alert it only
 // reports. An unreadable source is "health unknown", never a breach.
+// BRO-10027: it also reads the runner's hand-back notes of the last 48h, to see one named check
+// turning back several different cards (class repeat-rejection:<check>). That source is advisory:
+// unreadable, it is a fact in the report and nothing else changes.
 //
 //   node scripts/codex-lane-alarm.js [--alert] [--strict [--unknown-ok]] [--out=FILE] [--dump-sources=DIR]
 // Exit: 0 ran (cards, if any, filed) | 1 --strict and a confirmed breach | 2 no source readable
@@ -17,7 +20,7 @@ if (require.main === module && (process.argv.includes('--help') || process.argv.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { LANDED_LOG_FORMAT, parseAuthMeta } = require('./lib/codex-runner.js');
+const { LANDED_LOG_FORMAT, parseAuthMeta, BOUNCED_MARKER, landFailureNames } = require('./lib/codex-runner.js');
 const { codexLandedEvents, confirmedBreaches, FLOORS } = require('./lib/codex-lane-health.js');
 
 const KEY_PREFIX = 'codex-lane:';
@@ -65,6 +68,34 @@ function readRuns() {
   } catch { return null; }
 }
 
+const REPEAT_REJECTION = 'repeat-rejection:';
+
+/** The runner's hand-back notes of the last 48h -> [{ ms, card, names }], or null when unreadable. */
+async function readHandBacks({ nowMs = Date.now(), list = null } = {}) {
+  try {
+    const read = list || require('./lib/linear-client.js').listRecentCommentsContaining;
+    const rows = await read({ sinceIso: new Date(nowMs - 48 * 3600_000).toISOString(), text: BOUNCED_MARKER, max: 1000 });
+    return rows.map((c) => ({ ms: Date.parse(c.createdAt), card: (c.issue && c.issue.identifier) || '?', names: landFailureNames(c.body) }))
+      .filter((h) => Number.isFinite(h.ms));
+  } catch { return null; }
+}
+
+/** PURE. The card a confirmed breach files: { title, description, hint }. */
+function alertCard(b) {
+  if (String(b.cls).startsWith(REPEAT_REJECTION)) {
+    return {
+      title: `Codex runner: one check keeps turning back different cards: ${b.why.replace(/^.*?by the same check, /, '').slice(0, 110)}`,
+      description: `Seen on two hourly checks in a row in the runner's hand-back notes. ${b.why}.\n\nThe lane is running; this is one land check refusing card after card. When several unrelated cards fail the same named check, the cause is usually the check or a rule Codex was never given, not the cards (BRO-10027 found both: a unit test that failed only inside the runner's own worktree, and the live-data marker rule missing from the runner prompt).\n\nTechnical: scripts/lib/codex-lane-health.js repeatRejections via scripts/codex-lane-alarm.js, names parsed by landFailureNames in scripts/lib/codex-runner.js. Read one of the named cards' "Codex runner: not landed" notes for the failure text.`,
+      hint: 'First run the named check on fresh main inside a worktree at .claude/worktrees/codex-runner and in any other checkout: if it differs, fix the check so it does not depend on where it runs. If it is the same in both, Codex is breaking a rule it is not told: add the rule and its self-check command to scripts/codex/runner-prompt.md. Do not raise repeatRejectMinCards to silence this.',
+    };
+  }
+  return {
+    title: `Codex ${b.lane} lane is not working (${b.cls}): ${b.why.slice(0, 80)}`,
+    description: `Seen on two hourly checks in a row from outside signals (git landings, the BRO-4745 summaries, codex-runner.yml runs). ${b.why}.\n\nTechnical: scripts/lib/codex-lane-health.js via scripts/codex-lane-alarm.js (BRO-6134), .github/workflows/codex-lane-health.yml. Read the newest "## Codex runner" comments on BRO-4745 and the codex-runner.yml run log, fix the cause, then confirm with the VERIFY line.`,
+    hint: 'Find why the lane stopped (lock, disk, usage limit, Done gate, quiet exit 0) and fix the cause, not the symptom. Do not loosen FLOORS in scripts/lib/codex-lane-health.js to silence this.',
+  };
+}
+
 const toGhRuns = (runs) => (runs === null ? null : runs.map((r) => {
   const startMs = Date.parse(r.run_started_at || r.created_at);
   return { startMs, endMs: r.status === 'completed' ? Date.parse(r.updated_at) : null, durationMin: r.status === 'completed' ? (Date.parse(r.updated_at) - startMs) / 60000 : null, conclusion: r.status === 'completed' ? r.conclusion : null };
@@ -75,6 +106,7 @@ async function main() {
   const summaries = await readSummaries();
   const runsRaw = readRuns();
   const login = await readLogin();
+  const handBacks = await readHandBacks();
   const dump = arg('dump-sources');
   if (dump) {
     fs.mkdirSync(dump, { recursive: true });
@@ -82,6 +114,7 @@ async function main() {
     if (summaries !== null) fs.writeFileSync(path.join(dump, 'c4745.json'), JSON.stringify(summaries));
     if (runsRaw !== null) fs.writeFileSync(path.join(dump, 'runs.json'), JSON.stringify(runsRaw));
     if (login !== null) fs.writeFileSync(path.join(dump, 'login.json'), JSON.stringify(login));
+    if (handBacks !== null) fs.writeFileSync(path.join(dump, 'hand-backs.json'), JSON.stringify(handBacks));
   }
   const inputs = {
     nowMs: Date.now(),
@@ -90,6 +123,7 @@ async function main() {
     ghRuns: toGhRuns(runsRaw),
     lockAgeH: null, // read from the newest cloud lock-held stand-down note (codex-lane-health.js)
     login,
+    handBacks,
   };
   if (inputs.landed === null && summaries === null && inputs.ghRuns === null) {
     console.error('codex-lane-alarm: no source readable (git, Linear, GitHub runs)');
@@ -111,6 +145,9 @@ async function main() {
     const ledger = loadLedger();
     for (const [key, c] of Object.entries((ledger && ledger.conditions) || {})) {
       // Only close a card when the source that raised it was readable and clean; unknown never resolves.
+      // (The hand-back notes are an advisory source, so "unknown" does not cover them: a
+      // repeat-rejection card stays open while they cannot be read.)
+      if (key.includes(`:${REPEAT_REJECTION}`) && handBacks === null) continue;
       if (key.startsWith(KEY_PREFIX) && c.status === 'open' && !live.has(key) && now.unknown.length === 0) resolveCondition(key, { reason: 'codex-lane-alarm: healthy again' });
     }
     const runId = process.env.GITHUB_RUN_ID;
@@ -120,9 +157,7 @@ async function main() {
       try {
         const r = await routeAlert({
           conditionKey: key,
-          title: `Codex ${b.lane} lane is not working (${b.cls}): ${b.why.slice(0, 80)}`,
-          description: `Seen on two hourly checks in a row from outside signals (git landings, the BRO-4745 summaries, codex-runner.yml runs). ${b.why}.\n\nTechnical: scripts/lib/codex-lane-health.js via scripts/codex-lane-alarm.js (BRO-6134), .github/workflows/codex-lane-health.yml. Read the newest "## Codex runner" comments on BRO-4745 and the codex-runner.yml run log, fix the cause, then confirm with the VERIFY line.`,
-          hint: 'Find why the lane stopped (lock, disk, usage limit, Done gate, quiet exit 0) and fix the cause, not the symptom. Do not loosen FLOORS in scripts/lib/codex-lane-health.js to silence this.',
+          ...alertCard(b),
           severity: 'error', disposition: 'auto', cardAction: 'Fix', dispatchAtFiling,
           verify: { line: VERIFY, note: 'passes only when no lane:class is confirmed breached on two consecutive hourly checks' },
         });
@@ -136,4 +171,4 @@ async function main() {
 }
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e.stack || e.message); process.exit(2); });
-module.exports = { toGhRuns, readSummaries, readRuns, readLogin };
+module.exports = { toGhRuns, readSummaries, readRuns, readLogin, readHandBacks, alertCard };

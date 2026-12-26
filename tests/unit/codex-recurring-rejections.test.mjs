@@ -1,0 +1,201 @@
+// BRO-10027. On Dec 26 2026 the Codex runner landed 6 cards and gave up on 15; 12 of those 15
+// were turned back by one of two land checks that had nothing to do with the card:
+//   1. a unit test that failed only inside the runner's own worktree (.claude/worktrees/codex-runner),
+//   2. the live-data marker rule, which the runner prompt never told Codex about.
+// These tests pin both fixes and the alarm that now names a check turning back several cards.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync, readdirSync, mkdtempSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const require = createRequire(import.meta.url);
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const R = require('../../scripts/lib/codex-runner.js');
+const H = require('../../scripts/lib/codex-lane-health.js');
+const alarm = require('../../scripts/codex-lane-alarm.js');
+const { MARKER } = require('../../scripts/lib/live-data-paths.js');
+
+const HOUR = 3600_000;
+const NOW = Date.parse('2026-12-30T12:00:00Z'); // after FLOORS.repeatRejectLiveFromMs
+const PARITY = 'tests/unit/codex-parity.test.mjs::a Codex prompt does not go to the Claude owner-message spool or debug log';
+const LANE = 'lint-workflows::live-data-lane';
+
+/** A hand-back note built by the runner's own writers, the way daily-runner.js builds it. */
+function note({ failures = [], gate = 'unit-tests-node', report = 'Codex said it was done.', verdict = 'REJECT', bounceClass = 'out-of-time' } = {}) {
+  const landFails = `${gate}: exit 1 on both — ${failures.length} new, 11 pre-existing, 0 fixed\n${failures.map(R.landFailureLine).join('\n')}`;
+  const checkText = `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) have new failures on this branch that fresh main does not have:\n${landFails}`;
+  return R.bounceTodoNote({ bounceClass, why: 'Codex ran out of time.', summary: R.handBackFindings({ report, verdict, checkText }) });
+}
+
+// ---------------------------------------------------------------- reading the notes back
+
+test('the failures a hand-back note lists are read back by name, from the real writers', () => {
+  const body = note({ failures: [
+    { file: 'tests/unit/codex-parity.test.mjs', name: 'a Codex prompt does not go to the Claude owner-message spool or debug log [testCodeFailure]', payload: "+ actual - expected\n\n+ []\n- [\n-   'debug'\n- ]" },
+    { file: 'lint-workflows', name: 'live-data-lane' },
+    { file: 'scripts/lib/a.test.mjs', name: 'slow one [testTimeoutFailure]' },
+  ] });
+  assert.deepEqual(R.landFailureNames(body), [PARITY, LANE, 'scripts/lib/a.test.mjs::slow one']);
+});
+
+test('a failure line quoted in Codex\'s own report, or in any other comment, is not counted', () => {
+  assert.deepEqual(R.landFailureNames(note({ report: '- tests/unit/x.test.mjs::something I broke earlier', failures: [] })), []);
+  assert.deepEqual(R.landFailureNames(`A worker note\n\n### Independent check (REJECT)\n\`\`\`\n- ${LANE}\n\`\`\``), []);
+  assert.deepEqual(R.landFailureNames(''), []);
+  assert.deepEqual(R.landFailureNames(null), []);
+  // A SHIP note has the block but no failure lines.
+  assert.deepEqual(R.landFailureNames(R.bounceTodoNote({ bounceClass: 'ui-approval', why: 'UI.', summary: R.handBackFindings({ report: 'r', verdict: 'SHIP', checkText: 'Looks right.\n- one bullet\n- another: with a colon' }) })), []);
+});
+
+test('the same test failing by timeout or by assertion is one check', () => {
+  const a = R.landFailureNames(note({ failures: [{ file: 'tests/unit/t.test.mjs', name: 'x [testCodeFailure]' }] }));
+  const b = R.landFailureNames(note({ failures: [{ file: 'tests/unit/t.test.mjs', name: 'x [testTimeoutFailure]' }] }));
+  assert.deepEqual(a, b);
+});
+
+// ---------------------------------------------------------------- the alarm rule
+
+const hb = (hoursAgo, card, names) => ({ ms: NOW - hoursAgo * HOUR, card, names });
+
+test('one check turning back three different cards in a day is named; two cards, or one card three times, is not', () => {
+  const three = [hb(1, 'BRO-1', [PARITY]), hb(5, 'BRO-2', [PARITY, LANE]), hb(20, 'BRO-3', [PARITY])];
+  const got = H.repeatRejections({ nowMs: NOW, handBacks: three });
+  assert.equal(got.length, 1);
+  assert.equal(got[0].name, PARITY);
+  assert.deepEqual(got[0].cards, ['BRO-1', 'BRO-2', 'BRO-3']);
+  assert.deepEqual(H.repeatRejections({ nowMs: NOW, handBacks: three.slice(0, 2) }), []);
+  assert.deepEqual(H.repeatRejections({ nowMs: NOW, handBacks: [hb(1, 'BRO-1', [PARITY]), hb(2, 'BRO-1', [PARITY]), hb(3, 'BRO-1', [PARITY])] }), []);
+});
+
+test('the rule looks back 24 hours and goes quiet once the newest such note is over 6 hours old', () => {
+  const old = [hb(1, 'BRO-1', [LANE]), hb(5, 'BRO-2', [LANE]), hb(25, 'BRO-3', [LANE])];
+  assert.deepEqual(H.repeatRejections({ nowMs: NOW, handBacks: old }), [], 'the third card is outside the window');
+  const stale = [hb(7, 'BRO-1', [LANE]), hb(8, 'BRO-2', [LANE]), hb(9, 'BRO-3', [LANE])];
+  assert.deepEqual(H.repeatRejections({ nowMs: NOW, handBacks: stale }), [], 'fixed six hours ago: nothing new to card');
+  // A note dated after "now" belongs to a later evaluation (confirmedBreaches re-runs an hour back).
+  assert.deepEqual(H.repeatRejections({ nowMs: NOW, handBacks: [hb(-1, 'BRO-1', [LANE]), hb(1, 'BRO-2', [LANE]), hb(2, 'BRO-3', [LANE])] }), []);
+});
+
+test('at most three checks are carded per evaluation, the ones with most cards first', () => {
+  const names = ['a::1', 'b::2', 'c::3', 'd::4'];
+  const handBacks = [];
+  names.forEach((n, i) => { for (let c = 0; c < 3 + i; c++) handBacks.push(hb(1, `BRO-${c}`, [n])); });
+  const got = H.repeatRejections({ nowMs: NOW, handBacks });
+  assert.deepEqual(got.map((g) => g.name), ['d::4', 'c::3', 'b::2']);
+  assert.equal(new Set(got.map((g) => g.slug)).size, 3);
+  assert.match(got[0].slug, /^d-4-[0-9a-f]{8}$/);
+});
+
+test('lane health: a repeat rejection is a codex breach, confirmed only on two hourly checks in a row', () => {
+  const handBacks = [hb(0.5, 'BRO-1', [PARITY]), hb(3, 'BRO-2', [PARITY]), hb(4, 'BRO-3', [PARITY])];
+  const now = H.codexLaneHealth({ nowMs: NOW, handBacks });
+  const b = now.breaches.find((x) => x.cls.startsWith('repeat-rejection:'));
+  assert.ok(b, JSON.stringify(now.breaches));
+  assert.equal(b.lane, 'codex');
+  assert.match(b.why, /3 different cards .* turned back by the same check, tests\/unit\/codex-parity\.test\.mjs::/);
+  // The third card arrived half an hour ago, so an hour ago there were only two: first hour, not confirmed.
+  const repeats = (r) => r.filter((x) => x.cls.startsWith('repeat-rejection:'));
+  assert.equal(repeats(H.confirmedBreaches({ nowMs: NOW, handBacks }).confirmed).length, 0);
+  assert.equal(repeats(H.confirmedBreaches({ nowMs: NOW + HOUR, handBacks }).confirmed).length, 1);
+});
+
+test('lane health: the hand-back notes are advisory (not passed: nothing; unreadable: a fact, never "unknown")', () => {
+  const base = { nowMs: NOW, landed: [], summaries: [], ghRuns: [] };
+  const without = H.codexLaneHealth(base);
+  assert.equal('repeatRejections' in without.facts, false);
+  const unreadable = H.codexLaneHealth({ ...base, handBacks: null });
+  assert.equal(unreadable.facts.repeatRejections, 'hand-back notes unreadable');
+  assert.deepEqual(unreadable.unknown, without.unknown);
+  assert.deepEqual(unreadable.breaches, without.breaches);
+});
+
+test('lane health: before the arming time the finding is reported as a fact and files nothing', () => {
+  const before = H.FLOORS.repeatRejectLiveFromMs - HOUR;
+  const handBacks = [1, 2, 3].map((i) => ({ ms: before - i * HOUR, card: `BRO-${i}`, names: [LANE] }));
+  const r = H.codexLaneHealth({ nowMs: before, handBacks });
+  assert.deepEqual(r.facts.repeatRejections, [`3 cards: ${LANE}`]);
+  assert.equal(r.breaches.some((x) => x.cls.startsWith('repeat-rejection:')), false);
+});
+
+test('the alarm reads the notes through the Linear comment reader, and an unreadable read is null', async () => {
+  const seen = [];
+  const list = async (q) => { seen.push(q); return [{ createdAt: '2026-12-30T11:00:00Z', issue: { identifier: 'BRO-7' }, body: note({ failures: [{ file: 'lint-workflows', name: 'live-data-lane' }] }) }, { createdAt: 'not a date', issue: null, body: 'x' }]; };
+  assert.deepEqual(await alarm.readHandBacks({ nowMs: NOW, list }), [{ ms: Date.parse('2026-12-30T11:00:00Z'), card: 'BRO-7', names: [LANE] }]);
+  assert.equal(seen[0].text, R.BOUNCED_MARKER);
+  assert.equal(seen[0].sinceIso, new Date(NOW - 48 * HOUR).toISOString());
+  assert.equal(await alarm.readHandBacks({ nowMs: NOW, list: async () => { throw new Error('Linear is down'); } }), null);
+});
+
+test('the card for a repeat rejection says the lane is running and what to check first', () => {
+  const [r] = H.repeatRejections({ nowMs: NOW, handBacks: [hb(1, 'BRO-1', [LANE]), hb(2, 'BRO-2', [LANE]), hb(3, 'BRO-3', [LANE])] });
+  const breach = H.codexLaneHealth({ nowMs: NOW, handBacks: [hb(1, 'BRO-1', [LANE]), hb(2, 'BRO-2', [LANE]), hb(3, 'BRO-3', [LANE])] }).breaches.find((x) => x.cls === `repeat-rejection:${r.slug}`);
+  const card = alarm.alertCard(breach);
+  assert.match(card.title, /one check keeps turning back different cards: lint-workflows::live-data-lane/);
+  assert.doesNotMatch(card.title, /not working/);
+  assert.match(card.hint, /\.claude\/worktrees\/codex-runner/);
+  assert.match(card.hint, /runner-prompt\.md/);
+  // Every other class keeps the lane-stopped card.
+  assert.match(alarm.alertCard({ lane: 'cloud', cls: 'silent', why: 'no summary for 5h' }).title, /^Codex cloud lane is not working \(silent\)/);
+});
+
+// ---------------------------------------------------------------- cause 1: a test that depends on where it runs
+
+/** The repo reached through a path of the given shape, the way Codex starts the adapter. */
+function shapedRoots(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'codex-shapes-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  mkdirSync(join(dir, '.claude', 'worktrees'), { recursive: true });
+  const roots = { session: join(dir, 'session'), runner: join(dir, '.claude', 'worktrees', 'codex-runner') };
+  for (const root of Object.values(roots)) symlinkSync(ROOT, root, 'dir');
+  return roots;
+}
+
+test('the adapter can be reached through a runner-shaped path, so a test can cover both profiles from any checkout', (t) => {
+  const roots = shapedRoots(t);
+  const profile = (root) => spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', '-e',
+    `process.stdout.write(String(require(${JSON.stringify(join(root, 'scripts/codex/hook-adapter.js'))}).isRunnerProfile()))`], { encoding: 'utf8', timeout: 30000 });
+  assert.equal(profile(roots.runner).stdout, 'true');
+  assert.equal(profile(roots.session).stdout, 'false');
+});
+
+// The adapter does nothing for these events in the runner profile, so a test that starts it from
+// its own checkout for one of them passes everywhere except inside the runner's worktree, where
+// the runner's land checks run. Such a test must reach the adapter through shaped paths instead.
+test('no unit test starts the hook adapter from its own checkout for a session event', () => {
+  const adapterSrc = readFileSync(join(ROOT, 'scripts/codex/hook-adapter.js'), 'utf8');
+  const toolEvents = /const TOOL_EVENTS = new Set\(\[([^\]]+)\]\)/.exec(adapterSrc);
+  assert.ok(toolEvents, 'hook-adapter.js still names its TOOL_EVENTS');
+  const tool = new Set(toolEvents[1].split(',').map((x) => x.trim().replace(/['"]/g, '')));
+  assert.ok(tool.has('PreToolUse') && !tool.has('UserPromptSubmit'));
+  const offenders = [];
+  for (const dir of ['tests/unit', 'scripts/lib']) {
+    for (const f of readdirSync(join(ROOT, dir))) {
+      if (!/\.test\.[cm]?[jt]s$/.test(f)) continue;
+      const src = readFileSync(join(ROOT, dir, f), 'utf8');
+      // join(ROOT, 'scripts/codex/hook-adapter.js'), '--event', '<Literal>'
+      for (const m of src.matchAll(/join\(\s*ROOT\s*,\s*['"]scripts\/codex\/hook-adapter\.js['"]\s*\)\s*,\s*['"]--event['"]\s*,\s*['"](\w+)['"]/g)) {
+        if (!tool.has(m[1])) offenders.push(`${dir}/${f}: ${m[1]}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], 'start the adapter through a shaped path (see codex-parity.test.mjs "a Codex prompt does not go to...")');
+});
+
+// ---------------------------------------------------------------- cause 2: a rule Codex was never told
+
+test('the runner prompt tells Codex the live-data rule and the command that checks it', () => {
+  const prompt = readFileSync(join(ROOT, 'scripts/codex/runner-prompt.md'), 'utf8');
+  assert.ok(prompt.includes(`// ${MARKER} <why>`), 'the marker, spelled as scripts/lib/live-data-paths.js spells it');
+  assert.ok(prompt.includes('lint-workflows::live-data-lane'), 'the check named the way a hand-back note names it');
+  const cmd = /`(node scripts\/live-data-lane\.js [^`]+)`/.exec(prompt);
+  assert.ok(cmd, 'a runnable self-check command');
+  // Every flag the prompt tells Codex to pass still exists in the script.
+  const lane = readFileSync(join(ROOT, 'scripts/live-data-lane.js'), 'utf8');
+  const flags = cmd[1].match(/--[a-z-]+/g);
+  assert.deepEqual(flags, ['--verify-changed', '--refuse-undeclared', '--files']);
+  for (const flag of flags) assert.ok(lane.includes(`'${flag}`) || lane.includes(`"${flag}`), `${flag} is still an option of scripts/live-data-lane.js`);
+});

@@ -602,6 +602,42 @@ function bounceTodoNote({ bounceClass, holdRef = null, handoffLine = null, appen
   const tailBlock = Array.isArray(appendix) && appendix.length ? `\n${appendix.join('\n')}` : '';
   return `${BOUNCED_MARKER}\n## Codex runner: not landed, left for the Claude worker\n${bounceClassLine(bounceClass)}${holdLine}\n\n${why} Findings for whoever takes it next:\n\n${summary}${tailBlock}`;
 }
+const fencedBlock = (text) => `\`\`\`\n${String(text).replace(/```/g, "'''")}\n\`\`\``;
+const lastChars = (text, n) => (text.length > n ? `...${text.slice(-n)}` : text);
+/**
+ * The findings block of a hand-back note: Codex's report, then the check that judged it. The
+ * check's text is cut to its last 2000 characters, which is the block landFailureNames reads.
+ */
+function handBackFindings({ report, verdict, checkText }) {
+  return `### Codex report\n${fencedBlock(lastChars(String(report ?? ''), 2500))}\n\n### Independent check (${verdict})\n${fencedBlock(lastChars(String(checkText ?? ''), 2000))}`;
+}
+/**
+ * BRO-10027. One new land-check failure as the hand-back note lists it: "- <file>::<name>", with
+ * the assertion text (if any) on the lines below. The runner writes the line and the lane alarm
+ * reads it back (landFailureNames), so both live here and one test round-trips them.
+ */
+function landFailureLine(f) {
+  return `- ${f.file}::${f.name}${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`;
+}
+const LAND_FAILURE_LINE_RE = /^- ([A-Za-z0-9_.\/-]+)::(.+?)(?: \[[A-Za-z]+\])?\s*$/;
+/**
+ * -> the checks a runner hand-back note names as new failures ("<file>::<name>", no "[kind]" tag),
+ * in order, each once. Read only from the note's "### Independent check (...)" block, so a
+ * "- a::b" line quoted in Codex's own report never counts. [] for any other comment. The block is
+ * the tail of a longer text, so a very long failure list can lose its first names.
+ */
+function landFailureNames(body) {
+  const b = String(body || '');
+  if (!b.startsWith(BOUNCED_MARKER)) return [];
+  const m = /### Independent check \([A-Z-]+\)\n```[^\n]*\n([\s\S]*?)\n```/.exec(b);
+  if (!m) return [];
+  const names = [];
+  for (const line of m[1].split('\n')) {
+    const hit = LAND_FAILURE_LINE_RE.exec(line);
+    if (hit && !names.includes(`${hit[1]}::${hit[2]}`)) names.push(`${hit[1]}::${hit[2]}`);
+  }
+  return names;
+}
 /** -> the class a bounce note records, or null for a note written before BRO-6144. */
 function bounceClassOf(body) {
   const m = BOUNCE_CLASS_RE.exec(String(body || ''));
@@ -2484,6 +2520,9 @@ function buildFailureNote(tailText) {
 }
 
 module.exports = {
+  handBackFindings,
+  landFailureLine,
+  landFailureNames,
   OUT_OF_TIME_CLASS,
   outOfTimeBounceClass,
   LAND_BLOCKED_WHY,
