@@ -84,7 +84,7 @@ const REAL_EDITS = [
   ['python keyword mode', "python3 -c \"from pathlib import Path; Path('scripts/zz-watch.js').open(mode='w').write('x'); open('/tmp/x','w').write('x')\""],
   ['node openSync beside a scratch write', "node -e \"const fs=require('fs'); fs.writeFileSync('/tmp/x','x'); fs.writeSync(fs.openSync('scripts/zz-watch.js','w'),'x')\""],
   ['TMPDIR pointed into the repo', 'TMPDIR=$PWD; echo x > $TMPDIR/scripts/zz-watch.js; echo y > scripts/notes.txt'],
-  ['sed script holding spaces, two files', "sed -i 's/foo bar/baz/' scripts/zz-watch.js scripts/zz-mine.js"],
+  ['sed script holding spaces, two files', "sed -E -i 's/foo bar/baz/' scripts/zz-watch.js scripts/zz-mine.js"],
   ['sed backup suffix without a dot', 'sed -i_bak s/a/b/ scripts/zz-watch.js'],
   ['fs.promises.open beside a scratch write', "node -e \"fs.promises.open('scripts/zz-watch.js', 'w'); fs.writeFileSync('/tmp/x','x')\""],
   ['computed Path mode', "python3 -c \"Path('scripts/zz-watch.js').open(get_mode()); open('/tmp/x','w')\""],
