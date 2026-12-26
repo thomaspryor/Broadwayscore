@@ -194,7 +194,13 @@ scope_list() {
 }
 gate() {
   local name="$1"; shift
-  if ! want_gate "$name"; then rm -f "$OUT/$name.secs"; echo "gate $name: skipped (GAUNTLET_GATES=${GAUNTLET_GATES})"; return 0; fi
+  if ! want_gate "$name"; then
+    # A late child skips every foreground gate. It must not delete a time
+    # the parent just finished writing (BRO-9967).
+    [ -z "${GAUNTLET_CHILD:-}" ] && rm -f "$OUT/$name.secs"
+    echo "gate $name: skipped (GAUNTLET_GATES=${GAUNTLET_GATES})"
+    return 0
+  fi
   if [[ ",${BG_GATES:-}," == *",$name,"* ]]; then echo "gate $name: running in the background lane"; return 0; fi
   rm -f "$OUT/$name.secs"  # BRO-7324: a reused out-dir must not keep an old time
   echo "::group::gate $name — $*"
@@ -243,7 +249,18 @@ TSC_NODE_OPTIONS=""
 # BRO-6043: which tracked files differ from HEAD at the moment tsc starts (the
 # gold-lists prep always dirties one), so tsc-stamp.js seed-export can tell what
 # tsc actually saw. Absent file => no seed.
-if git status --porcelain --untracked-files=no > "$OUT/tsc-tree-status.tmp" 2>/dev/null; then mv "$OUT/tsc-tree-status.tmp" "$OUT/tsc-tree-status"; else rm -f "$OUT/tsc-tree-status.tmp"; fi
+# Only the foreground runs tsc. A second capture can overwrite the exact
+# state the compiler saw. A failed or skipped capture must not reuse one.
+if [ -z "${GAUNTLET_CHILD:-}" ]; then
+  rm -f "$OUT/tsc-tree-status" "$OUT/tsc-tree-status.tmp"
+  if want_gate tsc; then
+    if git status --porcelain --untracked-files=no > "$OUT/tsc-tree-status.tmp" 2>/dev/null; then
+      mv "$OUT/tsc-tree-status.tmp" "$OUT/tsc-tree-status"
+    else
+      rm -f "$OUT/tsc-tree-status.tmp"
+    fi
+  fi
+fi
 gate tsc env NODE_OPTIONS="$TSC_NODE_OPTIONS" npx tsc --noEmit
 gate tsc-llm-scoring env NODE_OPTIONS="$TSC_NODE_OPTIONS" npx tsc --noEmit -p scripts/llm-scoring/tsconfig.json
 gate next-lint npm run lint
