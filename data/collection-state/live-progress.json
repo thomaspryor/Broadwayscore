@@ -1,31 +1,19 @@
 {
-  "updatedAt": "2026-12-26T16:02:25.869Z",
-  "processed": 57,
-  "failed": 13,
-  "successRate": "81.4%",
+  "updatedAt": "2026-12-26T16:13:10.217Z",
+  "processed": 97,
+  "failed": 53,
+  "successRate": "64.7%",
   "tierBreakdown": {
-    "playwright": 50,
+    "playwright": 85,
     "amp": 0,
     "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 3,
+    "directCookies": 3,
+    "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 3,
-    "archive": 0
+    "brightdata": 3,
+    "archiveToday": 1,
+    "archive": 1
   },
-  "browserbaseSessions": 1,
-  "recentActivity": [
-    {
-      "t": "2026-12-26T15:56:54.398Z",
-      "event": "bb-session",
-      "session": "87b8f7e8",
-      "url": "https://www.nytimes.com/theater/christmas-carol-review-andrew-lincoln"
-    },
-    {
-      "t": "2026-12-26T15:56:54.683Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    }
-  ]
+  "browserbaseSessions": 0,
+  "recentActivity": []
 }
