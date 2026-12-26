@@ -197,8 +197,9 @@ function decidePaused({ issue, comments, nowMs = Date.now() } = {}) {
     // Re-scoped after the newest pause: the card is waiting for a worker to take the slice.
     if (Date.parse(rescope.createdAt) > Date.parse(newest.createdAt)) return leave('rescope-pending');
     // A Mac blocker named after the re-scope goes to the Mac lane, not to a 'no-progress' park.
-    // Still saying "needs the Mac" after a cloud look: the Mac lane (or its nightly refused list), never a person.
-    if (MAC_CANNOT_RE.test(newest.body)) return { action: 'park', kind: 'mac', macTerm: macTermIn(newest.body), ...info };
+    // A Mac-only thing named after the re-scope goes to the Mac lane. Without one the Mac would refuse the
+    // card and every cloud picker skips it, so it stays a visible 'no-progress' park.
+    if (classifyBlocker(newest.body) === 'mac') return { action: 'park', kind: 'mac', macTerm: macTermIn(newest.body), ...info };
     return { action: 'park', kind: 'no-progress', ...info };
   }
   const kind = classifyBlocker(newest.body);
