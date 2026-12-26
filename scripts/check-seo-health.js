@@ -23,6 +23,7 @@ const {
   recordQuotaUsage, getQuotaRemaining,
   SCOPE_INDEXING, SCOPE_WEBMASTERS, SITE_HOST, SITE_URL_GSC,
 } = require('./submit-google-indexing');
+const { readSitemaps, loadRobots, sitemapReport, describeDownloads } = require('./lib/gsc-sitemap-health');
 const { findCWVFieldAcknowledgment } = require('./lib/seo-cwv-ack');
 const { summarizeBotQueries, botDropExplainsDecline, isBotQueryRow } = require('./lib/seo-bot-query-signature');
 const { annotateFieldScope, scopeChanged } = require('./lib/seo-cwv-field-scope');
@@ -361,50 +362,23 @@ async function checkIndexCoverage(token, sampleUrls) {
 
 // --- Check: Sitemap Status ---
 
-async function checkSitemapStatus(token) {
+async function checkSitemapStatus(rows) {
   console.log('\n--- Sitemap Status ---');
-  const siteUrl = encodeURIComponent(SITE_URL_GSC);
-
-  const data = await gscFetch(
-    `https://www.googleapis.com/webmasters/v3/sites/${siteUrl}/sitemaps`,
-    token
-  );
-
-  const sitemaps = data.sitemap || [];
-  console.log(`  ${sitemaps.length} sitemap(s) found`);
-
-  for (const sm of sitemaps) {
-    const errors = sm.errors || 0;
-    const warnings = sm.warnings || 0;
-    const submitted = sm.contents?.map(c => `${c.type}: ${c.submitted}`).join(', ') || 'unknown';
-    console.log(`  ${sm.path}: ${errors} errors, ${warnings} warnings (${submitted})`);
+  const report = sitemapReport(rows, await loadRobots(SITE_HOST, SITE_URL_GSC));
+  const d = report.downloadEvidence;
+  console.log('  ' + describeDownloads(d));
+  if (d.incomplete) {
+    console.log('  Note: download evidence incomplete. Check Sitemaps in Search Console. A missing date does not establish a fetch failure.');
   }
-
-  // Flag a stale root sitemap.xml submission. This site serves only sharded
-  // sitemaps at /sitemap/N.xml (robots.txt lists all 9); Next never generates a
-  // root /sitemap.xml, so a submitted `${SITE_HOST}/sitemap.xml` 404s and shows a
-  // persistent (cosmetic) error in GSC. We cannot auto-delete it: the indexing
-  // service account has read/inspect access but not sitemap-management permission
-  // (DELETE /sitemaps returns 403). Removing it is a one-time manual step in the
-  // GSC UI by a property Owner. We surface it here so it's diagnosable, but it does
-  // not affect indexing (the 9 shards are submitted and discovered via robots.txt).
-  const orphanPath = `${SITE_HOST}/sitemap.xml`;
-  const orphan = sitemaps.find(sm => sm.path === orphanPath && (sm.errors || 0) > 0);
-  if (orphan) {
-    console.log(`  Note: stale orphan sitemap ${orphanPath} has ${orphan.errors} GSC error(s) — cosmetic, remove manually in GSC (SA lacks delete permission)`);
+  for (const { id, state } of d.shards) {
+    if (state !== 'downloaded') console.log('  Shard ' + id + ': ' + state);
   }
-
-  return {
-    staleOrphanSitemap: Boolean(orphan),
-    count: sitemaps.length,
-    sitemaps: sitemaps.map(sm => ({
-      path: sm.path,
-      errors: sm.errors || 0,
-      warnings: sm.warnings || 0,
-      lastSubmitted: sm.lastSubmitted,
-      lastDownloaded: sm.lastDownloaded,
-    })),
-  };
+  // Static export never generates the old root index. Its cosmetic GSC error
+  // stays separate from active shard coverage. Leave any removal to the owner.
+  if (report.staleOrphanSitemap) {
+    console.log('  Note: stale orphan sitemap ' + SITE_HOST + '/sitemap.xml has GSC errors. Only a property owner can remove it.');
+  }
+  return report;
 }
 
 // --- Check: New Page Indexing ---
@@ -1457,28 +1431,41 @@ async function main() {
     process.exit(1);
   }
 
+  let sitemapRows;
   try {
     const siteUrl = encodeURIComponent(SITE_URL_GSC);
-    const testRes = await fetchT(
+    // Reuse the list returned by the existing access test. Keep the timeout
+    // active through the response body. Never pass Google headers to the site.
+    const testRes = await fetch(
       `https://www.googleapis.com/webmasters/v3/sites/${siteUrl}/sitemaps`,
-      { headers: { Authorization: `Bearer ${wmToken}` } }
+      { headers: { Authorization: `Bearer ${wmToken}` }, redirect: 'error', signal: AbortSignal.timeout(30000) }
     );
+    if (testRes.ok && testRes.status !== 200) {
+      console.error('GSC API test failed: expected a complete sitemap response.');
+      process.exit(1);
+    }
     if (!testRes.ok) {
       const text = await testRes.text();
-      console.error(`GSC API access denied (${testRes.status}): ${text}`);
+      console.error(`GSC API access denied (${testRes.status}).`);
       console.error('Check that Search Console API is enabled and service account has access.');
       reportGscHint(testRes.status, text, serviceAccount);
       process.exit(1);
     }
+    try {
+      sitemapRows = readSitemaps(await testRes.json());
+    } catch {
+      console.error('GSC API test failed: invalid sitemap response.');
+      process.exit(1);
+    }
     console.log('GSC API access verified.\n');
-  } catch (err) {
-    console.error(`GSC API test failed: ${err.message}`);
+  } catch {
+    console.error('GSC API test failed: could not read the sitemap list.');
     process.exit(1);
   }
 
   // Run all checks
   const performance = await checkSearchPerformance(wmToken);
-  const sitemapStatus = await checkSitemapStatus(wmToken);
+  const sitemapStatus = await checkSitemapStatus(sitemapRows);
 
   let sampleUrls;
   try {
@@ -1574,7 +1561,7 @@ async function main() {
     console.log(`  Review-Intent Rankings (the real signal): avg position ${reviewIntentRankings.avgPosition}, ${reviewIntentRankings.page1Share}% on page 1 across ${reviewIntentRankings.queries} "[show] reviews" queries`);
   }
   console.log(`  Index Coverage: ${describeIndexCoverage(indexCoverage)}`);
-  console.log(`  Sitemaps: ${sitemapStatus.count}`);
+  console.log('  Sitemaps: ' + sitemapStatus.count + ' records. ' + describeDownloads(sitemapStatus.downloadEvidence));
   console.log(`  New Pages: ${newPages.checked} checked, ${newPages.indexed} indexed`);
   console.log(`  Stale Pages: ${stalePages.stale}/${stalePages.sampled} stale, ${stalePages.resubmitted} resubmitted`);
   console.log(`  High-Value Submissions: ${highValuePages.submitted} submitted`);
