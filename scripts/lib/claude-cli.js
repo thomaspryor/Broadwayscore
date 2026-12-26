@@ -367,6 +367,7 @@ function authPing(extraEnv) {
       ok: false,
       reason: classifyAuthPingFailure(r),
       detail: pingFailureDetail(r),
+      output: `${r.stdout || ''}\n${r.stderr || ''}`.slice(-4000), // stderr noise must not hide the login error (BRO-9199)
     };
   }
   // Positive validation, never a grep for the error string (it may get reworded):
@@ -835,6 +836,8 @@ function runClaudeCli(opts) {
         return resolve(done({
           stage: STAGES.ERROR, pid, exitCode: code, exitSignal: signal || null, sessionId,
           usage: usageTotal, ...cost,
+          // The CLI's own error sentence; errorDetail is a raw stream tail that can cut it off (BRO-9199).
+          errorResultText: resultEvent ? resultEvent.resultText : null,
           errorDetail: killed
             ? `killed by ${signal} (exit ${code}) — ${(stderr || tail).slice(-400) || 'no stderr; stream ended mid-run'}`
             : ((stderr || tail).slice(-500) || `exit ${code}`),

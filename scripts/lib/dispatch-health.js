@@ -2,6 +2,7 @@
 
 const { foldAttempts, laneOf, tsOf, CMUX_LANE, OTHER_LANE, PAIR_WINDOW_MS, DAY_MS } = require('./dispatch-attempts.js');
 const { JOB_EVENTS, TERMINAL_JOB_EVENTS } = require('./dispatch-ledger.js');
+const { isMachineRefusal, isLoginFailure } = require('./login-outage.js');
 const FAILURE_ROW_EVENTS = new Set([JOB_EVENTS.FAILED, 'launch-failed', 'dead']);
 
 /**
@@ -282,11 +283,6 @@ function isLandedAcked(rows, taskId, last) {
  *            inFlight, none, successRate, failureRate,
  *            failedTaskIds:string[]}}
  */
-// The reason prefix bsc-runner.js's runJob() disk preflight writes on its
-// ABANDONED row ("disk-pressure: disk free …GB < floor …").
-function isDiskPressureRefusal(entry) {
-  return /^(?:disk|memory)-pressure:/.test(String((entry && entry.reason) || ''));
-}
 
 function computeJobLaneOutcomeRate(entries, { nowMs, windowDays = DEFAULTS.windowDays, lane = JOB_LANE, isStrandedShaLanded = null } = {}) {
   if (!Number.isFinite(nowMs)) {
@@ -366,7 +362,10 @@ function computeJobLaneOutcomeRate(entries, { nowMs, windowDays = DEFAULTS.windo
       // ...and only when no worker ever ran under this launch: a resume chain
       // (SPAWNED -> FAILED -> RETRIED -> disk-refused) carries a real worker
       // failure the refusal must not erase.
-      else if (last.event === JOB_EVENTS.ABANDONED && isDiskPressureRefusal(last) && !spawnedInWindow) outcome = 'abandoned';
+      else if (last.event === JOB_EVENTS.ABANDONED && isMachineRefusal(last.reason) && !spawnedInWindow) outcome = 'abandoned';
+      // BRO-9199: spawned, but `claude` could not log in, so it did no work ($0).
+      // claude-auth-health.js pages about the login itself.
+      else if (isLoginFailure(last)) outcome = 'abandoned';
       else if (TERMINAL_JOB_EVENTS.has(last.event)) outcome = 'failed'; // FAILED/ABANDONED/RETRIED-with-no-successor-spawn-yet
       else outcome = 'inFlight'; // SPAWNED — chain still open
 
@@ -483,7 +482,7 @@ function computeHeadlessDispatchDigest({
   // so it must still be visible here — otherwise a supervisor that only ever
   // orphans jobs (never actually failing or succeeding them) would silently
   // sit outside minResolved forever with no sign anything is wrong.
-  const detail = `${stats.done}/${stats.resolved} resolved ${lane} launches succeeded (${span}; ${stats.launches} total, ${stats.orphaned} orphaned (supervisor lost track, not counted as failure), ${stats.blocked} blocked (owner decision needed, not counted as failure), ${stats.abandoned} refused before spawn for low disk (not counted as failure), ${stats.stoppedShort} stopped short, ${stats.stranded} stranded (unlanded work), ${stats.inFlight} in-flight, ${stats.none} with no job event yet)`;
+  const detail = `${stats.done}/${stats.resolved} resolved ${lane} launches succeeded (${span}; ${stats.launches} total, ${stats.orphaned} orphaned (supervisor lost track, not counted as failure), ${stats.blocked} blocked (owner decision needed, not counted as failure), ${stats.abandoned} never ran: low disk, memory or a broken login (not counted as failure), ${stats.stoppedShort} stopped short, ${stats.stranded} stranded (unlanded work), ${stats.inFlight} in-flight, ${stats.none} with no job event yet)`;
 
   // Orphan-rate gate FIRST, before the vacuous-gate (resolved===0) check
   // (Codex adversarial ship-check catch, 2nd pass): the vacuous-gate branch
@@ -516,7 +515,7 @@ function computeHeadlessDispatchDigest({
     return {
       name: HEADLESS_CHECK_NAME,
       status: 'warn',
-      message: `No resolved ${lane} launches in the ${span} — the success rate cannot be measured (${stats.launches} launch(es), all in-flight, orphaned, blocked, refused for low disk, or unspawned): ${detail}.`,
+      message: `No resolved ${lane} launches in the ${span} — the success rate cannot be measured (${stats.launches} launch(es), all in-flight, orphaned, blocked, never run (disk, memory or login), or unspawned): ${detail}.`,
       hint: 'data/audit/dispatch-ledger.jsonl is per-machine and gitignored; run this where headless dispatches actually launch.',
       ...stats,
     };

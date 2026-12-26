@@ -33,6 +33,7 @@
  */
 
 const { JOB_EVENTS, TERMINAL_JOB_EVENTS, LANDED_ACK_EVENTS } = require('./dispatch-ledger.js');
+const { isLoginFailure } = require('./login-outage.js');
 
 // Same 24h window as before: stalled-session-sweep.js LOCAL_LEDGER_QUIET_MS
 // (26h) is sized against it, so a card is never requeued to a second worker
@@ -115,10 +116,13 @@ function planContinuations(entries, {
       jobs.get(r.jobId).push(r);
     }
     // Only jobs that actually ran are attempts; an abandoned-before-spawn job did nothing.
+    // Nor is one that could not log in (BRO-9199): it did no work, so the older
+    // attempt it was resuming is still the one to continue.
     const attempts = [];
+    const loginDead = new Set(rows.filter(isLoginFailure).map((r) => r.jobId));
     for (const [jobId, jr] of jobs) {
       const spawned = jr.find((r) => r.event === JOB_EVENTS.SPAWNED);
-      if (!spawned) continue;
+      if (!spawned || loginDead.has(jobId)) continue;
       const last = jr[jr.length - 1];
       const folded = Object.assign({}, ...jr);
       attempts.push({ jobId, rows: jr, spawned, last, folded, open: !TERMINAL_JOB_EVENTS.has(last.event) });
@@ -132,7 +136,7 @@ function planContinuations(entries, {
     if (!kind) continue; // done, blocked, orphaned (orphan path), other failures
 
     // Continuations of this task that really started (job-spawned with resumeOfSession).
-    const ran = rows.filter((r) => r.event === JOB_EVENTS.SPAWNED && r.resumeOfSession && nowMs - ms(r) <= CAP_WINDOW_MS).length;
+    const ran = rows.filter((r) => r.event === JOB_EVENTS.SPAWNED && r.resumeOfSession && !loginDead.has(r.jobId) && nowMs - ms(r) <= CAP_WINDOW_MS).length;
     const sessionId = latest.folded.sessionId || null;
     const base = {
       taskId, jobId: latest.jobId, kind, sessionId,
@@ -154,9 +158,12 @@ function planContinuations(entries, {
     const age = nowMs - ms(cause);
     if ((ackedAt.get(taskId) || 0) >= ms(cause)) continue;
     if (age > reportWindowMs) continue;
+    // Hand-outs that died on a broken login do not count either (BRO-9199).
+    const loginDeadHandouts = rows.filter((r) => r.event === JOB_EVENTS.SPAWNED && loginDead.has(r.jobId)
+      && sessionId && r.resumeOfSession === sessionId).length;
     // A continuation handed out this many times that never started (refused
     // at disk/lease/memory each time) stops spending the shared retry budget.
-    if (retried.length >= MAX_REHANDS_PER_JOB) {
+    if (retried.length - loginDeadHandouts >= MAX_REHANDS_PER_JOB) {
       out.push({ ...base, action: 'exhausted', reason: `continuation handed out ${retried.length} times and never started` });
       continue;
     }

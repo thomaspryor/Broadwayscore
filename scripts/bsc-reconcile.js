@@ -163,6 +163,7 @@ const CONTINUATION_NOTE_EVERY_MS = 6 * 3600 * 1000;
 // machine-wide storage budget), so a continuation is only handed out when the
 // resume child would actually be admitted. Refused here = no job-retried row,
 // so nothing is used up and the next tick tries again.
+const { checkLoginAdmission } = require('./lib/login-outage.js');
 function diskAdmitsContinuation() {
   const runner = require('./lib/bsc-runner.js');
   const { shouldRefuseDispatch } = require('./lib/worktree-gc-reclaim.js');
@@ -237,6 +238,7 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
     spawnResumeFn = spawnDetachedResume,
     reportFn = report,
     diskAdmitsFn = diskAdmitsContinuation,
+    loginAdmitsFn = checkLoginAdmission,
     freeJobSlotsFn = freeJobSlots,
     cardClosedFn = linearCardClosed,
     commentFn = postCardComment,
@@ -260,6 +262,7 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
   };
   let budget = Math.min(MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY - retriesInLast24h(entries));
   let disk = null;
+  let login = null;
   let jobSlots = freeJobSlotsFn(); // BRO-9649: Mac-wide job limit
   const acted = [];
   for (const d of decisions) {
@@ -286,6 +289,9 @@ async function continueEndedJobs({ deps = {}, nowMs = Date.now() } = {}) {
     if (jobSlots <= 0) { say('continuation-deferred-slot', `Mac job limit reached; ${d.kind} job for task #${d.taskId} waits for the running job to end`); continue; }
     if (!disk) disk = diskAdmitsFn();
     if (!disk.ok) { say('continuation-deferred-disk', `${disk.detail}; ${d.kind} job for task #${d.taskId} waits for disk to free`); continue; }
+    // BRO-9199: checked before job-retried is written, so a login outage uses up no continuation.
+    if (!login) login = loginAdmitsFn();
+    if (!login.ok) { say('continuation-deferred-login', `${login.detail}; ${d.kind} job for task #${d.taskId} waits for the login`); continue; }
     budget--;
     jobSlots--;
     // job-retried BEFORE spawn (terminal for the old jobId): a concurrent sweep
@@ -1693,6 +1699,7 @@ async function main() {
       // logging a doomed "resuming" line (ship-check Codex finding).
       if (alreadyRetried || !sessionId || !job.cwd || !fs.existsSync(job.cwd)) continue;
       if (freeJobSlots() <= 0) break; // BRO-9649: next tick, without using up a retry
+      if (!checkLoginAdmission().ok) break; // BRO-9199: same
       budget--;
       ledger.appendEntry({ event: ledger.JOB_EVENTS.RETRIED, taskId: job.taskId, jobId: job.jobId, sessionId });
       report({ kind: 'retry', taskId: job.taskId, jobId: job.jobId, detail: `resuming session ${sessionId} for task #${job.taskId}` });

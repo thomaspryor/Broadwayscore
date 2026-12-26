@@ -1,0 +1,119 @@
+// BRO-9199: a revoked Claude login must cost no card anything. The row below is
+// the real 2026-12-25 one (BRO-9936). Seven of these parked four cards.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const lo = require('./login-outage.js');
+const ledger = require('./dispatch-ledger.js');
+const { computeJobLaneOutcomeRate } = require('./dispatch-health.js');
+const core = require('./dispatch-watchdog-core.js');
+const { planContinuations } = require('./job-continuation.js');
+
+const DETAIL = 'e":"success","api_error_status":401,"api_error_type":"authentication_error","api_error_origin":"first_party","api_error":"token_revoked","result":"Failed to authenticate: OAuth token revoked. Set CLAUDE_CODE_OAUTH_TOKEN to a new token from `claude setup-token`, or unset it and run `claude auth login';
+const T = 'linear:BRO-9936';
+const NOW = Date.parse('2026-12-26T01:00:00Z');
+const at = (min) => new Date(NOW - min * 60000).toISOString();
+const spawned = (jobId, min, x = {}) => ({ ts: at(min), event: 'job-spawned', taskId: T, jobId, cwd: '/wt/' + jobId, ...x });
+const loginDeath = (jobId, min, x = {}) => ({ ts: at(min), event: 'job-failed', taskId: T, jobId, stage: 'implementer-error', costUSD: 0, detail: DETAIL, ...x });
+const revoked = () => ({ ok: false, reason: 'auth-rejected', detail: 'exit 1: Failed to authenticate: OAuth token revoked.' });
+
+test('only a zero-cost login death is a login failure', () => {
+  assert.equal(lo.isLoginFailure(loginDeath('j', 1)), true, 'rows from before the stamp');
+  assert.equal(lo.isLoginFailure(loginDeath('j', 1, { detail: 'cut off', failureClass: 'auth' })), true);
+  assert.equal(lo.isLoginFailure(loginDeath('j', 1, { costUSD: 1.2 })), false, 'it did real work first');
+  assert.equal(lo.isLoginFailure(loginDeath('j', 1, { stage: 'timeout', detail: 'killed at 7200000ms' })), false);
+  assert.equal(lo.isLoginFailure(loginDeath('j', 1, { detail: 'exit 1: Overloaded' })), false);
+  assert.equal(lo.classifyRunFailure({ ok: false, stage: 'implementer-error', costUSD: 0, errorResultText: 'Failed to authenticate: OAuth token revoked.', errorDetail: 'x' }), 'auth');
+});
+
+test('admission: pings only after a login death, refuses only on a real login error, fails open', () => {
+  let pings = 0;
+  const admit = (entries, answer) => lo.checkLoginAdmission({ readEntries: () => entries, ping: () => { pings++; return answer(); } }).ok;
+  assert.equal(admit([], revoked), true);
+  assert.equal(admit([loginDeath('a', 9), { event: 'job-done', taskId: 'x', jobId: 'b' }], revoked), true);
+  assert.equal(pings, 0, 'a healthy fleet never pings');
+  const down = [loginDeath('a', 9), { event: 'job-abandoned', taskId: 'x', jobId: 'b', reason: 'auth-rejected: x' }];
+  assert.equal(admit(down, revoked), false, 'refusals in between do not disarm the gate');
+  assert.equal(admit(down, () => ({ ok: true })), true, 'clears itself once login works');
+  assert.equal(admit(down, () => ({ ok: false, reason: 'auth-rejected', detail: 'exit 1: Overloaded' })), true);
+  assert.equal(admit(down, () => ({ ok: false, reason: 'spawn-starved', detail: 'ETIMEDOUT' })), true);
+  assert.equal(admit(down, () => ({ ok: false, reason: 'auth-rejected', detail: 'warning: noise', output: DETAIL })), false, 'noise on stderr does not hide it');
+  const err = console.error; console.error = () => {};
+  try { assert.equal(admit(down, () => { throw new Error('boom'); }), true); } finally { console.error = err; }
+});
+
+test('a login death is no strike on the card and no failed job in the digest row', () => {
+  const rows = [{ ts: at(31), event: 'launch', taskId: T, workspaceRef: `headless:${T}` }, spawned('j', 30), loginDeath('j', 29)];
+  assert.equal(ledger.deadAttemptsForTask(T, rows).length, 0);
+  assert.equal(ledger.deadAttemptsForTask(T, [loginDeath('j', 1, { detail: 'exit 1: crash' })]).length, 1);
+  const r = computeJobLaneOutcomeRate(rows, { nowMs: NOW, windowDays: 1 });
+  assert.deepEqual([r.failed, r.abandoned], [0, 1]);
+});
+
+test('three login refusals hold the whole sweep, like disk and memory', () => {
+  const rows = [1, 2, 3].map((n) => ({ ts: at(4 - n), event: 'job-abandoned', taskId: `t${n}`, reason: 'auth-rejected: x' }));
+  assert.match(core.launchRefusalStreak(rows, { now: NOW }).reason, /^auth-rejected/);
+  const limit = rows.map((r) => ({ ...r, reason: 'disk-pressure: Mac job limit: j is already running' }));
+  assert.equal(core.launchRefusalStreak(limit, { now: NOW }), null);
+});
+
+test('a resume that died on login uses up no continuation', () => {
+  const rows = [spawned('j1', 300), { ts: at(180), event: 'job-failed', taskId: T, jobId: 'j1', stage: 'timeout', sessionId: 's1', cwd: '/wt/j1' }];
+  for (const [n, min] of [[1, 170], [2, 140], [3, 110]]) {
+    rows.push({ ts: at(min), event: 'job-retried', taskId: T, jobId: 'j1', sessionId: 's1' },
+      spawned(`r${n}`, min - 1, { resumeOfSession: 's1' }), loginDeath(`r${n}`, min - 2));
+  }
+  const [d] = planContinuations(rows, { nowMs: NOW });
+  assert.equal(d.action, 'continue');
+  assert.equal(d.jobId, 'j1');
+  assert.equal(d.continuationsRan, 0);
+});
+
+// Runs the real runJob; only the ledger writer, the lease root's disk floor and the binary are swapped.
+async function withRunner(fn) {
+  const rows = [];
+  const saved = ledger.appendEntry;
+  const savedErr = console.error;
+  const floor = process.env.BSC_DISPATCH_DISK_FLOOR_GB;
+  ledger.appendEntry = (e) => { rows.push(e); return e; };
+  console.error = () => {};
+  process.env.BSC_DISPATCH_DISK_FLOOR_GB = '0';
+  try { return await fn(require('./bsc-runner.js'), rows); } finally {
+    ledger.appendEntry = saved; console.error = savedErr;
+    if (floor === undefined) delete process.env.BSC_DISPATCH_DISK_FLOOR_GB; else process.env.BSC_DISPATCH_DISK_FLOOR_GB = floor;
+  }
+}
+const base = { prompt: 'x', killSwitchEnv: 'NO_SUCH_SWITCH', memoryPressureFn: () => null, jobToWaitForFn: () => null };
+
+test('runJob spawns nothing while login is broken', () => withRunner(async (runner, rows) => {
+  const res = await runner.runJob({ ...base, taskId: 'test:login-refused', loginAdmissionFn: () => ({ ok: false, detail: 'token revoked' }) });
+  assert.equal(res.stage, 'auth-rejected');
+  assert.deepEqual(rows.map((r) => r.event), ['job-abandoned']);
+  assert.ok(lo.isMachineRefusal(rows[0].reason));
+}));
+
+test('runJob stamps the worker that hit the login error', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'login-out-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const bin = path.join(dir, 'claude');
+  // Long tail after the sentence: errorDetail alone would lose it.
+  const envelope = JSON.stringify({ type: 'result', is_error: true, result: 'Failed to authenticate: OAuth token revoked.', session_id: 's', total_cost_usd: 0, pad: 'y'.repeat(900) });
+  fs.writeFileSync(bin, `#!/bin/sh\ncat >/dev/null\necho '${envelope}'\nexit 1\n`, { mode: 0o755 });
+  const prev = process.env.CLAUDE_BIN;
+  process.env.CLAUDE_BIN = bin;
+  try {
+    await withRunner(async (runner, rows) => {
+      const res = await runner.runJob({ ...base, taskId: `test:login-stamp-${process.pid}`, isolate: false, cwd: dir, loginAdmissionFn: () => ({ ok: true }) });
+      if (res.stage === 'disk-pressure') return t.skip('Mac storage budget refused the fixture');
+      assert.equal(res.failureClass, 'auth');
+      const failed = rows.find((r) => r.event === 'job-failed');
+      assert.equal(failed.failureClass, 'auth');
+      assert.ok(lo.isLoginFailure(failed));
+    });
+  } finally { if (prev === undefined) delete process.env.CLAUDE_BIN; else process.env.CLAUDE_BIN = prev; }
+});

@@ -42,6 +42,7 @@ const {
   openTaskWorkspaceLaunches, dispatchCapDecision, parkedTasks,
   detectLauncherOutage, detectLauncherFailureRate, FAILURE_RATE_LOOKBACK_MS,
 } = require('./dispatch-ledger.js');
+const { isMachineRefusal } = require('./login-outage.js');
 const { isExcludedCategory } = require('./autonomous-eligibility.js');
 const { isLiveBoardTaskId } = require('./task-id-namespace.js');
 // R5 (BRO-3924): the repo's ONE spend circuit breaker (already reused by
@@ -784,12 +785,12 @@ const ABANDONED_BACKOFF_MS = 30 * 60 * 1000;
 // BRO-8846: the per-card backoff alone still lets a sweep rotate through
 // the next queued P1s, each refused in turn (129 of the last 132 launches on
 // 2026-12-07 were 'job-abandoned'). When the newest REFUSAL_STREAK_N launch
-// outcomes are all machine-wide (disk/memory) refusals and the newest is inside the backoff window, hold
+// outcomes are all machine-wide (disk/memory/login) refusals and the newest is inside the backoff window, hold
 // the whole sweep: one probe launch per window, not one per card per sweep.
 const REFUSAL_STREAK_N = 3;
 // Not the Mac job limit (BRO-9649): that is a short queue, and this hold pages
 // the owner to free disk.
-const MACHINE_REFUSAL_RE = /^(disk-pressure|memory-pressure):(?! Mac job limit)/;
+const isStreakRefusal = (reason) => isMachineRefusal(reason) && !/^disk-pressure: Mac job limit/.test(String(reason));
 
 /** PURE. {reason, ts} when the last n launch outcomes were all refusals inside the window, else null. */
 function launchRefusalStreak(entries, { now = Date.now(), n = REFUSAL_STREAK_N, windowMs = ABANDONED_BACKOFF_MS } = {}) {
@@ -799,10 +800,10 @@ function launchRefusalStreak(entries, { now = Date.now(), n = REFUSAL_STREAK_N, 
     const e = list[i];
     if (!e || (e.event !== 'job-abandoned' && e.event !== 'job-spawned')) continue;
     if (e.event !== 'job-abandoned') return null;
-    // Only machine-wide refusals (bsc-runner's disk/memory admission) say the
+    // Only machine-wide refusals (bsc-runner's disk/memory/login admission) say the
     // NEXT card would be refused too. A lease conflict ("held by ...") is
     // about one card, which recentAbandonment already backs off (review).
-    if (!MACHINE_REFUSAL_RE.test(String(e.reason || ''))) return null;
+    if (!isStreakRefusal(e.reason)) return null;
     seen.push(e);
   }
   if (seen.length < n) return null;

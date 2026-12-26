@@ -547,7 +547,7 @@ test('BRO-6430: disk-pressure refusals are not failures and stay visible; other 
 
   const row = computeHeadlessDispatchDigest({ entries, nowMs: NOW });
   assert.equal(row.status, 'pass', `10/12 resolved is over the 80% floor: ${row.message}`);
-  assert.match(row.message, /40 refused before spawn for low disk/);
+  assert.match(row.message, /40 never ran: low disk, memory or a broken login/);
 
   // A resume chain whose retry was disk-refused keeps the real failure.
   const resumed = [
@@ -565,7 +565,7 @@ test('BRO-6430: disk-pressure refusals are not failures and stay visible; other 
   const onlyDisk = entries.filter((e) => String(e.taskId).startsWith('disk-'));
   const empty = computeHeadlessDispatchDigest({ entries: onlyDisk, nowMs: NOW });
   assert.equal(empty.status, 'warn');
-  assert.match(empty.message, /40 refused before spawn for low disk/);
+  assert.match(empty.message, /40 never ran: low disk, memory or a broken login/);
 });
 
 // BRO-7664: a job-stranded row is written at session end, before the Land run

@@ -600,7 +600,7 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
   if (flags.refusalStreak) {
     const hold = plan.budgets.globalHolds.find(h => h.startsWith('launch refusals')) || 'launch refusals';
     console.error(`[watchdog] holding dispatch: ${hold}`);
-    pageOwner({ conditionKey: 'dispatch-launch-refusals', title: 'Dispatch paused: the Mac keeps refusing new workers', description: `${hold}. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.`, cooldownHours: 6 });
+    pageOwner({ conditionKey: 'dispatch-launch-refusals', title: 'Dispatch paused: the Mac keeps refusing new workers', description: `${hold}. The watchdog now tries one launch every 30 minutes instead of re-launching every queued card each sweep (BRO-8846). ${/auth-rejected:/.test(hold) ? 'Claude login on this Mac is broken: save a new CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token` in ~/Broadwayscore/.env.' : 'If this lasts for hours, free disk space (scripts/gc-merged-worktrees.sh) or check memory pressure.'}`, cooldownHours: 6 });
   }
   // BRO-8167 backstop: the runner samples its own tree (claude-cli.js); this
   // catches a worker whose runner is gone or wedged. Never blocks the sweep.

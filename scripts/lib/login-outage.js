@@ -1,0 +1,75 @@
+'use strict';
+
+/**
+ * login-outage — a worker that died because `claude` could not log in says
+ * nothing about its card (BRO-9199).
+ *
+ * On 2026-12-25 the Claude token was revoked for about 6 hours. Seven workers
+ * died ~5s after spawn ("OAuth token revoked", $0), each written as a plain
+ * job-failed: a strike on the card, a held dispatch claim that made the retry
+ * refuse, a watchdog park (4 cards) and a "background jobs ended without
+ * landing" digest row. Disk and memory trouble never did that, because
+ * bsc-runner refuses those before spawning.
+ *
+ * Now: the first such death is stamped failureClass 'auth' and costs its card
+ * nothing, and while the newest worker end is one, checkLoginAdmission() pings
+ * the login before the next spawn and refuses if it is still broken. A healthy
+ * fleet never pays for a ping. claude-auth-health.js pages about the login.
+ */
+
+const { AUTH_ERROR_RE } = require('./autonomous-run-core.js');
+
+const LOGIN_FAILURE_CLASS = 'auth';
+const LOGIN_REFUSAL_STAGE = 'auth-rejected';
+
+// bsc-runner's job-abandoned reasons that are about this machine, not the card.
+const MACHINE_REFUSAL_RE = /^(?:disk-pressure|memory-pressure|auth-rejected):/;
+const isMachineRefusal = (reason) => MACHINE_REFUSAL_RE.test(String(reason || ''));
+
+// Rows that prove how a worker ended (not job-abandoned: nothing ran; not job-retried).
+const WORKER_END_EVENTS = new Set(['job-done', 'job-failed', 'job-orphaned', 'job-blocked', 'job-stopped-short', 'job-stranded']);
+
+/** From runClaudeCli's result: 'auth' when the run cost nothing and the CLI reported a login error. */
+function classifyRunFailure(res) {
+  if (!res || res.ok || res.costUSD || res.stage !== 'implementer-error' || res.memoryCap) return null;
+  return AUTH_ERROR_RE.test(`${res.errorResultText || ''}\n${res.errorDetail || ''}`) ? LOGIN_FAILURE_CLASS : null;
+}
+
+/** Ledger row: a worker that never did any work because login failed. Rows from before the stamp match on detail. */
+function isLoginFailure(row) {
+  if (!row || row.event !== 'job-failed' || row.costUSD) return false;
+  if (row.failureClass) return row.failureClass === LOGIN_FAILURE_CLASS;
+  return classifyRunFailure({ stage: row.stage, costUSD: row.costUSD, errorDetail: row.detail }) !== null;
+}
+
+/** True when the newest worker end anywhere in the ledger is a login failure. */
+function lastWorkerFailedLogin(entries) {
+  const list = Array.isArray(entries) ? entries : [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    if (list[i] && WORKER_END_EVENTS.has(list[i].event)) return isLoginFailure(list[i]);
+  }
+  return false;
+}
+
+/**
+ * May a worker be spawned now? Fails open: only a ping the CLI rejected with a
+ * login error refuses (authPing also says 'auth-rejected' for unknown exits).
+ * @returns {{ok: boolean, detail?: string}}
+ */
+function checkLoginAdmission({ readEntries, ping } = {}) {
+  try {
+    const entries = (readEntries || require('./dispatch-ledger.js').readEntries)();
+    if (!lastWorkerFailedLogin(entries)) return { ok: true };
+    const r = (ping || (() => require('./claude-cli.js').authPing({})))();
+    if (r.ok || r.reason !== 'auth-rejected' || !AUTH_ERROR_RE.test(`${r.detail || ''}\n${r.output || ''}`)) return { ok: true };
+    return { ok: false, detail: `the last worker could not log in and Claude login still fails (${String(r.detail || '').slice(0, 160)})` };
+  } catch (e) {
+    console.error(`[login-outage] admission check failed, allowing the launch: ${e.message}`);
+    return { ok: true };
+  }
+}
+
+module.exports = {
+  LOGIN_FAILURE_CLASS, LOGIN_REFUSAL_STAGE, isMachineRefusal,
+  classifyRunFailure, isLoginFailure, lastWorkerFailedLogin, checkLoginAdmission,
+};

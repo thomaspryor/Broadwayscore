@@ -32,6 +32,7 @@ const { killedTasksLedgerFields } = require('./headless-background-task-guard.js
 const { acquireStorage } = require('./mac-storage-budget.js');
 const { isSlimTree, treeModeArgs } = require('./codex-runner.js');
 const jobMemCap = require('./job-memory-cap.js'); // BRO-8167
+const loginOutage = require('./login-outage.js'); // BRO-9199
 
 // Hardcoded for the same reason as dispatch-ledger.js: callers routinely run
 // from inside worktrees, and leases/logs must be one canonical set.
@@ -477,6 +478,15 @@ async function runJob(opts) {
     return { ok: false, jobId, stage: 'memory-pressure', sessionId: null, resultText: '', logFile: null, cwd: null, keptWorktree: false };
   }
 
+  // BRO-9199: after a worker died on a login error, prove the login works before
+  // spending the next card on it. ABANDONED for the same reason as disk-pressure.
+  const login = (opts.loginAdmissionFn || loginOutage.checkLoginAdmission)();
+  if (!login.ok) {
+    console.error(`[bsc-runner] REFUSING dispatch: ${login.detail}`);
+    try { ledger.appendEntry({ event: ledger.JOB_EVENTS.ABANDONED, taskId, jobId, subject, reason: `${loginOutage.LOGIN_REFUSAL_STAGE}: ${login.detail}` }); } catch (e) { console.error(`[bsc-runner] ledger write failed (non-fatal): ${e.message}`); }
+    return { ok: false, jobId, stage: loginOutage.LOGIN_REFUSAL_STAGE, detail: login.detail, sessionId: null, resultText: '', logFile: null, cwd: null, keptWorktree: false };
+  }
+
   // Card #1454: acquireLease() (mkdirSync-based) can throw (e.g. LEASE_ROOT
   // unwritable) before ever returning ok/not-ok — without this catch, that
   // exception propagated straight to the caller's own .catch(), which only
@@ -593,6 +603,7 @@ async function runJob(opts) {
     // so a job-done hiding one is auditable. Record-only: see the guard module
     // header for why this must not change the outcome.
     const killedFields = killedTasksLedgerFields(res.killedTasks);
+    const failureClass = loginOutage.classifyRunFailure(res); // BRO-9199
     if (res.ok) {
       // BRO-3442: an exit-0 job is not automatically job-done — classify what
       // the session's own final text actually said before trusting it.
@@ -648,6 +659,7 @@ async function runJob(opts) {
       try { alreadyFailed = ledger.readEntries().some(e => e.jobId === jobId && e.event === ledger.JOB_EVENTS.FAILED && e.killedBy === 'watchdog-memory-cap'); } catch { /* fail open: write the row */ }
       if (!alreadyFailed) ledger.appendEntry({
         event: ledger.JOB_EVENTS.FAILED, taskId, jobId, stage: res.stage,
+        failureClass: failureClass || undefined,
         sessionId: res.sessionId, cwd, model: model || null,
         costUSD: res.costUSD, costEstimated: res.costEstimated || undefined,
         exitSignal: res.exitSignal || undefined,
@@ -658,7 +670,7 @@ async function runJob(opts) {
         detail: (res.errorDetail || '').slice(0, 300),
       });
     }
-    out = { ok: res.ok, jobId, stage: res.stage, headlessOutcome, endReason: endReason || (res.ok ? null : (res.errorDetail || '').slice(0, 300) || null), exitSignal: res.exitSignal || null, killedBackgroundTasks: killedFields.killedBackgroundTasks || [], sessionId: res.sessionId, resultText: res.resultText, logFile, cwd, keptWorktree: false };
+    out = { ok: res.ok, jobId, stage: res.stage, failureClass, headlessOutcome, endReason: endReason || (res.ok ? null : (res.errorDetail || '').slice(0, 300) || null), exitSignal: res.exitSignal || null, killedBackgroundTasks: killedFields.killedBackgroundTasks || [], sessionId: res.sessionId, resultText: res.resultText, logFile, cwd, keptWorktree: false };
     return out;
   } finally {
     // finally runs after the return expression is evaluated but before the

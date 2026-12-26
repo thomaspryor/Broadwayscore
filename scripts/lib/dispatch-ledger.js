@@ -159,7 +159,9 @@ function deadAttemptsForTask(taskId, entries) {
   // Failed/orphaned headless jobs count as dead attempts too — this is the
   // "one ledger, one guard" promise: a task cannot burn unlimited headless
   // jobs just because its deaths use the job-* vocabulary (Opus ship-check P1).
-  return entries.filter(e => isDeadlikeEvent(e.event) && String(e.taskId) === String(taskId));
+  // BRO-9199: a worker that could not log in is no evidence about the card.
+  const { isLoginFailure } = require('./login-outage.js');
+  return entries.filter(e => isDeadlikeEvent(e.event) && String(e.taskId) === String(taskId) && !isLoginFailure(e));
 }
 
 // ── INFRA vs SUBSTANTIVE dead attempts (card #1233) ─────────────────────────
