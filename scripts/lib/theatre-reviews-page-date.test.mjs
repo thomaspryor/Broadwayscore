@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+// checkArchiveCategory reads shows.json for its sibling guards: point it at a fixture (live-data-lane).
+const { useShowsFixture } = require('./shows-json-fixture.js');
+process.on('exit', useShowsFixture([{ id: 'h', title: 'How The Other Half Loves', category: 'west-end' }]));
 const { checkArchiveCategory } = require('./archive-cache-guard.js');
 const { checkTheatreReviewsPage } = require('./theatre-reviews-page-date.js');
 
