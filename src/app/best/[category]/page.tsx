@@ -5,6 +5,7 @@ import { getBestOfList, getAllBestOfCategories } from '@/lib/data-core';
 import type { BestOfCategory } from '@/lib/data-types';
 import { serializeShowForClient } from '@/lib/serialize-show';
 import { generateBreadcrumbSchema, generateItemListSchema, generateBrowseFAQSchema, BASE_URL, toAbsoluteUrl } from '@/lib/seo';
+import { omitGenericListFAQ } from '@/config/list-faq';
 import Breadcrumb from '@/components/Breadcrumb';
 import BrowseListClient from '@/components/BrowseListClient';
 import HowThisWorks from '@/components/HowThisWorks';
@@ -80,7 +81,7 @@ export default async function BestOfPage(props: { params: Promise<{ category: st
     list.title
   );
 
-  const faqSchema = generateBrowseFAQSchema(
+  const faqSchema = omitGenericListFAQ(`/best/${params.category}`) ? null : generateBrowseFAQSchema(
     list.title,
     list.shows.map(show => ({
       title: show.title,

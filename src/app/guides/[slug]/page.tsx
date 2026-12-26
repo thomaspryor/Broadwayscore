@@ -24,6 +24,7 @@ import {
   BASE_URL,
   toAbsoluteUrl,
 } from '@/lib/seo';
+import { omitGenericListFAQ } from '@/config/list-faq';
 import { getOptimizedImageUrl } from '@/lib/images';
 import { getMarketLabel, isLondonMarket } from '@/lib/venue-classification';
 import { getBrowsePageConfig } from '@/config/browse-pages';
@@ -164,7 +165,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
       )
     : null;
 
-  const faqSchema = shows.length > 0
+  const faqSchema = shows.length > 0 && !omitGenericListFAQ(`/guides/${params.slug}`)
     ? generateBrowseFAQSchema(
         config.title,
         shows.map(show => ({
