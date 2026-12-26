@@ -28,7 +28,8 @@ tasks. The unattended worker follows its own prompt and controls.
 ## Codex setup
 Run `node scripts/codex/verify-runtime.js` for CLI skills, live search, sandbox networking and
 six project hooks adapting `.claude/settings.json` via `scripts/codex/hook-adapter.js`.
-Check `/hooks` and recheck in a fresh session. Never bypass trust or extend it beyond this project.
+Confirm registration in a fresh Codex session. Never bypass trust or extend it beyond this project.
+After editing instructions, run `node --test tests/unit/guidance-refs.test.mjs` before committing.
 Until verified, report gaps, apply rules manually and avoid unguarded external writes.
 The legacy unattended runner uses `node scripts/codex/install.js` in its own home. Its `--check`
 verifies those files only. Neither probe verifies a hosted client's active hooks.
