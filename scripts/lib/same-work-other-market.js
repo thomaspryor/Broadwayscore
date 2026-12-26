@@ -11,6 +11,9 @@
  * London run entered shows.json under its full title. Any such addition can break
  * an older show's correct page, so a hand-kept id list alone cannot keep up.
  *
+ * Pages with no scoped publish date (Did They Like It, Show Score, BWW /reviews/) are
+ * not covered: they still need archive-cache-guard's SAME_WORK_OTHER_MARKET_SHOWS.
+ *
  * True only when every signal agrees (anything missing = false, the old verdict):
  *   1. the show is a musical and the longer title is its title plus a punctuated
  *      billing subtitle ending in "Musical" ("X: The Y Musical"). Other subtitles
@@ -51,13 +54,14 @@ function headline(raw) {
 const ATTACHED_MARKET = {
   broadway: /\bbroadway s (?:new )?(?:the |a |an )?@|@ (?:opens |returns )?on broadway\b/,
   'off-broadway': /\boff broadway s (?:new )?(?:the |a |an )?@|@ (?:opens |returns )?off broadway\b/,
-  'west-end': /@ on west end\b/,
+  'west-end': /\bwest end s (?:new )?(?:the |a |an )?@|@ (?:opens |returns )?(?:in|on) (?:the |london s )?west end\b/,
   'off-west-end': /@ on off west end\b/,
 };
 // Every other word a review-page headline may hold. An allowlist on purpose: "National
 // Tour", "Heads to the U.K.", "Movie Announced", "Opens in Chicago" and "Starring
 // Broadway's Jane Doe" all name the title and a market without being this show's reviews.
 const HEADLINE_WORDS = new Set(('review reviews roundup round up read the a for of what do did does critics critic think '
+  + 'verdict verdicts weigh in reviewers were was now new musical revival opening night out '
   + 'thought say saying about are is have had to all see show score they like it and tickets playbill broadwayworld com').split(' '));
 
 /** Is this page title just a review headline for `sibling` in `category`'s market? */
@@ -108,4 +112,4 @@ function isSameWorkOtherMarketPage({ html, pageTitle, headings = '', show, sibli
     && published >= opening - DAYS_BEFORE * DAY_MS && published <= opening + DAYS_AFTER * DAY_MS;
 }
 
-module.exports = { isSameWorkOtherMarketPage, isMusicalSubtitleForm, findTargetShow };
+module.exports = { isReviewHeadlineFor, isSameWorkOtherMarketPage, isMusicalSubtitleForm, findTargetShow };

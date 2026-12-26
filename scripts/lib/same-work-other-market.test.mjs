@@ -43,6 +43,7 @@ const reason = (html, show) => { const c = checkArchiveCategory(html, show, []);
 
 test('all three guards accept the show\'s own page under the longer title', async () => {
   const html = page(PLAYBILL, '2019-10-16');
+  assert.equal(reason(page('The Verdict: Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical | Playbill', '2019-10-16'), THIEF), 'ok');
   assert.equal(reason(html, THIEF), 'ok');
   assert.equal(quickTitleCheck(html, THIEF.title, { log() {}, shows, showId: THIEF.id }), true);
   const v = await validatePageMatchesShow(html, THIEF.title, { openingYear: 2019, category: 'broadway', shows, skipLlm: true });
@@ -62,7 +63,7 @@ test('numeric apostrophe entities and Off-Broadway wording are read too', async 
 test('another title or another market on the page still rejects it', async () => {
   assert.equal(reason(page('Off-Broadway’s 44: The Obama Musical Transfers to Broadway', '2025-12-20'), OBAMA), 'containing-title-sibling');
   const w = (t) => reason(page(t, '2024-05-02'), WINK);
-  assert.equal(w('Wink: The Pat Musical (West End) Reviews'), 'ok');
+  for (const t of ['Wink: The Pat Musical (West End) Reviews', 'Review Roundup: WINK: THE PAT MUSICAL Opens in the West End']) assert.equal(w(t), 'ok', t);
   assert.equal(w('Wink: The Pat Musical (West End) Transfers to Broadway'), 'containing-title-sibling');
   const both = page('Review Roundup: 44: THE OBAMA MUSICAL, Off-Broadway Hit, Opens on Broadway', '2025-12-20');
   assert.equal(reason(both, OBAMA), 'containing-title-sibling');
@@ -95,6 +96,7 @@ test('each missing signal keeps the page rejected', async () => {
     'tours': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Launches National Tours | Playbill', '2019-10-17'),
     'film': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Movie Announced | Playbill', '2019-10-17'),
     'album': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Releases Cast Album | Playbill', '2019-10-17'),
+    'off-market West End': page('Review Roundup: The Lightning Thief: The Percy Jackson Musical Opens in the West End', '2019-10-17'),
     'regional city': page('Read Reviews for Broadway’s The Lightning Thief: The Percy Jackson Musical Opens in Chicago | Playbill', '2019-10-17'),
     'also names London': page(PLAYBILL.replace(' | Playbill', ', Now in the West End | Playbill'), '2019-10-17'),
     'Show Score /broadway-shows/ URL only': page('The Lightning Thief: The Percy Jackson Musical', '2019-10-16').replace('</head>', '<link rel="canonical" href="https://www.show-score.com/broadway-shows/the-lightning-thief"></head>'),
