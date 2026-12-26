@@ -1,43 +1,26 @@
 {
-  "updatedAt": "2026-12-26T21:51:20.268Z",
-  "processed": 98,
-  "failed": 17,
-  "successRate": "85.2%",
+  "updatedAt": "2026-12-26T22:06:25.947Z",
+  "processed": 86,
+  "failed": 15,
+  "successRate": "85.1%",
   "tierBreakdown": {
-    "playwright": 74,
+    "playwright": 56,
     "amp": 1,
-    "browserbase": 3,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 2,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 4,
-    "archive": 18
+    "brightdata": 1,
+    "archiveToday": 5,
+    "archive": 21
   },
   "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-26T21:01:02.205Z",
+      "t": "2026-12-26T21:52:24.436Z",
       "event": "bb-session",
-      "session": "d72b79c2",
-      "url": "https://bachtrack.com/find-reviews/performer=charles-jude"
-    },
-    {
-      "t": "2026-12-26T21:05:58.490Z",
-      "event": "bb-session",
-      "session": "0f7cdf1a",
-      "url": "https://www.nytimes.com/2019/05/09/theater/all-my-sons-old-vic-three-sisters-alm"
-    },
-    {
-      "t": "2026-12-26T21:05:59.043Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-26T21:47:08.885Z",
-      "event": "bb-session",
-      "session": "53e44828",
-      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+      "session": "f70a97e8",
+      "url": "https://bachtrack.com/es_ES/review-britten-midsummer-nights-dream-eno-2"
     }
   ]
 }
