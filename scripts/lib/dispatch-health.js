@@ -2,7 +2,7 @@
 
 const { foldAttempts, laneOf, tsOf, CMUX_LANE, OTHER_LANE, PAIR_WINDOW_MS, DAY_MS } = require('./dispatch-attempts.js');
 const { JOB_EVENTS, TERMINAL_JOB_EVENTS } = require('./dispatch-ledger.js');
-const { isMachineRefusal, isLoginFailure } = require('./login-outage.js');
+const { isMachineRefusal, loginDeadJobIds } = require('./login-outage.js');
 const FAILURE_ROW_EVENTS = new Set([JOB_EVENTS.FAILED, 'launch-failed', 'dead']);
 
 /**
@@ -291,6 +291,9 @@ function computeJobLaneOutcomeRate(entries, { nowMs, windowDays = DEFAULTS.windo
   const rows = Array.isArray(entries) ? entries : [];
   const windowStart = nowMs - windowDays * DAY_MS;
   const byTask = ownershipWindows(rows);
+  // BRO-9199: a leg that could not log in did no work, so the chain is judged by
+  // its other legs. claude-auth-health.js pages about the login itself.
+  const loginDead = loginDeadJobIds(rows);
 
   const results = [];
   for (const [taskId, launches] of byTask) {
@@ -301,17 +304,19 @@ function computeJobLaneOutcomeRate(entries, { nowMs, windowDays = DEFAULTS.windo
       const upperBound = i + 1 < launches.length ? launches[i + 1].ts : Infinity;
 
       let last = null; // last job-* event for this task inside the ownership window
+      let sawLoginDeath = false;
       let spawnedInWindow = false; // a worker actually ran under this launch (incl. a reconciler resume)
       for (const e of rows) {
         if (String(e.taskId) !== taskId || !String(e.event || '').startsWith('job-')) continue;
         const t = tsOf(e);
         if (t === null || t < launch.ts || t >= upperBound) continue;
+        if (e.jobId && loginDead.has(e.jobId)) { sawLoginDeath = true; continue; }
         if (!last || t >= last.ts) last = { ...e, ts: t };
         if (e.event === JOB_EVENTS.SPAWNED) spawnedInWindow = true;
       }
 
       let outcome;
-      if (!last) outcome = 'none';
+      if (!last) outcome = sawLoginDeath ? 'abandoned' : 'none';
       else if (last.event === JOB_EVENTS.DONE) outcome = 'done';
       // BRO-3052: ORPHANED means "the supervisor lost track of the process",
       // not "the process failed" — measured live, orphaned rows include jobs
@@ -363,9 +368,6 @@ function computeJobLaneOutcomeRate(entries, { nowMs, windowDays = DEFAULTS.windo
       // (SPAWNED -> FAILED -> RETRIED -> disk-refused) carries a real worker
       // failure the refusal must not erase.
       else if (last.event === JOB_EVENTS.ABANDONED && isMachineRefusal(last.reason) && !spawnedInWindow) outcome = 'abandoned';
-      // BRO-9199: spawned, but `claude` could not log in, so it did no work ($0).
-      // claude-auth-health.js pages about the login itself.
-      else if (isLoginFailure(last)) outcome = 'abandoned';
       else if (TERMINAL_JOB_EVENTS.has(last.event)) outcome = 'failed'; // FAILED/ABANDONED/RETRIED-with-no-successor-spawn-yet
       else outcome = 'inFlight'; // SPAWNED — chain still open
 

@@ -38,6 +38,7 @@
  */
 
 const ledger = require('./dispatch-ledger.js');
+const { isLoginFailure } = require('./login-outage.js');
 const { linearTaskId, ineligibleReason } = require('./linear-watchdog-source.js');
 const { REOWN_MARKER } = require('./linear-started-zombie-sweep.js');
 const { scanThreadSinceSpawn } = require('./linear-started-zombie-sweep-verify.js');
@@ -125,6 +126,9 @@ function classifyOrphanedInFlight({
     // A timed-out job is still resumable by bsc-reconcile's resume path; moving
     // the card to Todo would let two sessions pick it up.
     if (dead.event === JOB_EVENTS.FAILED && dead.stage === 'timeout') { skip('timeout-resumable'); continue; }
+    // BRO-9199: a resume that could not log in leaves the timed-out or stranded job
+    // it was resuming unfinished, and bsc-reconcile resumes that one again.
+    if (isLoginFailure(dead) && ledgerEntries.some((e) => e && e.event === JOB_EVENTS.SPAWNED && e.jobId === dead.jobId && e.resumeOfSession)) { skip('login-dead-resume'); continue; }
     const deadMs = Date.parse(dead.ts);
     if (!Number.isFinite(deadMs)) { skip('dead-ts-unparseable'); continue; }
     // A vanished/parked workspace row at or after the death is the owner's (or

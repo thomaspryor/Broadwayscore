@@ -604,7 +604,8 @@ async function runJob(opts) {
     // header for why this must not change the outcome.
     const killedFields = killedTasksLedgerFields(res.killedTasks);
     const failureClass = loginOutage.classifyRunFailure(res); // BRO-9199
-    if (res.ok) {
+    const ranOk = res.ok && !failureClass; // a logged-out CLI can exit 0
+    if (ranOk) {
       // BRO-3442: an exit-0 job is not automatically job-done — classify what
       // the session's own final text actually said before trusting it.
       // BRO-4064: prefer the session's own recorded wrapup-block (still
@@ -658,7 +659,7 @@ async function runJob(opts) {
       let alreadyFailed = false;
       try { alreadyFailed = ledger.readEntries().some(e => e.jobId === jobId && e.event === ledger.JOB_EVENTS.FAILED && e.killedBy === 'watchdog-memory-cap'); } catch { /* fail open: write the row */ }
       if (!alreadyFailed) ledger.appendEntry({
-        event: ledger.JOB_EVENTS.FAILED, taskId, jobId, stage: res.stage,
+        event: ledger.JOB_EVENTS.FAILED, taskId, jobId, stage: res.stage || 'implementer-error',
         failureClass: failureClass || undefined,
         sessionId: res.sessionId, cwd, model: model || null,
         costUSD: res.costUSD, costEstimated: res.costEstimated || undefined,
@@ -667,10 +668,10 @@ async function runJob(opts) {
         reason: res.memoryCap ? res.memoryCap.reason : undefined,
         memoryCapGB: res.memoryCap ? res.memoryCap.capGB : undefined,
         rssGB: res.memoryCap ? res.memoryCap.rssGB : undefined,
-        detail: (res.errorDetail || '').slice(0, 300),
+        detail: (res.errorResultText || res.errorDetail || res.resultText || '').slice(0, 300),
       });
     }
-    out = { ok: res.ok, jobId, stage: res.stage, failureClass, headlessOutcome, endReason: endReason || (res.ok ? null : (res.errorDetail || '').slice(0, 300) || null), exitSignal: res.exitSignal || null, killedBackgroundTasks: killedFields.killedBackgroundTasks || [], sessionId: res.sessionId, resultText: res.resultText, logFile, cwd, keptWorktree: false };
+    out = { ok: ranOk, jobId, stage: res.stage || (ranOk ? null : 'implementer-error'), failureClass, headlessOutcome, endReason: endReason || (res.ok ? null : (res.errorDetail || '').slice(0, 300) || null), exitSignal: res.exitSignal || null, killedBackgroundTasks: killedFields.killedBackgroundTasks || [], sessionId: res.sessionId, resultText: res.resultText, logFile, cwd, keptWorktree: false };
     return out;
   } finally {
     // finally runs after the return expression is evaluated but before the

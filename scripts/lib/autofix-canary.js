@@ -47,6 +47,7 @@
 const fs = require('fs');
 const path = require('path');
 const dispatchLedger = require('./dispatch-ledger.js');
+const { isMachineRefusal } = require('./login-outage.js');
 const dispatchReconcile = require('./dispatch-reconcile.js');
 const { outcomeWindowTs } = dispatchReconcile;
 // syncTasks no longer imported: Linear filings need no task-mirror sync
@@ -141,7 +142,7 @@ function wasRefusedByDiskPressure(dispatchLedgerEntries, taskId) {
   for (const e of entries) {
     if (!e || String(e.taskId) !== String(taskId)) continue;
     if (e.event === dispatchLedger.JOB_EVENTS.SPAWNED) refused = false; // a later real spawn supersedes
-    else if (e.event === dispatchLedger.JOB_EVENTS.ABANDONED) refused = /^(?:disk|memory)-pressure/.test(String(e.reason || ''));
+    else if (e.event === dispatchLedger.JOB_EVENTS.ABANDONED) refused = isMachineRefusal(e.reason);
   }
   return refused;
 }
@@ -299,8 +300,8 @@ function assessCanaryRow({ canaryLedgerEntries, dispatchLedgerEntries, now = new
     return {
       name,
       status: 'warn',
-      message: `Autofix pipeline canary for ${yesterday} was refused by the dispatcher for host disk pressure (free space under the dispatch floor) or the Mac job limit (another job was running) — a host condition, not a confirmed pipeline failure.`,
-      hint: 'If a job was running, nothing to do. Otherwise free disk (scripts/gc-merged-worktrees.sh); see the disk-pressure alert.',
+      message: `Autofix pipeline canary for ${yesterday} was refused by the dispatcher for host disk pressure (free space under the dispatch floor), memory pressure, a broken Claude login or the Mac job limit (another job was running) — a host condition, not a confirmed pipeline failure.`,
+      hint: 'If a job was running, nothing to do. Otherwise free disk (scripts/gc-merged-worktrees.sh); see the disk-pressure alert. If the ledger reason is auth-rejected, renew the Claude login.',
     };
   }
 

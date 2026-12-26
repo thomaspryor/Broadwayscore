@@ -33,7 +33,7 @@
  */
 
 const { JOB_EVENTS, TERMINAL_JOB_EVENTS, LANDED_ACK_EVENTS } = require('./dispatch-ledger.js');
-const { isLoginFailure } = require('./login-outage.js');
+const { loginDeadJobIds } = require('./login-outage.js');
 
 // Same 24h window as before: stalled-session-sweep.js LOCAL_LEDGER_QUIET_MS
 // (26h) is sized against it, so a card is never requeued to a second worker
@@ -119,7 +119,7 @@ function planContinuations(entries, {
     // Nor is one that could not log in (BRO-9199): it did no work, so the older
     // attempt it was resuming is still the one to continue.
     const attempts = [];
-    const loginDead = new Set(rows.filter(isLoginFailure).map((r) => r.jobId));
+    const loginDead = loginDeadJobIds(rows);
     for (const [jobId, jr] of jobs) {
       const spawned = jr.find((r) => r.event === JOB_EVENTS.SPAWNED);
       if (!spawned || loginDead.has(jobId)) continue;

@@ -74,6 +74,7 @@ function nextStep(row, card) {
     if (/land(?:\.yml| run| queue)|rebase|merge conflict/i.test(reason)) return `it is stuck landing (${reason.slice(0, 140)}). Fix the land, then confirm on main`;
     return `it says it needs a decision (${reason.slice(0, 140)}). Read the card and answer or unblock it`;
   }
+  if (/^auth-rejected:/.test(reason)) return 'the Mac could not log in to Claude, so it never ran. Do not force it: the watchdog starts it once the login works';
   if (row.event === 'watchdog-park') return `the watchdog stopped retrying (${reason.slice(0, 140)}). Read the card, fix the cause, re-dispatch with node scripts/linear-next.js --id ${card} --force`;
   if (row.event === 'job-failed') return `it failed${row.stage ? ` at stage ${row.stage}` : ''}${reason ? ` (${reason.slice(0, 100)})` : ''}. Resume or re-dispatch: node scripts/linear-next.js --id ${card} --force`;
   return `it stopped without finishing${reason ? ` (${reason.slice(0, 100)})` : ''}. Re-dispatch: node scripts/linear-next.js --id ${card} --force`;

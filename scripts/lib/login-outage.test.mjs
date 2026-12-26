@@ -33,6 +33,10 @@ test('only a zero-cost login death is a login failure', () => {
   assert.equal(lo.isLoginFailure(loginDeath('j', 1, { costUSD: 1.2 })), false, 'it did real work first');
   assert.equal(lo.isLoginFailure(loginDeath('j', 1, { stage: 'timeout', detail: 'killed at 7200000ms' })), false);
   assert.equal(lo.isLoginFailure(loginDeath('j', 1, { detail: 'exit 1: Overloaded' })), false);
+  assert.equal(lo.isLoginFailure(loginDeath('j', 1, { costUSD: null })), false, 'unknown cost proves nothing');
+  assert.equal(lo.classifyRunFailure({ ok: true, costUSD: 0, resultText: 'Not logged in · Please run /login' }), 'auth', 'logged-out CLI exiting 0');
+  assert.equal(lo.classifyRunFailure({ ok: true, costUSD: 0.4, resultText: 'Failed to authenticate was the bug; fixed.' }), null);
+  assert.equal(lo.classifyRunFailure({ ok: false, stage: 'implementer-error', costUSD: 0, errorResultText: 'API Error: Overloaded', errorDetail: 'hook: 401 from api.linear.app' }), null);
   assert.equal(lo.classifyRunFailure({ ok: false, stage: 'implementer-error', costUSD: 0, errorResultText: 'Failed to authenticate: OAuth token revoked.', errorDetail: 'x' }), 'auth');
 });
 
@@ -43,6 +47,7 @@ test('admission: pings only after a login death, refuses only on a real login er
   assert.equal(admit([loginDeath('a', 9), { event: 'job-done', taskId: 'x', jobId: 'b' }], revoked), true);
   assert.equal(pings, 0, 'a healthy fleet never pings');
   const down = [loginDeath('a', 9), { event: 'job-abandoned', taskId: 'x', jobId: 'b', reason: 'auth-rejected: x' }];
+  assert.equal(admit([...down, { event: 'job-orphaned', taskId: 'x', jobId: 'c' }, loginDeath('w', 1, { stage: 'worktree-error', detail: 'git' })], revoked), false, 'an end that proves nothing about login does not disarm it');
   assert.equal(admit(down, revoked), false, 'refusals in between do not disarm the gate');
   assert.equal(admit(down, () => ({ ok: true })), true, 'clears itself once login works');
   assert.equal(admit(down, () => ({ ok: false, reason: 'auth-rejected', detail: 'exit 1: Overloaded' })), true);
@@ -58,6 +63,20 @@ test('a login death is no strike on the card and no failed job in the digest row
   assert.equal(ledger.deadAttemptsForTask(T, [loginDeath('j', 1, { detail: 'exit 1: crash' })]).length, 1);
   const r = computeJobLaneOutcomeRate(rows, { nowMs: NOW, windowDays: 1 });
   assert.deepEqual([r.failed, r.abandoned], [0, 1]);
+});
+
+test('a login death at the end of a chain does not hide the failure before it', () => {
+  const chain = (end) => [{ ts: at(301), event: 'launch', taskId: T, workspaceRef: `headless:${T}` }, spawned('j1', 300), end,
+    { ts: at(170), event: 'job-retried', taskId: T, jobId: 'j1', sessionId: 's1' }, spawned('r1', 169, { resumeOfSession: 's1' }), loginDeath('r1', 168)];
+  const timeout = { ts: at(180), event: 'job-failed', taskId: T, jobId: 'j1', stage: 'timeout', sessionId: 's1', costUSD: 9 };
+  const r = computeJobLaneOutcomeRate(chain(timeout), { nowMs: NOW, windowDays: 1 });
+  assert.deepEqual([r.failed, r.abandoned], [1, 0]);
+  // Nor may the orphan sweep hand the card to a fresh session: j1 is still resumable.
+  const { classifyOrphanedInFlight } = require('./linear-orphaned-inflight.js');
+  const issues = [{ identifier: 'BRO-9936', title: 'x', state: { type: 'started', name: 'In Progress' }, comments: { nodes: [] } }];
+  const sweep = (ledgerEntries) => classifyOrphanedInFlight({ issues, ledgerEntries, nowMs: NOW }).skipped.map((s) => s.reason);
+  assert.deepEqual(sweep(chain(timeout)), ['login-dead-resume']);
+  assert.ok(!sweep([spawned('j', 300), loginDeath('j', 299)]).includes('login-dead-resume'), 'a first run is re-dispatched');
 });
 
 test('three login refusals hold the whole sweep, like disk and memory', () => {
@@ -113,6 +132,17 @@ test('runJob spawns nothing while login is broken', (t) => withRunner(t, { login
   assert.deepEqual(rows.map((r) => r.event), ['job-abandoned']);
   assert.ok(lo.isMachineRefusal(rows[0].reason));
 }));
+
+test('runJob asks checkLoginAdmission by default', async (t) => {
+  const real = lo.checkLoginAdmission;
+  lo.checkLoginAdmission = () => ({ ok: false, detail: 'default gate' });
+  try {
+    await withRunner(t, {}, (res, rows, didSpawn) => {
+      assert.equal(didSpawn, false);
+      assert.equal(res.detail, 'default gate');
+    });
+  } finally { lo.checkLoginAdmission = real; }
+});
 
 test('runJob stamps the worker that hit the login error', (t) => withRunner(t, { loginAdmissionFn: () => ({ ok: true }) }, (res, rows, didSpawn) => {
   assert.equal(didSpawn, true);

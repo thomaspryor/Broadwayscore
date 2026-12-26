@@ -26,27 +26,42 @@ const LOGIN_REFUSAL_STAGE = 'auth-rejected';
 const MACHINE_REFUSAL_RE = /^(?:disk-pressure|memory-pressure|auth-rejected):/;
 const isMachineRefusal = (reason) => MACHINE_REFUSAL_RE.test(String(reason || ''));
 
-// Rows that prove how a worker ended (not job-abandoned: nothing ran; not job-retried).
-const WORKER_END_EVENTS = new Set(['job-done', 'job-failed', 'job-orphaned', 'job-blocked', 'job-stopped-short', 'job-stranded']);
+// The CLI's logged-out answer can also arrive as a clean exit whose whole result is this sentence.
+const LOGGED_OUT_RESULT_RE = /^\s*(?:not logged in|failed to authenticate)\b/i;
 
-/** From runClaudeCli's result: 'auth' when the run cost nothing and the CLI reported a login error. */
+/**
+ * From runClaudeCli's result: 'auth' when the run cost exactly $0 (an unknown
+ * cost proves nothing) and the CLI reported a login error, else null.
+ */
 function classifyRunFailure(res) {
-  if (!res || res.ok || res.costUSD || res.stage !== 'implementer-error' || res.memoryCap) return null;
-  return AUTH_ERROR_RE.test(`${res.errorResultText || ''}\n${res.errorDetail || ''}`) ? LOGIN_FAILURE_CLASS : null;
+  if (!res || res.costUSD !== 0 || res.memoryCap) return null;
+  if (res.ok) return LOGGED_OUT_RESULT_RE.test(res.resultText || '') ? LOGIN_FAILURE_CLASS : null;
+  if (res.stage !== 'implementer-error') return null;
+  // Prefer the CLI's own sentence; the raw tail can hold another service's 401.
+  return AUTH_ERROR_RE.test(res.errorResultText || res.errorDetail || '') ? LOGIN_FAILURE_CLASS : null;
 }
 
 /** Ledger row: a worker that never did any work because login failed. Rows from before the stamp match on detail. */
 function isLoginFailure(row) {
-  if (!row || row.event !== 'job-failed' || row.costUSD) return false;
+  if (!row || row.event !== 'job-failed' || row.costUSD !== 0) return false;
   if (row.failureClass) return row.failureClass === LOGIN_FAILURE_CLASS;
   return classifyRunFailure({ stage: row.stage, costUSD: row.costUSD, errorDetail: row.detail }) !== null;
 }
 
-/** True when the newest worker end anywhere in the ledger is a login failure. */
+/** jobIds whose worker died at login. Readers that judge a chain of attempts skip these legs. */
+const loginDeadJobIds = (rows) => new Set((rows || []).filter(isLoginFailure).map((r) => r.jobId));
+
+// Ends that prove a worker got past login. A failed/orphaned one proves it only if it spent money.
+const RAN_EVENTS = new Set(['job-done', 'job-blocked', 'job-stopped-short', 'job-stranded']);
+const provesLogin = (r) => RAN_EVENTS.has(r.event) || ((r.event === 'job-failed' || r.event === 'job-orphaned') && r.costUSD > 0);
+
+/** True when no worker has got past login since the newest login failure. */
 function lastWorkerFailedLogin(entries) {
   const list = Array.isArray(entries) ? entries : [];
   for (let i = list.length - 1; i >= 0; i--) {
-    if (list[i] && WORKER_END_EVENTS.has(list[i].event)) return isLoginFailure(list[i]);
+    if (!list[i]) continue;
+    if (isLoginFailure(list[i])) return true;
+    if (provesLogin(list[i])) return false;
   }
   return false;
 }
@@ -71,5 +86,5 @@ function checkLoginAdmission({ readEntries, ping } = {}) {
 
 module.exports = {
   LOGIN_FAILURE_CLASS, LOGIN_REFUSAL_STAGE, isMachineRefusal,
-  classifyRunFailure, isLoginFailure, lastWorkerFailedLogin, checkLoginAdmission,
+  classifyRunFailure, isLoginFailure, loginDeadJobIds, lastWorkerFailedLogin, checkLoginAdmission,
 };
