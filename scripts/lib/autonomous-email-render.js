@@ -280,6 +280,7 @@ const PLAIN_HEALTH = [
   [/^Quality: DMARC deliverability/, () => 'Email deliverability reports stopped arriving'],
   [/^Coverage: SERP census recall/, () => 'Finding fewer published reviews than usual'],
   [/^Feedback: needs-manual-review backlog/, () => 'Visitor feedback waiting to be sorted'],
+  [/^Feedback: reader reports still open/, () => 'Reader reports open for more than a day'],
   // BRO-7040: the two rows that reached the owner under their raw check names
   // on 2026-11-05. Quality: Show Score gap is refined with show names below.
   [/^Quality: Show Score gap/, () => 'Some shows have no audience score yet'],

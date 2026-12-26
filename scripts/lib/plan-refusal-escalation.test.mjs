@@ -40,9 +40,9 @@ test('buildEscalationCard falls back to generic wording when diagnosis fields ar
 });
 
 test('buildEscalationCard truncates very long fields instead of blowing up the card', () => {
-  const longReason = 'x'.repeat(1000);
+  const longReason = 'x'.repeat(10000);
   const card = buildEscalationCard({ diagnosis: {}, planReason: longReason, issueNumber: 7 });
-  assert.ok(card.notes.length < longReason.length + 1000);
+  assert.ok(card.notes.length < longReason.length / 2);
   assert.match(card.notes, /…/);
 });
 
@@ -95,7 +95,7 @@ test('fileFeedbackCard fails open on find error and soft on create error, withou
     if (args[0] === 'find') throw new Error('find boom');
     const e = new Error(`Command failed: node linear-brain.js ${args.join(' ')}`); e.status = 2; throw e;
   };
-  const res = fileFeedbackCard({ diagnosis: { summary: 'secret reader text' }, issueNumber: 5 }, { run });
+  const res = fileFeedbackCard({ diagnosis: { summary: 'secret reader text' }, issueNumber: 5 }, { run }); // retried plain, still refused
   assert.equal(res.filed, false);
   assert.equal(res.error, 'linear-brain create exited 2');
   assert.doesNotMatch(JSON.stringify(res), /secret reader text/);

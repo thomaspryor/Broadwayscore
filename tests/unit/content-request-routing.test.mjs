@@ -657,9 +657,11 @@ test('"add a show to the scorecard" style praise does not become a review gather
   assert.equal(actions.some((a) => a.workflow === WORKFLOW_REVIEWS), false);
 });
 
-// BRO-10016 (GH #1254): "Hamilton (UK Tour)" kept its label in the title, matched
-// every Hamilton and was parked as ambiguous, so a worker had to read it.
-describe('a UK tour ask is answered by the router (we list North American tours only)', () => {
+// BRO-10016, BRO-10023 (GH #1254): "Hamilton (UK Tour)" matched every Hamilton
+// and was parked as ambiguous. It names one missing production: a worker adds it.
+// For a day the router instead closed these as "not something we list", a call
+// nobody but the owner gets to make.
+describe('a UK tour ask goes to a worker, never closed as out of scope', () => {
   const shows = [
     { id: 'hamilton-2015', title: 'Hamilton', category: 'broadway', status: 'open' },
     { id: 'hamilton-we', title: 'Hamilton', category: 'west-end', status: 'open' },
@@ -667,23 +669,17 @@ describe('a UK tour ask is answered by the router (we list North American tours 
     { id: 'fences-we', title: 'Fences', category: 'west-end', status: 'open', tourLegs: [{ venue: 'UK Tour (Bath)' }] },
   ];
   const plan = (show, message = 'It has not been added.') => planContentRequestActions({ message, show, shows });
-  const { isOutOfScope, buildNeedsReviewBody } = require('../../scripts/lib/feedback-issue-body.js');
-  const { isOutOfScopeIssue } = require('../../scripts/lib/parked-feedback.js');
+  const isUkTourAsk = (a) => /UK tour/.test(a.reason || '');
 
   for (const field of ['Hamilton (UK Tour)', 'Hamilton UK Tour', 'Hamilton (UK & Ireland Tour)', 'Hamilton - UK and Ireland tour', 'Zzyzx Road (UK Tour)', 'Zzyzx Road [UK Tour]', 'Hamilton (UK Tour 2025)', 'Zzyzx Road (National UK Tour)', 'Zzyzx Road UK Touring Company', 'UK Tour: Hamilton', 'UK tour of Zzyzx Road', 'Hamilton UK Tour 2023-2025']) {
-    test(`"${field}" is out of scope: no dispatch, no ambiguity park`, () => {
+    test(`"${field}" is one worker action: no dispatch, no ambiguity park, no decline`, () => {
       const actions = plan(field);
-      assert.equal(isOutOfScope(actions), true, JSON.stringify(actions));
-      assert.equal(actions.some((a) => a.workflow || a.candidateIds), false);
+      assert.equal(actions.length, 1, JSON.stringify(actions));
+      assert.equal(isUkTourAsk(actions[0]), true);
+      assert.equal(actions.some((a) => a.workflow || a.candidateIds || a.outOfScope || a.alreadyInCatalog), false);
     });
   }
-  test('the filed issue body carries the marker the card filer closes on', () => {
-    const body = buildNeedsReviewBody({ item: {}, submission: {}, contentActions: plan('Hamilton (UK Tour)'), isContentRequest: true });
-    assert.equal(isOutOfScopeIssue({ body }), true);
-    const other = buildNeedsReviewBody({ item: {}, submission: {}, contentActions: plan('Zzyzx Road'), isContentRequest: true });
-    assert.equal(isOutOfScopeIssue({ body: other }), false);
-  });
-  // Anything unclear keeps normal routing: closing would swallow a real ask.
+  // Anything unclear keeps normal routing.
   for (const [field, message] of [
     ['Hamilton (UK Tour) and Zzyzx Road (West End)', ''],
     ['UK Tour: Hamilton and Zzyzx Road (West End)', ''],
@@ -693,12 +689,12 @@ describe('a UK tour ask is answered by the router (we list North American tours 
     ['Fences (UK Tour)', 'not added'],
     ['The Apology Tour', 'not added'],
   ]) {
-    test(`not refused: "${field}" / "${message}"`, () => {
-      assert.equal(plan(field, message).some((a) => a.outOfScope), false);
+    test(`keeps normal routing: "${field}" / "${message}"`, () => {
+      assert.equal(plan(field, message).some(isUkTourAsk), false);
     });
   }
   test('a review-gap phrasing on a UK tour ask dispatches nothing', () => {
     const actions = plan('Hamilton (UK Tour)', 'The Hamilton UK tour has no reviews yet.');
-    assert.deepEqual(actions.map((a) => a.outOfScope), ['uk-tour']);
+    assert.deepEqual(actions.map(isUkTourAsk), [true]);
   });
 });

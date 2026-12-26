@@ -1,0 +1,67 @@
+{
+  "issueNumber": "bro-10023-b",
+  "planId": "e8ff4b25-a19a-4406-9df7-b0c1487450e9",
+  "status": "pending",
+  "createdAt": "2026-12-26T21:55:07.721Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct two show descriptions readers reported",
+    "steps": [
+      "shows.json: the-other-place-off-broadway-2026.synopsis",
+      "shows.json: the-other-place-off-broadway-2026.creativeTeam",
+      "shows.json: just-in-time-2025.synopsis",
+      "shows.json: the-other-place-off-broadway-2026.isRevival"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-other-place-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "The Other Place is a play by American playwright Sharr White. The play premiered Off-Broadway in 2011 and then ran on Broadway.",
+        "newValue": "Alexander Zeldin's modern take on Sophocles' Antigone. Two sisters return to their old family home on the anniversary of their father's death, find that their uncle has remodelled the house, and end up in a heated argument over what to do with his ashes.",
+        "description": "shows.json: the-other-place-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-other-place-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Alexander Zeldin",
+            "role": "Playwright"
+          },
+          {
+            "name": "Alexander Zeldin",
+            "role": "Director"
+          }
+        ],
+        "description": "shows.json: the-other-place-off-broadway-2026.creativeTeam"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "just-in-time-2025",
+        "field": "synopsis",
+        "oldValue": "Plus, Ariana Madix is Connie Francis through November 28, and Whitney Leavitt (The Secret Lives of Mormon Wives, Dancing with the Stars) joins as Sandra Dee from December 1 to January 10 only! The Just in Time musical, nominated for six Tony Awards, follows the life of this short-lived legend, whose red hot career was marked by chart-topping songs, a troubled marriage with Sandra Dee, and surprising discoveries that transformed his life. has transformed the Circle in the Square Theatre into a swinging nightclub for a semi-immersive experience. The best part?",
+        "newValue": "The life of Bobby Darin, the singer whose short, red-hot career brought chart-topping songs, a troubled marriage to Sandra Dee and discoveries that changed his life. The musical turns the Circle in the Square Theatre into a swinging nightclub.",
+        "description": "shows.json: just-in-time-2025.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-other-place-off-broadway-2026",
+        "field": "isRevival",
+        "oldValue": true,
+        "newValue": false,
+        "description": "shows.json: the-other-place-off-broadway-2026.isRevival"
+      }
+    ]
+  }
+}

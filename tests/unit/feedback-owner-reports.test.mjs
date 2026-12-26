@@ -290,15 +290,21 @@ test('a handled submission is described by outcome, never by workflow + JSON', (
   assert.match(alert.description, /another email when it is live/, 'say what happens next');
 });
 
-test('a stalled submission says what it needs, and stays auto-dispatchable', () => {
-  const stalled = { items: [{ ...RUN_REPORT.items[0], dispatches: [] }] };
-  const alert = buildAlert(stalled, 'success', '');
-  const outcome = describeOutcome(stalled.items[0]);
-  assert.equal(outcome.needsYou, true);
-  assert.ok(outcome.whatNow, 'every needs-you outcome must say what it needs');
-  assert.doesNotMatch(outcome.detail, /routed or diagnosed/, 'the old wording the owner could not parse');
-  assert.match(alert.description, /could not work out which show/);
-  assert.match(alert.description, /pick(s)? it up|until someone picks it up/);
+// BRO-10023: a report the pipeline cannot do itself gets a worker, not the owner.
+test('a report the site could not handle says a worker has it; only one with no issue is flagged', () => {
+  const stalled = { ...RUN_REPORT.items[0], dispatches: [] };
+  const failed = { ...stalled, dispatches: [{ ok: false, error: '403' }] };
+  const parked = { ...stalled, plannedActions: [{ kind: 'unroutable', reason: 'matches several shows' }] };
+  for (const item of [stalled, failed, parked]) {
+    const outcome = describeOutcome(item);
+    assert.equal(outcome.needsYou, false);
+    assert.match(outcome.whatNow, /worker/);
+    const lost = describeOutcome({ ...item, issueNumber: null });
+    assert.equal(lost.needsYou, true, 'no issue means nobody has it');
+    assert.match(lost.whatNow, /nobody has it/);
+  }
+  const alert = buildAlert({ items: [{ ...stalled, issueNumber: null }] }, 'success', '');
+  assert.match(alert.description, /could not work out by itself which show/);
   assert.equal(alert.severity, 'error');
   assert.ok(!alert.decision, 'a stalled run must stay auto-dispatchable');
 });

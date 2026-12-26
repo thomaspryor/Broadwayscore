@@ -53,6 +53,7 @@ const REPO = 'thomaspryor/Broadwayscore';
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { draftLiveRequestReplies, makeResendTransport } = require('./lib/feedback-reply-drafts.js');
+const { entryNeedsOwnDraft } = require('./lib/fixed-followup.js');
 const { loadStore, lookupSubmitter } = require('./lib/feedback-submitter-store.js');
 const { maskEmail } = require('./lib/pii-scan.js');
 
@@ -473,9 +474,43 @@ function githubPatch(issueNumber, body, token) {
   });
 }
 
-async function closeIssue(issueNumber, evidence, url) {
+// Returns false when the issue could not be closed. The close is what starts the
+// owner's one email (draft-fixed-replies.js), so a failed close is retried.
+// `close: false` only records the evidence: another ask in the issue is still open.
+/** PURE. needs-review or carded: part of this report went to a worker. */
+function workerClosesIt(issue) {
+  const labels = ((issue && issue.labels) || []).map((l) => l.name || l);
+  return labels.includes('needs-review') || labels.includes('carded');
+}
+
+async function closeIssue(issueNumber, evidence, url, { close = true } = {}) {
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-  if (!token || !issueNumber) return;
+  if (!issueNumber) return true;
+  if (!token) return false;
+  if (close) {
+    try {
+      // A worker has (or is about to get) another part of this report, so it
+      // closes the issue; closing here would tell the reader it is all done.
+      const res = await fetch(`https://api.github.com/repos/${REPO}/issues/${issueNumber}`, {
+        headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'broadwayscorecard-feedback-verifier' }, signal: AbortSignal.timeout(30000),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      close = !workerClosesIt(await res.json());
+      if (!close) console.log(`  #${issueNumber}: left open for the worker on it`);
+    } catch (err) {
+      console.log(`  Could not read #${issueNumber}: ${err.message}`);
+      return false;
+    }
+  }
+  if (close) {
+    try {
+      await githubPatch(issueNumber, { state: 'closed', state_reason: 'completed' }, token);
+      console.log(`  Closed #${issueNumber} as completed`);
+    } catch (err) {
+      console.log(`  Could not close #${issueNumber}: ${err.message}`);
+      return false;
+    }
+  }
   try {
     await postJSON(`https://api.github.com/repos/${REPO}/issues/${issueNumber}/comments`, {
       body: `Now live on the site: ${evidence}\n\n${url}\n\n_Verified against production by scripts/verify-feedback-requests-live.js._`,
@@ -483,11 +518,23 @@ async function closeIssue(issueNumber, evidence, url) {
   } catch (err) {
     console.log(`  Could not comment on #${issueNumber}: ${err.message}`);
   }
-  try {
-    await githubPatch(issueNumber, { state: 'closed', state_reason: 'completed' }, token);
-    console.log(`  Closed #${issueNumber} as completed`);
-  } catch (err) {
-    console.log(`  Could not close #${issueNumber}: ${err.message}`);
+  return true;
+}
+
+/**
+ * A request still not live after STALE_AFTER_DAYS: its workflow did not do the
+ * job, so hand the issue to a worker. needs-review is what card-parked-feedback.js
+ * files a card from (BRO-10023); it skips issues already carded.
+ */
+async function handStuckToWorker(stale) {
+  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+  if (!token) return;
+  for (const n of new Set(stale.map((e) => e.issueNumber).filter(Boolean))) {
+    try {
+      await postJSON(`https://api.github.com/repos/${REPO}/issues/${n}/labels`, { labels: ['needs-review'] }, { Authorization: `Bearer ${token}`, 'User-Agent': 'broadwayscorecard-feedback-verifier' });
+    } catch (err) {
+      console.log(`  Could not hand #${n} to a worker: ${err.message}`);
+    }
   }
 }
 
@@ -529,10 +576,13 @@ async function main() {
 
   // Retry failed drafts and backfill previously verified missing-show requests.
   const retries = ledger.entries
-    .filter((e) => !nowLive.some((r) => r.entry === e) && e.status === 'live' && (e.replyDraftRetry || e.kind === 'missing-show') && !e.replyDraftedAt && e.showId && (e.kind !== 'missing-show' || shows.some((s) => s.id === e.showId)))
+    .filter((e) => !nowLive.some((r) => r.entry === e) && e.status === 'live' && (e.replyDraftRetry || e.kind === 'missing-show') && !e.replyDraftedAt && entryNeedsOwnDraft(e) && e.showId && (e.kind !== 'missing-show' || shows.some((s) => s.id === e.showId)))
     .map((e) => ({ entry: e, showId: e.showId, url: showUrl(e, e.showId, shows) }));
 
   const stale = staleEntries(ledger);
+  // Closing the issue is what tells the owner (draft-fixed-replies.js, one email per
+  // report). Only an entry with no issue still gets its draft from here.
+  const ownDrafts = nowLive.filter((r) => entryNeedsOwnDraft(r.entry));
 
   if (nowLive.length === 0 && retries.length === 0 && stale.length === 0) {
     console.log('Nothing newly live, nothing stuck.');
@@ -567,7 +617,7 @@ async function main() {
     // Preview the owner drafts through the same code path with a logging
     // transport: nothing is emailed and the ledger is not touched.
     const store = loadStore();
-    const preview = [...nowLive, ...retries].map((r) => ({ ...r, entry: { ...r.entry } }));
+    const preview = [...ownDrafts, ...retries].map((r) => ({ ...r, entry: { ...r.entry } }));
     const drafts = await draftLiveRequestReplies(preview, {
       lookupReader: (id) => lookupSubmitter(store, id),
       env: { ...process.env, FEEDBACK_AUTO_REPLY_KINDS: '', OWNER_EMAIL: process.env.OWNER_EMAIL || 'owner@example.invalid' },
@@ -609,7 +659,7 @@ async function main() {
   if (process.env.RESEND_API_KEY && process.env.OWNER_EMAIL) {
     try {
       const store = loadStore();
-      const drafts = await draftLiveRequestReplies([...nowLive, ...retries], {
+      const drafts = await draftLiveRequestReplies([...ownDrafts, ...retries], {
         lookupReader: (id) => lookupSubmitter(store, id),
         // Hard rule: owner drafts only, whatever FEEDBACK_AUTO_REPLY_KINDS says.
         env: { ...process.env, FEEDBACK_AUTO_REPLY_KINDS: '' },
@@ -620,20 +670,29 @@ async function main() {
       for (const d of drafts) console.log(`  live-request draft ${d.key}: ${d.status}${d.reason ? ` (${d.reason})` : ''}`);
     } catch (err) {
       console.log(`  live-request drafts failed: ${err.message}`);
-      for (const r of nowLive) if (['missing-reviews', 'missing-show'].includes(r.entry.kind) && !r.entry.replyDraftedAt) r.entry.replyDraftRetry = true;
+      for (const r of ownDrafts) if (['missing-reviews', 'missing-show'].includes(r.entry.kind) && !r.entry.replyDraftedAt) r.entry.replyDraftRetry = true;
     }
   } else {
     // No Resend key or owner address this run: keep the draft owed, not lost.
-    for (const r of nowLive) if (['missing-reviews', 'missing-show'].includes(r.entry.kind) && !r.entry.replyDraftedAt) r.entry.replyDraftRetry = true;
+    for (const r of ownDrafts) if (['missing-reviews', 'missing-show'].includes(r.entry.kind) && !r.entry.replyDraftedAt) r.entry.replyDraftRetry = true;
   }
 
-  for (const r of nowLive) await closeIssue(r.entry.issueNumber, r.evidence, r.url);
+  for (const r of nowLive) {
+    const n = r.entry.issueNumber;
+    const last = !ledger.entries.some((e) => n && e.issueNumber === n && e.status === 'open');
+    if (!(await closeIssue(n, r.evidence, r.url, { close: last }))) {
+      r.entry.status = 'open'; // re-checked and closed next run
+      delete r.entry.satisfiedAt;
+    }
+  }
+  await handStuckToWorker(stale);
 
   saveLedger(ledger);
   console.log(`Ledger updated: ${nowLive.length} marked live, ${stale.length} still stuck.`);
 }
 
 module.exports = {
+  workerClosesIt,
   githubPatch,
   buildLiveAlert,
   buildStuckAlert,

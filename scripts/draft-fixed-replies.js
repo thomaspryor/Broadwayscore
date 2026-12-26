@@ -1,20 +1,17 @@
 #!/usr/bin/env node
 /**
- * Send the owner ONE "it's fixed" follow-up per feedback bug that was closed
- * as completed (BRO-7693, BRO-9164). The owner sends the reader reply by hand;
- * nothing goes to a reader.
+ * Send the owner the ONE email a reader report gets, when it closes (BRO-7693,
+ * BRO-9164, BRO-10023): what the reader wrote, what happened, and a reply to
+ * the reader waiting in his Gmail Drafts (scripts/lib/gmail-draft.js, drafts
+ * only, never send). The owner sends the reply by hand.
  *
- * BRO-9164 (feedback #1239): the follow-up is a reply in the report's own
- * owner thread ("Fixed and live"), quotes the closing note, and puts the
- * reader reply, written from that note, in the owner's Gmail Drafts
- * (scripts/lib/gmail-draft.js, drafts only, never send). Before, the reply
- * was a separate Resend email and needs-manual-review reports got nothing,
- * which is how #1239 was fixed in silence.
+ * No other script or workflow step emails him about a report. Every reader
+ * report closed since FF.ALL_CLOSES_FROM counts: bug or content request, fixed,
+ * already on the site or closed without a change, whoever closed it. (#1254, a
+ * content request closed as "not planned", got nothing.) Earlier closes keep
+ * the older, narrower rule.
  *
- * Picks GitHub issues labelled bug-diagnosis, closed as completed on or after
- * LAUNCH_CUTOFF by anyone (auto-fix, approved fix, or by hand), without the
- * reply-drafted label. After the draft is emailed the
- * issue gets reply-drafted, which is the only dedupe state (no ledger).
+ * After the email the issue gets reply-drafted, the only dedupe state.
  *
  * Usage: node scripts/draft-fixed-replies.js [--dry-run] [--cutoff=YYYY-MM-DD] [--issue=N]
  * Env:   GH_TOKEN, RESEND_API_KEY, OWNER_EMAIL; core data checked out (reader store)
@@ -26,11 +23,12 @@ require('./lib/llm-usage-install'); // LLM spend meter before any client (BRO-50
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { loadIssueDiagnosis } = require('./lib/feedback-submitter-store.js');
+const { loadIssueDiagnosis, loadStore, lookupSubmitter } = require('./lib/feedback-submitter-store.js');
 const { readerFromDiagnosis } = require('./lib/owner-fix-email.js');
 const { maskEmail } = require('./lib/pii-scan.js');
 const { markReplyDrafted, DRAFTED_LABEL } = require('./lib/feedback-reply-drafts.js');
-const { sendOwnerThreadEmail, threadSubject } = require('./lib/owner-email-thread.js');
+const { buildNeedsReviewDiagnosis, isContentAdditionBody } = require('./lib/feedback-proposal.js');
+const { sendOwnerThreadEmail } = require('./lib/owner-email-thread.js');
 const { createGmailDraft } = require('./lib/gmail-draft.js');
 const FF = require('./lib/fixed-followup.js');
 
@@ -56,7 +54,7 @@ function ghGet(apiPath, token) {
 
 /** Issues that still need a draft. Pure, so the test can pin the selection rules. */
 const SKIP_LABELS = new Set(['feedback-digest', 'auto-dispatched', 'duplicate', 'wontfix', 'invalid', 'not-a-bug']);
-const GRACE_MIN = 30; // auto-fix emails its own draft right after closing; do not race it
+const GRACE_MIN = 10; // let the closer finish writing its note
 // BRO-9164: needs-manual-review reports used to be skipped outright, so a
 // report a session fixed by hand (#1239) never got a follow-up. They are now
 // included, from this date only, so turning it on does not flood the owner with
@@ -68,8 +66,10 @@ function selectIssuesNeedingDraft(issues, cutoffIso, now = Date.now(), { include
   const cutoff = Date.parse(cutoffIso);
   const reviewedFrom = includeOldReviewed ? cutoff : Math.max(cutoff, Date.parse(`${NEEDS_REVIEW_FROM}T00:00:00Z`));
   const has = (i, name) => (i.labels || []).some((l) => (l.name || l) === name);
-  return (issues || []).filter((i) =>
-    i && !i.pull_request
+  const drafted = (i) => has(i, DRAFTED_LABEL);
+  return (issues || []).filter((i) => (FF.isCoveredClose(i)
+    ? Date.parse(i.closed_at) >= cutoff && now - Date.parse(i.closed_at) >= GRACE_MIN * 60000 && !drafted(i)
+    : i && !i.pull_request
     && i.state === 'closed'
     && i.state_reason === 'completed'
     && i.closed_at && Date.parse(i.closed_at) >= cutoff
@@ -82,7 +82,7 @@ function selectIssuesNeedingDraft(issues, cutoffIso, now = Date.now(), { include
     && !(i.labels || []).some((l) => SKIP_LABELS.has(l.name || l))
     && !(i.labels || []).some((l) => (l.name || l) === DRAFTED_LABEL)
     // person-hold-ok: only reads the label; reader reply drafts are an email to real people Tom sends himself
-    && (!has(i, 'needs-manual-review') || Date.parse(i.closed_at) >= reviewedFrom));
+    && (!has(i, 'needs-manual-review') || Date.parse(i.closed_at) >= reviewedFrom)));
 }
 
 /** Live page link only when the reader's show matches exactly one catalog entry. */
@@ -119,6 +119,29 @@ function checkLive(sha) {
   return null;
 }
 
+/**
+ * The first commit on main after the close. Once that is live, a build made
+ * after the fix is live, which is what "live" means for a data fix that has no
+ * commit of its own in this repo.
+ */
+async function firstMainCommitAfter(iso, token) {
+  const list = await ghGet(`/repos/${REPO}/commits?sha=main&since=${encodeURIComponent(iso)}&per_page=100`, token);
+  return Array.isArray(list) && list.length ? list[list.length - 1].sha : null;
+}
+
+/** Closed reader reports under either label, newest updates first, each once. */
+async function fetchClosedReports(sinceIso, token) {
+  const byNumber = new Map();
+  for (const label of FF.READER_LABELS) {
+    for (let page = 1; page <= 10; page++) {
+      const batch = await ghGet(`/repos/${REPO}/issues?labels=${label}&state=closed&since=${sinceIso}&per_page=100&page=${page}&sort=updated`, token);
+      for (const i of batch) byNumber.set(i.number, i);
+      if (batch.length < 100) break;
+    }
+  }
+  return [...byNumber.values()];
+}
+
 function makeComplete() {
   if (!process.env.ANTHROPIC_API_KEY) return null;
   const Anthropic = require('@anthropic-ai/sdk');
@@ -148,40 +171,63 @@ async function main() {
     shows = raw.shows || raw;
   } catch { /* no catalog: drafts go without a link */ }
 
-  const issues = await ghGet(`/repos/${REPO}/issues?labels=bug-diagnosis&state=closed&since=${cutoff}T00:00:00Z&per_page=100&sort=updated`, token);
+  const store = loadStore();
+  const issues = await fetchClosedReports(`${cutoff}T00:00:00Z`, token);
   const todo = selectIssuesNeedingDraft(issues, `${cutoff}T00:00:00Z`, Date.now(), { includeOldReviewed })
     .filter((i) => !onlyIssue || i.number === onlyIssue);
-  console.log(`${todo.length} closed-as-completed bug(s) since ${cutoff} need a follow-up`);
+  console.log(`${todo.length} closed report(s) since ${cutoff} need a follow-up`);
   const complete = makeComplete();
 
   let drafted = 0;
   for (const issue of todo) {
     try {
-      const diag = loadIssueDiagnosis(issue.body || '');
+      const diag = loadIssueDiagnosis(issue.body || '') || buildNeedsReviewDiagnosis(issue.body || '', store);
       const reader = diag ? readerFromDiagnosis(diag) : { name: null, email: null, show: null, message: null };
-      const fixNote = FF.fixNoteFromComments(await ghComments(issue.number, token), issue.closed_at);
-      const sha = FF.landedShaFromNote(fixNote);
-      const live = checkLive(sha);
+      const comments = await ghComments(issue.number, token);
+      const fixNote = FF.outcomeNote(comments, issue.closed_at);
+      const kind = FF.outcomeKind(issue, fixNote);
+      const sha = kind === 'fixed' ? FF.landedShaFromNote(fixNote) : null;
+      let live = null;
+      if (kind === 'fixed') {
+        if (/^Now live on the site:/.test(fixNote || '')) live = true;
+        else if (sha) live = checkLive(sha);
+        else {
+          const next = await firstMainCommitAfter(issue.closed_at, token);
+          live = next ? checkLive(next) : false;
+        }
+      }
       if (!FF.shouldSendNow({ live, sha, closedAt: issue.closed_at })) {
-        console.log(`  #${issue.number}: fix ${sha} not live yet, will retry next run`);
+        console.log(`  #${issue.number}: fix not live yet, will retry next run`);
         continue;
       }
-      const url = live === false ? null : showLinkFor(reader.show, shows);
-      const reply = await FF.buildReaderReply({ reader, fixNote, url, complete, reportedAt: issue.created_at, fixedAt: issue.closed_at });
-      // Claim first: the label is the only dedupe state, so a label that
-      // cannot be set must stop this run from emailing (else every cycle repeats).
-      if (!dryRun && !(await markReplyDrafted(issue.number, { token, repo: REPO }))) {
-        console.log(`  WARN: #${issue.number} could not be labelled ${DRAFTED_LABEL}; skipping so it is not sent twice`);
-        continue;
-      }
+      const url = live === false || kind === 'unchanged' ? null : showLinkFor(reader.show, shows);
+      const replyFor = (r) => FF.buildReaderReply({ reader: r, fixNote, url, complete, kind, contentRequest: isContentAdditionBody(issue.body), reportedAt: issue.created_at, fixedAt: issue.closed_at });
+      const reply = await replyFor(reader);
+      // Other readers whose report was folded into this one each get a draft too.
+      const others = FF.duplicateReporterIds(comments).map((id) => lookupSubmitter(store, id))
+        .filter((e) => e && e.email && e.email !== reader.email)
+        .map((e) => ({ name: e.name, email: e.email, show: e.show || reader.show, message: e.message }));
       let draft = { ok: false, reason: 'no-reader-email' };
       if (reader.email) {
         draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: reader.email, subject: reply.subject, text: reply.text, repliedSinceIso: issue.created_at, threadWithSubmission: true });
       }
-      const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote, live, sha, reply, draft });
-      const subject = threadSubject({ show: reader.show, issueNumber: issue.number });
+      for (const other of others) {
+        const text = await replyFor(other);
+        other.draft = dryRun ? { ok: false, reason: 'dry-run' } : await createGmailDraft({ to: other.email, subject: text.subject, text: text.text, repliedSinceIso: issue.created_at, threadWithSubmission: true });
+      }
+      const mail = FF.buildFixedFollowupEmail({ issueNumber: issue.number, reader, fixNote, live, sha, reply, draft, kind, others });
+      const subject = `${mail.status}: ${reader.show || 'reader report'} (reader report #${issue.number})`;
       if (dryRun) {
         console.log(`[dry-run] #${issue.number}: ${mail.status}; live=${live}; sha=${sha || '-'}; reader=${reader.email ? maskEmail(reader.email) : 'none'}; explained=${reply.explained}\nSubject: ${subject}\n${reply.text}\n`);
+        continue;
+      }
+      // Claim right before the send, after everything that can throw: the label
+      // is the only dedupe state, so a label that cannot be set must stop this
+      // run from emailing (else every cycle repeats), and a crash while drafting
+      // must not leave a report marked as emailed. Gmail drafts are found again,
+      // not duplicated, on a retry.
+      if (!(await markReplyDrafted(issue.number, { token, repo: REPO }))) {
+        console.log(`  WARN: #${issue.number} could not be labelled ${DRAFTED_LABEL}; skipping so it is not sent twice`);
         continue;
       }
       let res;

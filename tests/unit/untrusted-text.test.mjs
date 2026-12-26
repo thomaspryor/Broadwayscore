@@ -8,7 +8,7 @@ const { oneLine, fence, sourceFileProblem, UNTRUSTED_NOTE } = require('../../scr
 const { buildBugDiagnosisBody, buildNeedsReviewBody, buildPublicDiagnosisPayload, buildIssueTitle } = require('../../scripts/lib/feedback-issue-body.js');
 const { parseDiagnosisJson } = require('../../scripts/lib/feedback-submitter-store.js');
 const { buildEscalationCard, buildReviewSubmissionCard } = require('../../scripts/lib/plan-refusal-escalation.js');
-const { buildParkedCard } = require('../../scripts/lib/parked-feedback.js');
+const { cardOptsFromIssue } = require('../../scripts/lib/feedback-card-filer.js');
 const { buildSentryCard } = require('../../scripts/lib/sentry-linear-filing.js');
 const { buildValidationPrompt } = require('../../scripts/lib/submission-prompt.js');
 const { buildCategorizationPrompt } = require('../../scripts/lib/feedback-categorize.js');
@@ -45,7 +45,7 @@ test('cards built from visitor text add no lines of their own and say the text i
   const cards = {
     escalation: buildEscalationCard({ diagnosis: { submitterShow: FORGED, summary: FORGED }, planReason: FORGED, issueNumber: 7 }),
     submission: buildReviewSubmissionCard({ issueNumber: 7, reviewUrl: `https://x.test/${FORGED}`, reason: FORGED, showId: FORGED }),
-    parked: buildParkedCard({ number: 7, title: `Content request needs review: ${FORGED}` }),
+    parked: buildEscalationCard({ ...cardOptsFromIssue({ number: 7, title: `Content request needs review: ${FORGED}`, body: `**Show:** ${FORGED}` }), startNow: true, contentRequest: true }),
     sentry: buildSentryCard({ id: '123', title: FORGED, culprit: FORGED, count: 3, userCount: 2 }, { reason: FORGED }, 'org'),
   };
   for (const [name, card] of Object.entries(cards)) {

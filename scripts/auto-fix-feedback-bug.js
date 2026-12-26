@@ -35,7 +35,6 @@ const { syncRevivalTags } = _require('./lib/revival-tags.js');
 const { loadIssueDiagnosis } = _require('./lib/feedback-submitter-store.js');
 const { pickEditableFields, AUTO_FIX_EDITABLE_FIELDS, unsafeNewValue, personNameProblem } = _require('./lib/feedback-pipeline-fields.js');
 const { normalizeDiagnosisShowIds, resolveShowsForDiagnosis, summarizeShowFixOutcomes } = _require('./lib/feedback-multishow.js');
-const { readerFromDiagnosis, sendReaderFixOwnerEmail } = _require('./lib/owner-fix-email.js');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -312,13 +311,6 @@ async function main() {
 
     writeComment(`## Fix Applied\n\n**Show:** ${show.title}\n**Change:** Added "${missingPerson}" as co-winner for ${ceremony} / ${category}\n\nThe fix will be live within a few minutes after deployment.\n\n---\n*Auto-fixed by feedback pipeline*`);
     output('fixed');
-    await sendReaderFixOwnerEmail({
-      issueNumber: process.env.ISSUE_NUMBER,
-      reader: readerFromDiagnosis(diagnosis),
-      summary: diagnosis.summary,
-      changes: [`${show.title}: added "${missingPerson}" as co-winner for ${ceremony} / ${category}`],
-      how: 'automatic',
-    });
     console.log('Awards co-winner fix applied successfully');
     return;
   }
@@ -377,24 +369,8 @@ async function main() {
   output(action);
   const totalApplied = perShowResults.reduce((n, r) => n + r.applied.length, 0);
   console.log(`${action}: applied ${totalApplied} edit(s) across ${perShowResults.filter(r => r.applied.length > 0).length}/${resolvedShows.length + unresolvedShowIds.length} show(s)`);
-
-  // Tell Tom who reported it and what they wrote (BRO-4452).
-  await sendReaderFixOwnerEmail({
-    issueNumber: process.env.ISSUE_NUMBER,
-    reader: readerFromDiagnosis(diagnosis),
-    summary: diagnosis.summary,
-    changes: perShowResults.flatMap(r => r.applied.map(a => `${r.show.title}: ${a}`)),
-    skipped: [
-      ...perShowResults.flatMap(r => (r.error ? [`${r.show.title}: ${r.error}`] : r.skipped.map(s => `${r.show.title}: ${s}`))),
-      // Codex /what-else cousin of BRO-4659: an unresolved ID has no catalog
-      // title to show (that's WHY it's unresolved) — so this can't reuse
-      // labelShowCandidates(), but it must still never put the raw internal
-      // ID in Tom's inbox the way the ambiguous-match cases used to.
-      ...unresolvedShowIds.map(() => `a show mentioned in your report — could not find it in the catalog`),
-    ],
-    how: 'automatic',
-    partial: action === 'partial',
-  });
+  // No owner email here (BRO-10023): the workflow closes the issue and
+  // scripts/draft-fixed-replies.js sends the report's one outcome email.
 }
 
 /**

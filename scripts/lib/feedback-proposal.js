@@ -153,8 +153,16 @@ function findCatalogMatches(message, shows, limit = 6) {
 // Auto-close is only safe when the ask clearly names ONE catalog entry and is
 // not about reviews, a transfer or a revival of an old title. Anything else
 // stays with the planner and the owner. (BRO-7847 review)
+// BRO-10023: "the Hamilton UK tour is missing" is not answered by our North
+// American tour or a sit-down run. Only an entry for a UK tour can be the match.
+const UK_TOUR_ASK_RE = /\b(?:uk|u\.k\.|british|ireland|irish)\b[^.!?\n]{0,30}\btour|\btour\b[^.!?\n]{0,20}\b(?:uk|u\.k\.|britain|ireland)\b/i;
+function onlyUkTourMatches(text, matches) {
+  return UK_TOUR_ASK_RE.test(String(text || '')) ? matches.filter((m) => /\buk-tour\b/.test(String(m.id))) : matches;
+}
+
 function selectAutoCloseMatch(message, submitterShow, shows) {
-  const matches = findCatalogMatches(`${message || ''} ${submitterShow || ''}`, shows);
+  const asked = `${message || ''} ${submitterShow || ''}`;
+  const matches = onlyUkTourMatches(asked, findCatalogMatches(asked, shows));
   if (matches.length === 0) return [];
   const showNorm = norm(submitterShow);
   const exact = showNorm ? matches.filter((m) => norm(m.title) === showNorm) : [];
@@ -186,7 +194,7 @@ function routerAlreadyInCatalog(message, submitterShow, shows) {
   } catch { return []; }
   if (!isAlreadyInCatalog(actions)) return [];
   const ids = [...new Set(actions.map((a) => a.showId))];
-  return ids.map((id) => (shows || []).find((s) => s && s.id === id)).filter(Boolean)
+  return onlyUkTourMatches(`${message || ''} ${submitterShow || ''}`, ids.map((id) => (shows || []).find((s) => s && s.id === id)).filter(Boolean))
     .map((s) => ({ id: s.id, title: s.title, status: s.status, market: s.market || null, url: showUrl(s) }));
 }
 
@@ -279,7 +287,7 @@ function buildNeedsReviewDiagnosis(issueBody, store) {
     confidence: 'low',
     submitterName: e.name || null,
     submitterEmail: e.email || null,
-    submitterShow: e.show || (showLine ? showLine.trim() : null),
+    submitterShow: e.show || (showLine && showLine.trim() !== 'N/A' ? showLine.trim() : null),
     originalMessage: e.message || (message && message.trim()) || null,
     needsReview: true,
   };

@@ -4,17 +4,20 @@
  * Generates a remediation plan for bugs that auto-fix couldn't handle.
  *
  * Called from auto-fix-feedback-bug.yml when outcome is skipped/validation-failed.
- * Uses Claude to create a detailed, human-approved fix plan, saves it to
- * data/pending-fixes/{issue}.json, and emails Tom with Approve/Reject buttons.
+ * Uses Claude to create a detailed fix plan and saves it to
+ * data/pending-fixes/{issue}.json for the worker session that takes the
+ * report's card (scripts/file-feedback-card.js).
+ *
+ * Sends NO email (BRO-10023). The owner used to get an "approve this" or "needs
+ * a fix" email from here that fixed nothing, on top of the acknowledgement
+ * draft. He now gets one email per report, when it closes
+ * (scripts/draft-fixed-replies.js).
  *
  * Env vars:
  *   ISSUE_BODY             - Full GitHub issue body text
  *   ISSUE_NUMBER           - GitHub issue number
  *   FIX_ACTION             - What auto-fix returned (skipped, validation-failed, error)
  *   ANTHROPIC_API_KEY      - Claude API key
- *   RESEND_API_KEY         - For sending email
- *   OWNER_EMAIL            - Tom's email
- *   APPROVAL_HMAC_SECRET   - For signing approval URLs
  */
 
 import './lib/llm-usage-install.js'; // LLM spend meter: keep it the first import (BRO-5043)
@@ -31,21 +34,17 @@ if (require('./lib/cli-help').hasHelpFlag(process.argv.slice(2))) {
   console.log('Usage: node scripts/generate-remediation-plan.js (driven by ISSUE_BODY, ISSUE_NUMBER, FIX_ACTION env vars; see the header comment)');
   process.exit(0);
 }
-const { buildFixApprovalEmail, formatFieldValue } = require('./lib/email-templates.js');
 const { GPT54_MINI, CLAUDE_SONNET } = require('./lib/models');
-const { sourceFileProblem, oneLine } = require('./lib/untrusted-text.js');
+const { sourceFileProblem } = require('./lib/untrusted-text.js');
 const { buildVerifierPrompt } = require('./lib/remediation-verifier');
 const { buildPlannerPrompt, buildReviewRecordContext } = require('./lib/remediation-planner-prompt');
 const { detectSystematicIssue } = require('./lib/systematic-fix-detection.js');
 const { pickEditableFields } = require('./lib/feedback-pipeline-fields.js');
-const { generateApprovalUrl } = require('./lib/approval-link.js');
 const { buildEntry, mergeEntries } = require('./lib/feedback-request-ledger.js');
 const { loadIssueDiagnosis, loadStore } = require('./lib/feedback-submitter-store.js');
 const Proposal = require('./lib/feedback-proposal.js');
-const { sendOwnerThreadEmail, threadSubject } = require('./lib/owner-email-thread.js');
 const { dedupePlan } = require('./lib/dedupe-plan-items.js');
 const { dropPrematureClose } = require('./lib/premature-close-guard.js');
-const { showLinkFor } = require('./draft-fixed-replies.js');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,39 +75,6 @@ function output(key, value) {
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
   }
-}
-
-async function sendEmail(to, from, subject, html) {
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) { console.log('No RESEND_API_KEY — skipping email'); return; }
-
-  const data = JSON.stringify({ from, to: [to], subject, html });
-  return new Promise((resolve, reject) => {
-    const req = https.request('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(data),
-      },
-    }, (res) => {
-      let body = '';
-      res.on('data', c => body += c);
-      res.on('end', () => {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          console.log('Email sent successfully');
-          resolve(body);
-        } else {
-          console.log(`Email failed: ${res.statusCode} ${body.slice(0, 200)}`);
-          reject(new Error(`Email ${res.statusCode}`));
-        }
-      });
-    });
-    req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
-    req.on('error', reject);
-    req.write(data);
-    req.end();
-  });
 }
 
 const LEDGER_PATH = path.join(ROOT, 'data/audit/feedback-request-ledger.json');
@@ -269,18 +235,10 @@ function loadAllShowData(showsArray, title) {
 async function main() {
   const issueBody = process.env.ISSUE_BODY;
   const issueNumber = process.env.ISSUE_NUMBER;
-  const issueUrl = `https://github.com/${process.env.GITHUB_REPOSITORY || 'thomaspryor/Broadwayscore'}/issues/${issueNumber}`;
   const fixAction = process.env.FIX_ACTION || 'skipped';
 
   if (!issueBody || !issueNumber) {
     console.error('Missing ISSUE_BODY or ISSUE_NUMBER');
-    output('plan_created', 'false');
-    return;
-  }
-
-  const secret = process.env.APPROVAL_HMAC_SECRET;
-  if (!secret) {
-    console.error('No APPROVAL_HMAC_SECRET — cannot generate approval links');
     output('plan_created', 'false');
     return;
   }
@@ -304,63 +262,25 @@ async function main() {
   const showsData = loadJsonSafe('data/shows.json');
   const shows = showsData?.shows || showsData || [];
 
-  // --- Proposal email (BRO-7847): owner only, one per issue, capped, kill switch ---
-  const ownerEmail = process.env.OWNER_EMAIL;
+  // Issue numbers and times only. card-parked-feedback.js reads the
+  // already-fixed rows to finish a close this run could not do.
   const proposalLedger = Proposal.loadLedger();
-  const proposalOn = !!ownerEmail && !Proposal.proposalsDisabled() && Proposal.decideSend(proposalLedger, issueNumber).send;
   const submittedAt = diagnosis.submittedAt || diagnosis.submissionId || null;
-
-  async function sendProposal({ alreadyFixed, statusLabel, fixedEvidence, catalogMatches, plan: p, approveUrl, rejectUrl, rootCause, startFixUrl }) {
-    const reader = { name: diagnosis.submitterName, email: diagnosis.submitterEmail, show: diagnosis.submitterShow, message: diagnosis.originalMessage };
-    // BRO-8804 (#1218): only link a page we know is the one the reader meant.
-    // A title lookup sent "Lear at the Yard" to the closed Pitlochry Lear in a
-    // draft that said the fix was live. Before a fix lands there is no page yet.
-    const showHref = alreadyFixed
-      ? ((catalogMatches && catalogMatches[0] && catalogMatches[0].url) || showLinkFor(reader.show, shows))
-      : null;
-    const reply = Proposal.buildReaderReplyDraft({ reader, show: reader.show, url: showHref });
-    const scan = p ? Proposal.scanSimilar(p, shows) : { ran: false, findings: [] };
-    const { html, text } = Proposal.buildProposalEmail({
-      issueNumber, reader, alreadyFixed, statusLabel, fixedEvidence, catalogMatches, plan: p, approveUrl, rejectUrl, startFixUrl,
-      rootCause, rootCauseUrl: Proposal.buildRootCauseUrl({ issueNumber, rootCause, secret }), scan, reply,
-    });
-    await sendOwnerThreadEmail({
-      issueNumber, subject: threadSubject({ show: reader.show, issueNumber }), html, text, root: true,
-    });
-    const sentAt = new Date().toISOString();
-    Proposal.recordSent(proposalLedger, issueNumber, { sentAt, submittedAt, kind: alreadyFixed ? 'already-fixed' : 'needs-fix' });
+  const recordOutcome = (kind) => {
+    Proposal.recordSent(proposalLedger, issueNumber, { sentAt: new Date().toISOString(), submittedAt, kind });
     Proposal.saveLedger(proposalLedger);
-    const mins = proposalLedger.entries[String(issueNumber)].minutes;
-    console.log(`Proposal email sent (${alreadyFixed ? 'already fixed' : 'needs fix'}); ${mins == null ? 'SLA unknown' : `${mins} min after submission`}`);
-    output('proposal_sent', 'true');
-    output('proposal_minutes', mins == null ? '' : String(mins));
-  }
+    output('proposal_sent', 'true'); // gates the ledger commit step
+  };
 
   // Content-addition asks: if the show is already in the catalog, say so and
   // let the workflow close the issue with a comment (#1190, #1124 pattern).
   if (diagnosis.needsReview && Proposal.isContentAdditionBody(issueBody)) {
-    // BRO-7919: when the intake router already closes this ask (it did, or now
-    // would), the router is not a root cause: no root-cause button, which used
-    // to file a card for a fix that had already landed.
     const routed = Proposal.routerAlreadyInCatalog(diagnosis.originalMessage, diagnosis.submitterShow, shows);
     const matches = routed.length ? routed : Proposal.selectAutoCloseMatch(diagnosis.originalMessage, diagnosis.submitterShow, shows);
-    if (matches.length > 0 && proposalOn) {
-      try {
-        await sendProposal({
-          alreadyFixed: true,
-          fixedEvidence: [`${matches.length} catalog ${matches.length === 1 ? 'entry matches' : 'entries match'} the show they named`],
-          catalogMatches: matches,
-          rootCause: routed.length ? null : {
-            title: 'router leaves already-fixed asks open',
-            summary: 'The feedback router could not tell which catalog entry the reader meant, so it left the issue open and sent no reply.',
-            approach: 'When a requested title already matches a catalog entry, close the issue with a comment and put the reply draft in front of the owner.',
-          },
-        });
-        output('already_fixed', 'true');
-        output('already_fixed_urls', matches.map((m) => m.url).join(' '));
-      } catch (err) {
-        console.error('Proposal email failed:', err.message);
-      }
+    if (matches.length > 0) {
+      recordOutcome('already-fixed');
+      output('already_fixed', 'true');
+      output('already_fixed_urls', matches.map((m) => m.url).join(' '));
       output('plan_created', 'false');
       return;
     }
@@ -480,85 +400,7 @@ async function main() {
     // this step deliberately does not hold.
     output('plan_refused', 'true');
     output('plan_refusal_reason', String(plan.reason || '').replace(/\s+/g, ' ').slice(0, 300));
-    const escalation = { filed: true };
-
-    // Send a status email — its wording depends on whether the card above
-    // actually got filed (auto-dispatched) or not (genuine fallback, still
-    // needs a human to look).
-    if (proposalOn) {
-      try {
-        // BRO-8804 (#1218): this used to say "A fix card has been queued" even for
-        // needs-review issues, which the workflow's card filer skips, so nothing
-        // was queued. Say what is true and give the owner one tap to start a session.
-        const queued = !diagnosis.needsReview;
-        // BRO-9164 (#1239): "No automatic fix was possible" read as final, then a
-        // session fixed it an hour later in silence. Say it was handed off, and
-        // that a follow-up lands in this thread when it is fixed and live
-        // (scripts/draft-fixed-replies.js).
-        await sendProposal({
-          alreadyFixed: false,
-          statusLabel: queued ? 'Handed off' : 'Needs a fix',
-          plan: {
-            summary: Proposal.handoffSummary({ queued, reason: plan.reason }),
-            steps: [],
-            riskLevel: 'n/a',
-          },
-          // Always offered: the card filer runs after this email and can fail. A tap
-          // finds the filed card by its anchor and says so, or files one if none exists.
-          startFixUrl: Proposal.buildStartFixUrl({ issueNumber, summary: diagnosis.summary, secret }),
-        });
-      } catch (err) {
-        console.error('Proposal email failed:', err.message);
-      }
-    } else if (ownerEmail && !diagnosis.needsReview) {
-      const readerText = (v, max) => oneLine(v, max).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const who = diagnosis.submitterName && diagnosis.submitterName !== 'Anonymous' ? readerText(diagnosis.submitterName, 80) : 'Someone';
-      const showRef = diagnosis.submitterShow ? ` about <strong>${readerText(diagnosis.submitterShow, 120)}</strong>` : '';
-
-      const banner = escalation.filed
-        ? `<p style="margin:0 0 12px;padding:10px 14px;background-color:#dbeafe;border:1px solid #3b82f6;border-radius:6px;color:#1e40af;font-size:14px;">&#129302; <strong>Card being filed</strong> &mdash; auto-fix and the plan generator both couldn't scope this one, so the next workflow step files a P1 card for a Claude session to investigate. No action needed.</p>`
-        : `<p style="margin:0 0 12px;padding:10px 14px;background-color:#fef3c7;border:1px solid #f59e0b;border-radius:6px;color:#92400e;font-size:14px;">&#9888;&#65039; <strong>Needs your attention</strong> &mdash; auto-fix and plan generator both couldn't handle this one, and filing the auto-dispatch card also failed.</p>`;
-
-      const fallbackHtml = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
-<body style="margin:0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#333;">
-${banner}
-<p style="margin:0;">${who} reported a bug${showRef}:</p>
-<br>
-${diagnosis.originalMessage
-  ? `<p style="margin:0;padding-left:16px;border-left:3px solid #ddd;color:#555;font-style:italic;">${diagnosis.originalMessage.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`
-  : `<p style="margin:0;color:#999;font-style:italic;">(no message text available)</p>`}
-<br>
-<p style="margin:0;"><strong>Diagnosis:</strong> ${(diagnosis.summary || 'No summary available').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
-<br>
-<p style="margin:0;color:#555;"><strong>Why it couldn't be auto-planned:</strong> ${(plan.reason || 'Unknown reason').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
-<br>
-<table cellpadding="0" cellspacing="0" border="0" style="margin:0;"><tr>
-  <td align="center" bgcolor="#3b82f6" style="border-radius:6px;padding:0;"><a href="${issueUrl}" style="display:block;padding:12px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">View Issue on GitHub</a></td>
-</tr></table>
-<br>
-<p style="margin:0;color:#999;font-size:13px;">Issue: <a href="${issueUrl}" style="color:#999;">#${issueNumber}</a></p>
-</body></html>`;
-
-      const fallbackSubject = diagnosis.submitterShow
-        ? `${escalation.filed ? 'Fix card queued' : 'Manual Fix Needed'}: ${diagnosis.submitterShow} (#${issueNumber})`
-        : `${escalation.filed ? 'Fix card queued' : 'Manual Fix Needed'} (#${issueNumber})`;
-
-      try {
-        await sendEmail(
-          ownerEmail,
-          'Tom at Broadway Scorecard <updates@broadwayscorecard.com>',
-          fallbackSubject,
-          fallbackHtml
-        );
-        console.log(`Status email sent to ${ownerEmail}`);
-      } catch (err) {
-        console.error('Failed to send status email:', err.message);
-      }
-    } else {
-      console.log('No OWNER_EMAIL set — skipping status email');
-    }
-
+    recordOutcome('needs-fix');
     return;
   }
 
@@ -616,92 +458,22 @@ ${diagnosis.originalMessage
   fs.writeFileSync(planFile, JSON.stringify(planData, null, 2) + '\n');
   console.log(`Plan saved to ${planFile}`);
 
-  // 5. Build "current state" context for the email so the recipient can verify
-  const currentState = [];
-  for (const action of (plan.actions || [])) {
-    if (action.type === 'data-edit' && action.showId) {
-      const targetShow = shows.find(s => s.id === action.showId);
-      if (targetShow) {
-        const currentValue = formatFieldValue(targetShow[action.field]);
-        currentState.push({
-          showTitle: targetShow.title,
-          showId: targetShow.id,
-          field: action.field,
-          currentValue,
-          proposedChange: action.description || JSON.stringify(action.newValue),
-          // The show's stored IBDB url, or none. The old slug-built url was never a real IBDB
-          // address (IBDB urls end in a numeric production id), so "verify on IBDB" led nowhere.
-          ibdbUrl: targetShow.ibdbUrl || null,
-        });
-      }
-    }
-  }
-
-  // 6. Generate HMAC-signed approval URLs (bound to this plan's planId)
-  const approveUrl = generateApprovalUrl('approve', issueNumber, secret, planId);
-  const rejectUrl = generateApprovalUrl('reject', issueNumber, secret, planId);
-
-  // 7. Send approval email
+  // 5. A plan whose edits already hold in current data means there is nothing left to do.
   const applied = Proposal.checkPlanAlreadyApplied(plan, shows);
-  if (proposalOn) {
-    try {
-      await sendProposal({
-        alreadyFixed: applied.fixed,
-        fixedEvidence: applied.evidence,
-        plan: { summary: plan.summary, steps: plan.steps, riskLevel: plan.riskLevel, actions: plan.actions },
-        approveUrl: applied.fixed ? null : approveUrl,
-        rejectUrl: applied.fixed ? null : rejectUrl,
-        rootCause: plan.rootCause && plan.rootCause.summary ? plan.rootCause : null,
-      });
-      // Close only after the owner was actually told (kill switch and cap never close).
-      if (applied.fixed) output('already_fixed', 'true');
-    } catch (err) {
-      console.error('Proposal email failed:', err.message);
-    }
-  } else if (ownerEmail && !diagnosis.needsReview) {
-    const { subject, html } = buildFixApprovalEmail({
-      // From the in-memory diagnosis, NOT planData.submitter — the persisted
-      // plan is PII-redacted but the email to the owner keeps the full text.
-      submitterName: diagnosis.submitterName || 'Anonymous',
-      submitterEmail: diagnosis.submitterEmail || null,
-      showTitle: diagnosis.submitterShow || null,
-      originalMessage: diagnosis.originalMessage || '',
-      planSummary: plan.summary,
-      planSteps: plan.steps,
-      riskLevel: plan.riskLevel,
-      currentState,
-      verification,
-      approveUrl,
-      rejectUrl,
-      issueNumber: parseInt(issueNumber),
-    });
-
-    try {
-      await sendEmail(
-        ownerEmail,
-        'Tom at Broadway Scorecard <updates@broadwayscorecard.com>',
-        subject,
-        html
-      );
-      console.log(`Approval email sent to ${ownerEmail}`);
-    } catch (err) {
-      console.error('Failed to send approval email:', err.message);
-    }
-  } else {
-    console.log('No OWNER_EMAIL set — skipping email');
-  }
+  recordOutcome(applied.fixed ? 'already-fixed' : 'needs-fix');
+  if (applied.fixed) output('already_fixed', 'true');
 
   output('plan_created', 'true');
   console.log('Remediation plan generated successfully');
 
-  // 8. Systematic issue detection — scan for similar patterns across the dataset
+  // 6. Systematic issue detection — scan for similar patterns across the dataset
   try {
     const systematic = dedupePlan(detectSystematicIssue(plan, shows));
     if (systematic && systematic.totalMatches > 0) {
       console.log(`\nSystematic issue detected: ${systematic.totalMatches} similar entries across ${systematic.showCount} shows`);
 
-      // Save systematic plan (its own planId — approving the spot plan must
-      // not be able to execute the systematic one, or vice versa)
+      // Save systematic plan under its own planId, so applying the spot plan can
+      // never execute the systematic one, or vice versa. The card names both.
       const sysPlanId = `${issueNumber}-systematic`;
       const sysPlanUuid = crypto.randomUUID();
       const sysPlanFile = path.join(ROOT, 'data/pending-fixes', `${sysPlanId}.json`);
@@ -733,41 +505,6 @@ ${diagnosis.originalMessage
       fs.writeFileSync(sysPlanFile, JSON.stringify(sysPlanData, null, 2) + '\n');
       console.log(`Systematic plan saved to ${sysPlanFile}`);
 
-      // Send separate systematic email
-      if (ownerEmail) {
-        const sysApproveUrl = generateApprovalUrl('approve', sysPlanId, secret, sysPlanUuid);
-        const sysRejectUrl = generateApprovalUrl('reject', sysPlanId, secret, sysPlanUuid);
-
-        const { subject: sysSubject, html: sysHtml } = buildFixApprovalEmail({
-          submitterName: 'System (auto-detected)',
-          showTitle: `Systematic issue from #${issueNumber}`,
-          originalMessage: `While fixing the spot issue (${plan.summary}), we detected the same pattern in ${systematic.totalMatches} additional entries across ${systematic.showCount} shows. This is a separate approval — the spot fix above can be approved independently.`,
-          planSummary: systematic.summary,
-          planSteps: systematic.steps,
-          riskLevel: systematic.riskLevel,
-          currentState: systematic.sampleEntries || [],
-          verification: { verified: true, skipped: true },
-          approveUrl: sysApproveUrl,
-          rejectUrl: sysRejectUrl,
-          issueNumber: parseInt(issueNumber),
-        });
-
-        try {
-          if (proposalOn) {
-            await sendOwnerThreadEmail({ issueNumber, subject: threadSubject({ show: diagnosis.submitterShow, issueNumber }), html: sysHtml });
-          } else {
-            await sendEmail(
-              ownerEmail,
-              'Tom at Broadway Scorecard <updates@broadwayscorecard.com>',
-              `Systematic Fix: ${systematic.summary.slice(0, 60)} (#${issueNumber})`,
-              sysHtml
-            );
-          }
-          console.log('Systematic approval email sent');
-        } catch (err) {
-          console.error('Failed to send systematic email:', err.message);
-        }
-      }
     } else {
       console.log('\nNo systematic issue detected');
     }

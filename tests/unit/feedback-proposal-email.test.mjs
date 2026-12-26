@@ -130,36 +130,26 @@ test('thread helper: owner only, stable subject, replies reference the root', as
   assert.equal(sent.length, 1);
 });
 
-test('the "fix applied" owner email joins the proposal thread only when a proposal was sent', async () => {
-  const { sendReaderFixOwnerEmail } = require('../../scripts/lib/owner-email-thread.js') && require('../../scripts/lib/owner-fix-email.js');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'thr-'));
-  const dry = path.join(dir, 'out.json');
-  const ledgerFile = path.join(dir, 'l.json');
-  const saved = { ...process.env };
-  Object.assign(process.env, { OWNER_EMAIL: 'owner@example.com', RESEND_API_KEY: 'k', OWNER_EMAIL_DRY_RUN_FILE: dry, FEEDBACK_PROPOSALS_LEDGER: ledgerFile });
-  try {
-    const l = P.loadLedger(ledgerFile);
-    P.recordSent(l, 321, { sentAt: '2026-11-19T00:00:00Z', kind: 'needs-fix' });
-    P.saveLedger(l, ledgerFile);
-    const ok = await sendReaderFixOwnerEmail({ issueNumber: 321, reader: { show: 'Wanted' }, summary: 's', changes: ['x'] });
-    assert.equal(ok, true);
-    const out = JSON.parse(fs.readFileSync(dry, 'utf8'));
-    assert.equal(out.subject, 'Reader feedback: Wanted (#321)');
-    assert.equal(out.headers['In-Reply-To'], '<bsc-feedback-321@broadwayscorecard.com>');
-    assert.deepEqual(out.to, ['owner@example.com']);
-  } finally {
-    for (const k of ['OWNER_EMAIL', 'RESEND_API_KEY', 'OWNER_EMAIL_DRY_RUN_FILE', 'FEEDBACK_PROPOSALS_LEDGER']) {
-      if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
-    }
-  }
-});
-
 test('auto-close needs one clear catalog match and no review/transfer ask (review fix)', () => {
   const one = P.selectAutoCloseMatch('Please add 13 Going on 30 at Toronto, I saw it there', '', shows);
   assert.ok(one.length === 1 && one[0].id === '13-going-on-30-toronto-regional-2026', JSON.stringify(one));
   assert.deepEqual(P.selectAutoCloseMatch('Please add the missing reviews for Love, Love, Love', '', shows), []);
   assert.deepEqual(P.selectAutoCloseMatch('add the West End transfer of Love, Love, Love', '', shows), []);
   assert.deepEqual(P.selectAutoCloseMatch('', '', shows), []);
+});
+
+// #1254: the North American tour is not the UK tour the reader asked for.
+test('a UK tour ask is only ever answered by a UK tour entry', () => {
+  const ham = [
+    { id: 'hamilton-2015', title: 'Hamilton', status: 'open' },
+    { id: 'hamilton-tour-2024', title: 'Hamilton', status: 'open' },
+  ];
+  const uk = { id: 'hamilton-uk-tour-regional-2023', title: 'Hamilton', status: 'open' };
+  for (const ask of ['Please add the Hamilton UK tour', 'Hamilton (UK & Ireland Tour)', 'the tour of Hamilton in the UK']) {
+    assert.deepEqual(P.selectAutoCloseMatch(ask, 'Hamilton (UK Tour)', ham), [], ask);
+    assert.deepEqual(P.selectAutoCloseMatch(ask, 'Hamilton', [...ham, uk]).map((m) => m.id), [uk.id], ask);
+  }
+  assert.equal(P.selectAutoCloseMatch('Please add Hamilton', 'Hamilton', [ham[1]]).length, 1, 'other asks still match');
 });
 
 test('auto-close never selects a closed production through any fallback', () => {

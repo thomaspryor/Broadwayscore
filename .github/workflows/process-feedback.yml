@@ -110,8 +110,6 @@ jobs:
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           STORE_PUSH_OUTCOME: ${{ steps.store_push.outcome }}
-          # Kill switch for the owner proposal email (BRO-7847): repo variable
-          FEEDBACK_PROPOSAL_DISABLED: ${{ vars.FEEDBACK_PROPOSAL_DISABLED }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -262,7 +260,11 @@ jobs:
                   body: issueText.buildNeedsReviewBody({
                     item, submission, contentActions, dispatchableCount: dispatchable.length, isContentRequest, reader,
                   }),
-                  labels: willAutoDispatch ? ['feedback-digest', 'auto-dispatched'] : ['feedback-digest', 'needs-review'],
+                  // BRO-10023: an auto-dispatched issue whose message ALSO held
+                  // an ask the router could not do needs a worker for that part.
+                  labels: willAutoDispatch
+                    ? ['feedback-digest', 'auto-dispatched', ...(dispatchable.length < contentActions.length ? ['needs-review'] : [])]
+                    : ['feedback-digest', 'needs-review'],
                 });
                 console.log(
                   willAutoDispatch
@@ -272,17 +274,15 @@ jobs:
                 recordIssue(submission, issue.data.number);
                 recordLedgerIssue(submission, issue.data.number);
 
-                // BRO-7847: a needs-review issue nobody auto-fixes gets the
-                // owner proposal email via the auto-fix workflow's planner
-                // step (GITHUB_TOKEN events never trigger issues.opened, so
+                // BRO-10023: a needs-review issue nobody auto-fixes gets a
+                // worker started on it via the auto-fix workflow's plan and
+                // card steps (GITHUB_TOKEN events never trigger issues.opened, so
                 // the dispatch is explicit). The reader store was pushed
                 // before this step, same as the bug-diagnosis dispatch below.
                 // BRO-7919: an ask for a show already live is NOT closed here.
-                // The planner closes it (Close already-fixed issue step) only
-                // after the owner has the reply draft in hand, and offers no
-                // root-cause button when this router already reads it as
-                // already-in-catalog (Proposal.routerAlreadyInCatalog).
-                if (!willAutoDispatch && !issueText.isOutOfScope(contentActions) && String(process.env.FEEDBACK_PROPOSAL_DISABLED || '').toLowerCase() !== 'true' && process.env.STORE_PUSH_OUTCOME !== 'failure') {
+                // The planner closes it (Close already-fixed issue step) when the
+                // show is in the catalog.
+                if (!willAutoDispatch && process.env.STORE_PUSH_OUTCOME !== 'failure') {
                   try {
                     await github.rest.actions.createWorkflowDispatch({
                       owner: context.repo.owner,
@@ -317,12 +317,22 @@ jobs:
                   } catch (err) {
                     console.log(`  Failed to dispatch ${action.workflow} for #${issue.data.number}: ${err.message}`);
                     recordDispatch(submission, action, false, err.message);
+                    // BRO-10023: the label comes first and on its own: without it
+                    // nothing ever reads the failure.
+                    try {
+                      await github.rest.issues.addLabels({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        issue_number: issue.data.number,
+                        labels: ['needs-review'],
+                      });
+                    } catch (e) { console.log(`::warning::#${issue.data.number}: could not hand it to a worker: ${e.message}`); }
                     try {
                       await github.rest.issues.createComment({
                         owner: context.repo.owner,
                         repo: context.repo.repo,
                         issue_number: issue.data.number,
-                        body: `Dispatch of \`${action.workflow}\` failed: ${err.message}. Needs a manual \`gh workflow run\` or investigation.`,
+                        body: `Dispatch of \`${action.workflow}\` failed: ${err.message}. A worker picks this up.`,
                       });
                     } catch (_) { /* comment is best-effort; the console log above is the record of truth */ }
                   }
@@ -557,8 +567,8 @@ jobs:
           GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
         run: node scripts/verify-feedback-requests-live.js
 
-      # Feedback #1192: a parked (needs-review) request was consumed by nothing.
-      # Each one now gets one dispatchable Linear card, then the `carded` label.
+      # Backstop: any open reader report (needs-review or bug-diagnosis) with no
+      # worker card after an hour gets one, then the `carded` label (BRO-10023).
       # Advisory (CLAUDE.md §19); at most 5 cards per run.
       - name: File work cards for parked reader requests
         if: always()
@@ -566,6 +576,8 @@ jobs:
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOARD_WORKER_WAKE_ENABLED: 'true'
         run: node scripts/card-parked-feedback.js
 
       # BRO-7693: for each feedback bug closed as completed (launch cutoff in

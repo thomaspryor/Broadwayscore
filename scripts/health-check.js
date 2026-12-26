@@ -4527,6 +4527,44 @@ async function getOpenFeedbackReviewIssues() {
   }
 }
 
+// BRO-10023: reader reports sat open for months because nothing counted them.
+// One row when any is open more than 24h, whatever label it carries.
+const READER_REPORT_LABELS = ['bug-diagnosis', 'feedback-digest', 'needs-review'];
+async function getOpenReaderReports() {
+  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+  if (!token) return { skipped: true, issues: [] };
+  try {
+    const byNumber = new Map();
+    for (const label of READER_REPORT_LABELS) {
+      const url = `https://api.github.com/repos/thomaspryor/Broadwayscore/issues?labels=${label}&state=open&sort=created&direction=desc&per_page=100`;
+      const response = await cachedFetch(`reader-reports-${label}`,
+        () => fetchGitHubJSON(url, { token, caller: 'health-check.js', headers: { 'User-Agent': 'bsc-health-check' } }));
+      if (!Array.isArray(response)) return { skipped: true, issues: [] };
+      for (const i of response) if (!i.pull_request) byNumber.set(i.number, { number: i.number, title: i.title, createdAt: i.created_at });
+    }
+    return { skipped: false, issues: [...byNumber.values()] };
+  } catch (err) {
+    console.error(`[Reader reports] API error: ${err.message}`);
+    return { skipped: true, issues: [] };
+  }
+}
+
+function readerReportBacklogResults(summary, now = new Date()) {
+  if (!summary || summary.skipped || !Array.isArray(summary.issues)) return [];
+  const name = 'Feedback: reader reports still open';
+  const stale = summary.issues
+    .filter((i) => !/^Feedback Digest\b/i.test(i.title || '') && now - new Date(i.createdAt) > 24 * 3600000)
+    .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+  if (stale.length === 0) return [{ name, status: 'pass', message: 'No reader report has been open longer than a day' }];
+  const days = Math.floor((now - new Date(stale[0].createdAt)) / 86400000);
+  return [{
+    name,
+    status: 'warn',
+    message: `${stale.length} reader report(s) open longer than a day (oldest ${days}d): ${stale.slice(0, 5).map((i) => `#${i.number}`).join(', ')}`,
+    hint: 'Each should have a worker card (label carded). Finish the oldest first and close the issue with what changed; node scripts/card-parked-feedback.js files any missing card.',
+  }];
+}
+
 // Promote the needs-manual-review backlog into a first-class check result so it
 // drives the digest subject line like every other warning. Pure (no IO) —
 // unit-tested in tests/unit/health-check-repeat-failures.test.mjs.
@@ -4561,7 +4599,7 @@ async function checkFeedbackBacklog() {
   if (!feedbackSummary.skipped) {
     console.log(`[Feedback issues] ${feedbackSummary.issues.length} open needs-manual-review issue(s)`);
   }
-  return feedbackBacklogResults(feedbackSummary);
+  return [...feedbackBacklogResults(feedbackSummary), ...readerReportBacklogResults(await getOpenReaderReports())];
 }
 
 // Never-run workflow coverage (data/audit/workflow-run-coverage.json, written
@@ -6938,5 +6976,5 @@ if (require.main === module) {
   });
 }
 
-module.exports = { backlogForecastResults, checkBacklogForecast, checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };
+module.exports = { backlogForecastResults, checkBacklogForecast, checkCronHealth, checkPipelines, checkPressNightReadiness, invalidWorkflowFileResults, checkBoardDispatchFreshness, checkSync, reviewTextsSkipReason, evaluateOutletFeedHealth, checkScheduledFailureStreak, checkNeverRunWorkflowHealth, checkAPICredits, corpusAuditResults, generateApproveUrl, checkAuditFreshness, checkFreshness, freshnessValue, FRESHNESS_CHECKS, formatResultLine, buildExclusionSummaryHtml, providerSpendLedgerResult, hoursAgo, ghRunsQuery, sortRunsNewestFirst, firstRunCreatedAt, runCacheKey, RUN_CACHE_VERSION, diskSpaceResults, readDiskSpace, buildObCandidatesHtml, censusRecallResult, coverageProbeResult, getWorkflowRunSummary, repeatFailureResults, isRepeatFailureSelfHealed, isGateWorkflowBroken, GATE_WORKFLOWS, summarizeRepeatFailures, effectiveUrgencyLevel, feedbackBacklogResults, readerReportBacklogResults, obClosingBacklogResults, cloudMemoryDriftResults, tourAutomationResults, neverRunWorkflowResults, silentGapBacklogResults, uncollectedStrandResults, reverseDiscoveryBacklogResults, reverseDiscoveryFreshnessResults, worktreeGcFreshnessResults, notionScheduleCouplingResults, cardVerifiabilityBacklogResults, coverageHolesResults, starBandDriftResults, earlyPublishDatesResults, progressWatchResults, bwwRoundupMissBacklogResults, pushFallbackUsageResults, getDigestSubject, getPlaybookEntry, isActionableResult, errorSetFingerprint, isEscalationDay, updateErrorFingerprint, sendEmailDigest, HEALTH_DIGEST_SNAPSHOT_FILE, batchStateResult, checkBatchState, checkMainRedStreak, checkCiGreenRate, checkCiMidSetupCancels, jobHeadroomRow, checkSharedCheckoutShallow, computeCoreHealthResults, checkQuality, checkStuckPipelineItems, checkDataFreshnessGaps, dataFreshnessGapsResult, DATA_FRESHNESS_GAPS_CHECK, checkAutofixEffectiveness, checkAutofixCanary, checkAutofixThroughput, checkUntrackedPersistentRows, checkUncardedDigestRows, checkDigestInvariantFail, checkAlertRouterDeadman, checkCommercialModelDrift, checkCommercialPendingQueue, checkExemptCronLiveness, checkUncollectedStrands, checkOutletHealth, checkSkepticReview };
 module.exports.checkCodexRunner = checkCodexRunner;

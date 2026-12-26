@@ -439,8 +439,8 @@ function parseRequestedTitles(raw) {
   return out.length ? out : [{ title: field, market: null }];
 }
 
-// BRO-10016 (#1254): we list North American tours only. "Hamilton (UK Tour)"
-// matched every Hamilton and was parked as ambiguous for a worker.
+// BRO-10016, BRO-10023 (#1254): "Hamilton (UK Tour)" matched every Hamilton and
+// was parked as ambiguous. It is an ask to add the UK tour, which a worker does.
 const UK_TOUR = String.raw`u\.?k\.?(?:\s*(?:and|&|\+)\s*ireland)?[-\s]+tour(?:ing)?(?:\s+(?:production|company|20\d\d(?:\s*[-–/]\s*(?:20)?\d\d)?))*`;
 const UK_TOUR_SUFFIX_RE = new RegExp(String.raw`^(.+?)(?:\s*[(\[]\s*(?:national\s+)?${UK_TOUR}\s*[)\]]|\s*[-–—:]?\s+${UK_TOUR})$`, 'i');
 const UK_TOUR_PREFIX_RE = new RegExp(String.raw`^${UK_TOUR}\s*(?::|[-–—]|\bof\b)\s*(.+)$`, 'i');
@@ -701,8 +701,7 @@ function planContentRequestActions({
   if (ukTitle) {
     return [{
       kind: 'unroutable',
-      outOfScope: 'uk-tour',
-      reason: `"${ukTitle}" (UK tour): we don't currently list UK tours, only North American ones`,
+      reason: `"${ukTitle}" (UK tour): the router cannot add a UK tour by itself, so a worker does`,
     }];
   }
 

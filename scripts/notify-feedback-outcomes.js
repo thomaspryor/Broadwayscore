@@ -48,7 +48,6 @@
  * fires — an alerting system that can fail silently is what this replaces.
  */
 
-const { isOutOfScope } = require('./lib/feedback-issue-body.js');
 const fs = require('fs');
 const path = require('path');
 const { routeAlert } = require('./lib/owner-alert-router.js');
@@ -69,13 +68,17 @@ const REPORT_PATH = path.join(__dirname, '../data/audit/feedback-run-report.json
  *   - `detail` says what happened to their request, never what ran. Workflow
  *     filenames and JSON input blobs stay out of the owner's inbox; the plain
  *     sentence comes from content-request-routing.js's WORKFLOW_LABELS.
- *   - `whatNow` is present on every needsYou row and says, in one sentence,
- *     what happens next. The caller pairs it with a click-to-dispatch link.
+ *   - `whatNow` says, in one sentence, what happens next.
  */
 function describeOutcome(item) {
   const dispatched = (item.dispatches || []).filter((d) => d.ok);
   const failed = (item.dispatches || []).filter((d) => d && d.ok === false);
   const parked = (item.plannedActions || []).filter((a) => a.kind === 'unroutable');
+  // BRO-10023: every report with an issue gets a worker (file-feedback-card.js,
+  // then card-parked-feedback.js as the backstop), so it never needs the owner.
+  // Only one that never became an issue has nobody on it.
+  const onIt = Boolean(item.issueNumber);
+  const next = 'You get one email with the outcome when it closes.';
 
   if (failed.length > 0) {
     return {
@@ -86,30 +89,20 @@ function describeOutcome(item) {
         `The site tried to start the work and GitHub refused it (${
           failed.map((d) => d.error || 'no reason given').join('; ')
         }). Nothing has been done about this request yet.`,
-      whatNow: 'Someone has to look at why the job would not start, then get the request done.',
-      needsYou: true,
-    };
-  }
-  if (isOutOfScope(item.plannedActions) && dispatched.length === 0) {
-    return {
-      rank: 3,
-      state: 'NOT SOMETHING WE LIST',
-      color: '#6b7280',
-      detail: `Nothing was added: ${parked.map((a) => a.reason).join('; ')}. The request closes itself.`,
-      needsYou: false,
+      whatNow: onIt ? `A worker picks it up within the hour. ${next}` : 'It never became an issue, so nobody has it.',
+      needsYou: !onIt,
     };
   }
   if (parked.length > 0) {
     return {
       rank: 1,
-      state: 'HELD BACK ON PURPOSE',
+      state: 'A WORKER HAS IT',
       color: '#b45309',
       // The reasons are written for a human already (e.g. "already has 12
-      // review(s); not auto-gathering"), so they are quoted rather than
-      // re-worded — but framed as a deliberate hold, not a failure.
-      detail: `The site deliberately did not act on this: ${parked.map((a) => a.reason).join('; ')}.`,
-      whatNow: 'Decide whether it should happen anyway — the hold is a guardrail, not a verdict.',
-      needsYou: true,
+      // review(s); not auto-gathering"), so they are quoted, not re-worded.
+      detail: `The site could not do this one by itself: ${parked.map((a) => a.reason).join('; ')}.`,
+      whatNow: onIt ? `A worker is on it. ${next}` : 'It never became an issue, so nobody has it.',
+      needsYou: !onIt,
     };
   }
   if (dispatched.length > 0) {
@@ -129,7 +122,7 @@ function describeOutcome(item) {
       state: 'DIAGNOSED, NOT FIXED YET',
       color: '#b45309',
       detail: `${item.summary || 'The site worked out what was wrong'}. No fix is live yet. Nothing is confirmed fixed until the issue closes.`,
-      whatNow: 'If the automatic fix does not land, this needs a person. A draft reply reaches you when it is fixed.',
+      whatNow: `If the automatic fix does not land, a worker takes over. ${next}`,
       needsYou: false,
     };
   }
@@ -138,12 +131,11 @@ function describeOutcome(item) {
     // nothing in the request matched a show or an ask shape the site can route.
     return {
       rank: 1,
-      state: 'NOBODY IS ON THIS YET',
+      state: onIt ? 'A WORKER HAS IT' : 'NOBODY IS ON THIS YET',
       color: '#b45309',
-      detail:
-        'This is a real problem report, but the site could not work out which show or which kind of fix it is asking for, so nothing was started. It will sit here until someone picks it up.',
-      whatNow: 'Read what they wrote, work out what they actually want, and get it done.',
-      needsYou: true,
+      detail: 'This is a real problem report, but the site could not work out by itself which show or fix it is about.',
+      whatNow: onIt ? `A worker is on it. ${next}` : 'It never became an issue, so nobody has it.',
+      needsYou: !onIt,
     };
   }
   return {

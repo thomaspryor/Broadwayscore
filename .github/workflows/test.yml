@@ -224,6 +224,7 @@ on:
       - 'scripts/route-workflow-alerts.js'
       - 'scripts/route-tour-candidates.js'
       - 'scripts/draft-fixed-replies.test.js'
+      - 'scripts/draft-fixed-replies.js' # BRO-10023: tests/unit/feedback-one-email.test.mjs requires it
       - 'scripts/route-workflow-alerts.test.js'
       - 'scripts/spend-effect-check.test.js'
       - 'scripts/cms-handle-audit-wired.test.js'

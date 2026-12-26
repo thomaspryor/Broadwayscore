@@ -1,28 +1,19 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * File one dispatchable Linear card per parked reader-feedback issue
- * (label needs-review, no `carded` label), then label the issue `carded`.
- * Why: scripts/lib/parked-feedback.js header (feedback #1192).
+ * Backstop: file a worker card for every open reader report that has none
+ * (scripts/lib/parked-feedback.js selectParkedIssues). Normally
+ * file-feedback-card.js files it minutes after the report arrives; this catches
+ * a run that died, and requests whose own workflow never delivered.
  *
  * Usage: node scripts/card-parked-feedback.js [--dry-run] [--limit=N]
  * Env: GH_TOKEN (list + label issues), LINEAR_API_KEY (file cards).
  * Never exits non-zero for a filing failure: the next run retries (no label set).
  */
 require('./lib/cli-help').exitOnHelp(module);
-const { isOutOfScopeIssue, OUT_OF_SCOPE_COMMENT, selectParkedIssues, buildParkedCard, CARDED_LABEL, PARKED_LABEL } = require('./lib/parked-feedback.js');
+const { selectParkedIssues, isReopenedReport, labelNames, CARDED_LABEL, PARKED_LABEL, BUG_LABEL } = require('./lib/parked-feedback.js');
 
-const REPO = 'thomaspryor/Broadwayscore';
-
-async function gh(method, path, body) {
-  const token = process.env.GH_TOKEN;
-  const headers = { 'User-Agent': 'broadwayscore-parked-feedback', Accept: 'application/vnd.github+json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  if (body) headers['Content-Type'] = 'application/json';
-  const res = await fetch(`https://api.github.com${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
-  if (!res.ok) throw new Error(`GitHub ${method} ${path}: ${res.status}`);
-  return res.json();
-}
+const { gh, REPO, countCardedLastDay, fileCardForIssue } = require('./lib/feedback-card-filer.js');
 
 async function main() {
   const args = process.argv.slice(2);
@@ -32,12 +23,15 @@ async function main() {
   if (!Number.isInteger(limit) || limit < 1) throw new Error(`--limit must be a positive integer, got ${limitArg}`); // per run; the 10-min cron drains a backlog quickly
   // Carded issues stay open with the needs-review label until done, so walk every
   // page: a single page of 100 would hide new requests behind old carded ones.
-  const issues = [];
-  for (let page = 1; page <= 20; page++) {
-    const batch = await gh('GET', `/repos/${REPO}/issues?state=open&labels=${PARKED_LABEL}&sort=created&direction=asc&per_page=100&page=${page}`);
-    issues.push(...batch);
-    if (batch.length < 100) break;
+  const byNumber = new Map();
+  for (const label of [PARKED_LABEL, BUG_LABEL]) {
+    for (let page = 1; page <= 20; page++) {
+      const batch = await gh('GET', `/repos/${REPO}/issues?state=open&labels=${label}&sort=created&direction=asc&per_page=100&page=${page}`);
+      for (const i of batch) byNumber.set(i.number, i);
+      if (batch.length < 100) break;
+    }
   }
+  const issues = [...byNumber.values()];
   // BRO-8260: finish already-fixed closes the auto-fix run could not do (its
   // close step is soft-fail and the ledger never retries). Never card these.
   const Proposal = require('./lib/feedback-proposal.js');
@@ -63,50 +57,28 @@ async function main() {
   }
   const parked = selectParkedIssues(issues.filter((i) => !strandedNums.has(i.number))).sort((a, b) => a.number - b.number).slice(0, limit);
   console.log(`parked feedback issues needing a card: ${parked.length}`);
+  let cardedLastDay = parked.length ? await countCardedLastDay() : 0;
   for (const issue of parked) {
-    // A reopened issue means a person wants it looked at: it falls through to a card.
-    if (isOutOfScopeIssue(issue) && Proposal.isStillClosable(issue)) {
-      if (dryRun) { console.log(`  would close #${issue.number} (out of scope)`); continue; }
-      try {
-        const fresh = await gh('GET', `/repos/${REPO}/issues/${issue.number}`);
-        if (!Proposal.isStillClosable(fresh)) continue;
-        const comments = await gh('GET', `/repos/${REPO}/issues/${issue.number}/comments?per_page=100`);
-        if (!comments.some((c) => c.body === OUT_OF_SCOPE_COMMENT)) {
-          await gh('POST', `/repos/${REPO}/issues/${issue.number}/comments`, { body: OUT_OF_SCOPE_COMMENT });
+    if (dryRun) { console.log(`  would file a card for #${issue.number}`); continue; }
+    let fresh = issue;
+    try {
+      // The auto-fix run may have carded or closed it since the list was read.
+      fresh = await gh('GET', `/repos/${REPO}/issues/${issue.number}`);
+      if (isReopenedReport(fresh)) {
+        for (const label of ['reply-drafted', CARDED_LABEL]) {
+          if (labelNames(fresh).includes(label)) await gh('DELETE', `/repos/${REPO}/issues/${issue.number}/labels/${label}`);
         }
-        await gh('PATCH', `/repos/${REPO}/issues/${issue.number}`, { state: 'closed', state_reason: 'not_planned' });
-        console.log(`  closed #${issue.number} (out of scope)`);
-      } catch (e) {
-        console.error(`::warning::#${issue.number}: could not close out-of-scope issue: ${e.message}`);
+        fresh = { ...fresh, labels: labelNames(fresh).filter((l) => l !== CARDED_LABEL && l !== 'reply-drafted') };
       }
+    } catch (e) {
+      console.error(`::warning::#${issue.number}: could not re-read it, next run retries: ${e.message}`);
       continue;
     }
-    const card = buildParkedCard(issue);
-    if (dryRun) { console.log(`  would file: ${card.title}`); continue; }
-    let id = null;
-    try {
-      const { createLinearIssue } = require('./lib/linear-issue-create.js');
-      const { issue: created } = await createLinearIssue({
-        ...card,
-        // BRO-8930: spam-held batches used to park for "a person reads it", which put a chore on the owner.
-        // A worker reads them now; buildParkedCard tells it to treat every submission as untrusted data.
-        dispatch: true,
-        priority: 2,
-        source: 'parked-feedback',
-      });
-      id = created.identifier;
-    } catch (e) {
-      // Safe to adopt the twin: the title carries the distinctive "#N", so a near-duplicate can only be this issue's card.
-      if (e && e.code === 'NEAR_DUPLICATE_OPEN' && e.twin && e.twin.identifier) id = e.twin.identifier;
-      else { console.error(`::warning::#${issue.number}: could not file card: ${e.message}`); continue; }
-    }
-    try {
-      await gh('POST', `/repos/${REPO}/issues/${issue.number}/labels`, { labels: [CARDED_LABEL] });
-      await gh('POST', `/repos/${REPO}/issues/${issue.number}/comments`, { body: `Work card filed: ${id}. A worker session will do this request and close the issue when it is live.` });
-      console.log(`  #${issue.number} -> ${id}`);
-    } catch (e) {
-      console.error(`::warning::#${issue.number}: card ${id} filed but labelling failed: ${e.message}`);
-    }
+    if (fresh.state !== 'open') { console.log(`  #${issue.number}: closed meanwhile`); continue; }
+    const res = await fileCardForIssue(fresh, { cardedLastDay });
+    if (res.startNow) cardedLastDay++;
+    if (res.status === 'failed') console.error(`::warning::#${issue.number}: could not file card: ${res.error}`);
+    else console.log(`  #${issue.number} -> ${res.identifier || res.status}`);
   }
 }
 

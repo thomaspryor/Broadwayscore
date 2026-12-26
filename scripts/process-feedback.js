@@ -22,7 +22,6 @@ const { CLAUDE_SONNET } = require('./lib/models');
 const { loadPendingDiagnoses, mergePendingDiagnoses } = require('./lib/pending-diagnoses.js');
 const { buildCategorizationPrompt, parseCategorizedResponse } = require('./lib/feedback-categorize.js');
 const { planContentRequestActions } = require('./lib/content-request-routing.js');
-const { isOutOfScope } = require('./lib/feedback-issue-body.js');
 const { countRecentEntries, capFeedbackDispatches } = require('./lib/feedback-run-report.js');
 const { buildEntry: buildLedgerEntry, mergeEntries: mergeLedgerEntries } = require('./lib/feedback-request-ledger.js');
 const { listShowIdsWithImages } = require('./lib/show-images.js');
@@ -213,7 +212,7 @@ async function categorizeFeedback(submissions) {
  * `kind` is the routing kind (e.g. 'missing-reviews'), known only after
  * content routing, so callers flush this after the routing loop.
  */
-async function sendThankYouEmail(email, name, category, showName, { kind, message, submittedAt = null, notListed = false } = {}) {
+async function sendThankYouEmail(email, name, category, showName, { kind, message, submittedAt = null } = {}) {
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey || !email) return false;
 
@@ -224,7 +223,7 @@ async function sendThankYouEmail(email, name, category, showName, { kind, messag
     'Content Request': 'content',
     'Other': 'acknowledged',
   };
-  const emailType = notListed ? 'not-listed' : typeMap[category] || 'acknowledged';
+  const emailType = typeMap[category] || 'acknowledged';
 
   try {
     const res = await sendReplyOrDraft({
@@ -426,12 +425,9 @@ async function main() {
       const sub = submissions[cat.submissionNumber - 1];
       if (!sub) continue;
 
-      // shouldSendThankYouNow (scripts/lib/feedback-thank-you-gate.js) decides
-      // this from classification alone, so the submitter is acknowledged
-      // regardless of whether the downstream add-requested-show.yml run later
-      // accepts or rejects a content request (BRO-129). Bug/Content Error
-      // reports that are NOT content-addition requests are the one exception:
-      // their reply comes after resolution, not now.
+      // Praise, ideas and other messages get a reply drafted now. Bug reports
+      // and content requests become issues, and get theirs when the issue
+      // closes (skipped here, or at the flush below once routed).
       if (!shouldSendThankYouNow(cat)) continue;
 
       if (sub.email) {
@@ -624,12 +620,13 @@ async function main() {
     let emailsSent = 0;
     for (const { cat, sub, emailCategory } of pendingReplies) {
       const routed = bugDiagnoses.find((d) => d.item === cat);
-      const action = routed && (routed.contentActions || []).find((a) => a.kind && a.kind !== 'unroutable');
+      // BRO-10023: this one becomes an issue, and closing the issue drafts the
+      // real reply. A "thanks, looking into it" now is a second email about it.
+      if (routed) continue;
       const sent = await sendThankYouEmail(sub.email, sub.name, emailCategory, sub.show, {
-        kind: action ? action.kind : null,
+        kind: null,
         message: sub.message,
         submittedAt: sub._date || sub.createdAt || null,
-        notListed: isOutOfScope(routed && routed.contentActions),
       });
       if (sent) emailsSent++;
     }

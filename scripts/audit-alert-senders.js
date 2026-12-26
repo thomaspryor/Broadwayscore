@@ -136,7 +136,6 @@ const DIGEST_OR_REVIEWED = new Set([
   'scripts/send-opening-digest.js',
   'scripts/reddit-engagement-digest.js',
   'scripts/fantasy-weekly-email.js',
-  'scripts/generate-remediation-plan.js',
   'scripts/lib/brand-mention-email.js',
   'scripts/autonomous-email.js',
   'scripts/lib/discord-notify.js',

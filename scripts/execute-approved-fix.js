@@ -31,14 +31,11 @@
  *   ISSUE_NUMBER       - GitHub issue number (reader feedback), or bro-N[-x] for
  *                        a session-authored plan (CLOUD.md; no owner email)
  *   ANTHROPIC_API_KEY  - For any scripts that need it
- *   RESEND_API_KEY     - For confirmation emails
- *   OWNER_EMAIL        - Tom's email
  */
 
 import fs from 'fs';
 import path from 'path';
 import { execSync, execFileSync } from 'child_process';
-import https from 'https';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 
@@ -46,7 +43,6 @@ const require = createRequire(import.meta.url);
 // Labels every ingest-review-from-url.js run this script starts (BRO-6588).
 process.env.INGEST_CALLER = process.env.INGEST_CALLER || 'execute-approved-fix';
 const { runScriptArgs } = require('./lib/run-script-args');
-const { sendReplyOrDraft, markReplyDrafted } = require('./lib/feedback-reply-drafts.js');
 const showsWriteGuard = require('./lib/shows-write-guard.js');
 const commercialWriteGuard = require('./lib/commercial-write-guard.js');
 const { planStatusAction, planRunOrigin, alreadyAppliedResult } = require('./lib/plan-status.js');
@@ -67,8 +63,6 @@ const { applyAddCommercialEntry } = require('./lib/commercial-entry-action.js');
 const { touchedRecordProblems } = require('./lib/commercial-record-checks.js');
 const { unretireId, loadRetiredIds } = require('./lib/retired-show-ids.js');
 const { executeReviewFieldEditIn } = require('./lib/review-field-edit.js');
-const { shouldEmailOwnerOnFix, readerFromDiagnosis, sendReaderFixOwnerEmail } = require('./lib/owner-fix-email.js');
-const { loadIssueDiagnosis } = require('./lib/feedback-submitter-store.js');
 const htmlHandoff = require('./lib/html-handoff.js');
 
 const __filename = fileURLToPath(import.meta.url);
@@ -232,35 +226,6 @@ function rollbackDataFiles(snapshot) {
       console.error(`  rollback could not restore ${target}: ${e.message}`);
     }
   }
-}
-
-async function sendEmail(to, from, subject, html) {
-  const resendKey = process.env.RESEND_API_KEY;
-  if (!resendKey) { console.log('No RESEND_API_KEY'); return; }
-  // Also accepts one full Resend payload (reply_to, text) as the only argument.
-  const payload = (to && typeof to === 'object' && !Array.isArray(to)) ? to : { from, to: [to], subject, html };
-  const data = JSON.stringify(payload);
-  return new Promise((resolve, reject) => {
-    const req = https.request('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${resendKey}`,
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(data),
-      },
-    }, (res) => {
-      let body = '';
-      res.on('data', c => body += c);
-      res.on('end', () => {
-        if (res.statusCode >= 200 && res.statusCode < 300) resolve(body);
-        else reject(new Error(`Email ${res.statusCode}: ${body.slice(0, 200)}`));
-      });
-    });
-    req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
-    req.on('error', reject);
-    req.write(data);
-    req.end();
-  });
 }
 
 // --- Action executors ---
@@ -811,115 +776,9 @@ async function main() {
   output('failed', String(failed.length));
   output('gather_show_ids', gatherableAddedShowIds(addedShows).join(','));
 
-  // Persisted plans are PII-redacted (submitter.email is null by construction,
-  // see generate-remediation-plan.js), so the reader's contact details and
-  // message come from the issue's DIAGNOSIS_JSON at execute time. Recovery
-  // MUST stay below the plan-file write above so none of it re-enters the
-  // committed JSON. Fetched at most once for steps 6 and 7.
-  let readerPromise = null;
-  const getReader = () => (readerPromise ||= fetchDiagnosisFromIssue(issueNumber).then((diagnosis) => {
-    if (!diagnosis) console.log(`No DIAGNOSIS_JSON recovered for #${issueNumber} (issue fetch failed, no token, or no block); reader details unknown`);
-    return readerFromDiagnosis(diagnosis);
-  }));
-
-  // 6. Tell Tom a reader's report was fixed, with who sent it and what they
-  // wrote (BRO-4452). Reader-feedback ids only: session-authored bro-* plans
-  // already report in chat + Linear.
-  const ownerEmail = process.env.OWNER_EMAIL;
-  if (shouldEmailOwnerOnFix({ issueNumber, ownerEmail, appliedCount: applied.length })) {
-    const reader = await getReader();
-    await sendReaderFixOwnerEmail({
-      issueNumber,
-      reader: { ...reader, show: reader.show || planData.submitter.show || null },
-      summary: planData.plan.summary,
-      changes: applied,
-      skipped: failed,
-      how: planData.isSystematic ? 'systematic' : 'approved',
-      partial: failed.length > 0,
-    });
-  }
-
-  // 7. Send thank-you to submitter. Systematic plans skip it: the parent spot
-  // fix already sent one for the same report.
-  if (planData.isSystematic) {
-    console.log('Systematic plan — skipping submitter thank-you (parent plan covers it)');
-    return;
-  }
-  if (!planData.submitter.email && applied.length > 0) {
-    const recovered = await getReader();
-    if (recovered.email) {
-      planData.submitter = {
-        ...planData.submitter,
-        name: recovered.name || 'Anonymous',
-        email: recovered.email,
-        show: recovered.show || planData.submitter.show,
-      };
-      console.log('Submitter recovered from issue DIAGNOSIS_JSON');
-    }
-  }
-  // A lease-held write is thrown away at push, so the reader's report is not fixed yet: no "fixed" reply draft.
-  if (leaseHeld.length > 0) console.log(`No reply draft: ${leaseHeld.length} write(s) held back by an opening-night lease`);
-  else if (planData.submitter.email && applied.length > 0) {
-    // BRO-7693: never email the reader directly. The owner gets a draft reply
-    // (with the reader's original message) and sends it by hand.
-    try {
-      const res = await sendReplyOrDraft({
-        kind: 'bug-fixed',
-        type: 'fixed',
-        reader: planData.submitter,
-        originalMessage: (await getReader()).message,
-        // BRO-9302: this step runs LLM-planned actions, so it gets no Gmail grant.
-        gmailDraft: null,
-        transport: async (payload) => {
-          if (!process.env.RESEND_API_KEY) throw new Error('RESEND_API_KEY missing, reply not sent');
-          return sendEmail(payload);
-        },
-      });
-      console.log(res.sent ? 'Draft reply emailed to owner' : `No reply draft (${res.reason})`);
-      if (res.sent && !(await markReplyDrafted(issueNumber, { token: process.env.GH_TOKEN || process.env.GITHUB_TOKEN }))) {
-        console.log('  WARN: could not label the issue reply-drafted');
-      }
-    } catch (err) { console.log(`  Reply draft failed: ${err.message}`); }
-  }
-}
-
-// Read the GitHub issue's embedded DIAGNOSIS_JSON, with the reader's name,
-// email and message filled from the private store
-// (data/feedback-submitters.json). The persisted plan file is PII-redacted,
-// so this is the only source of them at execute time. "504-systematic" style ids resolve to
-// their parent issue via parseInt. Returns null when unavailable.
-async function fetchDiagnosisFromIssue(issueNumber) {
-  const ghIssue = parseInt(issueNumber);
-  const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
-  if (isNaN(ghIssue) || !token) return null;
-
-  const repo = process.env.GITHUB_REPO || 'thomaspryor/Broadwayscore';
-  const body = await new Promise((resolve) => {
-    const req = https.request(`https://api.github.com/repos/${repo}/issues/${ghIssue}`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `token ${token}`,
-        'User-Agent': 'BroadwayScorecard-Executor',
-        'Accept': 'application/vnd.github.v3+json',
-      },
-    }, (res) => {
-      let data = '';
-      res.on('data', c => data += c);
-      res.on('end', () => resolve(res.statusCode === 200 ? data : null));
-    });
-    req.setTimeout(60000, () => req.destroy(new Error('request timed out after 60s idle')));
-    req.on('error', () => resolve(null));
-    req.end();
-  });
-  if (!body) return null;
-
-  try {
-    // New issues carry only a submissionId; the reader's details come from
-    // the private store (BRO-4453). Old issues still carry them inline.
-    return loadIssueDiagnosis(JSON.parse(body).body || '');
-  } catch {
-    return null;
-  }
+  // No email from here (BRO-10023). The workflow closes the reader's issue, and
+  // scripts/draft-fixed-replies.js then sends the owner that report's one
+  // outcome email, with the reply to the reader waiting in his Gmail Drafts.
 }
 
 main().catch(err => {

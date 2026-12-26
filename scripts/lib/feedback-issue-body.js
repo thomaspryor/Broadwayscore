@@ -89,18 +89,8 @@ function buildNeedsReviewBody({ item, submission, contentActions = [], dispatcha
             : `- \`${a.kind}\` — unroutable: ${prose(scrubPublicText(a.reason || 'no reason given', reader))}`
         )]
       : []),
-    ...(isOutOfScope(contentActions) ? ['', OUT_OF_SCOPE_MARKER] : []),
   ].join('\n'));
 }
-
-// BRO-10016: true when every planned action is an ask for something the site
-// does not list. card-parked-feedback.js closes such an issue, no worker card.
-function isOutOfScope(contentActions) {
-  const a = Array.isArray(contentActions) ? contentActions : [];
-  return a.length > 0 && a.every((x) => x && x.outOfScope && !x.workflow);
-}
-
-const OUT_OF_SCOPE_MARKER = '<!-- feedback-out-of-scope -->';
 
 // BRO-7919: true when every planned action says the asked-for show is already
 // live in the catalog: nothing left to do but reply. The planner
@@ -126,7 +116,5 @@ module.exports = {
   buildBugDiagnosisBody,
   buildNeedsReviewBody,
   isAlreadyInCatalog,
-  isOutOfScope,
-  OUT_OF_SCOPE_MARKER,
   buildDuplicateComment,
 };

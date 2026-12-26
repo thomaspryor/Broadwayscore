@@ -77,9 +77,17 @@ function buildReplyText(type, name, show, opts = {}) {
       subject = show ? `Re: ${show}` : 'Re: your request';
       body = `${hi}\n\nThanks for writing in${about}. Requests like this are how I find gaps in the site, and I'll take a look at adding it.`;
       break;
-    case 'not-listed':
+    case 'request-done':
       subject = show ? `Re: ${show}` : 'Re: your request';
-      body = `${hi}\n\nThanks for writing in${about}. The site doesn't list UK tours at the moment (only North American ones), so I haven't added it.`;
+      body = `${hi}\n\nThanks for writing in${about}. What you asked for is on the site now.${link}\n\nIf anything still looks off, just reply and I'll take a look.`;
+      break;
+    case 'already-there':
+      subject = show ? `Re: ${show}` : 'Re: your request';
+      body = `${hi}\n\nThanks for writing in${about}. I checked, and it's on the site already.${link}\n\nIf you were after something else, just reply and I'll take a look.`;
+      break;
+    case 'checked':
+      subject = show ? `Re: ${show}` : 'Re: your feedback';
+      body = `${hi}\n\nThanks so much for writing in${about}. I looked into it and I'm leaving things as they are for now. If you think I've missed something, just reply and I'll look again.`;
       break;
     case 'feature':
       subject = firstName(name) ? `Thanks ${firstName(name)}!` : 'Thanks for the idea!';

@@ -52,7 +52,7 @@ jobs:
           echo "number=$NUM" >> $GITHUB_OUTPUT
           BODY=$(gh api repos/${{ github.repository }}/issues/$NUM --jq '.body')
           # needs-review issues carry no DIAGNOSIS_JSON: they skip auto-fix and
-          # go straight to the owner proposal (BRO-7847).
+          # go straight to the plan step, then a worker card.
           if printf '%s' "$BODY" | grep -q 'DIAGNOSIS_JSON'; then
             echo "kind=diagnosed" >> $GITHUB_OUTPUT
           else
@@ -96,8 +96,6 @@ jobs:
           ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           # Owner "reader fix" email: who reported it + what they wrote (BRO-4452)
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
         run: node scripts/auto-fix-feedback-bug.js
 
       - name: Commit and push
@@ -168,7 +166,7 @@ jobs:
               await github.rest.issues.createComment({
                 owner: context.repo.owner, repo: context.repo.repo,
                 issue_number: issueNumber,
-                body: '## Fix Applied\n\nThe data fix has been applied and will be live shortly.'
+                body: readCommentFile() || '## Fix Applied\n\nThe data fix has been applied and will be live shortly.'
               });
               await github.rest.issues.addLabels({
                 owner: context.repo.owner, repo: context.repo.repo,
@@ -223,7 +221,7 @@ jobs:
               await github.rest.issues.createComment({
                 owner: context.repo.owner, repo: context.repo.repo,
                 issue_number: issueNumber,
-                body: '## Error\n\nAuto-fix encountered an error. A maintainer will review.'
+                body: '## Error\n\nAuto-fix encountered an error. A worker session picks this up next.'
               });
               await github.rest.issues.addLabels({
                 owner: context.repo.owner, repo: context.repo.repo,
@@ -260,30 +258,8 @@ jobs:
           FIX_ACTION: ${{ steps.fix.outputs.action }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          APPROVAL_HMAC_SECRET: ${{ secrets.APPROVAL_HMAC_SECRET }}
-          # BRO-7847: proposal email kill switch (repo variable) and the private reader store
-          FEEDBACK_PROPOSAL_DISABLED: ${{ vars.FEEDBACK_PROPOSAL_DISABLED }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # read by draft-fixed-replies.js, which the planner now requires
         run: node scripts/generate-remediation-plan.js
-
-      # BRO-7600: every needs-manual-review outcome (plan refused, plan created,
-      # skipped, error) gets ONE dispatchable Linear card, deduped by GitHub
-      # issue number. Before this, the only signal was an approve/reject email
-      # and a health-digest warn row, and the old in-plan escalation filed
-      # --park without a LINEAR_API_KEY, so no card was ever filed from CI.
-      - name: File dispatchable card
-        if: always() && steps.fix.outputs.action != 'fixed' && steps.fix.outputs.action != 'not-a-bug' && steps.issue.outputs.kind != 'needs-review'
-        continue-on-error: true
-        env:
-          ISSUE_BODY: ${{ steps.issue.outputs.body }}
-          ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
-          PLAN_CREATED: ${{ steps.plan.outputs.plan_created }}
-          PLAN_REFUSED: ${{ steps.plan.outputs.plan_refused }}
-          PLAN_REASON: ${{ steps.plan.outputs.plan_refusal_reason }}
-          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
-        run: node scripts/file-feedback-card.js
 
       - name: Commit pending fix plan
         if: always() && contains(format('{0}{1}', steps.plan.outputs.plan_created, steps.plan.outputs.proposal_sent), 'true')
@@ -319,29 +295,25 @@ jobs:
             bash scripts/lib/push-with-retry.sh
           fi
 
-      # BRO-7693: nothing goes to the reader. This emails a draft reply to the
-      # owner, who sends it by hand. FEEDBACK_AUTO_REPLY_KINDS stays empty.
-      - name: Email draft reply to owner
-        if: always() && (steps.fix.outputs.action == 'fixed' || steps.fix.outputs.action == 'not-a-bug')
+      # BRO-7600, BRO-10023: every outcome that leaves the issue open (plan
+      # refused, plan created, skipped, error, "not a bug", content request)
+      # gets ONE worker card, deduped by issue number, and a worker is started.
+      # After the plan is pushed, so the worker can read it.
+      # Nobody is emailed until the issue closes (draft-fixed-replies.js).
+      - name: File dispatchable card
+        if: always() && steps.issue.outputs.number && steps.fix.outputs.action != 'fixed' && steps.plan.outputs.already_fixed != 'true'
+        continue-on-error: true
         env:
-          ISSUE_BODY: ${{ steps.issue.outputs.body }}
           ISSUE_NUMBER: ${{ steps.issue.outputs.number }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLAN_CREATED: ${{ steps.plan.outputs.plan_created }}
+          PLAN_REFUSED: ${{ steps.plan.outputs.plan_refused }}
+          PLAN_REASON: ${{ steps.plan.outputs.plan_refusal_reason }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
           FIX_ACTION: ${{ steps.fix.outputs.action }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
-          # BRO-9302: the reader reply also goes in the owner's Gmail Drafts, in the reader's Formspree thread (drafts only, never sends).
-          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
-          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
-          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
-        run: |
-          if [ "$FIX_ACTION" = "fixed" ]; then
-            node scripts/send-feedback-reply.js --type=fixed
-          else
-            node scripts/send-feedback-reply.js --type=acknowledged
-          fi
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BOARD_WORKER_WAKE_ENABLED: 'true' # start a worker on it now (BRO-10023)
+        run: node scripts/file-feedback-card.js
 
-      # BRO-7521: persist this job's LLM usage rows (data/audit/gemini-usage-ledger.jsonl)
       - name: Commit LLM usage ledger
         if: always()
         continue-on-error: true
@@ -349,8 +321,8 @@ jobs:
         with:
           workflow-name: auto-fix-feedback-bug
 
-      # BRO-7847: the owner proposal said this is already fixed. Close the
-      # issue with a comment so it stops sitting open with no reply.
+      # BRO-7847: the planner found this is already fixed. Close the issue with
+      # a comment; the close triggers the owner email.
       - name: Close already-fixed issue
         if: always() && steps.plan.outputs.already_fixed == 'true'
         continue-on-error: true
