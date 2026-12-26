@@ -212,6 +212,7 @@ async function cmdClaim(args) {
       description: newAnyway ? `${plan.description || ''}\n\nFiled with --new-anyway: ${newAnyway}`.trim() : plan.description,
       dispatch: true,
       source: 'session',
+      claimed: true,
       priority,
       projectId,
       newAnyway: newAnyway || undefined,

@@ -44,3 +44,19 @@ test('BRO-10028: a card handed to a worker with no runnable check is refused; a 
   assert.equal(refusesMissingVerify({ missing: null, mode: 'dispatch', enforce: true }), false);
   assert.equal(refusesMissingVerify({ missing, mode: 'dispatch', enforce: false }), false);
 });
+
+test('BRO-10028: createLinearIssue refuses a vague worker card before writing, and lets a session claim its own', async () => {
+  const linear = require('../lib/linear-client.js');
+  const { createLinearIssue } = require('../lib/linear-issue-create.js');
+  const orig = linear.getTeam;
+  linear.getTeam = async () => ({ id: 't', states: [{ id: 's', name: 'Todo', type: 'unstarted' }], labels: { nodes: [] } });
+  const sent = [];
+  const client = { createIssue: async (input) => { sent.push(input); return { identifier: 'BRO-0', id: 'i' }; } };
+  const card = { title: 'zz vague card for the filing gate test', description: VAGUE, dispatch: true, source: 'session', client };
+  try {
+    await assert.rejects(createLinearIssue(card), (e) => e.missingVerify === true && /CREATES:/.test(e.message));
+    assert.equal(sent.length, 0);
+    await createLinearIssue({ ...card, claimed: true });
+    assert.equal(sent.length, 1);
+  } finally { linear.getTeam = orig; }
+});
