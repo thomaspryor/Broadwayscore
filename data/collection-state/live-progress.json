@@ -1,32 +1,31 @@
 {
-  "updatedAt": "2026-12-26T18:32:04.402Z",
-  "processed": 88,
-  "failed": 12,
-  "successRate": "88.0%",
+  "updatedAt": "2026-12-26T19:02:24.173Z",
+  "processed": 74,
+  "failed": 16,
+  "successRate": "82.2%",
   "tierBreakdown": {
-    "playwright": 63,
-    "amp": 0,
-    "browserbase": 4,
+    "playwright": 46,
+    "amp": 1,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 7,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 2,
-    "archiveToday": 2,
-    "archive": 7
+    "brightdata": 7,
+    "archiveToday": 8,
+    "archive": 15
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
-      "t": "2026-12-26T18:27:37.394Z",
+      "t": "2026-12-26T18:49:32.375Z",
       "event": "bb-session",
-      "session": "2b0b2684",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+      "session": "46011028",
+      "url": "https://www.nytimes.com/theater/henry-v-review-public-theater-mobile-unit"
     },
     {
-      "t": "2026-12-26T18:31:50.531Z",
-      "event": "bb-session",
-      "session": "621de5d5",
-      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+      "t": "2026-12-26T18:49:32.484Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
