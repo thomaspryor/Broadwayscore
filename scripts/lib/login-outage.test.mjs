@@ -11,6 +11,10 @@ import path from 'node:path';
 const require = createRequire(import.meta.url);
 const lo = require('./login-outage.js');
 const ledger = require('./dispatch-ledger.js');
+// The disk budget is not under test, and a low-disk Mac must not skip these tests.
+// bsc-runner takes this function when it loads, so swap it first.
+assert.equal(require.cache[require.resolve('./bsc-runner.js')], undefined);
+require('./mac-storage-budget.js').acquireStorage = () => () => {};
 const { computeJobLaneOutcomeRate } = require('./dispatch-health.js');
 const core = require('./dispatch-watchdog-core.js');
 const { planContinuations } = require('./job-continuation.js');
@@ -95,7 +99,6 @@ async function withRunner(t, opts, fn) {
       prompt: 'x', killSwitchEnv: 'NO_SUCH_SWITCH', memoryPressureFn: () => null, jobToWaitForFn: () => null,
       isolate: false, cwd: dir, taskId: `test:login-${process.pid}-${t.name.length}`, ...opts,
     });
-    if (res.stage === 'disk-pressure') { t.skip(`Mac storage budget refused the fixture: ${res.detail}`); return; }
     fn(res, rows, fs.existsSync(path.join(dir, 'spawned')));
   } finally {
     ledger.appendEntry = saved; console.error = savedErr;
