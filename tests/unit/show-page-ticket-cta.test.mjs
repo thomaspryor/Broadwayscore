@@ -51,9 +51,9 @@ for (const splitVariant of [false, true]) {
     assert.match(links[0].textContent, /Get Tickets from \$89/);
     assert.equal(links[0].target, '_blank');
     assert.match(links[0].rel, /sponsored/);
-    const url = new URL(links[0].href);
-    assert.equal(url.searchParams.get('u'), todayTix.url);
-    assert.equal(url.searchParams.get('subId2'), 'flag:ticket-single-button,platform:fallback,buttons:single');
+    // Plain URL in the HTML; the tracking URL goes on at the click (BRO-9845).
+    assert.equal(links[0].getAttribute('href'), todayTix.url);
+    assert.equal(links[0].dataset.affiliatePlatform, 'TodayTix');
   });
 }
 

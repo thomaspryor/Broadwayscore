@@ -10,6 +10,7 @@ import { gaInitScript } from '@/lib/analytics/ga-init-script';
 import GaLibraryOnInteraction from './GaLibraryOnInteraction';
 import { applyAnalyticsUser, flushUgcOutbox, reportStaleDeployReload } from '@/lib/ugc-analytics';
 import { installStaleDeployReload } from '@/lib/stale-deploy-reload';
+import { installAffiliateArming } from '@/lib/affiliate-arm';
 import { isRobotSignals } from '@/lib/ads';
 import { sampledForReplay } from '@/lib/analytics/replay-sample';
 import { isTruncatedChunkError } from '@/lib/analytics/truncated-chunk-error';
@@ -32,6 +33,8 @@ const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN;
 const POSTHOG_KEY = 'phc_xVenlxA1HzyJz0Yjlj3UkF9JVLCPe86Td6vQEK41SF7';
 
+// At load, not in an effect: a tap before hydration should still count (BRO-9845).
+if (typeof document !== 'undefined') installAffiliateArming(document);
 
 export default function AnalyticsWrapper() {
   // Shared Plans privacy (BRO-4481): /plans/<token> is a private link. Every

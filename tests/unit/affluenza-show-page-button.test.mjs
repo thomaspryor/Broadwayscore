@@ -229,7 +229,11 @@ test('Off-West End tickets keep the London destination, GBP price and affiliate 
   assert.match(link.textContent, /Get Tickets from £25/);
   assert.equal(link.target, '_blank');
   assert.match(link.rel, /sponsored/);
+  assert.equal(link.getAttribute('href'), show.ticketLinks[0].url);
+  require('../../src/lib/affiliate-arm.ts').installAffiliateArming(document);
+  await act(async () => link.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true })));
   const url = new URL(link.href);
   assert.equal(url.protocol, 'https:');
   assert.equal(url.searchParams.get('u'), show.ticketLinks[0].url);
+  assert.equal(url.searchParams.get('subId2'), 'flag:ticket-single-button,platform:fallback,buttons:single');
 });

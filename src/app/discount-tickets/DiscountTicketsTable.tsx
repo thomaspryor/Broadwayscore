@@ -4,7 +4,7 @@ import { Fragment, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ScoreBadge } from '@/components/show-cards';
 import { ensureHttps } from '@/lib/url-utils';
-import { buildAffiliateUrl, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
+import { affiliateLink, affiliateRel, trackTicketClick } from '@/lib/affiliate-utils';
 import { formatTicketPrice } from '@/lib/formatting';
 
 type SortDirection = 'asc' | 'desc';
@@ -87,12 +87,13 @@ function PriceCell({ price, url, platform, color, bgColor, market, showId, showN
   );
 
   if (url) {
-    const { url: href, isAffiliate } = buildAffiliateUrl(ensureHttps(url)!, platform || '', 'discount-tickets');
+    const { url: href, isAffiliate, marker } = affiliateLink(ensureHttps(url)!, platform || '', 'discount-tickets');
     return (
       <a
         href={href}
         target="_blank"
         rel={affiliateRel(isAffiliate)}
+        data-affiliate-platform={marker}
         className="hover:brightness-125 transition-all"
         onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId, showName, platform: platform || '', pageType: 'discount-tickets', showStatus, isAffiliate }); }}
       >
@@ -143,12 +144,13 @@ function DetailPanel({ row, market }: { row: DiscountShowRow; market: TicketMark
                 <p className="text-gray-400 text-xs leading-relaxed">{row.lottery.instructions}</p>
               )}
               {row.lottery.url && (() => {
-                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(row.lottery.url)!, row.lottery.platform || '', 'lottery');
+                const { url, isAffiliate, marker } = affiliateLink(ensureHttps(row.lottery.url)!, row.lottery.platform || '', 'lottery');
                 return (
                   <a
                     href={url}
                     target="_blank"
                     rel={affiliateRel(isAffiliate)}
+                    data-affiliate-platform={marker}
                     className="inline-flex items-center gap-1.5 text-purple-400 hover:text-purple-300 font-medium text-xs mt-2 transition-colors"
                     onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: row.id, showName: row.title, platform: row.lottery!.platform || '', pageType: 'lottery', isAffiliate }); }}
                   >
@@ -179,12 +181,13 @@ function DetailPanel({ row, market }: { row: DiscountShowRow; market: TicketMark
                 <p className="text-gray-400 text-xs leading-relaxed">{row.rush.instructions}</p>
               )}
               {row.rush.url && (() => {
-                const { url, isAffiliate } = buildAffiliateUrl(ensureHttps(row.rush.url)!, row.rush.platform || '', 'rush');
+                const { url, isAffiliate, marker } = affiliateLink(ensureHttps(row.rush.url)!, row.rush.platform || '', 'rush');
                 return (
                   <a
                     href={url}
                     target="_blank"
                     rel={affiliateRel(isAffiliate)}
+                    data-affiliate-platform={marker}
                     className="inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-medium text-xs mt-2 transition-colors"
                     onClick={(e) => { e.stopPropagation(); trackTicketClick({ showId: row.id, showName: row.title, platform: row.rush!.platform || '', pageType: 'rush', isAffiliate }); }}
                   >
