@@ -34,6 +34,35 @@ const TicketLink = require('../../src/components/TicketLink.tsx').default;
 const { validateImpactLink, extractImpactLinks, extractAffiliateAnchors } = require('../../scripts/lib/affiliate-link-contract.js');
 const { checkPage } = require('../../scripts/verify-affiliate-links.js');
 
+// Render the actual server page with a small catalog. Keep private data out of
+// the unit suite while exercising the same markup used by the real guide.
+const GUIDE_SHOWS = [
+  { id: 'todaytix', title: 'A "quoted" title & more', platform: 'TodayTix', url: 'https://www.todaytix.com/nyc/shows/123' },
+  { id: 'telecharge', title: 'Telecharge show', platform: 'Telecharge', url: 'https://rush.telecharge.com/' },
+  { id: 'luckyseat', title: 'Lucky Seat show', platform: 'LuckySeat', url: 'https://www.luckyseat.com/shows/test' },
+  { id: 'no-url', title: 'No online entry', platform: 'Box Office' },
+].map(s => ({ ...s, slug: s.id, venue: 'Test Theatre', status: 'open' }));
+function renderGuide() {
+  const Module = require('node:module');
+  const originalLoad = Module._load;
+  let Guide;
+  try {
+    Module._load = function (id, ...args) {
+      if (id === '@/lib/data-core') return { getBroadwayShows: () => GUIDE_SHOWS };
+      if (id === '@/lib/data-lottery') return {
+        getLotteryRush: (showId) => ({ lottery: { ...GUIDE_SHOWS.find(s => s.id === showId), price: 30, time: 'Daily' } }),
+        getLotteryShowCount: () => GUIDE_SHOWS.length,
+        getRushShowCount: () => 0,
+      };
+      return originalLoad.call(this, id, ...args);
+    };
+    Guide = require('../../src/app/guides/cheap-broadway-tickets/page.tsx').default;
+  } finally {
+    Module._load = originalLoad;
+  }
+  return renderToStaticMarkup(React.createElement(Guide));
+}
+
 const DEST = 'https://www.todaytix.com/nyc/shows/384-hamilton?a=1&b=2';
 const el = (props = {}) => React.createElement(TicketLink, { showName: 'Hamilton', showId: 'h', url: DEST, platform: 'TodayTix', pageType: 'show', ...props }, 'Tickets');
 
@@ -64,7 +93,7 @@ test('dragging selected link text still tracks', async () => {
   await unmount();
 });
 
-// Only TicketLink sends data-affiliate-page, which only utm platforms use.
+// Other lottery/rush surfaces still omit data-affiliate-page, which utm platforms need.
 test('every enabled platform is one the click listener fully supports', () => {
   const { platforms } = require('../../src/config/affiliate-platforms.json');
   for (const [name, p] of Object.entries(platforms)) if (p.enabled) assert.notEqual(p.type, 'utm', `${name}: add data-affiliate-page to the lottery, rush and discount links first`);
@@ -115,6 +144,74 @@ test('a tracked click also fires ticket_click, with the same visitor id', async 
   assert.equal(beacons[0].properties.is_affiliate, true);
   assert.equal(beacons[0].properties.distinct_id, validateImpactLink(a.href, 'TodayTix').parsed.subId1);
   await unmount();
+});
+
+for (const [name, gestures] of Object.entries({
+  'left click': [['pointerdown', 'MouseEvent', {}], ['click', 'MouseEvent', {}]],
+  'keyboard activation': [['keydown', 'KeyboardEvent', { key: 'Enter' }], ['click', 'MouseEvent', {}]],
+  'middle click': [['pointerdown', 'MouseEvent', { button: 1 }], ['auxclick', 'MouseEvent', { button: 1 }]],
+  'assistive click': [['click', 'MouseEvent', {}]],
+})) {
+  test(`server guide ${name} tracks each seller once and only wraps affiliates`, () => {
+    const host = document.getElementById('root');
+    const html = renderGuide();
+    host.innerHTML = html;
+    assert.deepEqual(extractImpactLinks(html), []);
+    installAffiliateArming(document); // repeated installation must not double count
+    window.posthog = { get_distinct_id: () => 'guide-visitor', capture() {} };
+    const anchors = [...host.querySelectorAll('#shows a')].filter(a => a.textContent === 'Enter lottery →');
+    assert.equal(anchors.length, 3, 'no link for a lottery without a URL');
+    try {
+      for (const [i, a] of anchors.entries()) {
+        const show = GUIDE_SHOWS[i];
+        const isAffiliate = show.platform === 'TodayTix';
+        assert.equal(a.getAttribute('href'), show.url);
+        assert.equal(a.dataset.affiliatePlatform, isAffiliate ? show.platform : undefined);
+        assert.equal(a.rel, isAffiliate ? 'sponsored nofollow noopener noreferrer' : 'noopener noreferrer');
+        beacons.length = 0;
+        a.addEventListener('click', e => e.preventDefault());
+        a.addEventListener('auxclick', e => e.preventDefault());
+        for (const [type, ctor, init] of gestures) {
+          a.dispatchEvent(new dom.window[ctor](type, { bubbles: true, cancelable: true, ...init }));
+          assert.equal(beacons.length, ['click', 'auxclick'].includes(type) ? 1 : 0);
+        }
+        const { event, properties } = beacons[0];
+        assert.equal(event, 'ticket_click');
+        assert.equal(properties.show_id, show.id);
+        assert.equal(properties.show_name, show.title);
+        assert.equal(properties.show_status, show.status);
+        assert.equal(properties.platform, show.platform);
+        assert.equal(properties.page_type, 'guide');
+        assert.equal(properties.placement, 'lottery');
+        assert.equal(properties.is_affiliate, isAffiliate);
+        assert.equal(properties.distinct_id, 'guide-visitor');
+        if (isAffiliate) {
+          const result = validateImpactLink(a.href, show.platform);
+          assert.deepEqual(result.problems, []);
+          assert.equal(result.parsed.destination, show.url);
+          assert.equal(result.parsed.subId1, properties.distinct_id);
+        } else assert.equal(a.getAttribute('href'), show.url);
+      }
+    } finally { host.innerHTML = ''; }
+  });
+}
+
+test('server guide arming and context menus do not send click events', () => {
+  const host = document.getElementById('root');
+  host.innerHTML = renderGuide();
+  const a = [...host.querySelectorAll('#shows a')].find(a => a.textContent === 'Enter lottery →');
+  beacons.length = 0;
+  try {
+    for (const type of ['mouseover', 'focusin', 'touchstart', 'contextmenu', 'dragstart', 'auxclick']) {
+      a.dispatchEvent(new dom.window.MouseEvent(type, { bubbles: true, button: 2 }));
+    }
+    assert.equal(beacons.length, 0);
+    assert.deepEqual(validateImpactLink(a.href, 'TodayTix').problems, []);
+    a.dataset.ticketClick = '{invalid';
+    a.addEventListener('click', e => e.preventDefault());
+    a.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
+    assert.equal(beacons.length, 0, 'malformed optional telemetry does not affect navigation');
+  } finally { host.innerHTML = ''; }
 });
 
 test('pressing twice, or after the seller changes, tracks the right page once', async () => {
@@ -181,24 +278,23 @@ test('only affiliate-arm and the click-time browse card build tracking URLs', ()
 // A link rendered through affiliateLink() but without its marker looks fine and
 // earns nothing.
 test('every affiliateLink() anchor carries its marker, and the listener is installed site-wide', () => {
-  for (const f of ['src/components/TicketLink.tsx', 'src/components/LotteryRushCard.tsx', 'src/components/SortableLotteryRushTables.tsx', 'src/app/discount-tickets/DiscountTicketsTable.tsx']) {
+  for (const f of ['src/components/TicketLink.tsx', 'src/components/LotteryRushCard.tsx', 'src/components/SortableLotteryRushTables.tsx', 'src/app/discount-tickets/DiscountTicketsTable.tsx', 'src/app/guides/cheap-broadway-tickets/page.tsx']) {
     const src = readFileSync(`${root}/${f}`, 'utf8');
     const rels = src.match(/rel=\{(affiliateRel\(|link\.rel)/g).length;
     assert.equal(src.match(/data-affiliate-platform=\{/g).length, rels, f);
   }
   const callers = execFileSync('git', ['grep', '--untracked', '-lE', 'affiliateLink\\(', '--', 'src/**/*.tsx', 'src/**/*.jsx'], { cwd: root, encoding: 'utf8' }).trim().split('\n');
-  assert.equal(callers.length, 4, `new affiliateLink() user: add it to the list above (${callers})`);
+  assert.equal(callers.length, 5, `new affiliateLink() user: add it to the list above (${callers})`);
   assert.match(readFileSync(`${root}/src/components/AnalyticsWrapper.tsx`, 'utf8'), /^if \(typeof document !== 'undefined'\) installAffiliateArming\(document\);/m);
   assert.match(readFileSync(`${root}/src/app/layout.tsx`, 'utf8'), /<AnalyticsWrapper \/>/);
 });
 
 // The other half: a ticket, lottery or rush link rendered as a bare <a> skips
 // tracking and the ticket_click count (found on the cheap-tickets guide).
-const GUIDE_EXCEPTION = 'src/app/guides/cheap-broadway-tickets/page.tsx'; // BRO-9949
 test('no ticket, lottery or rush URL is rendered on a bare <a>', () => {
   const RE = /href=\{[^}]*(lottery|rush|ticket|todaytix|standing|student|special|link)[a-z?!.]*url/i;
   const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'src/**/*.tsx', 'src/**/*.jsx'], { cwd: root, encoding: 'utf8' }).trim().split('\n').filter((f) => existsSync(`${root}/${f}`));
   assert.ok(files.length > 100);
   const bare = files.filter((f) => RE.test(readFileSync(`${root}/${f}`, 'utf8')));
-  assert.deepEqual(bare, [GUIDE_EXCEPTION]);
+  assert.deepEqual(bare, []);
 });
