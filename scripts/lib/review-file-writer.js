@@ -1386,6 +1386,13 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
   // Use the refined outletId (not input.outlet) so URL-based disambiguation is respected —
   // e.g. after refinement, outletId='timeout-london' not 'timeout' for timeout.com/london URLs.
   let existing = findExistingReviewFile(showDir, outletId, criticName !== 'Unknown' ? criticName : null, input.url);
+  // BRO-9034: a flagged file under the long byline is found only by its own filename, so the
+  // stripped name must not mint a clean twin beside it.
+  const rawName = sanitizeCriticName(input.criticName) || 'Unknown';
+  if (!existing && rawName !== criticName && !fs.existsSync(filepath)) {
+    const rawPath = path.join(showDir, generateReviewFilename(outletId, rawName));
+    if (fs.existsSync(rawPath)) { filename = path.basename(rawPath); filepath = rawPath; }
+  }
 
   // --- BRO-6747: junk body parked under the WRONG outlet slot ---
   // An explicit-url ingest of a clean article whose url is already held by a

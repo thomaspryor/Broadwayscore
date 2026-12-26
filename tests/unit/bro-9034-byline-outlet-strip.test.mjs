@@ -133,3 +133,16 @@ test('the url-wipe hold finds a long-byline file behind its bare published row',
   const { skipped } = findUrlWipeHolds({ previousRows: [row], newRows: [], reviewTextsDir: root });
   assert.equal(skipped.get('no-source-file'), undefined);
 });
+
+test('a re-scrape of a flagged long-byline file lands on it, not on a clean twin', () => {
+  const { createOrMergeReviewFile } = require('../../scripts/lib/review-file-writer.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bro9034-flagged-'));
+  const dir = path.join(root, 's1');
+  fs.mkdirSync(dir);
+  const name = 'Kaitlyn McGrath The Canadian Press';
+  const url = 'https://www.thestar.com/entertainment/x/article_1.html';
+  fs.writeFileSync(path.join(dir, 'toronto-star--kaitlyn-mcgrath-the-canadian-press.json'),
+    JSON.stringify({ showId: 's1', outletId: 'toronto-star', outlet: 'Toronto Star', criticName: name, url, wrongProduction: true }));
+  createOrMergeReviewFile('s1', { outletId: 'toronto-star', outlet: 'Toronto Star', criticName: name, url, fields: {} }, { reviewTextsDir: root });
+  assert.deepEqual(fs.readdirSync(dir), ['toronto-star--kaitlyn-mcgrath-the-canadian-press.json']);
+});
