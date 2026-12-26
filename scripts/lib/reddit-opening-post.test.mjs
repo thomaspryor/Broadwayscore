@@ -594,11 +594,13 @@ test('legacy reminded draft (no stamps) still gets its update after the first re
   assert.deepEqual(mail.dueEmails({ drafts: { x: d } }, Date.parse('2026-10-22T06:30:00Z')).map(e => e.kind), ['update']);
 });
 
-test('updates are held back when posted detection was skipped that run (BRO-5879 review)', () => {
+test('repeat emails are held back when posted detection was skipped', () => {
   const d = { showId: 'x', status: 'ready', title: 't', body: 'b', subreddit: 'Broadway', submitUrl: 'https://a', showTitle: 'X', score: 75, reviewCount: 18, createdAt: '2026-10-20T06:00:00Z', emailedAt: '2026-10-20T06:01:00Z', emailedScore: 70, emailedReviewCount: 12 };
   const now = Date.parse('2026-10-21T10:00:00Z');
   assert.deepEqual(mail.dueEmails({ _meta: { postedDetection: 'ok' }, drafts: { x: d } }, now).map(e => e.kind), ['update']);
-  assert.deepEqual(mail.dueEmails({ _meta: { postedDetection: 'skipped' }, drafts: { x: d } }, now).map(e => e.kind), ['reminder'], 'no update, the plain reminder still goes');
+  assert.deepEqual(mail.dueEmails({ _meta: { postedDetection: 'skipped' }, drafts: { x: d } }, now).map(e => e.kind), []);
+  const fresh = { ...d, emailedAt: undefined };
+  assert.deepEqual(mail.dueEmails({ _meta: { postedDetection: 'skipped' }, drafts: { x: fresh } }, now).map(e => e.kind), ['new']);
 });
 
 test('stampsFor: update counts as the nudge, resend stamps both, reminder keeps emailedAt', () => {
