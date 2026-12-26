@@ -11,4 +11,22 @@ function hasSkipCiMarker(message) {
   return SKIP_MARKER.test(String(message || ''));
 }
 
-module.exports = { SKIP_MARKER, hasSkipCiMarker };
+// Replacing with a space also prevents fragments on either side joining into a new marker.
+function neutralizeSkipCiMarkers(message) {
+  let result = String(message || '');
+  while (hasSkipCiMarker(result)) result = result.replace(SKIP_MARKER, ' ');
+  return result;
+}
+
+/**
+ * A commit made by someone else (Codex committing by itself) can still be the
+ * tip with a marker in it. Put a clean empty commit on top rather than rewrite
+ * it, which may already be pushed. `git` is (argv) => stdout. -> true if added.
+ */
+function ensureTipStartsCi(git, identity = []) {
+  if (!hasSkipCiMarker(git(['log', '-1', '--format=%B']))) return false;
+  git([...identity, 'commit', '--allow-empty', '-q', '-m', 'chore(land): trigger land.yml']);
+  return true;
+}
+
+module.exports = { SKIP_MARKER, hasSkipCiMarker, neutralizeSkipCiMarkers, ensureTipStartsCi };

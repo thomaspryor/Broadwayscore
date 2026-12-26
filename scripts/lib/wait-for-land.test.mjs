@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -760,4 +760,53 @@ test('BRO-8687: pickPushRun tolerates bad timestamps and falls back to newest wh
   assert.equal(pickPushRun(runs, 'zzz').id, 9);
   assert.equal(pickPushRun(runs, 'a').id, 5);
   assert.equal(pickPushRun([], 'a'), null);
+});
+
+test('BRO-8237: diagnose a skipped push only when no run for the current tip is identified', () => {
+  const { skipCiNoRun } = require('./wait-for-land.js');
+  const why = 'no land run identified for this ref yet (hand dispatches become identifiable when Checks logs are available)';
+  let calls = 0;
+  const read = () => { calls++; return { commit: { message: 'audit: refresh\n\n[SKIP CI]' } }; };
+  assert.equal(skipCiNoRun({ refSha: 'abc', why, read }), true);
+  assert.equal(calls, 1);
+  assert.equal(skipCiNoRun({ refSha: 'abc', why: 'run 12 in_progress', read }), false);
+  assert.equal(skipCiNoRun({ refSha: null, why, read }), false);
+  assert.equal(calls, 1);
+  assert.equal(skipCiNoRun({ refSha: 'abc', why, read: () => ({ commit: { message: 'normal commit' } }) }), false);
+  assert.equal(skipCiNoRun({ refSha: 'abc', why, read: () => ({ commit: { message: 'audit\n\nskip-checks: true' } }) }), true);
+  assert.throws(() => skipCiNoRun({ refSha: 'abc', why, read: () => { throw new Error('offline'); } }), /offline/);
+});
+
+test('BRO-8237: the waiter exits promptly with the remote tip diagnosis', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wait-land-skip-'));
+  try {
+    writeFileSync(path.join(dir, 'git'), '#!/bin/sh\nprintf "abcdef0123456789 refs/heads/land/example\\n"\n', { mode: 0o755 });
+    writeFileSync(path.join(dir, 'gh'), '#!/bin/sh\ncase "$2" in\n  */commits/*) printf \'{"commit":{"message":"audit: update [skip ci]"}}\' ;;\n  *) printf \'{"workflow_runs":[]}\' ;;\nesac\n', { mode: 0o755 });
+    const result = spawnSync(process.execPath, [require.resolve('./wait-for-land.js'), 'land/example', '1'], {
+      encoding: 'utf8', timeout: 5000,
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RESTART_RECOVERY_DISABLED: 'true', WAIT_FOR_LAND_SKIP_GRACE_MS: '0' },
+    });
+    assert.equal(result.status, 5, result.stderr);
+    assert.match(result.stderr, /CI-skip marker.*git commit --allow-empty -m "chore\(land\): trigger land\.yml"/);
+    assert.match(result.stderr, /push the same ref land\/example \(do not amend or rebase\)/);
+    assert.match(result.stderr, /dispatch land\.yml by hand/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+test('BRO-8237: the CI-skip exit waits out the grace period before giving up', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'wait-land-grace-'));
+  try {
+    writeFileSync(path.join(dir, 'git'), '#!/bin/sh\nprintf "abcdef0123456789 refs/heads/land/example\\n"\n', { mode: 0o755 });
+    writeFileSync(path.join(dir, 'gh'), '#!/bin/sh\ncase "$2" in\n  */commits/*) printf \'{"commit":{"message":"audit [skip ci]"}}\' ;;\n  *) printf \'{"workflow_runs":[]}\' ;;\nesac\n', { mode: 0o755 });
+    const result = spawnSync(process.execPath, [require.resolve('./wait-for-land.js'), 'land/example', '1'], {
+      encoding: 'utf8', timeout: 4000,
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, RESTART_RECOVERY_DISABLED: 'true' },
+    });
+    assert.notEqual(result.status, 5, result.stderr);
+    assert.doesNotMatch(result.stderr, /CI-skip marker/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });

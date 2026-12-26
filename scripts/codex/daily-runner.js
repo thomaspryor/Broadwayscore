@@ -791,7 +791,12 @@ function commitAttempt(card, attempt, message = null) {
   // A slim tree lacks the CI-only ledgers; a script a job ran may have re-created one as a few rows, which would land as a mass deletion of the real file.
   if (R.isSlimTree(WT)) { try { git(['reset', '-q', '--', ...R.SLIM_EXCLUDED_CI_FILES]); } catch { /* nothing staged there */ } }
   const names = R.parseNameList(git(['diff', '--cached', ...R.NAME_LIST_FLAGS]));
-  if (!names.length) return { hasDiff: git(['rev-list', '--count', 'origin/main..HEAD']) !== '0', blocked: null };
+  const who = ['-c', 'user.name=Codex runner', '-c', 'user.email=codex-runner@broadwayscorecard.com'];
+  if (!names.length) {
+    const hasDiff = git(['rev-list', '--count', 'origin/main..HEAD']) !== '0';
+    if (hasDiff) require('../lib/skip-ci-marker').ensureTipStartsCi(git, who); // BRO-8237: Codex's own commit
+    return { hasDiff, blocked: null };
+  }
   // All of .github/ is barred: workflows, the shared actions they call, dependabot (BRO-9517). BRO-9942: an in-place
   // edit to a listed file passes here, so Codex's whole change is committed locally and then held (heldChange), never landed.
   const auto = AH.automationHoldDecision({ names, patch: names.some((n) => n.startsWith('.github/')) ? git(['diff', '--cached', '--no-renames', '--', '.github']) : '', files: HOLD_FILES });
@@ -800,8 +805,8 @@ function commitAttempt(card, attempt, message = null) {
   // A staged symlink could point at the private data the runner links in (land refuses tracked symlinks too).
   if (/^:\d+ 120000 /m.test(git(['diff', '--cached', '--raw']))) return { hasDiff: true, blocked: 'the change adds a symlink, which the runner never lands' };
   if (R.looksLikeSecretLeak(git(['diff', '--cached']))) return { hasDiff: true, blocked: 'the diff looks like it carries token material' };
-  git(['-c', 'user.name=Codex runner', '-c', 'user.email=codex-runner@broadwayscorecard.com', 'commit', '-q', '-m',
-    message || `fix(${card.identifier}): ${card.title.slice(0, 80)}${attempt > 1 ? ' (review fixes)' : ''}\n\nWorked by the daily Codex runner; passed the independent check before landing.`]);
+  git([...who, 'commit', '-q', '-m',
+    require('../lib/skip-ci-marker').neutralizeSkipCiMarkers(message || `fix(${card.identifier}): ${card.title.slice(0, 80)}${attempt > 1 ? ' (review fixes)' : ''}\n\nWorked by the daily Codex runner; passed the independent check before landing.`)]);
   return { hasDiff: true, blocked: null };
 }
 
