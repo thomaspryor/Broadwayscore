@@ -89,6 +89,15 @@ function describeOutcome(item) {
       needsYou: true,
     };
   }
+  if (parked.length > 0 && parked.every((a) => a.outOfScope) && dispatched.length === 0) {
+    return {
+      rank: 3,
+      state: 'NOT SOMETHING WE LIST',
+      color: '#6b7280',
+      detail: `Nothing was added: ${parked.map((a) => a.reason).join('; ')}. The request closes itself.`,
+      needsYou: false,
+    };
+  }
   if (parked.length > 0) {
     return {
       rank: 1,

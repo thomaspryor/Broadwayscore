@@ -656,3 +656,42 @@ test('"add a show to the scorecard" style praise does not become a review gather
   });
   assert.equal(actions.some((a) => a.workflow === WORKFLOW_REVIEWS), false);
 });
+
+// BRO-10016 (GH #1254): "Hamilton (UK Tour)" kept its label in the title, matched
+// every Hamilton and was parked as ambiguous, so a worker had to read it.
+describe('a UK tour ask is answered by the router (we list North American tours only)', () => {
+  const shows = [
+    { id: 'hamilton-2015', title: 'Hamilton', category: 'broadway', status: 'open' },
+    { id: 'hamilton-we', title: 'Hamilton', category: 'west-end', status: 'open' },
+    { id: 'hamilton-tour-2024', title: 'Hamilton', category: 'tour', status: 'open' },
+    { id: 'fences-we', title: 'Fences', category: 'west-end', status: 'open', tourLegs: [{ venue: 'UK Tour (Bath)' }] },
+  ];
+  const plan = (show, message = 'It has not been added.') => planContentRequestActions({ message, show, shows });
+  const { isOutOfScope, buildNeedsReviewBody } = require('../../scripts/lib/feedback-issue-body.js');
+  const { isOutOfScopeIssue } = require('../../scripts/lib/parked-feedback.js');
+
+  for (const field of ['Hamilton (UK Tour)', 'Hamilton UK Tour', 'Hamilton (UK & Ireland Tour)', 'Hamilton - UK and Ireland tour', 'Zzyzx Road (UK Tour)', 'Zzyzx Road [UK Tour]']) {
+    test(`"${field}" is out of scope: no dispatch, no ambiguity park`, () => {
+      const actions = plan(field);
+      assert.equal(isOutOfScope(actions), true, JSON.stringify(actions));
+      assert.equal(actions.some((a) => a.workflow || a.candidateIds), false);
+    });
+  }
+  test('the filed issue body carries the marker the card filer closes on', () => {
+    const body = buildNeedsReviewBody({ item: {}, submission: {}, contentActions: plan('Hamilton (UK Tour)'), isContentRequest: true });
+    assert.equal(isOutOfScopeIssue({ body }), true);
+    const other = buildNeedsReviewBody({ item: {}, submission: {}, contentActions: plan('Zzyzx Road'), isContentRequest: true });
+    assert.equal(isOutOfScopeIssue({ body: other }), false);
+  });
+  test('a second, real ask in the same field keeps the issue for a worker', () => {
+    const actions = plan('Hamilton (UK Tour) and Zzyzx Road (West End)');
+    assert.equal(isOutOfScope(actions), false);
+    assert.equal(actions.some((a) => a.kind === 'missing-show' && a.title === 'Zzyzx Road'), true);
+  });
+  test('a show that records a UK tour leg is not refused', () => {
+    assert.equal(isOutOfScope(plan('Fences (UK Tour)')), false);
+  });
+  test('a title ending in Tour is not a UK tour', () => {
+    assert.equal(isOutOfScope(plan('The Apology Tour')), false);
+  });
+});

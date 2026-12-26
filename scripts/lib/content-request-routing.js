@@ -190,6 +190,7 @@ const MARKET_WORD_TO_CATEGORY = {
   'off broadway': 'off-broadway',
   'west-end': 'west-end',
   'west end': 'west-end',
+  'uk-tour': 'uk-tour',
 };
 
 /**
@@ -208,8 +209,15 @@ const MARKET_WORD_TO_CATEGORY = {
  * back to the whole string as a single untyped title, which is the pre-existing
  * behaviour.
  */
-const MARKET_TOKEN_RE =
-  /\s*(?:\((regional|broadway|off[-\s]?broadway|west[-\s]?end|tryout|pre[-\s]?broadway)\)|\b(regional|broadway|off[-\s]?broadway|west[-\s]?end|pre[-\s]?broadway)\b)/gi;
+const UK_TOUR_LABEL = 'u\\.?k\\.?(?:\\s*(?:and|&|\\+)\\s*ireland)?[-\\s]+tour(?:ing)?(?:\\s+production)?';
+const MARKET_TOKEN_RE = new RegExp(
+  // BRO-10016 (#1254): "Hamilton (UK Tour)" kept its label in the title, matched
+  // every Hamilton and was parked as ambiguous. First alternative, so the label
+  // is read before anything else.
+  `\\s*(?:[(\\[]\\s*${UK_TOUR_LABEL}\\s*[)\\]]|(?:[-–—:]\\s*)?\\b${UK_TOUR_LABEL}\\b)|` +
+  /\s*(?:\((regional|broadway|off[-\s]?broadway|west[-\s]?end|tryout|pre[-\s]?broadway)\)|\b(regional|broadway|off[-\s]?broadway|west[-\s]?end|pre[-\s]?broadway)\b)/.source,
+  'gi'
+);
 
 // Feedback #1192: "I see you have the Dirty Dancing Bway show added ... (same as
 // the tour)" named no market in the form's show field, matched four Dirty
@@ -421,7 +429,8 @@ function parseRequestedTitles(raw) {
   MARKET_TOKEN_RE.lastIndex = 0;
   let m;
   while ((m = MARKET_TOKEN_RE.exec(field)) !== null) {
-    const marketWord = (m[1] || m[2] || '').toLowerCase().replace(/\s+/g, '-');
+    // No capture group = the UK tour alternative.
+    const marketWord = (m[1] || m[2] || 'uk-tour').toLowerCase().replace(/\s+/g, '-');
     const title = field
       .slice(cursor, m.index)
       // Drop the conjunction/punctuation that joined this segment to the last.
@@ -438,6 +447,9 @@ function parseRequestedTitles(raw) {
 
   return out.length ? out : [{ title: field, market: null }];
 }
+
+const hasUkTourLeg = (s) => [...((s && s.priorRuns) || []), ...((s && s.tourLegs) || [])]
+  .some((r) => r && /\buk\b.*\btour\b/i.test(r.venue || ''));
 
 /**
  * Resolve a title to one show WITHIN an optional market, or flag ambiguity
@@ -748,8 +760,23 @@ function planContentRequestActions({
   // more than one (GH #542), and one show's ask must not swallow the other's.
   const requested = parseRequestedTitles(show);
   const requestedTitles = requested.map((r) => r.title);
-  for (const { title: requestedTitle, market } of requested) {
+  for (let { title: requestedTitle, market } of requested) {
     if (!requestedTitle) continue;
+
+    // BRO-10016: we list North American tours only, so a UK tour ask is answered
+    // here instead of becoming worker work. A title whose own entry records a UK
+    // tour leg is the exception: that ask may be about reviews we do carry.
+    if (market === 'uk-tour') {
+      if (!resolveShowMatches(requestedTitle, allShows).some(hasUkTourLeg)) {
+        actions.push({
+          kind: 'unroutable',
+          outOfScope: 'uk-tour',
+          reason: `"${requestedTitle}" (UK tour): we don't currently list UK tours, only North American ones`,
+        });
+        continue;
+      }
+      market = null;
+    }
 
     // Market-scoped: a Broadway entry does not satisfy a request for the
     // regional tryout of the same title. See resolveShowInMarket().

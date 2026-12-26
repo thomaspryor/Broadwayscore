@@ -77,6 +77,10 @@ function buildReplyText(type, name, show, opts = {}) {
       subject = show ? `Re: ${show}` : 'Re: your request';
       body = `${hi}\n\nThanks for writing in${about}. Requests like this are how I find gaps in the site, and I'll take a look at adding it.`;
       break;
+    case 'not-listed':
+      subject = show ? `Re: ${show}` : 'Re: your request';
+      body = `${hi}\n\nThanks for writing in${about}. The site doesn't list UK tours at the moment (only North American ones), so I haven't added it.`;
+      break;
     case 'feature':
       subject = firstName(name) ? `Thanks ${firstName(name)}!` : 'Thanks for the idea!';
       body = `${hi}\n\nThanks so much for sharing that idea. I've added it to my list. It really helps to hear what people want to see.`;

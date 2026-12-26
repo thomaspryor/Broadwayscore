@@ -10,7 +10,7 @@
  * Never exits non-zero for a filing failure: the next run retries (no label set).
  */
 require('./lib/cli-help').exitOnHelp(module);
-const { selectParkedIssues, buildParkedCard, CARDED_LABEL, PARKED_LABEL } = require('./lib/parked-feedback.js');
+const { isOutOfScopeIssue, OUT_OF_SCOPE_COMMENT, selectParkedIssues, buildParkedCard, CARDED_LABEL, PARKED_LABEL } = require('./lib/parked-feedback.js');
 
 const REPO = 'thomaspryor/Broadwayscore';
 
@@ -64,6 +64,19 @@ async function main() {
   const parked = selectParkedIssues(issues.filter((i) => !strandedNums.has(i.number))).sort((a, b) => a.number - b.number).slice(0, limit);
   console.log(`parked feedback issues needing a card: ${parked.length}`);
   for (const issue of parked) {
+    if (isOutOfScopeIssue(issue)) {
+      if (dryRun) { console.log(`  would close #${issue.number} (out of scope)`); continue; }
+      try {
+        const fresh = await gh('GET', `/repos/${REPO}/issues/${issue.number}`);
+        if (!Proposal.isStillClosable(fresh)) continue;
+        await gh('POST', `/repos/${REPO}/issues/${issue.number}/comments`, { body: OUT_OF_SCOPE_COMMENT });
+        await gh('PATCH', `/repos/${REPO}/issues/${issue.number}`, { state: 'closed', state_reason: 'not_planned' });
+        console.log(`  closed #${issue.number} (out of scope)`);
+      } catch (e) {
+        console.error(`::warning::#${issue.number}: could not close out-of-scope issue: ${e.message}`);
+      }
+      continue;
+    }
     const card = buildParkedCard(issue);
     if (dryRun) { console.log(`  would file: ${card.title}`); continue; }
     let id = null;

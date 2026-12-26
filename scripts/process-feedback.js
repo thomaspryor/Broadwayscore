@@ -22,6 +22,7 @@ const { CLAUDE_SONNET } = require('./lib/models');
 const { loadPendingDiagnoses, mergePendingDiagnoses } = require('./lib/pending-diagnoses.js');
 const { buildCategorizationPrompt, parseCategorizedResponse } = require('./lib/feedback-categorize.js');
 const { planContentRequestActions } = require('./lib/content-request-routing.js');
+const { isOutOfScope } = require('./lib/feedback-issue-body.js');
 const { countRecentEntries, capFeedbackDispatches } = require('./lib/feedback-run-report.js');
 const { buildEntry: buildLedgerEntry, mergeEntries: mergeLedgerEntries } = require('./lib/feedback-request-ledger.js');
 const { listShowIdsWithImages } = require('./lib/show-images.js');
@@ -212,7 +213,7 @@ async function categorizeFeedback(submissions) {
  * `kind` is the routing kind (e.g. 'missing-reviews'), known only after
  * content routing, so callers flush this after the routing loop.
  */
-async function sendThankYouEmail(email, name, category, showName, { kind, message, submittedAt = null } = {}) {
+async function sendThankYouEmail(email, name, category, showName, { kind, message, submittedAt = null, notListed = false } = {}) {
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey || !email) return false;
 
@@ -223,7 +224,7 @@ async function sendThankYouEmail(email, name, category, showName, { kind, messag
     'Content Request': 'content',
     'Other': 'acknowledged',
   };
-  const emailType = typeMap[category] || 'acknowledged';
+  const emailType = notListed ? 'not-listed' : typeMap[category] || 'acknowledged';
 
   try {
     const res = await sendReplyOrDraft({
@@ -628,6 +629,7 @@ async function main() {
         kind: action ? action.kind : null,
         message: sub.message,
         submittedAt: sub._date || sub.createdAt || null,
+        notListed: isOutOfScope(routed && routed.contentActions),
       });
       if (sent) emailsSent++;
     }
