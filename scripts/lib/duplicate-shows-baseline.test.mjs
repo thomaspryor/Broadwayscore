@@ -5,6 +5,26 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { pairKey, baselineKeySet, computeNewViolators, dedupeClustersByPair } = require('./duplicate-shows-baseline.js');
 
+test('verified Degenerates encore is baselined without masking a third entry', () => {
+  const baseline = baselineKeySet(require('../../data/audit/duplicate-shows-baseline.json').pairs);
+  const original = 'degenerates-off-broadway-2026';
+  const encore = 'degenerates-dec-jan-off-broadway-2026';
+  const third = 'degenerates-extra-stub-off-broadway-2026';
+  const pair = (a, b, reason) => ({ a: { id: a }, b: { id: b }, reason });
+  // Enrichment changed the finding from incomplete-stub to shared venue tokens.
+  // The verified exception must survive that drift and reversed discovery order.
+  for (const reason of ['incomplete-stub', 'shared-venue-token:playwrights,horizons']) {
+    for (const [a, b] of [[original, encore], [encore, original]]) {
+      const clusters = [{ key: 'degenerates|2026', pairs: [
+        pair(a, b, reason), pair(original, third, reason), pair(encore, third, reason),
+      ] }];
+      assert.deepEqual(computeNewViolators(clusters, baseline), [{
+        key: 'degenerates|2026', pairs: [pair(original, third, reason), pair(encore, third, reason)],
+      }]);
+    }
+  }
+});
+
 test('pairKey is order-independent', () => {
   assert.equal(pairKey('a-show', 'b-show'), pairKey('b-show', 'a-show'));
 });
