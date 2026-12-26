@@ -142,7 +142,7 @@ function callArgs(c, open) {
  */
 export function scriptWriteTargets(command) {
   const c = String(command || '');
-  if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|cpSync|truncateSync|outputFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run)\s*\(/.test(c.replace(/\.replace\s*\(/g, ''))) return null;
+  if (/\b(?:copy2?|copyfile|copyFile(?:Sync)?|cpSync|truncate(?:Sync)?|openSync|writeSync|outputFile(?:Sync)?|rename(?:Sync)?|move|replace|symlink|link|subprocess|Popen|spawn\w*|exec\w*|system|check_output|check_call|run)\s*\(/.test(c.replace(/\.replace\s*\(/g, ''))) return null;
   const found = new Set();
   let writes = 0;
   const literalOf = (a) => { const m = /^(?:Path\(\s*)?(['"])([^'"\n]+)\1\s*\)?$/.exec(a || ''); return m ? m[2] : null; };
@@ -161,7 +161,9 @@ export function scriptWriteTargets(command) {
       // receiver.write_text(..) / receiver.open('w'): the receiver must be Path('literalOf') or a variable we can targetOf.
       const before = c.slice(Math.max(0, m.index - 200), m.index);
       const rm = /(Path\(\s*['"][^'"\n]+['"]\s*\)|[A-Za-z_]\w*)\s*$/.exec(before);
-      if (m[0].startsWith('.open')) { const mode = args.find((x) => /^['"]/.test(x)); if (!mode || !/[wax+]/.test(mode)) continue; }
+      if (m[0].startsWith('.open')) { const mode = args.map((x) => x.replace(/^mode\s*=\s*/, '')).find((x) => /^['"]/.test(x));
+        if (!mode) { if (args.some((x) => /^(?:mode\s*=|[A-Za-z_]\w*$)/.test(x))) return null; continue; } // computed mode: cannot tell
+        if (!/[wax+]/.test(mode)) continue; }
       const t = rm && targetOf(rm[1]); if (!t) return null;
       found.add(t); writes++; continue;
     }
@@ -212,7 +214,7 @@ function clauseWrites(clause, resolve) {
   const add = (word) => {
     const p = resolve(word);
     // '' is a quoted target with spaces that runShellCode blanked, e.g. "$(dirname x)/a.js".
-    if (!p || /[$`*{}]/.test(p)) { if (!SCRATCH_RE.test(p)) unknown = true; return null; }
+    if (!p || /[$`*{}]/.test(p)) { if (!SCRATCH_RE.test(p) || (resolve.has('TMPDIR') && /TMPDIR/.test(p))) unknown = true; return null; }
     paths.push(normalizeToken(p)); return p;
   };
   const tokens = shellTokens(clause);
@@ -239,6 +241,7 @@ function clauseWrites(clause, resolve) {
     const files = []; let scripted = false;
     for (let i = 0; i < args.length; i++) {
       if (/^(?:-[a-zA-Z]*[ef]|--expression|--file)$/.test(args[i])) { scripted = true; i++; continue; }
+      if (/^(?:-[nrEszpl]*[ef].|--(?:expression|file)=)/.test(args[i])) { scripted = true; continue; } // script attached to the flag
       if (args[i] && !args[i].startsWith('-')) files.push(args[i]);
     }
     if (!scripted) files.shift();
@@ -289,6 +292,7 @@ export function writtenPathText(command) {
     const v = vars.get(a || b);
     return v && !/[$`]/.test(v) ? v : all;
   });
+  resolve.has = (name) => vars.has(name);
   const out = [];
   // A heredoc that only writes a scratch file runs nothing: script writes need an interpreter in the shell code.
   if (SCRIPT_WRITE_RE.test(norm) && TARGET_RE.test(norm) && /(?:^|[\s;&|(/])(?:python[\d.]*|node|tsx|ruby|deno|bun)(?=\s|$)/.test(code)) {

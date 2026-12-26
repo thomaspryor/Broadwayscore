@@ -15,8 +15,8 @@ const index = workflowScriptIndex({
   'zz-mine.yml': '- run: node scripts/zz-mine.js\n',
 });
 let n = 0;
-const use = (name, input, result = 'ok') => { const id = `t${++n}`; return [{ kind: 'assistant_tool_use', name, input, id }, { kind: 'tool_result', tool_use_id: id, content: result, isError: false }]; };
-const bash = (command, out) => use('Bash', { command }, out);
+const toolCall = (name, input, result = 'ok') => { const id = `t${++n}`; return [{ kind: 'assistant_tool_use', name, input, id }, { kind: 'tool_result', tool_use_id: id, content: result, isError: false }]; };
+const bash = (command, out) => toolCall('Bash', { command }, out);
 const land = () => bash('git push origin HEAD:refs/heads/land/x');
 const skepticFiles = (events) => buildReviewInput(events, -1, 'done').files;
 const liveFiles = (events) => liveEdits(events, -1, index).map((e) => e.file).sort();
@@ -46,10 +46,10 @@ for (const cmd of READ_OR_RUN) {
 
 test('the whole session: reads, runs and a main sync, one real edit -> both checks list only the edit', () => {
   const events = [
-    ...use('Read', { file_path: `${ROOT}scripts/zz-watch.js` }),
+    ...toolCall('Read', { file_path: `${ROOT}scripts/zz-watch.js` }),
     ...READ_OR_RUN.flatMap((c) => bash(c.replace(' && perl -pi -e s/a/b/ scripts/zz-mine.js', ''))),
     ...bash('git pull --rebase origin main', ' scripts/zz-lane.js | 4 ++--\n .github/workflows/zz-watch.yml | 2 +-'),
-    ...use('Edit', { file_path: `${ROOT}scripts/zz-mine.js`, old_string: 'a', new_string: 'b' }),
+    ...toolCall('Edit', { file_path: `${ROOT}scripts/zz-mine.js`, old_string: 'a', new_string: 'b' }),
     ...land(),
   ];
   assert.deepEqual(liveFiles(events), ['scripts/zz-mine.js']);
@@ -80,6 +80,10 @@ const REAL_EDITS = [
   ['git mv', 'git mv scripts/zz-watch.js scripts/zz-old.js && echo y > scripts/notes.txt'],
   ['git apply', 'git apply /tmp/p.diff # scripts/zz-watch.js'],
   ['quoted computed redirect', 'echo scripts/zz-watch.js; echo x > "$(dirname a b)/zz"; echo y > scripts/notes.txt'],
+  ['sed with the script attached to -e', "sed -i -e's/a/b/' scripts/zz-watch.js scripts/zz-mine.js"],
+  ['python keyword mode', "python3 -c \"from pathlib import Path; Path('scripts/zz-watch.js').open(mode='w').write('x'); open('/tmp/x','w').write('x')\""],
+  ['node openSync beside a scratch write', "node -e \"const fs=require('fs'); fs.writeFileSync('/tmp/x','x'); fs.writeSync(fs.openSync('scripts/zz-watch.js','w'),'x')\""],
+  ['TMPDIR pointed into the repo', 'TMPDIR=$PWD; echo x > $TMPDIR/scripts/zz-watch.js; echo y > scripts/notes.txt'],
   ['bash -c', 'bash -c "echo x > scripts/zz-watch.js"'],
   ['python heredoc', 'python3 - <<\'X\'\np = "scripts/zz-watch.js"\ns = open(p).read()\nopen(p, "w").write(s)\nX'],
   ['node -e', 'node -e "require(\'fs\').writeFileSync(\'scripts/zz-watch.js\', \'x\')"'],
@@ -89,7 +93,7 @@ const REAL_EDITS = [
 for (const [label, cmd] of REAL_EDITS) {
   test(`both checks still list a real edit: ${label}`, () => {
     const file = `${ROOT}scripts/zz-watch.js`;
-    const events = cmd ? bash(cmd) : use(label, { file_path: file, old_string: 'a', new_string: 'b', content: 'b', edits: [] });
+    const events = cmd ? bash(cmd) : toolCall(label, { file_path: file, old_string: 'a', new_string: 'b', content: 'b', edits: [] });
     assert.ok(liveFiles(events).includes('scripts/zz-watch.js'), 'LIVERUN');
     assert.ok(skepticFiles(events).includes('scripts/zz-watch.js'), 'SKEPTIC');
     assert.equal(codeEditIndices(events, -1).length, 1);
