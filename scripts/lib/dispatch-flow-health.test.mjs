@@ -101,13 +101,20 @@ test('BRO-7700: real false pages from the health log are not dead', () => {
   for (const [claimsLastWindow, dispatchableDepth, eligibleQueueDepth] of [[2, 1, 1], [4, 1, 7], [7, 1, 15], [6, 1, 2], [0, 0, 0]]) {
     assert.equal(isDispatchFlowDead({ ...base, claimsLastWindow, dispatchableDepth, eligibleQueueDepth }), false);
   }
+  // 17 Dec shape: cmux-only hold hides the eligible depth, nothing to take
+  assert.equal(isDispatchFlowDead({ ...base, claimsLastWindow: 8, dispatchableDepth: 0, eligibleQueueDepth: -1 }), false);
   // deep queue with recent claims still pages
   assert.equal(isDispatchFlowDead({ ...base, claimsLastWindow: 4, dispatchableDepth: 1, eligibleQueueDepth: 21 }), true);
 });
 
 test('BRO-7700: resolve only on positive proof of health', () => {
   const ok = { liveAutoWorkspaces: 0, launchesLast45m: 0, claimsLastWindow: 4, dispatchableDepth: 1, eligibleQueueDepth: 1 };
-  assert.equal(isDispatchFlowProvenHealthy(ok), true);
+  assert.equal(isDispatchFlowProvenHealthy({ ...ok, launchesLast45m: 1 }), true);
+  assert.equal(isDispatchFlowProvenHealthy(ok), false); // claim alone, nothing launched
+  const launched = { ...ok, launchesLast45m: 1 };
+  assert.equal(isDispatchFlowProvenHealthy({ ...launched, dispatchPaused: true }), false);
+  assert.equal(isDispatchFlowProvenHealthy({ ...launched, eligibleQueueDepth: -1 }), false);
+  assert.equal(isDispatchFlowProvenHealthy({ ...launched, dispatchableDepth: -1 }), false);
   assert.equal(isDispatchFlowProvenHealthy({ ...ok, claimsLastWindow: 0, dispatchableDepth: 0, eligibleQueueDepth: 0 }), true);
   assert.equal(isDispatchFlowProvenHealthy({ ...ok, liveAutoWorkspaces: null }), false);
   assert.equal(isDispatchFlowProvenHealthy({ ...ok, launchesLast45m: -1 }), false);

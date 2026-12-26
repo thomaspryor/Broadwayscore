@@ -148,22 +148,26 @@ function isDispatchFlowDead({ liveAutoWorkspaces, launchesLast45m, eligibleQueue
   // BRO-5596 / BRO-7700: nothing to dispatch is not a stall (-1 = unknown never
   // matches; eligibleQueueDepth is also -1 under any hold).
   if (dispatchableDepth === 0 && eligibleQueueDepth === 0) return false;
-  // BRO-7700: the sweep took on new work inside the claims window and the
-  // backlog is shallow, so 45 quiet minutes is pacing.
-  if (claimsLastWindow > 0 && dispatchableDepth !== -1 && eligibleQueueDepth !== -1) return false;
+  // BRO-7700: the sweep took on new work inside the claims window, so 45 quiet
+  // minutes is pacing if there is nothing to take right now (eligible may be -1
+  // under a cmux-only hold) or the whole backlog is known and shallow. A sweep
+  // that wedges after claiming is caught by the claims path CLAIM_WINDOW_MS later.
+  if (claimsLastWindow > 0 && (dispatchableDepth === 0 || (dispatchableDepth > 0 && eligibleQueueDepth !== -1))) return false;
   return liveAutoWorkspaces < MIN_LIVE_AUTO_WORKSPACES;
 }
 
-// BRO-7700: "not dead" also covers "could not tell", so resolving the open
-// alert needs positive proof: everything observable, no unlaunched deep queue,
-// and either recent claims or a proven-empty board.
+// BRO-7700: "not dead" also covers "could not tell" and "paused", so resolving
+// the open alert needs positive proof: everything observable, dispatch not
+// paused, a known shallow queue, and either an empty board or new claims that
+// launched. Loose resolving also skips the router's cooldown on the next page.
 function isDispatchFlowProvenHealthy(input) {
-  const { liveAutoWorkspaces, launchesLast45m, eligibleQueueDepth = -1, claimsLastWindow = -1, dispatchableDepth = -1 } = input;
-  if (isDispatchFlowDead(input)) return false;
+  const { liveAutoWorkspaces, launchesLast45m, eligibleQueueDepth = -1, dispatchPaused = false, claimsLastWindow = -1, dispatchableDepth = -1 } = input;
+  if (isDispatchFlowDead(input) || dispatchPaused) return false;
   if (liveAutoWorkspaces === null || liveAutoWorkspaces === undefined) return false;
-  if (launchesLast45m === -1) return false;
-  if (launchesLast45m === 0 && eligibleQueueDepth > STALL_QUEUE_DEPTH_THRESHOLD) return false;
-  return claimsLastWindow > 0 || (dispatchableDepth === 0 && eligibleQueueDepth === 0);
+  if (launchesLast45m === -1 || dispatchableDepth < 0) return false;
+  if (eligibleQueueDepth < 0 || eligibleQueueDepth > STALL_QUEUE_DEPTH_THRESHOLD) return false;
+  if (dispatchableDepth === 0 && eligibleQueueDepth === 0) return true;
+  return claimsLastWindow > 0 && launchesLast45m > 0;
 }
 
 module.exports = {

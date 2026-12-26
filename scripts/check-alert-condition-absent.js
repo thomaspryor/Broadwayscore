@@ -234,7 +234,13 @@ function ledgerPaths() {
  * judged (its own staleness). userInfo().homedir ignores the verify runner's
  * throwaway $HOME.
  */
-function ledgersForKey(key, { paths = ledgerPaths(), localPath = process.env.ALERT_LEDGER_PATH ? null : path.join(os.userInfo().homedir, '.broadwayscore-state', 'alert-ledger.json') } = {}) {
+function defaultLocalLedger() {
+  if (process.env.ALERT_LEDGER_PATH) return null;
+  // userInfo() throws for a uid with no passwd entry (some containers).
+  try { return path.join(os.userInfo().homedir, '.broadwayscore-state', 'alert-ledger.json'); } catch { return null; }
+}
+
+function ledgersForKey(key, { paths = ledgerPaths(), localPath = defaultLocalLedger() } = {}) {
   const ledgers = loadLedgers(paths);
   if (!localPath || matchingRows(ledgers, key).size || !fs.existsSync(localPath)) return ledgers;
   let local;
