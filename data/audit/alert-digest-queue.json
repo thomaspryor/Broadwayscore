@@ -349,5 +349,32 @@
     "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
     "fields": [],
     "queuedAt": "2026-12-26T17:14:48.990Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-26T17:18:37.447343+00:00",
+    "title": "Feedback: 1 of 1 needs you",
+    "description": "1 message from users came in. 1 of them stalled and needs a person.\n\nHamilton (UK Tour) — The site deliberately did not act on this: title \"Hamilton (UK Tour)\" matched 3 shows (Hamilton (broadway), Hamilton (west-end), Hamilton (tour)); ambiguous, so it is not treated as a missing show (process-feedback asks a model to pick one first). Decide whether it should happen anyway — the hold is a guardrail, not a verdict.\n  They wrote: \"Nov 11 2023 - Dec 27 2025. Sorry if wrong category but it has not been added.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1254",
+    "severity": "error",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51981459113",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "1"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-26T17:21:13.257Z"
   }
 ]
