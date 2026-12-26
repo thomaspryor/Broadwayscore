@@ -799,13 +799,13 @@
       "title": "Time-to-publish SLA cannot be measured — only 0 review(s) in scope (need 5)",
       "firstSeen": "2026-08-08T11:39:46.729Z",
       "incidentOpenedAt": "2026-10-27T08:11:38.216Z",
-      "lastSeen": "2026-12-25T09:32:58.054Z",
+      "lastSeen": "2026-12-26T09:07:46.473Z",
       "lastNotifiedAt": "2026-12-24T09:14:49.771Z",
       "lastSurfacedAt": "2026-12-24T09:14:49.771Z",
       "notifyCount": 20,
       "cardId": null,
       "linearIdentifier": "BRO-7661",
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "affiliate:bot-divergence": {
       "status": "open",
@@ -65878,6 +65878,19 @@
       "lastSeen": "2026-12-26T08:46:14.687Z",
       "lastNotifiedAt": "2026-12-26T08:46:14.687Z",
       "lastSurfacedAt": "2026-12-26T08:46:14.687Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "aggregator-health:thestage-roundups:workflow-stale:scrape-thestage-roundups.yml": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "The Stage roundups: scrape-thestage-roundups.yml last succeeded 24 days ago",
+      "firstSeen": "2026-12-26T09:05:22.869Z",
+      "incidentOpenedAt": "2026-12-26T09:05:22.869Z",
+      "lastSeen": "2026-12-26T09:05:22.869Z",
+      "lastNotifiedAt": "2026-12-26T09:05:22.869Z",
+      "lastSurfacedAt": "2026-12-26T09:05:22.869Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
