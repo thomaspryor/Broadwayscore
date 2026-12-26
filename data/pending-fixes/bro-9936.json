@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9936",
   "planId": "9df82971-da37-4be9-a5ef-adfff70859c0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T01:24:26.000Z",
   "submitter": {
     "name": null,
@@ -116,5 +116,44 @@
         "description": "shows.json: the-white-factory-off-west-end-2026.closingDateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-26T01:46:59.239Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for schmigadoon-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensionCount updated for schmigadoon-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for titanique-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for the-notebook-off-west-end-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for the-white-factory-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
