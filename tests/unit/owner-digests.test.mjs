@@ -9,7 +9,7 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), '
 
 test('inventory covers the owner reports and records an improvement for each', () => {
   const doc = read('docs/specs/owner-digests-inventory.md');
-  for (const name of ['Morning digest', 'Opening digest', 'Daily Digest', 'Traffic', 'Social', 'Ticket revenue', 'iPhone app', 'Weekly expenses', 'Monthly expenses', 'Predict the Score weekly', 'Brand mentions', 'Owner decisions']) {
+  for (const name of ['Morning digest', 'Opening digest', 'Daily Digest', 'Traffic', 'Social', 'Ticket revenue', 'iPhone app', 'Weekly expenses', 'Monthly expenses', 'Predict the Score weekly', 'Brand mentions', 'Owner decisions', 'Inbox check']) {
     assert.match(doc, new RegExp(`\\| ${name} \\|[^\\n|]+\\|[^\\n|]+\\|`), name);
   }
   assert.match(doc, /traffic and social email threads/i);
