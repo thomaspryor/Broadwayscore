@@ -51721,7 +51721,7 @@
       "title": "Test red on main: real data loads and gives the expected answers for the four JS outlets [testCodeFailure]",
       "firstSeen": "2026-11-25T21:15:32.320Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.536Z",
-      "lastSeen": "2026-12-27T21:41:30.200Z",
+      "lastSeen": "2026-12-27T21:44:13.527Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.536Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.536Z",
       "notifyCount": 6,
@@ -64874,13 +64874,13 @@
       "title": "Test red on main: REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]",
       "firstSeen": "2026-12-23T03:39:06.984Z",
       "incidentOpenedAt": "2026-12-27T21:17:28.331Z",
-      "lastSeen": "2026-12-27T21:30:39.045Z",
+      "lastSeen": "2026-12-27T21:44:13.548Z",
       "lastNotifiedAt": "2026-12-27T21:17:28.331Z",
       "lastSurfacedAt": "2026-12-27T21:17:28.331Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-9800-speed": {
       "status": "resolved",
@@ -65967,7 +65967,7 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T21:41:30.241Z",
+      "lastSeen": "2026-12-27T21:44:13.480Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.173Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.173Z",
       "notifyCount": 2,
@@ -65981,7 +65981,7 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T21:41:30.275Z",
+      "lastSeen": "2026-12-27T21:44:13.506Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.214Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.214Z",
       "notifyCount": 2,
@@ -66591,7 +66591,7 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure]",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.631Z",
-      "lastSeen": "2026-12-27T21:41:30.311Z",
+      "lastSeen": "2026-12-27T21:44:13.591Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.631Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.631Z",
       "notifyCount": 1,
@@ -66660,12 +66660,13 @@
       "title": "Test red on main: stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2) [testCodeFailure]",
       "firstSeen": "2026-12-27T21:30:39.067Z",
       "incidentOpenedAt": "2026-12-27T21:30:39.067Z",
-      "lastSeen": "2026-12-27T21:30:39.067Z",
+      "lastSeen": "2026-12-27T21:44:13.570Z",
       "lastNotifiedAt": "2026-12-27T21:30:39.067Z",
       "lastSurfacedAt": "2026-12-27T21:30:39.067Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     }
   }
 }
