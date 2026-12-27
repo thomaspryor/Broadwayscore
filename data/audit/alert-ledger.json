@@ -64985,13 +64985,13 @@
       "title": "Sign-ups from \"Menu\" fell by more than half",
       "firstSeen": "2026-12-23T10:10:54.700Z",
       "incidentOpenedAt": "2026-12-23T10:10:54.700Z",
-      "lastSeen": "2026-12-27T13:25:33.090Z",
+      "lastSeen": "2026-12-27T14:53:18.370Z",
       "lastNotifiedAt": "2026-12-23T10:10:54.700Z",
       "lastSurfacedAt": "2026-12-23T10:10:54.700Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "land:land/bro-9688-diary-venue": {
       "status": "resolved",
@@ -65113,16 +65113,16 @@
       "title": "Sign-ups from \"Saving a rating\" fell by more than half",
       "firstSeen": "2026-12-24T01:32:02.294Z",
       "incidentOpenedAt": "2026-12-24T01:32:02.294Z",
-      "lastSeen": "2026-12-27T13:25:33.024Z",
+      "lastSeen": "2026-12-27T14:53:18.316Z",
       "lastNotifiedAt": "2026-12-24T01:32:02.294Z",
       "lastSurfacedAt": "2026-12-24T01:32:02.294Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 21
     },
     "ugc:signup-source-drop:money_scorecard_email": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "Sign-ups from \"Profitability Scorecard sign-ups\" fell by more than half",
@@ -65134,7 +65134,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 11,
+      "resolvedAt": "2026-12-27T14:53:18.453Z",
+      "resolveReason": "condition cleared"
     },
     "land:land/bro-9844-baseline-drift": {
       "status": "open",
