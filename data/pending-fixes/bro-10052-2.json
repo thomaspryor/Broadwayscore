@@ -1,0 +1,516 @@
+{
+  "issueNumber": "bro-10052-2",
+  "planId": "28e44cab-974a-4725-83f6-b77d3a79b740",
+  "status": "pending",
+  "createdAt": "2026-12-27T07:52:38.369Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add smaller London runs that diary readers logged, part 2 (BRO-10052)",
+    "steps": [
+      "BRO-10052: Four Play at King's Head Theatre, 2025-07-11 to 2025-08-17; logged by diary readers, no page.",
+      "BRO-10052: Cry-Baby at Arcola Theatre, 2025-03-05 to 2025-04-12; logged by diary readers, no page.",
+      "BRO-10052: Our Town at Rose Theatre Kingston, 2026-02-26 to 2026-03-28; logged by diary readers, no page.",
+      "BRO-10052: Backstroke at Donmar Warehouse, 2025-02-14 to 2025-04-12; logged by diary readers, no page.",
+      "BRO-10052: Romans, a novel at Almeida Theatre, 2025-09-09 to 2025-10-11; logged by diary readers, no page.",
+      "BRO-10052: Operation Mincemeat at Southwark Playhouse Borough, 2020-01-04 to 2020-01-11; logged by diary readers, no page.",
+      "BRO-10052: untitled f*ck m*ss s**gon play at Young Vic, 2023-09-18 to 2023-11-04; logged by diary readers, no page.",
+      "BRO-10052: Ushers: The Front of House Musical at The Other Palace, 2024-04-10 to 2024-05-19; logged by diary readers, no page.",
+      "BRO-10052: The Mad Ones at The Other Palace, 2025-05-07 to 2025-06-01; logged by diary readers, no page.",
+      "BRO-10052: Rhinoceros at Almeida Theatre, 2025-03-25 to 2025-04-26; logged by diary readers, no page.",
+      "BRO-10052: Stalled at King's Head Theatre, 2025-02-13 to 2025-03-23; logged by diary readers, no page.",
+      "BRO-10052: Christmas Day at Almeida Theatre, 2025-12-09 to 2026-01-08; logged by diary readers, no page.",
+      "BRO-10052: Metamorphosis at Lyric Hammersmith, 2024-02-01 to 2024-03-02; logged by diary readers, no page.",
+      "BRO-10052: Otherland at Almeida Theatre, 2025-02-12 to 2025-03-15; logged by diary readers, no page.",
+      "BRO-10052: Pop Off, Michelangelo! at Underbelly Boulevard, 2025-05-17 to 2025-07-13; logged by diary readers, no page.",
+      "BRO-10052: The Ferryman at Gielgud Theatre, 2017-06-20 to 2018-05-19; logged by diary readers, no page.",
+      "BRO-10052: The Caucasian Chalk Circle at Rose Theatre Kingston, 2022-10-01 to 2022-10-22; logged by diary readers, no page.",
+      "BRO-10052: Frank and Percy at The Other Palace, 2023-09-08 to 2023-12-17; logged by diary readers, no page."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Four Play at King's Head Theatre, 2025-07-11 to 2025-08-17; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "four-play-off-west-end-2025",
+          "title": "Four Play",
+          "slug": "four-play-off-west-end-2025",
+          "venue": "King's Head Theatre",
+          "previewsStartDate": "2025-07-11",
+          "openingDate": "2025-07-15",
+          "closingDate": "2025-08-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://theatreweekly.com/review-four-play-at-kings-head-theatre/",
+            "https://sierz.co.uk/reviews/four-play-kings-head-theatre/"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Cry-Baby at Arcola Theatre, 2025-03-05 to 2025-04-12; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "cry-baby-off-west-end-2025",
+          "title": "Cry-Baby",
+          "slug": "cry-baby-off-west-end-2025",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2025-03-05",
+          "openingDate": null,
+          "closingDate": "2025-04-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://theatrefan.co.uk/cry-baby-the-musical-uk-premiere-announced-for-arcola-theatre-march-2025/"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Our Town at Rose Theatre Kingston, 2026-02-26 to 2026-03-28; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "our-town-off-west-end-2026",
+          "title": "Our Town",
+          "slug": "our-town-off-west-end-2026",
+          "venue": "Rose Theatre Kingston",
+          "previewsStartDate": "2026-02-26",
+          "openingDate": null,
+          "closingDate": "2026-03-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.timeout.com/london/news/review-our-town-starring-michael-sheen-at-the-rose-theatre-kingston-030526",
+            "https://www.broadwayworld.com/westend/article/Review-OUR-TOWN-Starring-Michael-Sheen-Rose-Theatre-20260305"
+          ],
+          "season": "2025-2026"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Backstroke at Donmar Warehouse, 2025-02-14 to 2025-04-12; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "backstroke-off-west-end-2025",
+          "title": "Backstroke",
+          "slug": "backstroke-off-west-end-2025",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2025-02-14",
+          "openingDate": null,
+          "closingDate": "2025-04-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://theatre.reviews/review/backstroke-tamsin-greig-celia-imrie-donmar-review/",
+            "https://www.londonpubtheatres.com/review-backstroke-by-anna-mackmin-at-donmar-warehouse-until-12-april-2025"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Romans, a novel at Almeida Theatre, 2025-09-09 to 2025-10-11; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "romans-a-novel-off-west-end-2025",
+          "title": "Romans, a novel",
+          "slug": "romans-a-novel-off-west-end-2025",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2025-09-09",
+          "openingDate": null,
+          "closingDate": "2025-10-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://liamodell.com/2025/09/18/romans-a-novel-review-almeida-theatre-alice-birch-kyle-soller-sam-pritchard/",
+            "https://www.theguardian.com/stage/2025/sep/18/romans-review-almeida-theatre-london",
+            "https://everything-theatre.co.uk/2025/09/review-romans-a-novel-almeida-theatre/"
+          ],
+          "season": "2025-2026"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Operation Mincemeat at Southwark Playhouse Borough, 2020-01-04 to 2020-01-11; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "operation-mincemeat-off-west-end-2020",
+          "title": "Operation Mincemeat",
+          "slug": "operation-mincemeat-off-west-end-2020",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2020-01-04",
+          "openingDate": null,
+          "closingDate": "2020-01-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/operation-mincemeat_217522/"
+          ],
+          "season": "2019-2020"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: untitled f*ck m*ss s**gon play at Young Vic, 2023-09-18 to 2023-11-04; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "untitled-fck-mss-sgon-play-off-west-end-2023",
+          "title": "untitled f*ck m*ss s**gon play",
+          "slug": "untitled-fck-mss-sgon-play-off-west-end-2023",
+          "venue": "Young Vic",
+          "previewsStartDate": "2023-09-18",
+          "openingDate": "2023-09-22",
+          "closingDate": "2023-11-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/untitled-fck-mss-sgon-play_294517/"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Ushers: The Front of House Musical at The Other Palace, 2024-04-10 to 2024-05-19; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "ushers-the-front-of-house-musical-off-west-end-2024",
+          "title": "Ushers: The Front of House Musical",
+          "slug": "ushers-the-front-of-house-musical-off-west-end-2024",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2024-04-10",
+          "openingDate": null,
+          "closingDate": "2024-05-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://everything-theatre.co.uk/2024/04/review-ushers-the-front-of-house-musical-the-other-palace-studio/",
+            "https://www.ushersmusical.com/"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: The Mad Ones at The Other Palace, 2025-05-07 to 2025-06-01; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-mad-ones-off-west-end-2025",
+          "title": "The Mad Ones",
+          "slug": "the-mad-ones-off-west-end-2025",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2025-05-07",
+          "openingDate": null,
+          "closingDate": "2025-06-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/the-mad-ones_1262764952/"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Rhinoceros at Almeida Theatre, 2025-03-25 to 2025-04-26; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "rhinoceros-off-west-end-2025",
+          "title": "Rhinoceros",
+          "slug": "rhinoceros-off-west-end-2025",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2025-03-25",
+          "openingDate": null,
+          "closingDate": "2025-04-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.thetimes.com/culture/theatre-dance/article/rhinoceros-review-almeida-sope-dirisu-g76cm6j0q"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Stalled at King's Head Theatre, 2025-02-13 to 2025-03-23; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "stalled-off-west-end-2025",
+          "title": "Stalled",
+          "slug": "stalled-off-west-end-2025",
+          "venue": "King's Head Theatre",
+          "previewsStartDate": "2025-02-13",
+          "openingDate": null,
+          "closingDate": "2025-03-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://everything-theatre.co.uk/2025/02/review-stalled-a-new-musical-kings-head-theatre/"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Christmas Day at Almeida Theatre, 2025-12-09 to 2026-01-08; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "christmas-day-off-west-end-2025",
+          "title": "Christmas Day",
+          "slug": "christmas-day-off-west-end-2025",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2025-12-09",
+          "openingDate": null,
+          "closingDate": "2026-01-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://almeida.co.uk/whats-on/christmas-day/"
+          ],
+          "season": "2025-2026"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Metamorphosis at Lyric Hammersmith, 2024-02-01 to 2024-03-02; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "metamorphosis-off-west-end-2024",
+          "title": "Metamorphosis",
+          "slug": "metamorphosis-off-west-end-2024",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2024-02-01",
+          "openingDate": null,
+          "closingDate": "2024-03-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://saltertonartsreview.com/2024/02/metamorphosis-frantic-assembly-lyric-hammersmith-london/",
+            "https://www.britishtheatreguide.info/reviews/metamorphosis-lyric-hammersmi-22958"
+          ],
+          "season": "2023-2024"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Otherland at Almeida Theatre, 2025-02-12 to 2025-03-15; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "otherland-off-west-end-2025",
+          "title": "Otherland",
+          "slug": "otherland-off-west-end-2025",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2025-02-12",
+          "openingDate": null,
+          "closingDate": "2025-03-15",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://lovelondonloveculture.com/2025/02/21/review-round-up-otherland-almeida-theatre/",
+            "https://almeida.co.uk/whats-on/otherland/",
+            "https://everything-theatre.co.uk/2025/02/review-otherland-almeida-theatre/"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Pop Off, Michelangelo! at Underbelly Boulevard, 2025-05-17 to 2025-07-13; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "pop-off-michelangelo-off-west-end-2025",
+          "title": "Pop Off, Michelangelo!",
+          "slug": "pop-off-michelangelo-off-west-end-2025",
+          "venue": "Underbelly Boulevard",
+          "previewsStartDate": "2025-05-17",
+          "openingDate": "2025-05-23",
+          "closingDate": "2025-07-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.westendbestfriend.co.uk/news/review-pop-off-michelangelo-the-other-palace",
+            "https://lostintheatreland.co.uk/pop-off-michelangelo-review-edinburgh-fringe/",
+            "https://firstnightmagazine.com/2024/11/06/review-of-pop-off-michelangelo-building-the-next-cum-a-lot/"
+          ],
+          "season": "2024-2025"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: The Ferryman at Gielgud Theatre, 2017-06-20 to 2018-05-19; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-ferryman-gielgud-west-end-2017",
+          "title": "The Ferryman",
+          "slug": "the-ferryman-gielgud-west-end-2017",
+          "venue": "Gielgud Theatre",
+          "previewsStartDate": "2017-06-20",
+          "openingDate": "2017-06-28",
+          "closingDate": "2018-05-19",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.westendtheatre.com/52200/news/reviews/the-ferryman/",
+            "https://westendwhingers.wordpress.com/2017/05/01/review-the-ferryman-royal-court/"
+          ],
+          "season": "2016-2017"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: The Caucasian Chalk Circle at Rose Theatre Kingston, 2022-10-01 to 2022-10-22; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-caucasian-chalk-circle-off-west-end-2022",
+          "title": "The Caucasian Chalk Circle",
+          "slug": "the-caucasian-chalk-circle-off-west-end-2022",
+          "venue": "Rose Theatre Kingston",
+          "previewsStartDate": "2022-10-01",
+          "openingDate": null,
+          "closingDate": "2022-10-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-caucasian-chalk-circle_278677/"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10052: Frank and Percy at The Other Palace, 2023-09-08 to 2023-12-17; logged by diary readers, no page.",
+        "inheritReviews": false,
+        "show": {
+          "id": "frank-and-percy-off-west-end-2023",
+          "title": "Frank and Percy",
+          "slug": "frank-and-percy-off-west-end-2023",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2023-09-08",
+          "openingDate": null,
+          "closingDate": "2023-12-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://corrblimey.uk/2023/11/11/review-frank-and-percy-the-other-palace-london/"
+          ],
+          "season": "2023-2024"
+        }
+      }
+    ]
+  }
+}
