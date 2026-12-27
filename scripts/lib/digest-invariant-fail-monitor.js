@@ -10,7 +10,7 @@
  * so a future violation would be exactly as invisible as the WARN it
  * replaced. send-morning-digest.js now appends a JSONL record to
  * data/audit/digest-invariant-fail-ledger.jsonl every time
- * assertDigestInvariants() reports a violation; this surfaces that ledger as
+ * assertDigestInvariants() reports a violation, and after a clean send; this surfaces that ledger as
  * a health-check row so tomorrow's digest carries the FAIL forward as a
  * health.errors line instead of a swallowed stderr log nobody reads.
  *
@@ -51,14 +51,18 @@ function assessDigestInvariantFailRow(entries, opts = {}) {
   const cutoff = now - WINDOW_MS;
   const recent = entries.filter((r) => {
     const ts = Date.parse(r && r.ts);
-    return Number.isFinite(ts) && ts >= cutoff;
-  });
+    return Number.isFinite(ts) && ts >= cutoff && !(r.status === 'pass' && r.dryRun);
+  }).sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
 
   if (recent.length === 0) {
     return { name: NAME, status: 'pass', message: 'No digest content-invariant FAILs in the trailing 3d' };
   }
 
   const latest = recent[recent.length - 1];
+  if (latest.status === 'pass') {
+    return { name: NAME, status: 'pass', message: `Latest digest content-invariant check passed (${latest.ts})` };
+  }
+  const failures = recent.filter((r) => r.status !== 'pass');
   const violations = Array.isArray(latest.violations) && latest.violations.length
     ? latest.violations.join('; ')
     : 'unspecified violation(s)';
@@ -66,7 +70,7 @@ function assessDigestInvariantFailRow(entries, opts = {}) {
   return {
     name: NAME,
     status: 'error',
-    message: `${recent.length} digest content-invariant FAIL(s) in the last 3d. Most recent (${latest.ts}): ${violations}`,
+    message: `${failures.length} digest content-invariant FAIL(s) in the last 3d. Most recent (${latest.ts}): ${violations}`,
     hint: 'assertDigestInvariants() rejected the composed digest HTML — a forbidden section reappeared or another invariant broke. The digest still sent (it always does); check scripts/lib/digest-content-invariants.js against the composed HTML in data/audit/morning-digest-preview.html (--dry-run) to reproduce.',
   };
 }

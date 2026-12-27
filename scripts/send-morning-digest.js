@@ -2158,12 +2158,14 @@ async function main() {
   // reads it and turns a FAIL into a health.errors row tomorrow's digest
   // carries forward, closing the loop without making the SEND itself fail.
   let invariantViolations = [];
+  let invariantCheckCompleted = false;
   try {
     const { assertDigestInvariants } = require('./lib/digest-content-invariants.js');
     const { ok, violations } = assertDigestInvariants(html, { health: sections.health, subject, verifySecret: process.env.APPROVAL_HMAC_SECRET });
     // BRO-7075: the invariants above run on every section together; the owner only sees the body.
     const { assertBodyInvariants } = require('./lib/digest-content-invariants.js');
     const allViolations = [...violations, ...assertBodyInvariants(bodyHtml).violations];
+    invariantCheckCompleted = true;
     if (allViolations.length) {
       invariantViolations = allViolations;
       console.error(`[digest] FAIL content invariant violation(s): ${allViolations.join('; ')}`);
@@ -2190,7 +2192,21 @@ async function main() {
     console.log(`[digest] Resend sent-today guard: ${resendGuard.verdict} — ${resendGuard.reason}`);
   }
 
+  const { shouldRecordInvariantPass } = require('./lib/digest-invariant-pass.js');
+  const recordInvariantPass = (sent) => {
+    if (!shouldRecordInvariantPass({ completed: invariantCheckCompleted, violations: invariantViolations,
+      autofixOnly, manualDryRun: !!args['dry-run'], testSend, sent })) return;
+    try {
+      const ledgerPath = path.join(REPO, 'data', 'audit', 'digest-invariant-fail-ledger.jsonl');
+      fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
+      fs.appendFileSync(ledgerPath, JSON.stringify({ ts: new Date().toISOString(), status: 'pass' }) + '\n');
+    } catch (ledgerErr) {
+      console.error(`[digest] WARN could not persist invariant-pass ledger record: ${String(ledgerErr.message).slice(0, 120)}`);
+    }
+  };
+
   if (autofixOnly) {
+    recordInvariantPass(false);
     console.log(`[digest] --autofix-only: autofix + canary ${autofixFailed ? 'FAILED (see WARN above)' : 'done'}, nothing sent`);
     if (autofixFailed || invariantViolations.length) process.exitCode = 1;
     return;
@@ -2277,6 +2293,7 @@ async function main() {
     if (invariantViolations.length) process.exitCode = 1;
     return;
   }
+  recordInvariantPass(true);
   if (process.env.OWNER_EMAIL && sendTo === process.env.OWNER_EMAIL) saveBoardTableSnapshot(boardTable.report);
   try {
     sentState[sendTo] = { dayET: todayET, id: res.json?.id || null, at: new Date().toISOString() };
