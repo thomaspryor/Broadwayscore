@@ -142,22 +142,26 @@ function run(cmd, args, opts) {
 /** One card: file it, or add this week's list to the open one (ALREADY-OPEN). `exec` is injectable for tests. */
 function fileWeeklyCard(plan, exec = run) {
   if (!plan.candidates.length) return { action: 'none', reason: 'no candidates this week' };
-  const notes = cardNotes(plan);
+  return fileListCard({ title: CARD_TITLE, notes: cardNotes(plan), week: plan.week }, exec);
+}
+
+/** The same one-card rule for any weekly list (uk-tour-gaps-weekly.js files its own title through it). */
+function fileListCard({ title, notes, week }, exec = run) {
   const brain = path.join(__dirname, 'linear-brain.js');
-  const open = exec('node', [brain, 'find', CARD_TITLE, '--exact-title']);
+  const open = exec('node', [brain, 'find', title, '--exact-title']);
   let existing = null;
   try { existing = JSON.parse(open.stdout.split('\n').filter((l) => !l.startsWith('[linear-request]')).join('\n') || 'null'); } catch { /* none */ }
   if (existing && existing.identifier) {
-    const c = exec('node', [brain, 'update', existing.identifier, '--comment', `Update ${plan.week}:\n\n${notes}`]);
+    const c = exec('node', [brain, 'update', existing.identifier, '--comment', `Update ${week}:\n\n${notes}`]);
     return { action: c.status === 0 ? 'commented' : 'comment-failed', issue: existing.identifier, status: c.status, detail: c.stderr.slice(-300) };
   }
-  const c = exec('node', [brain, 'create', CARD_TITLE, '--dispatch', '--priority', '2', '--source', 'workflow:audit-census-recall', '--model', 'sonnet',
+  const c = exec('node', [brain, 'create', title, '--dispatch', '--priority', '2', '--source', 'workflow:audit-census-recall', '--model', 'sonnet',
     '--no-verify', 'weekly lead list; closes with PR-EVIDENCE on the add-show land or a disposition entry, not a script check', '--notes', notes]);
   // Exit 8: an open near-twin exists (NEAR_DUPLICATE_OPEN). Comment on it instead of failing the weekly job.
   if (c.status === 8) {
     const twin = /__BOARD_CARD_MATCH__=(BRO-\d+)/.exec(c.stdout + c.stderr);
     if (twin) {
-      const u = exec('node', [brain, 'update', twin[1], '--comment', `Update ${plan.week}:\n\n${notes}`]);
+      const u = exec('node', [brain, 'update', twin[1], '--comment', `Update ${week}:\n\n${notes}`]);
       return { action: u.status === 0 ? 'commented' : 'comment-failed', issue: twin[1], status: u.status, detail: u.stderr.slice(-300) };
     }
   }
@@ -214,4 +218,4 @@ function main(argv) {
 
 if (require.main === module) require('./lib/exit-flushed').exitFlushed(main(process.argv.slice(2)));
 
-module.exports = { parseArgs, isoWeek, buildPlan, cardNotes, fileWeeklyCard, verifyHandled, heldNow, CARD_TITLE };
+module.exports = { parseArgs, isoWeek, buildPlan, cardNotes, fileWeeklyCard, fileListCard, verifyHandled, heldNow, CARD_TITLE };

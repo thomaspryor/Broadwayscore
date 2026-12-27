@@ -61,8 +61,12 @@ function metroInfo(slug, fallbackName, fallbackCountry) {
   return { slug, name: fallbackName, country: fallbackCountry, hub: null };
 }
 
+// "Curve, Leicester (UK Tour)" is in Leicester (BRO-10023).
+const UK_TOUR_TAIL = /\s*\(UK(?: and Ireland)? Tour\)\s*$/i;
+
 /** { slug, name, country, hub } for a venue string, or null when unmapped. */
-function resolveMetroInfo(venue) {
+function resolveMetroInfo(rawVenue) {
+  const venue = String(rawVenue || '').replace(UK_TOUR_TAIL, '');
   const v = norm(venue);
   if (!v) return null;
   const padded = ` ${v} `;

@@ -218,6 +218,8 @@ on:
       # BRO-6488: scripts/lib/outlet-census-london.test.mjs requires it (readEmittedItems, cdxItems).
       # BRO-9644: tests/unit/catalog-gap-promote.test.mjs requires it (buildPlan, fileWeeklyCard).
       - 'scripts/catalog-gap-weekly.js'
+      # BRO-10023: tests/unit/uk-tour-gaps.test.mjs requires it (buildPlan, cardNotes).
+      - 'scripts/uk-tour-gaps-weekly.js'
       - 'scripts/outlet-census.js'
       # BRO-6391: scripts/lib/cost-report-alerts.test.mjs requires it (routeLines, renderActionHtml).
       - 'scripts/route-cost-report-alerts.js'

@@ -112,6 +112,8 @@ function getRegionalCountry(venue) {
  * scripts/lib/aggregator-candidate-extract.js and src/lib/market-utils.ts read,
  * so a venue added there is picked up here with no second edit.
  */
+// "Curve, Leicester (UK Tour)" (BRO-10023): same pattern as src/lib/market-utils.ts.
+const UK_TOUR_VENUE = /,\s*([^,()]+?)\s*\(UK(?: and Ireland)? Tour\)\s*$/i;
 let _ukRegionalVenues = null;
 let _ukRegionalVenuesWarned = false;
 function ukRegionalVenueMatches() {
@@ -163,6 +165,7 @@ function isUkRegionalVenue(venue) {
   if (typeof venue !== 'string') return false;
   const v = venue.trim().toLowerCase();
   if (!v) return false;
+  if (UK_TOUR_VENUE.test(v)) return true;
   return ukRegionalVenueMatches().some((m) => v.includes(m));
 }
 

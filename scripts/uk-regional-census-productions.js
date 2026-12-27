@@ -24,7 +24,7 @@ const { hasHelpFlag } = require('./lib/cli-help');
 const ROOT = path.join(__dirname, '..');
 const CENSUS_DIR = path.join(ROOT, 'data', 'audit', 'outlet-census', 'london');
 const REVIEW_SPAN_DAYS = 120;
-// Not a single production: tours, roundups, festivals, opera/dance seasons, best-of lists.
+// Not a single production here: tours (found by uk-tour-gaps-weekly.js, BRO-10023), roundups, festivals, opera/dance seasons, best-of lists.
 const NOT_A_PRODUCTION = /\b(tour|touring|roundup|round up|best of|festival review|fringe|edinburgh|panto(?:mime)? season|ballet|interview|preview|first look|photos|cast (?:announced|revealed)|university|student|amateur)\b/i;
 // Receiving houses: a title reviewed there is almost always a tour stop, and the census
 // cannot tell the house's own work from a visiting show, so it founds no production there.
