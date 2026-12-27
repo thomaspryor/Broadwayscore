@@ -28,6 +28,7 @@ const DAY = 86400000;
 const FRESH_DAYS = 2;
 const HUB = 'thereviewshub';
 const CARD_TITLE = 'UK tours reviewed on the road that we do not list';
+const BLIND_TITLE = 'The weekly UK tour finder could not read its listings';
 const USAGE = 'Usage: node scripts/uk-tour-gaps-weekly.js [--card] [--max-new=8] [--reports-dir=DIR] [--shows=FILE] [--now=ISO] [--recent-days=150] [--dispositions=FILE] [--out=FILE]';
 
 function parseArgs(argv) {
@@ -115,7 +116,14 @@ function cardNotes(plan) {
   return lines.join('\n');
 }
 
-function main(argv) {
+/** A blind week lists nothing, which looks like "no tours missing", so it gets a card of its own. */
+const blindNotes = (plan) => [
+  `${plan.week}: the finder checked nothing. ${plan.problems.join('; ')}.`, '',
+  'New UK tours are not being noticed until this is fixed. The "UK tours we have no page for" step of the latest audit-census-recall.yml run prints which listing failed and why. If a site refused the request, do not route around it: whether to read a refusing site another way is the owner\'s decision (BRO-10023).', '',
+  'Closes when a run of that step prints a "UK tours we do not list" section with no HEALTH line.',
+].join('\n');
+
+function main(argv, file = fileListCard) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   let o;
   try { o = parseArgs(argv); } catch (e) { console.error(e.message); return 2; }
@@ -127,9 +135,12 @@ function main(argv) {
   console.log(md.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join('\n')}\n`); } catch { /* summary is advisory */ } }
   if (o.out) fs.writeFileSync(o.out, `${JSON.stringify(plan, null, 2)}\n`);
-  if (!plan.ok) return 1;
+  if (!plan.ok) {
+    if (o.card) console.log(`card: ${JSON.stringify(file({ title: BLIND_TITLE, notes: blindNotes(plan), week: plan.week }))}`);
+    return 1;
+  }
   if (o.card && plan.tours.length) {
-    const r = fileListCard({ title: CARD_TITLE, notes: cardNotes(plan), week: plan.week });
+    const r = file({ title: CARD_TITLE, notes: cardNotes(plan), week: plan.week });
     console.log(`card: ${JSON.stringify(r)}`);
     if (/failed$/.test(r.action)) { console.error(`::error::UK tour card step failed (${r.action})`); return 1; }
   }
@@ -138,4 +149,4 @@ function main(argv) {
 
 if (require.main === module) require('./lib/exit-flushed').exitFlushed(main(process.argv.slice(2)));
 
-module.exports = { parseArgs, loadListings, buildPlan, cardNotes, CARD_TITLE };
+module.exports = { main, parseArgs, loadListings, buildPlan, cardNotes, CARD_TITLE };
