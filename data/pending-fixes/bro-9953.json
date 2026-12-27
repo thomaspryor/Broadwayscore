@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9953",
   "planId": "c72c6479-52f1-4a42-b3c8-4fcd96b33fa7",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T09:04:23.048Z",
   "submitter": {
     "name": null,
@@ -31,5 +31,20 @@
         "description": "2015-07-22 review of the Jim Parsons run belongs on the 2015 entry"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T09:42:13.279Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "an-act-of-god-2016/the-komisar-scoop--lucy-komisar.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved an-act-of-god-2016/the-komisar-scoop--lucy-komisar.json → an-act-of-god-2015/the-komisar-scoop--lucy-komisar.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
