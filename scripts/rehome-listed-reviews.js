@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
+const { listShowDirs } = require('./lib/list-show-dirs');
 const { urlKey } = require('./lib/orphan-production-clusters');
 const { computeFingerprint } = require('./lib/fingerprint-memo');
 const { listedRehomeProblem, rehomedReview, setAsideBorrowedBody } = require('./lib/listed-rehome');
@@ -35,9 +36,8 @@ function dropBorrowedBodies(moves, dir) {
   }
   const moving = new Set(moves.map((m) => m.from));
   const borrowed = [];
-  for (const show of fs.readdirSync(dir)) {
+  for (const show of listShowDirs(dir, { silent: true })) {
     const sdir = path.join(dir, show);
-    if (!fs.statSync(sdir).isDirectory()) continue;
     for (const f of fs.readdirSync(sdir)) {
       const file = path.join(sdir, f);
       if (!f.endsWith('.json') || moving.has(file)) continue;
