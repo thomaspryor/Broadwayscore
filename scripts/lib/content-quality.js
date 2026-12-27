@@ -1376,9 +1376,9 @@ function detectConcatenatedArticles(text, expectedShowId) {
   boundaryMatches.sort((a, b) => a.index - b.index || b.match.length - a.match.length);
   let coveredTo = -1;
   boundaryMatches = boundaryMatches.filter((m) => {
-    if (m.index < coveredTo) return false;
-    coveredTo = m.index + m.match.length;
-    return true;
+    const overlaps = m.index < coveredTo;
+    coveredTo = Math.max(coveredTo, m.index + m.match.length);
+    return !overlaps;
   });
   const uniqueMatchStrings = new Set(
     boundaryMatches.map(m => m.match.toLowerCase().replace(/\s+/g, ' ').trim())

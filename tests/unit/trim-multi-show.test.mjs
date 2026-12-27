@@ -81,15 +81,18 @@ for (const [label, text, title] of [
 }
 
 // BRO-9452: the NYT review of Next to Normal was cut to an 839-char opening and then refused as too short.
-test('a heading section under the scorer\'s 1000-char floor is not used; the full text is', () => {
+test('a short heading section is dropped only when the rest of the page keeps naming the show', () => {
   process.env.TS_NODE_PROJECT ||= new URL('../../scripts/tsconfig.json', import.meta.url).pathname;
   require('ts-node/register');
   const { trimMultiShowText } = require('../../scripts/llm-scoring/trim-multi-show.ts');
-  const page = (n) => `## Invented Alpha\n${'Alpha is sung with real feeling. '.repeat(n)}\n## Invented Beta\n${prose}${prose}`;
-  const short = trimMultiShowText(page(25), 'Invented Alpha', 'invented-alpha-2009');
-  assert.equal(short.trimFailed, true);
-  assert.equal(short.text, page(25));
-  const long = trimMultiShowText(page(40), 'Invented Alpha', 'invented-alpha-2009');
-  assert.equal(long.method, 'heading');
-  assert.ok(long.trimmedLength >= 1000 && !long.text.includes('Beta'));
+  const page = (n, rest) => `## Invented Alpha\n${'Alpha is sung with real feeling. '.repeat(n)}\n## Invented Beta\n${rest}${prose}`;
+  const trim = (text) => trimMultiShowText(text, 'Invented Alpha', 'invented-alpha-2009');
+  const oneReview = page(25, 'Invented Alpha never lets up. The cast of Invented Alpha is superb. ');
+  assert.equal(trim(oneReview).trimFailed, true);
+  assert.equal(trim(oneReview).text, oneReview);
+  // A real column: the other show's section must never be scored for this one.
+  const column = trim(page(25, 'Beta is a different evening. '));
+  assert.equal(column.method, 'heading');
+  assert.ok(!column.text.includes('Beta'));
+  assert.equal(trim(page(40, 'Invented Alpha, Invented Alpha. ')).method, 'heading', 'long enough sections are unchanged');
 });

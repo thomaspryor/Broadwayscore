@@ -143,7 +143,7 @@ function noUsableTextFingerprint(data) {
 const NO_USABLE_TEXT_ERROR = 'Review text too short or missing';
 
 /** Move this date when the text gates, or the trim that feeds them, stop rejecting long text they used to reject. */
-const TEXT_GATES_FIXED_AT = Date.parse('2026-12-28T00:00:00Z');
+const TEXT_GATES_FIXED_AT = Date.parse('2026-12-28T12:00:00Z');
 const TEXT_GATE_ERRORS = new Set(['input_validation_failed:nav_chrome_majority', 'input_validation_failed:body_too_short']);
 
 /**

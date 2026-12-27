@@ -111,6 +111,10 @@ test('watchdog backstop kill: runJob hands its ledger reason to the card and wri
   ledger.appendEntry = (e) => { rows.push(e); return e; };
   ledger.readEntries = () => rows.filter((r) => r.jobId).slice(0, 1).map((r) => ({ event: 'job-failed', jobId: r.jobId, killedBy: 'watchdog-memory-cap', reason }));
   storage.acquireStorage = () => () => {};
+  const router = require('../../scripts/lib/owner-alert-router.js'); // on the Mac a spawn resolves a real alert
+  const savedResolve = router.resolveCondition;
+  router.resolveCondition = () => {};
+  let logFile = null;
   console.error = () => {};
   Object.assign(process.env, env);
   try {
@@ -118,9 +122,11 @@ test('watchdog backstop kill: runJob hands its ledger reason to the card and wri
       prompt: 'x', killSwitchEnv: 'NO_SUCH_SWITCH', memoryPressureFn: () => null, jobToWaitForFn: () => null,
       loginAdmissionFn: () => ({ ok: true }), isolate: false, cwd: dir, taskId: `test:memcap-${process.pid}`,
     });
+    logFile = res.logFile;
     assert.equal(res.endReason, reason);
     assert.equal(rows.filter((r) => r.event === 'job-failed').length, 0);
   } finally {
+    router.resolveCondition = savedResolve; if (logFile) fs.rmSync(logFile, { force: true });
     ledger.appendEntry = saved.append; ledger.readEntries = saved.read; storage.acquireStorage = saved.acquire; console.error = saved.err;
     for (const [k, v] of Object.entries(prev)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
     fs.rmSync(dir, { recursive: true, force: true });

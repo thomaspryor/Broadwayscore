@@ -257,7 +257,8 @@ describe('one-line articles', () => {
   });
   it('still drops a real tag list, short or a few hundred chars long', () => {
     const tags = 'Categories: ' + 'Arts, Culture, Theater, '.repeat(20);
-    for (const line of ['Categories: Arts, Theater', tags]) {
+    const menu = 'Categories: ' + 'Home Reviews News Tickets U.S. '.repeat(60);
+    for (const line of ['Categories: Arts, Theater', tags, menu]) {
       assert.equal(validateScoreableText(line, null).reason, 'nav_chrome_majority');
     }
   });

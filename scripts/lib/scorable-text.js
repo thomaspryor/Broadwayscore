@@ -151,7 +151,7 @@ function strippedFullTextSelection(data, selectedText) {
  * @param {Object} data review-text record
  * @returns {boolean}
  */
-function isNewYorkerCapsule(data) {
+function isNewYorkerListingCapsule(data) {
   if (!data || data.outletId !== 'newyorker' || typeof data.fullText !== 'string') return false;
   if (data.contentTier !== 'complete' || !/\/goings-on-about-town\//.test(data.url || '')) return false;
   const len = data.fullText.trim().length;
@@ -267,7 +267,7 @@ function isMultiShowColumnReview(data) {
  * @returns {boolean}
  */
 function isExemptFromBodyLengthGate(data) {
-  return isCapsuleReview(data) || isNewYorkerCapsule(data) || isShortPartialReview(data) || isMultiShowSectionReview(data) || isMultiShowColumnReview(data);
+  return isCapsuleReview(data) || isNewYorkerListingCapsule(data) || isShortPartialReview(data) || isMultiShowSectionReview(data) || isMultiShowColumnReview(data);
 }
 
 /**

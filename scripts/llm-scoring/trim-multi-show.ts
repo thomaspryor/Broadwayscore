@@ -182,11 +182,16 @@ function trimByHeading(
 
   const section = lines.slice(startLine, endLine).join('\n').trim();
 
-  // Validate: long enough to score, and contains the target title. The scorer refuses any body under
-  // 1000 chars, so a 500-999 char section lost the whole review: "Diana" is a character in Next to
-  // Normal and also a musical, and the NYT review was cut to its 839-char opening (BRO-9452).
-  if (section.length < 1000) {
+  // Validate: must be ≥500 chars and contain target title
+  if (section.length < 500) {
     return fail;
+  }
+  // BRO-9452: a section under 1000 chars is refused by the scorer, which lost whole reviews: "Diana" is
+  // a character in Next to Normal and also a musical, so the NYT review was cut to its 839-char opening.
+  // When the rest of the page keeps naming the target show, this heading is not where its review ends.
+  if (section.length < 1000) {
+    const rest = [...lines.slice(0, startLine), ...lines.slice(endLine)].join('\n').toLowerCase();
+    if (rest.split(targetShowTitle.toLowerCase()).length - 1 >= 2) return fail;
   }
 
   const sectionLower = section.toLowerCase();
