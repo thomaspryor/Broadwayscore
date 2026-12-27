@@ -74,3 +74,29 @@ test('BRO-9811: a roundup page excluded from scoring is not an attribution suspe
   // a roundup flag that was cleared (explainExclusion null) is scored, so it is still audited
   assert.equal(isTriagedOut(d, () => null), false);
 });
+
+// A settled page keeps proving its byline (bandstand-2017 artsfuse--iris-fanger, 2026-12-27).
+{
+  const { setAsidePageConfirmsByline } = require('./cross-outlet-triage.js');
+  const { textHash } = require('./junk-page-settlement.js');
+  const page = 'Theater Review: New York stage round-up.\nBy Iris Fanger\nA trip to New York City in late April.';
+  const settled = { criticName: 'Iris Fanger', outletId: 'artsfuse', url: 'https://artsfuse.org/158886/round-up/',
+    fullText: null, wrongFullText: page, junkPageSetAside: { by: 'junk-page-settler', textHash: textHash(page) } };
+
+  test('a set-aside page at the record url that carries the byline confirms the pairing', () => {
+    assert.equal(setAsidePageConfirmsByline(settled), true);
+  });
+  test('a set-aside page without that byline confirms nothing', () => {
+    assert.equal(setAsidePageConfirmsByline({ ...settled, criticName: 'Diandra Rivera' }), false);
+  });
+  test('a critic only cited deep in the page is not a byline', () => {
+    const cited = `By Someone Else ${'word '.repeat(200)} as Iris Fanger has written of it`;
+    assert.equal(setAsidePageConfirmsByline({ ...settled, wrongFullText: cited,
+      junkPageSetAside: { textHash: textHash(cited) } }), false);
+  });
+  test('text from another page is not proof: swapped url, other text, or never set aside', () => {
+    assert.equal(setAsidePageConfirmsByline({ ...settled, junkUrl: 'https://elsewhere.com/x' }), false);
+    assert.equal(setAsidePageConfirmsByline({ ...settled, wrongFullText: `By Iris Fanger. Another page entirely.` }), false);
+    assert.equal(setAsidePageConfirmsByline({ ...settled, junkPageSetAside: undefined }), false);
+  });
+}

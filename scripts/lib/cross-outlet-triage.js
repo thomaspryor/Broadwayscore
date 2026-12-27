@@ -20,6 +20,8 @@
  */
 
 const { approvedFixStillBound } = require('./approved-fix-flag');
+const { normalizeCriticForCoverage } = require('./multi-critic-serp');
+const { textHash } = require('./junk-page-settlement');
 
 /**
  * True when a review-text record has already been triaged out and must not be
@@ -104,4 +106,59 @@ function makeOutletCanonicalizer(registryDoc) {
   };
 }
 
-module.exports = { makeOutletCanonicalizer, isTriagedOut, hasApprovedCriticName };
+// Byline zone for the --include-fulltext inline-verify check. A plain
+// whole-body substring search (ship-check adversarial finding, 2026-08-04)
+// wrongly auto-cleared book-of-mormon-2011/guardian--david-cote.json: its
+// text merely CITES "David Cote is chief theatre critic of Time Out New
+// York" as an authority quote 2845 chars in, nowhere near an actual byline —
+// yet the loose match silently marked it verified-forever. Real bylines
+// cluster in two zones: a leading "By NAME" / "Review by NAME" line (most
+// outlets), or a trailing "--NAME OutletName, address" signature block
+// (confirmed pattern: lighting-sound-america). Restrict the match to those.
+const LEADING_BYLINE_CHARS = 400;
+function bylineConfirmedInFullText(criticName, fullText) {
+  const normCritic = normalizeCriticForCoverage(criticName);
+  if (!normCritic || !fullText) return false;
+  const text = String(fullText);
+  if (normalizeCriticForCoverage(text.slice(0, LEADING_BYLINE_CHARS)).includes(normCritic)) {
+    return true;
+  }
+  // Trailing/inline signature: "by NAME", "--NAME", or an em/en-dash before
+  // NAME, anywhere in the raw text. Built from the individual name tokens so
+  // punctuation/whitespace drift in scraped text (double spaces, curly
+  // apostrophes) doesn't break the match the way a literal-string search would.
+  const nameTokens = String(criticName)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (!nameTokens.length) return false;
+  const namePattern = nameTokens.join('[\\s.]+');
+  const signatureRe = new RegExp(`(?:\\bby\\s+|--\\s*|[\\u2013\\u2014]\\s*)${namePattern}\\b`, 'i');
+  return signatureRe.test(text);
+}
+
+/**
+ * True when the page the junk-page settler set aside (BRO-10085) carries this
+ * critic's byline. The settler moves a multi-show or mis-flagged page from
+ * fullText to wrongFullText and scores the listed quote instead. The page is
+ * then no longer the scored text, but it is still the page at this record's own
+ * url, so its byline is still proof of who wrote it for that outlet. Without
+ * this, every settled row lost its proof and came back as a suspect
+ * (bandstand-2017 artsfuse--iris-fanger, "By Iris Fanger" on the page).
+ * Not used when the url was swapped (junkUrl) or when wrongFullText is not the
+ * page that was set aside: that text came from somewhere else.
+ *
+ * @param {object} d parsed review-text JSON
+ * @returns {boolean}
+ */
+function setAsidePageConfirmsByline(d) {
+  const aside = d && d.junkPageSetAside;
+  if (!aside || !aside.textHash || !d.url || d.junkUrl || typeof d.wrongFullText !== 'string') return false;
+  if (textHash(d.wrongFullText) !== aside.textHash) return false;
+  return bylineConfirmedInFullText(d.criticName, d.wrongFullText);
+}
+
+module.exports = {
+  makeOutletCanonicalizer, isTriagedOut, hasApprovedCriticName,
+  bylineConfirmedInFullText, setAsidePageConfirmsByline,
+};
