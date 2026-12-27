@@ -6,7 +6,7 @@
  * settlers use (owner 2026-12-13: models settle disputes, nobody reads texts by hand). Rules and verdicts:
  * scripts/lib/live-wrong-production-settlement.js. Runs in enrich-reviews.yml every 6h, after settle-held-out-reviews.
  *
- *   node scripts/settle-live-wrong-production.js [--apply] [--show=ID] [--limit=90] [--max-usd=2]
+ *   node scripts/settle-live-wrong-production.js [--apply] [--show=ID] [--limit=220] [--max-usd=2.5]
  *        [--recent-days=N] [--first-check=1000] [--json=PATH]
  *   node scripts/settle-live-wrong-production.js --stuck [--alert]   rows the vote failed on 3x (no votes; the audit)
  *
@@ -224,8 +224,8 @@ async function main() {
   const startedAt = Date.now();
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
   const APPLY = process.argv.includes('--apply');
-  const LIMIT = Number(arg('limit') || 90);
-  const MAX_USD = Number(arg('max-usd') || 2);
+  const LIMIT = Number(arg('limit') || 220);
+  const MAX_USD = Number(arg('max-usd') || 2.5);
   const RECENT = arg('recent-days') === null || process.argv.includes('--all') ? S.DEFAULT_RECENT_DAYS : Number(arg('recent-days'));
   const { explainExclusion } = require('./lib/review-guards');
   const { safeWriteReview } = require('./lib/review-write-guard');
@@ -276,8 +276,12 @@ async function main() {
 
   const results = [];
   const stopVotes = startedAt + VOTE_MS;
-  for (const row of rows.slice(0, LIMIT)) {
-    if (Date.now() >= stopVotes) { console.log(`[settle-live-wp] time is up after ${results.length} vote(s); the rest wait for the next run`); break; }
+  // Four at a time (BRO-10082): one run of the first content check raises about 120 doubts, and 90 votes one by one took
+  // 3 minutes, so the line grew. Each row is its own file.
+  const queue = rows.slice(0, LIMIT);
+  const voteNext = async () => { while (queue.length) {
+    if (Date.now() >= stopVotes) { console.log(`[settle-live-wp] time is up after ${results.length} vote(s); the rest wait for the next run`); queue.length = 0; return; }
+    const row = queue.shift();
     if (totalUsd() >= MAX_USD) { results.push({ ...row, action: 'deferred (spend cap)' }); continue; }
     const filePath = path.join(ROOT, 'data', 'review-texts', row.file);
     let d;
@@ -305,7 +309,8 @@ async function main() {
     const tally = r.votes ? r.votes.map((v) => `${v.model}=${v.verdict || 'err'}`).join(' ') : '';
     results.push({ file: row.file, action, votes: tally || undefined, ...(row.verdictFrom ? { verdictFrom: row.verdictFrom } : {}) });
     console.log(`[settle-live-wp] ${row.file}: ${action}${tally ? ` (${tally})` : ''}${row.verdictFrom ? ` [content-check verdict from duplicate ${row.verdictFrom}]` : ''}`);
-  }
+  } };
+  await Promise.all(Array.from({ length: 4 }, voteNext));
   if (rows.length > LIMIT) console.log(`[settle-live-wp] ${rows.length - LIMIT} row(s) left for the next run (--limit=${LIMIT})`);
   console.log(`[settle-live-wp] model spend ~$${totalUsd().toFixed(3)}`);
   const reportPath = arg('json'); // a run report, never a review file

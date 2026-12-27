@@ -33,7 +33,6 @@ const path = require('path');
 const { pickRerouteTarget, buildShowKeywordSet, findShowKeywordInText, buildMultiProdYearGuard } = require('./lib/review-guards');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
-const { restoreBodyAfterMove } = require('./lib/quarantine-body');
 const { crossMarketDateGate, stripBypassFlags } = require('./lib/reroute-stamp-policy');
 // BRO-4204 audit S6-T2: a cross-market move needs a dual-market outlet URL AND
 // the review naming the target production's venue/director (or a human
@@ -522,7 +521,7 @@ if (MODE === 'execute') {
         sourceData.reroutedFrom = sourceShowId;
         sourceData.reroutedAt = sourceData.routedAt;
         stripBypassFlags(sourceData);
-        restoreBodyAfterMove(sourceData, sourceData.reroutedAt);
+        // Text parked as another run stays parked here; the daily parked-review-text check raises it, with a copy check.
       } else {
         clearWrongProductionFlags(sourceData, { source: 'migrate-reroute-backlog.js', reason: sourceData.routedReason });
       }

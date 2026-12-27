@@ -29,6 +29,7 @@ const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const { restoreBodyAfterMove } = require('./lib/quarantine-body');
+const { computeFingerprint } = require('./lib/fingerprint-memo');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const L = require('./lib/orphan-production-clusters');
 // BRO-9657: entryFrom moved to a lib so its fields are tested by requiring the real function.
@@ -85,11 +86,10 @@ if (ARGV.includes('--rehome')) {
   // BRO-7959: a flagged copy whose URL is already live (unflagged) on another show is a duplicate, not a hidden review;
   // moving it would create two live copies of one review.
   const liveUrls = new Set();
-  const liveHeads = new Set();
-  const textHead = (t) => String(t || '').slice(0, 1000).toLowerCase().replace(/\s+/g, '').slice(0, 200);
+  const liveTexts = new Set();
   for (const host of listShowDirs(dir, { silent: true, skipHolding: true })) {
     for (const f of fs.readdirSync(path.join(dir, host)).filter((x) => x.endsWith('.json'))) {
-      try { const j = JSON.parse(fs.readFileSync(path.join(dir, host, f), 'utf8')); if (!L.heldAsOtherProduction(j) && !j.wrongShow && !j.duplicateOf) { if (j.url) liveUrls.add(L.urlKey(j.url)); if (j.fullText) liveHeads.add(textHead(j.fullText)); } } catch { /* unreadable file: not live */ }
+      try { const j = JSON.parse(fs.readFileSync(path.join(dir, host, f), 'utf8')); if (!L.heldAsOtherProduction(j) && !j.wrongShow && !j.duplicateOf) { if (j.url) liveUrls.add(L.urlKey(j.url)); if (j.fullText) liveTexts.add(computeFingerprint(j.fullText)); } } catch { /* unreadable file: not live */ }
     }
   }
   for (const s of specs) {
@@ -140,7 +140,8 @@ if (ARGV.includes('--rehome')) {
         d.reroutedAt = new Date().toISOString();
         d.showId = s.id;
         d.showTitle = s.title;
-        if (!liveHeads.has(textHead(d.wrongFullText))) restoreBodyAfterMove(d, d.reroutedAt); // a second copy of a live text would drop one of the two
+        const parked = d.wrongFullText ? computeFingerprint(d.wrongFullText) : null;
+        if (!liveTexts.has(parked) && restoreBodyAfterMove(d, d.reroutedAt)) liveTexts.add(parked); // a second copy of a live text would drop one of the two
         if (!DRY) {
           fs.writeFileSync(dest, JSON.stringify(d, null, 2) + '\n');
           fs.unlinkSync(p);
