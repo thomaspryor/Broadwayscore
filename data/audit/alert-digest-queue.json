@@ -1149,5 +1149,32 @@
       }
     ],
     "queuedAt": "2026-12-27T06:55:41.453Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not We#5f4a26b7db",
+    "title": "Test red on main: London opera show pages read as Opera in the nav, not West End [testCodeFailure]",
+    "description": "tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10041-apostrophe. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52075792285",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52075792285"
+      }
+    ],
+    "queuedAt": "2026-12-27T08:07:49.292Z"
   }
 ]
