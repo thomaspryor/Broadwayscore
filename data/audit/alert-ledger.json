@@ -23336,7 +23336,7 @@
       "resolveReason": "absent"
     },
     "guard-escalation:review-count-drift-strict-breach": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Check Review-Count Drift blocked 6x in a row (Review-count drift strict-breach guard (check-review-count-drift.js))",
       "firstSeen": "2026-10-21T14:23:53.202Z",
@@ -23346,7 +23346,8 @@
       "lastSurfacedAt": null,
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": "BRO-9673"
+      "linearIdentifier": "BRO-9673",
+      "resolvedAt": "2026-12-27T01:18:08.450Z"
     },
     "land:land/worktree-auth-health-confirm-retry": {
       "status": "resolved",
