@@ -36,6 +36,7 @@ import { normalizeShowStatus, effectiveShowStatus } from '../../scripts/lib/effe
 import { getMarketDate } from './date-utils';
 import { getReviewAgeYear } from './show-date-line';
 import { toPlainProse } from './formatting';
+import { isEstimatedOpening } from '../../scripts/lib/uk-regional-opening-date';
 
 /** Per-review detail returned by scripts/lib/compute-critic-score.js scoreReviews(). */
 interface SharedScoredReview {
@@ -85,6 +86,7 @@ export interface RawShow {
   slug: string;
   venue: string;
   openingDate: string;
+  openingDateSource?: string | null;
   closingDate: string | null;
   /** BRO-7252: extension history (see closing-label.ts). */
   closingExtensions?: Array<{ announcedAt: string | null; from: string | null; to: string; source?: string | null }>;
@@ -269,6 +271,8 @@ export interface ComputedShow {
   slug: string;
   venue: string;
   openingDate: string;
+  /** openingDate is the first review's date, not a published opening night (BRO-10089). */
+  openingDateIsEstimate?: boolean;
   closingDate: string | null;
   /** BRO-7252: extension history (see closing-label.ts). */
   closingExtensions?: Array<{ announcedAt: string | null; from: string | null; to: string; source?: string | null }>;
@@ -704,6 +708,7 @@ export function computeShowData(
     slug: show.slug,
     venue: show.venue,
     openingDate: show.openingDate,
+    openingDateIsEstimate: isEstimatedOpening(show) || undefined,
     closingDate: show.closingDate,
     closingExtensions: show.closingExtensions && show.closingExtensions.length ? show.closingExtensions : undefined,
     // Counted here once, so pages that pass only the count agree with those that pass the history (BRO-9894).

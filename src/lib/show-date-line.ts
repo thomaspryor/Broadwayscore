@@ -21,6 +21,8 @@ import { getRunLength } from './date-utils';
 export interface ShowDateLineInput {
   status?: string | null;
   openingDate?: string | null;
+  /** The stored opening is really the first review's date (engine.ts): show the month only. */
+  openingDateIsEstimate?: boolean;
   previewsStartDate?: string | null;
   closingDate?: string | null;
 }
@@ -72,6 +74,15 @@ export function formatShowDate(dateStr: string | null | undefined): string {
 }
 
 /**
+ * The opening date as a reader may trust it: the full day, or "Oct 2023" when nobody published the opening night
+ * and all we hold is the date of the first review (BRO-10089).
+ */
+export function formatOpeningNight(show: Pick<ShowDateLineInput, 'openingDate' | 'openingDateIsEstimate'>): string {
+  const full = formatShowDate(show.openingDate);
+  return show.openingDateIsEstimate ? full.replace(/ \d{1,2},/, '') : full;
+}
+
+/**
  * Build the ordered date-line segments for a show. Callers render the
  * segments however fits their visual treatment (inline spans with dot
  * separators, a single joined line, etc.) — see formatDateLineString for the
@@ -96,7 +107,7 @@ export function getShowDateLineSegments(
   const start = show.openingDate || show.previewsStartDate || null;
   const startIsPreview = !show.openingDate && !!show.previewsStartDate;
   const closing = show.closingDate || null;
-  const formattedStart = formatShowDate(start);
+  const formattedStart = show.openingDate ? formatOpeningNight(show) : formatShowDate(start);
   const formattedClosing = formatShowDate(closing);
 
   if (show.status === 'closed') {

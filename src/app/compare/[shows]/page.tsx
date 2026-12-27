@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { getShowBySlug, getTheaterBySlug, slugify } from '@/lib/data-core';
 import { formatShowDate } from '@/lib/date-utils';
+import { formatOpeningNight } from '@/lib/show-date-line';
 import { getLotteryRush } from '@/lib/data-lottery';
 import { getCriticConsensus } from '@/lib/data-guides';
 import { getAudienceBuzz } from '@/lib/data-audience';
@@ -450,8 +451,8 @@ export default async function ComparisonPage(props: { params: Promise<{ shows: s
           />
           <Row
             label="Opened"
-            valueA={showA.openingDate ? formatDate(showA.openingDate) : 'TBD'}
-            valueB={showB.openingDate ? formatDate(showB.openingDate) : 'TBD'}
+            valueA={formatOpeningNight(showA) || 'TBD'}
+            valueB={formatOpeningNight(showB) || 'TBD'}
           />
           <Row
             label="Running"

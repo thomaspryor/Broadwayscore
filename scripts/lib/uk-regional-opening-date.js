@@ -87,4 +87,9 @@ function reconcileOpeningDate(show, publishDates, { minReviews = 1, wideGapDays 
   return { action: 'move', openingDate: first, openingDateSource: FIRST_REVIEW_SOURCE, gapDays: gap };
 }
 
-module.exports = { reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };
+/** The stored opening is only the first review's date: site and app show its month, never a day (BRO-10089). */
+function isEstimatedOpening(show) {
+  return !!(show.openingDate && SEEDED_SOURCES.has(show.openingDateSource));
+}
+
+module.exports = { isEstimatedOpening, reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };
