@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-j",
   "planId": "082bbb98-e575-4e27-a596-5f596b50777a",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-27T01:49:59.933Z",
   "submitter": {
     "name": null,
@@ -762,5 +762,129 @@
         "args": "data/orphan-production-specs/bro-10035-9.json --apply --expect=148"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T11:39:52.029Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-great-gatsby-the-immersive-show-off-broadway-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-off-broadway-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-tempest-off-broadway-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added job-off-broadway-2023 (priorRuns link on job-off-broadway-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added all-the-devils-are-here-how-shakespeare-invented-the-villain-off-broadway-2023 (priorRuns link on all-the-devils-are-here-how-shakespeare-invented-the-villain-tour-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hells-kitchen-off-broadway-2023 (priorRuns link on hells-kitchen-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added death-let-me-do-my-show-orpheum-off-broadway-2023 (priorRuns -> death-let-me-do-my-show-off-broadway-2023)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jellys-last-jam-off-broadway-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added here-there-are-blueberries-off-broadway-2024 (priorRuns link on here-there-are-blueberries-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added titanic-off-broadway-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added twelfth-night-off-broadway-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-wiz-regional-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-chorus-line-regional-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added whos-afraid-of-virginia-woolf-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added billy-elliot-the-musical-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-devil-wears-prada-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-lonely-few-regional-2023 (priorRuns link on the-lonely-few-off-broadway-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added assassins-chichester-festival-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added boys-from-the-blackstuff-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-great-gatsby-regional-2023 (priorRuns link on the-great-gatsby-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added boop-the-musical-regional-2023 (priorRuns link on boop-2025)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added oliver-regional-2024 (priorRuns link on oliver-west-end-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added damn-yankees-regional-2025 (priorRuns link on damn-yankees-2027)"
+    },
+    {
+      "action": "run-script",
+      "ok": false,
+      "reason": "Script rehome-listed-reviews.js failed: Command failed: node scripts/rehome-listed-reviews.js data/orphan-production-specs/bro-10035-9.json --apply --expect=148"
+    }
+  ],
+  "executedIn": "ci"
 }
