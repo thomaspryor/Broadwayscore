@@ -5,14 +5,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { findTours, missingTours, catalogueMatch, hubHeadline } = require('../../scripts/lib/uk-tour-gaps.js');
 const { buildPlan, cardNotes, loadListings } = require('../../scripts/uk-tour-gaps-weekly.js');
 const { isUkRegionalVenue } = require('../../scripts/lib/market-label.js');
+const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
 const { resolveMetro } = require('../../scripts/lib/venue-metro.js');
 
 const row = (o, d, h) => ({ o, d, h, u: `https://example.com/${o}/${d}` });
@@ -55,8 +55,8 @@ test('a listed tour with no closing date stays listed however long it runs', () 
 });
 
 // Real rows from the committed listings: three of the outlets only publish a sitemap date (dateSoft).
-test('listings with only sitemap dates still count, a mass re-save day does not', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'uk-tours-'));
+test('listings with only sitemap dates still count, a mass re-save day does not', (t) => {
+  const dir = makeTmpDir(t, 'uk-tours-');
   const put = (outletId, items) => writeFileSync(join(dir, `${outletId}.manifest.json`), JSON.stringify({ outletId, generatedAt: '2024-08-15T00:00:00Z', items }));
   const it = (publishDate, headline, dateSoft) => ({ url: `https://example.com/${headline.replace(/ /g, '-')}`, publishDate, headline, ...(dateSoft ? { dateSoft } : {}) });
   put('thereviewshub', [it('2023-11-22', 'Hamilton – Palace Theatre, Manchester'), it('2024-06-29', 'Hamilton – Birmingham Hippodrome')]);
