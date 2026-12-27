@@ -191,7 +191,7 @@ function evaluatePass({ jobs, rows, prevStrikes = {}, capGB = DEFAULT_CAP_GB, re
     const strikes = over ? (tooSoon ? prev : prev + 1) : (hold ? prev : 0);
     if (over) { nextStrikes[j.key] = strikes; nextStrikeAt[j.key] = tooSoon ? lastAt : now; }
     if (hold) { nextStrikes[j.key] = prev; if (Number.isFinite(lastAt)) nextStrikeAt[j.key] = lastAt; }
-    const entry = { ...j, memBytes, memGB: memBytes / GB, over, degraded, strikes, pids: tree.map(r => r.pid) };
+    const entry = { ...j, memBytes, memGB: memBytes / GB, over, degraded, strikes, pids: tree.map(r => r.pid), procs: tree.map(r => ({ pid: r.pid, bytes: procBytes(r) })) };
     perJob.push(entry);
     if (strikes >= requiredStrikes) kills.push(entry);
   }
@@ -208,8 +208,64 @@ async function killTree(pids, { kill = process.kill.bind(process), sleep = (ms) 
   return { signalled: pids.length, sigkilled: survivors.length };
 }
 
-function memoryCapReason(entry, capGB) {
-  return `memory-cap ${capGB}GB (tree memory ${entry.memGB.toFixed(1)}GB over ${entry.strikes} consecutive passes)`;
+const LABEL_RE = /^[A-Za-z0-9._-]{1,40}$/;
+const INTERPRETERS = new Set(['node', 'npx', 'bash', 'sh', 'zsh', 'python3', 'python', 'tsx']);
+/**
+ * PURE. A name for one `ps args` line that is safe to post: program, plus the script's file name for an
+ * interpreter. Never raw arguments (they can hold keys): inline code (-c/-e/-p) is not read at all, and
+ * a word is used only when it is a plain file name. Test files share one label, so 20 parallel test
+ * processes read as one line instead of 20.
+ */
+function processLabel(args) {
+  const words = String(args || '').trim().split(/\s+/);
+  const base = (w) => { const b = String(w || '').split('/').pop().replace(/^-/, ''); return LABEL_RE.test(b) ? b : null; };
+  const program = base(words[0]);
+  if (!program) return 'other';
+  if (!INTERPRETERS.has(program)) return program;
+  for (const w of words.slice(1)) {
+    if (/^(?:-[A-Za-z]*[cep]|--(?:eval|print)(?:=.*)?)$/.test(w)) return `${program} inline`;
+    if (w === '--test') return `${program} --test`;
+    if (w.startsWith('-')) continue;
+    const b = base(w);
+    // Only a script file or an installed tool: any other word may be the value of the flag before it.
+    if (!b || !(/\.(?:js|mjs|cjs|ts|sh|py)$/.test(b) || w.includes('node_modules/.bin/'))) return program;
+    return /\.test\.(?:js|mjs|cjs|ts)$/.test(b) ? `${program} test files` : `${program} ${b}`;
+  }
+  return program;
+}
+
+/**
+ * BRO-10063: what the killed tree was made of, biggest group first: "37 procs, most: node test files x20 9.1GB, ...".
+ * Call before the kill. When ps fails, only the count is given. Sums max(RSS, footprint) like the cap
+ * itself, so pages shared between children count once per child.
+ */
+function describeTree(entry, execFn = execFileSync) {
+  const procs = entry.procs || [];
+  if (!procs.length) return '';
+  const count = `${procs.length} procs`;
+  let text;
+  try {
+    text = execFn('ps', ['-ww', '-o', 'pid=,args=', '-p', procs.map(p => p.pid).join(',')], { encoding: 'utf8', timeout: 2000, killSignal: 'SIGKILL', maxBuffer: 8 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  } catch (e) { text = e && e.stdout ? String(e.stdout) : ''; } // ps exits 1 when one pid is already gone
+  const labels = new Map();
+  for (const line of String(text || '').split('\n')) {
+    const m = line.match(/^\s*(\d+)\s+(.+)$/);
+    if (m) labels.set(+m[1], processLabel(m[2]));
+  }
+  if (!labels.size) return count;
+  const groups = new Map();
+  for (const p of procs) {
+    const label = labels.get(p.pid) || 'exited';
+    const g = groups.get(label) || { n: 0, bytes: 0 };
+    g.n++; g.bytes += p.bytes; groups.set(label, g);
+  }
+  const top = [...groups].sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 3)
+    .map(([label, g]) => `${label}${g.n > 1 ? ` x${g.n}` : ''} ${(g.bytes / GB).toFixed(1)}GB`);
+  return `${count}, most: ${top.join(', ')}`;
+}
+
+function memoryCapReason(entry, capGB, tree = '') {
+  return `memory-cap ${capGB}GB (tree memory ${entry.memGB.toFixed(1)}GB over ${entry.strikes} consecutive passes${tree ? `; ${tree}` : ''})`;
 }
 
 // ── watchdog backstop ───────────────────────────────────────────────────────
@@ -315,7 +371,7 @@ function acquirePassLock(lockDir, { alive = pidAlive, now = Date.now() } = {}) {
  * One watchdog pass. dryRun / report-only prints and kills nothing and does
  * not touch state. Returns { perJob, killed }.
  */
-async function runLeasePass({ jobs, rows, statePath, capGB, dryRun = false, ledger, killFn = killTree, alert = null, log = console.log, now = Date.now() }) {
+async function runLeasePass({ jobs, rows, statePath, capGB, dryRun = false, ledger, killFn = killTree, describeFn = describeTree, alert = null, log = console.log, now = Date.now() }) {
   if (capDisabled()) return { perJob: [], killed: [], skipped: 'disabled' };
   if (!rows) return { perJob: [], killed: [], skipped: 'ps-unavailable' };
   if (dryRun) {
@@ -330,8 +386,10 @@ async function runLeasePass({ jobs, rows, statePath, capGB, dryRun = false, ledg
     const { perJob, kills, nextStrikes, nextStrikeAt } = evaluatePass({ jobs, rows, prevStrikes: prev.strikes, prevStrikeAt: prev.strikeAt, capGB, now });
     logPerJob(perJob, capGB, log);
     const killed = [];
-    for (const k of kills) {
-      const reason = memoryCapReason(k, capGB);
+    // Named before any kill: killFn waits out a grace period, and the next tree may have moved on by then.
+    const reasons = kills.map(k => memoryCapReason(k, capGB, describeFn(k)));
+    for (const [i, k] of kills.entries()) {
+      const reason = reasons[i];
       // Row BEFORE the kill (BRO-8175): the runner, if alive, sees its child
       // close within the SIGTERM grace and checks for an existing terminal
       // row; written after killTree's 10s grace it found none and appended a
@@ -362,6 +420,6 @@ module.exports = {
   DEFAULT_CAP_GB, REQUIRED_STRIKES, SAMPLE_INTERVAL_MS, KILL_GRACE_MS, MIN_STRIKE_GAP_MS, STRIKE_MAX_AGE_MS,
   OFF_FILE, LOCK_STALE_MS, capDisabled, parseCapGB, parsePsTable, sampleProcessTable, treeOf, treeRssBytes, evaluatePass,
   parseFootprintOutput, sampleFootprints, sampleJobRows, procBytes,
-  killTree, memoryCapReason, liveJobsFromLeases, runLeasePass,
+  killTree, memoryCapReason, processLabel, describeTree, liveJobsFromLeases, runLeasePass,
   readState, readStrikes, writeStrikes, stateAgeMs, acquirePassLock,
 };

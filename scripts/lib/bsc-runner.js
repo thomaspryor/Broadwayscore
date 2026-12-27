@@ -656,9 +656,10 @@ async function runJob(opts) {
       // row shape is unchanged for everything except a signalled death.
       // BRO-8167: the watchdog's memory-cap backstop may already have written this
       // job's terminal row; a second one would count as two dead attempts.
-      let alreadyFailed = false;
-      try { alreadyFailed = ledger.readEntries().some(e => e.jobId === jobId && e.event === ledger.JOB_EVENTS.FAILED && e.killedBy === 'watchdog-memory-cap'); } catch { /* fail open: write the row */ }
-      if (!alreadyFailed) ledger.appendEntry({
+      let capRow = null;
+      try { capRow = ledger.readEntries().find(e => e.jobId === jobId && e.event === ledger.JOB_EVENTS.FAILED && e.killedBy === 'watchdog-memory-cap') || null; } catch { /* fail open: write the row */ }
+      if (capRow) endReason = capRow.reason || null; // BRO-10063: the card note says why, not just "killed by SIGTERM"
+      if (!capRow) ledger.appendEntry({
         event: ledger.JOB_EVENTS.FAILED, taskId, jobId, stage: res.stage || 'implementer-error',
         failureClass: failureClass || undefined,
         sessionId: res.sessionId, cwd, model: model || null,
