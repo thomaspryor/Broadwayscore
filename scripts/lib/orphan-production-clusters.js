@@ -221,6 +221,7 @@ const EARLIER_RUN_MIN_OUTLETS = 4;
 // The London catalogue starts with the 2010-11 season; earlier London runs are out of scope, not missing.
 const LONDON_HISTORY_FROM = Date.UTC(2010, 5, 1);
 const VERDICT_SLACK_DAYS = 60;
+const NEW_YORK = new Set(['broadway', 'off-broadway']);
 
 /** A note or address naming a tour, a fringe or Edinburgh: not a run that gets its own page here. */
 function isTourOrFringeNote(j) {
@@ -244,7 +245,10 @@ function findEarlierRunOrphans(records, shows, outlets, now) {
     const titleKey = normTitle(show.title);
     const market = reviewMarket(j, outlets);
     if (market === 'west-end' && ms < LONDON_HISTORY_FROM) continue;
-    if (isCovered(byTitle, titleKey, ms, now)) continue;
+    // A New York run at the same time does not cover a London one (four London outlets do not fly over together).
+    // The other way round it does: US outlets reviewing a London run are filed under "broadway" here.
+    const sameTitle = (byTitle.get(titleKey) || []).filter((s) => market !== 'west-end' || !NEW_YORK.has(s.category));
+    if (isCovered(new Map([[titleKey, sameTitle]]), titleKey, ms, now)) continue;
     // A declared earlier run that shares its reviews with the page covers them; inheritReviews:false does not.
     const day = new Date(ms).toISOString().slice(0, 10);
     if ((byTitle.get(titleKey) || []).some((s) => isWithinPriorRun(day, s.priorRuns) || isWithinTourLeg(day, s.tourLegs))) continue;

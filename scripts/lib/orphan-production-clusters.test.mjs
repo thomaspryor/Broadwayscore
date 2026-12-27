@@ -181,3 +181,9 @@ test('BRO-10035: every recorded verdict is well formed', () => {
     assert.ok(v.verdict && v.reason, v.key);
   }
 });
+
+test('BRO-10035: a Broadway run on at the same time does not hide a London one', () => {
+  const bway = { id: 'act-bway-2013', title: 'Act of Mercy', category: 'broadway', openingDate: '2013-10-09', closingDate: '2013-12-01' };
+  assert.equal(openE(parkedE(), [hostE, bway]).length, 1);
+  assert.equal(openE(parkedE(), [hostE, { ...bway, category: 'west-end' }]).length, 0);
+});

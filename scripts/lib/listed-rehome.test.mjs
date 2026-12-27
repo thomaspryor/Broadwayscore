@@ -82,3 +82,12 @@ test('a failed plan undoes review moves in CI and never touches a local clone', 
   assert.ok(!fs.existsSync(path.join(dir, 'b')));
   fs.rmSync(dir, { recursive: true });
 });
+
+test('a stored date from outside the run is dropped when the URL places the review in it', () => {
+  const j = rv({ url: 'https://a.co.uk/2013/10/12/act', publishDate: '2012-12-13' });
+  assert.equal(listedRehomeProblem(j, target), null);
+  const d = rehomedReview(j, target, 'act-2016');
+  assert.equal(d.publishDate, null);
+  assert.equal(d.publishDateRejected, '2012-12-13');
+  assert.equal(rehomedReview(rv(), target, 'act-2016').publishDate, '2013-10-10');
+});

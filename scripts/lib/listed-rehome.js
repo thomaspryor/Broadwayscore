@@ -11,6 +11,12 @@ const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-cl
 const BEFORE_DAYS = 14; // previews are reviewed, and a month-only date reads as the 15th
 const AFTER_DAYS = 45; // same slack the orphan definition uses
 
+function runWindow(target) {
+  const from = parseDate(target.previewsStartDate || target.openingDate);
+  const to = parseDate(target.closingDate);
+  return from && to ? [from - BEFORE_DAYS * DAY, to + AFTER_DAYS * DAY] : null;
+}
+
 /** Why this review must not move to `target`, or null. */
 function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget = new Set() } = {}) {
   if (!target) return 'target-show-missing';
@@ -19,10 +25,9 @@ function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget =
   if (j.duplicateOf) return 'duplicate';
   if (clearHeldReason(j, { noOverrideStamp: true })) return 'held-approved-fix';
   const ms = reviewDateMs(j);
-  const from = parseDate(target.previewsStartDate || target.openingDate);
-  const to = parseDate(target.closingDate);
-  if (!ms || !from || !to) return 'no-date';
-  if (ms < from - BEFORE_DAYS * DAY || ms > to + AFTER_DAYS * DAY) return 'outside-run';
+  const win = runWindow(target);
+  if (!ms || !win) return 'no-date';
+  if (ms < win[0] || ms > win[1]) return 'outside-run';
   if (destExists) return 'already-on-target';
   if (j.url && liveUrlsOnTarget.has(urlKey(j.url))) return 'same-url-on-target';
   return null;
@@ -36,6 +41,14 @@ function rehomedReview(j, target, fromId, now = new Date()) {
   d.reroutedAt = now.toISOString();
   d.showId = target.id;
   d.showTitle = target.title;
+  // The URL's date placed this review in the run. A stored date from outside it is a scrape error, and the rebuild's
+  // date guard would flag the review straight back off the new page.
+  const stored = parseDate(d.publishDate);
+  const win = runWindow(target);
+  if (stored && win && (stored < win[0] || stored > win[1])) {
+    d.publishDateRejected = d.publishDate;
+    d.publishDate = null;
+  }
   return d;
 }
 
