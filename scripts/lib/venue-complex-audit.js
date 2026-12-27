@@ -64,7 +64,9 @@ const GENERIC_TOKENS = new Set([
 // unrelated venues: Old/Young Vic, Theatre Royal/Royal Court, Waterloo East/
 // Wells East, Other Palace Main Theatre/Young Vic Main House, Pearly Queen/
 // Queen Elizabeth Hall. Do not weaken the off-Broadway detector with these.
-const LONDON_GENERIC_TOKENS = new Set([...GENERIC_TOKENS, 'vic', 'royal', 'east', 'main', 'queen']);
+const LONDON_GENERIC_TOKENS = new Set([...GENERIC_TOKENS, 'vic', 'royal', 'east', 'main', 'queen',
+  // BRO-10073: room words. "Upstairs at the Gatehouse" (Highgate) matched Soho Theatre and the Royal Court on this alone.
+  'upstairs', 'downstairs']);
 
 // Soho is still a useful signal for Soho Theatre Upstairs and future studios.
 // Exclude only this known distinct venue rather than discarding "soho".

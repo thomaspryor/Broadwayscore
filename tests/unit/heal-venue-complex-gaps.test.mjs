@@ -37,3 +37,21 @@ test('a slug matched by two complexes is never auto-linked', () => {
   const d = { alpha: { name: 'Alpha Hall', subVenueSlugs: [] }, beta: { name: 'Beta Hall', subVenueSlugs: [] } };
   assert.deepEqual(healCandidateGaps(sh, d, isOB).added, {});
 });
+
+// BRO-10073: older shows carry the bare hall name; "upstairs" alone never names a complex.
+test('the bare form of an already linked sub-venue is linked; a room word alone is no candidate', () => {
+  const isLondon = (s) => s.category === 'off-west-end';
+  const sh = [
+    { id: 'a', category: 'off-west-end', venue: 'Queen Elizabeth Hall - Southbank Centre' },
+    { id: 'b', category: 'off-west-end', venue: 'Queen Elizabeth Hall' },
+    { id: 'c', category: 'off-west-end', venue: 'Royal Court Theatre Upstairs' },
+    { id: 'd', category: 'off-west-end', venue: 'Upstairs at the Gatehouse' },
+  ];
+  const d = {
+    'southbank-centre': { name: 'Southbank Centre', subVenueSlugs: ['queen-elizabeth-hall-southbank-centre'] },
+    'royal-court': { name: 'Royal Court', subVenueSlugs: ['royal-court-theatre-upstairs'] },
+  };
+  const { defs: healed, added } = healCandidateGaps(sh, d, isLondon, 'london');
+  assert.deepEqual(added, { 'southbank-centre': ['queen-elizabeth-hall'] });
+  assert.deepEqual(findCandidateGaps(sh, healed, isLondon, 'london'), {});
+});

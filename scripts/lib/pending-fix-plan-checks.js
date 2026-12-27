@@ -142,9 +142,30 @@ function planSynopsisProblems(name, plan) {
   return problems;
 }
 
+/**
+ * BRO-10073: orphan-cluster plans added resident shows at Hope Mill and Chichester with no `city`, so they were
+ * missing from their city hub and scripts/uk-regional-coverage.test.mjs went red hours later. Refuse the plan
+ * instead. A UK tour has no single town, so it may omit city.
+ */
+function planCityProblems(name, plan) {
+  const actions = isPending(plan) && plan.plan && plan.plan.actions;
+  if (!Array.isArray(actions)) return [];
+  const { isUkRegionalVenue, isUkTourVenue } = require('./market-label');
+  const { resolveMetro } = require('./venue-metro');
+  const problems = [];
+  for (const a of actions) {
+    const show = a && a.type === 'add-show' && a.show;
+    if (!show || show.city || show.category !== 'regional') continue;
+    if (!isUkRegionalVenue(show.venue) || isUkTourVenue(show.venue)) continue;
+    const slug = resolveMetro(show.venue);
+    problems.push(`${name}: ${show.id} is at a UK regional house but has no city${slug ? ` (use "${slug}")` : ''}`);
+  }
+  return problems;
+}
+
 /** Every problem that would stop a pending plan applying. */
 function pendingPlanProblems(name, plan) {
-  return [...planShapeProblems(name, plan), ...planWordingProblems(name, plan), ...planSynopsisProblems(name, plan)];
+  return [...planShapeProblems(name, plan), ...planWordingProblems(name, plan), ...planSynopsisProblems(name, plan), ...planCityProblems(name, plan)];
 }
 
 /**

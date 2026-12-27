@@ -33,6 +33,8 @@ const { pickRerouteTarget, urlYearFromPath, isLikelyTourReview, shouldSkipWrongP
 const { pickTourForDate } = require('./tour-family');
 const { isBroadwayUrl, isLondonMarket, getShowMarketPool, GENERIC_VENUE_SLUGS } = require('./venue-classification');
 const { VENUE_STOPWORDS } = require('./production-match-gate');
+const { isUkTourVenue } = require('./market-label');
+const { ukTownSlugs } = require('./venue-metro');
 
 const DAY = 86400000;
 
@@ -602,6 +604,20 @@ function isInheritedRun(sibData, sib) {
   return dates.some((d) => d == null || Math.abs(d - sibMs) <= INHERITED_VENUE_MATCH_DAYS * DAY);
 }
 
+// Plus the Irish stops of a "UK and Ireland Tour": the metro table is UK/US only.
+const TOUR_TOWN_SLUGS = [...ukTownSlugs(), 'dublin', 'cork', 'limerick', 'galway', 'killarney', 'wexford'];
+
+function isLondonUrlDuringLondonRun(sibData, url, publishDate) {
+  if (!isLondonMarket(sibData.category) || !sibData.openingDate) return false;
+  const slug = urlPathSlug(url);
+  // A London paper also files tour reviews under /london/: a URL that says "tour" stays ambiguous.
+  if (!/-(london|west-end)-/.test(slug) || /-(tour|tours|touring)-/.test(slug)) return false;
+  // Nor is one that names another UK or Irish town: a later tour stop the tour's venue field does not carry.
+  if (TOUR_TOWN_SLUGS.some(t => slug.includes(`-${t}-`))) return false;
+  const pub = parseDate(typeof publishDate === 'string' ? publishDate : null);
+  return !!pub && pub >= sibData.openingDate && (!sibData.closingDate || pub <= sibData.closingDate);
+}
+
 function classifyMarketRouting(args) {
   const {
     showId,
@@ -642,9 +658,15 @@ function classifyMarketRouting(args) {
   // coverage, so the date and same-title votes below must not move a review of
   // it away (the venue branch already skips it). Illinoise (Armory -> St. James)
   // and Prince Faggot (Playwrights Horizons -> Seaview) were rerouted this way.
+  // BRO-10073: a UK tour overlaps a long-running London production for months, so when the URL says
+  // London and our London run was playing, the tour gets no date vote (reroute or ambiguous flag)
+  // unless the URL names the tour's own house.
+  const londonReview = Boolean(sibData) && isLondonUrlDuringLondonRun(sibData, url, publishDate);
+  const isTourOverlapOnly = s => londonReview && isUkTourVenue(s.venue)
+    && !collectSameTitleSignals(s, { url, publishDate }).includes('venue-substring');
   const dateSibData = sibData && {
     ...sibData,
-    siblings: sibData.siblings.filter(s => !isInheritedRun(sibData, s)),
+    siblings: sibData.siblings.filter(s => !isInheritedRun(sibData, s) && !isTourOverlapOnly(s)),
   };
 
   // --- Sibling venue named in the URL (BRO-5386): deterministic, so before the date votes ---

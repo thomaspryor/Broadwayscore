@@ -406,14 +406,15 @@ test('daily targets include a not-closed tour that cannot inherit a synopsis', (
     { id: 'standalone-upcoming', status: 'upcoming', category: 'tour' },
     { id: 'standalone-open', status: 'open', category: 'tour' },
     { id: 'standalone-closed', status: 'closed', category: 'tour' },
+    { id: 'schedule-added-closed', status: 'closed', category: 'tour', discoverySource: 'tour-schedule:tourstoyou' },
     { id: 'standalone-has-synopsis', status: 'upcoming', category: 'tour', synopsis },
     { id: 'parent-with-synopsis', status: 'closed', category: 'broadway', synopsis },
     { id: 'parent-without-synopsis', status: 'closed', category: 'broadway' },
     { id: 'child-will-inherit', status: 'upcoming', category: 'tour', tourOf: 'parent-with-synopsis' },
     { id: 'child-cannot-inherit', status: 'upcoming', category: 'tour', tourOf: 'parent-without-synopsis' },
   ];
-  assert.deepEqual(selectDailyTargets(shows).map(s => s.id), ['open-show', 'standalone-upcoming', 'standalone-open', 'child-cannot-inherit']);
-  assert.deepEqual(selectDailyTargets(shows).filter((s) => isSynopsisOnlyTarget(s)).map(s => s.id), ['standalone-upcoming', 'child-cannot-inherit'],
+  assert.deepEqual(selectDailyTargets(shows).map(s => s.id), ['open-show', 'standalone-upcoming', 'standalone-open', 'schedule-added-closed', 'child-cannot-inherit']);
+  assert.deepEqual(selectDailyTargets(shows).filter((s) => isSynopsisOnlyTarget(s)).map(s => s.id), ['standalone-upcoming', 'schedule-added-closed', 'child-cannot-inherit'],
     'an upcoming tour gets only the synopsis step, never creative team / tickets / images');
 });
 

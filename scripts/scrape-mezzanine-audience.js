@@ -74,7 +74,6 @@ const MEZZANINE_OVERRIDES = {
   // Same bug: bare "The Little Mermaid" was merging in the 2008 Lunt-Fontanne
   // Broadway production (241 ratings) into our small off-Broadway revival.
   'the-little-mermaid-the-musical-off-broadway-2026': { name: 'The Little Mermaid', venue: 'Players Theatre' },
-  'friends-the-musical-parody-off-broadway-2022': 'Friends! The Musical Parody',
   // Subtitle differences vs Mezzanine's short title
   'beaches-2026': 'Beaches',
   // Reordered titles (Mezzanine puts disambiguator in parens, we put it leading)

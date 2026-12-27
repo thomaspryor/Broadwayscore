@@ -17,7 +17,7 @@ const { scoreGateArg } = require('./lib/should-hide-reviews');
 const { computeCriticScore } = require('./lib/compute-critic-score');
 const { loadReviewsWithBlog } = require('./lib/load-reviews-with-blog');
 const { hasHelpFlag } = require('./lib/cli-help');
-const { isUkRegionalVenue } = require('./lib/market-label');
+const { isUkRegionalVenue, isUkTourVenue } = require('./lib/market-label');
 const { isLocalOnlyShow } = require('./lib/local-market');
 
 const DATA = path.join(__dirname, '..', 'data');
@@ -33,13 +33,16 @@ function coverage(shows, reviews, outletRegistry) {
   const belowBar = [];
   for (const s of shows) {
     if (s.category !== 'regional' || !isUkRegionalVenue(s.venue) || isLocalOnlyShow(s)) continue;
-    const c = (cities[s.city || 'unknown'] ||= { shows: 0, reviews: 0, scoreable: 0 });
+    // A UK tour has no single town (isUkTour in src/lib/market-utils.ts), so a tour that opened outside the
+    // city hubs (Dublin, New Wimbledon) carries no city slug and is counted as 'uk-tour' (BRO-10073).
+    const city = s.city || (isUkTourVenue(s.venue) ? 'uk-tour' : null);
+    const c = (cities[city || 'unknown'] ||= { shows: 0, reviews: 0, scoreable: 0 });
     const revs = byShow.get(s.id) || [];
     c.shows += 1;
     c.reviews += revs.length;
     const res = revs.length ? computeCriticScore(revs, outletRegistry, s.category, s.type) : null;
     if (res && hasEnoughReviews(res.rc, s.category, res.t1 + res.t2, scoreGateArg(s))) c.scoreable += 1;
-    else belowBar.push({ id: s.id, city: s.city || null, reviews: revs.length });
+    else belowBar.push({ id: s.id, city, reviews: revs.length });
   }
   const total = Object.values(cities).reduce((a, c) => ({ shows: a.shows + c.shows, reviews: a.reviews + c.reviews, scoreable: a.scoreable + c.scoreable }), { shows: 0, reviews: 0, scoreable: 0 });
   return { cities, total, belowBar };

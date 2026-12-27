@@ -71,7 +71,7 @@ function loadShows() {
 
 function main() {
   const shows = loadShows();
-  const { flagged, allowlisted } = sweepShows(shows);
+  const { flagged, allowlisted, ukTours } = sweepShows(shows);
 
   console.log(`Doubled-market id sweep: ${shows.length} shows scanned.`);
   console.log(`  allowlisted (checked: the market word belongs to the title or the run descriptor): ${allowlisted.length}`);
@@ -79,6 +79,7 @@ function main() {
     console.log(`    ${row.id} — ${JSON.stringify(row.title)}`);
     console.log(`      ${row.reason}`);
   }
+  console.log(`  UK tours ("uk-tour" is the run descriptor by convention, BRO-10073): ${ukTours.length}`);
   console.log(`  flagged: ${flagged.length}`);
   for (const row of flagged) {
     console.log(`    ${row.id} — title ${JSON.stringify(row.title)}`);
