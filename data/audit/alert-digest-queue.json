@@ -531,5 +531,64 @@
       }
     ],
     "queuedAt": "2026-12-27T12:14:32.679Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/verify-adjudication-corrections.test.mjs::every listed review is in its resolved state",
+    "title": "Live-data test failing: every listed review is in its resolved state (scripts/verify-adjudication-corrections.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every listed review is in its resolved state\" in scripts/verify-adjudication-corrections.test.mjs is red against the live corpus.\n\n1 unresolved:\nheisenberg-2016/huffpost--michael-giltz.json (star-corrected): record missing\n+ actual - expected\n\n+ [\n+   'heisenberg-2016/huffpost--michael-giltz.json (star-corrected): record missing'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/verify-adjudication-corrections.test.mjs::every listed review is in its resolved state",
+    "fields": [],
+    "queuedAt": "2026-12-27T12:41:52.191Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)",
+    "title": "Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs) — escalated after 18 notifications",
+    "description": "Filed BRO-9676 for owner triage after 18 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"no class-A cross-market leaks (a show showing another production's reviews)\" in scripts/verify-contamination-gate.test.mjs is red against the live corpus.\n\n2 cross-market leak(s) — a user is being shown another production's reviews. Run `node scripts/audit-review-contamination.js --gate` and read the A_cross_market block.\n\n2 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9676",
+    "fields": [],
+    "queuedAt": "2026-12-27T12:41:55.024Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-cv-flag-contradiction.js: baseline holds no stale entries",
+    "title": "Live-data test failing: audit-cv-flag-contradiction.js: baseline holds no stale entries (tests/unit/audit-stale-baseline-detection.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit-cv-flag-contradiction.js: baseline holds no stale entries\" in tests/unit/audit-stale-baseline-detection.test.mjs is red against the live corpus.\n\naudit-cv-flag-contradiction.js --check-stale exited 1; prune with: node scripts/audit-cv-flag-contradiction.js --prune-stale\n[wrongProduction] jack-and-the-beanstalk-off-west-end-2026/times-uk--rachel-halliburton.json (406w)\n[wrongProduction] a-christmas-carol-the-musical-off-broadway-2026/theater-scene--darryl-reilly.json (706w)\n[isRoundupArticle] fourteen-again-off-west-end-2026/standard--marianne-calnan-holland.json (614w)\n[wrongProduction] nutcracker-west-end-2026/artsdesk--jenny-gilbert.json (834w)\n[wrongProduction] nutcracker-west-end-2026/london-box-office--stuart-king.json (910w)\n[wrongProduction] stick-man-off-west-end-2026/whatsonstage--michael-coveney.json (311w)\n[isRoundupArticle] cirque-alice-west-end-2026/guardian--marianne-calnan-holland.json (2046w)\nCoverage: examined 158 of 7413 corpus show(s) (2192 review file(s) parsed).\n--window=30d selected 297 show(s): 143 already opened, 154 not yet opened (the window filter has no upper bound).\n139 selected show(s) yielded no readable review file (directory missing, unreadable, empty, or every file failed to parse).\n7255 corpus show(s) were NOT examined, of which 443 carry no usable openingDate (missing or unparseable) and are excluded at EVERY window.\nA clean result above covers only the examined shows. It is not a statement about the corpus.\n⚠️  cv-flag-contradiction: 1 stale baseline entry (no live violation behind them):\n- miles-for-mary-off-broadway-2026::talkinbroadway--marc-miller.json\nA stale entry would silent",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-cv-flag-contradiction.js: baseline holds no stale entries",
+    "fields": [],
+    "queuedAt": "2026-12-27T12:41:55.067Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section",
+    "title": "Live-data test failing: audit: every scored, included Finkle column the divider splits was scored on its section (tests/unit/multi-show-column-scores.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"audit: every scored, included Finkle column the divider splits was scored on its section\" in tests/unit/multi-show-column-scores.test.mjs is red against the live corpus.\n\nscored on the whole column: heisenberg-off-broadway-2015\n+ actual - expected\n\n+ [\n+   'heisenberg-off-broadway-2015'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section",
+    "fields": [],
+    "queuedAt": "2026-12-27T12:41:55.335Z"
   }
 ]
