@@ -90,7 +90,8 @@ const SECRET_RES = [
 ];
 /** PURE. Strip secrets and personal data from text sent to the reviewer. */
 export function redact(text) {
-  let s = String(text ?? '');
+  // An unbroken run (a base64 screenshot) made the patterns below take 25 s on 200 KB (BRO-10034). Its start is enough.
+  let s = String(text ?? '').replace(/[A-Za-z0-9+/=_-]{1000,}/g, (m) => `${m.slice(0, 200)}…`);
   for (const [re, rep] of SECRET_RES) s = s.replace(re, rep);
   return s;
 }

@@ -70,7 +70,8 @@ const READER_RE = /mcp__Gmail__|formspree/i;
 const PRIVATE_RE = /review-texts|aggregator-archive|broadway-scorecard-data|fullText|full_text|excerpt|execute_sql|\bfeedback\b|auth\.users|user_profiles/i;
 const CLOSE_LINE_RE = /(?:ROOT-CAUSE|COUSINS|EFFECT|FOLLOW-UPS|Outcome):[^\n]{0,600}/g;
 const PROSE_RE = /(?:[\w’'‘“”"(),.;:!?—–-]+ ){24,}[\w’'‘“”"(),.;:!?—–-]+/g;
-const prose = (s) => s.replace(PROSE_RE, '[text omitted]');
+// Ends only: the pattern is slow on a huge output, and the reviewer sees no more than the ends anyway.
+const prose = (s) => ends(s, 3000, 3000).replace(PROSE_RE, '[text omitted]');
 /** The counts in a private result: whole lines that are a number, or a short label and a number. */
 const countsIn = (s) => String(s || '').split('\n').map((l) => l.trim()).filter((l) => /^[\w ./:=%-]{0,60}\d+[\w ./:=%-]{0,30}$/.test(l)).slice(0, 8).join('; ').slice(0, 300);
 const SUMMARY_RE = /This session is being continued from a previous conversation/;

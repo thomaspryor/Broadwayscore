@@ -54,6 +54,12 @@ test('private review text and reader mail never reach the reviewer, input or out
   assert.doesNotMatch(show('Bash', { command: 'x' }, `${'a'.repeat(235)} jane.doe@example.com ${'b '.repeat(400)}`), /jane\.doe/);
 });
 
+test('a base64 screenshot in the transcript does not stall the hook', () => {
+  const started = process.hrtime.bigint();
+  sessionLog(walkTranscript(save([call('1', 'Bash', { command: 'shot' }), result('1', 'z'.repeat(200000))])));
+  assert.ok(Number(process.hrtime.bigint() - started) / 1e6 < 3000);
+});
+
 test('a count or a closing line about private data still counts as evidence', () => {
   const log = sessionLog(walkTranscript(save([call('1', 'Bash', { command: 'grep -L criticName data/review-texts/*/*.json | wc -l' }), result('1', '44\n'),
     call('2', 'Bash', { command: `node scripts/linear-brain.js update BRO-1 --comment "${'long story '.repeat(200)}\nCOUSINS: 44 of 44 review-texts files fixed"` }), result('2', 'ok')])));
