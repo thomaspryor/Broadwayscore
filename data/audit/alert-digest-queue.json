@@ -1455,5 +1455,43 @@
       }
     ],
     "queuedAt": "2026-12-27T22:07:02.464Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Scrape New Aggregators",
+    "title": "Cron's latest run failed (not yet stale): Scrape New Aggregators",
+    "description": "Scrape New Aggregators: Latest run failed (last success 27h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52180743988",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52180743988)"
+      }
+    ],
+    "queuedAt": "2026-12-27T22:26:51.353Z"
+  },
+  {
+    "conditionKey": "cron-health-failed:Outlet Listing Poller (Opening Window)",
+    "title": "Cron's latest run failed (not yet stale): Outlet Listing Poller (Opening Window)",
+    "description": "Outlet Listing Poller (Opening Window): Latest run failed (last success 3h ago). Not stale yet; fix it before it is.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52180743988",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52180743988)"
+      }
+    ],
+    "queuedAt": "2026-12-27T22:26:51.451Z"
   }
 ]

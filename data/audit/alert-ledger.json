@@ -56746,12 +56746,13 @@
       "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
       "firstSeen": "2026-12-07T18:40:45.849Z",
       "incidentOpenedAt": "2026-12-27T17:42:21.537Z",
-      "lastSeen": "2026-12-27T17:42:21.537Z",
+      "lastSeen": "2026-12-27T22:26:51.416Z",
       "lastNotifiedAt": "2026-12-27T17:42:21.537Z",
       "lastSurfacedAt": "2026-12-27T17:42:21.537Z",
       "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land:land/bro-8903-press-hold": {
       "status": "resolved",
@@ -63723,7 +63724,7 @@
       "resolveReason": "review-gap: no uncollected cited reviews on the latest audit, only SERP-census gaps, or show id retired"
     },
     "cron-health-failed:Promote West End Aggregator Candidates": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Cron's latest run failed (not yet stale): Promote West End Aggregator Candidates",
       "firstSeen": "2026-12-20T16:39:12.492Z",
@@ -63733,7 +63734,9 @@
       "lastSurfacedAt": "2026-12-23T18:32:33.566Z",
       "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-27T22:26:51.484Z",
+      "resolveReason": "latest run no longer failing"
     },
     "opening-night-fulltext-mentions-show:short:cirque-alice-west-end-2026": {
       "status": "open",
@@ -65343,7 +65346,7 @@
       "resolvedAt": "2026-12-24T14:44:09.204Z"
     },
     "cron-health:Check Cutoff Freshness": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "requestedDisposition": "human",
       "title": "🚨 Critical cron stale, self-heal failed: Check Cutoff Freshness",
@@ -65354,7 +65357,8 @@
       "lastSurfacedAt": "2026-12-24T18:10:37.252Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-27T22:26:51.722Z"
     },
     "land:land/bro-9674-deps": {
       "status": "resolved",
@@ -65671,7 +65675,7 @@
       "resolveReason": "live-data test green"
     },
     "cron-health-chronic:Check Cutoff Freshness": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Cron stale 3+ consecutive days: Check Cutoff Freshness",
       "firstSeen": "2026-12-25T18:11:56.059Z",
@@ -65682,7 +65686,8 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9923",
-      "silentRefires": 2
+      "silentRefires": 2,
+      "resolvedAt": "2026-12-27T22:26:51.757Z"
     },
     "land:land/bro-9615-jacob-marley": {
       "status": "resolved",
@@ -66707,6 +66712,32 @@
       "lastSeen": "2026-12-27T22:07:21.805Z",
       "lastNotifiedAt": "2026-12-27T22:07:21.805Z",
       "lastSurfacedAt": "2026-12-27T22:07:21.805Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-health-failed:Scrape New Aggregators": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Scrape New Aggregators",
+      "firstSeen": "2026-12-27T22:26:51.352Z",
+      "incidentOpenedAt": "2026-12-27T22:26:51.352Z",
+      "lastSeen": "2026-12-27T22:26:51.352Z",
+      "lastNotifiedAt": "2026-12-27T22:26:51.352Z",
+      "lastSurfacedAt": "2026-12-27T22:26:51.352Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "cron-health-failed:Outlet Listing Poller (Opening Window)": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Cron's latest run failed (not yet stale): Outlet Listing Poller (Opening Window)",
+      "firstSeen": "2026-12-27T22:26:51.450Z",
+      "incidentOpenedAt": "2026-12-27T22:26:51.450Z",
+      "lastSeen": "2026-12-27T22:26:51.450Z",
+      "lastNotifiedAt": "2026-12-27T22:26:51.450Z",
+      "lastSurfacedAt": "2026-12-27T22:26:51.450Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

@@ -1,13 +1,15 @@
 {
   "stale": [
-    "Check Cutoff Freshness"
+    "Outlet Listing Poller"
   ],
-  "redispatched": [],
+  "redispatched": [
+    "Outlet Listing Poller"
+  ],
   "staleStreak": {
-    "Check Cutoff Freshness": {
-      "days": 5,
+    "Outlet Listing Poller": {
+      "days": 1,
       "lastCounted": "2026-12-27"
     }
   },
-  "updatedAt": "2026-12-27T17:42:21.103Z"
+  "updatedAt": "2026-12-27T22:26:50.935Z"
 }
