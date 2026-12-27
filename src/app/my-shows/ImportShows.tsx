@@ -69,12 +69,8 @@ function marketLabel(s: SearchShow): string {
     case 'west-end':
     case 'off-west-end':
       return getMarketLabel(s.category);
-    // Our own regional and touring shows carry no city: the venue says UK Tour, UK Regional, Australia.
-    case 'regional':
-    case 'tour':
-      return s.city || getMarketLabel(s.category, s.venue);
     default:
-      return s.city || diaryMarketLabel(s.category ?? null);
+      return s.city || diaryMarketLabel(s.category ?? null, s.venue);
   }
 }
 
