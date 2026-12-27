@@ -27764,13 +27764,13 @@
       "firstSeen": "2026-10-26T02:13:50.863Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.926Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:26.078Z",
+      "lastSeen": "2026-12-27T11:57:01.075Z",
       "lastNotifiedAt": "2026-12-27T03:03:07.502Z",
       "lastSurfacedAt": "2026-12-27T03:03:07.502Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29672,13 +29672,13 @@
       "firstSeen": "2026-10-28T10:58:13.736Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.965Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:26.135Z",
+      "lastSeen": "2026-12-27T11:57:01.151Z",
       "lastNotifiedAt": "2026-12-27T03:03:07.535Z",
       "lastSurfacedAt": "2026-12-27T03:03:07.535Z",
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -32462,7 +32462,7 @@
       "firstSeen": "2026-10-29T23:10:05.391Z",
       "incidentOpenedAt": "2026-12-26T23:16:15.557Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:25.845Z",
+      "lastSeen": "2026-12-27T11:57:00.595Z",
       "lastNotifiedAt": "2026-12-26T23:16:15.557Z",
       "lastSurfacedAt": "2026-12-26T23:16:15.557Z",
       "notifyCount": 8,
@@ -32470,7 +32470,7 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 7,
       "sweptTracker": "BRO-7011",
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "live-data-test:tests/unit/duplicate-images-live-data.test.mjs::real data: no byte-identical art across unrelated, unlinked shows": {
       "status": "resolved",
@@ -38232,12 +38232,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-27T10:50:22.622Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:22.622Z",
+      "lastSeen": "2026-12-27T11:57:00.553Z",
       "lastNotifiedAt": "2026-12-27T10:50:22.622Z",
       "lastSurfacedAt": "2026-12-27T10:50:22.622Z",
       "notifyCount": 34,
       "cardId": null,
-      "linearIdentifier": "BRO-9034"
+      "linearIdentifier": "BRO-9034",
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -53096,13 +53097,13 @@
       "firstSeen": "2026-11-29T01:27:34.166Z",
       "incidentOpenedAt": "2026-12-25T01:58:51.890Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:26.052Z",
+      "lastSeen": "2026-12-27T11:57:01.039Z",
       "lastNotifiedAt": "2026-12-27T03:03:07.461Z",
       "lastSurfacedAt": "2026-12-27T03:03:07.461Z",
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -53282,21 +53283,18 @@
       "resolvedAt": "2026-11-29T12:49:33.003Z"
     },
     "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
       "firstSeen": "2026-11-29T14:27:26.219Z",
-      "incidentOpenedAt": "2026-12-27T04:39:51.364Z",
+      "incidentOpenedAt": "2026-12-27T11:57:00.710Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T05:21:12.974Z",
-      "lastNotifiedAt": "2026-12-27T04:39:51.364Z",
-      "lastSurfacedAt": "2026-12-27T04:39:51.364Z",
-      "notifyCount": 11,
+      "lastSeen": "2026-12-27T11:57:00.710Z",
+      "lastNotifiedAt": "2026-12-27T11:57:00.710Z",
+      "lastSurfacedAt": "2026-12-27T11:57:00.710Z",
+      "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-27T06:10:05.190Z",
-      "resolveReason": "live-data test green"
+      "linearIdentifier": null
     },
     "land:land/bro-8498-dead-end": {
       "status": "resolved",
@@ -55459,13 +55457,13 @@
       "firstSeen": "2026-12-04T05:49:35.336Z",
       "incidentOpenedAt": "2026-12-27T05:21:12.780Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:22.477Z",
+      "lastSeen": "2026-12-27T11:57:00.361Z",
       "lastNotifiedAt": "2026-12-27T05:21:12.780Z",
       "lastSurfacedAt": "2026-12-27T05:21:12.780Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -56332,13 +56330,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:22.569Z",
+      "lastSeen": "2026-12-27T11:57:00.480Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.193Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.193Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -64920,13 +64918,13 @@
       "firstSeen": "2026-12-23T07:35:52.206Z",
       "incidentOpenedAt": "2026-12-23T07:35:52.206Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:25.928Z",
+      "lastSeen": "2026-12-27T11:57:00.746Z",
       "lastNotifiedAt": "2026-12-26T20:17:46.594Z",
       "lastSurfacedAt": "2026-12-25T20:08:10.824Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-9924",
-      "silentRefires": 14
+      "silentRefires": 15
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
@@ -65730,13 +65728,13 @@
       "firstSeen": "2026-12-25T19:07:21.148Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.331Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:25.901Z",
+      "lastSeen": "2026-12-27T11:57:00.667Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.331Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.331Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:scripts/lib/same-title-sibling-guard.live.test.mjs::real files: no review that is still live on the Lyric show is flagged": {
       "status": "resolved",
@@ -65954,13 +65952,13 @@
       "firstSeen": "2026-12-26T14:11:24.997Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.714Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:26.106Z",
+      "lastSeen": "2026-12-27T11:57:01.113Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.714Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.714Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e": {
       "status": "open",
@@ -66088,13 +66086,13 @@
       "firstSeen": "2026-12-26T23:16:15.590Z",
       "incidentOpenedAt": "2026-12-26T23:16:15.590Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:25.872Z",
+      "lastSeen": "2026-12-27T11:57:00.630Z",
       "lastNotifiedAt": "2026-12-26T23:16:15.590Z",
       "lastSurfacedAt": "2026-12-26T23:16:15.590Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land:land/bro-10028-next-step": {
       "status": "resolved",
@@ -66228,13 +66226,13 @@
       "firstSeen": "2026-12-27T03:49:32.576Z",
       "incidentOpenedAt": "2026-12-27T03:49:32.576Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:22.509Z",
+      "lastSeen": "2026-12-27T11:57:00.402Z",
       "lastNotifiedAt": "2026-12-27T03:49:32.576Z",
       "lastSurfacedAt": "2026-12-27T03:49:32.576Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-10035-earlier-runs": {
       "status": "resolved",
@@ -66272,13 +66270,13 @@
       "firstSeen": "2026-12-27T04:39:51.229Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.229Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:22.595Z",
+      "lastSeen": "2026-12-27T11:57:00.516Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.229Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.229Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "corpus-drift:missing-earlier-runs": {
       "status": "open",
@@ -66301,13 +66299,13 @@
       "firstSeen": "2026-12-27T06:10:04.384Z",
       "incidentOpenedAt": "2026-12-27T06:10:04.384Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:22.539Z",
+      "lastSeen": "2026-12-27T11:57:00.442Z",
       "lastNotifiedAt": "2026-12-27T06:10:04.384Z",
       "lastSurfacedAt": "2026-12-27T06:10:04.384Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land:land/bro-10054-repeat-failure-repair": {
       "status": "resolved",
@@ -66387,12 +66385,13 @@
       "firstSeen": "2026-12-27T10:50:26.161Z",
       "incidentOpenedAt": "2026-12-27T10:50:26.161Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:26.161Z",
+      "lastSeen": "2026-12-27T11:57:01.184Z",
       "lastNotifiedAt": "2026-12-27T10:50:26.161Z",
       "lastSurfacedAt": "2026-12-27T10:50:26.161Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\"": {
       "status": "open",
@@ -66401,12 +66400,13 @@
       "firstSeen": "2026-12-27T10:50:26.190Z",
       "incidentOpenedAt": "2026-12-27T10:50:26.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:50:26.190Z",
+      "lastSeen": "2026-12-27T11:57:01.218Z",
       "lastNotifiedAt": "2026-12-27T10:50:26.190Z",
       "lastSurfacedAt": "2026-12-27T10:50:26.190Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "land-preexisting:tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\" [testCodeFailure]": {
       "status": "open",
