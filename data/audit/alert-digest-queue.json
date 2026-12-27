@@ -1246,19 +1246,31 @@
     "queuedAt": "2026-12-27T20:58:53.993Z"
   },
   {
-    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
-    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"bandstand-2017/artsfuse--iris-fanger.json\",\n\"criticName\": \"Iris Fanger\",\n\"defaultCriticOf\": [\n\"edge-boston\"\n],\n\"source\": \"show-score-playwright\",\n\"url\": \"http://artsfuse.org/158886/theater-review-new-york-stage-round-up-indecent-sweat-and-bandstand/\"\n},\n{\n\"file\": \"the-lion-king-1997/jasonraize--frank-scheck.json\",\n\"criticName\": \"Frank Scheck\",\n\"defaultCriticOf\": [\n\"scheckontheater\",\n\"reuters\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_spt112197.html\"\n},\n{\n\"file\": \"the-lion-king-1997/jasonraize--michael-sommers.json\",\n\"criticName\": \"Michael Sommers\",\n\"defaultCriticOf\": [\n\"the-kalamazoo-gazette\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_njsl111497.html\"\n},\n{\n\"file\": \"these-paper-bullets-off-broadway-2015/nytg--diandra-rivera.json\",\n\"criticName\": \"Diandra Rivera\",\n\"defaultCriticOf\": [\n\"diandra-reviews-it-all\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://nytheatreguide.com/2015/12/off-broadway-review-these-paper-bullets-at-linda-gross-theater/\"\n}\n]\n\n4 !== 0\n",
-    "severity": "error",
+    "conditionKey": "land-preexisting:scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is#a32b07fff1",
+    "title": "Test red on main: REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]",
+    "description": "scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10093-critic-names. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52169438042",
+    "severity": "warning",
     "url": null,
     "decision": false,
     "info": false,
     "decisionPrompt": null,
     "model": null,
     "tracked": null,
-    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
-    "fields": [],
-    "queuedAt": "2026-12-27T21:14:04.660Z"
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52169438042"
+      }
+    ],
+    "queuedAt": "2026-12-27T21:17:28.332Z"
   },
   {
     "conditionKey": "live-data-test:scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2)",

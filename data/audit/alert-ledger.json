@@ -51720,13 +51720,13 @@
       "title": "Test red on main: real data loads and gives the expected answers for the four JS outlets [testCodeFailure]",
       "firstSeen": "2026-11-25T21:15:32.320Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.536Z",
-      "lastSeen": "2026-12-27T20:58:53.915Z",
+      "lastSeen": "2026-12-27T21:17:28.229Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.536Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.536Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets": {
       "status": "open",
@@ -64868,20 +64868,17 @@
       "resolvedAt": "2026-12-23T02:16:49.565Z"
     },
     "land-preexisting:scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is#a32b07fff1": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Test red on main: REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]",
       "firstSeen": "2026-12-23T03:39:06.984Z",
-      "incidentOpenedAt": "2026-12-23T03:39:06.984Z",
-      "lastSeen": "2026-12-23T04:26:42.427Z",
-      "lastNotifiedAt": "2026-12-23T03:39:06.984Z",
-      "lastSurfacedAt": "2026-12-23T03:39:06.984Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-27T21:17:28.331Z",
+      "lastSeen": "2026-12-27T21:17:28.331Z",
+      "lastNotifiedAt": "2026-12-27T21:17:28.331Z",
+      "lastSurfacedAt": "2026-12-27T21:17:28.331Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 2,
-      "resolvedAt": "2026-12-23T08:58:00.988Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "linearIdentifier": null
     },
     "land:land/bro-9800-speed": {
       "status": "resolved",
@@ -65968,13 +65965,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T20:58:53.945Z",
+      "lastSeen": "2026-12-27T21:17:28.268Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.173Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.173Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65982,13 +65979,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T20:58:53.970Z",
+      "lastSeen": "2026-12-27T21:17:28.298Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.214Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.214Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 22
+      "silentRefires": 23
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66592,16 +66589,16 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure]",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.631Z",
-      "lastSeen": "2026-12-27T20:58:54.018Z",
+      "lastSeen": "2026-12-27T21:17:28.368Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.631Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.631Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "land:land/bro-10093-critic-names": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10093-critic-names",
       "firstSeen": "2026-12-27T20:39:58.683Z",
@@ -66611,7 +66608,8 @@
       "lastSurfacedAt": "2026-12-27T20:39:58.683Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-27T21:17:28.097Z"
     },
     "corpus-drift:parked-review-text": {
       "status": "open",
