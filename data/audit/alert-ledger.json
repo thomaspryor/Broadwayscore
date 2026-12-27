@@ -65982,13 +65982,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T17:44:27.448Z",
+      "lastSeen": "2026-12-27T17:53:20.162Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.173Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.173Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65996,13 +65996,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T17:44:27.491Z",
+      "lastSeen": "2026-12-27T17:53:20.207Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.214Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.214Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66542,6 +66542,19 @@
       "lastSeen": "2026-12-27T17:42:21.584Z",
       "lastNotifiedAt": "2026-12-27T17:42:21.584Z",
       "lastSurfacedAt": "2026-12-27T17:42:21.584Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-10085-missing-scored-reviews": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10085-missing-scored-reviews",
+      "firstSeen": "2026-12-27T17:53:19.996Z",
+      "incidentOpenedAt": "2026-12-27T17:53:19.996Z",
+      "lastSeen": "2026-12-27T17:53:19.996Z",
+      "lastNotifiedAt": "2026-12-27T17:53:19.996Z",
+      "lastSurfacedAt": "2026-12-27T17:53:19.996Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
