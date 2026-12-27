@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10011-c",
   "planId": "c34c8ed3-19d5-47e7-b6f1-172266ed5ac3",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T13:03:26.790Z",
   "submitter": {
     "name": null,
@@ -184,5 +184,119 @@
         "description": "Rename to the named critic (BRO-10011)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T13:44:52.090Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-car-man-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-car-man-off-west-end-2026/jonathan-baz--unknown.json → the-car-man-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-caretaker-chichester-festival-regional-2024/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-caretaker-chichester-festival-regional-2024/jonathan-baz--unknown.json → the-caretaker-chichester-festival-regional-2024/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-choir-of-man-west-end-2022/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-choir-of-man-west-end-2022/jonathan-baz--unknown.json → the-choir-of-man-west-end-2022/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-comedy-about-spies-west-end-2025/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-comedy-about-spies-west-end-2025/jonathan-baz--unknown.json → the-comedy-about-spies-west-end-2025/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-dame-off-west-end-2019/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-dame-off-west-end-2019/jonathan-baz--unknown.json → the-dame-off-west-end-2019/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-pillowman-west-end-2023/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-pillowman-west-end-2023/jonathan-baz--unknown.json → the-pillowman-west-end-2023/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-story-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-story-west-end-2026/jonathan-baz--unknown.json → the-story-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "thelma-and-louise-a-new-musical-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved thelma-and-louise-a-new-musical-off-west-end-2026/jonathan-baz--unknown.json → thelma-and-louise-a-new-musical-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "titus-andronicus-royal-shakespeare-regional-2025/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved titus-andronicus-royal-shakespeare-regional-2025/jonathan-baz--unknown.json → titus-andronicus-royal-shakespeare-regional-2025/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "waiting-for-godot-west-end-2024/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved waiting-for-godot-west-end-2024/jonathan-baz--unknown.json → waiting-for-godot-west-end-2024/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
