@@ -290,20 +290,6 @@
     "queuedAt": "2026-12-27T09:36:04.495Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-27.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-27T10:30:51.514Z"
-  },
-  {
     "conditionKey": "land:land/codex-bro-10022",
     "title": "Landing blocked: rebase red on land/codex-bro-10022",
     "description": "land.yml did not land land/codex-bro-10022: the rebase gate went red at bff0ff7324. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/codex-bro-10022 @ bff0ff7324 (origin/land/codex-bro-10022) → origin/main @ eada149d49 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 229ce93819: Rebasing (1/2) Rebasing (2/2) error: could not apply bff0ff7324f... fix(BRO-10022): Weekly catalogue-gap card should carry its own real check (--verify) so it can c (review fixes) hint: Resolve all conflicts manually, mark Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52090024665",
@@ -458,5 +444,19 @@
       }
     ],
     "queuedAt": "2026-12-27T11:06:31.967Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-27.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-27T11:34:33.576Z"
   }
 ]
