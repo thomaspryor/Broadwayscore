@@ -42,14 +42,22 @@ jobs:
         # Default fetch-depth: 1 — fast. No history needed; the compare API
         # (below) supplies parent info for the pushed commits.
         with:
-          # Both the check and notify-failure need local code and alert data.
-          # Keep the full helper trees without downloading site images.
+          # Keep root files and all helpers. Under data, notify-failure only
+          # needs the alert records and owner email log. Order matters here.
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github
-            scripts
-            config
-            data
-            src
+            /*
+            !/*/
+            /.github/
+            /scripts/
+            /src/
+            /config/
+            /data/
+            !/data/*
+            /data/audit/
+            !/data/audit/*
+            /data/audit/alert-*
+            /data/audit/owner-email-log.jsonl
 
       - name: Fail on any parentless commit in the pushed range
         env:
