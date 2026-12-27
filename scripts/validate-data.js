@@ -2537,7 +2537,8 @@ function validateReviewsJson() {
     const moved = movedToSiblingRuns(shows, reviews, baseline);
     for (const [showId, prevCount] of Object.entries(baseline.perShowReviews)) {
       const currCount = currentPerShow[showId] || 0;
-      if (prevCount >= 3 && currCount < (prevCount - (moved.get(showId) || 0)) * 0.5) {
+      const remaining = prevCount - (moved.get(showId) || 0);
+      if (remaining >= 3 && currCount < remaining * 0.5) {
         bigDrops.push({ showId, prev: prevCount, curr: currCount, pct: Math.round((1 - currCount / prevCount) * 100) });
       }
     }
