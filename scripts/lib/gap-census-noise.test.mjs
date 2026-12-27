@@ -481,3 +481,14 @@ test('BRO-8982: storedPublishDateIndex disagreeing copies keep the latest date, 
   assert.equal(idx.get('https://x.com/r'), '2026-10-05');
   assert.equal(idx.has('https://x.com/round'), false);
 });
+
+test('BRO-10098: MCC seasons at the Lucille Lortel (before 2019) are the show\'s own run', () => {
+  const { urlNamesOtherNyHouse } = require('./census-other-place.js');
+  const url = 'http://www.thedailybeast.com/inside-chicagos-etiquette-class-for-transgender-youth-review-of-charm-at-mcc-theater';
+  const charm = { title: 'Charm', category: 'off-broadway', venue: 'Lucille Lortel Theatre', openingDate: '2017-09-18' };
+  assert.equal(urlNamesOtherNyHouse(url, charm), null);
+  // Later Lortel shows, undated ones and other venues are still told MCC is another house.
+  for (const other of [{ openingDate: '2022-01-01' }, { openingDate: null }, { venue: 'Minetta Lane Theatre' }]) {
+    assert.equal(urlNamesOtherNyHouse(url, { ...charm, ...other }), 'mcc-theater');
+  }
+});
