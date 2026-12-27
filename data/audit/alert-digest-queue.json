@@ -1248,7 +1248,7 @@
   {
     "conditionKey": "land-preexisting:scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is#a32b07fff1",
     "title": "Test red on main: REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]",
-    "description": "scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10093-critic-names. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52169438042",
+    "description": "scripts/lib/audit-ledger-merge-attrs.test.mjs::REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9923-cutoff-check. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52169652265",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -1267,10 +1267,10 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52169438042"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52169652265"
       }
     ],
-    "queuedAt": "2026-12-27T21:17:28.332Z"
+    "queuedAt": "2026-12-27T21:29:23.795Z"
   },
   {
     "conditionKey": "live-data-test:scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2)",
