@@ -105,6 +105,7 @@ test('BRO-9811: a roundup page excluded from scoring is not an attribution suspe
     const filler = 'word '.repeat(200);
     assert.equal(confirms(settledWith(`Home. ${filler} Bandstand, reviewed by Iris Fanger`)), false);
     assert.equal(confirms(settledWith(`Home. ${filler} \u2014 Iris Fanger`)), false);
+    assert.equal(confirms(settledWith('Latest: Bandstand, reviewed by Iris Fanger')), false);
     assert.equal(confirms(settledWith('By Someone Else. As Iris Fanger has written, the show drags.')), false);
   });
   test('a page on another outlet site is not proof, it is the misattribution this audit looks for', () => {

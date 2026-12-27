@@ -152,8 +152,10 @@ function bylineConfirmedInFullText(criticName, fullText) {
  *
  * Stricter than bylineConfirmedInFullText, because some set-aside pages really
  * are junk (a homepage teaser list can print "by NAME" for anyone): the page
- * must sit on this outlet's own registered domain, and the "By NAME" line must
- * be at the top. Not used when the url was swapped (junkUrl) or when
+ * must sit on this outlet's own registered domain, and a line near the top must
+ * start "By NAME". It answers only "does this critic write for this outlet", the
+ * same question as the audit's repeat-appearance rule, not whether the page
+ * holds the listed quote. Not used when the url was swapped (junkUrl) or when
  * wrongFullText is not the page that was set aside.
  *
  * @param {object} d parsed review-text JSON
@@ -165,7 +167,7 @@ function setAsidePageConfirmsByline(d, registryDoc) {
   if (!aside || !aside.textHash || !d.url || d.junkUrl || typeof d.wrongFullText !== 'string') return false;
   if (textHash(d.wrongFullText) !== aside.textHash) return false;
   if (hostMatchesOutletDomain(d.url, d.outletId, registryDoc) !== true) return false;
-  return byNamePattern(d.criticName, '\\bby\\s+')?.test(d.wrongFullText.slice(0, LEADING_BYLINE_CHARS)) === true;
+  return byNamePattern(d.criticName, '(?:^|\\n)\\s*by\\s+')?.test(d.wrongFullText.slice(0, LEADING_BYLINE_CHARS)) === true;
 }
 
 module.exports = {
