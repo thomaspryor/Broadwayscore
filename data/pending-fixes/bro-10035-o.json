@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-o",
   "planId": "b73729f7-2c07-4439-a32c-e8f22b4bf192",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T06:52:03.332Z",
   "submitter": {
     "name": null,
@@ -45,5 +45,14 @@
         "crossLinkFrom": "american-utopia-2021"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T10:53:05.198Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added american-utopia-2019 (priorRuns link on american-utopia-2021)"
+    }
+  ],
+  "executedIn": "ci"
 }
