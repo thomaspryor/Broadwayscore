@@ -492,18 +492,33 @@ const AUTO_INGEST_GRACE_HOURS = 48;
  * is still a gap it needs a person, and re-dispatching would loop).
  *
  * @param {Array<{showId:string, sampleState?:string, candidates:Array}>} rows
- * @returns {Array<{showId:string, urls:string[]}>}
+ * @returns {Array<{showId:string, urls:string[], unresolved:string[]}>}
  */
-function planGapIngests(rows, { maxShows = AUTO_INGEST_MAX_SHOWS, maxUrls = AUTO_INGEST_MAX_URLS, outletOf = null } = {}) {
+function planGapIngests(rows, { maxShows = AUTO_INGEST_MAX_SHOWS, maxUrls = AUTO_INGEST_MAX_URLS, outletOf = null, reviewTextsDir, stagedHosts } = {}) {
+  const { provisionalOutletForUrl, isOtherSite } = require('./outlet-canonicalize');
+  // BRO-9850: an unregistered site is sent too, when ingest can file it under a provisional outlet.
+  // Two sites that mint one id would become one outlet: the first keeps it (a URL already sent
+  // holds its id before any unsent one), later ones wait for a person.
+  const holders = new Map();
+  const claims = (u) => {
+    if (!outletOf || outletOf(u)) return true;
+    const minted = provisionalOutletForUrl(u, { reviewTextsDir, stagedHosts }); // same check ingest-urls.js makes
+    if (!minted) return false;
+    if (!holders.has(minted.outletId)) holders.set(minted.outletId, minted.host);
+    return !isOtherSite(holders.get(minted.outletId), minted.host);
+  };
+  for (const r of Array.isArray(rows) ? rows : []) {
+    for (const c of r.candidates || []) if (c && c.state === 'gap' && c.ingestDispatchedAt) claims(c.url);
+  }
   const plan = [];
   for (const r of Array.isArray(rows) ? rows : []) {
     if ((r.sampleState || 'measured') !== 'measured') continue;
     const open = (r.candidates || []).filter(c => c && c.state === 'gap' && !c.ingestDispatchedAt).map(c => c.url);
-    // ingest-urls.js skips a URL whose domain is no registered outlet (exit 0, nothing written).
-    // Sending it would read as "in hand" for the grace window while nothing can happen: keep it
-    // out so the health row names it at once (a new outlet needs registering by a person).
-    const urls = outletOf ? open.filter(u => outletOf(u)) : open;
-    const unresolved = outletOf ? open.filter(u => !outletOf(u)) : [];
+    // ingest-urls.js skips a URL it can give no outlet (exit 0, nothing written). Sending it would
+    // read as "in hand" for the grace window while nothing can happen: keep it out so the health
+    // row names it at once (a person decides what the site is).
+    const urls = open.filter(claims);
+    const unresolved = open.filter(u => !urls.includes(u));
     // Only shows with something to send count toward the cap: a show whose gaps are all
     // unknown-outlet must not starve a later show's sendable URLs (ship-check).
     const sending = plan.filter(p => p.urls.length).length;

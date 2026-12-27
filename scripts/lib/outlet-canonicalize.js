@@ -20,8 +20,10 @@
  *   - URL domain maps to multiple outlets (ambiguous) AND input is unregistered
  */
 
+const fs = require('fs');
+const net = require('net');
 const path = require('path');
-const { normalizeOutlet, getOutletDisplayName, WIRE_SERVICE_OUTLETS, resolveOutletFromUrlIfPathInformed } = require('./review-normalization');
+const { normalizeOutlet, isJunkOutlet, isSuspiciousOutletId, getOutletDisplayName, WIRE_SERVICE_OUTLETS, resolveOutletFromUrlIfPathInformed } = require('./review-normalization');
 const { AGGREGATOR_DOMAINS } = require('./aggregator-domains');
 const { AP_WIRE_URL } = require('./ap-wire-detect');
 const { platformSuffixOf, multipartSuffixOf, stripCosmeticPrefixes, isBareSuffix, canonicalPublicationHost } = require('./host-suffix-lists');
@@ -526,6 +528,84 @@ function provisionalOutletIdFromHost(host) {
   return slug || null;
 }
 
+/** Host of a URL as outlet hints store it: lowercase, no www. or trailing dot; '' when unreadable. */
+function plainHost(url) {
+  try { return new URL(url).hostname.toLowerCase().replace(/\.+$/, '').replace(/^www\./, ''); } catch { return ''; }
+}
+
+/** Does this file's or staging row's host mint `id` for a site other than `host`? */
+function isOtherSite(otherHost, host) {
+  const a = stripCosmeticPrefixes(otherHost);
+  const b = stripCosmeticPrefixes(host);
+  return !!a && !!b && a !== b && !a.endsWith(`.${b}`) && !b.endsWith(`.${a}`);
+}
+
+function stagedOutletHosts(root = path.join(__dirname, '..', '..')) {
+  const { STAGING_RELATIVE_PATH } = require('./outlet-auto-register');
+  try {
+    const { staged } = JSON.parse(fs.readFileSync(path.join(root, STAGING_RELATIVE_PATH), 'utf8'));
+    return new Map((staged || []).filter((e) => e && e.outletId && e.domainHint).map((e) => [e.outletId, e.domainHint]));
+  } catch { return new Map(); }
+}
+
+/** Is `id` already on a review file whose URL is on another site? */
+function idOnDiskForOtherSite(id, host, reviewTextsDir) {
+  let shows;
+  try { shows = fs.readdirSync(reviewTextsDir); } catch { return false; }
+  for (const show of shows) {
+    let files;
+    try { files = fs.readdirSync(path.join(reviewTextsDir, show)); } catch { continue; }
+    for (const f of files) {
+      if (!f.startsWith(`${id}--`) || !f.endsWith('.json')) continue;
+      try {
+        const { url } = JSON.parse(fs.readFileSync(path.join(reviewTextsDir, show, f), 'utf8'));
+        if (url && isOtherSite(plainHost(url), host)) return true;
+      } catch { /* unreadable file: no evidence */ }
+    }
+  }
+  return false;
+}
+
+// A folder that holds a theatre's or seller's own listings (shakespeareaustralia.com.au/productions/x,
+// a real 2026 probe gap). On an unregistered site that is more likely a listing than a review.
+const LISTING_PATH_RE = /\/(?:productions?|shows?|events?|tickets?|products?|shop|tours?|whats-on)\//i;
+
+/**
+ * BRO-9850: the provisional outlet for a review URL whose site is not registered, or null when a
+ * person has to decide. Same id the other provisional lanes mint (provisionalOutletIdFromHost); the
+ * next rebuild registers it or parks it in outlet-registry-staging.json. For callers with nobody
+ * watching, so it refuses whenever the host does not name one new outlet:
+ *   - a listing page's folder (/productions/, /events/, ...);
+ *   - reprints: news portals, sister newspapers, AP wire copy on a partner's site;
+ *   - hosts the rebuild could never register (blocked, bare blog platform, IP address);
+ *   - ids that are, or normalize to, a registered outlet (vulturehound -> vulture, a T1);
+ *   - ids another unregistered site already holds (staging list, or files under reviewTextsDir).
+ * @param {string} url
+ * @param {{reviewTextsDir?: string, stagedHosts?: Map<string,string>}} [opts]
+ * @returns {{outletId: string, displayName: string, host: string} | null}
+ */
+function provisionalOutletForUrl(url, { reviewTextsDir, stagedHosts } = {}) {
+  const article = require('./unwrap-wayback-url').unwrapWaybackUrl(url).url;
+  let parsed;
+  try { parsed = new URL(article); } catch { return null; }
+  if (!/^https?:$/.test(parsed.protocol)) return null;
+  if (LISTING_PATH_RE.test(parsed.pathname)) return null;
+  const host = plainHost(article);
+  if (net.isIP(host.replace(/^\[|\]$/g, ''))) return null;
+  const { isSyndicationHost, isSisterSiteHost } = require('./syndication-canonical');
+  if (isSyndicationHost(article) || isSisterSiteHost(article) || apWirePath(article)) return null;
+  // A mirror or shared link host (open.substack.com/pub/x) is not the publication's own host.
+  if (canonicalPublicationHost(article)) return null;
+  if (!require('./outlet-domain-hint').inferOutletDomainHint([article])) return null;
+  const id = provisionalOutletIdFromHost(host);
+  if (!id || require('./outlet-auto-register').isUnusableOutletSlug(id) || isJunkOutlet(id) || isSuspiciousOutletId(id)) return null;
+  if (isRegisteredCanonical(id) || normalizeOutlet(id) !== id) return null;
+  const stagedHost = (stagedHosts || stagedOutletHosts()).get(id);
+  if (stagedHost && isOtherSite(stagedHost, host)) return null;
+  if (reviewTextsDir && idOnDiskForOtherSite(id, host, reviewTextsDir)) return null;
+  return { outletId: id, displayName: id, host };
+}
+
 /**
  * Is this candidate URL the SAME outlet's review we already hold for this show,
  * published on a different registered host?
@@ -660,6 +740,8 @@ module.exports = {
   CV_STYLES: Object.freeze([...VALID_CV_STYLES]),
   isValidCvStyle,
   provisionalOutletIdFromHost,
+  provisionalOutletForUrl,
+  isOtherSite,
   lookupOutletForHost,
   sameOutletUrlVariant,
   isSquarespaceOriginHost,

@@ -10,17 +10,17 @@ const { autoIngestGaps } = require('../coverage-adversarial-probe.js');
 const rows = () => ([
   { showId: 's1', sampleState: 'measured', candidates: [
     { url: 'https://known.example/r1', state: 'gap', reason: null },
-    { url: 'https://unknown.example/r2', state: 'gap', reason: null },
+    { url: 'https://www.facebook.com/unknown-r2', state: 'gap', reason: null },
     { url: 'https://known.example/live', state: 'live', reason: null },
   ] },
   { showId: 's2', sampleState: 'measured', candidates: [{ url: 'https://known.example/r3', state: 'gap', reason: null, ingestDispatchedAt: '2026-12-01T00:00:00Z' }] },
   { showId: 's3', sampleState: 'settling', candidates: [{ url: 'https://known.example/r4', state: 'gap', reason: null }] },
 ]);
-const outletOf = (u) => (u.includes('known.example') && !u.includes('unknown') ? { outletId: 'k' } : null);
+const outletOf = (u) => (u.includes('known.example') ? { outletId: 'k' } : null);
 
-test('planGapIngests: only measured, not-yet-sent gaps; unknown outlets held back', () => {
+test('planGapIngests: only measured, not-yet-sent gaps; URLs no outlet can be given are held back', () => {
   const plan = planGapIngests(rows(), { outletOf });
-  assert.deepEqual(plan, [{ showId: 's1', urls: ['https://known.example/r1'], unresolved: ['https://unknown.example/r2'] }]);
+  assert.deepEqual(plan, [{ showId: 's1', urls: ['https://known.example/r1'], unresolved: ['https://www.facebook.com/unknown-r2'] }]);
 });
 
 test('autoIngestGaps dispatches once per show with the probe caller and stamps the sent URLs', () => {
@@ -32,7 +32,7 @@ test('autoIngestGaps dispatches once per show with the probe caller and stamps t
   assert.deepEqual(sent, [{ show_id: 's1', urls: 'https://known.example/r1', caller: 'coverage-adversarial-probe' }]);
   assert.equal(out[0].candidates[0].ingestDispatchedAt, '2026-12-06T10:00:00Z');
   assert.equal(out[0].candidates[1].ingestDispatchedAt, undefined, 'unknown outlet is never stamped');
-  assert.deepEqual(record.unknownOutlet, ['https://unknown.example/r2']);
+  assert.deepEqual(record.unknownOutlet, ['https://www.facebook.com/unknown-r2']);
   // A second pass sends nothing new (no re-dispatch loop).
   const again = [];
   autoIngestGaps(out, { check: () => ({ ok: true }), send: (i) => again.push(i), outletOf, leaseOf: () => null, log: () => {} });
@@ -67,7 +67,7 @@ test('unhandledGaps / listGaps', () => {
   const gaps = listGaps(rows());
   assert.equal(gaps.length, 3, 'settling rows are not listed');
   const open = unhandledGaps(gaps, { nowMs: now });
-  assert.deepEqual(open.map(g => g.url), ['https://known.example/r1', 'https://unknown.example/r2', 'https://known.example/r3']);
+  assert.deepEqual(open.map(g => g.url), ['https://known.example/r1', 'https://www.facebook.com/unknown-r2', 'https://known.example/r3']);
   assert.equal(unhandledGaps([{ url: 'u', ingestDispatchedAt: '2026-12-06T00:00:00Z' }], { nowMs: now }).length, 0);
 });
 
@@ -94,7 +94,7 @@ test('demoteOldProductionGaps: a dated gap is fetched once, then skipped on the 
 });
 
 test('planGapIngests: unknown-outlet-only shows do not use up the show cap', () => {
-  const rows5 = ['a', 'b', 'c', 'd'].map(id => ({ showId: id, candidates: [{ url: `https://unknown.example/${id}`, state: 'gap' }] }))
+  const rows5 = ['a', 'b', 'c', 'd'].map(id => ({ showId: id, candidates: [{ url: `https://www.facebook.com/unknown-${id}`, state: 'gap' }] }))
     .concat([{ showId: 'e', candidates: [{ url: 'https://known.example/e', state: 'gap' }] }]);
   const plan = planGapIngests(rows5, { outletOf, maxShows: 1 });
   assert.deepEqual(plan.filter(p => p.urls.length).map(p => p.showId), ['e']);

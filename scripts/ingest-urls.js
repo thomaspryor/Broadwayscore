@@ -22,7 +22,7 @@ const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 
 const { createOrMergeReviewFile, classifyHeldOut } = require('./lib/review-file-writer');
 const { applyMultiShowFanoutToFile } = require('./lib/multi-show-review-fanout');
-const { resolveOutletFromUrl, findExistingReviewFile } = require('./lib/review-normalization');
+const { findExistingReviewFile } = require('./lib/review-normalization');
 const { findStaleFieldsAfterUpdate } = require('./lib/stale-merge-check');
 const { extractArticleTextFromUrl, extractPublishDate } = require('./lib/article-extractor');
 const { wpRestPublishDate } = require('./lib/wp-rest-publish-date');
@@ -36,6 +36,7 @@ const { findCrossShowOwners } = require('./lib/url-ownership');
 
 // An override id is used verbatim, so an unregistered id is refused (BRO-8524), not just warned.
 const { checkOutletOverride } = require('./lib/outlet-override-guard');
+const { ingestOutletForUrl } = require('./lib/ingest-url-outlet');
 
 // Parse CLI args
 const args = process.argv.slice(2);
@@ -195,10 +196,11 @@ async function main() {
     }
 
     if (!outletId) {
-      const resolved = resolveOutletFromUrl(url);
+      const resolved = ingestOutletForUrl(url, { caller: ingestCaller, defaultOutlet, reviewTextsDir });
       if (resolved) {
         outletId = resolved.outletId;
         outletName = resolved.displayName;
+        if (resolved.provisional) results.warnings.push(`${prefix} Unregistered site ${url}: filed under provisional outlet "${outletId}" (the rebuild registers or stages it)`);
       } else if (defaultOutlet) {
         outletId = defaultOutlet;
         outletName = defaultOutlet;
