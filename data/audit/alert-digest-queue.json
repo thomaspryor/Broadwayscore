@@ -446,21 +446,6 @@
     "queuedAt": "2026-12-27T11:06:31.967Z"
   },
   {
-    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
-    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 18 closed shows without scored reviews (max 5): the-circle-off-west-end-2023, as-you-like-it-off-west-end-2023, rock-n-roll-off-west-end-2023, youre-a-good-man-charlie-brown-off-west-end-2023, the-duchess-of-malfi-off-west-end-2024, the-lonely-londoners-off-west-end-2024, hide-and-seek-off-west-end-2024, faith-healer-off-west-end-2024, the-government-inspector-off-west-end-2024, between-riverside-and-crazy-off-west-end-2024, richard-iii-off-west-end-2024, hamlet-off-west-end-2024, julius-caesar-off-west-end-2024, macbeth-off-west-end-2025, the-crucible-off-west-end-2025, medea-off-west-end-2025, the-rivals-off-west-end-2025, heated-rivalry-the-unauthorized-musical-parody-off-west-end-2026",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
-    "fields": [],
-    "queuedAt": "2026-12-27T11:57:00.710Z"
-  },
-  {
     "conditionKey": "test-yml:data-validation-red:audit-review-contamination",
     "title": "Data audit failing: Audit review contamination",
     "description": "The \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
@@ -662,6 +647,36 @@
       }
     ],
     "queuedAt": "2026-12-27T13:14:31.642Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)",
+    "title": "Live-data test failing: no zero-score-impact self-contradictory-clear remains undrained (BRO-185) (scripts/audit-self-contradictory-clear-drained.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no zero-score-impact self-contradictory-clear remains undrained (BRO-185)\" in scripts/audit-self-contradictory-clear-drained.test.mjs is red against the live corpus.\n\n1 zero-score-impact contradiction(s) left undrained (showing first 10) — run: node scripts/audit-self-contradictory-clears.js --fix-safe\n+ actual - expected\n\n+ [\n+   'she-loves-me-off-west-end-2016/live-theatre-uk--unknown.json (wrongProduction+wrongProductionAutoCleared)'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-self-contradictory-clear-drained.test.mjs::no zero-score-impact self-contradictory-clear remains undrained (BRO-185)",
+    "fields": [],
+    "queuedAt": "2026-12-27T13:50:46.111Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 18 closed shows without scored reviews (max 5): scissorhandz-off-west-end-2025, violas-room-off-west-end-2024, rehab-the-musical-off-west-end-2024, top-hat-off-west-end-2025, backstroke-off-west-end-2025, christmas-day-off-west-end-2025, metamorphosis-off-west-end-2024, otherland-off-west-end-2025, the-wiz-regional-2021, a-chorus-line-regional-2021, whos-afraid-of-virginia-woolf-regional-2022, billy-elliot-the-musical-regional-2022, the-devil-wears-prada-regional-2022, assassins-chichester-festival-regional-2023, boys-from-the-blackstuff-regional-2023, the-great-gatsby-regional-2023, boop-the-musical-regional-2023, oliver-regional-2024",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "fields": [],
+    "queuedAt": "2026-12-27T13:50:46.547Z"
   },
   {
     "conditionKey": "watchdog-park:linear:BRO-9661",
