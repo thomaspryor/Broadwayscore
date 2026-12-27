@@ -125,6 +125,8 @@ module.exports = {
   // Social score posts (BRO-6959): Claude writes from the fact pool, GPT-5.5 fact-checks it.
   SOCIAL_WRITER: 'claude-opus-5-5',
   GPT55: 'gpt-5.5',
+  // Asks the owner's questions before a project thread says something is done (thread-done-claim-review.mjs, BRO-10034).
+  GPT56_SOL: 'gpt-5.6-sol',
   // Web-grounded OpenAI checker in the Gemini+OpenAI audit scripts
   // (dual-model-client, audit-review-crossmodel, fact-check-historical-sample).
   // BRO-7339: gpt-5-mini shuts down 2026-12-11; OpenAI names gpt-5.6-terra as the
