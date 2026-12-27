@@ -53,6 +53,13 @@ test('a person-backed, pinned or acked date never moves', () => {
   assert.equal(plan({}, [{ id: 'da-vincis-laundry-off-west-end-2025', openingDate: '2025-10-15' }]), null);
 });
 
+test('the daily job passes the acknowledged dates to the corrector', () => {
+  const src = fs.readFileSync(path.join(import.meta.dirname, '..', 'auto-close-expired-shows.js'), 'utf8');
+  assert.match(src, /applyMoves\(data\.shows, .*\{ acks: loadAcks\(\) \}\)/);
+  const shows = [daVinci()];
+  assert.equal(applyMoves(shows, daVinciReviews(), { now: NOW, acks: [{ id: shows[0].id, openingDate: '2025-10-15' }] }).length, 0);
+});
+
 test('critics in during previews (Silver Manhattan) and other-production noise (A Christmas Carol) never move a date', () => {
   const silver = { id: 's', category: 'off-broadway', previewsStartDate: '2026-02-18', openingDate: '2026-03-04', openingDateSource: 'showscore' };
   const silverReviews = rows('s', { '2026-02-20': ['variety'], '2026-02-27': ['front-row-center', 'frontmezzjunkies'], '2026-02-28': ['exeunt-magazine'], '2026-03-06': ['off-off-online'], '2026-03-12': ['la-voce'] });

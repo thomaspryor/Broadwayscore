@@ -40,7 +40,8 @@ try {
   const reviewsPath = path.join(__dirname, '..', 'data', 'reviews.json');
   if (require('fs').existsSync(reviewsPath)) {
     const { applyMoves } = require('./reconcile-uk-regional-opening-dates');
-    movedDates = applyMoves(data.shows, require(reviewsPath).reviews || []);
+    const { loadAcks } = require('./lib/opening-date-contradiction');
+    movedDates = applyMoves(data.shows, require(reviewsPath).reviews || [], { acks: loadAcks() });
   }
 } catch (e) { console.warn('opening-date reconcile skipped: ' + e.message); }
 

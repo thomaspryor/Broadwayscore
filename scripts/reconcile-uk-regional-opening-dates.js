@@ -88,9 +88,10 @@ if (require.main === module) {
 }
 // CI path (BRO-6725): the daily status job applies the same moves to shows that were
 // seeded after the one-off plans, so a review-seeded date never stays after a review.
+// opts.acks: rows of data/audit/opening-date-contradiction-ack.json (loadAcks()); the caller reads them.
 function applyMoves(shows, reviews, opts = {}) {
   const { moves } = plan(shows, reviews);
-  moves.push(...planClusterMoves(shows, reviews, new Set(moves.map((m) => m.show.id)), { acks: loadAcks(), ...opts }));
+  moves.push(...planClusterMoves(shows, reviews, new Set(moves.map((m) => m.show.id)), opts));
   const { newDuplicateFindings } = require('./lib/shows-duplicate-rule');
   const before = shows.map((x) => ({ ...x }));
   for (const m of moves) {
