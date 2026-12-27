@@ -804,5 +804,20 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-27T16:15:07.235Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"slavas-snowshow-2019/timeout--naveen-kumar.json\",\n\"criticName\": \"Naveen Kumar\",\n\"defaultCriticOf\": [\n\"towleroad\"\n],\n\"source\": \"show-score-playwright\",\n\"url\": \"https://www.timeout.com/newyork/theater/slavas-snowshow-broadway-review-2019\"\n}\n]\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "fields": [],
+    "queuedAt": "2026-12-27T16:36:49.412Z"
   }
 ]

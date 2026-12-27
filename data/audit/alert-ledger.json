@@ -38234,13 +38234,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-27T10:50:22.622Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T15:52:26.026Z",
+      "lastSeen": "2026-12-27T16:36:49.616Z",
       "lastNotifiedAt": "2026-12-27T10:50:22.622Z",
       "lastSurfacedAt": "2026-12-27T10:50:22.622Z",
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 5
+      "silentRefires": 6
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39396,13 +39396,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T15:52:25.957Z",
+      "lastSeen": "2026-12-27T16:36:49.514Z",
       "lastNotifiedAt": "2026-12-27T12:41:55.067Z",
       "lastSurfacedAt": "2026-12-27T12:41:55.067Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -39500,22 +39500,20 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-24T12:17:14.910Z",
+      "incidentOpenedAt": "2026-12-27T16:36:49.411Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-24T12:17:14.910Z",
-      "lastNotifiedAt": "2026-12-24T12:17:14.910Z",
-      "lastSurfacedAt": "2026-12-24T12:17:14.910Z",
-      "notifyCount": 25,
+      "lastSeen": "2026-12-27T16:36:49.411Z",
+      "lastNotifiedAt": "2026-12-27T16:36:49.411Z",
+      "lastSurfacedAt": "2026-12-27T16:36:49.411Z",
+      "notifyCount": 26,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639",
-      "resolvedAt": "2026-12-24T14:58:21.366Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-8639"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -55824,13 +55822,13 @@
       "firstSeen": "2026-12-05T13:42:28.694Z",
       "incidentOpenedAt": "2026-12-27T13:50:46.110Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T15:52:25.911Z",
+      "lastSeen": "2026-12-27T16:36:49.448Z",
       "lastNotifiedAt": "2026-12-27T13:50:46.110Z",
       "lastSurfacedAt": "2026-12-27T13:50:46.110Z",
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "limbo-refetch-stuck": {
       "status": "resolved",
@@ -56335,13 +56333,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T15:52:26.000Z",
+      "lastSeen": "2026-12-27T16:36:49.582Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.193Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.193Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -65963,13 +65961,13 @@
       "firstSeen": "2026-12-26T14:11:24.997Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.714Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T15:52:26.080Z",
+      "lastSeen": "2026-12-27T16:36:49.683Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.714Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.714Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e": {
       "status": "open",
@@ -66316,13 +66314,13 @@
       "firstSeen": "2026-12-27T06:10:04.384Z",
       "incidentOpenedAt": "2026-12-27T06:10:04.384Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T15:52:25.979Z",
+      "lastSeen": "2026-12-27T16:36:49.549Z",
       "lastNotifiedAt": "2026-12-27T06:10:04.384Z",
       "lastSurfacedAt": "2026-12-27T06:10:04.384Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-10054-repeat-failure-repair": {
       "status": "resolved",
@@ -66491,13 +66489,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T15:52:25.935Z",
+      "lastSeen": "2026-12-27T16:36:49.484Z",
       "lastNotifiedAt": "2026-12-27T12:41:52.190Z",
       "lastSurfacedAt": "2026-12-27T12:41:52.190Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "open",
@@ -66506,13 +66504,13 @@
       "firstSeen": "2026-12-27T12:41:55.335Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.335Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T15:52:26.046Z",
+      "lastSeen": "2026-12-27T16:36:49.648Z",
       "lastNotifiedAt": "2026-12-27T12:41:55.335Z",
       "lastSurfacedAt": "2026-12-27T12:41:55.335Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-10081-rename-collision": {
       "status": "resolved",
