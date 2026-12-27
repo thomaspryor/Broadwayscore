@@ -102,6 +102,7 @@ const CARD_CLOSE_MESSAGE = [
 const CARD_ACT_MESSAGE = [
   'BLOCKED (BRO-10056): this message sends the owner to a Linear card to approve, answer, reply or comment. The owner does not work cards and cannot tell whether anything there is read.',
   'Rewrite it: ask here in the chat (in a project thread, on a decision card with the pictures).',
+  // person-hold-ok: prompt rule telling workers where to put a real owner call; asks nothing itself
   'If this is an unattended worker nobody is talking to, write "One question is coming in the project chat: <the question>." and put it on the card as a `DECISION NEEDED: <question>` line in the description; the hourly sweep posts it to them.',
 ].join('\n');
 
