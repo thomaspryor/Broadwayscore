@@ -13,7 +13,8 @@ const realFetch = globalThis.fetch;
 const realError = console.error;
 afterEach(() => { globalThis.fetch = realFetch; console.error = realError; loader.buildCookieHeaderForUrl = realBuild; });
 
-const URL_ = 'https://newspaper.dailymail.com/edition/showbiz/theatre/1/x';
+// Not a Mail+ page: those walk redirects themselves (cookie-redirect-walk.test.mjs).
+const URL_ = 'https://www.example.com/theatre/review/1';
 const dropped = () => Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNRESET' } });
 const page = { status: 200, url: URL_, text: async () => 'body' };
 function stub(steps) {

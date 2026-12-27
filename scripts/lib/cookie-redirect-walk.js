@@ -3,14 +3,15 @@
  * and send them on the next one.
  *
  * Why: global fetch follows redirects but throws Set-Cookie away. A subscriber
- * site renews a stale session by setting a fresh cookie and redirecting to the
- * same page, so fetch asks again with the old cookie, is redirected again, and
- * dies with "redirect count exceeded". From 2026-12-27 17:24 UTC every Mail+
- * article failed that way while the sign-in itself was still valid for a year.
+ * site that renews a stale session sets a fresh cookie and redirects to the same
+ * page, so fetch asks again with the old cookie, is redirected again, and dies
+ * with "redirect count exceeded". From 2026-12-27 17:24 UTC every Mail+ article
+ * failed that way (BRO-10099).
  *
- * Cookie scope: a stored cookie goes only to hosts cookie-loader maps it to (the
- * same rule as the first request); a cookie received on the way goes only to the
- * host that set it, or to its Domain when that covers the setting host.
+ * The jar is jsdom's (tough-cookie), so Domain, Path, expiry and shared suffixes
+ * like co.uk follow the browser rules. It starts with ONE outlet's stored cookies,
+ * so a redirect to another outlet never carries that outlet's sign-in, and it
+ * lives for the process, so a run renews a session once, not once per article.
  */
 'use strict';
 
@@ -18,76 +19,57 @@ const cookieLoader = require('./cookie-loader');
 
 const MAX_HOPS = 12;
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
-const covers = (domain, host) => host === domain || host.endsWith(`.${domain}`);
+const _jars = new Map();
 
-/** One Set-Cookie line, or null when it is malformed or names a Domain its host may not set. */
-function parseSetCookie(line, host, now = Date.now()) {
-  const [pair, ...attrs] = String(line).split(';');
-  const eq = pair.indexOf('=');
-  if (eq < 1) return null;
-  const out = { name: pair.slice(0, eq).trim(), value: pair.slice(eq + 1).trim(), domain: host, hostOnly: true, gone: false };
-  let maxAge = null;
-  let expires = null;
-  for (const a of attrs) {
-    const [k, ...rest] = a.split('=');
-    const key = k.trim().toLowerCase();
-    const val = rest.join('=').trim();
-    if (key === 'domain' && val) {
-      const d = val.replace(/^\./, '').toLowerCase();
-      if (!d.includes('.') || !covers(d, host)) return null;
-      out.domain = d;
-      out.hostOnly = false;
-    } else if (key === 'max-age' && /^-?\d+$/.test(val)) maxAge = Number(val);
-    else if (key === 'expires') expires = Date.parse(val);
+/** The outlet's jar, seeded from its stored cookies on first use; null when it has none. */
+function jarForUrl(url) {
+  const key = cookieLoader.hasCookiesForUrl(url);
+  if (!key) return null;
+  if (_jars.has(key)) return _jars.get(key);
+  // Loaded on demand: jsdom is heavy and only these hosts need it.
+  const { CookieJar } = require('jsdom');
+  const jar = new CookieJar();
+  const host = new URL(url).hostname;
+  for (const c of cookieLoader.loadCookiesForDomain(key) || []) {
+    if (!c.name || !c.value || !c.domain) continue;
+    const domain = String(c.domain).replace(/^\./, '');
+    const attrs = [`Path=${c.path || '/'}`, 'Secure'];
+    if (host === domain || host.endsWith(`.${domain}`)) attrs.push(`Domain=${domain}`);
+    // cookie-loader also sends a www. cookie to its bare host; keep it for this host only.
+    else if (!domain.endsWith(`.${host.replace(/^www\./, '')}`)) continue;
+    jar.setCookieSync(`${c.name}=${c.value}; ${attrs.join('; ')}`, `https://${host}/`, { ignoreError: true });
   }
-  // Max-Age wins over Expires (RFC 6265).
-  out.gone = maxAge !== null ? maxAge <= 0 : Number.isFinite(expires) && expires <= now;
-  return out;
+  _jars.set(key, jar);
+  return jar;
 }
 
-/** The Cookie header for one hop: stored cookies, overlaid by what earlier hops set or removed. */
-function headerFor(url, received) {
-  const host = new URL(url).hostname.toLowerCase();
-  const jar = new Map();
-  for (const part of String(cookieLoader.buildCookieHeaderForUrl(url) || '').split('; ')) {
-    const eq = part.indexOf('=');
-    if (eq > 0) jar.set(part.slice(0, eq), part.slice(eq + 1));
-  }
-  for (const c of received.values()) {
-    if (c.hostOnly ? c.domain !== host : !covers(c.domain, host)) continue;
-    if (c.gone) jar.delete(c.name); else jar.set(c.name, c.value);
-  }
-  return [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
-}
+/** Cookie names for a log line; anything that is not a plain short name could be a token. */
+const safeName = (line) => (/^\s*([\w.-]{1,32})=/.exec(line) || [])[1] || '?';
 
 /**
  * @param {string} url
  * @param {{headers: object, signal?: AbortSignal}} opts request headers, minus Cookie
  * @returns {Promise<Response>} the first answer that is not a redirect
- * @throws {Error} naming each hop's status, host and the cookie NAMES it set (never values or urls)
+ * @throws {Error} naming each hop's status, host and the cookie names it set (never values or urls)
  */
 async function fetchWalkingRedirects(url, { headers, signal }) {
-  const received = new Map();
+  const jar = jarForUrl(url);
+  if (!jar) throw new Error('no stored cookies for this site');
   const trail = [];
   const seen = new Set();
   let current = url;
   for (let hop = 0; hop < MAX_HOPS; hop++) {
-    const cookie = headerFor(current, received);
+    const cookie = jar.getCookieStringSync(current);
     const state = `${current}\n${cookie}`;
     if (seen.has(state)) throw new Error(`redirect loop with nothing new: ${trail.join(' > ')}`);
     seen.add(state);
     const resp = await fetch(current, {
       headers: cookie ? { ...headers, Cookie: cookie } : headers, redirect: 'manual', signal,
     });
-    const host = new URL(current).hostname.toLowerCase();
-    const names = [];
-    for (const line of resp.headers.getSetCookie()) {
-      const c = parseSetCookie(line, host);
-      if (!c) continue;
-      received.set(`${c.domain}|${c.hostOnly}|${c.name}`, c);
-      names.push(c.gone ? `-${c.name}` : c.name);
-    }
-    trail.push(`${resp.status} ${host}${names.length ? ` sets ${names.join(',')}` : ''}`);
+    const set = resp.headers.getSetCookie();
+    // ignoreError: a cookie its host may not set is dropped, as in a browser.
+    for (const line of set) jar.setCookieSync(line, current, { ignoreError: true });
+    trail.push(`${resp.status} ${new URL(current).hostname}${set.length ? ` sets ${set.map(safeName).join(',')}` : ''}`);
     const location = resp.headers.get('location');
     if (!REDIRECTS.has(resp.status) || !location) return resp;
     // Let the connection go back to the pool before the next hop.
@@ -99,4 +81,6 @@ async function fetchWalkingRedirects(url, { headers, signal }) {
   throw new Error(`more than ${MAX_HOPS} redirects: ${trail.join(' > ')}`);
 }
 
-module.exports = { fetchWalkingRedirects, parseSetCookie };
+function _resetJarsForTests() { _jars.clear(); }
+
+module.exports = { fetchWalkingRedirects, _resetJarsForTests };

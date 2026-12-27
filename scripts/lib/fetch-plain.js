@@ -20,6 +20,10 @@ const { buildCookieHeaderForUrl } = require('./cookie-loader');
 const { isBrowserOnlyUrl } = require('./wsj-route');
 const { fetchWalkingRedirects } = require('./cookie-redirect-walk');
 
+// Sites known to renew a session by cookie plus redirect: walk from the first request, so a run
+// does not spend ~20 looping requests per article before getting there (BRO-10099).
+const WALK_FIRST_HOSTS = new Set(['newspaper.dailymail.com']);
+
 /**
  * @param {string} url
  * @param {{onHttpStatus?: (status:number) => void}} [opts] onHttpStatus hears a
@@ -45,6 +49,7 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = fals
     return null;
   }
 
+  const walk = _walkRedirects || WALK_FIRST_HOSTS.has(new URL(url).hostname);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
 
@@ -60,7 +65,7 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = fals
       'Sec-Fetch-User': '?1',
       'Upgrade-Insecure-Requests': '1',
     };
-    const resp = _walkRedirects
+    const resp = walk
       ? await fetchWalkingRedirects(url, { headers, signal: controller.signal })
       : await fetch(url, { headers: { ...headers, Cookie: cookieHeader }, redirect: 'follow', signal: controller.signal });
 
@@ -84,11 +89,11 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = fals
     const reason = error.cause ? ` (${error.cause.code || error.cause.message})` : '';
     console.error(`⚠️  Cookie-plain fetch failed: ${error.message}${reason}`);
     // A redirect loop is a site renewing the session by cookie: only a walk that keeps cookies gets through.
-    if (/redirect count exceeded/i.test(error.cause?.message || '') && !_walkRedirects) {
-      return fetchWithCookiesPlain(url, { onHttpStatus, _retried: true, _walkRedirects: true });
+    if (/redirect count exceeded/i.test(error.cause?.message || '') && !walk) {
+      return fetchWithCookiesPlain(url, { onHttpStatus, _retried, _walkRedirects: true });
     }
     // A dropped connection gets one more try; an HTTP answer or our own timeout does not.
-    if (error.cause && !_retried) return fetchWithCookiesPlain(url, { onHttpStatus, _retried: true });
+    if (error.cause && !_retried) return fetchWithCookiesPlain(url, { onHttpStatus, _retried: true, _walkRedirects });
     return null;
   }
 }
