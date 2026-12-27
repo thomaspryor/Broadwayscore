@@ -1,0 +1,1535 @@
+{
+  "schemaVersion": 2,
+  "branch": "claude/bro-9241-ui-hold",
+  "headSha": "ca6a3264ce4ec1b56af38b6844636f4f0c658a0b",
+  "url": "http://localhost:3941",
+  "paths": [
+    "/dev/tmp-plan-sheet/loading",
+    "/dev/tmp-plan-sheet/ready",
+    "/dev/tmp-plan-sheet/ready-mon-saved",
+    "/dev/tmp-plan-sheet/failed",
+    "/dev/tmp-plan-sheet/failed-saved",
+    "/dev/tmp-plan-sheet/diary-loading",
+    "/dev/tmp-plan-sheet/diary-ready-mon",
+    "/dev/tmp-plan-sheet/diary-failed"
+  ],
+  "widths": [
+    360,
+    414,
+    768,
+    1024,
+    1440
+  ],
+  "elements": [
+    "[data-testid=watchlist-plan-sheet]",
+    "[data-testid=diary-row]"
+  ],
+  "refsDigest": [],
+  "screenshotsDigest": [
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 360,
+      "bytesSha": "7efcb3ec7d529a5e"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 414,
+      "bytesSha": "5e53c99a00e603ba"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 768,
+      "bytesSha": "fdee9d9a23ea522e"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 1024,
+      "bytesSha": "c60f45fa0f83ed4a"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 1440,
+      "bytesSha": "085bd4db2d0d8d07"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 360,
+      "bytesSha": "3ef32fb630dddcaa"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 414,
+      "bytesSha": "efd38610cfc3577d"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 768,
+      "bytesSha": "043e4032e04f0468"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 1024,
+      "bytesSha": "cd7810bfb09e3d14"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 1440,
+      "bytesSha": "21fc9310bc4fca5b"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 360,
+      "bytesSha": "e37a8409a84a316d"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 414,
+      "bytesSha": "b5169e206d591532"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 768,
+      "bytesSha": "bd42e7b745151323"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 1024,
+      "bytesSha": "902ac42df64b02df"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 1440,
+      "bytesSha": "7c2ed7f07528761b"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 360,
+      "bytesSha": "27f90baec7c12aa4"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 414,
+      "bytesSha": "5280df65dbed3085"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 768,
+      "bytesSha": "83db2f96e4d449f6"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 1024,
+      "bytesSha": "2a7751a2c43f5958"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 1440,
+      "bytesSha": "3588236f4ad9aa14"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 360,
+      "bytesSha": "380d8236474da8c3"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 414,
+      "bytesSha": "ff80c7bb04deb1cc"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 768,
+      "bytesSha": "78621c005ee5c6ed"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 1024,
+      "bytesSha": "fc500a3e32016ed3"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 1440,
+      "bytesSha": "d23f6bda902d5470"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 360,
+      "bytesSha": "c21856a562ab9fe9"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 414,
+      "bytesSha": "b6598b6e19820c0a"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 768,
+      "bytesSha": "2307066bb125ed3a"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 1024,
+      "bytesSha": "905eac74c0d12a17"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 1440,
+      "bytesSha": "39f9691f762b3980"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 360,
+      "bytesSha": "375b5570d6ffc19c"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 414,
+      "bytesSha": "7c0d0f63527d48a2"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 768,
+      "bytesSha": "1d5ef890b82b8c85"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 1024,
+      "bytesSha": "002d0a9b1d492038"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 1440,
+      "bytesSha": "60c5cad77b1c86ec"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 360,
+      "bytesSha": "ee92fc0442ff514d"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 414,
+      "bytesSha": "45f0e381c8802331"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 768,
+      "bytesSha": "68b9a36f5a7fc18b"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 1024,
+      "bytesSha": "787212731f15683b"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 1440,
+      "bytesSha": "2a613c1aa62539f7"
+    }
+  ],
+  "elementCropsDigest": [
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 358,
+        "h": 432,
+        "x": 1,
+        "y": 467
+      },
+      "bytesSha": "c7b6ffe9681a8572"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 412,
+        "h": 432,
+        "x": 1,
+        "y": 467
+      },
+      "bytesSha": "57845f50a598f5c2"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 193,
+        "y": 234
+      },
+      "bytesSha": "2364e309760f30de"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 321,
+        "y": 234
+      },
+      "bytesSha": "2364e309760f30de"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 529,
+        "y": 234
+      },
+      "bytesSha": "2364e309760f30de"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 358,
+        "h": 432,
+        "x": 1,
+        "y": 467
+      },
+      "bytesSha": "306516df8b8e1485"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 412,
+        "h": 432,
+        "x": 1,
+        "y": 467
+      },
+      "bytesSha": "a2507bb328320aae"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 193,
+        "y": 234
+      },
+      "bytesSha": "61a14d17e0a42211"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 321,
+        "y": 234
+      },
+      "bytesSha": "61a14d17e0a42211"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 529,
+        "y": 234
+      },
+      "bytesSha": "61a14d17e0a42211"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 358,
+        "h": 484,
+        "x": 1,
+        "y": 415
+      },
+      "bytesSha": "e49827d5f817ec37"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 412,
+        "h": 484,
+        "x": 1,
+        "y": 415
+      },
+      "bytesSha": "73fdf75835d373f3"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 484,
+        "x": 193,
+        "y": 208
+      },
+      "bytesSha": "ecb93e649cd90998"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 484,
+        "x": 321,
+        "y": 208
+      },
+      "bytesSha": "ecb93e649cd90998"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 484,
+        "x": 529,
+        "y": 208
+      },
+      "bytesSha": "ecb93e649cd90998"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 358,
+        "h": 472,
+        "x": 1,
+        "y": 427
+      },
+      "bytesSha": "74b41becf5908afb"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 412,
+        "h": 456,
+        "x": 1,
+        "y": 443
+      },
+      "bytesSha": "6316e463019effa4"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 472,
+        "x": 193,
+        "y": 214
+      },
+      "bytesSha": "58f570c1b4fe67da"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 472,
+        "x": 321,
+        "y": 214
+      },
+      "bytesSha": "58f570c1b4fe67da"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 472,
+        "x": 529,
+        "y": 214
+      },
+      "bytesSha": "58f570c1b4fe67da"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 358,
+        "h": 524,
+        "x": 1,
+        "y": 375
+      },
+      "bytesSha": "a86af260342f10d0"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 412,
+        "h": 508,
+        "x": 1,
+        "y": 391
+      },
+      "bytesSha": "bd66ec7b6539c53f"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 524,
+        "x": 193,
+        "y": 188
+      },
+      "bytesSha": "20094374f0e1eff6"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 524,
+        "x": 321,
+        "y": 188
+      },
+      "bytesSha": "20094374f0e1eff6"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "geometry": {
+        "w": 382,
+        "h": 524,
+        "x": 529,
+        "y": 188
+      },
+      "bytesSha": "20094374f0e1eff6"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 360,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 328,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      },
+      "bytesSha": "8946483c7221dff9"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 414,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 382,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      },
+      "bytesSha": "fec3b58f76bba28b"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 768,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "3c5f6afda92f5457"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 1024,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "3c5f6afda92f5457"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 1440,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "3c5f6afda92f5457"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 360,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 328,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      },
+      "bytesSha": "d11634d09c3e3c5d"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 414,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 382,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      },
+      "bytesSha": "f33300de4ae6201b"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 768,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "e9a712fc1357d0e9"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 1024,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "e9a712fc1357d0e9"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 1440,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "e9a712fc1357d0e9"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 360,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 328,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      },
+      "bytesSha": "62fdd63eeb7c74ae"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 414,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 382,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      },
+      "bytesSha": "81cca3f45d57b930"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 768,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "5fcb1297a534e446"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 1024,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "5fcb1297a534e446"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 1440,
+      "selector": "[data-testid=diary-row]",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      },
+      "bytesSha": "5fcb1297a534e446"
+    }
+  ],
+  "overflowReportForHash": [
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64
+    }
+  ],
+  "redirectReport": [],
+  "verdicts": null,
+  "features": [],
+  "overallPass": true,
+  "screenshots": [
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/360.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/414.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/768.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/1024.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/1440.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/360.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/414.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/768.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/1024.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/1440.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/360.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/414.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/768.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/1024.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/1440.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/360.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/414.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/768.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/1024.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/1440.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/360.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/414.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/768.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/1024.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/1440.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/360.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/414.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/768.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/1024.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/1440.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/360.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/414.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/768.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/1024.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/1440.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 360,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/360.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 414,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/414.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 768,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/768.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 1024,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/1024.png"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 1440,
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/1440.png"
+    }
+  ],
+  "elementCrops": [
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/360__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 358,
+        "h": 432,
+        "x": 1,
+        "y": 467
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/414__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 412,
+        "h": 432,
+        "x": 1,
+        "y": 467
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/768__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 193,
+        "y": 234
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/1024__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 321,
+        "y": 234
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_loading/1440__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 529,
+        "y": 234
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/360__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 358,
+        "h": 432,
+        "x": 1,
+        "y": 467
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/414__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 412,
+        "h": 432,
+        "x": 1,
+        "y": 467
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/768__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 193,
+        "y": 234
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/1024__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 321,
+        "y": 234
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready/1440__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 432,
+        "x": 529,
+        "y": 234
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/360__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 358,
+        "h": 484,
+        "x": 1,
+        "y": 415
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/414__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 412,
+        "h": 484,
+        "x": 1,
+        "y": 415
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/768__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 484,
+        "x": 193,
+        "y": 208
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/1024__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 484,
+        "x": 321,
+        "y": 208
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_ready_mon_saved/1440__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 484,
+        "x": 529,
+        "y": 208
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/360__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 358,
+        "h": 472,
+        "x": 1,
+        "y": 427
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/414__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 412,
+        "h": 456,
+        "x": 1,
+        "y": 443
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/768__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 472,
+        "x": 193,
+        "y": 214
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/1024__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 472,
+        "x": 321,
+        "y": 214
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed/1440__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 472,
+        "x": 529,
+        "y": 214
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 360,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/360__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 358,
+        "h": 524,
+        "x": 1,
+        "y": 375
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 414,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/414__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 412,
+        "h": 508,
+        "x": 1,
+        "y": 391
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 768,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/768__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 524,
+        "x": 193,
+        "y": 188
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 1024,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/1024__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 524,
+        "x": 321,
+        "y": 188
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "width": 1440,
+      "selector": "[data-testid=watchlist-plan-sheet]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_failed_saved/1440__data_testid_watchlist_plan_sheet.png",
+      "geometry": {
+        "w": 382,
+        "h": 524,
+        "x": 529,
+        "y": 188
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 360,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/360__data_testid_diary_row.png",
+      "geometry": {
+        "w": 328,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 414,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/414__data_testid_diary_row.png",
+      "geometry": {
+        "w": 382,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 768,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/768__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 1024,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/1024__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-loading",
+      "width": 1440,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_loading/1440__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 360,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/360__data_testid_diary_row.png",
+      "geometry": {
+        "w": 328,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 414,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/414__data_testid_diary_row.png",
+      "geometry": {
+        "w": 382,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 768,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/768__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 1024,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/1024__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-ready-mon",
+      "width": 1440,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_ready_mon/1440__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 360,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/360__data_testid_diary_row.png",
+      "geometry": {
+        "w": 328,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 414,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/414__data_testid_diary_row.png",
+      "geometry": {
+        "w": 382,
+        "h": 136,
+        "x": 16,
+        "y": 124
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 768,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/768__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 1024,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/1024__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/diary-failed",
+      "width": 1440,
+      "selector": "[data-testid=diary-row]",
+      "file": ".claude/visual-qa/claude/bro-9241-ui-hold/dev_tmp_plan_sheet_diary_failed/1440__data_testid_diary_row.png",
+      "geometry": {
+        "w": 448,
+        "h": 116,
+        "x": 16,
+        "y": 104
+      }
+    }
+  ],
+  "refs": [],
+  "overflowReport": [
+    {
+      "path": "/dev/tmp-plan-sheet/loading",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "textPreview": "BroadwayScorecard™BroadwayOff-BroadwayGet opening night emai"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "textPreview": "BroadwayScorecard™BroadwayOff-BroadwayGet opening night emai"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/ready-mon-saved",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "textPreview": "BroadwayScorecard™BroadwayOff-BroadwayGet opening night emai"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "textPreview": "BroadwayScorecard™BroadwayOff-BroadwayGet opening night emai"
+    },
+    {
+      "path": "/dev/tmp-plan-sheet/failed-saved",
+      "viewport": 360,
+      "selector": "header.fixed.top-0 > nav.max-w-7xl.mx-auto > div.flex.items-center",
+      "xClip": true,
+      "yClip": false,
+      "scrollWidth": 344,
+      "clientWidth": 336,
+      "scrollHeight": 64,
+      "clientHeight": 64,
+      "textPreview": "BroadwayScorecard™BroadwayOff-BroadwayGet opening night emai"
+    }
+  ],
+  "featuresSource": "NEXT_PUBLIC_FEATURES env (unconfirmed — dev server may differ)",
+  "demoFlagFindings": [],
+  "timestamp": "2026-12-27T06:35:46.251Z",
+  "runId": "a9db0b1e-04d8-41c3-9723-d8a5a2688ee8",
+  "contentHash": "bbbb15a604d01133",
+  "uiPatchId": "124b1df98efcd0e4cb68",
+  "uiFiles": [
+    "src/components/user/PlanSheet.tsx",
+    "src/components/user/ShowtimeSegmented.tsx"
+  ],
+  "uiFileHashes": {
+    "src/components/user/PlanSheet.tsx": "e0d1de34b39685fa049ff1fa754f4456b198f7f1",
+    "src/components/user/ShowtimeSegmented.tsx": "9ed3d974e9d7fa609047c7dfa236a43b1e4065de"
+  },
+  "scopeFirstAt": "2026-12-27T06:35:46.251Z"
+}
