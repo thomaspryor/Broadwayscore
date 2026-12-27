@@ -402,4 +402,4 @@ async function settlePinnedExtensions(shows, { todayStr, dryRun = false, log = c
   return report;
 }
 
-module.exports = { decidePinnedExtension, settlePinnedExtensions, needsExtensionCheck, headlineIsAboutRun, laterRunEnds, namesVenue, saysEnding, fold, LONDON, headlineOf, textOf, buildVotePrompt, parseVote, voteConfirms };
+module.exports = { decidePinnedExtension, settlePinnedExtensions, needsExtensionCheck, headlineIsAboutRun, laterRunEnds, saysEnding, fold, LONDON, headlineOf, textOf, buildVotePrompt, parseVote, voteConfirms };

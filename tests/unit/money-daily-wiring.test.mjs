@@ -40,6 +40,7 @@ describe('daily money workflow wiring', () => {
     assert.equal(steps[texts].if, steps[closing].if);
     assert.equal(steps[texts]['continue-on-error'], true);
     assert.match(steps[closing].run, /--alert\b/);
+    assert.ok(steps[closing].run.includes(`steps.${steps[texts].id}.outcome }}" = "success"`), 'no alert decision after a failed checkout');
     assert.ok(steps[closing].env.LINEAR_API_KEY, 'LINEAR_API_KEY');
     assert.ok(steps[speed].env.LINEAR_API_KEY, 'LINEAR_API_KEY');
     // The alert is an 'auto' worker card: no owner-email secrets in this workflow (pending-verify-policy.test.mjs).

@@ -12,12 +12,13 @@
  *     before the first preview often carries one, e.g. Speculations and Nine Night);
  *   - the date comes from laterRunEnds, which leaves out cast stints, tours and other cities;
  *   - a newer closing notice wins, held here (Downstate) or already behind the stored date.
+ * A closed show counts too: the site closes a show on its stored date, so a missed extension would
+ * otherwise vanish on the day it starts to matter.
  */
-const { laterRunEnds, namesVenue, saysEnding, fold, LONDON } = require('./pinned-closing-extension');
+const { laterRunEnds, saysEnding, fold, LONDON } = require('./pinned-closing-extension');
 const { isAnnouncedClose, storedCloseAsOf } = require('./closing-audit-triage');
 
 const EXTEND_WORD = /\b(?:extend(?:s|ed|ing)?|extensions?)\b/i;
-const RUNNING = new Set(['open', 'previews', 'upcoming']);
 const DAY = /^\d{4}-\d{2}-\d{2}/;
 
 /** The URL's path as words; host and query are not the headline. */
@@ -36,6 +37,17 @@ function namesTitle(text, title) {
 }
 
 /**
+ * Stricter than the pinned pass's namesVenue, which only needs the last word because models judge the
+ * rest: "Clifton Street" is not the Jermyn Street Theatre. "The Golden Theatre" is the John Golden.
+ */
+function namesTheatre(text, venue) {
+  const t = ` ${fold(text)} `;
+  const words = fold(venue).split(' ').filter((w) => w.length > 1 && !/^(?:the|theatre|theater|playhouse|at|of|and|company|stage)$/.test(w));
+  if (!words.length) return false;
+  return words.every((w) => t.includes(` ${w} `)) || new RegExp(` ${words[words.length - 1]} (?:theatre|theater|playhouse) `).test(t);
+}
+
+/**
  * @param {object} show   shows.json entry
  * @param {object[]} files its data/review-texts/<id>/*.json contents
  * @param {{todayStr: string}} opts
@@ -43,17 +55,17 @@ function namesTitle(text, title) {
  *   the newest held extension the stored date does not reflect
  */
 function heldExtensionClaim(show, files, { todayStr }) {
-  if (!show || !RUNNING.has(show.status) || !DAY.test(show.closingDate || '')) return null;
+  if (!show || !DAY.test(show.closingDate || '')) return null;
   const stored = show.closingDate.slice(0, 10);
   const title = show.title || show.name;
   const london = LONDON.has(show.category);
   const about = (files || []).filter((f) => f && f.url && f.fullText && !f.wrongShow)
     .map((f) => ({ url: f.url, slug: slugWords(f.url), text: String(f.fullText), publishedAt: publishedOn(f) }))
-    .filter((f) => f.publishedAt && f.publishedAt <= todayStr && namesTitle(f.text, title));
+    .filter((f) => f.publishedAt && f.publishedAt <= todayStr && namesTitle(f.text, title) && namesTheatre(f.text, show.venue));
 
   const claims = [];
   for (const f of about) {
-    if (!EXTEND_WORD.test(f.slug) || !namesVenue(f.text, show.venue)) continue;
+    if (!EXTEND_WORD.test(f.slug)) continue;
     const claimed = laterRunEnds(f.text, { after: stored, publishedAt: f.publishedAt, london }).sort().pop();
     if (claimed && claimed > todayStr) claims.push({ id: show.id, stored, claimed, source: f.url, from: 'held', publishedAt: f.publishedAt });
   }
@@ -63,10 +75,12 @@ function heldExtensionClaim(show, files, { todayStr }) {
   // The stored date was set by hand or from a closing announcement, no earlier than this article.
   const asOf = storedCloseAsOf({ updatedAt: show.closingDateUpdatedAt, source: show.closingDateSource, todayStr });
   if ((show.humanCorrectedClosingDate === true || isAnnouncedClose(show.closingDateSource)) && asOf && asOf >= claim.publishedAt) return null;
-  // A later story says it ends sooner after all.
-  const cutBack = about.some((f) => f.publishedAt > claim.publishedAt && saysEnding(f.slug)
-    && laterRunEnds(f.text, { after: f.publishedAt, before: claim.claimed, publishedAt: f.publishedAt, london }).length > 0);
-  return cutBack ? null : claim;
+  // A later story says it ends sooner after all. That date is the one to compare: it can still be past ours.
+  const cut = about.filter((f) => f.publishedAt > claim.publishedAt && saysEnding(f.slug))
+    .map((f) => ({ f, date: laterRunEnds(f.text, { after: f.publishedAt, before: claim.claimed, publishedAt: f.publishedAt, london }).sort()[0] }))
+    .filter((x) => x.date).sort((a, b) => a.f.publishedAt.localeCompare(b.f.publishedAt)).pop();
+  if (!cut) return claim;
+  return cut.date > stored && cut.date > todayStr ? { ...claim, claimed: cut.date, source: cut.f.url, publishedAt: cut.f.publishedAt } : null;
 }
 
 module.exports = { heldExtensionClaim, slugWords };
