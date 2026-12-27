@@ -638,6 +638,20 @@
     "queuedAt": "2026-12-27T00:56:04.665Z"
   },
   {
+    "conditionKey": "llm-scoring:cost-repeat-signature",
+    "title": "LLM scoring repeated work detected",
+    "description": "Repeated scoring signatures in the last 24h (processed/input tokens): 1/5221 seen 3 times.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-27T01:18:36.284Z"
+  },
+  {
     "conditionKey": "land:land/bro-9879-guard",
     "title": "Landing blocked: unit-tests-node red on land/bro-9879-guard",
     "description": "land.yml did not land land/bro-9879-guard: the unit-tests-node gate went red at 9b343d9b46. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52035760652",
