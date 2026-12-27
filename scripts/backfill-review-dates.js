@@ -18,6 +18,7 @@
  *   --opened-year=2026   Only shows whose openingDate is in these years (comma list), BRO-9312
  *   --prioritize         Sort high-yield domains first (even without --domains filter)
  *   --free-only          Only use free sources (cookies + Archive.org), no paid scrapers
+ *   --live-only          Only undated reviews present in data/reviews.json (not with --recheck-dates)
  *   --retry-failed       Re-try reviews that previously failed (ignores dateBackfillAttempted marker)
  *   --recheck-dates      Instead of undated reviews, re-read the page date of reviews dated more than
  *                        2 days before opening night by a non-page source (needsOpeningWindowDateRecheck,
@@ -45,6 +46,7 @@ const { safeWriteReview } = require('./lib/review-write-guard');
 const { runPublishDateBackfillTriage } = require('./lib/publish-date-backfill-triage');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { parseOpenedYears, showOpenedIn, freeAttemptFresh } = require('./lib/backfill-opened-year');
+const { loadLiveUndatedFilter } = require('./lib/backfill-live-reviews');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 
@@ -53,6 +55,8 @@ const USAGE = `backfill-review-dates.js — Fetch pages for undated reviews to e
 Usage:
   node scripts/backfill-review-dates.js [options]
   node scripts/backfill-review-dates.js --help, -h    print this usage and exit
+
+  --live-only    Only undated reviews present in data/reviews.json; incompatible with --recheck-dates
 `;
 const args = process.argv.slice(2);
 const limit = parseInt(args.find(a => a.startsWith('--limit='))?.split('=')[1] || '50');
@@ -62,6 +66,7 @@ const offset = parseInt(args.find(a => a.startsWith('--offset='))?.split('=')[1]
 const domainMode = args.find(a => a.startsWith('--domains='))?.split('=')[1]; // high-yield, custom list, or omit for all
 const prioritize = args.includes('--prioritize'); // sort by high-yield domains first
 const freeOnly = args.includes('--free-only'); // skip paid scrapers (Archive.org + direct fetch only)
+const liveOnly = args.includes('--live-only');
 const retryFailed = args.includes('--retry-failed'); // re-try reviews that previously failed backfill
 const openedYearArg = args.find(a => a.startsWith('--opened-year='))?.split('=')[1]; // BRO-9312: only shows opened in these years
 const openedYears = parseOpenedYears(openedYearArg);
@@ -213,6 +218,12 @@ async function fetchWithCookies(url) {
 async function main() {
   // --help/-h checked before any real work (cousin of #260/#263/#264/#266 — see scripts/lib/cli-help.js).
   if (hasHelpFlag(process.argv.slice(2))) { console.log(USAGE); return; }
+  if (liveOnly && recheckDates) throw new Error('--live-only cannot be combined with --recheck-dates');
+  const isLiveUndated = liveOnly
+    ? loadLiveUndatedFilter(path.join(__dirname, '..', 'data', 'reviews.json'), {
+      normalizeOutlet: require('./lib/review-normalization').normalizeOutlet,
+      normalizeCritic: require('./lib/review-normalization').normalizeCritic,
+    }) : null;
   const baseDir = path.join(__dirname, '..', 'data', 'review-texts');
   if (!fs.existsSync(baseDir)) {
     console.error('ERROR: data/review-texts/ not found');
@@ -239,6 +250,7 @@ async function main() {
   const printed = [];
   let skippedDomain = 0;
   let skippedAttempted = 0;
+  let skippedNotLive = 0;
   for (const show of shows) {
     if (showFilter && show !== showFilter) continue;
     if (openedYears && !showOpenedIn(showById.get(show), openedYears)) continue;
@@ -251,6 +263,8 @@ async function main() {
           ? isDateRecheckCandidate(data, showById.get(show))
           : !data.publishDate;
         if (wanted && data.url && !data.wrongProduction && !data.wrongShow) {
+          // Filter both the unbounded printed-dateline pass and the fetched batch.
+          if (isLiveUndated && !isLiveUndated(show, data)) { skippedNotLive++; continue; }
           if (!recheckDates && !domainMode) {
             const p = storedTextDateline(data, { show: showById.get(show) || null });
             if (p && p.skip) console.log(`  – ${show}/${file}: printed dateline ${p.skip}`);
@@ -292,6 +306,7 @@ async function main() {
   }
 
   console.log(`Found ${candidates.length} ${recheckDates ? 'early-dated reviews to recheck' : 'undated reviews'} with URLs`);
+  if (liveOnly) console.log(`Live-only: skipped ${skippedNotLive} reviews absent or already dated in the live feed, or excluded locally`);
   if (skippedDomain > 0) console.log(`Skipped ${skippedDomain} reviews from zero-yield domains`);
   if (skippedAttempted > 0) console.log(`Skipped ${skippedAttempted} reviews already attempted (use --retry-failed to retry)`);
   console.log(`Domain filter: ${domainMode || 'all (no filter)'}`);
