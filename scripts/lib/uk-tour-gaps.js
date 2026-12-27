@@ -140,4 +140,41 @@ function missingTours(rows, shows, opts = {}) {
   return findTours(rows, opts).map((t) => ({ ...t, ...catalogueMatch(t, shows) })).filter((t) => !t.tourRow && !t.origin);
 }
 
-module.exports = { hubHeadline, findTours, catalogueMatch, missingTours, MIN_OUTLETS, _clean: clean, _bare: bare };
+const urlKey = (u) => String(u || '').replace(/^https?:\/\/(?:www\.)?/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+
+/**
+ * Counted reviews of a tour stop that sit on the London page of the same title (18 did on 2026-12-27: Sheffield and
+ * Salford reviews of The Car Man counted for Sadler's Wells). Ingest refuses a URL another page holds, so the tour page
+ * stays short of reviews and nobody is told. A review is a tour stop's when the tour row covers its date and either the
+ * London run does not, or The Reviews Hub's headline names a theatre outside London.
+ */
+function tourReviewsOnLondonPages(reviews, shows, rows = []) {
+  const day = (d) => { const t = Date.parse(d || ''); return Number.isNaN(t) ? null : t; };
+  const houseOf = new Map();
+  for (const r of rows) if (r.o === HUB && r.u) { const p = hubHeadline(r.h); if (p) houseOf.set(urlKey(r.u), p.house); }
+  const toursByTitle = new Map();
+  for (const s of shows) {
+    if (!(s.tags || []).includes('uk-tour')) continue;
+    const k = bare(clean(s.title));
+    toursByTitle.set(k, [...(toursByTitle.get(k) || []), s]);
+  }
+  const london = new Map();
+  for (const s of shows) if (s.category === 'west-end' || s.category === 'off-west-end') { const t = toursByTitle.get(bare(clean(s.title))); if (t) london.set(s.id, { show: s, tours: t }); }
+  const out = [];
+  for (const r of reviews) {
+    const hit = london.get(r.showId);
+    const at = day(r.publishDate);
+    if (!hit || at === null || !r.url) continue;
+    const tour = hit.tours.find((t) => { const from = day(t.previewsStartDate || t.openingDate); return from !== null && at >= from - 3 * DAY && at <= (day(t.closingDate) ?? Infinity) + 14 * DAY; });
+    if (!tour) continue;
+    const from = day(hit.show.previewsStartDate || hit.show.openingDate);
+    const to = day(hit.show.closingDate);
+    const outsideRun = (from !== null && at < from - 2 * DAY) || (to !== null && at > to + 30 * DAY);
+    const house = houseOf.get(urlKey(r.url));
+    const onTheRoad = !!house && !isLondonOnly(house) && !playedAt({ houses: [house] }, hit.show.venue);
+    if (outsideRun || onTheRoad) out.push({ url: r.url, date: String(r.publishDate).slice(0, 10), from: hit.show.id, to: tour.id });
+  }
+  return out;
+}
+
+module.exports = { tourReviewsOnLondonPages, hubHeadline, findTours, catalogueMatch, missingTours, MIN_OUTLETS, _clean: clean, _bare: bare };

@@ -14,13 +14,13 @@
  * FREE: reads local files. The one outbound call is the Linear card.
  *
  * Usage:
- *   node scripts/uk-tour-gaps-weekly.js [--card] [--max-new=8] [--reports-dir=DIR] [--shows=FILE] [--now=ISO]
- *        [--recent-days=150] [--dispositions=FILE] [--out=FILE]
+ *   node scripts/uk-tour-gaps-weekly.js [--card] [--max-new=8] [--reports-dir=DIR] [--shows=FILE] [--reviews=FILE]
+ *        [--now=ISO] [--recent-days=150] [--dispositions=FILE] [--out=FILE]
  */
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
-const { missingTours } = require('./lib/uk-tour-gaps');
+const { missingTours, tourReviewsOnLondonPages } = require('./lib/uk-tour-gaps');
 const { fileListCard, isoWeek } = require('./catalog-gap-weekly');
 
 const ROOT = path.join(__dirname, '..');
@@ -29,12 +29,13 @@ const FRESH_DAYS = 2;
 const HUB = 'thereviewshub';
 const CARD_TITLE = 'UK tours reviewed on the road that we do not list';
 const BLIND_TITLE = 'The weekly UK tour finder could not read its listings';
-const USAGE = 'Usage: node scripts/uk-tour-gaps-weekly.js [--card] [--max-new=8] [--reports-dir=DIR] [--shows=FILE] [--now=ISO] [--recent-days=150] [--dispositions=FILE] [--out=FILE]';
+const USAGE = 'Usage: node scripts/uk-tour-gaps-weekly.js [--card] [--max-new=8] [--reports-dir=DIR] [--shows=FILE] [--reviews=FILE] [--now=ISO] [--recent-days=150] [--dispositions=FILE] [--out=FILE]';
 
 function parseArgs(argv) {
   const o = { card: false, maxNew: 8, recentDays: 150, now: new Date().toISOString(), out: null,
     reportsDir: path.join(ROOT, 'data', 'audit', 'outlet-census', 'london'),
     shows: path.join(ROOT, 'data', 'shows.json'),
+    reviews: path.join(ROOT, 'data', 'reviews.json'),
     dispositions: path.join(ROOT, 'data', 'audit', 'uk-tour-dispositions.json') };
   for (const a of argv) {
     const [k, v] = a.replace(/^--/, '').split(/=(.*)/s);
@@ -43,6 +44,7 @@ function parseArgs(argv) {
     else if (k === 'recent-days') o.recentDays = Number(v) || 150;
     else if (k === 'reports-dir') o.reportsDir = path.resolve(v);
     else if (k === 'shows') o.shows = path.resolve(v);
+    else if (k === 'reviews') o.reviews = path.resolve(v);
     else if (k === 'dispositions') o.dispositions = path.resolve(v);
     else if (k === 'out') o.out = path.resolve(v);
     else if (k === 'now') o.now = new Date(v).toISOString();
@@ -83,10 +85,11 @@ function loadListings(dir) {
 }
 
 /** { ok, problems, tours, capped }: tours still being reviewed in the last recentDays, minus decided ones. */
-function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays = 150, maxNew = 8, dispositions = {} }) {
+function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays = 150, maxNew = 8, dispositions = {}, reviews = null }) {
   const since = new Date(Date.parse(now) - recentDays * DAY).toISOString().slice(0, 10);
   const problems = [];
   if (!shows.length) problems.push('shows.json unreadable or empty');
+  if (reviews && !reviews.length) problems.push('reviews.json unreadable or empty');
   // The Reviews Hub is the only listing that names every house, so without it the check sees nothing.
   const age = (Date.parse(now) - Date.parse((listings || {})[HUB] || 0)) / DAY;
   if (!(age <= FRESH_DAYS)) problems.push('The Reviews Hub listing was not refreshed in this run');
@@ -99,8 +102,13 @@ function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays
   // A decision covers the tour it was made about, not a later one of the same title.
   const decided = (t) => { const d = dispositions[t.key]; return !!d && (!d.decidedAt || t.first <= d.decidedAt); };
   const all = problems.length ? [] : missingTours(rows, shows).filter((t) => t.last >= since && !decided(t));
-  return { ok: problems.length === 0, problems, week: isoWeek(now), tours: all.slice(0, maxNew), capped: all.slice(maxNew).map((t) => t.title) };
+  return { ok: problems.length === 0, problems, week: isoWeek(now), tours: all.slice(0, maxNew), capped: all.slice(maxNew).map((t) => t.title),
+    misfiled: problems.length ? [] : tourReviewsOnLondonPages(reviews || [], shows, rows) };
 }
+
+const misfiledNotes = (list) => (!list.length ? [] : ['',
+  `${list.length} review(s) of a tour stop are counted on the London page of the same title. Move each file with a review-file-op plan (data/pending-fixes/bro-10023-tour-moves.json is the model; ingest-urls.yml refuses a URL another page holds):`,
+  ...list.map((m) => `   ${m.date} ${m.url} (${m.from} -> ${m.to})`)]);
 
 function cardNotes(plan) {
   const lines = [
@@ -111,12 +119,13 @@ function cardNotes(plan) {
   ];
   plan.tours.forEach((t, i) => {
     lines.push(`${i + 1}. ${t.title} (key: ${t.key}; ${t.outlets.length} outlets; ${t.first} to ${t.last}; seen at ${t.houses.slice(0, 5).join('; ')})`);
-    if (t.stops.length) lines.push(`   same title already listed, check it is a different production: ${t.stops.join(', ')}`);
+    if (t.stops.length) lines.push(`   same title already listed: ${t.stops.join(', ')}. If it is a stop on this tour, keep both pages, and move the reviews of other stops off it instead of sending them through ingest-urls.yml`);
     const seen = new Set();
     for (const r of t.reviews) if (!seen.has(r.o)) { seen.add(r.o); lines.push(`   ${r.d} ${r.u}`); }
   });
   if (plan.capped.length) lines.push('', `Over this week's cap, listed again next week: ${plan.capped.join('; ')}.`);
-  lines.push('', 'Closes when every title above is added (PR-EVIDENCE on the add-show land) or has a disposition entry.');
+  lines.push(...misfiledNotes(plan.misfiled || []));
+  lines.push('', 'Closes when every title above is added (PR-EVIDENCE on the add-show land) or has a disposition entry, and every review listed for a move is on its tour page.');
   return lines.join('\n');
 }
 
@@ -132,9 +141,11 @@ function main(argv, file = fileListCard) {
   let o;
   try { o = parseArgs(argv); } catch (e) { console.error(e.message); return 2; }
   const j = readJson(o.shows, []);
-  const plan = buildPlan(loadListings(o.reportsDir), Array.isArray(j) ? j : j.shows || [], { ...o, dispositions: (readJson(o.dispositions, {}) || {}).titles || {} });
+  const rv = readJson(o.reviews, []);
+  const plan = buildPlan(loadListings(o.reportsDir), Array.isArray(j) ? j : j.shows || [], { ...o, reviews: Array.isArray(rv) ? rv : rv.reviews || [], dispositions: (readJson(o.dispositions, {}) || {}).titles || {} });
   const md = [`### UK tours we do not list (${plan.week})`, `${plan.tours.length} listed, ${plan.capped.length} over the cap.`,
-    ...plan.tours.map((t) => `- ${t.title}: ${t.outlets.length} outlets, ${t.houses.length} theatres (${t.first} to ${t.last})`)];
+    ...plan.tours.map((t) => `- ${t.title}: ${t.outlets.length} outlets, ${t.houses.length} theatres (${t.first} to ${t.last})`),
+    ...plan.misfiled.map((m) => `- move: ${m.date} ${m.url} (${m.from} -> ${m.to})`)];
   if (!plan.ok) md.push('', `HEALTH: ${plan.problems.join('; ')}`);
   console.log(md.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join('\n')}\n`); } catch { /* summary is advisory */ } }
@@ -143,7 +154,7 @@ function main(argv, file = fileListCard) {
     if (o.card) console.log(`card: ${JSON.stringify(file({ title: BLIND_TITLE, notes: blindNotes(plan), week: plan.week }))}`);
     return 1;
   }
-  if (o.card && plan.tours.length) {
+  if (o.card && (plan.tours.length || plan.misfiled.length)) {
     const r = file({ title: CARD_TITLE, notes: cardNotes(plan), week: plan.week });
     console.log(`card: ${JSON.stringify(r)}`);
     if (/failed$/.test(r.action)) { console.error(`::error::UK tour card step failed (${r.action})`); return 1; }

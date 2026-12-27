@@ -9,7 +9,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { findTours, missingTours, catalogueMatch, hubHeadline } = require('../../scripts/lib/uk-tour-gaps.js');
+const { tourReviewsOnLondonPages, findTours, missingTours, catalogueMatch, hubHeadline } = require('../../scripts/lib/uk-tour-gaps.js');
 const { buildPlan, cardNotes, loadListings } = require('../../scripts/uk-tour-gaps-weekly.js');
 const { isUkRegionalVenue } = require('../../scripts/lib/market-label.js');
 const { makeTmpDir } = require('../../scripts/lib/tmpdir-for-tests.js');
@@ -142,4 +142,49 @@ test('a week the finder could not see files a card instead of passing as "nothin
   assert.match(cards[0].title, /could not read its listings/);
   assert.match(cards[0].notes, /The Reviews Hub listing was not refreshed/);
   assert.equal(main(args, () => assert.fail('no card without --card')), 1);
+});
+
+// The Car Man, Dec 2026: Sheffield and Salford reviews were counted on the Sadler's Wells page, so the tour page could not get them.
+const CAR_MAN = [
+  { id: 'car-man-london', title: 'The Car Man', category: 'off-west-end', venue: "Sadler's Wells", previewsStartDate: '2026-07-28', openingDate: '2026-07-28', closingDate: '2026-08-29' },
+  { id: 'car-man-tour', title: 'The Car Man', category: 'regional', tags: ['uk-tour'], venue: 'Curve, Leicester (UK Tour)', openingDate: '2026-06-15', closingDate: '2026-11-21' },
+  { id: 'mamma-london', title: 'Mamma Mia!', category: 'west-end', venue: 'Novello Theatre', openingDate: '1999-04-06', closingDate: null },
+  { id: 'mamma-tour', title: 'Mamma Mia!', category: 'regional', tags: ['uk-tour'], venue: 'Liverpool Empire, Liverpool (UK Tour)', openingDate: '2025-10-28', closingDate: '2027-09-04' },
+];
+const rev = (showId, publishDate, url) => ({ showId, publishDate, url });
+
+test('a tour-stop review counted on the London page is listed for a move; London reviews are not', () => {
+  const rows = [
+    { o: 'thereviewshub', d: '2026-05-14', h: 'Mamma Mia! – Birmingham Hippodrome', u: 'https://www.thereviewshub.com/mamma-mia-birmingham/' },
+    { o: 'thereviewshub', d: '2026-05-20', h: 'Mamma Mia! – Novello Theatre, London', u: 'https://www.thereviewshub.com/mamma-mia-novello/' },
+  ];
+  const found = tourReviewsOnLondonPages([
+    rev('car-man-london', '2026-07-22', 'https://a.example/sheffield'), // before the London run
+    rev('car-man-london', '2026-08-02', 'https://a.example/sadlers'), // inside it
+    rev('car-man-london', '2015-07-20', 'https://a.example/old'), // no tour covers it
+    rev('car-man-tour', '2026-06-24', 'https://a.example/salford'), // already right
+    rev('mamma-london', '2026-05-14', 'https://thereviewshub.com/mamma-mia-birmingham'), // open run: only the house tells
+    rev('mamma-london', '2026-05-20', 'https://www.thereviewshub.com/mamma-mia-novello/'),
+    rev('mamma-london', null, 'https://a.example/undated'),
+  ], CAR_MAN, rows);
+  assert.deepEqual(found.map((f) => [f.url, f.to]), [
+    ['https://a.example/sheffield', 'car-man-tour'],
+    ['https://thereviewshub.com/mamma-mia-birmingham', 'mamma-tour'],
+  ]);
+});
+
+test('misfiled tour reviews reach the card even in a week with no new tour, and an unreadable reviews file is a problem', () => {
+  const now = '2024-08-01T12:00:00Z';
+  const day = '2024-08-01T06:00:00Z';
+  const listings = { thereviewshub: day, whatsonstage: day, thestage: day, a: day, b: day };
+  const input = { rows: HAMILTON, listings };
+  const shows = [
+    { id: 'h-tour', title: 'Hamilton', category: 'regional', tags: ['uk-tour'], venue: 'Palace Theatre, Manchester (UK Tour)', openingDate: '2023-11-11', closingDate: '2025-12-27' },
+    { id: 'h-london', title: 'Hamilton', category: 'west-end', venue: 'Victoria Palace Theatre', openingDate: '2017-12-21', closingDate: null },
+  ];
+  const plan = buildPlan(input, shows, { now, reviews: [rev('h-london', '2024-07-03', 'https://example.com/thereviewshub/2024-07-03')] });
+  assert.equal(plan.tours.length, 0);
+  assert.equal(plan.misfiled.length, 1);
+  assert.match(cardNotes(plan), /1 review\(s\) of a tour stop.*[\s\S]*h-london -> h-tour/);
+  assert.equal(buildPlan(input, shows, { now, reviews: [] }).ok, false);
 });
