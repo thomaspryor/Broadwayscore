@@ -239,3 +239,12 @@ test('BRO-9345: a run that has not started cannot take a review from the one pla
   assert.equal(run([{ ...ny, closingDate: '2026-08-01' }, ldn], '2026-09-20').targetShowId, ldn.id, 'New York closed: nothing else it could be');
   assert.equal(run([ny, { ...ldn, previewsStartDate: null }], '2026-09-09').targetShowId, ldn.id, 'first performance unknown: unchanged');
 });
+
+test('BRO-9345: a title word, "washington" or "musical" in the URL is not another run\'s house', () => {
+  const sig = require('./market-routing.js').collectSameTitleSignals;
+  const at = (venue, url, title) => sig({ venue }, { url, title }).includes('venue-substring');
+  assert.equal(at('Crucible Theatre', 'https://x.com/the-crucible-review/', 'The Crucible'), false);
+  assert.equal(at('Sidney Harman Hall, Washington', 'https://x.com/othello-denzel-washington-review/', 'Othello'), false);
+  assert.equal(at('San Diego Musical Theatre', 'https://x.com/tuck-everlasting-musical-review/', 'Tuck Everlasting'), false);
+  assert.equal(at('Royal Shakespeare Theatre, Stratford-upon-Avon', 'https://x.com/arturo-ui-swan-stratford-upon-avon/', 'Arturo Ui'), true);
+});

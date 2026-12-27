@@ -219,7 +219,8 @@ function buildSiblingIndex(shows) {
  */
 // Words in a venue's name that a review URL carries for another reason: "shakespeare" is the
 // playwright in every A Midsummer Night's Dream slug, not Shakespeare's Globe (BRO-9345).
-const VENUE_TOKEN_NOISE = new Set(['shakespeare', 'shakespeares']);
+// washington: Denzel Washington's Othello is not the Washington house; musical/music/company: every other URL.
+const VENUE_TOKEN_NOISE = new Set(['shakespeare', 'shakespeares', 'washington', 'musical', 'music', 'company']);
 
 function collectSameTitleSignals(candidate, ctx) {
   const signals = [];
@@ -305,6 +306,8 @@ function collectSameTitleSignals(candidate, ctx) {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
     if (!GENERIC_VENUE_SLUGS.has(canonicalSlug)) {
+      // The show's own title is in every URL: "crucible" must not point at the Crucible, Sheffield.
+      const titleWords = new Set(foldDiacritics(String((ctx && ctx.title) || '')).toLowerCase().split(/[^a-z0-9]+/));
       // Strip generic suffixes that match many URLs.
       const stripped = venueNorm
         .replace(/\b(theatre|theater|playhouse|the)\b/g, '')
@@ -320,7 +323,7 @@ function collectSameTitleSignals(candidate, ctx) {
       // Found 2026-08-14 auditing two-strangers-carry-a-cake-across-new-york's
       // regional/Broadway sibling pair. Shared with production-match-gate.js's
       // VENUE_STOPWORDS so both venue-token filters stay in sync.
-      const tokens = stripped.split(/\s+/).filter(t => t.length >= 5 && !GENERIC_VENUE_SLUGS.has(t) && !VENUE_STOPWORDS.has(t) && !VENUE_TOKEN_NOISE.has(t));
+      const tokens = stripped.split(/\s+/).filter(t => t.length >= 5 && !GENERIC_VENUE_SLUGS.has(t) && !VENUE_STOPWORDS.has(t) && !VENUE_TOKEN_NOISE.has(t) && !titleWords.has(t));
       // Path only: the host is the outlet's own name (ayoungishperspective.co.uk is not the Young Vic, BRO-9345).
       const urlLower = urlPathSlug(url);
       // A venue whose own name holds a noise word still counts when the URL has the whole name
@@ -814,7 +817,7 @@ function classifyMarketRouting(args) {
       !visitedSet.has(s.id)
     );
     if (sameMarketSiblings.length >= 1) {
-      const ctx = { url, publishDate };
+      const ctx = { url, publishDate, title: dateSibData.title };
       const currentSignals = collectSameTitleSignals(Object.assign(
         { openingDate: dateSibData.openingDate, closingDate: dateSibData.closingDate, venue: dateSibData.venue },
         { previewsStartDate: dateSibData.previewsStartDate }
