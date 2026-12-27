@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10023-car-man",
   "planId": "0115c52f-69e5-4205-a2e1-4a42769c18af",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T21:56:11.194Z",
   "submitter": {
     "name": null,
@@ -116,5 +116,14 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T22:55:14.613Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-car-man-uk-tour-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
