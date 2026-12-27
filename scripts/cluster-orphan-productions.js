@@ -102,7 +102,10 @@ function earlierRuns() {
 
 // Existing ids, so a proposal for a second same-year production never reuses one (proposeEntry takes -N).
 const EXISTING_IDS = new Set(loadShows().map((s) => s.id));
-if (ARGV.includes('--earlier-runs')) earlierRuns();
+if (ARGV.includes('--earlier-runs')) {
+  // Exit 2, never 1: the drift monitor reads 1 as "a run is missing" and 2 as "the check itself broke".
+  try { earlierRuns(); } catch (e) { console.error(`--earlier-runs could not run: ${e.stack}`); process.exit(2); }
+}
 const orphans = collect();
 const clusters = L.clusterOrphans(orphans);
 const gated = clusters.filter((c) => c.count >= MIN);

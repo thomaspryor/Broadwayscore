@@ -376,8 +376,6 @@
           "closingDateSource": "press-research",
           "evidenceUrls": [
             "https://www.nytimes.com/2025/08/21/theater/twelfth-night-review-lupita-nyongo-in-illyria.html",
-            "https://www.thetimes.com/culture/theatre-dance/article/twelfth-night-review-the-globe-ntlv2z3pn",
-            "https://www.whatsonstage.com/news/twelfth-night-at-shakespeares-globe-review_1691251/",
             "https://thefrontrowcenter.com/2025/08/twelfth-night-6/"
           ]
         }
@@ -752,7 +750,6 @@
           "evidenceUrls": [
             "https://www.theatermania.com/news/review-arena-stages-reinvented-damn-yankees-is-a-grand-slam_1804467/",
             "https://www.theatermania.com/news/interview-jordan-donica-steps-up-to-the-plate-in-damn-yankees_1802392/",
-            "https://culturesauce.com/2025/09/21/weather-girl-off-broadway-review/",
             "https://dctheaterarts.org/2025/09/21/electrifying-damn-yankees-at-arena-stage-hits-it-out-of-the-park/"
           ]
         },
@@ -760,9 +757,9 @@
       },
       {
         "type": "run-script",
-        "description": "BRO-10035: move 154 held reviews onto the 23 runs they review.",
+        "description": "BRO-10035: move 150 held reviews onto the 23 runs they review.",
         "script": "rehome-listed-reviews.js",
-        "args": "data/orphan-production-specs/bro-10035-9.json --apply --expect=154"
+        "args": "data/orphan-production-specs/bro-10035-9.json --apply --expect=150"
       }
     ]
   }

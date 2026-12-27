@@ -94,8 +94,7 @@
           "evidenceUrls": [
             "https://www.theatrerecord.com/archive/volume/41/dest/13_romeo_and_juliet",
             "https://www.whatsonstage.com/news/romeo-and-juliet-with-alfred-enoch-and-rebekah-murrell-first-look_54401/",
-            "https://www.whatsonstage.com/news/romeo-and-juliet-at-regents-park-open-air-theatre-full-casting-announced_54065/",
-            "https://www.theguardian.com/stage/2016/may/26/romeo-and-juliet-review-branagh-lily-james-richard-madden-garrick-theatre"
+            "https://www.whatsonstage.com/news/romeo-and-juliet-at-regents-park-open-air-theatre-full-casting-announced_54065/"
           ],
           "season": "2021-2022"
         }
@@ -775,9 +774,9 @@
       },
       {
         "type": "run-script",
-        "description": "BRO-10035: move 176 held reviews onto the 23 runs they review.",
+        "description": "BRO-10035: move 173 held reviews onto the 23 runs they review.",
         "script": "rehome-listed-reviews.js",
-        "args": "data/orphan-production-specs/bro-10035-4.json --apply --expect=176"
+        "args": "data/orphan-production-specs/bro-10035-4.json --apply --expect=173"
       }
     ]
   }
