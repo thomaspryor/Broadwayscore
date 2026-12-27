@@ -86,7 +86,7 @@ if (ARGV.includes('--rehome')) {
   const liveUrls = new Set();
   for (const host of listShowDirs(dir, { silent: true, skipHolding: true })) {
     for (const f of fs.readdirSync(path.join(dir, host)).filter((x) => x.endsWith('.json'))) {
-      try { const j = JSON.parse(fs.readFileSync(path.join(dir, host, f), 'utf8')); if (j.url && !j.wrongProduction && !j.wrongShow && !j.duplicateOf) liveUrls.add(L.urlKey(j.url)); } catch { /* unreadable file: not live */ }
+      try { const j = JSON.parse(fs.readFileSync(path.join(dir, host, f), 'utf8')); if (j.url && !L.heldAsOtherProduction(j) && !j.wrongShow && !j.duplicateOf) liveUrls.add(L.urlKey(j.url)); } catch { /* unreadable file: not live */ }
     }
   }
   for (const s of specs) {

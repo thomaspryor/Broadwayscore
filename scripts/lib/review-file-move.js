@@ -42,8 +42,12 @@ function clearStaleLocationFlags(data, srcFolder) {
     delete next.wrongProductionNote;
     cleared.push('wrongProduction');
   }
-  // The ensemble's wrong-production rejection names the page the file is leaving (BRO-10035); a flag that stands keeps it.
-  if (!next.wrongProduction && !next.wrongShow && clearHostRejection(next)) cleared.push('rejectionReason');
+  // The ensemble's wrong-production rejection names the page the file is leaving (BRO-10035); a flag that stands keeps
+  // it. A plain move can also be a folder rename of the same run, so the scorer judges the file again on its new page.
+  if (!next.wrongProduction && !next.wrongShow && next._locked !== true && clearHostRejection(next)) {
+    next.needsRescore = true;
+    cleared.push('rejectionReason');
+  }
   return { next, cleared };
 }
 

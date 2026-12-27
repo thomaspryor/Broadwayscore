@@ -60,7 +60,9 @@ test("the ensemble's wrong-production rejection of the old page does not follow 
   for (const reason of ['wrong_show', 'not_a_review', 'garbage_text']) assert.equal(rehomedReview(rv({ ...rejected, rejectionReason: reason }), target, 'act-2016').rejectionReason, reason);
   // The plan executor's plain cross-folder move follows the same rule; a flag that stands keeps its rejection.
   const { clearStaleLocationFlags } = require('./review-file-move.js');
-  assert.deepEqual(clearStaleLocationFlags(j, 'act-2016').cleared, ['rejectionReason']);
+  const m = clearStaleLocationFlags(j, 'act-2016');
+  assert.deepEqual([m.cleared, m.next.needsRescore], [['rejectionReason'], true], 'the scorer judges it again');
+  assert.equal(clearStaleLocationFlags({ ...j, _locked: true }, 'act-2016').cleared.length, 0);
   assert.equal(clearStaleLocationFlags({ ...j, wrongProduction: true, wrongProductionReason: 'llm' }, 'act-2016').next.rejectionReason, 'wrong_production');
 });
 
