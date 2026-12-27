@@ -1742,8 +1742,8 @@ const VERSUS_END_RE = /\svs\.$/i;
 // Saint, not Street: "at St." but not "235 W 44th St." or "Elm St.".
 const SAINT_END_RE = /(?:^|[\s(][a-z,]+ )St\.$/;
 const INITIALS_END_RE = /(?:^|[\s("“‘–—]|(?<![A-Z])-)(?:(?:[A-Z]\.\s?)+[A-Z]|[A-HJ-Z])\.$/;
-// A letter that is itself the last word: "with a capital E.", "The Divine Miss M.", "Gen Z.".
-const LETTER_WORD_END_RE = /\b(?:capital|letter|Miss|Gen|Act|Part|Plan|Class|Malcolm|Avenue|War) ["“‘]?[A-Z]\.$/;
+// A letter that is itself the last word: "with a capital E.", "The Divine Miss M.", "Gen Z.", "either M or W.".
+const LETTER_WORD_END_RE = /\b(?:capital|letter|Miss|Gen|Act|Part|Plan|Class|Malcolm|Avenue|War|[A-Z] or|[A-Z] and) ["“‘]?[A-Z]\.$/;
 // A capitalised word that opens a sentence rather than finishing a name:
 // "It tours the U.S. The cast shines." ends at "U.S."; "J.K. Rowling" does not.
 const SENTENCE_OPENER_RE = /^(?:The|This|That|These|Those|There|It|Its|But|And|Or|Nor|So|Yet|Still|In|On|At|As|If|Is|Are|Was|He|She|They|We|You|I|A|An|What|When|While|With|Without|For|From|To|By|Of|Not|No|Although|Though|Even|Every|Each|All|Any|My|Our|Your|His|Her|Their|After|Before|Now|Here|Then|How|Who|Why|Where|One|Two|Some|Both|Most|Many|Once|Perhaps|Despite|Like|Under|Over|Just|Only|Also|Too|More|Much|Directed|Written|Photo|Read|Through|During|Until|Since|Because|Unlike|Meanwhile|However|Instead|Indeed)(?![\w.])/;
@@ -1798,8 +1798,7 @@ function repairAbbreviationCut(quote, text, maxLength = 350, minLength = 50) {
   const nextStart = (i) => starts.find((s) => s > i) ?? src.length + 1;
   const lastStart = (i) => starts.filter((s) => s <= i).pop() ?? 0;
   const before = src.slice(0, Math.max(0, at - 1));
-  // A lone letter may end the sentence before ("either M or W. The show...").
-  const sureStart = startCut && (/^[a-z]/.test(q) || !(AMBIGUOUS_END_RE.test(before) || /\s[A-Z]\.$/.test(before)));
+  const sureStart = startCut && (/^[a-z]/.test(q) || !AMBIGUOUS_END_RE.test(before));
   const sureEnd = endCut && (!AMBIGUOUS_END_RE.test(q) || /^[a-z]/.test(src.slice(end + 1))); // "a ragged U.S. flag"
   const froms = startCut ? [lastStart(at), sureStart ? nextStart(at) : at] : [at];
   const tos = endCut ? [nextStart(end) - 1, sureEnd ? lastStart(end) - 1 : end] : [end];
