@@ -380,21 +380,6 @@
     "queuedAt": "2026-12-26T17:34:34.230Z"
   },
   {
-    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
-    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 16 closed shows without scored reviews (max 5): grease-west-end-2023, the-trick-off-west-end-2019, the-phlebotomist-off-west-end-2019, cry-havoc-off-west-end-2019, intra-muros-off-west-end-2019, sweet-charity-off-west-end-2019, three-sisters-off-west-end-2019, jude-off-west-end-2019, out-of-water-off-west-end-2019, the-glass-menagerie-off-west-end-2019, wife-off-west-end-2019, while-the-sun-shines-off-west-end-2019, napoli-brooklyn-off-west-end-2019, the-hunt-off-west-end-2019, eugenius-off-west-end-2018, heathers-the-musical-west-end-2018",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
-    "fields": [],
-    "queuedAt": "2026-12-26T21:17:58.192Z"
-  },
-  {
     "conditionKey": "land:land/bro-10023-hamilton-uk-tour",
     "title": "Landing blocked: unit-tests-node red on land/bro-10023-hamilton-uk-tour",
     "description": "land.yml did not land land/bro-10023-hamilton-uk-tour: the unit-tests-node gate went red at f0ae052f8b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52009045725",
@@ -530,6 +515,21 @@
       }
     ],
     "queuedAt": "2026-12-27T00:11:24.506Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 6 closed shows without scored reviews (max 5): dealing-with-clair-off-west-end-2018, uncle-vanya-off-west-end-2018, the-double-dealer-off-west-end-2018, sweat-off-west-end-2018, vassa-off-west-end-2019, wearearrested-off-west-end-2019",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "fields": [],
+    "queuedAt": "2026-12-27T00:44:38.167Z"
   },
   {
     "conditionKey": "land:land/bro-9932-upcoming-note",
