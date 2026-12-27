@@ -4,7 +4,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
 import { createRequire } from 'node:module';
@@ -49,4 +49,12 @@ test('it runs in project threads only, and at most every 30 minutes', async () =
   const recent = thread(); fs.writeFileSync(path.join(recent.d, '.git/bsc-refresh'), ''); post(recent, 'remote_projects');
   assert.equal(await settled(recent, 1500), false);
   assert.equal(fs.existsSync(path.join(recent.base, 'bg.log')), false);
+});
+
+test('a sync that cannot run (origin gone) leaves the thread and its gate working', async () => {
+  const t = thread(); fs.rmSync(path.join(t.base, 'origin'), { recursive: true });
+  assert.equal(post(t, 'remote_projects').status, 0);
+  assert.equal(await settled(t, 1500), false);
+  assert.match(get(t.d, GATE), /old gate/);
+  spawnSync('pkill', ['-f', t.base]); // it would otherwise retry the fetch for two minutes
 });
