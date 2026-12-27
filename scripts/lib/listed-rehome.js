@@ -33,7 +33,7 @@ function withoutHostVerdict(j) {
 }
 
 /** Why this review must not move to `target`, or null. */
-function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget = new Set() } = {}) {
+function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget = new Set(), allowUndated = false } = {}) {
   if (!target) return 'target-show-missing';
   if (!j || typeof j !== 'object') return 'unreadable';
   if (j.wrongShow) return 'wrong-show';
@@ -41,8 +41,9 @@ function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget =
   if (clearHeldReason(withoutHostVerdict(j), { noOverrideStamp: true })) return 'held-approved-fix';
   const ms = reviewDateMs(j);
   const win = runWindow(target);
-  if (!ms || !win) return 'no-date';
-  if (ms < win[0] || ms > win[1]) return 'outside-run';
+  // allowUndated: the caller has other proof of the run, so no date, or a run with no closing date yet, is fine (heal-sibling-misroutes.js: the URL names the target's house).
+  if ((!ms || !win) && !allowUndated) return 'no-date';
+  if (ms && win && (ms < win[0] || ms > win[1])) return 'outside-run';
   if (destExists) return 'already-on-target';
   if (j.url && liveUrlsOnTarget.has(urlKey(j.url))) return 'same-url-on-target';
   return null;

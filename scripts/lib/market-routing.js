@@ -131,6 +131,9 @@ function siblingEntry(x, extra) {
     category: x.category || null,
     venue: x.venue || null,
     title: x.title || null,
+    // Read by siblingNotStarted only. Not named previewsStartDate on purpose: collectSameTitleSignals
+    // dates a window from that name, and siblings must not get one from it (see its comment).
+    firstPerformance: validDate(x.previewsStartDate),
     ...extra,
   };
 }
@@ -214,6 +217,10 @@ function buildSiblingIndex(shows) {
  * @param {object} ctx — { url, publishDate }
  * @returns {Array<string>} matched signal names
  */
+// Words in a venue's name that a review URL carries for another reason: "shakespeare" is the
+// playwright in every A Midsummer Night's Dream slug, not Shakespeare's Globe (BRO-9345).
+const VENUE_TOKEN_NOISE = new Set(['shakespeare', 'shakespeares']);
+
 function collectSameTitleSignals(candidate, ctx) {
   const signals = [];
   // A run with no openingDate (press night unrecorded) still has a known first
@@ -313,13 +320,14 @@ function collectSameTitleSignals(candidate, ctx) {
       // Found 2026-08-14 auditing two-strangers-carry-a-cake-across-new-york's
       // regional/Broadway sibling pair. Shared with production-match-gate.js's
       // VENUE_STOPWORDS so both venue-token filters stay in sync.
-      const tokens = stripped.split(/\s+/).filter(t => t.length >= 5 && !GENERIC_VENUE_SLUGS.has(t) && !VENUE_STOPWORDS.has(t));
-      const urlLower = url.toLowerCase();
-      for (const tok of tokens) {
-        if (urlLower.includes(tok)) {
-          signals.push('venue-substring');
-          break;
-        }
+      const tokens = stripped.split(/\s+/).filter(t => t.length >= 5 && !GENERIC_VENUE_SLUGS.has(t) && !VENUE_STOPWORDS.has(t) && !VENUE_TOKEN_NOISE.has(t));
+      // Path only: the host is the outlet's own name (ayoungishperspective.co.uk is not the Young Vic, BRO-9345).
+      const urlLower = urlPathSlug(url);
+      // A venue whose own name holds a noise word still counts when the URL has the whole name
+      // ("royal-shakespeare-theatre"); never by an alias ("rsc" also names its London transfers).
+      const noisyName = venuePhrases(candidate.venue).filter(p => p.split('-').some(w => VENUE_TOKEN_NOISE.has(w)));
+      if (noisyName.some(p => urlNamesPhrase(urlLower, p)) || tokens.some(tok => urlLower.includes(tok))) {
+        signals.push('venue-substring');
       }
     }
   }
@@ -619,6 +627,27 @@ function isLondonUrlDuringLondonRun(sibData, url, publishDate) {
   return !!pub && pub >= sibData.openingDate && (!sibData.closingDate || pub <= sibData.closingDate);
 }
 
+/**
+ * BRO-9345: a sibling that had not given its first performance by the review date, while this
+ * show was playing, cannot be what the review saw, however close its opening is. Heated Rivalry's
+ * New York reviews of September 2026 were read as the London run's because London opened in October.
+ */
+const PREVIEW_SLACK_DAYS = 7;
+function siblingNotStarted(sibData, sib, reviewDate) {
+  if (!reviewDate || !sib.firstPerformance || !sibData.openingDate) return false;
+  if (reviewDate >= sib.firstPerformance.getTime() - PREVIEW_SLACK_DAYS * DAY) return false;
+  return reviewDate >= sibData.openingDate && (!sibData.closingDate || reviewDate <= sibData.closingDate);
+}
+
+/** Why a writer must set wrongProduction on a review it stores after classifyMarketRouting's accept-with-flag. null when there is no flag. */
+function routingFlagFields(decision) {
+  if (!decision || decision.action !== 'accept' || decision.flag !== 'wrongProduction') return null;
+  return {
+    wrongProductionReason: decision.reason || 'ambiguous-production',
+    ...(decision.signalsByCandidate ? { ambiguousProductionSignals: decision.signalsByCandidate } : {}),
+  };
+}
+
 function classifyMarketRouting(args) {
   const {
     showId,
@@ -698,6 +727,7 @@ function classifyMarketRouting(args) {
       const currentPool = getShowMarketPool(dateSibData); // BRO-6716: UK regional = london
       for (const sib of dateSibData.siblings) {
         if (!sib.openingDate || visitedSet.has(sib.id)) continue;
+        if (siblingNotStarted(dateSibData, sib, reviewDate)) continue;
         const distToSib = Math.abs(reviewDate - sib.openingDate) / DAY;
         const isCrossMarketSib = dateSibData.category != null && sib.category != null
           && getShowMarketPool(sib) !== currentPool;
@@ -892,6 +922,7 @@ module.exports = {
   isStrictlyUkUrl,
   classifyMarketRouting,
   resolveWriteTarget,
+  routingFlagFields,
   isAdjudicatedRecord,
   tourDecision,
   tourTargetDecision,

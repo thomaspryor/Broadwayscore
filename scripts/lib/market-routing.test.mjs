@@ -216,3 +216,26 @@ test('BRO-8555: a venue-only priorRun does not exempt an unrelated earlier produ
   assert.equal(r.targetShowId, old2020.id);
 });
 
+
+// BRO-9345: venue words found in the outlet's own hostname, or in the playwright's name, are not a venue.
+test('BRO-9345: the hostname and "shakespeare" are not venue evidence', () => {
+  const venue = (v, url) => collectSameTitleSignals({ venue: v }, { url }).includes('venue-substring');
+  assert.ok(!venue('Young Vic', 'https://ayoungishperspective.co.uk/2023/03/06/review-oklahoma/'));
+  assert.ok(!venue('Court Theatre, Chicago, IL', 'https://www.chicagotribune.com/2023/04/20/review-the-thanksgiving-play-is-an-unforgiving-broadway-satire/'));
+  assert.ok(!venue("Shakespeare's Globe", 'https://www.independent.co.uk/reviews/midsummer-nights-dream-review-nicholas-hytner-shakespeare-a8955031.html'));
+  assert.ok(venue('Young Vic', 'https://boycottingtrends.blogspot.com/2019/05/theatre-review-death-of-salesman-young.html'));
+  assert.ok(venue("Shakespeare's Globe", 'https://www.thestage.co.uk/reviews/as-you-like-it-review-shakespeares-globe-london'));
+  assert.ok(venue('Royal Shakespeare Theatre, Stratford-upon-Avon', 'https://www.the-tls.com/arts/theatre/twelfth-night-royal-shakespeare-theatre-review'));
+  // The RSC's Barbican transfer is "rsc" too, so the alias says nothing about the house.
+  assert.ok(!venue('Royal Shakespeare Theatre, Stratford-upon-Avon', 'https://www.thetimes.com/article/twelfth-night-review-rsc-samuel-west'));
+});
+
+test('BRO-9345: a run that has not started cannot take a review from the one playing', () => {
+  const ny = { id: 'hr-off-broadway-2026', title: 'Heated Rivalry', category: 'off-broadway', venue: '6th Floor Theater', previewsStartDate: '2026-05-12', openingDate: '2026-05-26', closingDate: '2027-03-14' };
+  const ldn = { id: 'hr-off-west-end-2026', title: 'Heated Rivalry', category: 'off-west-end', venue: 'Underbelly Boulevard', previewsStartDate: '2026-10-07', openingDate: '2026-10-14', closingDate: '2026-11-01' };
+  const run = (shows, publishDate) => classifyMarketRouting({ showId: ny.id, url: 'https://frontmezzjunkies.com/heated-rivalry/', publishDate, category: 'off-broadway', siblingIndex: buildSiblingIndex(shows) });
+  assert.equal(run([ny, ldn], '2026-09-09').action, 'accept');
+  assert.equal(run([ny, ldn], '2026-10-15').targetShowId, ldn.id, 'once London is playing the date vote is back');
+  assert.equal(run([{ ...ny, closingDate: '2026-08-01' }, ldn], '2026-09-20').targetShowId, ldn.id, 'New York closed: nothing else it could be');
+  assert.equal(run([ny, { ...ldn, previewsStartDate: null }], '2026-09-09').targetShowId, ldn.id, 'first performance unknown: unchanged');
+});

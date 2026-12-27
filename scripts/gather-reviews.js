@@ -87,7 +87,7 @@ const { isWithinPriorRun, hasDeclaredPriorRuns, isWithinTourLeg, hasDeclaredTour
 const { canonicalizeCritic } = require('./lib/critic-canonicalization');
 const { isBroadwayUrl } = require('./lib/venue-classification');
 const { isAggregatorUrlMismatch, isAggregatorReviewSource, shouldSkipAggregatorUrlWrite, shouldRefuseAggregatorOutletRefinement } = require('./lib/aggregator-domains');
-const { resolveWriteTarget, buildSiblingIndex, tourDecision } = require('./lib/market-routing');
+const { resolveWriteTarget, routingFlagFields, buildSiblingIndex, tourDecision } = require('./lib/market-routing');
 const { recordMarketMisroute: _recordMarketMisroute } = require('./lib/market-misroute-ledger');
 const { isNationalTourRoundupSlug } = require('./lib/tour-roundup-candidate');
 const { isBWWRoundupContent, validateBWWRoundupUrlMatchesShow, matchBWWRoundupUrlToShow, isCloudflareChallenge } = require('./lib/bww-roundup-validator');
@@ -3493,6 +3493,7 @@ function createReviewFile(showId, reviewData, options = {}) {
   // Broadway sibling directory). Replaces the older thin isBroadwayUrl-only guard —
   // that check is still applied inside classifyMarketRouting as a fallback.
   // See scripts/lib/market-routing.js and Notion 34c637c5-416f-81cf.
+  let routingFlags = null;
   {
     const visited = options._marketVisited instanceof Set ? options._marketVisited : new Set();
     const decision = resolveWriteTarget({
@@ -3519,6 +3520,9 @@ function createReviewFile(showId, reviewData, options = {}) {
       console.log(`    ⤳ Rerouting ${filename}: ${showId} → ${decision.targetShowId} (${decision.reason})`);
       return createReviewFile(decision.targetShowId, reviewData, { ...options, _marketVisited: visited });
     }
+    // Accept-with-flag. Until BRO-9345 this was dropped here (review-file-writer.js honoured it), so SERP stubs
+    // naming another production's house (Arturo Ui at the Swan) counted toward this show.
+    routingFlags = routingFlagFields(decision);
   }
 
   // PRODUCTION VERIFICATION: Check for wrong production (off-Broadway, West End, etc.)
@@ -4279,6 +4283,15 @@ function createReviewFile(showId, reviewData, options = {}) {
         }
       }
     } catch (e) {}
+  }
+
+  // The router could not tie this review to this production and another same-title one fits it.
+  if (routingFlags && !review.wrongProduction && !laneBypasses(review, 'wrongProduction')) {
+    console.log(`    ⚠️  Ambiguous production: storing ${filename} flagged wrongProduction (${routingFlags.wrongProductionReason})`);
+    review.wrongProduction = true;
+    review.wrongProductionReason = routingFlags.wrongProductionReason;
+    if (routingFlags.ambiguousProductionSignals) review.ambiguousProductionSignals = routingFlags.ambiguousProductionSignals;
+    invalidateWrongProductionAutoClear(review);
   }
 
   // URL-path date fallback: when publishDate is null (common on Unknown-byline

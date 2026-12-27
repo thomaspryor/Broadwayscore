@@ -913,6 +913,7 @@ on:
       - 'scripts/query.js'
       - 'scripts/re-extract-aggregator-reviews.js'
       - 'scripts/rehome-listed-reviews.js' # BRO-10035: scripts/lib/listed-rehome.test.mjs covers it
+      - 'scripts/heal-sibling-misroutes.js' # BRO-9345: scripts/lib/sibling-misroute-heal.test.mjs covers it
       - 'scripts/recover-login-page-reviews.js'
       - 'scripts/recover-wayback-reviews.js'
       - 'scripts/recover-wsj-browser.js'

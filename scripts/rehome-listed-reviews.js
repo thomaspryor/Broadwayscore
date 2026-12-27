@@ -57,7 +57,7 @@ function dropBorrowedBodies(moves, dir) {
   return borrowed;
 }
 
-function plan(spec, shows, dir) {
+function plan(spec, shows, dir, { allowUndated = new Set() } = {}) {
   const byId = new Map(shows.map((s) => [s.id, s]));
   const moves = [];
   const skipped = [];
@@ -83,7 +83,7 @@ function plan(spec, shows, dir) {
         continue;
       }
       const j = readJson(from);
-      let why = listedRehomeProblem(j, target, { destExists: names.has(file), liveUrlsOnTarget: urls });
+      let why = listedRehomeProblem(j, target, { destExists: names.has(file), liveUrlsOnTarget: urls, allowUndated: allowUndated.has(rel) });
       // Once the page exists the site's own gap checks fetch its reviews too (7 of 148 on 2026-12-27). The same article
       // already counting there, with the old copy hidden, is what the move is for.
       if ((why === 'already-on-target' || why === 'same-url-on-target') && heldAsOtherProduction(j) && counting.has(urlKey(j.url || ''))) why = 'already-there';
