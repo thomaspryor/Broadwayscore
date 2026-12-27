@@ -719,6 +719,7 @@ on:
       - 'scripts/record-push-retry-failure.js'
       # tests/unit/pending-promote-validation.test.mjs
       - 'scripts/replay-pending-bylines.js'
+      - 'scripts/repeat-failure-watch.js' # BRO-10054: scripts/lib/repeat-failure-watch.test.mjs covers it
       # BRO-8090: tests/unit/pending-triage.test.mjs
       - 'scripts/rejudge-settled-pending.js'
       # BRO-7442: scripts/lib/tb-collector-kick.test.mjs (colocated, globbed) covers it
