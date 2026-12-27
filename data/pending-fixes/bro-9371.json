@@ -1,0 +1,92 @@
+{
+  "issueNumber": "bro-9371",
+  "planId": "c2f9263e-215a-4fde-aa7e-7da59856dd3e",
+  "status": "pending",
+  "createdAt": "2026-12-27T19:06:56.482Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the 2018 Soho Rep Off-Broadway premiere of Fairview (searched for, missing)",
+    "steps": [
+      "add-show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "fairview-off-broadway-2018",
+          "title": "Fairview",
+          "slug": "fairview-off-broadway-2018",
+          "venue": "Soho Rep",
+          "previewsStartDate": "2018-06-02",
+          "openingDate": "2018-06-17",
+          "closingDate": "2018-08-12",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "openingDateSource": "playbill",
+          "discoverySource": "manual-user-request",
+          "theaterAddress": "46 Walker Street, New York, NY",
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "MaYaa Boateng",
+              "role": "Performer"
+            },
+            {
+              "name": "Charles Browning",
+              "role": "Performer"
+            },
+            {
+              "name": "Hannah Cabell",
+              "role": "Performer"
+            },
+            {
+              "name": "Natalia Payne",
+              "role": "Performer"
+            },
+            {
+              "name": "Jed Resnick",
+              "role": "Performer"
+            },
+            {
+              "name": "Luke Robertson",
+              "role": "Performer"
+            },
+            {
+              "name": "Roslyn Ruff",
+              "role": "Performer"
+            },
+            {
+              "name": "Heather Alicia Simms",
+              "role": "Performer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Jackie Sibblies Drury",
+              "role": "Playwright"
+            },
+            {
+              "name": "Sarah Benson",
+              "role": "Director"
+            },
+            {
+              "name": "Raja Feather Kelly",
+              "role": "Choreographer"
+            }
+          ]
+        },
+        "reason": "Playbill: opened at Soho Rep 2018-06-17, first preview 06-02, closed 08-12 after two extensions (BRO-9371)"
+      }
+    ]
+  }
+}
