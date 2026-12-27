@@ -112,21 +112,9 @@ function currentSpendShowId(explicit) {
 
 const REPO_ROOT = path.join(__dirname, '..', '..');
 const LEDGER_PATH = path.join(REPO_ROOT, 'data', 'audit', 'scraper-spend-ledger.jsonl');
-// ~2-3 days at 2026-09 volume (15-20K rows/day).
-const MAX_LEDGER_LINES = 45000;
-// BRO-4936: a line cap alone is not a time guarantee. 2026-10-09 logged ~48K
-// rows, so before the next day's check-provider-spend.js reconciliation ran
-// the 45K cap had already eaten that day's first ~15h and Bright Data read 58%
-// attributed (79/75/58% on 10-07..10-09) though every call had been logged.
-// The check counts yesterday's UTC day, and SB/SD credits since the previous
-// reconciliation's capturedAt, which after one skipped run is two days back.
-// So rows since 00:00Z the day before yesterday are never trimmed below this
-// hard ceiling. BRO-6990: rows are ~385 bytes each (2026-11-04: 44MB / 114K
-// rows), so a full 3-day window at the 48K/day peak is ~144K rows = ~55MB:
-// over GitHub's 50MB warning (a warning only) but far under its 100MB
-// rejection. Do not cut the ceiling below 3 x peak-day rows to chase the
-// warning: that drops rows check-provider-spend.js still counts (BRO-4936).
-const HARD_MAX_LEDGER_LINES = 150000;
+// Size limits and the trim live in an fs-free module so the push path's merge can
+// apply the same ones (BRO-10088).
+const { MAX_LEDGER_LINES, HARD_MAX_LEDGER_LINES, MAX_LEDGER_BYTES, trimLedgerLines } = require('./spend-ledger-trim');
 const TAG_BY_PROVIDER = {
   brightdata: 'BD',
   scrapingbee: 'SB',
@@ -174,31 +162,18 @@ function _ledgerPath() {
 }
 
 /**
- * Pure: keep the newest `max` ledger lines BY TIMESTAMP. The file is
- * merge=union in .gitattributes, so after concurrent CI pushes it is not in
- * time order (2026-09-29: line 0 was from that day, 09-19 rows sat ~24K lines
- * down). Slicing off the first lines therefore deleted recent rows and cut
- * provider attribution. Every row is written as JSON.stringify({ ts, ... }),
- * so the leading `{"ts":"<ISO>"` prefix sorts chronologically without a parse;
- * a line without that prefix sorts first and is dropped before any real row.
+ * Pure: the committed form of a record (BRO-10088). The stdout line keeps every
+ * field; the ledger drops what says nothing: a successful SERP row's breaker
+ * object while the breaker is healthy (17% of the file's bytes on 2026-12-27) and the null
+ * elapsed_ms/purpose/category most rows carry. No reader tells null from
+ * missing for these. fallback_from stays: serp-volume-post-fix.js does.
  */
-function trimLedgerLines(lines, max = MAX_LEDGER_LINES, now = new Date(), hardMax = HARD_MAX_LEDGER_LINES) {
-  if (lines.length <= max) return lines;
-  const key = (l) => (l.startsWith('{"ts":"') ? l.slice(7, 31) : '');
-  // Exact-line dedupe (full record is the identity, as in
-  // merge-scraper-spend-ledger.js): the re-sort moves blocks, and a concurrent
-  // merge=union can then keep both copies of a moved block.
-  const sorted = [...new Set(lines)]
-    .map((l, i) => [key(l), i, l])
-    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1]));
-  // Keep every row since 00:00Z the day before yesterday (what
-  // check-provider-spend.js may still have to count), at least `max` rows, at
-  // most `hardMax`.
-  const keepFrom = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 2)).toISOString();
-  let firstRecent = sorted.length;
-  while (firstRecent > 0 && sorted[firstRecent - 1][0] >= keepFrom) firstRecent--;
-  const keep = Math.min(Math.max(max, sorted.length - firstRecent), hardMax);
-  return sorted.slice(Math.max(0, sorted.length - keep)).map((e) => e[2]);
+function compactLedgerRecord(record) {
+  const out = { ...record };
+  for (const k of ['elapsed_ms', 'purpose', 'category']) if (out[k] === null) delete out[k];
+  const b = out.breaker;
+  if (b && out.success && b.consecutive_failures === 0 && !b.opened_at && !b.probe) delete out.breaker;
+  return out;
 }
 
 // BRO-6988: the full trim reads, dedupes, sorts and rewrites the whole ledger
@@ -208,7 +183,7 @@ function trimLedgerLines(lines, max = MAX_LEDGER_LINES, now = new Date(), hardMa
 // stall). So a process trims on its first append to a path (short scripts
 // behave as before, and the rewrite guarantees a trailing newline), then
 // appends one line at a time and re-trims every TRIM_EVERY_APPENDS appends,
-// which bounds the file at hardMax + TRIM_EVERY_APPENDS rows.
+// which bounds the file at the trim's limits + TRIM_EVERY_APPENDS rows.
 const TRIM_EVERY_APPENDS = 1000;
 let _trimState = { path: null, appendsSinceTrim: 0 };
 
@@ -230,7 +205,7 @@ function _endsWithoutNewline(file) {
 function _appendLedgerLine(record) {
   const ledgerPath = _ledgerPath();
   try {
-    const line = JSON.stringify(record);
+    const line = JSON.stringify(compactLedgerRecord(record));
     if (_trimState.path === ledgerPath && _trimState.appendsSinceTrim < TRIM_EVERY_APPENDS) {
       fs.appendFileSync(ledgerPath, (_endsWithoutNewline(ledgerPath) ? '\n' : '') + line + '\n');
       _trimState.appendsSinceTrim++;
@@ -582,7 +557,9 @@ module.exports = {
   sdBilledCredits,
   LEDGER_PATH,
   MAX_LEDGER_LINES,
+  MAX_LEDGER_BYTES,
   trimLedgerLines,
+  compactLedgerRecord,
   TRIM_EVERY_APPENDS,
   _resetLedgerTrimStateForTests: () => { _trimState = { path: null, appendsSinceTrim: 0 }; },
   HARD_MAX_LEDGER_LINES,

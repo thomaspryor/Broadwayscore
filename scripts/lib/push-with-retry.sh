@@ -3452,7 +3452,7 @@ if [ "$_api_fallback_ok" = "true" ]; then
   # last attempt) before its next retry — kept small relative to this
   # comment's ~3 * GIT_NET_TIMEOUT_SEC per-attempt cost model rather than
   # invalidating it. Since BRO-4688 a roomy budget gets more attempts
-  # (api_fallback_max_retries: one per op-timeout left, 6-20), but the
+  # (api_fallback_max_retries: one per 15s left, 2-20), but the
   # fallback stops at the PUSH_API_DEADLINE_SEC handed to it below, so the
   # extra attempts only run inside time the caller already granted.
   _api_remaining_sec=$(( PUSH_DEADLINE_SEC - SECONDS ))

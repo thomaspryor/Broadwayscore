@@ -60,7 +60,7 @@ const { mergeOutletRegistry } = require('./merge-outlet-registry');
 const { mergeFeedbackLedger } = require('./merge-feedback-ledger');
 const { mergeBwwRoundupLedger } = require('./merge-bww-roundup-ledger');
 const { mergeCrossShowUrlLedger } = require('./merge-cross-show-url-ledger');
-const { mergeScraperSpendLedger } = require('./merge-scraper-spend-ledger');
+const { mergeScraperSpendLedger, mergeScraperSpendLedgerCapped } = require('./merge-scraper-spend-ledger');
 const { mergeLlmScoringRuns } = require('./merge-llm-scoring-runs');
 const { mergeOwnerEmailLog } = require('./merge-owner-email-log');
 const { mergeCensusRecallTrend } = require('./merge-census-recall-trend');
@@ -2240,7 +2240,8 @@ const CORE_DATA_MERGE_REGISTRY = [
   // multi-writer (5+ workflows per its own header) — apiFallbackMerge does
   // real per-entry union reconciliation, unlike apiFallbackSafe's fail-closed
   // whole-file overwrite, so multi-writer is not a disqualifier here.
-  { file: 'audit/scraper-spend-ledger.jsonl', surface: 'public-repo', status: 'active', merge: mergeScraperSpendLedger, format: 'jsonl', apiFallbackMerge: true },
+  // BRO-10088: the capped union, so a merge cannot grow the file past GitHub's push limit.
+  { file: 'audit/scraper-spend-ledger.jsonl', surface: 'public-repo', status: 'active', merge: mergeScraperSpendLedgerCapped, format: 'jsonl', apiFallbackMerge: true },
   // BRO-5043 (2026-11-09): the LLM spend meter ledger. Every Gemini/OpenAI
   // caller now writes it, and the jobs that run them stage it inside their
   // existing commit steps, so it must not disqualify those steps' Git Data API

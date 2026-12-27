@@ -75,8 +75,10 @@ test('SD organic rows prove five failures, cooldown skips, failed probe and reco
   await call(); // successful probe resets the same breaker
   await call(); // normal closed-state request
   sd = rows().filter(r => r.provider === 'scrapingdog');
-  assert.deepEqual(sd.slice(-2).map(r => [r.success, r.breaker.consecutive_failures, r.breaker.opened_at, r.breaker.probe]),
-    [[true, 0, null, true], [true, 0, null, false]]);
+  assert.deepEqual([sd.at(-2).success, sd.at(-2).breaker.consecutive_failures, sd.at(-2).breaker.opened_at, sd.at(-2).breaker.probe],
+    [true, 0, null, true]);
+  // BRO-10088: a success on a healthy breaker is committed without the object.
+  assert.deepEqual([sd.at(-1).success, sd.at(-1).breaker], [true, undefined]);
   assertCorrelation(rows());
   assert.ok(rows().filter(r => r.provider === 'scrapingbee').every(r => !r.breaker));
 });
@@ -140,7 +142,7 @@ test('images breaker snapshots remain independent of the organic SD breaker', as
   assert.equal(rows().at(-1).breaker.consecutive_failures, 0);
   await discovery.serpQuery('organic caller query', { scrapingBeeKey: 'test-sb', log: quiet });
   assert.equal(rows().at(-1).host, 'serp.scrapingdog');
-  assert.equal(rows().at(-1).breaker.probe, false);
+  assert.equal(rows().at(-1).breaker, undefined, 'healthy organic breaker: not the images probe state');
   assertCorrelation(rows());
 });
 
