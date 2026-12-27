@@ -534,6 +534,8 @@ async function main() {
     }
     if (hookEvent === 'SessionStart' && !isRunnerSlot(REPO_ROOT)) {
       context.push('Interactive Codex delivery: follow AGENTS.md. For authorized work, run Claude’s checks, follow land/<name> and verify production or the affected workflow. No owner PR handoff.');
+      context.push('Keep owner updates short and plain. Say what changed (tested or live), what is still running or next, then what the owner needs to do, even if nothing. Keep evidence on the card. End with the project verdict.');
+      context.push('Before that last line, restate any DECISION NEEDED without making the owner scroll. Name the affected page or feature, impact, options, tradeoffs, recommendation and default. Show a screenshot inline for each visual choice. Make one reply enough.');
     }
     if (warnings.length) context.push(`codex hook-adapter: ${warnings.join('; ')}`);
     if (context.length && (hookEvent === 'SessionStart' || hookEvent === 'UserPromptSubmit')) {
