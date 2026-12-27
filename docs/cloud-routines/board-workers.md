@@ -156,8 +156,10 @@ For each card:
    time left before its hard stop; an apply it cannot wait for is deferred and
    applied on a later reconcile. You (the Claude lane) still keep route cards
    when your picker gives you one.
-   A card that genuinely needs an owner decision: write the one-sentence
-   question on the card and pause it; do not build it.
+   A card that genuinely needs an owner decision: add
+   `DECISION NEEDED: <one plain sentence>`, the options and your recommendation to
+   its description (a comment alone is never seen) and pause it; do not build it. The hourly sweep posts
+   it to the owner as a one-tap question in the project chat.
 5. Land: a commit holding ONLY your files on a branch from current origin/main
    (never `git reset --soft` over a failed merge). Before the push, run
    `node scripts/lib/land-local-check.js | tail -15` in the background
@@ -212,6 +214,12 @@ create sessions or dispatch other workers; skip anything irreversible,
 expensive (bulk rescoring, large dispatches) or needing an owner decision and
 record it on the card; never edit or push the private data repos directly;
 never read credentials; never send email broadcasts.
+
+Never send the owner to Linear (BRO-10056, owner 2026-12-27: "I don't want to have to
+interact with cards myself"): no "approve or reject on the card", no "reply on the
+card", no Linear link as the place to answer. If a card needs their decision, write
+"One question is coming in the project chat: <the question>." and nothing more; no
+DECISION NEEDED block in the reply. A Stop check refuses the other wording.
 
 Final reply, plain English, at most 6 lines, no em dashes: what changed for
 the owner, "Nothing needed from you." unless something truly is, then one line

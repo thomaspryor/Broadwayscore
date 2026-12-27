@@ -110,7 +110,7 @@ test('stalled and blocked are BOTH reported in the same alarm', () => {
 test('the alarm tells the owner what to do about it', () => {
   const r = assessDelegations(
     [issue('BRO-1', [{ createdAt: ago(30), status: 'active', activities: boilerplate(30) }])], NOW);
-  assert.match(r.alarm, /Reply in the issue thread/);
+  assert.match(r.alarm, /Ask in the project chat/);
 });
 
 // --- false positive found in production within minutes of shipping ---

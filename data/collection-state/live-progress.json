@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-27T08:50:39.492Z",
-  "processed": 0,
-  "failed": 32,
-  "successRate": "0%",
+  "updatedAt": "2026-12-27T09:24:58.240Z",
+  "processed": 14,
+  "failed": 222,
+  "successRate": "5.9%",
   "tierBreakdown": {
-    "playwright": 0,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 177,
+    "amp": 16,
+    "browserbase": 10,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 32,
-    "archive": 0
+    "brightdata": 12,
+    "archiveToday": 129,
+    "archive": 71
   },
-  "browserbaseSessions": 3,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-27T05:40:59.962Z",
@@ -100,6 +100,30 @@
       "event": "bb-session",
       "session": "10cfa578",
       "url": "https://www.theaterscene.net/plays/broadway-plays/jeff-ross-take-a-banana-for-th"
+    },
+    {
+      "t": "2026-12-27T08:40:42.430Z",
+      "event": "bb-session",
+      "session": "68c28e1b",
+      "url": "https://deadline.com/2023/09/melissa-etheridge-broadway-review-1235557590/"
+    },
+    {
+      "t": "2026-12-27T09:00:41.225Z",
+      "event": "bb-session",
+      "session": "ded3bef2",
+      "url": "http://www.hollywoodreporter.com/review/girl-north-country-theater-review-128263"
+    },
+    {
+      "t": "2026-12-27T09:01:56.208Z",
+      "event": "bb-session",
+      "session": "38813eee",
+      "url": "https://deadline.com/2020/03/bob-dylan-broadway-review-girl-from-the-north-count"
+    },
+    {
+      "t": "2026-12-27T09:21:33.793Z",
+      "event": "bb-session",
+      "session": "5f5f0142",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }

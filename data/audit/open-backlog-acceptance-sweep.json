@@ -1,53 +1,66 @@
 {
-  "generatedAt": "2026-12-26T08:55:31.333Z",
+  "generatedAt": "2026-12-27T09:04:22.515Z",
   "shadow": true,
-  "checkoutSha": "95b8d4aeeb6236afe6506c942ad721fe6257bacc",
-  "totalCandidates": 305,
+  "checkoutSha": "871129e38230aa902db42751d479cac58ba0a9ee",
+  "totalCandidates": 296,
   "eligibleCandidates": 174,
   "checked": 30,
   "truncated": true,
   "fetchError": null,
   "counts": {
-    "pass": 7,
-    "fail": 7,
+    "pass": 8,
+    "fail": 6,
     "unverifiable": 16,
     "generic": 0,
-    "prepassed": 4
+    "prepassed": 3
   },
   "genericVerify": [],
   "prepassed": [
     {
-      "id": "BRO-9949",
-      "name": "Cheap-tickets guide: track the TodayTix lottery links (and let the visual gate treat rel as invisible)",
-      "verifyCmd": "node --test tests/unit/affiliate-anchor.test.mjs"
+      "id": "BRO-9955",
+      "name": "validate-data red: 2015 Komisar Scoop review of An Act of God sits on the 2016 entry despite manual clears",
+      "verifyCmd": "node --test tests/unit/act-of-god-komisar-data.test.mjs"
+    },
+    {
+      "id": "BRO-9926",
+      "name": "Digest content-invariant row reopens its closed card for 3 days after the fix",
+      "verifyCmd": "node --test scripts/lib/digest-invariant-fail-monitor.test.mjs"
     },
     {
       "id": "BRO-9848",
       "name": "Gap-audit SERP census drops ~8 in 10 Google results (opaque tokens): cache answers with unresolved tokens, then opt it into censusSerpOptions",
       "verifyCmd": "node --test scripts/lib/census-serp-options.test.mjs"
-    },
-    {
-      "id": "BRO-9808",
-      "name": "Recheck BRO-9801 Bright Data cut on Talkin' Broadway, theatre.reviews, StubHub",
-      "verifyCmd": "node scripts/spend-effect-check.js --since=2026-12-23T07:21:45Z --hosts=talkinbroadway.com,theatre.reviews,stubhub.com --vendor=brightdata --window-hours=72"
-    },
-    {
-      "id": "BRO-9760",
-      "name": "BRO-7139 acceptance recheck 2027-01-05: arm dated-past-failed in llm-triage, rolling-window wrong-rate in judge, rerun real judge",
-      "verifyCmd": "node --test scripts/lib/llm-triage-acceptance.test.mjs"
     }
   ],
   "alreadyDone": [
     {
-      "id": "BRO-9949",
-      "name": "Cheap-tickets guide: track the TodayTix lottery links (and let the visual gate treat rel as invisible)",
-      "verifyCmd": "node --test tests/unit/affiliate-anchor.test.mjs",
+      "id": "BRO-10011",
+      "name": "Name the critic on Jonathan Baz's blog reviews (41 show no critic)",
+      "verifyCmd": "node --test tests/unit/outlet-page-author.test.mjs",
       "detail": null
     },
     {
-      "id": "BRO-9916",
-      "name": "Push fallback still disqualified by six other data/audit state files",
-      "verifyCmd": "node --test scripts/lib/push-fallback-leftovers.test.mjs",
+      "id": "BRO-9958",
+      "name": "Rewrite the 33 stored review files whose byline still carries the outlet name",
+      "verifyCmd": "node --test tests/unit/stored-long-bylines-data.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9955",
+      "name": "validate-data red: 2015 Komisar Scoop review of An Act of God sits on the 2016 entry despite manual clears",
+      "verifyCmd": "node --test tests/unit/act-of-god-komisar-data.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9950",
+      "name": "Revival leftovers: Woolf 2012 EW url, Into the Woods 2002 Talkin Broadway review, Salesman West End 2026 show data",
+      "verifyCmd": "node --test tests/unit/revival-leftovers-data.test.mjs",
+      "detail": null
+    },
+    {
+      "id": "BRO-9926",
+      "name": "Digest content-invariant row reopens its closed card for 3 days after the fix",
+      "verifyCmd": "node --test scripts/lib/digest-invariant-fail-monitor.test.mjs",
       "detail": null
     },
     {
@@ -67,21 +80,21 @@
       "name": "West End 2015-16 leftovers: 2 shows not on the site, People Places and Things thin on reviews",
       "verifyCmd": "node --test tests/unit/we-2015-16-leftovers.test.mjs",
       "detail": null
-    },
-    {
-      "id": "BRO-9808",
-      "name": "Recheck BRO-9801 Bright Data cut on Talkin' Broadway, theatre.reviews, StubHub",
-      "verifyCmd": "node scripts/spend-effect-check.js --since=2026-12-23T07:21:45Z --hosts=talkinbroadway.com,theatre.reviews,stubhub.com --vendor=brightdata --window-hours=72",
-      "detail": null
-    },
-    {
-      "id": "BRO-9760",
-      "name": "BRO-7139 acceptance recheck 2027-01-05: arm dated-past-failed in llm-triage, rolling-window wrong-rate in judge, rerun real judge",
-      "verifyCmd": "node --test scripts/lib/llm-triage-acceptance.test.mjs",
-      "detail": null
     }
   ],
   "failing": [
+    {
+      "id": "BRO-10044",
+      "name": "Recurring session friction: hook:pre:land-preflight",
+      "verifyCmd": "node scripts/check-session-retro-signal.js --signal-hex=686f6f6b3a7072653a6c616e642d707265666c69676874 --days=7",
+      "detail": "FAIL hook:pre:land-preflight: 70 of 123 sessions in the last 7 days (must be fewer than 2)\n"
+    },
+    {
+      "id": "BRO-10027",
+      "name": "Codex runner: two checks turn back cards for reasons Codex cannot see (runner-worktree-only test, undeclared live-data tests)",
+      "verifyCmd": "node --test tests/live/codex-lane-alarm-clean.test.mjs",
+      "detail": "not ok: no Codex lane breach is confirmed"
+    },
     {
       "id": "BRO-9937",
       "name": "Times (UK) and Washington Post full-text coverage still under 98% floor: 9 gaps after CI recovery run",
@@ -92,81 +105,93 @@
       "id": "BRO-9900",
       "name": "Root cause: first pass keeps missing openingnight reviews (all markets, 3 shows in 60 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-openingnight --quiet",
-      "detail": "FAIL: last case 7d ago, needs 28\n"
+      "detail": "FAIL: last case 8d ago, needs 28\n"
+    },
+    {
+      "id": "BRO-9868",
+      "name": "Opening-night audit 2026-12-24",
+      "verifyCmd": "node scripts/press-night-record.js --show=the-nutcracker-and-the-mouse-king-off-west-end-2026 --night=2026-12-23 --check",
+      "detail": "[press-night] the-nutcracker-and-the-mouse-king-off-west-end-2026 2026-12-23: UNKNOWN\n  PASS    first-live: first review of the night (The Reviews Hub via probe) live -30 min after the embargo (bar 30)\n  UNKNOWN coverage-2h: no census (no-census-yet), cannot judge coverage\n  UNKNOWN same-night-completeness: review files all live in time, but no census at +2h to check the aggregator listings agains"
     },
     {
       "id": "BRO-9844",
       "name": "Root cause: \"Sync: baseline drift\" keeps coming back (3 cards in 30 days)",
       "verifyCmd": "node scripts/recurrence-detector.js --check-class sync-baseline-drift --quiet",
-      "detail": "FAIL: last case 2d ago, needs 21\n"
-    },
-    {
-      "id": "BRO-9830",
-      "name": "Recheck 2026-12-23: 2 done claims no longer hold on main",
-      "verifyCmd": "node scripts/check-alert-condition-absent.js --key-b64 c2NyYXBlci1jb3N0LXJlcG9ydDp3b3JrZmxvdy1mYWlsdXJlcw",
-      "detail": "[check-alert-condition-absent] FAIL: \"scraper-cost-report:workflow-failures\" still firing — open, last fired 2026-12-21T21:57:47.174Z (107.0h ago, within 168h)"
-    },
-    {
-      "id": "BRO-9810",
-      "name": "Root cause: first pass keeps missing fringereview reviews (all markets, 3 shows in 60 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class missed-at-first-pass-fringereview --quiet",
-      "detail": "FAIL: last case 9d ago, needs 28\n"
-    },
-    {
-      "id": "BRO-9762",
-      "name": "Opening-night audit 2026-12-22",
-      "verifyCmd": "node scripts/press-night-record.js --show=tim-and-scrooge-off-broadway-2026 --night=2026-12-21 --check",
-      "detail": "[press-night] tim-and-scrooge-off-broadway-2026 2026-12-21: UNKNOWN\n  UNKNOWN first-live: first review of the night (Theater Pizzazz via probe) live 152 min after the embargo (bar 30) (already live at the first sample, so only a bound)\n  UNKNOWN coverage-2h: no census (no-census-yet), cannot judge coverage\n  UNKNOWN same-night-completeness: review files all live in time, but no census at +2h to ch"
-    },
-    {
-      "id": "BRO-9755",
-      "name": "Root cause: \"process-feedback.yml is running % of the time it should\" keeps coming back (3 cards in 30 days)",
-      "verifyCmd": "node scripts/recurrence-detector.js --check-class process-feedback-yml-running-time-should --quiet",
-      "detail": "FAIL: last case 4d ago, needs 21\n"
+      "detail": "FAIL: last case 1d ago, needs 21\n"
     }
   ],
   "unverifiable": [
     {
-      "id": "BRO-9965",
-      "name": "Daily review-date backfill fails on the contamination gate, so no dates get saved (3 cross-market leaks)",
-      "verifyCmd": "node scripts/audit-review-contamination.js --gate",
-      "detail": "could not run here (private-texts-absent): ❌ GATE: scanned 0 review files — data/review-texts is missing or empty. The gate cannot pass vacuously; check out the review-texts private repo first."
+      "id": "BRO-10064",
+      "name": "iOS app: restore the signed-in user after a failed launch refresh; diary screen still says Regional for UK tours",
+      "verifyCmd": "node --test tests/unit/bro-9523-follow-ups.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/bro-9523-follow-ups.test.mjs"
     },
     {
-      "id": "BRO-9958",
-      "name": "Rewrite the 33 stored review files whose byline still carries the outlet name",
-      "verifyCmd": "node --test tests/unit/stored-long-bylines-data.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/stored-long-bylines-data.test.mjs"
+      "id": "BRO-10062",
+      "name": "From the inbox: 6 fix cards failed their scheduled test and need rework",
+      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=shipped-fix-verification-overdue",
+      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
     },
     {
-      "id": "BRO-9955",
-      "name": "validate-data red: 2015 Komisar Scoop review of An Act of God sits on the 2016 entry despite manual clears",
-      "verifyCmd": "node --test tests/unit/act-of-god-komisar-data.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/act-of-god-komisar-data.test.mjs"
+      "id": "BRO-10061",
+      "name": "From the inbox: Reappeared Claude keychain credential is causing a daily login rotation race",
+      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=claude-keychain-credential-conflict",
+      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
     },
     {
-      "id": "BRO-9953",
-      "name": "validate-data red: 2015 Komisar Scoop review (Jim Parsons An Act of God) on an-act-of-god-2016 carries manual clears",
-      "verifyCmd": "node --test tests/unit/act-of-god-komisar-data.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/act-of-god-komisar-data.test.mjs"
+      "id": "BRO-10053",
+      "name": "Les Miserables West End 2021: find what wrote The Producers excerpts onto its reviews, and guard the writer",
+      "verifyCmd": "node --test tests/unit/excerpt-wrong-show-writer.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/excerpt-wrong-show-writer.test.mjs"
     },
     {
-      "id": "BRO-9950",
-      "name": "Revival leftovers: Woolf 2012 EW url, Into the Woods 2002 Talkin Broadway review, Salesman West End 2026 show data",
-      "verifyCmd": "node --test tests/unit/revival-leftovers-data.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/revival-leftovers-data.test.mjs"
+      "id": "BRO-10051",
+      "name": "Three missing/unsplit reviews: Falsettos 2016 AP, Anything Goes 2011 NorthJersey, Billy Elliot regional 2021 critic",
+      "verifyCmd": "node --test tests/unit/bro-9762-leftover-reviews.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/bro-9762-leftover-reviews.test.mjs"
     },
     {
-      "id": "BRO-9932",
-      "name": "App lists: say when a show that hasn't opened starts, as the website does",
-      "verifyCmd": "node --test tests/unit/mobile-collections-upcoming-note.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/mobile-collections-upcoming-note.test.mjs"
+      "id": "BRO-10047",
+      "name": "Visual approval reader misses a card tap when the question says 'pages' (plural)",
+      "verifyCmd": "node --test tests/unit/visual-card-plural.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/visual-card-plural.test.mjs"
     },
     {
-      "id": "BRO-9914",
-      "name": "Close-out Stop checks blame a session for files it never edited (LIVERUN and SKEPTIC)",
-      "verifyCmd": "node --test tests/unit/stop-gates-unedited-files.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/stop-gates-unedited-files.test.mjs"
+      "id": "BRO-10039",
+      "name": "Land preflight judges pending plans with the main checkout's script allowlist, not the branch's",
+      "verifyCmd": "node --test tests/unit/land-preflight-plan-allowlist.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/land-preflight-plan-allowlist.test.mjs"
+    },
+    {
+      "id": "BRO-10005",
+      "name": "9 The Stage reviews still have no full text (4 save the free-account wall, 5 empty)",
+      "verifyCmd": "node --test tests/unit/stage-pagesonstages-extractor.test.mjs tests/unit/stage-leftover-wall.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/stage-leftover-wall.test.mjs"
+    },
+    {
+      "id": "BRO-10001",
+      "name": "spend-effect-check cannot measure windows over ~1 day and still exits 0 while pending",
+      "verifyCmd": "node --test tests/unit/spend-effect-check.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/spend-effect-check.test.mjs"
+    },
+    {
+      "id": "BRO-9981",
+      "name": "From the inbox: Romeo + Juliet: $9,000 deposit from August unconfirmed for months",
+      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=investment-tracker-field-missing",
+      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
+    },
+    {
+      "id": "BRO-9980",
+      "name": "From the inbox: Claude auth token revoked: headless jobs will fail until re-login",
+      "verifyCmd": "node scripts/lib/inbox-review-resolution.js --key=opening-night-automation-failure",
+      "detail": "could not run here (credential-withheld): FAIL inbox resolution: LINEAR_API_KEY not set in .env or environment"
+    },
+    {
+      "id": "BRO-9933",
+      "name": "Strip leftover tag footers from older onceaweektheatre review texts",
+      "verifyCmd": "node --test scripts/verify-review-footers.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/verify-review-footers.test.mjs"
     },
     {
       "id": "BRO-9898",
@@ -175,16 +200,10 @@
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/validate-catalog-gaps.js"
     },
     {
-      "id": "BRO-9892",
-      "name": "theatre.reviews pages have no run-date check in the West End sweep or archive audit",
-      "verifyCmd": "node --test scripts/lib/theatre-reviews-page-date.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/lib/theatre-reviews-page-date.test.mjs"
-    },
-    {
-      "id": "BRO-9882",
-      "name": "Prove the overnight beta-feedback job on the Mac under its new limits",
-      "verifyCmd": "node --test scripts/feedback/overnight.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/feedback/overnight.test.mjs"
+      "id": "BRO-9887",
+      "name": "Date backfill in CI spends most of its batch on reviews that are not live: add a live-reviews-only option",
+      "verifyCmd": "node --test tests/unit/backfill-review-dates-live-only.test.mjs",
+      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/backfill-review-dates-live-only.test.mjs"
     },
     {
       "id": "BRO-9850",
@@ -197,39 +216,29 @@
       "name": "Visual push gate: accept coordinator-posted screenshots (BRO-9739 part 1)",
       "verifyCmd": "node --test tests/unit/findShotAfterUiEdit.test.mjs",
       "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/findShotAfterUiEdit.test.mjs"
-    },
-    {
-      "id": "BRO-9820",
-      "name": "Tech Scorecard: clear 6 open security alerts in build and test tools, and keep them cleared",
-      "verifyCmd": "node --test tests/unit/security-alerts-cleared.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: tests/unit/security-alerts-cleared.test.mjs"
-    },
-    {
-      "id": "BRO-9809",
-      "name": "Cold servers: compute show scores at build time so first page loads drop below 4 seconds",
-      "verifyCmd": "node --test scripts/getSiteStats.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/getSiteStats.test.mjs"
-    },
-    {
-      "id": "BRO-9789",
-      "name": "Catch owner asks buried in outside jobs' final messages (daily check into project chat)",
-      "verifyCmd": "node --test scripts/catch-owner-asks.test.mjs",
-      "detail": "acceptance command names a path absent from this checkout, not evidence the fix broke: scripts/catch-owner-asks.test.mjs"
-    },
-    {
-      "id": "BRO-9784",
-      "name": "App parity (BRO-9731): bring \"feat(london): events get their own pills, breadcrumb and header; untagged dance/\" to the iPhone app",
-      "verifyCmd": "node scripts/check-app-parity-resolved.js --key=BRO9731",
-      "detail": "check exited 3 (cannot verify — evidence unavailable): CANNOT VERIFY: no readable local app clone\n"
     }
   ],
   "landedButOpen": [
     {
-      "id": "BRO-9916",
-      "name": "Push fallback still disqualified by six other data/audit state files",
-      "branch": "land/bro-9916-spend-record",
-      "sha": "81c4bc858c9aa8a00a3d9d12a3a54ffcd9d51f88",
-      "landedAt": "2026-12-26T07:07:43.845Z"
+      "id": "BRO-10011",
+      "name": "Name the critic on Jonathan Baz's blog reviews (41 show no critic)",
+      "branch": "land/codex-bro-10011",
+      "sha": "9bb5aca84dc157271ae444426e6d6816034f1ab1",
+      "landedAt": "2026-12-27T04:50:38.317Z"
+    },
+    {
+      "id": "BRO-9958",
+      "name": "Rewrite the 33 stored review files whose byline still carries the outlet name",
+      "branch": "land/codex-bro-9958",
+      "sha": "78728891e187667de2162a58ab533a3d6adf491f",
+      "landedAt": "2026-12-27T05:02:01.608Z"
+    },
+    {
+      "id": "BRO-9950",
+      "name": "Revival leftovers: Woolf 2012 EW url, Into the Woods 2002 Talkin Broadway review, Salesman West End 2026 show data",
+      "branch": "land/codex-bro-9950",
+      "sha": "6be8ec6896e7b97e7a82eb7facffd3e557184b71",
+      "landedAt": "2026-12-27T02:46:02.002Z"
     },
     {
       "id": "BRO-9875",

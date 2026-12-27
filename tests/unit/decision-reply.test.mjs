@@ -159,8 +159,7 @@ test('rewrite works on raw lines: code fences and inline code survive; placehold
 test('the digest and email stop telling the owner a false thing and drop "tell Claude"', () => {
   const issues = [{ identifier: 'BRO-6111', title: 'DECISION NEEDED: Cut over?', description: B6111, priority: 3, url: 'u', createdAt: '2026-10-24T11:00:00Z' }];
   const { description } = formatEmail(planNotification(findOwnerDecisions(issues), []));
-  assert.match(description, /comment on it with just the letter/);
-  assert.match(description, /Twice a day/);
+  assert.match(description, /one-tap question in the project chat/);
   assert.doesNotMatch(description, /claude/i);
   const src = require('fs').readFileSync(new URL('../../scripts/lib/autonomous-email-render.js', import.meta.url), 'utf8');
   // BRO-9074: the digest now sends the owner to a Claude chat to answer, never to a Linear comment.

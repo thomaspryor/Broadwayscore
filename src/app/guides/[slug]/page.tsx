@@ -347,7 +347,7 @@ export default async function GuidePage(props: { params: Promise<{ slug: string 
                           show.images?.poster ? getOptimizedImageUrl(show.images.poster, 'thumbnail') : null,
                           show.images?.hero,
                         ]}
-                        alt={`${show.title} ${getMarketLabel(show.category)} ${show.type}`}
+                        alt={`${show.title} ${getMarketLabel(show.category, show.venue)} ${show.type}`}
                         className="w-full h-full object-cover"
                         loading="lazy"
                         fallback={

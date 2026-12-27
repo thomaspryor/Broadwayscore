@@ -13,7 +13,7 @@ otherwise. They are guidelines; nothing blocks a send. BRO-6285.
 2. **Never ask a question in a free-form email.** File a card that starts with
    `DECISION NEEDED: <plain-English question>` (the decision rule in `.claude/CLOUD.md`). The system
    emails that card with tap buttons (one per option, plus "Reply in my own words"). The owner answers
-   by tapping one, or by commenting `ANSWER: <words>` on the card; both are picked up and recorded. Before you file, run
+   by tapping one, or in the project chat. Never tell them to open, approve, reply or comment on a Linear card (BRO-10056). Before you file, run
    `node scripts/lib/owner-decision-recall.js "<topic>"`: the owner may already have answered.
    - Never write "reply yes to Claude" or "reply to Codex". A chat reply reaches one named session
      only, the owner cannot tell which one you mean, and nothing reads a reply to the email itself.

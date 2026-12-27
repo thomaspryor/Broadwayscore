@@ -28,6 +28,49 @@ const NEGATED_RE = /\b(?:don'?t|do not|never|no need to|nothing to)\b/i;
 
 const isBoardAsk = (c) => BOARD_RE.test(c) || BARE_CARD_RE.test(c) || CLOSE_IT_RE.test(c);
 
+// Second class (BRO-10056, owner 2026-12-27: "I have told many sessions that I don't want to have to interact with
+// cards myself"). A board worker's report ended "Approve or reject on the card: <linear link>", and the check above
+// skipped it: "approve" counted as a plain reply, and the line sat outside the owner block.
+// Two scopes. Inside the owner block every act-on-a-card wording counts. Elsewhere only a clause addressed to the
+// reader counts ("please", "you can", "to answer", a bare approve/reject, or "reply on the card"), because sessions
+// also write notes such as "Comment on BRO-1 explains the cause" or "Next: comment on BRO-1 with the Outcome".
+const PLACE = String.raw`(?:(?:on|in|via|at|to)\s+(?:(?:the|this|that|its|their|your)\s+)?(?:linear\b|\[?BRO-\d+|(?<!decision )cards?\b(?!\s+(?:page|menu|grid|layout|component|reader)))|https?:\/\/linear\.app\/)`;
+const TARGET = String.raw`(?:\[?BRO-\d+\b(?!['\u2019])|(?:the|this|that) (?:linear )?card\b(?!\s+(?:page|menu|grid|layout|component|reader)))`;
+const VERB = String.raw`(?:approve|reject|answer|reply|respond|comment|choose|pick|vote|confirm|sign off|decide|say (?:so|yes|no)|(?:leave|write|drop|add|post) (?:a|your) (?:comment|note|reply|answer)|(?:tap|press|hit|click) (?:approve|reject|yes|no|option)|remove the [^\n]{0,24}label|clear the \w+ (?:tag|label))`;
+const TO_YOU = String.raw`(?:(?:just|then|or|and|either)\s+)*(?:please|(?:can|could|would) you|(?:once|when|if|after|until|for) you(?: to)?|you (?:can|could|need to|should|must|may|have to)|you'll need to|(?:in order )?to)\s+(?:(?:just|please|either)\s+)*`;
+const ACT_RES = [
+  new RegExp(String.raw`(?:^|\b(?:waiting|wait) )${TO_YOU}${VERB}\b[^\n]{0,90}?${PLACE}`, 'i'),
+  new RegExp(String.raw`^(?:(?:can|could|would) you|please|you (?:can|need to|should|must|have to))\s+(?:review and )?(?:approve|reject|answer|reply to|sign off on)\s+${TARGET}`, 'i'),
+  new RegExp(String.raw`^(?:approve|reject|approve or reject|sign off on)\s+(?:(?:it|this|them|or reject)\s+)*(?:${TARGET}|${PLACE})`, 'i'),
+  new RegExp(String.raw`^(?:answer|reply|respond|pick|vote|(?:leave|drop|write) (?:a|your) (?:comment|note|reply|answer)|(?:tap|press|click) (?:approve|reject|yes|no))\s+(?:(?:it|this|them|one)\s+)?${PLACE}`, 'i'),
+  new RegExp(String.raw`^comment\s+${PLACE}[^\n]{0,40}?\b(?:with (?:just )?(?:your|the letter|a letter|one)|if you)\b`, 'i'),
+  new RegExp(String.raw`\b(?:need|needs|waiting (?:on|for)|awaiting) your (?:approval|answer|reply|decision|yes)\b[^\n]{0,30}?${PLACE}|${TARGET} (?:needs|is waiting (?:on|for)) your (?:approval|answer|reply|decision|yes)\b`, 'i'),
+  // "Open the card to read the options, then comment on it with the letter" (an old decision email).
+  new RegExp(String.raw`\b(?:open|go to|visit)\s+(?:(?:the|this|that|its) (?:linear )?(?:card|issue|link)|linear|\[?BRO-\d+)\b[^\n]{0,60}?\b(?:and|then|to)\s+${VERB}\b`, 'i'),
+];
+const LINE_RE = ACT_RES[ACT_RES.length - 1];
+const OWNER_BLOCK_RE = new RegExp(String.raw`\b${VERB}\b[^\n]{0,90}?(?:${PLACE}|${TARGET})`, 'i');
+// A card tapped in the chat is the right place. "The Linear card linked below" is not.
+const CHAT_CARD_RE = /\b(?:decision|one-tap|question) card\b|\bcards?\s+(?:\w+\s+){0,3}?(?:above|below|in (?:the|this|your) (?:thread|chat|project))\b|\bcall sheet\b|\b(?:credit|debit|payment|gift|sim|bank) card\b/i;
+const chatCard = (t) => CHAT_CARD_RE.test(t) && !/\blinear\b|\blinked\b/i.test(t);
+
+/** PURE. A clause that tells the owner to approve, answer, reply or comment on a Linear card, or null. */
+function findCardActAsk(message) {
+  const clean = (t) => String(t || '').replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, ' ').replace(/\*\*|__/g, '');
+  const scan = (text, res) => {
+    for (const line of clean(text).split('\n')) {
+      if (/^\s*>/.test(line)) continue;
+      const l = line.replace(/^\s*(?:\d+[.)]|[-*\u2022])\s+/, '').replace(/"[^"\n]*"|\u201c[^\u201d\n]*\u201d/g, ' ').trim();
+      if (LINE_RE.test(l) && !chatCard(l) && !NEGATED_RE.test(l)) return l;
+      for (const c of l.split(/(?<=[.!?;])\s+|\s[\u2014\u2013-]\s|:\s+(?!https?:)|[(),]\s*/).map((x) => x.trim()).filter(Boolean)) {
+        if (res.some((r) => r.test(c)) && !chatCard(c) && !NEGATED_RE.test(c)) return c;
+      }
+    }
+    return null;
+  };
+  return scan(message, ACT_RES) || scan(ownerBlock(clean(message)), [...ACT_RES, OWNER_BLOCK_RE]);
+}
+
 /** PURE. The owner-block clause that asks the owner to close a card or force a close, or null. */
 function findCardCloseAsk(message) {
   const block = ownerBlock(message);
@@ -56,4 +99,11 @@ const CARD_CLOSE_MESSAGE = [
   'Rewrite the "You need to:" / ACTION NEEDED part without the card ask.',
 ].join('\n');
 
-module.exports = { findCardCloseAsk, CARD_CLOSE_MESSAGE };
+const CARD_ACT_MESSAGE = [
+  'BLOCKED (BRO-10056): this message sends the owner to a Linear card to approve, answer, reply or comment. The owner does not work cards and cannot tell whether anything there is read.',
+  'Rewrite it: ask here in the chat (in a project thread, on a decision card with the pictures).',
+  // person-hold-ok: prompt rule telling workers where to put a real owner call; asks nothing itself
+  'If this is an unattended worker nobody is talking to, write "One question is coming in the project chat: <the question>." and put it on the card as a `DECISION NEEDED: <question>` line in the description; the hourly sweep posts it to them.',
+].join('\n');
+
+module.exports = { findCardCloseAsk, CARD_CLOSE_MESSAGE, findCardActAsk, CARD_ACT_MESSAGE };
