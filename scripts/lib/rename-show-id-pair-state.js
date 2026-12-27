@@ -6,6 +6,15 @@ const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)';
 const RUN_WINDOW_ID_RE = new RegExp(`-${MONTH}-${MONTH}-`);
 const RUN_WINDOW_TITLE_RE = new RegExp(`\\(${MONTH}[a-z]*\\s*[-–]\\s*${MONTH}[a-z]*\\)\\s*$`, 'i');
 
+/** Old id carries a month range, new id does not, and base name and market-year suffix are unchanged. */
+function isRunWindowRemoval(oldId, newId) {
+  const m = String(oldId).match(RUN_WINDOW_ID_RE);
+  if (!m || RUN_WINDOW_ID_RE.test(newId)) return false;
+  const head = String(oldId).slice(0, m.index);
+  const tail = String(oldId).slice(m.index + m[0].length - 1);
+  return String(newId).startsWith(`${head}-`) && String(newId).endsWith(tail);
+}
+
 /**
  * Where one pair stands in a shows.json: 'pending' (old row, title matches),
  * 'resume' (already renamed: new row with the old id in aliases), or a problem.
@@ -25,7 +34,7 @@ function pairState(pair, shows) {
     row.openingDate.slice(0, 4) === newYear[2];
   // BRO-9689: an id minted from a TodayTix run window ("Degenerates (Dec-Jan)"). Only when the row's
   // recorded pre-normalisation title carries a month range too, so a real title is never "cleaned".
-  const runWindowRemoval = RUN_WINDOW_ID_RE.test(pair.oldId) && !RUN_WINDOW_ID_RE.test(pair.newId) &&
+  const runWindowRemoval = isRunWindowRemoval(pair.oldId, pair.newId) &&
     RUN_WINDOW_TITLE_RE.test(String(row.titleNormalizedFrom || ''));
   if (!yearCorrection && !runWindowRemoval && !marketSuffixMismatch({ id: pair.oldId, category: row.category })) return { problem: `${pair.oldId}: id already agrees with category ${row.category}; nothing to fix` };
   if (marketSuffixMismatch({ id: pair.newId, category: row.category })) return { problem: `${pair.newId}: would still disagree with category ${row.category}` };
@@ -40,4 +49,4 @@ function pairState(pair, shows) {
   return { state: 'pending', row };
 }
 
-module.exports = { pairState };
+module.exports = { pairState, isRunWindowRemoval };
