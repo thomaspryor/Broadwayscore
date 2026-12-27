@@ -1343,5 +1343,36 @@
       }
     ],
     "queuedAt": "2026-12-27T21:30:39.071Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9345-sibling-misroute",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9345-sibling-misroute",
+    "description": "land.yml did not land land/bro-9345-sibling-misroute: the unit-tests-node gate went red at 82edce9e5d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52172626138",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9345-sibling-misroute"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "82edce9e5d0986b841ba61acb38c6bf3e3caacf8"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52172626138"
+      }
+    ],
+    "queuedAt": "2026-12-27T21:45:00.343Z"
   }
 ]
