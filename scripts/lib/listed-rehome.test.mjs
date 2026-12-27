@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const { listedRehomeProblem, rehomedReview } = require('./listed-rehome.js');
 const { plan, applyMoves } = require('../rehome-listed-reviews.js');
 const { rollbackReviewTexts } = require('./review-texts-rollback.js');
@@ -64,6 +65,38 @@ test("the ensemble's wrong-production rejection of the old page does not follow 
   assert.deepEqual([m.cleared, m.next.needsRescore], [['rejectionReason'], true], 'the scorer judges it again');
   assert.equal(clearStaleLocationFlags({ ...j, _locked: true }, 'act-2016').cleared.length, 0);
   assert.equal(clearStaleLocationFlags({ ...j, wrongProduction: true, wrongProductionReason: 'llm' }, 'act-2016').next.rejectionReason, 'wrong_production');
+});
+
+const PARKED = 'At the Donmar, Act is a taut evening that never lets its audience settle. '.repeat(30);
+const parked = (o = {}) => rv({ fullText: null, wrongFullText: PARKED, tierReason: 'Wrong production', contentTier: 'stub', incompleteReason: 'partial_text', ...o });
+
+test('a review whose text was set aside as another run gets it back on its own page', () => {
+  const d = rehomedReview(parked(), target, 'act-2016');
+  assert.equal(d.fullText, PARKED);
+  assert.equal(d.contentTier, 'complete');
+  assert.ok(d.releasedBodyRestoredAt);
+  // Text set aside for any other reason, or that never names the show, stays aside.
+  for (const o of [{ incompleteReason: 'url_content_mismatch' }, { contentMismatchNote: 'x' }, { tierReason: 'Paywall' }, { wrongFullText: 'Another play entirely. '.repeat(60) }]) {
+    assert.equal(rehomedReview(parked(o), target, 'act-2016').fullText, null, JSON.stringify(o).slice(0, 60));
+  }
+});
+
+test('--moved gives back the text of reviews moved earlier, capped, and never makes a second copy of a live text', () => {
+  const root = makeTmpDir({ after }, 'moved-');
+  const put = (rel, d) => { fs.mkdirSync(path.join(root, path.dirname(rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), JSON.stringify(d)); };
+  const moved = (o) => parked({ wrongProduction: undefined, wrongProductionNote: undefined, showId: 'act-2013', showTitle: 'Act', reroutedFrom: 'act-2016', reroutedAt: '2026-12-27T00:00:00Z', ...o });
+  put('act-2013/guardian--a.json', moved());
+  const other = 'Act at the Donmar is brisk, funny and over before you know it, thank heavens. '.repeat(30);
+  put('act-2013/thestage--b.json', moved({ outletId: 'thestage', url: 'https://b.co.uk/2', wrongFullText: other }));
+  put('act-2016/thestage--c.json', { showId: 'act-2016', outletId: 'thestage', url: 'https://b.co.uk/3', fullText: other });
+  const run = (...a) => spawnSync(process.execPath, [new URL('../restore-released-quarantined-body.js', import.meta.url).pathname, '--moved', `--dir=${root}`, ...a], { encoding: 'utf8' });
+  assert.equal(run('--apply', '--max=0').status, 1);
+  assert.equal(run('--apply').status, 1, 'a cap is required');
+  const r = run('--apply', '--max=1');
+  assert.equal(r.status, 0, r.stderr);
+  const read = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+  assert.equal(read('act-2013/guardian--a.json').fullText, PARKED);
+  assert.equal(read('act-2013/thestage--b.json').fullText, null);
 });
 
 test('the script moves only the expected count, and a re-run is safe', () => {

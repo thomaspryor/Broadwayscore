@@ -1,0 +1,25 @@
+{
+  "issueNumber": "bro-10035-v",
+  "planId": "597b0242-5d2d-408f-be73-e8b055b5efa9",
+  "status": "pending",
+  "createdAt": "2026-12-27T19:20:34.577Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: put back the text of 131 moved reviews",
+    "steps": [
+      "BRO-10035: give the 131 reviews moved to their own run back the text set aside as another run."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "BRO-10035: give the 131 reviews moved to their own run back the text set aside as another run.",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--moved --apply --max=140"
+      }
+    ]
+  }
+}

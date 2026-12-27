@@ -6,7 +6,7 @@
  * matched each file to a dated run, so the list decides and these checks only refuse what must never move.
  */
 const { clearWrongProductionFlags, clearHeldReason } = require('./wrong-production-clear');
-const { quarantineBody } = require('./quarantine-body');
+const { quarantineBody, restoreBodyAfterMove } = require('./quarantine-body');
 const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-clusters');
 
 const BEFORE_DAYS = 14; // previews are reviewed, and a month-only date reads as the 15th
@@ -56,6 +56,7 @@ function rehomedReview(j, target, fromId, now = new Date()) {
   d.reroutedAt = now.toISOString();
   d.showId = target.id;
   d.showTitle = target.title;
+  restoreBodyAfterMove(d, d.reroutedAt); // its text was set aside only because it reviews this run
   // The URL's date placed this review in the run. A stored date from outside it is a scrape error, and the rebuild's
   // date guard would flag the review straight back off the new page.
   const stored = parseDate(d.publishDate);

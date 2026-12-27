@@ -28,6 +28,7 @@ const { orphanSpecIdProblem } = require('./lib/show-id-market-suffix');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
+const { restoreBodyAfterMove } = require('./lib/quarantine-body');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const L = require('./lib/orphan-production-clusters');
 // BRO-9657: entryFrom moved to a lib so its fields are tested by requiring the real function.
@@ -137,6 +138,7 @@ if (ARGV.includes('--rehome')) {
         d.reroutedAt = new Date().toISOString();
         d.showId = s.id;
         d.showTitle = s.title;
+        restoreBodyAfterMove(d, d.reroutedAt);
         if (!DRY) {
           fs.writeFileSync(dest, JSON.stringify(d, null, 2) + '\n');
           fs.unlinkSync(p);
