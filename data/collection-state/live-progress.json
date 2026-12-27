@@ -1,133 +1,96 @@
 {
-  "updatedAt": "2026-12-27T15:30:05.916Z",
-  "processed": 14,
-  "failed": 5,
-  "successRate": "73.7%",
+  "updatedAt": "2026-12-27T15:34:05.570Z",
+  "processed": 31,
+  "failed": 29,
+  "successRate": "51.7%",
   "tierBreakdown": {
     "playwright": 12,
-    "amp": 0,
-    "browserbase": 0,
+    "amp": 1,
+    "browserbase": 14,
     "directCookies": 0,
-    "scrapingdog": 53,
+    "scrapingdog": 3,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 1
+    "brightdata": 3,
+    "archiveToday": 8,
+    "archive": 8
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 8,
   "recentActivity": [
     {
-      "t": "2026-12-27T07:39:04.861Z",
+      "t": "2026-12-27T15:13:23.002Z",
       "event": "bb-session",
-      "session": "31c82829",
-      "url": "http://www.hollywoodreporter.com/hr/film-reviews/race-theater-review-1004051274."
+      "session": "d2e03dea",
+      "url": "http://www.nytimes.com/2014/03/18/theater/julie-atlas-muz-and-mat-fraser-reinven"
     },
     {
-      "t": "2026-12-27T07:43:11.288Z",
-      "event": "bb-session",
-      "session": "3f0ad5fb",
-      "url": "http://www.usatoday.com/life/theater/reviews/2009-10-08-royal-family_N.htm"
-    },
-    {
-      "t": "2026-12-27T07:43:11.849Z",
-      "event": "bb-cookie-inject",
-      "domain": "usatoday.com"
-    },
-    {
-      "t": "2026-12-27T07:44:33.454Z",
-      "event": "bb-session",
-      "session": "250b6abd",
-      "url": "http://www.hollywoodreporter.com/hr/film-reviews/theater-review-accent-on-youth-"
-    },
-    {
-      "t": "2026-12-27T07:51:00.979Z",
-      "event": "bb-session",
-      "session": "7799a7d3",
-      "url": "http://www.variety.com/review/VE1117939912.html?categoryid=33&cs=1"
-    },
-    {
-      "t": "2026-12-27T07:53:13.420Z",
-      "event": "bb-session",
-      "session": "fcd30ecf",
-      "url": "http://www.usatoday.com/life/theater/reviews/2009-03-22-carnage-blithe_N.htm"
-    },
-    {
-      "t": "2026-12-27T07:53:14.036Z",
-      "event": "bb-cookie-inject",
-      "domain": "usatoday.com"
-    },
-    {
-      "t": "2026-12-27T08:09:42.544Z",
-      "event": "bb-session",
-      "session": "0ee8e81c",
-      "url": "https://www.hollywoodreporter.com/review/lupita-nyongo-danai-guriras-eclipsed-83"
-    },
-    {
-      "t": "2026-12-27T08:17:55.790Z",
-      "event": "bb-session",
-      "session": "fa6d79b1",
-      "url": "https://www.washingtonpost.com/entertainment/theater_dance/review-humor-allays-t"
-    },
-    {
-      "t": "2026-12-27T08:17:56.610Z",
-      "event": "bb-cookie-inject",
-      "domain": "washingtonpost.com"
-    },
-    {
-      "t": "2026-12-27T08:32:21.586Z",
-      "event": "bb-session",
-      "session": "10cfa578",
-      "url": "https://www.theaterscene.net/plays/broadway-plays/jeff-ross-take-a-banana-for-th"
-    },
-    {
-      "t": "2026-12-27T08:40:42.430Z",
-      "event": "bb-session",
-      "session": "68c28e1b",
-      "url": "https://deadline.com/2023/09/melissa-etheridge-broadway-review-1235557590/"
-    },
-    {
-      "t": "2026-12-27T09:00:41.225Z",
-      "event": "bb-session",
-      "session": "ded3bef2",
-      "url": "http://www.hollywoodreporter.com/review/girl-north-country-theater-review-128263"
-    },
-    {
-      "t": "2026-12-27T09:01:56.208Z",
-      "event": "bb-session",
-      "session": "38813eee",
-      "url": "https://deadline.com/2020/03/bob-dylan-broadway-review-girl-from-the-north-count"
-    },
-    {
-      "t": "2026-12-27T09:12:07.823Z",
-      "event": "bb-session",
-      "session": "f39efe19",
-      "url": "https://www.hollywoodreporter.com/review/slave-play-theater-review-1245704"
-    },
-    {
-      "t": "2026-12-27T09:15:36.369Z",
-      "event": "bb-session",
-      "session": "5cf5f296",
-      "url": "https://www.nytimes.com/2019/10/02/theater/freestyle-love-supreme-review.html?ea"
-    },
-    {
-      "t": "2026-12-27T09:15:37.226Z",
+      "t": "2026-12-27T15:13:23.346Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-27T09:16:10.086Z",
+      "t": "2026-12-27T15:15:31.753Z",
       "event": "bb-session",
-      "session": "83706ffb",
-      "url": "https://www.hollywoodreporter.com/review/derren-brown-secret-theater-review-1239"
+      "session": "c631c063",
+      "url": "http://www.nytimes.com/2015/07/10/theater/review-in-the-weir-things-go-bump-in-t"
     },
     {
-      "t": "2026-12-27T09:16:53.969Z",
-      "event": "bb-session",
-      "session": "941eb315",
-      "url": "https://www.nytimes.com/2019/09/15/theater/derren-brown-secret-review.html"
+      "t": "2026-12-27T15:15:32.040Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-27T09:16:54.850Z",
+      "t": "2026-12-27T15:16:17.883Z",
+      "event": "bb-session",
+      "session": "65b72351",
+      "url": "https://www.nytimes.com/2022/08/30/theater/review-as-you-like-it.html"
+    },
+    {
+      "t": "2026-12-27T15:16:18.185Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:17:02.856Z",
+      "event": "bb-session",
+      "session": "ebd72f4f",
+      "url": "http://www.nytimes.com/2015/06/18/theater/review-a-midsummer-nights-dream-embrac"
+    },
+    {
+      "t": "2026-12-27T15:17:03.118Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:18:23.925Z",
+      "event": "bb-session",
+      "session": "61fbb885",
+      "url": "http://theater.nytimes.com/2010/09/22/theater/reviews/22foxes.html?ref=theater&p"
+    },
+    {
+      "t": "2026-12-27T15:18:24.231Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:19:07.724Z",
+      "event": "bb-session",
+      "session": "eb264cec",
+      "url": "http://www.hollywoodreporter.com/review/all-new-people-theater-review-214793"
+    },
+    {
+      "t": "2026-12-27T15:27:51.204Z",
+      "event": "bb-session",
+      "session": "75868f3e",
+      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/sticks-bones-theater-"
+    },
+    {
+      "t": "2026-12-27T15:29:17.325Z",
+      "event": "bb-session",
+      "session": "809a006c",
+      "url": "http://theater.nytimes.com/2011/11/22/theater/reviews/blood-and-gifts-at-mitzi-e"
+    },
+    {
+      "t": "2026-12-27T15:29:17.674Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }
