@@ -140,3 +140,11 @@ test('quarantineBody: a whitespace-only body is emptied and an older quarantined
   assert.equal(d.fullText, null);
   assert.equal(d.wrongFullText, 'older body');
 });
+
+test('a page the junk-page vote set aside is never put back; a different parked text still can be (BRO-10035)', () => {
+  const { textHash } = require('./junk-page-settlement');
+  const d = released({ fullText: null });
+  assert.equal(releasedBodyRestoreVerdict(d, deps).ok, true);
+  assert.equal(releasedBodyRestoreVerdict({ ...d, junkPageSetAside: { textHash: textHash(REVIEW) } }, deps).ok, false);
+  assert.equal(releasedBodyRestoreVerdict({ ...d, junkPageSetAside: { textHash: 'another page' } }, deps).ok, true);
+});

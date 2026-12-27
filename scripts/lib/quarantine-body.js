@@ -106,6 +106,11 @@ function releasedBodyRestoreVerdict(data, deps) {
   const parked = typeof data.wrongFullText === 'string' ? data.wrongFullText : '';
   if (parked.trim().length < MIN_RESTORE_CHARS) return { ok: false, reason: 'no quarantined body' };
   if (data._locked === true) return { ok: false, reason: '_locked' };
+  // The junk-page vote (BRO-10085) parked a page that was never this review and scored the listing's quote instead.
+  if (data.junkPageSetAside && (!data.junkPageSetAside.textHash
+    || data.junkPageSetAside.textHash === require('./junk-page-settlement').textHash(parked))) {
+    return { ok: false, reason: 'quarantined as a junk page by model vote' };
+  }
   for (const f of ['wrongProduction', 'wrongShow', 'isNonReview', 'showNotMentioned']) {
     if (data[f] === true) return { ok: false, reason: `still excluded (${f})` };
   }

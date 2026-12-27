@@ -1,0 +1,25 @@
+{
+  "issueNumber": "bro-10035-x",
+  "planId": "3c326baa-95eb-4028-8f63-bacfcdb448c8",
+  "status": "pending",
+  "createdAt": "2026-12-27T23:23:50.860Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Rescore one moved multi-show column on its own section",
+    "steps": [
+      "BRO-10035: rescore the moved Heisenberg column on its own section."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "BRO-10035: rescore the moved Heisenberg column on its own section.",
+        "script": "flag-multishow-column-rescore.js",
+        "args": "--file=heisenberg-off-broadway-2015/huffpost--david-finkle.json"
+      }
+    ]
+  }
+}
