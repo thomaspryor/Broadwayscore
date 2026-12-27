@@ -1,0 +1,230 @@
+{
+  "issueNumber": "bro-10011-b",
+  "planId": "f2ac9058-e882-48a9-9b1c-21cb69b49238",
+  "status": "pending",
+  "createdAt": "2026-12-27T13:03:26.790Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10011: name Jonathan Baz on his own blog's unsigned review files (part 2 of 3)",
+    "steps": [
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011).",
+      "Critic printed on the live post (BRO-10011).",
+      "Rename to the named critic (BRO-10011)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "here-comes-j-edgar-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "here-comes-j-edgar-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "high-school-musical-off-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "high-school-musical-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "high-school-musical-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "high-society-off-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "high-society-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "high-society-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "idiots-assemble-spitting-image-the-musical-west-end-2023/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "idiots-assemble-spitting-image-the-musical-west-end-2023/jonathan-baz--unknown.json",
+        "destPath": "idiots-assemble-spitting-image-the-musical-west-end-2023/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "im-every-woman-off-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "im-every-woman-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "im-every-woman-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jack-and-the-beanstalk-off-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "jack-and-the-beanstalk-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "jack-and-the-beanstalk-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "kimberly-akimbo-off-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "kimberly-akimbo-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "kimberly-akimbo-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "king-lear-west-end-2023/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "king-lear-west-end-2023/jonathan-baz--unknown.json",
+        "destPath": "king-lear-west-end-2023/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "memoriam-off-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "memoriam-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "memoriam-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "now-you-see-me-live-off-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "now-you-see-me-live-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "now-you-see-me-live-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oklahoma-west-end-2023/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "oklahoma-west-end-2023/jonathan-baz--unknown.json",
+        "destPath": "oklahoma-west-end-2023/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "sinatra-the-musical-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "sinatra-the-musical-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "sinatra-the-musical-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/jonathan-baz--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jonathan Baz",
+        "description": "Critic printed on the live post (BRO-10011)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/jonathan-baz--unknown.json",
+        "destPath": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+        "description": "Rename to the named critic (BRO-10011)."
+      }
+    ]
+  }
+}
