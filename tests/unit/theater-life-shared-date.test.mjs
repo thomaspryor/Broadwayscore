@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: asserts on committed data/pending-fixes/bro-9109*.json plans
 // BRO-9109: Theater Life stored the day it bulk-uploaded old print reviews as
 // their publishDate (2007-01-18 and five later batches). The landed fix plans
 // must give every one of them the show's opening date, marked provisional.
