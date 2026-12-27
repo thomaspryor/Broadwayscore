@@ -8,7 +8,8 @@ const { normalizeVenueName } = require('./venue-classification');
 const { venuesMatch } = require('./deduplication');
 const { parseJsonLd, hasJsonLdType } = require('./jsonld');
 const { parseDateRangeText } = require('./ob-listing-platforms');
-const { compareShow, classifyComparison, wrongProductionPage } = require('./venue-date-compare');
+const { oltVenueName } = require('./olt-enrichment');
+const { compareShow, classifyComparison, wrongProductionPage, daysBetween, DATE_DELTA_DAYS } = require('./venue-date-compare');
 // venue-write-guard-ok: validation report rows only; never writes shows.json.
 
 const LONDON_LISTINGS = ['londontheatre.co.uk', 'officiallondontheatre.com'];
@@ -163,7 +164,9 @@ function parseLondonEvidence(html, show) {
         // end: stick-man and speculations read as closing on their opening day (BRO-5975).
         const runEnd = end === start && show.closingDate && show.closingDate !== start ? null : end;
         const locations = Array.isArray(ev.location) ? ev.location : [ev.location];
-        const venue = locations.map(l => typeof l === 'string' ? l : l?.name).find(Boolean) || null;
+        // Official London Theatre puts the venue's page address in location.name and its name in
+        // location.title; read raw, "Park Theatre" failed against a link every night (BRO-8432).
+        const venue = locations.map(oltVenueName).find(Boolean) || null;
         events.push({ ...parsedEvidence(ev.name, venue, start, runEnd), fromJsonLd: true });
       }
     }
@@ -171,8 +174,9 @@ function parseLondonEvidence(html, show) {
     // venues. Prefer the requested house and closest date when a listing has
     // several runs, while retaining a wrong-house candidate as a mismatch.
     if (events.length) {
+      const ownStart = show.openingDate || show.previewsStartDate; // a run not yet opened has only previews
       const rank = e => (venuesMatch(e.titleParse.venue || '', show.venue || '') ? 0 : 1e7)
-        + (show.openingDate ? Math.abs(Date.parse(e.dates.openingDate) - Date.parse(show.openingDate)) / 86400000 : 0);
+        + (ownStart ? Math.abs(Date.parse(e.dates.openingDate) - Date.parse(ownStart)) / 86400000 : 0);
       return events.sort((a, b) => rank(a) - rank(b))[0];
     }
 
@@ -213,9 +217,29 @@ function parseLondonEvidence(html, show) {
   } finally { dom.window.close(); }
 }
 
+/**
+ * The other catalogue row whose run this page describes, or null (BRO-8432). A return
+ * engagement keeps the title and the house, so the venue cannot tell the runs apart: Arcola's
+ * one Quartet in Autumn page shows the 2027 return, never the 2026 premiere. Needs a row
+ * linked to this one through priorRuns (either way round) whose start or end the page prints,
+ * while this show's own dates are both far off. An unlinked same-title row is not enough: a
+ * duplicate or a bad stub must still read as a mismatch.
+ */
+function rowForOtherRun(show, parsed, catalogue) {
+  const page = parsed?.dates || {};
+  const pageVenue = parsed?.titleParse?.venue;
+  const near = row => [[row.previewsStartDate, page.openingDate], [row.openingDate, page.openingDate], [row.closingDate, page.closingDate]]
+    .some(([a, b]) => { const d = daysBetween(a, b); return d !== null && d <= DATE_DELTA_DAYS; });
+  const lists = (row, id) => (row.priorRuns || []).some(run => run && run.id === id);
+  if (near(show)) return null;
+  return (catalogue || []).find(row => row && row.id !== show.id && (lists(row, show.id) || lists(show, row.id))
+    && (!pageVenue || venuesMatch(pageVenue, row.venue || '')) && near(row)) || null;
+}
+
 async function validateLondonShow(show, {
   fetchPage = require('./scraper').fetchPage,
   serpQuery = require('./url-discovery').serpQuery,
+  catalogue = [],
   log = () => {},
 } = {}, budget) {
   const domains = londonSources(show);
@@ -238,6 +262,12 @@ async function validateLondonShow(show, {
       const response = await fetchPage(url, { timeout: 30000 });
       const parsed = parseLondonEvidence(response.content || '', show);
       if (!parsed) return null;
+      const otherRun = rowForOtherRun(show, parsed, catalogue);
+      if (otherRun) {
+        log(`  London source rejected: describes ${otherRun.id}: ${url}`);
+        rejected.push({ url, reason: `run of ${otherRun.id}`, pageVenue: parsed.titleParse?.venue || null });
+        return null;
+      }
       // Empty URL intentionally: compareShow's Playbill URL-year heuristic
       // must never derive London metadata from a URL.
       const comparison = compareShow({ ...show, category: show.category || 'west-end' }, parsed, '');
@@ -310,4 +340,4 @@ async function validateLondonShow(show, {
   return rejected.length ? { ...base, result, rejectedWrongPage: rejected[0] } : { ...base, result };
 }
 
-module.exports = { dropListingOpeningDateMismatch, isLondonShow, routeVenueValidation, londonSources, parseLondonEvidence, validateLondonShow };
+module.exports = { rowForOtherRun, dropListingOpeningDateMismatch, isLondonShow, routeVenueValidation, londonSources, parseLondonEvidence, validateLondonShow };

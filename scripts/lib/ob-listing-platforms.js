@@ -89,26 +89,65 @@ function isoDay(value) {
   return iso;
 }
 
+/** Rows whose dates sit more than this many days apart are separate runs. */
+const RUN_BLOCK_GAP_DAYS = 30;
+
+/** Fold rows of ONE run: earliest first date, latest last date, summed counts, first-seen url. */
+function foldRunRows(rows) {
+  const out = { ...rows[0] };
+  for (const r of rows.slice(1)) {
+    if (r.firstDate && (!out.firstDate || r.firstDate < out.firstDate)) out.firstDate = r.firstDate;
+    if (r.lastDate && (!out.lastDate || r.lastDate > out.lastDate)) out.lastDate = r.lastDate;
+    // An explicit null (a run of unknown size) keeps the merged count unknown.
+    if (out.performanceCount === null || r.performanceCount === null) out.performanceCount = null;
+    else if (typeof r.performanceCount === 'number') out.performanceCount = (out.performanceCount || 0) + r.performanceCount;
+    if (!out.url && r.url) out.url = r.url;
+  }
+  return out;
+}
+
 /**
- * Merge dated rows by normalized title: earliest first date, latest last
- * date, summed performance counts. Keeps the first-seen url.
+ * Merge dated rows by normalized title. Rows of one run fold together
+ * (foldRunRows). Rows more than RUN_BLOCK_GAP_DAYS apart are separate runs and
+ * are never joined: the title keeps the run that is current or next, or the
+ * latest one when all are over. BRO-8432: Arcola sells "2026: Quartet in
+ * Autumn" (May to June) beside "2027: Quartet in Autumn" (March to April);
+ * joined, they became one show "now playing" through a nine-month gap.
+ * @param {object[]} rows
+ * @param {{todayIso?: string}} [opts]
  */
-function mergeByTitle(rows) {
+function mergeByTitle(rows, { todayIso = new Date().toISOString().slice(0, 10) } = {}) {
   const byKey = new Map();
   for (const r of rows) {
     if (!r || !r.title) continue;
     const key = foldDiacritics(r.title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     if (!key) continue;
-    const prev = byKey.get(key);
-    if (!prev) { byKey.set(key, { ...r }); continue; }
-    if (r.firstDate && (!prev.firstDate || r.firstDate < prev.firstDate)) prev.firstDate = r.firstDate;
-    if (r.lastDate && (!prev.lastDate || r.lastDate > prev.lastDate)) prev.lastDate = r.lastDate;
-    // An explicit null (a run of unknown size) keeps the merged count unknown.
-    if (prev.performanceCount === null || r.performanceCount === null) prev.performanceCount = null;
-    else if (typeof r.performanceCount === 'number') prev.performanceCount = (prev.performanceCount || 0) + r.performanceCount;
-    if (!prev.url && r.url) prev.url = r.url;
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(r);
   }
-  return [...byKey.values()];
+  return [...byKey.values()].map((group) => {
+    const undated = r => !r.firstDate && !r.lastDate;
+    const dated = group.filter(r => !undated(r)).sort((a, b) => (a.firstDate < b.firstDate ? -1 : a.firstDate > b.firstDate ? 1 : 0));
+    // Split only bookings that print a whole run. A half-dated row ("until 1 June") cannot be placed,
+    // and a feed of single performances may be one run played now and then.
+    if (dated.some(r => !r.firstDate || !r.lastDate) || dated.every(r => r.firstDate === r.lastDate)) return foldRunRows(group);
+    const runs = [];
+    for (const r of dated) {
+      const cur = runs[runs.length - 1];
+      if (cur && (Date.parse(r.firstDate) - Date.parse(cur.last)) / DAY_MS <= RUN_BLOCK_GAP_DAYS) {
+        cur.rows.add(r);
+        if (r.lastDate > cur.last) cur.last = r.lastDate;
+      } else {
+        runs.push({ rows: new Set([r]), first: r.firstDate, last: r.lastDate });
+      }
+    }
+    if (runs.length < 2) return foldRunRows(group);
+    // A one-night event of the same title (a concert, a talk) must not hide the run after it.
+    const ahead = runs.filter(run => run.last >= todayIso);
+    const keep = ahead.find(run => run.first < run.last) || ahead[0] || runs[runs.length - 1];
+    // Undated rows say nothing about which run they are, so they stay with the kept one.
+    return foldRunRows(group.filter(r => undated(r) || keep.rows.has(r)));
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -146,7 +185,7 @@ function parseOvationTixBundle(bundle, opts = {}) {
       url: clientId ? `https://ci.ovationtix.com/${clientId}/production/${p.id}` : null,
     });
   }
-  return mergeByTitle(rows.filter(r => r.title));
+  return mergeByTitle(rows.filter(r => r.title), { todayIso: opts.todayIso });
 }
 
 // ---------------------------------------------------------------------------
@@ -154,7 +193,7 @@ function parseOvationTixBundle(bundle, opts = {}) {
 // ---------------------------------------------------------------------------
 
 /** @param {{events: object[]}} json - GET /wp-json/tribe/events/v1/events */
-function parseTribeEvents(json) {
+function parseTribeEvents(json, { todayIso } = {}) {
   const events = json && Array.isArray(json.events) ? json.events : [];
   const rows = events.map(e => ({
     title: cleanListingTitle(e && e.title),
@@ -163,7 +202,7 @@ function parseTribeEvents(json) {
     performanceCount: 1,
     url: (e && e.url) || null,
   }));
-  return mergeByTitle(rows.filter(r => r.title && r.firstDate));
+  return mergeByTitle(rows.filter(r => r.title && r.firstDate), { todayIso });
 }
 
 // ---------------------------------------------------------------------------
@@ -191,7 +230,7 @@ function jsonLdEventNodes(items) {
 }
 
 /** @param {Document} doc */
-function extractDatedJsonLdEvents(doc) {
+function extractDatedJsonLdEvents(doc, { todayIso } = {}) {
   const rows = [];
   for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
     const nodes = jsonLdEventNodes(parseJsonLd(script.textContent));
@@ -213,7 +252,7 @@ function extractDatedJsonLdEvents(doc) {
       });
     }
   }
-  return mergeByTitle(rows.filter(r => r.title));
+  return mergeByTitle(rows.filter(r => r.title), { todayIso });
 }
 
 // ---------------------------------------------------------------------------
@@ -380,7 +419,7 @@ function extractDatedCards(doc, venue, { todayIso } = {}) {
     const a = venue.linkSelector ? card.querySelector(venue.linkSelector) : (card.matches && card.matches('a[href]') ? card : card.querySelector('a[href]'));
     rows.push({ title, firstDate, lastDate, performanceCount: null, url: a ? a.getAttribute('href') : null });
   }
-  return mergeByTitle(rows);
+  return mergeByTitle(rows, { todayIso });
 }
 
 
@@ -401,8 +440,6 @@ function extractDatedCards(doc, venue, { todayIso } = {}) {
  *   exclude: drop an event when any named field matches its RegExp
  *   (`{attribute_SupplementaryEvent: /^true$/i}` for add-ons).
  */
-const RUN_BLOCK_GAP_DAYS = 30;
-
 // The account's own genre labels for an event ("Musicals", "Musical - star
 // casting", "Children's Show", "Drama"), joined: every Spektrix attribute whose
 // name says genre/type/category/artform. Lets the promoter type a row from
@@ -479,7 +516,7 @@ function parseSpektrixEvents(payload, opts = {}) {
   }
   // An event whose instances were all cancelled (or none published) is not
   // on sale as a run.
-  return mergeByTitle(rows.filter(r => r.title && (r.firstDate || r.lastDate) && r.performanceCount !== 0));
+  return mergeByTitle(rows.filter(r => r.title && (r.firstDate || r.lastDate) && r.performanceCount !== 0), { todayIso });
 }
 
 // ---------------------------------------------------------------------------
@@ -523,7 +560,7 @@ function parseTicketsolveShows(xml, opts = {}) {
     const url = cdataText((head.match(/<url\b[^>]*>([\s\S]*?)<\/url>/) || [])[1]) || null;
     rows.push({ title: cleanListingTitle(name), firstDate: block.first, lastDate: block.last, performanceCount: block.count, url });
   }
-  return mergeByTitle(rows.filter(r => r.title));
+  return mergeByTitle(rows.filter(r => r.title), { todayIso });
 }
 
 // ---------------------------------------------------------------------------
@@ -562,7 +599,7 @@ function valuesAtPath(obj, path) {
  *   datesField (a path under each item to every performance date) gives
  *   first/last/count when the item has no run fields.
  */
-function extractJsonItems(payload, spec) {
+function extractJsonItems(payload, spec, { todayIso } = {}) {
   const items = valuesAtPath(payload, spec.itemsPath);
   const allow = spec.filterAnyOf ? new Set(spec.filterAnyOf.map(String)) : null;
   const rows = [];
@@ -588,7 +625,7 @@ function extractJsonItems(payload, spec) {
     const url = spec.urlField ? valuesAtPath(it, spec.urlField)[0] : null;
     rows.push({ title, firstDate: first, lastDate: last, performanceCount: count, url: typeof url === 'string' ? url : null });
   }
-  return mergeByTitle(rows);
+  return mergeByTitle(rows, { todayIso });
 }
 
 /** The JSON a Next.js page embeds in <script id="__NEXT_DATA__">, or null. */
@@ -621,12 +658,12 @@ const NYTG_VENUE_SPEC = {
 const NYTG_BASE = 'https://www.newyorktheatreguide.com/venues/';
 
 /** @param {string|string[]} htmls - one page per NYTG slug */
-function parseNytgVenuePages(htmls) {
+function parseNytgVenuePages(htmls, { todayIso } = {}) {
   const rows = [];
   for (const html of [].concat(htmls || [])) {
-    for (const data of extractAllNextData(html)) rows.push(...extractJsonItems(data, NYTG_VENUE_SPEC));
+    for (const data of extractAllNextData(html)) rows.push(...extractJsonItems(data, NYTG_VENUE_SPEC, { todayIso }));
   }
-  return mergeByTitle(rows);
+  return mergeByTitle(rows, { todayIso });
 }
 
 // ---------------------------------------------------------------------------

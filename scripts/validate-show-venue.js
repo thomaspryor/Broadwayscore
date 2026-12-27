@@ -762,13 +762,13 @@ function parseFactDates(html) {
   return out;
 }
 
-async function validateOne(show, log, { skipSearchForExempt = false } = {}) {
+async function validateOne(show, log, { skipSearchForExempt = false, catalogue = [] } = {}) {
   log(`\n${show.id}  "${show.title}"  (${show.venue})`);
   return validateWithVenueOpeningNight(show, {
     fetchPage, log: console.log,
     validateFallback: s => routeVenueValidation(s, {
       london: async s => {
-        const row = await validateLondonShow(s, { fetchPage, serpQuery, log }, timeBudget);
+        const row = await validateLondonShow(s, { fetchPage, serpQuery, log, catalogue }, timeBudget);
         log(`  London verdict: ${row.result}`);
         row.mismatches.forEach(m => log(`    - ${m.field}: shows=${m.shows} source=${m.playbill}`));
         return row;
@@ -989,7 +989,7 @@ async function main() {
   const results = [];
   for (const show of targets) {
     if (timeBudget.exceeded()) break;
-    const r = await validateOne(show, log, { skipSearchForExempt: Boolean(showFilter) && !args.includes('--search-exempt') });
+    const r = await validateOne(show, log, { skipSearchForExempt: Boolean(showFilter) && !args.includes('--search-exempt'), catalogue: allShows });
     if (r.result === 'budget-exhausted') break;
     results.push(r);
     if (playbillCache && r.urlSource === 'serp' && r.playbillUrl

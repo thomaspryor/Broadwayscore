@@ -1,0 +1,124 @@
+{
+  "issueNumber": "bro-8432-quartet",
+  "planId": "b2032c36-154b-4a1a-80a0-efa79c859e17",
+  "status": "pending",
+  "createdAt": "2026-12-27T00:42:38.375Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Quartet in Autumn: close the finished 2026 run and list the March 2027 return as its own page",
+    "steps": [
+      "BRO-8432: the 2026 run ended 20 June 2026 (Arcola box office feed: '2026: Quartet in Autumn', 7 May to 20 June).",
+      "BRO-8432: the 2026 run is over; the 2027 return is its own page.",
+      "BRO-8432: this page now sells only the 2027 return.",
+      "BRO-8432: the old text was a designer portfolio caption, not a synopsis.",
+      "BRO-8432: the return run at the Arcola, 4 March to 10 April 2027, previously merged into the 2026 run."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "quartet-in-autumn-off-west-end-2026",
+        "field": "closingDate",
+        "oldValue": "2027-04-10",
+        "newValue": "2026-06-20",
+        "description": "BRO-8432: the 2026 run ended 20 June 2026 (Arcola box office feed: '2026: Quartet in Autumn', 7 May to 20 June)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "quartet-in-autumn-off-west-end-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "BRO-8432: the 2026 run is over; the 2027 return is its own page."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "quartet-in-autumn-off-west-end-2026",
+        "field": "officialUrl",
+        "oldValue": "https://www.arcolatheatre.com/event/quartet-in-autumn-2027/",
+        "newValue": null,
+        "description": "BRO-8432: this page now sells only the 2027 return."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "quartet-in-autumn-off-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "Set and costume design for Quartet in Autumn at Arcola Theatre (2026), directed by Dominic Dromgoole. Production photographs and full credits.",
+        "newValue": "In 1970s London, four office colleagues nearing retirement face an uncertain future. Marcia hoards tins, Letty hopes for something more, Edwin turns to the church and Norman rails at modern life. Samantha Harvey adapts Barbara Pym's 1977 novel.",
+        "description": "BRO-8432: the old text was a designer portfolio caption, not a synopsis."
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-8432: the return run at the Arcola, 4 March to 10 April 2027, previously merged into the 2026 run.",
+        "priorRunOf": "quartet-in-autumn-off-west-end-2026",
+        "inheritReviews": false,
+        "show": {
+          "id": "quartet-in-autumn-off-west-end-2027",
+          "title": "Quartet in Autumn",
+          "slug": "quartet-in-autumn-off-west-end-2027",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2027-03-04",
+          "openingDate": null,
+          "closingDate": "2027-04-10",
+          "status": "upcoming",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [],
+          "runtime": "2h 5m",
+          "intermissions": 1,
+          "ageRecommendation": "Ages 12+",
+          "synopsis": "In 1970s London, four office colleagues nearing retirement face an uncertain future. Marcia hoards tins, Letty hopes for something more, Edwin turns to the church and Norman rails at modern life. Samantha Harvey adapts Barbara Pym's 1977 novel.",
+          "officialUrl": "https://www.arcolatheatre.com/event/quartet-in-autumn-2027/",
+          "evidenceUrls": [
+            "https://www.arcolatheatre.com/event/quartet-in-autumn-2027/"
+          ],
+          "provisional": true,
+          "discoverySource": "venue-page:arcola-theatre",
+          "statusSource": "Arcola event page and box office feed: 4 March to 10 April 2027 (BRO-8432)",
+          "images": {
+            "poster": "/images/shows/quartet-in-autumn-off-west-end-2027/poster.webp",
+            "thumbnail": "/images/shows/quartet-in-autumn-off-west-end-2027/thumbnail.webp",
+            "hero": "/images/shows/quartet-in-autumn-off-west-end-2027/hero.webp"
+          },
+          "cast": [
+            {
+              "name": "Anthony Calf",
+              "role": "Edwin"
+            },
+            {
+              "name": "Kate Duchêne",
+              "role": "Letty"
+            },
+            {
+              "name": "Paul Rider",
+              "role": "Norman"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Barbara Pym",
+              "role": "Original Novel"
+            },
+            {
+              "name": "Samantha Harvey",
+              "role": "Adaptation"
+            },
+            {
+              "name": "Dominic Dromgoole",
+              "role": "Director"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
