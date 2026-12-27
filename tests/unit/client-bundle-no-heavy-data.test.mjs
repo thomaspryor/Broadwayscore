@@ -26,16 +26,9 @@ const ALWAYS_HEAVY = new Set([
   'shows.json', 'reviews.json', 'audience-buzz.json', 'audience.json',
   'buzz.json', 'show-score-urls.json', 'grosses-history.json',
   'commercial.json', 'awards.json', 'blog-reviews-for-scoring.json',
+  'show-schedules.json', 'todaytix-showtimes.json',
 ]);
 const MAX_CLIENT_JSON_BYTES = 150 * 1024;
-
-// Known, pre-existing exceptions: importer -> why it is tolerated for now.
-// Each one must name a card. Do not add to this list to get a build green.
-const KNOWN_EXCEPTIONS = new Map([
-  // Only reached from PlanSheet, which loads lazily when someone opens the
-  // plan sheet, so it does not weigh on page load. Still ~2 MB on open.
-  ['src/lib/data-showtimes.ts', 'BRO-9241: PlanSheet bundles show-schedules + todaytix-showtimes'],
-]);
 
 const EXTS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'];
 
@@ -109,7 +102,7 @@ test('no browser code imports a heavy data JSON file (BRO-9240)', () => {
     for (const spec of importsOf(f)) {
       const r = resolveSpec(f, spec);
       if (!r) continue;
-      if (isHeavyJson(r) && !offenders.has(r) && !KNOWN_EXCEPTIONS.has(relative(ROOT, f))) {
+      if (isHeavyJson(r) && !offenders.has(r)) {
         const chain = [relative(ROOT, r)];
         for (let p = f; p; p = seen.get(p)) chain.push(relative(ROOT, p));
         offenders.set(r, chain.reverse().join('\n    -> '));

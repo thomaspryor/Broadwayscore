@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { Modal, ModalCloseButton } from '@/components/show-cards';
 import DatePickerButton from './DatePickerButton';
 import AddToCalendarButtons from './AddToCalendarButtons';
-import { resolveShowtimeDefault, isKnownDarkForSlot } from '@/lib/data-showtimes';
+import { createShowtimeCalculations } from '@/lib/showtime-calculations';
+import { useShowSchedule } from '@/lib/use-show-schedule';
 import { formatTime } from '@/lib/calendar/format';
 import type { WatchlistPlanCardProps } from './WatchlistPlanCard';
 
@@ -17,6 +18,11 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
   // One write at a time: rapid Matinee→Evening taps would otherwise race
   // (ship-check 2026-08-17). Every control in the sheet honours it.
   const [saving, setSaving] = useState(false);
+  const { data: scheduleData, failed: scheduleFailed } = useShowSchedule(showId);
+  // Until the real schedule is here, no slot is offered: a generic 2:00 / 7:00
+  // PM could be saved for a day the show is dark (BRO-9241). "Other" still works.
+  const scheduleReady = !!scheduleData;
+  const { resolveShowtimeDefault, isKnownDarkForSlot } = createShowtimeCalculations(scheduleData?.schedule ?? undefined, scheduleData?.currentMonday ?? '');
   const guarded = (fn: () => Promise<unknown>) => async () => {
     if (saving) return;
     setSaving(true);
@@ -26,19 +32,19 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
   const slot = entry.time_slot;
 
   const slotButton = (key: 'matinee' | 'evening', label: string) => {
-    const dark = !!date && isKnownDarkForSlot(showId, date, key);
+    const dark = !!date && scheduleReady && isKnownDarkForSlot(showId, date, key);
     const selected = slot === key;
-    const scheduleTime = date && !dark ? resolveShowtimeDefault(showId, date, key) : null;
+    const scheduleTime = date && scheduleReady && !dark ? resolveShowtimeDefault(showId, date, key) : null;
     // The selected slot shows the SAVED time, so the sheet and the card
     // never disagree if the schedule moved after it was picked.
     const shownTime = selected && entry.curtain_time ? entry.curtain_time.slice(0, 5) : scheduleTime;
     return (
       <button
         type="button"
-        disabled={!date || dark || saving}
+        disabled={!date || dark || saving || !scheduleReady}
         aria-pressed={selected}
         onClick={guarded(() => onShowtimeChange({ time_slot: key, curtain_time: `${scheduleTime}:00` }))}
-        className={slotClass(selected, !date || dark)}
+        className={slotClass(selected, !date || dark || (!scheduleReady && !selected))}
       >
         <span className="text-sm font-semibold">{label}</span>
         <span className="text-xs mt-0.5 opacity-80">{dark ? 'Not playing' : shownTime ? formatTime(shownTime) : ' '}</span>
@@ -95,6 +101,11 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
           </DatePickerButton>
         </div>
         {!date && <p className="text-xs text-fg-muted mt-2">Pick a date first, then choose a showtime.</p>}
+        {date && scheduleFailed && (
+          <p className="text-xs text-fg-muted mt-2" role="status" data-testid="plan-schedule-failed">
+            Showtimes couldn&apos;t load. Use Other to set the time yourself.
+          </p>
+        )}
         {slot && (
           <button
             type="button"
