@@ -6,7 +6,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { featureFlags } from '@/config/feature-flags';
 import { dependsOnDate, hasLocalDateArrived } from '@/lib/show-rateability';
-import { getMarketLabel, isUsRegionalShow } from '@/lib/market-utils';
+import { getMarketLabel, isUkTour, isUsRegionalShow } from '@/lib/market-utils';
 import { getBroadwayDuration, getRunLength } from '@/lib/date-utils';
 import { formatShowDate as formatDate } from '@/lib/show-date-line';
 import { hasEnoughReviews } from '@/config/score-buckets';
@@ -515,7 +515,7 @@ export default function ShowPageBelowFold({
             ) : null;
           })()}
           {show.status === 'open' && (() => {
-            const durationSuffix = isOpera ? getOperaHouseSuffix(show) : isOffWestEnd ? 'Off-West End' : isWestEnd ? 'in the West End' : isOffBroadway ? 'Off-Broadway' : isRegional ? 'in its regional run' : isTour ? 'on tour' : 'on Broadway';
+            const durationSuffix = isOpera ? getOperaHouseSuffix(show) : isOffWestEnd ? 'Off-West End' : isWestEnd ? 'in the West End' : isOffBroadway ? 'Off-Broadway' : isRegional && !isUkTour(show) ? 'in its regional run' : isTour || isUkTour(show) ? 'on tour' : 'on Broadway';
             const dur = getBroadwayDuration(show.openingDate, durationSuffix);
             return dur ? (
               <div>
