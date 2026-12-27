@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-26T23:22:10.013Z",
+  "generatedAt": "2026-12-27T00:12:01.989Z",
   "windowDays": 1095,
-  "targets": 22,
-  "auditedThisRun": 22,
-  "carriedForward": 3325,
+  "targets": 12,
+  "auditedThisRun": 12,
+  "carriedForward": 3335,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 722,
-    "missingCurrentRun": 1875,
+    "missingCurrentRun": 1874,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 895,
+    "totalFlaggedMisses": 898,
     "totalRecoverable": 42,
     "totalRecovered": 259,
-    "humanExcluded": 60,
-    "automatedExcluded": 931,
-    "automatedExcludedListed": 731,
-    "priorProductionCitations": 10040
+    "humanExcluded": 62,
+    "automatedExcluded": 932,
+    "automatedExcludedListed": 733,
+    "priorProductionCitations": 10087
   },
   "results": [
     {
@@ -59346,13 +59346,13 @@
       "candidatesRejected": {
         "count": 113,
         "byReason": {
-          "non-review-host": 20,
-          "aggregator-internal-nav": 67,
           "not-http-url": 6,
-          "aggregator-section-root": 4,
-          "bare-host": 1,
           "production-database-listing": 11,
-          "non-stage-review": 4
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 69,
+          "non-review-host": 20,
+          "non-stage-review": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -59436,7 +59436,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.broadwayworld.com/article/Review-ANNIE-at-the-Clay-Center-20261110",
@@ -59451,10 +59451,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -59667,7 +59668,7 @@
         "liveCount": 6,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "annie-wobbler-revisited-off-west-end-2026",
@@ -285664,8 +285665,8 @@
         "https://www.bestoftheatre.co.uk/blog/post/first-look-harriet-walter-brutus-rsc-julius-caesar-other-place"
       ],
       "dirFiles": 57,
-      "dirClean": 26,
-      "inReviewsJson": 24,
+      "dirClean": 24,
+      "inReviewsJson": 23,
       "missing": [
         {
           "url": "https://asiw.co.uk/reviews/julius-caesar-everyman-theatre-chapter-cardiff",
@@ -285711,6 +285712,64 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.londonboxoffice.co.uk/news/post/review-julius-caesar-remixed-omnibus-theatre",
+          "host": "londonboxoffice.co.uk",
+          "knownOutletId": "london-box-office",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "london-box-office--shehrazade-zafar-arif.json",
+              "flag": "wrongShow",
+              "urlInDir": "https://www.londonboxoffice.co.uk/news/post/review-julius-caesar-remixed-omnibus-theatre"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongContentFlagsUncleared"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/julius-caesar-review-harriet-walker-phyllida-lloyd-qrbstxwc0",
+          "host": "thetimes.com",
+          "knownOutletId": "sunday-times",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "times-uk--kate-maltby.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.thetimes.com/culture/theatre-dance/article/julius-caesar-review-harriet-walker-phyllida-lloyd-qrbstxwc0"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
         {
           "url": "https://thebuffalohive.com/review-anthony-alcocer-reimagines-shakespeares-julius-caesar-at-the-kavinoky/",
           "host": "thebuffalohive.com",
@@ -285954,7 +286013,7 @@
         "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 6,
+      "automatedExcludedListed": 7,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -285974,6 +286033,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -285990,6 +286050,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://brumhour.co.uk/julius-caesar-at-the-rsc-the-other-place-review/"
+          },
+          {
+            "outletId": "london-box-office",
+            "outlet": "london-box-office",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.londonboxoffice.co.uk/news/post/review-julius-caesar-remixed-omnibus-theatre"
           },
           {
             "outletId": "thebuffalohive",
@@ -286157,18 +286224,6 @@
             "firstSeenAt": "2026-11-21T02:53:21.961Z"
           },
           {
-            "url": "https://www.londonboxoffice.co.uk/news/post/review-julius-caesar-remixed-omnibus-theatre",
-            "outletId": "londonboxoffice.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-18T02:32:53.614Z"
-          },
-          {
-            "url": "https://www.thetimes.com/culture/theatre-dance/article/julius-caesar-review-harriet-walker-phyllida-lloyd-qrbstxwc0",
-            "outletId": "thetimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-11-12T21:25:16.573Z"
-          },
-          {
             "url": "https://www.standard.co.uk/culture/theatre/julius-caesar-at-sam-wanamaker-playhouser-review-b1305245.html",
             "outletId": "standard.co.uk",
             "state": "live",
@@ -286199,6 +286254,13 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-13T10:19:32.113Z"
+          },
+          {
+            "url": "https://www.londonboxoffice.co.uk/news/post/review-julius-caesar-remixed-omnibus-theatre",
+            "outletId": "london-box-office",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-18T02:32:53.614Z"
           },
           {
             "url": "https://thebuffalohive.com/review-anthony-alcocer-reimagines-shakespeares-julius-caesar-at-the-kavinoky/",
@@ -286244,11 +286306,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 19,
+        "excluded": [
+          {
+            "url": "https://www.thetimes.com/culture/theatre-dance/article/julius-caesar-review-harriet-walker-phyllida-lloyd-qrbstxwc0",
+            "host": "thetimes.com",
+            "reason": "collected-and-excluded"
+          }
+        ],
+        "liveCount": 18,
         "candidateCount": 27
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "julius-caesar-off-broadway-2017",
@@ -355251,6 +355319,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -355261,7 +355330,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "more-life-west-end-2025",
@@ -366667,9 +366736,58 @@
       "category": "regional",
       "previewsStartDate": "2026-11-14",
       "aggregatorArticles": [
-        "https://playbill.com/article/read-reviews-for-broadways-latest-revival-of-my-fair-lady-starring-lauren-ambrose"
+        "https://playbill.com/article/read-reviews-for-broadways-latest-revival-of-my-fair-lady-starring-lauren-ambrose",
+        "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady",
+        "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
       ],
       "aggregatorListedUrls": [
+        "https://theartsdesk.com/theatre/my-fair-lady-london-coliseum-review-tasteful-revival-powered-stirring-performances",
+        "https://britishtheatre.com/review-my-fair-lady-london-coliseum/",
+        "https://www.culturewhisper.com/r/theatre/my_fair_lady_london_coliseum_review/16738",
+        "https://www.dailymail.co.uk/tvshowbiz/article-10831289/Diamond-diva-sparkles-Eliza-PATRICK-MARMION-reviews-Fair-Lady.html",
+        "https://www.standard.co.uk/culture/theatre/my-fair-lady-london-coliseum-amara-okereke-bartlett-sher-lincoln-center-b1000979.html",
+        "https://www.theguardian.com/stage/2022/may/18/my-fair-lady-review-coliseum-london",
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/my-fair-lady-review-colisem-amara-okereke-b2082781.html",
+        "https://inews.co.uk/culture/arts/my-fair-lady-london-coliseum-the-breach-rambert-the-best-of-the-weeks-live-reviews-1639966",
+        "https://www.londontheatre.co.uk/reviews/my-fair-lady-london-coliseum-review",
+        "https://www.thestage.co.uk/reviews/my-fair-lady-review-london-coliseum-2022-amara-okereke-and-harry-hadden-paton-vanessa-redgrave-bartlett-sher-stephen-k-amos",
+        "https://www.tatler.com/article/my-fair-lady-london-coliseum-bartlett-sher-review",
+        "https://www.telegraph.co.uk/theatre/what-to-see/fair-lady-coliseum-review-watershed-production-not-benchmark/",
+        "https://theatreweekly.com/review-my-fair-lady-at-the-london-coliseum/",
+        "https://www.timeout.com/london/theatre/my-fair-lady-review",
+        "https://www.thetimes.co.uk/article/my-fair-lady-review-a-bit-more-power-and-it-would-be-really-lovely-gr3sdmnnv",
+        "https://www.theupcoming.co.uk/2022/05/20/my-fair-lady-at-the-london-coliseum-theatre-review/",
+        "https://preview.houstonchronicle.com/theater/review-my-fair-lady-far-more-than-fair-at-16465127",
+        "https://freepressokc.com/bartlett-shers-my-fair-lady-brings-broadway-level-production-to-civic-center/",
+        "https://www.oklahoman.com/story/entertainment/2021/09/29/broadway-touring-shows-return-okc-civic-center-lavish-revival-my-fair-lady/5824650001/",
+        "http://llcurtaincall.com/reviews/review-my-fair-lady/",
+        "https://eurweb.com/2021/10/18/my-fair-lady-a-fairy-tale-night-at-the-dolby-theater-in-hollywood-thru-oct-31/",
+        "https://www.artsbeatla.com/2021/10/my-fair-lady/",
+        "https://giaonthemove.com/2021/10/15/gotm-review-my-fair-lady-at-the-dolby-theatre/",
+        "https://datebook.sfchronicle.com/theater/review-my-fair-lady-is-three-hours-of-musical-theater-bliss",
+        "https://www.mercurynews.com/2021/11/02/my-fair-lady-loverly-revival-of-classic-musical-opens-in-sf/",
+        "https://www.mercurynews.com/2021/11/08/review-dazzling-my-fair-lady-revival-in-sf-has-the-edge-it-needs/",
+        "https://theatrestorm.com/2021/11/05/review-broadway-revival-tour-of-my-fair-lady-at-the-orpheum-1-2/",
+        "https://www.sdjewishworld.com/2021/12/02/an-enjoyable-my-fair-lady-at-the-civic-through-dec-5/",
+        "https://www.sandiegouniontribune.com/entertainment/theater/story/2021-12-02/review-dazzling-my-fair-lady-tour-offers-fresh-ideas-surprises",
+        "https://curtainupphoenix.com/2021/12/08/my-fair-lady-asu-gammage/",
+        "https://tucson.com/entertainment/arts-and-theatre/updated-my-fair-lady-on-stage-in-tucson-has-a-strong-message-for-the-times/article_9dfa2736-61d3-11ec-ae9a-cf9dab009ce4.html",
+        "https://socalthrills.com/my-fair-lady-theatre-review/",
+        "https://www.buffalorising.com/2022/03/my-fair-lady-at-sheas-brings-lush-bartlett-sher-production-to-the-big-stage/",
+        "https://www.courant.com/ctnow/arts-theater/hc-ctnow-review-my-fair-lady-bushnell-20220310-ajpx2kasavfcpmi2bgp6qz24ge-story.html",
+        "https://www.laduenews.com/arts-and-culture/entertainment/review-second-production-of-my-fair-lady-at-the-fabulous-fox-theatre-in-40-years/article_318a4202-af8a-11ec-a22e-cb727399ea0e.html",
+        "https://www.stltoday.com/entertainment/arts-and-theatre/reviews/review-my-fair-lady-at-fox-theatre-is-a-memorable-old-school-gem/article_753a5d41-6090-520f-b2fc-e20885358000.html",
+        "https://nbc-2.com/features/theatre-reviews/2022/04/07/2s-review-my-fair-lady/",
+        "https://www.naplesnews.com/story/entertainment/arts/2022/04/14/my-fair-lady-artis-naples-review-stays-true-original-michael-yeargen/7302705001/",
+        "https://www.palmbeachdailynews.com/story/news/2022/04/20/review-my-fair-lady-hits-all-right-notes/7381492001/",
+        "https://www.997wpro.com/2022/05/13/ppac-my-fair-lady-loverly-as-ever/",
+        "https://theberkshireedge.com/theater-review-an-understudy-laced-my-fair-lady-at-proctors/",
+        "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-my-fair-lady-chicago-review-20220630-4t4h3lalsndyncojlvvk3p3kby-story.html",
+        "https://www.newcitystage.com/2022/07/05/me-too-lady-a-review-of-my-fair-lady-at-broadway-in-chicago/",
+        "https://www.encoremichigan.com/2022/07/review-my-fair-lady-in-detroit-only-fair/",
+        "https://www.clickondetroit.com/entertainment/2022/07/14/review-my-fair-lady-a-loverly-golden-age-musical-for-the-modern-age/",
+        "https://www.memphisflyer.com/reimagined-my-fair-lady-brings-feminism-to-the-fore",
+        "https://littlevillagemag.com/my-fair-lady-a-problematic-classic-with-amazing-production-comes-to-des-moines/",
         "http://www.australianstage.com.au/201609097964/reviews/sydney/my-fair-lady-%7C-opera-australia-and-john-frost.html",
         "https://simonparrismaninchair.com/2026/11/20/opera-australia-my-fair-lady-review-melbourne-2026/",
         "https://theatrethoughtsaus.online/my-fair-lady-review-melbourne",
@@ -366693,9 +366811,607 @@
         "https://theatreandtonic.co.uk/blog/my-fair-lady-pitlochry-festival-theatre-review"
       ],
       "dirFiles": 33,
-      "dirClean": 11,
-      "inReviewsJson": 11,
+      "dirClean": 9,
+      "inReviewsJson": 9,
       "missing": [
+        {
+          "url": "https://theartsdesk.com/theatre/my-fair-lady-london-coliseum-review-tasteful-revival-powered-stirring-performances",
+          "host": "theartsdesk.com",
+          "knownOutletId": "artsdesk",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://britishtheatre.com/review-my-fair-lady-london-coliseum/",
+          "host": "britishtheatre.com",
+          "knownOutletId": "britishtheatrecom",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.culturewhisper.com/r/theatre/my_fair_lady_london_coliseum_review/16738",
+          "host": "culturewhisper.com",
+          "knownOutletId": "culture-whisper",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dailymail.co.uk/tvshowbiz/article-10831289/Diamond-diva-sparkles-Eliza-PATRICK-MARMION-reviews-Fair-Lady.html",
+          "host": "dailymail.co.uk",
+          "knownOutletId": "mail-on-sunday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/my-fair-lady-london-coliseum-amara-okereke-bartlett-sher-lincoln-center-b1000979.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2022/may/18/my-fair-lady-review-coliseum-london",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/my-fair-lady-review-colisem-amara-okereke-b2082781.html",
+          "host": "independent.co.uk",
+          "knownOutletId": "independent",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://inews.co.uk/culture/arts/my-fair-lady-london-coliseum-the-breach-rambert-the-best-of-the-weeks-live-reviews-1639966",
+          "host": "inews.co.uk",
+          "knownOutletId": "i-paper",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/my-fair-lady-review-london-coliseum-2022-amara-okereke-and-harry-hadden-paton-vanessa-redgrave-bartlett-sher-stephen-k-amos",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.tatler.com/article/my-fair-lady-london-coliseum-bartlett-sher-review",
+          "host": "tatler.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/fair-lady-coliseum-review-watershed-production-not-benchmark/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://theatreweekly.com/review-my-fair-lady-at-the-london-coliseum/",
+          "host": "theatreweekly.com",
+          "knownOutletId": "theatre-weekly",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/my-fair-lady-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/my-fair-lady-review-a-bit-more-power-and-it-would-be-really-lovely-gr3sdmnnv",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theupcoming.co.uk/2022/05/20/my-fair-lady-at-the-london-coliseum-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "knownOutletId": "theupcoming",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://preview.houstonchronicle.com/theater/review-my-fair-lady-far-more-than-fair-at-16465127",
+          "host": "houstonchronicle.com",
+          "knownOutletId": "houston-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://freepressokc.com/bartlett-shers-my-fair-lady-brings-broadway-level-production-to-civic-center/",
+          "host": "freepressokc.com",
+          "knownOutletId": "oklahoma-city-free-press",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.oklahoman.com/story/entertainment/2021/09/29/broadway-touring-shows-return-okc-civic-center-lavish-revival-my-fair-lady/5824650001/",
+          "host": "oklahoman.com",
+          "knownOutletId": "oklahoman",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://llcurtaincall.com/reviews/review-my-fair-lady/",
+          "host": "llcurtaincall.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://eurweb.com/2021/10/18/my-fair-lady-a-fairy-tale-night-at-the-dolby-theater-in-hollywood-thru-oct-31/",
+          "host": "eurweb.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.artsbeatla.com/2021/10/my-fair-lady/",
+          "host": "artsbeatla.com",
+          "knownOutletId": "artsbeatla",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://giaonthemove.com/2021/10/15/gotm-review-my-fair-lady-at-the-dolby-theatre/",
+          "host": "giaonthemove.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://datebook.sfchronicle.com/theater/review-my-fair-lady-is-three-hours-of-musical-theater-bliss",
+          "host": "sfchronicle.com",
+          "knownOutletId": "san-francisco-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.mercurynews.com/2021/11/02/my-fair-lady-loverly-revival-of-classic-musical-opens-in-sf/",
+          "host": "mercurynews.com",
+          "knownOutletId": "san-jose-mercury-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.mercurynews.com/2021/11/08/review-dazzling-my-fair-lady-revival-in-sf-has-the-edge-it-needs/",
+          "host": "mercurynews.com",
+          "knownOutletId": "san-jose-mercury-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://theatrestorm.com/2021/11/05/review-broadway-revival-tour-of-my-fair-lady-at-the-orpheum-1-2/",
+          "host": "theatrestorm.com",
+          "knownOutletId": "theatrestorm",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.sdjewishworld.com/2021/12/02/an-enjoyable-my-fair-lady-at-the-civic-through-dec-5/",
+          "host": "sdjewishworld.com",
+          "knownOutletId": "san-diego-jewish-world",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2021-12-02/review-dazzling-my-fair-lady-tour-offers-fresh-ideas-surprises",
+          "host": "sandiegouniontribune.com",
+          "knownOutletId": "san-diego-union-tribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://curtainupphoenix.com/2021/12/08/my-fair-lady-asu-gammage/",
+          "host": "curtainupphoenix.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://tucson.com/entertainment/arts-and-theatre/updated-my-fair-lady-on-stage-in-tucson-has-a-strong-message-for-the-times/article_9dfa2736-61d3-11ec-ae9a-cf9dab009ce4.html",
+          "host": "tucson.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://socalthrills.com/my-fair-lady-theatre-review/",
+          "host": "socalthrills.com",
+          "knownOutletId": "socal-thrills",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.buffalorising.com/2022/03/my-fair-lady-at-sheas-brings-lush-bartlett-sher-production-to-the-big-stage/",
+          "host": "buffalorising.com",
+          "knownOutletId": "buffalorising",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.courant.com/ctnow/arts-theater/hc-ctnow-review-my-fair-lady-bushnell-20220310-ajpx2kasavfcpmi2bgp6qz24ge-story.html",
+          "host": "courant.com",
+          "knownOutletId": "hartford-courant",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.laduenews.com/arts-and-culture/entertainment/review-second-production-of-my-fair-lady-at-the-fabulous-fox-theatre-in-40-years/article_318a4202-af8a-11ec-a22e-cb727399ea0e.html",
+          "host": "laduenews.com",
+          "knownOutletId": "ladue-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.stltoday.com/entertainment/arts-and-theatre/reviews/review-my-fair-lady-at-fox-theatre-is-a-memorable-old-school-gem/article_753a5d41-6090-520f-b2fc-e20885358000.html",
+          "host": "stltoday.com",
+          "knownOutletId": "st-louis-post-dispatch",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://nbc-2.com/features/theatre-reviews/2022/04/07/2s-review-my-fair-lady/",
+          "host": "nbc-2.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.naplesnews.com/story/entertainment/arts/2022/04/14/my-fair-lady-artis-naples-review-stays-true-original-michael-yeargen/7302705001/",
+          "host": "naplesnews.com",
+          "knownOutletId": "naples-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.palmbeachdailynews.com/story/news/2022/04/20/review-my-fair-lady-hits-all-right-notes/7381492001/",
+          "host": "palmbeachdailynews.com",
+          "knownOutletId": "palm-beach-daily-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.997wpro.com/2022/05/13/ppac-my-fair-lady-loverly-as-ever/",
+          "host": "997wpro.com",
+          "knownOutletId": "wpro",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://theberkshireedge.com/theater-review-an-understudy-laced-my-fair-lady-at-proctors/",
+          "host": "theberkshireedge.com",
+          "knownOutletId": "berkshire-edge",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-my-fair-lady-chicago-review-20220630-4t4h3lalsndyncojlvvk3p3kby-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newcitystage.com/2022/07/05/me-too-lady-a-review-of-my-fair-lady-at-broadway-in-chicago/",
+          "host": "newcitystage.com",
+          "knownOutletId": "new-city-stage",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.encoremichigan.com/2022/07/review-my-fair-lady-in-detroit-only-fair/",
+          "host": "encoremichigan.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.clickondetroit.com/entertainment/2022/07/14/review-my-fair-lady-a-loverly-golden-age-musical-for-the-modern-age/",
+          "host": "clickondetroit.com",
+          "knownOutletId": "click-on-detroit",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.memphisflyer.com/reimagined-my-fair-lady-brings-feminism-to-the-fore",
+          "host": "memphisflyer.com",
+          "knownOutletId": "memphis-flyer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://littlevillagemag.com/my-fair-lady-a-problematic-classic-with-amazing-production-comes-to-des-moines/",
+          "host": "littlevillagemag.com",
+          "knownOutletId": "littlevillagemag",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
         {
           "url": "https://www.timeout.com/melbourne/theatre/my-fair-lady",
           "host": "timeout.com",
@@ -366737,13 +367453,68 @@
         {
           "host": "theage.com.au",
           "count": 1
-        },
-        {
-          "host": "ft.com",
-          "count": 1
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/my-fair-lady-london-coliseum-review",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "london-theatre--marianka-swain.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://www.londontheatre.co.uk/reviews/my-fair-lady-london-coliseum-review"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
+          "url": "https://ayoungishperspective.co.uk/2026/11/28/review-my-fair-lady",
+          "host": "ayoungishperspective.co.uk",
+          "knownOutletId": "a-youngish-perspective",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "a-youngish-perspective--davidlloydellis.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://ayoungishperspective.co.uk/2026/11/28/review-my-fair-lady/"
+            }
+          ],
+          "exclusion": "humanExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
         {
           "url": "https://list.co.uk/news/my-fair-lady-theatre-review-glorious-production-49430",
           "host": "list.co.uk",
@@ -366845,15 +367616,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 158,
+        "count": 664,
         "byReason": {
-          "non-review-host": 21,
-          "aggregator-internal-nav": 53,
-          "not-http-url": 7,
-          "aggregator-section-root": 4,
-          "roundup-page": 50,
-          "production-database-listing": 21,
-          "non-stage-review": 2
+          "not-http-url": 130,
+          "production-database-listing": 31,
+          "aggregator-section-root": 12,
+          "aggregator-internal-nav": 312,
+          "non-review-host": 71,
+          "non-stage-review": 4,
+          "bare-host": 2,
+          "roundup-page": 102
         }
       },
       "dedupedVariants": [],
@@ -366866,9 +367638,341 @@
           "reason": "same-title-new-york-run"
         }
       ],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-did-london-critics-think-of-bartlett-shers-my-fair-lady",
+          "publishDate": "2022-05-23"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-MY-FAIR-LADY-National-Tour-Resumes-Performances-Read-the-Reviews-20211110",
+          "publishDate": "2021-11-10"
+        }
+      ],
       "automatedExcludedListed": 3,
       "unextractable": [],
       "weIngestBlocked": [
+        {
+          "url": "https://theartsdesk.com/theatre/my-fair-lady-london-coliseum-review-tasteful-revival-powered-stirring-performances",
+          "host": "theartsdesk.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://britishtheatre.com/review-my-fair-lady-london-coliseum/",
+          "host": "britishtheatre.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.culturewhisper.com/r/theatre/my_fair_lady_london_coliseum_review/16738",
+          "host": "culturewhisper.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dailymail.co.uk/tvshowbiz/article-10831289/Diamond-diva-sparkles-Eliza-PATRICK-MARMION-reviews-Fair-Lady.html",
+          "host": "dailymail.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/my-fair-lady-london-coliseum-amara-okereke-bartlett-sher-lincoln-center-b1000979.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2022/may/18/my-fair-lady-review-coliseum-london",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/my-fair-lady-review-colisem-amara-okereke-b2082781.html",
+          "host": "independent.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://inews.co.uk/culture/arts/my-fair-lady-london-coliseum-the-breach-rambert-the-best-of-the-weeks-live-reviews-1639966",
+          "host": "inews.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/my-fair-lady-review-london-coliseum-2022-amara-okereke-and-harry-hadden-paton-vanessa-redgrave-bartlett-sher-stephen-k-amos",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.tatler.com/article/my-fair-lady-london-coliseum-bartlett-sher-review",
+          "host": "tatler.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/fair-lady-coliseum-review-watershed-production-not-benchmark/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theatreweekly.com/review-my-fair-lady-at-the-london-coliseum/",
+          "host": "theatreweekly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/my-fair-lady-review",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/my-fair-lady-review-a-bit-more-power-and-it-would-be-really-lovely-gr3sdmnnv",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theupcoming.co.uk/2022/05/20/my-fair-lady-at-the-london-coliseum-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://preview.houstonchronicle.com/theater/review-my-fair-lady-far-more-than-fair-at-16465127",
+          "host": "houstonchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://freepressokc.com/bartlett-shers-my-fair-lady-brings-broadway-level-production-to-civic-center/",
+          "host": "freepressokc.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.oklahoman.com/story/entertainment/2021/09/29/broadway-touring-shows-return-okc-civic-center-lavish-revival-my-fair-lady/5824650001/",
+          "host": "oklahoman.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://llcurtaincall.com/reviews/review-my-fair-lady/",
+          "host": "llcurtaincall.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://eurweb.com/2021/10/18/my-fair-lady-a-fairy-tale-night-at-the-dolby-theater-in-hollywood-thru-oct-31/",
+          "host": "eurweb.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.artsbeatla.com/2021/10/my-fair-lady/",
+          "host": "artsbeatla.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://giaonthemove.com/2021/10/15/gotm-review-my-fair-lady-at-the-dolby-theatre/",
+          "host": "giaonthemove.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://datebook.sfchronicle.com/theater/review-my-fair-lady-is-three-hours-of-musical-theater-bliss",
+          "host": "sfchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.mercurynews.com/2021/11/02/my-fair-lady-loverly-revival-of-classic-musical-opens-in-sf/",
+          "host": "mercurynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.mercurynews.com/2021/11/08/review-dazzling-my-fair-lady-revival-in-sf-has-the-edge-it-needs/",
+          "host": "mercurynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theatrestorm.com/2021/11/05/review-broadway-revival-tour-of-my-fair-lady-at-the-orpheum-1-2/",
+          "host": "theatrestorm.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sdjewishworld.com/2021/12/02/an-enjoyable-my-fair-lady-at-the-civic-through-dec-5/",
+          "host": "sdjewishworld.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.sandiegouniontribune.com/entertainment/theater/story/2021-12-02/review-dazzling-my-fair-lady-tour-offers-fresh-ideas-surprises",
+          "host": "sandiegouniontribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://curtainupphoenix.com/2021/12/08/my-fair-lady-asu-gammage/",
+          "host": "curtainupphoenix.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://tucson.com/entertainment/arts-and-theatre/updated-my-fair-lady-on-stage-in-tucson-has-a-strong-message-for-the-times/article_9dfa2736-61d3-11ec-ae9a-cf9dab009ce4.html",
+          "host": "tucson.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://socalthrills.com/my-fair-lady-theatre-review/",
+          "host": "socalthrills.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.buffalorising.com/2022/03/my-fair-lady-at-sheas-brings-lush-bartlett-sher-production-to-the-big-stage/",
+          "host": "buffalorising.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.courant.com/ctnow/arts-theater/hc-ctnow-review-my-fair-lady-bushnell-20220310-ajpx2kasavfcpmi2bgp6qz24ge-story.html",
+          "host": "courant.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.laduenews.com/arts-and-culture/entertainment/review-second-production-of-my-fair-lady-at-the-fabulous-fox-theatre-in-40-years/article_318a4202-af8a-11ec-a22e-cb727399ea0e.html",
+          "host": "laduenews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.stltoday.com/entertainment/arts-and-theatre/reviews/review-my-fair-lady-at-fox-theatre-is-a-memorable-old-school-gem/article_753a5d41-6090-520f-b2fc-e20885358000.html",
+          "host": "stltoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nbc-2.com/features/theatre-reviews/2022/04/07/2s-review-my-fair-lady/",
+          "host": "nbc-2.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.naplesnews.com/story/entertainment/arts/2022/04/14/my-fair-lady-artis-naples-review-stays-true-original-michael-yeargen/7302705001/",
+          "host": "naplesnews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.palmbeachdailynews.com/story/news/2022/04/20/review-my-fair-lady-hits-all-right-notes/7381492001/",
+          "host": "palmbeachdailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.997wpro.com/2022/05/13/ppac-my-fair-lady-loverly-as-ever/",
+          "host": "997wpro.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://theberkshireedge.com/theater-review-an-understudy-laced-my-fair-lady-at-proctors/",
+          "host": "theberkshireedge.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.chicagotribune.com/entertainment/theater/reviews/ct-ent-my-fair-lady-chicago-review-20220630-4t4h3lalsndyncojlvvk3p3kby-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newcitystage.com/2022/07/05/me-too-lady-a-review-of-my-fair-lady-at-broadway-in-chicago/",
+          "host": "newcitystage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.encoremichigan.com/2022/07/review-my-fair-lady-in-detroit-only-fair/",
+          "host": "encoremichigan.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.clickondetroit.com/entertainment/2022/07/14/review-my-fair-lady-a-loverly-golden-age-musical-for-the-modern-age/",
+          "host": "clickondetroit.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.memphisflyer.com/reimagined-my-fair-lady-brings-feminism-to-the-fore",
+          "host": "memphisflyer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://littlevillagemag.com/my-fair-lady-a-problematic-classic-with-amazing-production-comes-to-des-moines/",
+          "host": "littlevillagemag.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
         {
           "url": "https://therogersrevue.com/my-fair-lady",
           "host": "therogersrevue.com",
@@ -366906,10 +368010,11 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theblurb.com.au): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (355 chars); no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theblurb.com.au): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: no usable HTML (355 chars); archive.org index unavailable (fetch failed), capture unknown"
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -367043,12 +368148,6 @@
             "firstSeenAt": "2026-11-28T17:51:53.390Z"
           },
           {
-            "url": "https://ayoungishperspective.co.uk/2026/11/28/review-my-fair-lady",
-            "outletId": "ayoungishperspective.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-11-30T00:32:59.475Z"
-          },
-          {
             "url": "https://www.timeout.com/melbourne/theatre/my-fair-lady",
             "outletId": "timeout-sydney",
             "state": "GAP",
@@ -367092,11 +368191,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
-        "liveCount": 9,
-        "candidateCount": 15
+        "excluded": [
+          {
+            "url": "https://ayoungishperspective.co.uk/2026/11/28/review-my-fair-lady",
+            "host": "ayoungishperspective.co.uk",
+            "reason": "collected-and-excluded"
+          }
+        ],
+        "liveCount": 8,
+        "candidateCount": 14
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "my-fathers-fable-off-west-end-2024",
@@ -378822,6 +379927,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -378832,7 +379938,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "nye-west-end-2024",
@@ -407635,8 +408741,7 @@
       "status": "open",
       "category": "regional",
       "aggregatorArticles": [
-        "https://playbill.com/article/reviews-what-do-critics-think-of-peter-pan-goes-wrong",
-        "https://www.broadwayworld.com/article/Review-Roundup-PETER-PAN-GOES-WRONG-Opens-On-Broadway-20230421"
+        "https://playbill.com/article/reviews-what-do-critics-think-of-peter-pan-goes-wrong"
       ],
       "aggregatorListedUrls": [
         "https://www.amny.com/entertainment/broadway/peter-pan-goes-wrong-gets-major-laughs/",
@@ -407935,15 +409040,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 420,
+        "count": 128,
         "byReason": {
-          "non-review-host": 45,
-          "aggregator-internal-nav": 275,
-          "not-http-url": 53,
-          "aggregator-section-root": 8,
-          "bare-host": 1,
+          "not-http-url": 6,
           "production-database-listing": 34,
-          "non-stage-review": 4
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 61,
+          "non-review-host": 20,
+          "non-stage-review": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -407951,15 +409056,6 @@
         {
           "url": "https://playbill.com/article/reviews-what-do-critics-think-of-peter-pan-goes-wrong",
           "publishDate": "2023-04-19"
-        }
-      ],
-      "otherShowArticles": [
-        {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-PETER-PAN-GOES-WRONG-Opens-On-Broadway-20230421",
-          "ownerShowId": "peter-pan-goes-wrong-2023",
-          "owned": 0,
-          "total": 11,
-          "reason": "same-title-new-york-run"
         }
       ],
       "automatedExcludedListed": 1,
@@ -408087,6 +409183,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -408211,7 +409308,7 @@
         "liveCount": 4,
         "candidateCount": 8
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "peter-pan-goes-wrong-west-end-2023",
@@ -413162,7 +414259,7 @@
         "https://berkshireonstage.blog/2026/10/21/the-dorset-players-bring-white-house-chaos-to-the-stage-with-potus/",
         "https://www.dailygazette.com/life_and_arts/potus-theatre-satire-dorset-playhouse-renee-wymer-interview/article_abbc9aab-0c1d-48df-b49d-2aaf4a1bea29.html"
       ],
-      "dirFiles": 4,
+      "dirFiles": 5,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [
@@ -413431,18 +414528,6 @@
           ]
         },
         {
-          "url": "https://ctxlivetheatre.com/reviews/20241021-review-potus-by-jarrott-productions/",
-          "host": "ctxlivetheatre.com",
-          "knownOutletId": "ctxlivetheatre",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
           "url": "https://nextbestpicture.com/playing-potus/",
           "host": "nextbestpicture.com",
           "knownOutletId": null,
@@ -413457,6 +414542,35 @@
       ],
       "dirOnly": [],
       "flaggedMisses": [
+        {
+          "url": "https://ctxlivetheatre.com/reviews/20241021-review-potus-by-jarrott-productions/",
+          "host": "ctxlivetheatre.com",
+          "knownOutletId": "ctxlivetheatre",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "ctxlivetheatre--selina-fillinger.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://ctxlivetheatre.com/reviews/20241021-review-potus-by-jarrott-productions/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://www.laduenews.com/political-farce-potus-delivers-laughs-in-st-louis",
           "host": "laduenews.com",
@@ -413554,14 +414668,14 @@
       "candidatesRejected": {
         "count": 144,
         "byReason": {
-          "non-review-host": 20,
-          "aggregator-internal-nav": 49,
           "not-http-url": 7,
-          "aggregator-section-root": 4,
-          "roundup-page": 50,
-          "bare-host": 1,
           "production-database-listing": 11,
-          "non-stage-review": 2
+          "aggregator-section-root": 4,
+          "aggregator-internal-nav": 49,
+          "non-review-host": 20,
+          "non-stage-review": 2,
+          "bare-host": 1,
+          "roundup-page": 50
         }
       },
       "dedupedVariants": [],
@@ -413573,7 +414687,7 @@
           "total": 14
         }
       ],
-      "automatedExcludedListed": 3,
+      "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -413621,107 +414735,82 @@
       ],
       "ingestResults": [
         {
-          "url": "https://larchmontbuzz.com/theater/theatre-review-potus",
-          "host": "larchmontbuzz.com",
-          "outletId": "larchmont-buzz",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "potus-off-broadway-2026: https://larchmontbuzz.com/theater/theatre-review-potus dated 2024-02-01, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://larchmontbuzz.com/theater/theatre-review-potus/",
-          "host": "larchmontbuzz.com",
-          "outletId": "larchmont-buzz",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "potus-off-broadway-2026: https://larchmontbuzz.com/theater/theatre-review-potus/ dated 2024-02-01, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://variety.com/legit/reviews/potus-review-play-broadway-1235253436",
-          "host": "variety.com",
-          "outletId": "variety",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n⚠️  Scrapingdog failed (dynamic=false, domain=variety.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
-        },
-        {
-          "url": "https://www.fxbgadvance.com/p/theater-review-potus",
-          "host": "fxbgadvance.com",
-          "outletId": "fxbgadvance",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "potus-off-broadway-2026: https://www.fxbgadvance.com/p/theater-review-potus dated 2024-07-20, over a year before this run; refused as the earlier production's review. Expected, no action needed."
-        },
-        {
-          "url": "https://ctxlivetheatre.com/reviews/20241021-review-potus-by-jarrott-productions/",
-          "host": "ctxlivetheatre.com",
-          "outletId": "ctxlivetheatre",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
-      "ingestSkippedByCap": [
-        {
           "url": "https://www.thecrimson.com/article/potus-speakeasy-play-review-theater",
           "host": "thecrimson.com",
-          "outletId": "thecrimson"
+          "outletId": "thecrimson",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=thecrimson.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=thecrimson.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: live"
         },
         {
           "url": "https://www.houstonpress.com/arts/review-potus-at-stages-16438709",
           "host": "houstonpress.com",
-          "outletId": "houston-press"
+          "outletId": "houston-press",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "potus-off-broadway-2026: https://www.houstonpress.com/arts/review-potus-at-stages-16438709 dated 2023-09-08, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.houstonpress.com/arts/review-potus-at-stages-16438709/",
           "host": "houstonpress.com",
-          "outletId": "houston-press"
+          "outletId": "houston-press",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "potus-off-broadway-2026: https://www.houstonpress.com/arts/review-potus-at-stages-16438709/ dated 2023-09-08, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.hollywoodreporter.com/movies/playing-potus-review-1236617603",
           "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter"
+          "outletId": "hollywood-reporter",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.hollywoodreporter.com/movies/movie-reviews/playing-potus-review-1236617603/",
           "host": "hollywoodreporter.com",
-          "outletId": "hollywood-reporter"
-        },
+          "outletId": "hollywood-reporter",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  ⛔ Refusing off-topic newspaper section: https://www.hollywoodreporter.com/movies/movie-reviews/playing-potus-review-1236617603/ (off-topic-section)\n\n❌ Write-guard refused the write — nothing changed on disk (off-topic-section-url: off-topic-section)"
+        }
+      ],
+      "ingestSkippedByCap": [
         {
           "url": "https://www.showsiveseen.com/potus-play-review-act-theatre",
           "host": "showsiveseen.com",
@@ -413761,8 +414850,29 @@
           "url": "https://www.theatrely.com/post/a-stellar-potus-at-geffen-review",
           "host": "theatrely.com",
           "outletId": "theatrely"
+        },
+        {
+          "url": "https://larchmontbuzz.com/theater/theatre-review-potus",
+          "host": "larchmontbuzz.com",
+          "outletId": "larchmont-buzz"
+        },
+        {
+          "url": "https://variety.com/legit/reviews/potus-review-play-broadway-1235253436",
+          "host": "variety.com",
+          "outletId": "variety"
+        },
+        {
+          "url": "https://larchmontbuzz.com/theater/theatre-review-potus/",
+          "host": "larchmontbuzz.com",
+          "outletId": "larchmont-buzz"
+        },
+        {
+          "url": "https://www.fxbgadvance.com/p/theater-review-potus",
+          "host": "fxbgadvance.com",
+          "outletId": "fxbgadvance"
         }
       ],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -413921,18 +415031,18 @@
             "url": "https://www.fxbgadvance.com/p/theater-review-potus"
           },
           {
-            "outletId": "ctxlivetheatre",
-            "outlet": "ctxlivetheatre",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://ctxlivetheatre.com/reviews/20241021-review-potus-by-jarrott-productions/"
-          },
-          {
             "outletId": "nextbestpicture.com",
             "outlet": "nextbestpicture.com",
             "critic": "Unknown",
             "stars": null,
             "url": "https://nextbestpicture.com/playing-potus/"
+          },
+          {
+            "outletId": "ctxlivetheatre",
+            "outlet": "ctxlivetheatre",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://ctxlivetheatre.com/reviews/20241021-review-potus-by-jarrott-productions/"
           },
           {
             "outletId": "ladue-news",
@@ -414113,18 +415223,18 @@
             "firstSeenAt": "2026-11-15T19:34:51.645Z"
           },
           {
-            "url": "https://ctxlivetheatre.com/reviews/20241021-review-potus-by-jarrott-productions/",
-            "outletId": "ctxlivetheatre",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-11-13T16:57:10.355Z"
-          },
-          {
             "url": "https://nextbestpicture.com/playing-potus/",
             "outletId": "nextbestpicture.com",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-11-13T10:19:32.113Z"
+          },
+          {
+            "url": "https://ctxlivetheatre.com/reviews/20241021-review-potus-by-jarrott-productions/",
+            "outletId": "ctxlivetheatre",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-11-13T16:57:10.355Z"
           },
           {
             "url": "https://www.laduenews.com/political-farce-potus-delivers-laughs-in-st-louis",
@@ -414153,7 +415263,7 @@
         "liveCount": 0,
         "candidateCount": 22
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "prayer-circle-regional-2026",
@@ -441505,6 +442615,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -441515,7 +442626,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T00:05:12.249Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "savage-and-simon-says-a-double-bill-off-west-end-2026",
@@ -443372,14 +444483,13 @@
       "previewsStartDate": "2026-12-23",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
         "https://www.beyondthecurtain.co.uk/2026/12/scrooge-cirque-extravaganza-review.html",
         "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
         "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review"
       ],
       "dirFiles": 4,
       "dirClean": 1,
-      "inReviewsJson": 2,
+      "inReviewsJson": 1,
       "missing": [
         {
           "url": "https://www.timeout.com/london/theatre/scrooge-cirque-extravaganza",
@@ -443396,36 +444506,6 @@
       ],
       "dirOnly": [],
       "flaggedMisses": [
-        {
-          "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
-          "host": "allthatdazzles.co.uk",
-          "knownOutletId": "all-that-dazzles-uk",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "all-that-dazzles-uk--william-keeling.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "liveInReviews": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://theatreandtonic.co.uk/blog/scrooge-cirque-extravaganza-review",
           "host": "theatreandtonic.co.uk",
@@ -443574,17 +444654,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.allthatdazzles.co.uk/post/review-scrooge-cirque-extravaganza-blackpool-opera-house",
-            "host": "allthatdazzles.co.uk",
-            "reason": "live-in-reviews"
-          }
-        ],
+        "excluded": [],
         "liveCount": 1,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-26T20:49:06.075Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -560144,7 +561218,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -560202,7 +561277,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-26T20:49:06.075Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -560418,7 +561493,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-26T20:49:06.075Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -604769,7 +605844,7 @@
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-26T20:49:06.075Z"
+      "computedAt": "2026-12-27T00:12:01.989Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -651577,24 +652652,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-26T23:22:10.013Z",
+    "at": "2026-12-27T00:12:01.989Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "christmas-carol-goes-wrong-west-end-2026",
-      "finding-nemo-regional-2026",
-      "kevin-off-broadway-2026",
-      "a-christmas-carol-off-broadway-2026"
+      "nutty-nattys-magic-puppet-show-off-broadway-2026",
+      "moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "these-are-our-neighbours-citizens-regional-2026",
-      "big-apple-circus-off-broadway-2026"
+      "peter-pan-goes-wrong-regional-2026"
     ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "love-me-off-broadway-2026",
-      "computedAt": "2026-12-12T22:45:22.363Z",
-      "ageHours": 336.4
+      "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
+      "computedAt": "2026-12-20T00:05:12.249Z",
+      "ageHours": 168
     },
     "oldestDueRowAfterRun": null
   }

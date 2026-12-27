@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync, readdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -661,16 +661,33 @@ test('iOS can see actual contact sheet reads and reviewer launches in the shadow
   assert.equal(adapter.toClaudeToolEvents('spawn_agent', { message: 'review' })[0].tool_input.subagent_type, 'general-purpose');
 });
 
+// BRO-10027. The adapter decides "runner profile" from its own location (isRunnerProfile), and the
+// Codex runner's land checks run this file from .claude/worktrees/codex-runner. Spawned straight
+// from ROOT, this test took the runner branch there (no debug line) and failed, which turned back
+// six unrelated cards in one day. So it reaches the adapter through a path of each shape, and
+// asserts what each shape must do. tests/unit/codex-recurring-rejections.test.mjs pins the class.
 test('a Codex prompt does not go to the Claude owner-message spool or debug log', (t) => {
-  const spool = mkdtempSync(join(tmpdir(), 'codex-prompt-'));
-  t.after(() => rmSync(spool, { recursive: true, force: true }));
-  const log = join(spool, 'debug');
-  const res = spawnSync(process.execPath, [join(ROOT, 'scripts/codex/hook-adapter.js'), '--event', 'UserPromptSubmit'], {
-    input: JSON.stringify({ session_id: 'example', prompt: 'Please review the season page.', cwd: ROOT }),
-    env: { ...ISOLATED_ENV, OWNER_VOICE_SPOOL_DIR: spool, OWNER_VOICE_DISABLED: '', OWNER_VOICE_NO_SINK: '1', CODEX_HOOK_ADAPTER_LOG: log },
-    encoding: 'utf8', timeout: 30000,
-  });
-  assert.equal(res.status, 0, res.stderr);
-  assert.deepEqual(readdirSync(spool), ['debug']);
-  assert.deepEqual(JSON.parse(readFileSync(log, 'utf8')), { hook_event_name: 'UserPromptSubmit' });
+  const shapes = mkdtempSync(join(tmpdir(), 'codex-prompt-shapes-'));
+  t.after(() => rmSync(shapes, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  mkdirSync(join(shapes, '.claude', 'worktrees'), { recursive: true });
+  const roots = { session: join(shapes, 'session'), runner: join(shapes, '.claude', 'worktrees', 'codex-runner') };
+  for (const root of Object.values(roots)) symlinkSync(ROOT, root, 'dir');
+  const prompt = (root) => {
+    const spool = mkdtempSync(join(tmpdir(), 'codex-prompt-'));
+    t.after(() => rmSync(spool, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+    const log = join(spool, 'debug');
+    // --preserve-symlinks(-main): the adapter must see the path it was started from, as Codex starts it.
+    const res = spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', join(root, 'scripts/codex/hook-adapter.js'), '--event', 'UserPromptSubmit'], {
+      input: JSON.stringify({ session_id: 'example', prompt: 'Please review the season page.', cwd: ROOT }),
+      env: { ...ISOLATED_ENV, OWNER_VOICE_SPOOL_DIR: spool, OWNER_VOICE_DISABLED: '', OWNER_VOICE_NO_SINK: '1', CODEX_HOOK_ADAPTER_LOG: log },
+      encoding: 'utf8', timeout: 30000,
+    });
+    assert.equal(res.status, 0, res.stderr);
+    return { spool, log };
+  };
+  const session = prompt(roots.session);
+  assert.deepEqual(readdirSync(session.spool), ['debug']);
+  assert.deepEqual(JSON.parse(readFileSync(session.log, 'utf8')), { hook_event_name: 'UserPromptSubmit' });
+  // A runner attempt: nothing runs for a prompt, so nothing is written at all.
+  assert.deepEqual(readdirSync(prompt(roots.runner).spool), []);
 });

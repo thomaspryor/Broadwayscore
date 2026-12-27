@@ -1,13 +1,39 @@
 {
-  "generatedAt": "2026-12-26T23:23:46.163Z",
+  "generatedAt": "2026-12-27T00:13:33.591Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 353,
-  "clean": 353,
-  "defective": 0,
-  "byType": {},
-  "shows": [],
+  "checked": 351,
+  "clean": 350,
+  "defective": 1,
+  "byType": {
+    "missing-from-prod": 1,
+    "score-drift": 1
+  },
+  "shows": [
+    {
+      "showId": "a-christmas-carol-off-broadway-2026",
+      "title": "A Christmas Carol",
+      "openingDate": "2026-12-03",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: latimes"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 82.8 vs local 79.88 (Δ2.92)"
+        }
+      ],
+      "missingFromProd": [
+        "latimes"
+      ],
+      "localCount": 7,
+      "deployedCount": 6,
+      "firstDefectAt": "2026-12-27T00:13:30.405Z"
+    }
+  ],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

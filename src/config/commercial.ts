@@ -89,7 +89,7 @@ export const DESIGNATIONS: DesignationConfig[] = [
     // Recouped, but no source reports the return multiple that splits Trickle from Windfall (owner 2026-10-31, BRO-5641).
     name: 'Recouped',
     color: 'text-status-open',
-    description: 'Recouped its investment; how much profit it returned has not been reported',
+    description: 'The show earned back its investment. We haven’t confirmed the total return.',
     sortOrder: 5,
     showInLegend: true,
     icon: '✅',

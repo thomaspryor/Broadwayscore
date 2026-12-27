@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10025-d",
+  "planId": "c8dc0c1d-999d-4f8b-ae48-86e546c7c310",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:46:34.147Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Rewrite garbled or cut-off show descriptions (part 4 of 7)",
+    "steps": [
+      "shows.json: macbeth-2022.synopsis",
+      "shows.json: miss-margaridas-way-1990.synopsis",
+      "shows.json: summerfolk-west-end-2026.synopsis",
+      "shows.json: les-liaisons-dangereuses-2016.synopsis",
+      "shows.json: les-liaisons-dangereuses-2008.synopsis",
+      "shows.json: les-liaisons-dangereuses-1987.synopsis",
+      "shows.json: les-liaisons-dangereuses-west-end-2026.synopsis",
+      "shows.json: the-present-2017.synopsis",
+      "shows.json: vivat-vivat-regina-1972.synopsis",
+      "shows.json: legend-1976.synopsis",
+      "shows.json: little-bear-ridge-road-regional-2027.synopsis",
+      "shows.json: the-comeuppance-off-broadway-2026.synopsis",
+      "shows.json: a-moon-for-the-misbegotten-2007.synopsis",
+      "shows.json: a-moon-for-the-misbegotten-2000.synopsis",
+      "shows.json: nick-and-nora-1991.synopsis",
+      "shows.json: scapino-1974.synopsis",
+      "shows.json: my-neighbour-totoro-west-end-2025.synopsis",
+      "shows.json: looped-2010.synopsis",
+      "shows.json: holler-if-ya-hear-me-2014.synopsis",
+      "shows.json: the-miser-1990.synopsis",
+      "shows.json: deathtrap-1978.synopsis",
+      "shows.json: the-school-for-scandal-1995.synopsis",
+      "shows.json: jakes-women-1992.synopsis",
+      "shows.json: the-piano-lesson-1990.synopsis",
+      "shows.json: the-herbal-bed-1998.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "macbeth-2022",
+        "field": "synopsis",
+        "oldValue": "The Tragedy of Macbeth, often shortened to Macbeth (), is a tragedy by William Shakespeare, estimated to have been first performed in 1606. It dramatises the physically violent and damaging psychological effects of political ambitions and power.",
+        "newValue": "The Tragedy of Macbeth, often shortened to Macbeth, is a tragedy by William Shakespeare, estimated to have been first performed in 1606. It dramatises the physically violent and damaging psychological effects of political ambitions and power.",
+        "description": "shows.json: macbeth-2022.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "miss-margaridas-way-1990",
+        "field": "synopsis",
+        "oldValue": "Miss Margarida's Way () is a satirical play written by Brazilian playwright Roberto Athayde. The play is set in what looks like a school classroom. The play's cast typically consists of only two people: Miss Margarida, a school teacher, and a male student. This \"student\" often sits among the audience members, whom the \"teacher\" addresses and treats as if they were real school children.",
+        "newValue": "Miss Margarida's Way is a satirical play written by Brazilian playwright Roberto Athayde. The play is set in what looks like a school classroom. The play's cast typically consists of only two people: Miss Margarida, a school teacher, and a male student. This \"student\" often sits among the audience members, whom the \"teacher\" addresses and treats as if they were real school children.",
+        "description": "shows.json: miss-margaridas-way-1990.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "summerfolk-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "Summerfolk () is a play by Maxim Gorky written in 1904 and first published in 1905 by Znaniye (1904 Znaniye Anthology, book Three), in Saint Petersburg. Full of characters who \"... might have stepped out of a Chekhovian world\", it takes place in 1904—the same year that Anton Chekhov died. The play dramatises the Russian bourgeois social class and the changes occurring around them.",
+        "newValue": "Summerfolk is a play by Maxim Gorky written in 1904 and first published in 1905 by Znaniye (1904 Znaniye Anthology, book Three), in Saint Petersburg. Full of characters who \"... might have stepped out of a Chekhovian world\", it takes place in 1904—the same year that Anton Chekhov died. The play dramatises the Russian bourgeois social class and the changes occurring around them.",
+        "description": "shows.json: summerfolk-west-end-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-liaisons-dangereuses-2016",
+        "field": "synopsis",
+        "oldValue": "Les Liaisons Dangereuses () is an 1985 play by Christopher Hampton adapted from the 1782 novel by Pierre Choderlos de Laclos. The plot focuses on the Marquise de Merteuil and the Vicomte de Valmont, rivals who use sex as a weapon of humiliation and degradation, all the while enjoying their cruel games.",
+        "newValue": "Les Liaisons Dangereuses is a 1985 play by Christopher Hampton adapted from the 1782 novel by Pierre Choderlos de Laclos. The plot focuses on the Marquise de Merteuil and the Vicomte de Valmont, rivals who use sex as a weapon of humiliation and degradation, all the while enjoying their cruel games.",
+        "description": "shows.json: les-liaisons-dangereuses-2016.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-liaisons-dangereuses-2008",
+        "field": "synopsis",
+        "oldValue": "Les Liaisons Dangereuses () is an 1985 play by Christopher Hampton adapted from the 1782 novel by Pierre Choderlos de Laclos. The plot focuses on the Marquise de Merteuil and the Vicomte de Valmont, rivals who use sex as a weapon of humiliation and degradation, all the while enjoying their cruel games.",
+        "newValue": "Les Liaisons Dangereuses is a 1985 play by Christopher Hampton adapted from the 1782 novel by Pierre Choderlos de Laclos. The plot focuses on the Marquise de Merteuil and the Vicomte de Valmont, rivals who use sex as a weapon of humiliation and degradation, all the while enjoying their cruel games.",
+        "description": "shows.json: les-liaisons-dangereuses-2008.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-liaisons-dangereuses-1987",
+        "field": "synopsis",
+        "oldValue": "Les Liaisons Dangereuses () is an 1985 play by Christopher Hampton adapted from the 1782 novel by Pierre Choderlos de Laclos. The plot focuses on the Marquise de Merteuil and the Vicomte de Valmont, rivals who use sex as a weapon of humiliation and degradation, all the while enjoying their cruel games.",
+        "newValue": "Les Liaisons Dangereuses is a 1985 play by Christopher Hampton adapted from the 1782 novel by Pierre Choderlos de Laclos. The plot focuses on the Marquise de Merteuil and the Vicomte de Valmont, rivals who use sex as a weapon of humiliation and degradation, all the while enjoying their cruel games.",
+        "description": "shows.json: les-liaisons-dangereuses-1987.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "les-liaisons-dangereuses-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "Les Liaisons Dangereuses () is an 1985 play by Christopher Hampton adapted from the 1782 novel by Pierre Choderlos de Laclos. The plot focuses on the Marquise de Merteuil and the Vicomte de Valmont, rivals who use sex as a weapon of humiliation and degradation, all the while enjoying their cruel games.",
+        "newValue": "Les Liaisons Dangereuses is a 1985 play by Christopher Hampton adapted from the 1782 novel by Pierre Choderlos de Laclos. The plot focuses on the Marquise de Merteuil and the Vicomte de Valmont, rivals who use sex as a weapon of humiliation and degradation, all the while enjoying their cruel games.",
+        "description": "shows.json: les-liaisons-dangereuses-west-end-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-present-2017",
+        "field": "synopsis",
+        "oldValue": "Platonov (, also known as Fatherlessness and A Play Without a Title) written specifically for Maria Yermolova, rising star of Maly Theatre. Yermolova rejected the play and it was not published until 1923. The lead character is Mikhail Platonov, a disillusioned provincial schoolmaster. The play is set in a dilapidated country house in the Russian provinces.",
+        "newValue": "The Present is Andrew Upton's adaptation of Chekhov's early play Platonov, which was not published until 1923. The lead character is Mikhail Platonov, a disillusioned provincial schoolmaster. The play is set in a dilapidated country house in the Russian provinces.",
+        "description": "shows.json: the-present-2017.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "vivat-vivat-regina-1972",
+        "field": "synopsis",
+        "oldValue": "Vivat Regina! ( ) is a play written by Robert Bolt. It debuted at Chichester in 1970 and later at the Piccadilly Theatre London. Principal actors were Sarah Miles and Eileen Atkins. The play was directed by Peter Dews and designed by Carl Toms. Richard Pearson also played a role. Later, the play had a successful run on Broadway in 1972.",
+        "newValue": "Robert Bolt's historical drama sets two queens against each other: Elizabeth I of England and Mary, Queen of Scots. The play debuted at Chichester in 1970, moved to the Piccadilly Theatre in London, and opened on Broadway in 1972 with Eileen Atkins as Elizabeth and Claire Bloom as Mary.",
+        "description": "shows.json: vivat-vivat-regina-1972.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "legend-1976",
+        "field": "synopsis",
+        "oldValue": "Legend is a play by Samuel A. After 18 previews it opened on May 13, 1976, at the Ethel Barrymore Theatre, where it ran for only five performances. The comedy is set in the Old West and tells the story of a mysterious, romantic girl who appears in a remote mining town in search of its legendary heroes.",
+        "newValue": "Legend is a play by Samuel A. Taylor. After 18 previews it opened on May 13, 1976, at the Ethel Barrymore Theatre, where it ran for only five performances. The comedy is set in the Old West and tells the story of a mysterious, romantic girl who appears in a remote mining town in search of its legendary heroes.",
+        "description": "shows.json: legend-1976.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-bear-ridge-road-regional-2027",
+        "field": "synopsis",
+        "oldValue": "Little Bear Ridge Road is a play written by Samuel D. The play, set in the outskirts of Troy, Idaho, tells the story of an estranged nephew and his aunt who reunite at the beginning of the COVID-19 pandemic to settle the estate of their deceased father and brother, respectively. Though emotionally distant, they find themselves drawn to care for each other.",
+        "newValue": "Little Bear Ridge Road is a play written by Samuel D. Hunter. The play, set in the outskirts of Troy, Idaho, tells the story of an estranged nephew and his aunt who reunite at the beginning of the COVID-19 pandemic to settle the estate of their deceased father and brother, respectively. Though emotionally distant, they find themselves drawn to care for each other.",
+        "description": "shows.json: little-bear-ridge-road-regional-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-comeuppance-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "The Comeuppance is a dramatic stage play written by American playwright Branden Jacobs-Jenkins. The play tells the story of five friends reuniting for their high school reunion in a suburb outside Washington D. , set in the present day. The friends deal with the passage of time, aging, and the discussion of death being sooner than later as they approach middle age.",
+        "newValue": "The Comeuppance is a dramatic stage play written by American playwright Branden Jacobs-Jenkins. The play tells the story of five friends reuniting for their high school reunion in a suburb outside Washington, D.C., set in the present day. The friends deal with the passage of time, aging, and the discussion of death being sooner than later as they approach middle age.",
+        "description": "shows.json: the-comeuppance-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-moon-for-the-misbegotten-2007",
+        "field": "synopsis",
+        "oldValue": "Set in a dilapidated Connecticut house in early September 1923, the play focuses on three characters: Josie, a domineering Irish woman with a quick tongue and a ruined reputation, her conniving father, tenant farmer and bullying widower Phil Hogan, and James Tyrone, Jr. , Hogan's landlord and drinking companion, a cynical alcoholic haunted by the death of his mother.",
+        "newValue": "Set in a dilapidated Connecticut house in early September 1923, the play focuses on three characters: Josie, a domineering Irish woman with a quick tongue and a ruined reputation, her conniving father, tenant farmer and bullying widower Phil Hogan, and James Tyrone, Jr., Hogan's landlord and drinking companion, a cynical alcoholic haunted by the death of his mother.",
+        "description": "shows.json: a-moon-for-the-misbegotten-2007.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-moon-for-the-misbegotten-2000",
+        "field": "synopsis",
+        "oldValue": "Set in a dilapidated Connecticut house in early September 1923, the play focuses on three characters: Josie, a domineering Irish woman with a quick tongue and a ruined reputation, her conniving father, tenant farmer and bullying widower Phil Hogan, and James Tyrone, Jr. , Hogan's landlord and drinking companion, a cynical alcoholic haunted by the death of his mother.",
+        "newValue": "Set in a dilapidated Connecticut house in early September 1923, the play focuses on three characters: Josie, a domineering Irish woman with a quick tongue and a ruined reputation, her conniving father, tenant farmer and bullying widower Phil Hogan, and James Tyrone, Jr., Hogan's landlord and drinking companion, a cynical alcoholic haunted by the death of his mother.",
+        "description": "shows.json: a-moon-for-the-misbegotten-2000.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "nick-and-nora-1991",
+        "field": "synopsis",
+        "oldValue": "Nick & Nora is a musical with a book by Arthur Laurents, lyrics by Richard Maltby, Jr. , and music by Charles Strouse. The plot involves witty and urbane high society couple Nick and Nora Charles, characters created by Dashiell Hammett in his novel The Thin Man, which inspired six films, a radio show, and a television series.",
+        "newValue": "Nick & Nora is a musical with a book by Arthur Laurents, lyrics by Richard Maltby, Jr., and music by Charles Strouse. The plot involves witty and urbane high society couple Nick and Nora Charles, characters created by Dashiell Hammett in his novel The Thin Man, which inspired six films, a radio show, and a television series.",
+        "description": "shows.json: nick-and-nora-1991.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "scapino-1974",
+        "field": "synopsis",
+        "oldValue": "Scapino, also written Scapino! , is a 1974 play adapted by Jim Dale and Frank Dunlop from Les Fourberies de Scapin by Molière, which opened at the Brooklyn Academy of Music in New York. A production by the Young Vic, it starred Jim Dale, Denise Coffey and Ian Trigger and was directed by Frank Dunlop.",
+        "newValue": "Scapino, also written Scapino!, is a 1974 play adapted by Jim Dale and Frank Dunlop from Les Fourberies de Scapin by Molière, which opened at the Brooklyn Academy of Music in New York. A production by the Young Vic, it starred Jim Dale, Denise Coffey and Ian Trigger and was directed by Frank Dunlop.",
+        "description": "shows.json: scapino-1974.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "my-neighbour-totoro-west-end-2025",
+        "field": "synopsis",
+        "oldValue": "In 1950s Japan, two girls, Satsuki and Mei, whose mother has been hospitalised with tuberculosis, relocate to a village in the countryside. Their new house, in which they live with their professor father, Tatsuo, is haunted with soot spirits, , and they encounter Totoro, a \"forest spirit who looks like the result of an experimental breeding programme involving a chinchilla, a barn owl and a bean-bag sofa\".",
+        "newValue": "In 1950s Japan, two girls, Satsuki and Mei, whose mother has been hospitalised with tuberculosis, relocate to a village in the countryside. Their new house, in which they live with their professor father, Tatsuo, is haunted with soot spirits, and they encounter Totoro, a \"forest spirit who looks like the result of an experimental breeding programme involving a chinchilla, a barn owl and a bean-bag sofa\".",
+        "description": "shows.json: my-neighbour-totoro-west-end-2025.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "looped-2010",
+        "field": "synopsis",
+        "oldValue": "Based on a real event, Looped takes place in the summer of 1965, when an inebriated Tallulah Bankhead needed eight hours to redub, or \"loop\", one line of dialogue for her last movie, Die! My Darling! : \"And so Patricia, as I was telling you, that deluded rector has in literal effect closed the church to me.",
+        "newValue": "Based on a real event, Looped takes place in the summer of 1965, when an inebriated Tallulah Bankhead needed eight hours to redub, or \"loop\", one line of dialogue for her last movie, Die! Die! My Darling!",
+        "description": "shows.json: looped-2010.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "holler-if-ya-hear-me-2014",
+        "field": "synopsis",
+        "oldValue": "\"Holler If Ya Hear Me is a jukebox musical written by Todd Kreidler featuring the rap music of Tupac Shakur. According to Playbill, the musical is \"a non-biographical story about friendship, family, revenge, change and hope. Inner city lives struggle for peace against the daily challenges they face in this entertaining and original musical\".",
+        "newValue": "Holler If Ya Hear Me is a jukebox musical written by Todd Kreidler featuring the rap music of Tupac Shakur. According to Playbill, the musical is \"a non-biographical story about friendship, family, revenge, change and hope. Inner city lives struggle for peace against the daily challenges they face in this entertaining and original musical\".",
+        "description": "shows.json: holler-if-ya-hear-me-2014.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-miser-1990",
+        "field": "synopsis",
+        "oldValue": "Act I : La Flèche is waiting for his master in Harpagon's house. Valère explains to the audience how he has assumed the role of a servant to be closer to Élise. They met when he rescued her from drowning and they fell in love. Harpagon enters, angry with La Flèche for hanging around. He suspects him of stealing something from him.",
+        "newValue": "La Flèche is waiting for his master in Harpagon's house. Valère explains to the audience how he has assumed the role of a servant to be closer to Élise. They met when he rescued her from drowning and they fell in love. Harpagon enters, angry with La Flèche for hanging around. He suspects him of stealing something from him.",
+        "description": "shows.json: the-miser-1990.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "deathtrap-1978",
+        "field": "synopsis",
+        "oldValue": "Act I, Scene 1 Sidney Bruhl, a previously successful playwright, has had a series of box office flops and is having trouble writing. Sidney mimics reading a play that he tells his wife, Myra, he has received from a student of his, Clifford Anderson. Sidney asserts that the student's play is a certain hit.",
+        "newValue": "Sidney Bruhl, a previously successful playwright, has had a series of box office flops and is having trouble writing. Sidney mimics reading a play that he tells his wife, Myra, he has received from a student of his, Clifford Anderson. Sidney asserts that the student's play is a certain hit.",
+        "description": "shows.json: deathtrap-1978.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-school-for-scandal-1995",
+        "field": "synopsis",
+        "oldValue": "Scene I: Lady Sneerwell, a wealthy young widow, and her hireling Snake discuss her various scandal-spreading plots. Snake asks why she is so involved in the affairs of Sir Peter Teazle, his ward Maria, and Charles and Joseph Surface, two young men under Sir Peter's informal guardianship, and why she has not yielded to the attentions of Joseph, who is highly respectable.",
+        "newValue": "Lady Sneerwell, a wealthy young widow, and her hireling Snake discuss her various scandal-spreading plots. Snake asks why she is so involved in the affairs of Sir Peter Teazle, his ward Maria, and Charles and Joseph Surface, two young men under Sir Peter's informal guardianship, and why she has not yielded to the attentions of Joseph, who is highly respectable.",
+        "description": "shows.json: the-school-for-scandal-1995.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jakes-women-1992",
+        "field": "synopsis",
+        "oldValue": "Act One: Jake, a successful writer living in New York in 1990, gets into an argument over the phone with sister Karen about meeting up for dinner. After hanging up, an imaginary Maggie 'appears', stating he's always working and he's so busy she doesn't even know why he thought of her. Jake and Maggie reminisce about the first time they met.",
+        "newValue": "Jake, a successful writer living in New York in 1990, gets into an argument over the phone with sister Karen about meeting up for dinner. After hanging up, an imaginary Maggie 'appears', stating he's always working and he's so busy she doesn't even know why he thought of her. Jake and Maggie reminisce about the first time they met.",
+        "description": "shows.json: jakes-women-1992.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-piano-lesson-1990",
+        "field": "synopsis",
+        "oldValue": "Scene 1: Boy Willie and Lymon arrive in Pittsburgh, Pennsylvania, from Mississippi and enter the Charles' household at five in the morning. They have brought a truck of watermelons to sell. Against Doaker's advice, Boy Willie wakes his sister Berniece, and tells her of Sutter's death. Berniece accuses Boy Willie of shoving Sutter down a well, and she asks him to leave.",
+        "newValue": "Boy Willie and Lymon arrive in Pittsburgh, Pennsylvania, from Mississippi and enter the Charles' household at five in the morning. They have brought a truck of watermelons to sell. Against Doaker's advice, Boy Willie wakes his sister Berniece, and tells her of Sutter's death. Berniece accuses Boy Willie of shoving Sutter down a well, and she asks him to leave.",
+        "description": "shows.json: the-piano-lesson-1990.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-herbal-bed-1998",
+        "field": "synopsis",
+        "oldValue": "Scene one: In the herbal garden outside the Halls's residence, raffish medical student Jack Lane and pious haberdasher Rafe Smith discuss the visit of the local bishop. As the bishop and his entourage emerge Susanna gives him a herbal tonic. Smith dislikes having to bow to the bishop, but does so out of politeness.",
+        "newValue": "In the herbal garden outside the Halls's residence, raffish medical student Jack Lane and pious haberdasher Rafe Smith discuss the visit of the local bishop. As the bishop and his entourage emerge Susanna gives him a herbal tonic. Smith dislikes having to bow to the bishop, but does so out of politeness.",
+        "description": "shows.json: the-herbal-bed-1998.synopsis"
+      }
+    ]
+  }
+}

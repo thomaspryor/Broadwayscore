@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10025-e",
+  "planId": "49f43c8b-0832-4af0-821d-0ada387565d9",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:46:34.147Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Rewrite garbled or cut-off show descriptions (part 5 of 7)",
+    "steps": [
+      "shows.json: drunk-romeo-and-juliet-off-broadway-2025.synopsis",
+      "shows.json: paradise-club-presents-salvage-city-supper-club-off-broadway-2026.synopsis",
+      "shows.json: the-little-mermaid-the-musical-off-broadway-2026.synopsis",
+      "shows.json: cats-off-west-end-2026.synopsis",
+      "shows.json: hot-mess-a-new-musical-off-west-end-2026.synopsis",
+      "shows.json: jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026.synopsis",
+      "shows.json: little-dancer-a-new-musical-west-end-2027.synopsis",
+      "shows.json: parsifal-off-broadway-2027.synopsis",
+      "shows.json: goblin-off-west-end-2026.synopsis",
+      "shows.json: plenty-west-end-2026.synopsis",
+      "shows.json: how-to-roll-a-blunt-off-broadway-2027.synopsis",
+      "shows.json: the-apple-boys-off-broadway-2027.synopsis",
+      "shows.json: quarter-rican-off-broadway-2026.synopsis",
+      "shows.json: the-dog-show-come-sit-stay-off-broadway-2026.synopsis",
+      "shows.json: hamlet-west-end-2025.synopsis",
+      "shows.json: fawlty-towers-west-end-2024.synopsis",
+      "shows.json: boop-tour-2026.synopsis",
+      "shows.json: antigone-exits-chichester-regional-2026.synopsis",
+      "shows.json: your-lie-in-april-west-end-2024.synopsis",
+      "shows.json: photograph-51-west-end-2015.synopsis",
+      "shows.json: charlie-and-the-chocolate-factory-west-end-2013.synopsis",
+      "shows.json: evita-west-end-2014.synopsis",
+      "shows.json: wonder-land-west-end-2015.synopsis",
+      "shows.json: kimberly-akimbo-off-broadway-2021.synopsis",
+      "shows.json: crazy-for-you-west-end-2011.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "drunk-romeo-and-juliet-off-broadway-2025",
+        "field": "synopsis",
+        "oldValue": "From the creators of the hit comedy DRUNK SHAKESPEARE comes The Greatest (Drunk) Love Story Ever Told: DRUNK ROMEO &amp; JULIET!",
+        "newValue": "From the creators of the hit comedy DRUNK SHAKESPEARE comes The Greatest (Drunk) Love Story Ever Told: DRUNK ROMEO & JULIET!",
+        "description": "shows.json: drunk-romeo-and-juliet-off-broadway-2025.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "paradise-club-presents-salvage-city-supper-club-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "Born at EDC Las Vegas, Salvage City Supper Club is an elevated dining experience where ritualistic revelry, decadence &amp; performance collide.",
+        "newValue": "Born at EDC Las Vegas, Salvage City Supper Club is an elevated dining experience where ritualistic revelry, decadence & performance collide.",
+        "description": "shows.json: paradise-club-presents-salvage-city-supper-club-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-little-mermaid-the-musical-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "Prince Eric, his nautical expert Pilot, and his advisor, Grimsby, and sailors are aboard a ship at sea, discussing the \"mythical\" merfolk that supposedly live under the sea. Grimsby wants Eric to return to court to fulfill his birthright as king. However, Eric hears a beautiful voice and commands it to be followed .",
+        "newValue": "Prince Eric, his nautical expert Pilot, and his advisor, Grimsby, and sailors are aboard a ship at sea, discussing the \"mythical\" merfolk that supposedly live under the sea. Grimsby wants Eric to return to court to fulfill his birthright as king. However, Eric hears a beautiful voice and commands it to be followed.",
+        "description": "shows.json: the-little-mermaid-the-musical-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "cats-off-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "gather every year to make the \"Jellicle choice\" and decide which cat will ascend to the Heaviside Layer and come back to a new life. After the overture, a tribe of cats known as the Jellicles gather on stage and describe themselves and their purpose (\"Jellicle Songs for Jellicle Cats\"). This is followed by a ballet solo performed by Victoria to signal the beginning of the Jellicle Ball (\"The Invitation to the Jellicle Ball\").",
+        "newValue": "A tribe of cats called the Jellicles gather every year for the Jellicle Ball, where they make the \"Jellicle choice\" and decide which cat will ascend to the Heaviside Layer and come back to a new life. One by one, the cats step forward to introduce themselves in song and dance. The musical is by Andrew Lloyd Webber, based on poems by T. S. Eliot.",
+        "description": "shows.json: cats-off-west-end-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hot-mess-a-new-musical-off-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "After a billion years of bad dates, Earth has finally found the one... Humanity. Sparks fly. Seeds are sown. Ground is broken. But what begins as a passionate love affair between the universe’s most iconic couple quickly descends into a hot mess. An original pop musical about love, hope, and the ultimate break",
+        "newValue": "After a billion years of bad dates, Earth has finally found the one... Humanity. Sparks fly. Seeds are sown. Ground is broken. But what begins as a passionate love affair between the universe’s most iconic couple quickly descends into a hot mess. An original pop musical about love, hope, and the ultimate breakup.",
+        "description": "shows.json: hot-mess-a-new-musical-off-west-end-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "The award-winning Regent's Park Open Air Theatre production of __Jesus Christ Superstar__ is extending to __Theatre Royal Drury Lane__ due to record-breaking demand for the summer season at __The London Palladium__. Starring __Sam Ryder__ as Jesus in his West End debut.",
+        "newValue": "The award-winning Regent's Park Open Air Theatre production of Jesus Christ Superstar is extending to Theatre Royal Drury Lane due to record-breaking demand for the summer season at The London Palladium. Starring Sam Ryder as Jesus in his West End debut.",
+        "description": "shows.json: jesus-christ-superstar-theatre-royal-drury-lane-west-end-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "little-dancer-a-new-musical-west-end-2027",
+        "field": "synopsis",
+        "oldValue": "Little Dancer is the story of a girl with impossible dreams and the man who immortalised her, Edgar Degas. Two people bound together by art, ambition and the ache of wanting to matter. Set against the dazzling, dangerous world of Belle Époque Paris, where beauty and brutality existed side by side, it asks the question we all carry: __Do we shape our destiny, or does it shape us?__",
+        "newValue": "Little Dancer is the story of a girl with impossible dreams and the man who immortalised her, Edgar Degas. Two people bound together by art, ambition and the ache of wanting to matter. Set against the dazzling, dangerous world of Belle Époque Paris, where beauty and brutality existed side by side, it asks the question we all carry: Do we shape our destiny, or does it shape us?",
+        "description": "shows.json: little-dancer-a-new-musical-west-end-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "parsifal-off-broadway-2027",
+        "field": "synopsis",
+        "oldValue": "Parsifal&thinsp; (WWV 111) is a music drama in three acts by the German composer Richard Wagner and his last composition. Wagner conceived the work in April 1857 but did not finish it until 25 years later. In composing it he took advantage of the particular acoustics of his newly built Bayreuth Festspielhaus, and Parsifal was first produced at the second Bayreuth Festival in 1882.",
+        "newValue": "Parsifal (WWV 111) is a music drama in three acts by the German composer Richard Wagner and his last composition. Wagner conceived the work in April 1857 but did not finish it until 25 years later. In composing it he took advantage of the particular acoustics of his newly built Bayreuth Festspielhaus, and Parsifal was first produced at the second Bayreuth Festival in 1882.",
+        "description": "shows.json: parsifal-off-broadway-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "goblin-off-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "Derek Mitchell’s award-winning solo show Goblin runs at Park Theatre from Nov 17 to Dec 5, 2026. Discover this darkly comic...",
+        "newValue": "In 2007, 15-year-old emo kid Eliot confides in his imaginary friend, Goblin. As he grows into an adult, he becomes isolated from his family and is drawn into a secretive, destructive relationship with Max, a much older reality TV star. Derek Mitchell wrote and performs this darkly comic solo show.",
+        "description": "shows.json: goblin-off-west-end-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "plenty-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "Also in the Lyttelton theatre next year, former National Theatre Director Richard Eyre, will direct a new production of David Hare’s landmark, award-winning play, Plenty, which examines post-World War II disillusion through the life of ex-secret agent, Susan Traherne.",
+        "newValue": "David Hare's play examines disillusion in Britain after World War II through the life of Susan Traherne, a former secret agent. Richard Eyre directs this new National Theatre production in the Lyttelton Theatre, with Emilia Clarke in her National Theatre debut.",
+        "description": "shows.json: plenty-west-end-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "how-to-roll-a-blunt-off-broadway-2027",
+        "field": "synopsis",
+        "oldValue": "Maya is a writer. James is a painter. They're best friends — and their college exes are about to get married… to each other. Should Maya and James go to the wedding? Of course they shouldn't. But will they? how to roll a blunt is a warm, irreverent dramedy about love, friendship, and the often ridiculous entanglements of young adulthood. Written by playwright and actor Naomi Lorrain (\"Orange is the New Black,\" \"Elementary\") and directed by Colette Robert , how to roll a blunt is by turns hilario",
+        "newValue": "Maya is a writer. James is a painter. They're best friends — and their college exes are about to get married… to each other. Should Maya and James go to the wedding? Of course they shouldn't. But will they? how to roll a blunt is a warm, irreverent dramedy about love, friendship, and the often ridiculous entanglements of young adulthood. Written by playwright and actor Naomi Lorrain (\"Orange is the New Black,\" \"Elementary\") and directed by Colette Robert.",
+        "description": "shows.json: how-to-roll-a-blunt-off-broadway-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-apple-boys-off-broadway-2027",
+        "field": "synopsis",
+        "oldValue": "In Gilded Age New York, Coney Island is exploding with colorful characters, sideshow acts, and brand-new hotdog recipes. But when Johnny Appleseed's grandson Jack, and his working-class pals discover that an unscrupulous landlord has designs on the family orchard, they'll have to band together to raise the money in time. Their foolproof get-rich-quick scheme? Taking top prize in the turn-of-the-century's biggest singing competition, of course. The Apple Boys is a pitch-perfect New York story abo",
+        "newValue": "In Gilded Age New York, Coney Island is exploding with colorful characters, sideshow acts, and brand-new hotdog recipes. But when Johnny Appleseed's grandson Jack, and his working-class pals discover that an unscrupulous landlord has designs on the family orchard, they'll have to band together to raise the money in time. Their foolproof get-rich-quick scheme? Taking top prize in the turn-of-the-century's biggest singing competition, of course.",
+        "description": "shows.json: the-apple-boys-off-broadway-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "quarter-rican-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "A funny, heartfelt hip-hop musical about identity, family, and cultural identity. Through the journey of a thirty-something father and his alter ego, MC Plátano, the show explores parenthood, Latinx heritage, and belonging. Featuring original songs, it's a thought-provoking celebration of roots, community, and legacy. Sun Oct 11 @ 3pm Wed Oct 14 @ 7pm Thurs Oct 15 @ 3:30pm",
+        "newValue": "A funny, heartfelt hip-hop musical about identity, family, and cultural identity. Through the journey of a thirty-something father and his alter ego, MC Plátano, the show explores parenthood, Latinx heritage, and belonging. Featuring original songs, it's a thought-provoking celebration of roots, community, and legacy.",
+        "description": "shows.json: quarter-rican-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-dog-show-come-sit-stay-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "The Dog Show: Come. Sit. Stay. is inspired by a simple idea: dogs are wonderful, indispensable, and endlessly fascinating. In The Dog Show , actors perform a series of monologues from the dogs' perspective, giving voice to the thoughts, feelings, opinions, and obsessions that humans can only imagine. How do dogs really feel about taking baths? Sticking their heads out of car windows? Working as police dogs? And, most importantly, sniffing another dog's behind? Through these imagined canine persp",
+        "newValue": "The Dog Show: Come. Sit. Stay. is inspired by a simple idea: dogs are wonderful, indispensable, and endlessly fascinating. In The Dog Show, actors perform a series of monologues from the dogs' perspective, giving voice to the thoughts, feelings, opinions, and obsessions that humans can only imagine. How do dogs really feel about taking baths? Sticking their heads out of car windows? Working as police dogs? And, most importantly, sniffing another dog's behind?",
+        "description": "shows.json: the-dog-show-come-sit-stay-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hamlet-west-end-2025",
+        "field": "synopsis",
+        "oldValue": "is immortalised as Elsinore in the play Hamlet Prince Hamlet of Denmark is the son of the recently deceased King Hamlet and nephew of King Claudius, his father's brother and successor. Claudius married King Hamlet's widow and Prince Hamlet's mother, Gertrude. Denmark has a long-standing feud with neighbouring Norway; Denmark fears an invasion led by the Norwegian king's son, Fortinbras.",
+        "newValue": "Prince Hamlet of Denmark is the son of the recently deceased King Hamlet and nephew of King Claudius, his father's brother and successor. Claudius married King Hamlet's widow and Prince Hamlet's mother, Gertrude. Denmark has a long-standing feud with neighbouring Norway; Denmark fears an invasion led by the Norwegian king's son, Fortinbras.",
+        "description": "shows.json: hamlet-west-end-2025.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fawlty-towers-west-end-2024",
+        "field": "synopsis",
+        "oldValue": "At a chaotic seaside hotel in Torquay, the perpetually exasperated Basil Fawlty attempts to impress his guests while juggling his domineering wife Sybil, hapless Spanish waiter Manuel, and a succession of increasingly disastrous mishaps. Adapted by John Cleese from three classic television episodes—\"The Hotel Inspectors,\" \"The Germans,\" and \"Communication Problems\"—the stage version weaves together storylines involving a mysterious inspector, a concussion-induced lapse in tact around German visitors, and the hard-of-hearing Mrs Richards. M",
+        "newValue": "At a chaotic seaside hotel in Torquay, the perpetually exasperated Basil Fawlty attempts to impress his guests while juggling his domineering wife Sybil, hapless Spanish waiter Manuel, and a succession of increasingly disastrous mishaps. Adapted by John Cleese from three classic television episodes—\"The Hotel Inspectors,\" \"The Germans,\" and \"Communication Problems\"—the stage version weaves together storylines involving a mysterious inspector, a concussion-induced lapse in tact around German visitors, and the hard-of-hearing Mrs Richards.",
+        "description": "shows.json: fawlty-towers-west-end-2024.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "boop-tour-2026",
+        "field": "synopsis",
+        "oldValue": "BOOP! The Musical is heading out on a North American tour. The hit Broadway show will launch in fall 2026, opening at the West Herr Auditorium Theatre in Rochester, New York to kick off its 50-week run. With music by David Foster, lyrics by Susan Birkenhead and a book by Bob Martin, BOOP! The...",
+        "newValue": "Betty Boop, the 1930s cartoon star, leaves her black-and-white world and lands in the colorful chaos of present-day New York City, where she finds love and a new sense of who she is. The musical has a score by David Foster, lyrics by Susan Birkenhead, and a book by Bob Martin.",
+        "description": "shows.json: boop-tour-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "antigone-exits-chichester-regional-2026",
+        "field": "synopsis",
+        "oldValue": "Twenty-five centuries after Antigone, seven performers gather to re-tell the tale of what is buried and what comes of it. Ancient Greece crashes into…",
+        "newValue": "Antigone's brother has died in a bloody civil war, and the king, her uncle, has forbidden anyone to bury the body. Antigone is going to bury it anyway. Twenty-five centuries later, seven performers gather to retell the tale, as ancient Greece crashes into the present day.",
+        "description": "shows.json: antigone-exits-chichester-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "your-lie-in-april-west-end-2024",
+        "field": "synopsis",
+        "oldValue": "Your Lie in April is a musical based on the manga series Your Lie in April written and illustrated by Naoshi Arakawa. The show features a score with music by Broadway composer Frank Wildhorn and lyrics by Tracy Miller and Carly Robyn Green, a Japanese book by Riko Sakaguchi, an English-language book by Rinne B.",
+        "newValue": "Your Lie in April is a musical based on the manga series Your Lie in April written and illustrated by Naoshi Arakawa. The show features a score with music by Broadway composer Frank Wildhorn and lyrics by Tracy Miller and Carly Robyn Green, a Japanese book by Riko Sakaguchi, an English-language book by Rinne B. Groff. It follows Kosei, a piano prodigy who can no longer hear his own playing after his mother's death, until he meets Kaori, a free-spirited violinist.",
+        "description": "shows.json: your-lie-in-april-west-end-2024.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "photograph-51-west-end-2015",
+        "field": "synopsis",
+        "oldValue": "premiere_date = 5 September 2015 original_language = English Photograph 51 is a play by Anna Ziegler. Photograph 51 opened in the West End of London in September 2015. The play focuses on the often-overlooked role of X-ray crystallographer Rosalind Franklin in the discovery of the double helix structure of DNA while working at King's College London.",
+        "newValue": "Photograph 51 is a play by Anna Ziegler. Photograph 51 opened in the West End of London in September 2015. The play focuses on the often-overlooked role of X-ray crystallographer Rosalind Franklin in the discovery of the double helix structure of DNA while working at King's College London.",
+        "description": "shows.json: photograph-51-west-end-2015.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "charlie-and-the-chocolate-factory-west-end-2013",
+        "field": "synopsis",
+        "oldValue": "The play opens with Charlie Bucket searching for valuables in a dump near his home. As he picks up candy wrappers, he speaks with a mysterious tramp, and heads home to his family (\"Almost Nearly Perfect\"). His home is a one-room shack under a railway arch. As he and his grandparents wait for their cabbage soup to boil, they tell Charlie about Willy Wonka (\"The Amazing Tale of Mr.",
+        "newValue": "The play opens with Charlie Bucket searching for valuables in a dump near his home. As he picks up candy wrappers, he speaks with a mysterious tramp, and heads home to his family (\"Almost Nearly Perfect\"). His home is a one-room shack under a railway arch. As he and his grandparents wait for their cabbage soup to boil, they tell Charlie about Willy Wonka. Then Wonka announces that five Golden Tickets are hidden in his chocolate bars, each one a pass to his mysterious factory.",
+        "description": "shows.json: charlie-and-the-chocolate-factory-west-end-2013.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "evita-west-end-2014",
+        "field": "synopsis",
+        "oldValue": "awards = image_size = Evita is a sung-through musical with music by Andrew Lloyd Webber and lyrics by Tim Rice. It covers the early life, rise to power, charity work, controversies and death of the Argentine political leader Eva Perón, the second wife of the Argentine president Juan Perón. The musical began as a rock opera concept album released in 1976.",
+        "newValue": "Evita is a sung-through musical with music by Andrew Lloyd Webber and lyrics by Tim Rice. It covers the early life, rise to power, charity work, controversies and death of the Argentine political leader Eva Perón, the second wife of the Argentine president Juan Perón. The musical began as a rock opera concept album released in 1976.",
+        "description": "shows.json: evita-west-end-2014.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wonder-land-west-end-2015",
+        "field": "synopsis",
+        "oldValue": "land (stylised as wonder. land) is a musical with music by Damon Albarn and lyrics and book by Moira Buffini. Inspired by Lewis Carroll's novels Alice's Adventures in Wonderland (1865) and Through the Looking-Glass (1871), it had its world premiere at the Palace Theatre in Manchester in July 2015 as part of the Manchester International Festival.",
+        "newValue": "Wonder.land (stylised as wonder.land) is a musical with music by Damon Albarn and lyrics and book by Moira Buffini. Inspired by Lewis Carroll's novels Alice's Adventures in Wonderland (1865) and Through the Looking-Glass (1871), it had its world premiere at the Palace Theatre in Manchester in July 2015 as part of the Manchester International Festival.",
+        "description": "shows.json: wonder-land-west-end-2015.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "kimberly-akimbo-off-broadway-2021",
+        "field": "synopsis",
+        "oldValue": "At an ice skating rink named \"Skater Planet\" in Bergen County, New Jersey circa 1999, six teenagers &ndash; Kimberly Levaco, Seth Weetis, Martin Doaty, Aaron Puckett, Teresa Benton, and Delia McDaniels &ndash; express their frustrations. Kim is the new girl in town, with a disease that makes her age four and a half times as fast as normal, and a dream of visiting Six Flags Great Adventure.",
+        "newValue": "At an ice skating rink named \"Skater Planet\" in Bergen County, New Jersey circa 1999, six teenagers – Kimberly Levaco, Seth Weetis, Martin Doaty, Aaron Puckett, Teresa Benton, and Delia McDaniels – express their frustrations. Kim is the new girl in town, with a disease that makes her age four and a half times as fast as normal, and a dream of visiting Six Flags Great Adventure.",
+        "description": "shows.json: kimberly-akimbo-off-broadway-2021.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "crazy-for-you-west-end-2011",
+        "field": "synopsis",
+        "oldValue": "Backstage at the Zangler Theater in New York in the 1930s, the last performance of the Zangler Follies is wrapping up for the season, and Tess, the Dance Director, is dodging the advances of the married Bela Zangler. Bobby Child, the rich son of a banking family, is backstage hoping for an audition with Mr.",
+        "newValue": "Backstage at the Zangler Theater in New York in the 1930s, the last performance of the Zangler Follies is wrapping up for the season, and Tess, the Dance Director, is dodging the advances of the married Bela Zangler. Bobby Child, the rich son of a banking family, is backstage hoping for an audition with Mr. Zangler. Sent instead to Deadrock, Nevada, to foreclose on a rundown theatre, he falls for the owner's daughter, Polly, and decides to save it by putting on a show.",
+        "description": "shows.json: crazy-for-you-west-end-2011.synopsis"
+      }
+    ]
+  }
+}

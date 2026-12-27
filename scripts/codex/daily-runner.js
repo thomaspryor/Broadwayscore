@@ -965,7 +965,7 @@ function landFailuresWith(D, gauntlet) {
       } else base = timings.time('base', () => b.run(BASE_WT), b.gate);
       const d = D.decideGateDelta({ gate: b.gate, base, branch: br });
       if (d.verdict === 'pass') continue;
-      const lines = d.newFailures.map((f) => `- ${f.file}::${f.name}${f.payload ? `\n${String(f.payload).slice(0, 600)}` : ''}`);
+      const lines = d.newFailures.map(R.landFailureLine); // BRO-10027: the lane alarm reads these back
       report.push(`${b.gate}: ${d.reason}\n${lines.join('\n') || tail(br.text, 2000)}`);
     } });
     cleanTree(BASE_WT);
@@ -1450,7 +1450,8 @@ async function workCard(pick, stats, inFlight) {
       }
       envBlocked = null;
       if (landFails) {
-        check = { verdict: 'REJECT', text: `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) have new failures on this branch that fresh main does not have:\n${landFails}` };
+        // landFailures: the full list of failing checks, for the note's codex-land-failures line (BRO-10027).
+        check = { verdict: 'REJECT', text: `The checks land runs (node unit batch, scripts/lib tests, lint-workflows audits) ${R.LAND_CHECKS_HEADING}:\n${landFails}`, landFailures: R.landFailureNamesIn(landFails) };
         log(`${id}: attempt ${attempt} land checks red`);
         step = R.nextStep({ verdict: 'REJECT', hasDiff: true, attempt });
       } else if (buildFail) {
@@ -1524,7 +1525,7 @@ async function workCard(pick, stats, inFlight) {
     }
     // An environment block is not Codex's miss, so it does not feed the REJECT streak.
     stats.rejectStreak = held ? stats.rejectStreak : check.verdict === 'REJECT' && !envBlocked ? stats.rejectStreak + 1 : 0; // a hold (UI, automation) is no verdict on Codex's work
-    let summary = `### Codex report\n${fence(tail(report, 2500))}\n\n### Independent check (${check.verdict})\n${fence(tail(check.text, 2000))}`;
+    let summary = R.handBackFindings({ report, verdict: check.verdict, checkText: check.text, landFailures: check.landFailures });
     const lookupLine = LK.transcriptSummaryLine(lookupTranscripts[id] || ''); // BRO-9566: every live look-up is named on the card
     if (lookupLine) summary += `\n\n${lookupLine}`;
     // Card items the reviewer found correctly left undone (SHIP with REMAINING lines).

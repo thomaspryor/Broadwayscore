@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10025-f",
+  "planId": "795b7bc4-246c-4a53-a0c1-4e390776eaa7",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:46:34.147Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Rewrite garbled or cut-off show descriptions (part 6 of 7)",
+    "steps": [
+      "shows.json: the-glass-menagerie-dundee-rep-regional-2025.synopsis",
+      "shows.json: detroit-67-regional-2026.synopsis",
+      "shows.json: what-the-constitution-means-to-me-regional-2026.synopsis",
+      "shows.json: the-trial-of-romeo-oscar-stephen-joseph-regional-2026.synopsis",
+      "shows.json: honor-off-broadway-2027.synopsis",
+      "shows.json: the-innocence-of-seduction-regional-2023.synopsis",
+      "shows.json: bill-w-and-dr-bob-regional-2024.synopsis",
+      "shows.json: guys-and-dolls-regional-2025.synopsis",
+      "shows.json: venus-regional-2026.synopsis",
+      "shows.json: impossible-holiday-wonders-off-broadway-2026.synopsis",
+      "shows.json: big-river-regional-2023.synopsis",
+      "shows.json: primary-trust-regional-2026.synopsis",
+      "shows.json: adirondack-chair-circle-regional-2026.synopsis",
+      "shows.json: mother-play-regional-2027.synopsis",
+      "shows.json: nut-cracked-off-broadway-2026.synopsis",
+      "shows.json: trade-the-human-voice-off-broadway-2027.synopsis",
+      "shows.json: rusalka-off-broadway-2027.synopsis",
+      "shows.json: joyce-didonato-and-nicholas-phan-purcells-dido-and-aeneas-off-broadway-2027.synopsis",
+      "shows.json: fire-in-the-new-world-off-broadway-2027.synopsis",
+      "shows.json: engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026.synopsis",
+      "shows.json: the-secret-diary-of-mrs-santa-off-broadway-2026.synopsis",
+      "shows.json: the-complete-works-of-jane-austen-abridged-regional-2026.synopsis",
+      "shows.json: the-nutcracker-suite-dorrance-dance-off-broadway-2026.synopsis",
+      "shows.json: the-parlour-of-deceptions-off-broadway-2026.synopsis",
+      "shows.json: a-christmas-carol-regional-2026-paramount-theatre.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-glass-menagerie-dundee-rep-regional-2025",
+        "field": "synopsis",
+        "oldValue": "The play is introduced to the audience by Tom, the narrator and protagonist, as a memory play based on his recollection of his mother Amanda and his sister Laura. Because the play is based on memory, Tom cautions the audience that what they see may not be precisely what happened. Amanda Wingfield, a faded Southern belle of middle age, shares a dingy St.",
+        "newValue": "The play is introduced to the audience by Tom, the narrator and protagonist, as a memory play based on his recollection of his mother Amanda and his sister Laura. Because the play is based on memory, Tom cautions the audience that what they see may not be precisely what happened. Amanda Wingfield, a faded Southern belle of middle age, shares a dingy St. Louis apartment with Tom and Laura.",
+        "description": "shows.json: the-glass-menagerie-dundee-rep-regional-2025.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "detroit-67-regional-2026",
+        "field": "synopsis",
+        "oldValue": "Detroit. Summer 1967. As one of the most pivotal uprisings in American history unfolds outside their door, siblings Chelle and Lank are trying to build a future from the basement of their West Side home. But when a mysterious woman unexpectedly enters their lives, buried secrets, shifting loyalties, and impossible choices begin to surface.Set against the backdrop of the 1967 Detroit uprising and underscored by the unforgettable sounds of Motown, Detroit '67 is a powerful story of family, love, resilience, and hope in a city-and a nation-on the brink of change.",
+        "newValue": "Detroit. Summer 1967. As one of the most pivotal uprisings in American history unfolds outside their door, siblings Chelle and Lank are trying to build a future from the basement of their West Side home. But when a mysterious woman unexpectedly enters their lives, buried secrets, shifting loyalties, and impossible choices begin to surface. Set against the backdrop of the 1967 Detroit uprising and underscored by the unforgettable sounds of Motown, Detroit '67 is a powerful story of family, love, resilience, and hope in a city, and a nation, on the brink of change.",
+        "description": "shows.json: detroit-67-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "what-the-constitution-means-to-me-regional-2026",
+        "field": "synopsis",
+        "oldValue": "Playwright Heidi Schreck's boundary-breaking play breathes new life into our Constitution and imagines how it will shape the next generation of Americans. Fifteen-year-old?Heidi earned her college tuition by winning Constitutional debate competitions across the United States. In this hilarious, hopeful and achingly human new play, she resurrects her teenage self in order to trace the profound relationship between four generations of women and the founding document that shaped their lives.",
+        "newValue": "Playwright Heidi Schreck's boundary-breaking play breathes new life into our Constitution and imagines how it will shape the next generation of Americans. Fifteen-year-old Heidi earned her college tuition by winning Constitutional debate competitions across the United States. In this hilarious, hopeful and achingly human new play, she resurrects her teenage self in order to trace the profound relationship between four generations of women and the founding document that shaped their lives.",
+        "description": "shows.json: what-the-constitution-means-to-me-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-trial-of-romeo-oscar-stephen-joseph-regional-2026",
+        "field": "synopsis",
+        "oldValue": "The Trial of Romeo Oscar by Alan Ayckbourn at Stephen Joseph Theatre The Trial of Romeo Oscar. The annual premiere of Alan Ayckbourn’s latest play. A court-room drama exploring a […]",
+        "newValue": "In the year 2194, humanity is scattered around the solar system. Romeo Oscar, a military-issue android, is on trial for murder, the first non-human to be tried in a court of law. The evidence is contradictory, and finding an impartial jury proves a challenge. Alan Ayckbourn's courtroom drama asks what makes us human.",
+        "description": "shows.json: the-trial-of-romeo-oscar-stephen-joseph-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "honor-off-broadway-2027",
+        "field": "synopsis",
+        "oldValue": "by Suzanne Bocanegra Starring Maggie Siff (Tue–Fri) and Lili Taylor (Sat–Sun) Directed by Geoff Sobelle January 13 – 31, 2027",
+        "newValue": "What looks like an artist's talk becomes a sly, funny performance about one of the largest tapestries at the Metropolitan Museum of Art, a 16th-century work titled Honor. Suzanne Bocanegra weaves her own story together with questions about ownership, authenticity, cruelty, and feminism. Geoff Sobelle directs, with Maggie Siff and Lili Taylor sharing the role of the artist.",
+        "description": "shows.json: honor-off-broadway-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-innocence-of-seduction-regional-2023",
+        "field": "synopsis",
+        "oldValue": "he Innocence of Seduction examines the 1950s Congressional investigation into the supposed link between comic books and juvenile delinquency, and the effect of the investigation on the careers of three persons: William Gaines, the originator of the horror genre of comic books; Matt Baker, a Black closeted gay artist of romance comics; and Janice Valleau, creator of a pioneering comics feature starring a woman detective.",
+        "newValue": "The Innocence of Seduction examines the 1950s Congressional investigation into the supposed link between comic books and juvenile delinquency, and the effect of the investigation on the careers of three persons: William Gaines, the originator of the horror genre of comic books; Matt Baker, a Black closeted gay artist of romance comics; and Janice Valleau, creator of a pioneering comics feature starring a woman detective.",
+        "description": "shows.json: the-innocence-of-seduction-regional-2023.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "bill-w-and-dr-bob-regional-2024",
+        "field": "synopsis",
+        "oldValue": "The critically acclaimed \"Bill W. and Dr. Bob,\" the gripping true story spotlighting the two founders of Alcoholics Anonymous, is written by Samuel Shem and Janet Surrey. M",
+        "newValue": "Bill W. and Dr. Bob tells the true story of the two founders of Alcoholics Anonymous. The play is written by Samuel Shem and Janet Surrey.",
+        "description": "shows.json: bill-w-and-dr-bob-regional-2024.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "guys-and-dolls-regional-2025",
+        "field": "synopsis",
+        "oldValue": "Music Theater Works' season kicks off with what many believe is the \"perfect musical\" with every song in its score a part of the American musical canon.Guys and Dolls whisks audiences from Manhattan to Havana and back again with career gambler Sky Masterson, \"Save-A-Soul\" missionary Sarah Brown, Adelaide, Nathan Detroit and others in this exuberant, big, brassy musical. Join Music Theater Works at the Hot Box Club onstage for an unforgettable time.",
+        "newValue": "Music Theater Works' season kicks off with what many believe is the \"perfect musical\" with every song in its score a part of the American musical canon. Guys and Dolls whisks audiences from Manhattan to Havana and back again with career gambler Sky Masterson, \"Save-A-Soul\" missionary Sarah Brown, Adelaide, Nathan Detroit and others in this exuberant, big, brassy musical. Join Music Theater Works at the Hot Box Club onstage for an unforgettable time.",
+        "description": "shows.json: guys-and-dolls-regional-2025.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "venus-regional-2026",
+        "field": "synopsis",
+        "oldValue": "Sometimes the scariest part of dating is what you bring with you.Nicole likes things orderly: curated dating profiles, classic decor, clean breaks. Beth is all instinct: showing up to book club meetings uninvited, sending too many flowers, and spontaneous first kisses. What begins as an intoxicating collision of opposites turns bizarre as romance descends into obsession, fear takes on a life of its own, and both women find themselves haunted by their pasts, their patterns, and a strange woman in a red raincoat.",
+        "newValue": "Sometimes the scariest part of dating is what you bring with you. Nicole likes things orderly: curated dating profiles, classic decor, clean breaks. Beth is all instinct: showing up to book club meetings uninvited, sending too many flowers, and spontaneous first kisses. What begins as an intoxicating collision of opposites turns bizarre as romance descends into obsession, fear takes on a life of its own, and both women find themselves haunted by their pasts, their patterns, and a strange woman in a red raincoat.",
+        "description": "shows.json: venus-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "impossible-holiday-wonders-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "Omnium Circus’s fully accessible holiday show at BAM combines circus artistry, live music, and storytelling. Every performance includes live ASL, audio...",
+        "newValue": "Omnium Circus’s fully accessible holiday show at BAM combines circus artistry, live music, and storytelling. The production features a diverse group of multi-abled performers in an adventure through a world where all things are possible.",
+        "description": "shows.json: impossible-holiday-wonders-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "big-river-regional-2023",
+        "field": "synopsis",
+        "oldValue": "Twain's timeless classic sweeps audiences down the mighty Mississippi as the irrepressible Huck Finn helps his friend Jim escape from slavery to freedom at the mouth of the Ohio River. Their adventures along the way are hilarious, suspenseful, and heartwarming, bringing to life everyone's favorite characters from the novel: the Widow Douglas and her stern sister, Miss Watson; the uproarious King and Duke, who may or may not be as harmless as they seem; Huck's partner in crime, Tom Sawyer, and their rowdy gang of pals; Huck's drunken father, the sinister Pap Finn; the lovely Mary Jane Wilkes...",
+        "newValue": "Twain's timeless classic sweeps audiences down the mighty Mississippi as the irrepressible Huck Finn helps his friend Jim escape from slavery to freedom at the mouth of the Ohio River. Their adventures along the way are hilarious, suspenseful, and heartwarming, bringing to life everyone's favorite characters from the novel: the Widow Douglas and her stern sister, Miss Watson; the uproarious King and Duke, who may or may not be as harmless as they seem; Huck's partner in crime, Tom Sawyer, and their rowdy gang of pals; Huck's drunken father, the sinister Pap Finn; and the lovely Mary Jane Wilkes.",
+        "description": "shows.json: big-river-regional-2023.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "primary-trust-regional-2026",
+        "field": "synopsis",
+        "oldValue": "Primary Trust is a dramatic stage play written by American playwright Eboni Booth. The production premiered off-Broadway at the Laura Pels Theatre in 2023 and starred William Jackson Harper who received the Obie Award. The play was awarded the Pulitzer Prize for Drama in 2024 and was one of the most-produced plays in the U.",
+        "newValue": "Kenneth, a 38-year-old bookstore worker, spends his evenings drinking mai tais at the local tiki bar. When the store closes and he loses his job, he is pushed out of his routine and into a world he has long avoided. Eboni Booth's play won the Pulitzer Prize for Drama in 2024.",
+        "description": "shows.json: primary-trust-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "adirondack-chair-circle-regional-2026",
+        "field": "synopsis",
+        "oldValue": "With Adirondack Chair Circle , Stephanie Alison Walker welcomes us into a satirical world of backyard gatherings, schoolboard meets and pickleball courts.…",
+        "newValue": "A group of suburban moms, armed with pickleball paddles and hard kombucha, take on the school board to ban controversial books from the school library. But their trusted inner circle may not all be on the same page. Stephanie Alison Walker's satire exposes the hypocrisy of the causes people claim and the company they keep.",
+        "description": "shows.json: adirondack-chair-circle-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mother-play-regional-2027",
+        "field": "synopsis",
+        "oldValue": "Phyllis, a hardheaded matriarch, attempts to guide the direction of her children's lives as they move into a new apartment in Washington, D.",
+        "newValue": "Phyllis, a hardheaded matriarch, attempts to guide the direction of her children's lives as they move into a new apartment in Washington, D.C. Paula Vogel's play follows the family over several decades and a series of evictions.",
+        "description": "shows.json: mother-play-regional-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "nut-cracked-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "Nut/Cracked takes its inspiration from all corners of the dance canon, from tap riffs to en pointe ballet, by way of bubble wrap, disco and take-out noodles. In Nut/Cracked , choreographer David Parker finds beauty in the ridiculous waltzing us through many incarnations of Tchaikovsky's score including versions by Duke Ellington and Glenn Miller as well as the familiar orchestral suite. You'll never watch The Nutcracker in quite the same way again!",
+        "newValue": "Nut/Cracked takes its inspiration from all corners of the dance canon, from tap riffs to en pointe ballet, by way of bubble wrap, disco and take-out noodles. In Nut/Cracked, choreographer David Parker finds beauty in the ridiculous waltzing us through many incarnations of Tchaikovsky's score including versions by Duke Ellington and Glenn Miller as well as the familiar orchestral suite. You'll never watch The Nutcracker in quite the same way again!",
+        "description": "shows.json: nut-cracked-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "trade-the-human-voice-off-broadway-2027",
+        "field": "synopsis",
+        "oldValue": "A double bill of two intimate Irish one-acts about hidden desires and unspoken loneliness. In Mark O'Halloran's Trade , a young man meets his middle-aged client in the inner city of Dublin. This time, the client arrives with blood on his shirt… He tries to explain what happened and secrets are slowly revealed in this thrilling play about yearning and loneliness.",
+        "newValue": "A double bill of two intimate Irish one-acts about hidden desires and unspoken loneliness. In Mark O'Halloran's Trade, a young man meets his middle-aged client in the inner city of Dublin. This time, the client arrives with blood on his shirt… He tries to explain what happened and secrets are slowly revealed in this thrilling play about yearning and loneliness.",
+        "description": "shows.json: trade-the-human-voice-off-broadway-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "rusalka-off-broadway-2027",
+        "field": "synopsis",
+        "oldValue": "Elizabeth Dinkova, director of our acclaimed SALOME (and Artistic Director of the Helen Hayes Award-winning Spooky Action Theater), returns with a revelatory new production of Dvořák's RUSALKA , a mermaid's surreal quest for belonging told through the lens of a coastal refugee camp. Rusalka dreams of crossing a border into a life she can scarcely imagine, drawn toward a man they call the Prince who has already made the journey himself.",
+        "newValue": "Elizabeth Dinkova, director of our acclaimed SALOME (and Artistic Director of the Helen Hayes Award-winning Spooky Action Theater), returns with a revelatory new production of Dvořák's RUSALKA, a mermaid's surreal quest for belonging told through the lens of a coastal refugee camp. Rusalka dreams of crossing a border into a life she can scarcely imagine, drawn toward a man they call the Prince who has already made the journey himself.",
+        "description": "shows.json: rusalka-off-broadway-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "joyce-didonato-and-nicholas-phan-purcells-dido-and-aeneas-off-broadway-2027",
+        "field": "synopsis",
+        "oldValue": "In one of the great highlights of the NYC arts season, superstar mezzo-soprano Joyce DiDonato gives two concert performances of a work that has become a signature: Purcell's passionate, heartbreaking, emotionally rich opera Dido and Aeneas . Dido was a role DiDonato's legions of fans couldn't wait to hear her take on. Now she owns it. DiDonato probes Dido's desire and anguish with singing of profound emotional depth and astonishing – even otherworldly – beauty.",
+        "newValue": "In one of the great highlights of the NYC arts season, superstar mezzo-soprano Joyce DiDonato gives two concert performances of a work that has become a signature: Purcell's passionate, heartbreaking, emotionally rich opera Dido and Aeneas. Dido was a role DiDonato's legions of fans couldn't wait to hear her take on. Now she owns it. DiDonato probes Dido's desire and anguish with singing of profound emotional depth and astonishing – even otherworldly – beauty.",
+        "description": "shows.json: joyce-didonato-and-nicholas-phan-purcells-dido-and-aeneas-off-broadway-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "fire-in-the-new-world-off-broadway-2027",
+        "field": "synopsis",
+        "oldValue": "Written by R.A. Shiomi Directed by Ron Nakahara Monday April 29, 1963, Powell Street, Vancouver Canada...the cherry blossoms had come and gone... change is in the air. Local P.I., Sam Shikaze, finds himself embroiled in a fiery mystery. Femme fatales, corrupt developers, a community in turmoil. Romance, deceit and social injustice collide in this long-awaited prequel to the heralded Yellow Fever .",
+        "newValue": "On Monday, April 29, 1963, on Powell Street in Vancouver, Canada, the cherry blossoms have come and gone and change is in the air. Local P.I., Sam Shikaze, finds himself embroiled in a fiery mystery. Femmes fatales, corrupt developers, and a community in turmoil collide in this prequel to R. A. Shiomi's Yellow Fever.",
+        "description": "shows.json: fire-in-the-new-world-off-broadway-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026",
+        "field": "synopsis",
+        "oldValue": "Jackalope Theatre Company Presents “Engines and Instruments of Flight: A Fantasia in Three Acts” takes place at Jackalope Theatre in the Broadway Armory in Chicago, Illinois. When: November 11, 2026 at 7:30 PM Central Time. Listed admission: $20 – $45. Check current availability and any additional fees before booking. This listing shows the next listed [...]",
+        "newValue": "In 1986 New York, Tony is a playwright who isn't writing. As he and his closest collaborators search for meaning in an increasingly fractured America, figures from history begin appearing with agendas of their own. Calamity West's play is about the magic of making theatre in a world that refuses to stand still.",
+        "description": "shows.json: engines-and-instruments-of-flight-a-fantasia-in-three-acts-by-calamity-west-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-secret-diary-of-mrs-santa-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "I get an empty bed.” Tony Award-nominated Broadway star and beloved Irish Rep favorite Melissa Errico ( Finian’s Rainbow, On a Clear Day You Can See…",
+        "newValue": "In this mischievous Christmas cabaret, Melissa Errico opens Mrs. Santa's secret diary to share tales of romance, life at the North Pole, and a flirtation with the head elf. With pianist and musical director Billy Stritch, she sings Christmas classics and Broadway favorites from the Great American Songbook.",
+        "description": "shows.json: the-secret-diary-of-mrs-santa-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-complete-works-of-jane-austen-abridged-regional-2026",
+        "field": "synopsis",
+        "oldValue": "All of Jane Austen’s beloved heroines, friends, and love interests—and her sharp social satire—take center stage in this fast paced, laugh out loud romp. When a cast member disappears, the [...]",
+        "newValue": "All of Jane Austen’s beloved heroines, friends, and love interests—and her sharp social satire—take center stage in this fast paced, laugh out loud romp. When a cast member disappears, the remaining two must teach an understudy the show on the fly.",
+        "description": "shows.json: the-complete-works-of-jane-austen-abridged-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "Duke Ellington and Billy Strayhorn gave Tchaikovsky’s holiday music a new rhythmic life. Dorrance Dance takes their jazz arrangements a step further, putting…",
+        "newValue": "Dorrance Dance trades pointe shoes for tap shoes in this large-ensemble take on the holiday classic, set to Duke Ellington and Billy Strayhorn's jazz version of Tchaikovsky's score. The Sugar Plum Fairy becomes a slinky Sugar Rum Cherry, and the March of the Toy Soldiers turns into the swinging Peanut Brittle Brigade.",
+        "description": "shows.json: the-nutcracker-suite-dorrance-dance-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-parlour-of-deceptions-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "The Parlour of Deceptions is a theatrical magic show held in a modern-day Victorian Salon: the exclusive Salmagundi Club of New York. Award-winning magician and...",
+        "newValue": "The Parlour of Deceptions is a theatrical magic show held in a modern-day Victorian Salon: the exclusive Salmagundi Club of New York. Award-winning magician and mentalist Daniel Roy combines sleight of hand, misdirection, and storytelling, drawing on his degree in neuroscience to show how magic tricks the brain. Each show is limited to 50 guests.",
+        "description": "shows.json: the-parlour-of-deceptions-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-christmas-carol-regional-2026-paramount-theatre",
+        "field": "synopsis",
+        "oldValue": "Adapted and directed by Trent Stork Arrangements, Orchestrations, and Original Music by Matt Deitchman Rediscover the magic of the holiday season with A Christmas Carol, the timeless tale that warms hearts and reminds us all of the true spirit of Christmas. Ebenezer Scrooge, a bitter and lonely miser, is visited on Christmas Eve by three ghosts [...]",
+        "newValue": "Ebenezer Scrooge, a bitter and lonely miser, is visited on Christmas Eve by three ghosts who show him his past, present, and future and give him a chance to change. Trent Stork adapted and directed this staging of Charles Dickens's holiday story, with arrangements, orchestrations, and original music by Matt Deitchman.",
+        "description": "shows.json: a-christmas-carol-regional-2026-paramount-theatre.synopsis"
+      }
+    ]
+  }
+}

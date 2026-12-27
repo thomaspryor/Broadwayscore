@@ -53,7 +53,8 @@ describe('Recouped label', () => {
     assert.match(entry, /color: 'text-status-open'/);
     assert.match(entry, /bgClass: 'bg-status-open-bg'/);
     assert.match(entry, /borderClass: 'border-status-open\/20'/);
-    assert.match(entry, /description: '[^']*not been reported/);
+    // An interim payout can be public even when the total return is unknown.
+    assert.doesNotMatch(entry, /not been reported|not been disclosed/);
     assert.match(DESIGNATION_CRITERIA, /^- Recouped: .*no source reports the return multiple/m);
   });
 });
