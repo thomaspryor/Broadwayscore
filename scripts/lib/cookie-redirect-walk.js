@@ -21,25 +21,32 @@ const MAX_HOPS = 12;
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 const _jars = new Map();
 
-/** The outlet's jar, seeded from its stored cookies on first use; null when it has none. */
+/**
+ * The outlet's jar, seeded from its stored cookies; null when it has none. Each cookie goes in
+ * under its own host, so one jar serves every host of the outlet whichever is asked for first.
+ * Stored expiry is not applied: the first request has always sent these cookies and let the
+ * site judge them.
+ */
 function jarForUrl(url) {
   const key = cookieLoader.hasCookiesForUrl(url);
-  if (!key) return null;
-  if (_jars.has(key)) return _jars.get(key);
+  const stored = key ? cookieLoader.loadCookiesForDomain(key) : null;
+  if (!stored) return null;
+  const known = _jars.get(key);
+  // A cleared or reloaded cookie cache hands back a new list: start again from it.
+  if (known && known.stored === stored) return known.jar;
   // Loaded on demand: jsdom is heavy and only these hosts need it.
   const { CookieJar } = require('jsdom');
   const jar = new CookieJar();
   const host = new URL(url).hostname;
-  for (const c of cookieLoader.loadCookiesForDomain(key) || []) {
+  for (const c of stored) {
     if (!c.name || !c.value || !c.domain) continue;
     const domain = String(c.domain).replace(/^\./, '');
-    const attrs = [`Path=${c.path || '/'}`, 'Secure'];
-    if (host === domain || host.endsWith(`.${domain}`)) attrs.push(`Domain=${domain}`);
-    // cookie-loader also sends a www. cookie to its bare host; keep it for this host only.
-    else if (!domain.endsWith(`.${host.replace(/^www\./, '')}`)) continue;
-    jar.setCookieSync(`${c.name}=${c.value}; ${attrs.join('; ')}`, `https://${host}/`, { ignoreError: true });
+    // Some exports drop the leading dot; a cookie from a parent of this host is a domain cookie.
+    const wide = c.hostOnly !== true && (String(c.domain).startsWith('.') || host.endsWith(`.${domain}`));
+    jar.setCookieSync(`${c.name}=${c.value}; Path=${c.path || '/'}; Secure${wide ? `; Domain=${domain}` : ''}`,
+      `https://${domain}/`, { ignoreError: true });
   }
-  _jars.set(key, jar);
+  _jars.set(key, { jar, stored });
   return jar;
 }
 
@@ -83,4 +90,4 @@ async function fetchWalkingRedirects(url, { headers, signal }) {
 
 function _resetJarsForTests() { _jars.clear(); }
 
-module.exports = { fetchWalkingRedirects, _resetJarsForTests };
+module.exports = { fetchWalkingRedirects, jarForUrl, _resetJarsForTests };

@@ -21,7 +21,8 @@ const { isBrowserOnlyUrl } = require('./wsj-route');
 const { fetchWalkingRedirects } = require('./cookie-redirect-walk');
 
 // Sites known to renew a session by cookie plus redirect: walk from the first request, so a run
-// does not spend ~20 looping requests per article before getting there (BRO-10099).
+// does not spend ~20 looping requests per article before getting there (BRO-10099). A site that
+// loops once joins the set for the rest of the process.
 const WALK_FIRST_HOSTS = new Set(['newspaper.dailymail.com']);
 
 /**
@@ -31,7 +32,7 @@ const WALK_FIRST_HOSTS = new Set(['newspaper.dailymail.com']);
  *   fetchPage keeps that on its error so a caller can tell a login wall from a
  *   broken fetch).
  */
-async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = false, _walkRedirects = false } = {}) {
+async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = false } = {}) {
   // BRO-8813: WSJ serves this route the paywall teaser (or a 401) even with valid
   // subscriber cookies; only a logged-in real browser reads the article. Refuse it
   // here so no caller scores a teaser or reads one as a dead login.
@@ -49,7 +50,7 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = fals
     return null;
   }
 
-  const walk = _walkRedirects || WALK_FIRST_HOSTS.has(new URL(url).hostname);
+  const walk = WALK_FIRST_HOSTS.has(new URL(url).hostname);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
 
@@ -90,10 +91,11 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = fals
     console.error(`⚠️  Cookie-plain fetch failed: ${error.message}${reason}`);
     // A redirect loop is a site renewing the session by cookie: only a walk that keeps cookies gets through.
     if (/redirect count exceeded/i.test(error.cause?.message || '') && !walk) {
-      return fetchWithCookiesPlain(url, { onHttpStatus, _retried, _walkRedirects: true });
+      WALK_FIRST_HOSTS.add(new URL(url).hostname);
+      return fetchWithCookiesPlain(url, { onHttpStatus, _retried });
     }
     // A dropped connection gets one more try; an HTTP answer or our own timeout does not.
-    if (error.cause && !_retried) return fetchWithCookiesPlain(url, { onHttpStatus, _retried: true, _walkRedirects });
+    if (error.cause && !_retried) return fetchWithCookiesPlain(url, { onHttpStatus, _retried: true });
     return null;
   }
 }

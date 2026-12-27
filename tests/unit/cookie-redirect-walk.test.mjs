@@ -81,6 +81,9 @@ test('a Mail+ session renewed by redirect is read in two requests, then reused f
 test('any other site that loops falls back to the walk after the real "redirect count exceeded"', async () => {
   assert.equal((await get('/renew', { host: OTHER })).content, 'the article');
   assert.match(log[0], /redirect count exceeded/);
+  // The next article there goes straight to the walk, with the session already renewed.
+  assert.equal((await get('/second', { host: OTHER, keepJar: true })).content, 'the article');
+  assert.equal(requests.length, 1);
 });
 
 test('deleting an old cookie of the same name elsewhere keeps the fresh one', async () => {
@@ -109,4 +112,30 @@ test('a connection dropped during the walk is retried once', async () => {
 test('a redirect to plain http is refused', async () => {
   assert.equal(await get('/plain-http'), null);
   assert.equal(requests.length, 1);
+});
+
+test('stored cookies stay on their own hosts, whichever host of the outlet is asked for first', () => {
+  const { jarForUrl } = require('../../scripts/lib/cookie-redirect-walk.js');
+  const stored = [
+    { name: 'wide', value: '1', domain: '.dailymail.com' },
+    { name: 'paper', value: '1', domain: MAIL },
+    { name: 'sso', value: '1', domain: 'login.dailymail.com' },
+    { name: 'only', value: '1', domain: 'dailymail.com', hostOnly: true },
+  ];
+  const saved = { has: loader.hasCookiesForUrl, load: loader.loadCookiesForDomain };
+  loader.hasCookiesForUrl = () => 'dailymail.com';
+  loader.loadCookiesForDomain = () => stored;
+  try {
+    for (const first of [MAIL, 'login.dailymail.com', 'www.dailymail.com']) {
+      _resetJarsForTests();
+      const jar = jarForUrl(`https://${first}/`);
+      const names = (h) => jar.getCookieStringSync(`https://${h}/`).split('; ').map((p) => p.split('=')[0]).sort();
+      assert.deepEqual(names(MAIL), ['paper', 'wide'], first);
+      assert.deepEqual(names(`sub.${MAIL}`), ['wide'], first);
+      assert.deepEqual(names('login.dailymail.com'), ['sso', 'wide'], first);
+      assert.deepEqual(names('dailymail.com'), ['only', 'wide'], first);
+    }
+  } finally {
+    loader.hasCookiesForUrl = saved.has; loader.loadCookiesForDomain = saved.load; _resetJarsForTests();
+  }
 });
