@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10085-dates",
   "planId": "05712f47-6dcd-4aad-9504-a0ac8b6fbf0c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T16:44:44.947Z",
   "submitter": {
     "name": null,
@@ -94,5 +94,49 @@
         "description": "shows.json: moby-dick-in-the-dark-regional-2021.openingDate"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T19:22:36.224Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for twelfth-night-royal-shakespeare-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for twelfth-night-royal-shakespeare-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for twelfth-night-royal-shakespeare-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for frankenstein-leeds-regional-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for the-great-gatsby-pitlochry-festival-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-great-gatsby-pitlochry-festival-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for the-great-gatsby-pitlochry-festival-regional-2025"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for moby-dick-in-the-dark-regional-2021"
+    }
+  ],
+  "executedIn": "ci"
 }
