@@ -77,7 +77,7 @@ async function decideFiling(item, ctx) {
   // markets this outlet reviews. Runs after the house rules (a named house wins) so its drops join venueDropped and
   // cannot come back through page-confirm or the venue-headline fallback.
   const houseKept = ow.yieldClosedToRunningRelated(
-    preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate }).filter((s) => !slugOtherHouse(s)),
+    preferNamedVenue(titleMatched, headline, urlSlug, { allShows, publishDate, outletId }).filter((s) => !slugOtherHouse(s)),
     { text: `${headline || ''} ${urlSlug || ''}`, log });
   const venueKept = preferOutletHomeMarket(houseKept, outletId, outletHomeMarkets, { text: `${headline || ''} ${urlSlug || ''}` });
   if (venueKept.length < houseKept.length) log(`  [home-market] ${outletId}: kept ${venueKept.map((s) => s.id).join(', ')}; dropped ${houseKept.filter((s) => !venueKept.includes(s)).map((s) => s.id).join(', ')} (${url})`);
