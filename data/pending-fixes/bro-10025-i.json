@@ -1,0 +1,68 @@
+{
+  "issueNumber": "bro-10025-i",
+  "planId": "4043529d-b129-4424-9e40-f0819ef33636",
+  "status": "pending",
+  "createdAt": "2026-12-27T01:03:45.619Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Tidy five more show descriptions",
+    "steps": [
+      "shows.json: girls-chance-music-off-broadway-2024.synopsis",
+      "shows.json: well-see-off-broadway-2026.synopsis",
+      "shows.json: the-greatest-story-ever-off-broadway-2026.synopsis",
+      "shows.json: misery-regional-2024.synopsis",
+      "shows.json: come-back-little-sheba-regional-2026.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "girls-chance-music-off-broadway-2024",
+        "field": "synopsis",
+        "oldValue": "*||: Girls :||: Chance :||: Music :||* is about a prestigious girls’ music program in Berkeley where four teens meet and grow together.",
+        "newValue": "Girls Chance Music is about a prestigious girls’ music program in Berkeley where four teens meet and grow together.",
+        "description": "shows.json: girls-chance-music-off-broadway-2024.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "well-see-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "A family gathers on election night in Richard Nelson's latest Rhinebeck Panorama play. Set on the evening of the the 2026 midterm elections, We'll See follows the Apple family as they gather for dinner at Barbara's home in Rhinebeck, New York. As the family waits for election results, they share stories, catch up on each other's lives, eat, sing, joke, and reflect on the ordinary moments of the day. Throughout the evening, they grapple with questions of identity, politics, and the ways people define themselves in relation to others. Written and directed by Richard Nelson (The Apple Family plays, The Gabriels, Illyria), We'll See is the latest installment in his ongoing The Rhinebeck Panorama, a twelve-play cycle chronicling the lives of three families in Rhinebeck, New York.",
+        "newValue": "A family gathers on election night in Richard Nelson's latest Rhinebeck Panorama play. Set on the evening of the 2026 midterm elections, We'll See follows the Apple family as they gather for dinner at Barbara's home in Rhinebeck, New York. As the family waits for election results, they share stories, catch up on each other's lives, eat, sing, joke, and reflect on the ordinary moments of the day. Throughout the evening, they grapple with questions of identity, politics, and the ways people define themselves in relation to others. Written and directed by Richard Nelson (The Apple Family plays, The Gabriels, Illyria), We'll See is the latest installment in his ongoing The Rhinebeck Panorama, a twelve-play cycle chronicling the lives of three families in Rhinebeck, New York.",
+        "description": "shows.json: well-see-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-greatest-story-ever-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "A lo-fi sci-fi performance follows a stranded pilot and a taxi driver ferrying strangers. A spaceship drifts silently out of orbit as its pilot refuses to return home, while a taxi driver ferries strangers through a series of unguarded moments. The performance combines science fiction and lo-fi theatrical elements, bringing the characters and stories together within an intimate performance setting. Paul Budraitis created the work and appears among its credited artists alongside Evan Anderson. Budraitis is also credited as the creator of the production on La MaMa's listing. *The Greatest Story Ever* runs October 29 through November 8, 2026, with a running time of 55 minutes and no intermission. The production is presented by La MaMa Experimental Theatre Club in New York City.",
+        "newValue": "A spaceship drifts silently out of orbit as its pilot refuses to return home, while a taxi driver ferries strangers through a series of unguarded moments. Paul Budraitis created this intimate performance, which mixes science fiction with lo-fi theatrical elements.",
+        "description": "shows.json: the-greatest-story-ever-off-broadway-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "misery-regional-2024",
+        "field": "synopsis",
+        "oldValue": "Successful romance novelist Paul Sheldon is rescued from a car crash by his \"number one fan\". Must see psychological thriller of staged adaptation of Stephen King's MISERY, starring award-winning Ensemble members Steve Key and Wandachristine.",
+        "newValue": "Successful romance novelist Paul Sheldon is rescued from a car crash by his \"number one fan\". This psychological thriller, adapted from Stephen King's Misery, stars ensemble members Steve Key and Wandachristine.",
+        "description": "shows.json: misery-regional-2024.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "come-back-little-sheba-regional-2026",
+        "field": "synopsis",
+        "oldValue": "Midwest town. Forced into marriage due to an unexpected pregnancy, former beauty queen Lola and recovering alcoholic Doc live a quiet life of heartbreak and regret until Marie, a young college student, becomes their boarder. Must see intimate and explosive immersive experience.",
+        "newValue": "Forced into marriage by an unexpected pregnancy, former beauty queen Lola and recovering alcoholic Doc live a quiet life of heartbreak and regret in a Midwest town until Marie, a young college student, becomes their boarder.",
+        "description": "shows.json: come-back-little-sheba-regional-2026.synopsis"
+      }
+    ]
+  }
+}
