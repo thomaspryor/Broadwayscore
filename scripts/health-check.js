@@ -212,6 +212,7 @@ const AUDIT_DIR = path.join(DATA_DIR, 'audit');
 const PIPELINE_DIR = path.join(AUDIT_DIR, 'pipeline-health');
 const TRIAGE_DIR = path.join(AUDIT_DIR, 'triage');
 const HISTORY_FILE = path.join(AUDIT_DIR, 'health-check-history.json');
+let openingDatePending = null; // set by 'Quality: opening date vs review dates', saved with the history
 // Card #364 (owner merge decision 2026-07-26): health-check.js no longer emails
 // its own "BSC Daily"/"BSC URGENT" digest. It writes results here instead;
 // autonomous-email.js reads this snapshot and folds it into the single
@@ -1386,11 +1387,16 @@ function checkQuality() {
       // was carded before its automatic fix ran. Ask that job's own code what it will move next.
       let flagged = contradictions;
       let pendingNote = '';
+      openingDatePending = {};
       if (contradictions.length > 0) {
         const { previewMoves } = require('./reconcile-uk-regional-opening-dates');
         const { splitPendingFixes } = require('./lib/opening-date-autocorrect');
-        const reviews = readJSON(path.join(DATA_DIR, 'reviews.json'))?.reviews || [];
-        const split = splitPendingFixes(contradictions, previewMoves(shows, reviews, { acks }));
+        let moves = [];
+        try {
+          moves = previewMoves(shows, readJSON(path.join(DATA_DIR, 'reviews.json')).reviews || [], { acks });
+        } catch { /* cannot tell what the job will do: every contradiction stays listed */ }
+        const split = splitPendingFixes(contradictions, moves, { firstSeen: loadHistory().openingDatePending });
+        openingDatePending = split.firstSeen;
         flagged = split.needsPerson;
         if (split.pending.length) pendingNote = `; ${split.pending.length} more will be corrected by today's show status job: ${split.pending.slice(0, 3).map((f) => f.id).join(', ')}`;
       }
@@ -6921,6 +6927,8 @@ async function main() {
     history.openStatus = fs2.openStatus;
     // BRO-9840: every appearance of every row, so a problem that comes back is never read as fixed.
     history.rowHistory = updateRowHistory(historyOf(history), allResults, history.lastRun);
+    // BRO-7895: when each "the status job will fix this date" was first promised, so a broken promise is listed.
+    if (openingDatePending) history.openingDatePending = openingDatePending;
   }
   saveHistory(history);
 

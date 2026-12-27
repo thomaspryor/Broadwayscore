@@ -30,6 +30,16 @@ const DAY_MS = 86400000;
 const MIN_EARLY_SHARE = 0.7;
 const MIN_CLUSTER_OUTLETS = 4;
 const MIN_CLUSTER_SHARE = 0.6;
+// Past this gap the early cluster may be another run of the same title (a transfer
+// whose previews date is missing or collapsed has no other fence), so two signs of a
+// second press night stop the write: an outlet that reviewed both times, or a wave
+// of outlets within SECOND_WAVE_DAYS of the stored date.
+const SAME_RUN_GAP_DAYS = 14;
+const MAX_AUTO_GAP_DAYS = 45;
+const SECOND_WAVE_DAYS = 3;
+const SECOND_WAVE_OUTLETS = 3;
+// The status job runs daily, so a fix still pending after this long is not happening.
+const PENDING_MAX_MS = 36 * 3600000;
 
 // Machine-written labels that are not on the unconfirmed list but are still only
 // a listing's word or an earlier inference from reviews.
@@ -39,6 +49,7 @@ const MOVABLE_LISTING_SOURCES = new Set([
   'aggregator-roundup', 'bww-review-text', 'bww-review-text:first-performance',
   'orphan-review-dates-estimate', 'orphan-cluster-bro-7929',
   'inferred-from-reviews', 'inferred-from-reviews-mode', 'review-derived-press-night',
+  'review-open-signal', 'discovery-open-signal', 'roundup-press-night', // lib/opening-signal.js
   'census-earliest-review-date', 'earliest-review-date', 'earliest-published-review-date', 'audit-review-evidence',
 ]);
 // lib/city-season.js quotes the producer's run listing: 'production page "...March 19 - April 3..."'.
@@ -60,6 +71,21 @@ function isMovableSource(show) {
   const src = show.openingDateSource;
   return isUnconfirmedDateSource(show) || MOVABLE_LISTING_SOURCES.has(src)
     || (typeof src === 'string' && MOVABLE_PREFIXES.some((p) => src.startsWith(p)));
+}
+
+function looksLikeTwoRuns(reviews, earlyEntries, openMs) {
+  const earlyOutlets = new Set(earlyEntries.map((e) => e.outlet));
+  const wave = new Set();
+  for (const r of reviews) {
+    const outlet = r.outletId || r.outlet;
+    const day = reviewDay(r.publishDate || r.date);
+    if (!outlet || !day) continue;
+    const after = (Date.parse(day) - openMs) / DAY_MS;
+    if (after < 0 || after > WINDOW_DAYS) continue;
+    if (earlyOutlets.has(outlet)) return true;
+    if (after <= SECOND_WAVE_DAYS) wave.add(outlet);
+  }
+  return wave.size >= SECOND_WAVE_OUTLETS;
 }
 
 /**
@@ -88,11 +114,14 @@ function planOpeningDateMove(show, reviews, { now, acks = [] } = {}) {
   const cluster = findDominantCluster(entries);
   if (!cluster || cluster.clusterSize < MIN_CLUSTER_OUTLETS) return null;
   if (cluster.clusterSize / finding.outlets < MIN_CLUSTER_SHARE) return null;
+  const gapDays = Math.round((openMs - cluster.anchorMs) / DAY_MS);
+  if (gapDays > MAX_AUTO_GAP_DAYS) return null;
+  if (gapDays > SAME_RUN_GAP_DAYS && looksLikeTwoRuns(clean, entries, openMs)) return null;
   return {
     openingDate: cluster.anchorIso,
     openingDateSource: REVERSE_SOURCE,
     clearPreviews: collapsed,
-    gapDays: Math.round((openMs - cluster.anchorMs) / DAY_MS),
+    gapDays,
     outlets: finding.outlets,
   };
 }
@@ -105,17 +134,26 @@ function planOpeningDateMove(show, reviews, { now, acks = [] } = {}) {
  * job's own applyMoves(); a finding whose move would not clear it stays needed.
  * @param {object[]} findings scanOpeningDateContradictions().flagged
  * @param {Array<{show:{id:string}, openingDate:string}>} moves
+ * @param {{firstSeen?: Object<string,string>, now?: number|string}} [opts] firstSeen is the
+ *   previous run's map. A fix pending longer than PENDING_MAX_MS did not happen (the job
+ *   failed, or another writer put the date back) and goes to a person.
+ * @returns {{pending: object[], needsPerson: object[], firstSeen: Object<string,string>}}
  */
-function splitPendingFixes(findings, moves) {
+function splitPendingFixes(findings, moves, { firstSeen = {}, now = Date.now() } = {}) {
+  const nowMs = +new Date(now);
+  const seen = {};
   const byId = new Map((moves || []).map((m) => [m.show.id, m]));
   const pending = [];
   const needsPerson = [];
   for (const f of findings || []) {
     const m = byId.get(f.id);
     const clears = m && Date.parse(m.openingDate) - Date.parse(f.pressNight) <= 2 * DAY_MS;
-    (clears ? pending : needsPerson).push(f);
+    if (!clears) { needsPerson.push(f); continue; }
+    const key = `${f.id}@${f.openingDate}`;
+    seen[key] = (firstSeen && firstSeen[key]) || new Date(nowMs).toISOString();
+    (nowMs - Date.parse(seen[key]) > PENDING_MAX_MS ? needsPerson : pending).push(f);
   }
-  return { pending, needsPerson };
+  return { pending, needsPerson, firstSeen: seen };
 }
 
 module.exports = {

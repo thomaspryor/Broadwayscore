@@ -69,6 +69,16 @@ test('an earlier run declared in priorRuns is not evidence', () => {
   assert.equal(planOpeningDateMove(show, daVinciReviews(), { now: NOW }), null);
 });
 
+test('an undeclared earlier run is not this run\'s press night: repeat outlets or a second wave stop a wide move', () => {
+  const show = { ...daVinci(), id: 't', previewsStartDate: '2026-03-20', openingDate: '2026-03-20' };
+  const at = (day) => ({ [day]: ['guardian', 'thestage', 'whatsonstage', 'timeout', 'standard', 'telegraph', 'variety', 'broadwayworld'] });
+  const plan = (day, later) => planOpeningDateMove(show, [...rows('t', at(day)), ...rows('t', later)], { now: NOW });
+  assert.equal(plan('2026-02-25', {}).openingDate, '2026-02-25', 'one lone cluster still moves');
+  assert.equal(plan('2026-02-25', { '2026-03-21': ['guardian'] }), null, 'the same outlet reviewed again');
+  assert.equal(plan('2026-02-25', { '2026-03-20': ['ft', 'times-uk', 'inews'] }), null, 'a second wave');
+  assert.equal(plan('2026-01-10', {}), null, 'too far back to write without a person');
+});
+
 test('the health check cards only what the daily job will not fix; previewing changes nothing', () => {
   const shows = [daVinci(), { ...daVinci(), id: 'pinned', slug: 'pinned', title: 'Other Play', venue: 'Elsewhere', openingDateSource: 'theatremonkey' }];
   const reviews = [...daVinciReviews(), ...daVinciReviews().map((r) => ({ ...r, showId: 'pinned' }))];
@@ -78,6 +88,9 @@ test('the health check cards only what the daily job will not fix; previewing ch
   assert.deepEqual(split.pending.map((f) => f.id), ['da-vincis-laundry-off-west-end-2025']);
   assert.deepEqual(split.needsPerson.map((f) => f.id), ['pinned']);
   assert.deepEqual(shows, before);
+  // Still pending two health runs later: the job is not fixing it, so it is listed after all.
+  const opts = { firstSeen: split.firstSeen, now: Date.now() + 2 * 86400000 };
+  assert.deepEqual(splitPendingFixes(flagged, previewMoves(shows, reviews, { now: NOW, acks: [] }), opts).pending, []);
   // A move that would not clear the finding is no fix.
   assert.equal(splitPendingFixes([flagged[0]], [{ show: { id: flagged[0].id }, openingDate: '2025-10-14' }]).needsPerson.length, 1);
 });
@@ -95,6 +108,7 @@ test('every opening-date label the scripts write is classified: auto-correctable
       // openingDateSource / dateSource / entryDateSource assignments (closing-date ones excluded),
       // and { field: 'openingDateSource', ..., new|newValue: X } change rows.
       const m = line.match(/(?<!closing)(?:openingDateSource|\bdateSource|entryDateSource)\s*(?::|=(?!=))\s*(.*)$/)
+        || (path.basename(f) === 'opening-signal.js' && line.match(/\bdate.*\bsource: ('.*)$/)) // copied by update-show-status.js
         || line.match(/field: 'openingDateSource'.*\bnew(?:Value)?: (.*)$/);
       if (!m) continue;
       // Drop comparisons ('x' === ...) so only written values remain.
@@ -102,7 +116,7 @@ test('every opening-date label the scripts write is classified: auto-correctable
       for (const [, label] of rhs.matchAll(/'([^']+)'/g)) found.set(label, path.basename(f));
     }
   }
-  for (const known of ['tic-first-review', 'bww-first-review', 'whatsonstage', 'ibdb', 'theatre-record']) assert.ok(found.has(known), `scan still sees ${known}`);
+  for (const known of ['tic-first-review', 'bww-first-review', 'whatsonstage', 'ibdb', 'theatre-record', 'review-open-signal']) assert.ok(found.has(known), `scan still sees ${known}`);
   const unknown = [...found].filter(([l]) => !MOVABLE_LISTING_SOURCES.has(l) && !PERSON_ONLY_SOURCES.has(l) && !isUnconfirmedDateSource({ openingDateSource: l }));
   assert.deepEqual(unknown, [], 'add each new label to MOVABLE_LISTING_SOURCES or PERSON_ONLY_SOURCES in opening-date-autocorrect.js');
   for (const l of PERSON_ONLY_SOURCES) assert.ok(!MOVABLE_LISTING_SOURCES.has(l), l);
