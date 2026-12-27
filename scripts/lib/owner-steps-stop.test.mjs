@@ -1,5 +1,5 @@
 // BRO-7994: pins owner-steps-stop.mjs. The incident instruction blocks once; a recipe-rendered closing, a reply-only
-// ask, the bypass and the kill switch allow; non-cloud sessions are never judged.
+// ask, the bypass and the kill switch allow; ordinary local Claude sessions are never judged.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -56,4 +56,19 @@ test('main: rewriting the owner block does not reset the budget forever (per-ses
     }
   } finally { process.stderr.write = err; }
   assert.equal(blocks, SESSION_BUDGET);
+});
+
+test('the extra Codex owner checks require the whole interactive project Stop context', () => {
+  const context = { CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: 'Stop', BSC_CODEX_OWNER_STOP: '1' };
+  const check = (lastMessage, env) => stopHookDecision({ lastMessage, env }).decision;
+  assert.equal(check(INCIDENT, context), 'block');
+  assert.equal(check('You need to: move the Linear card to Done.', context), 'block');
+  assert.equal(check('You need to: reply "yes" on the preview.', context), 'allow');
+  assert.equal(check(render('google-js-origins'), context), 'allow');
+  assert.equal(check(INCIDENT, { ...context, OWNER_STEPS_STOP_DISABLE: '1' }), 'allow');
+  for (const k of Object.keys(context)) {
+    for (const v of [undefined, '0', 'true', 'StopNow']) {
+      assert.equal(check(INCIDENT, { ...context, [k]: v }), 'allow', k);
+    }
+  }
 });

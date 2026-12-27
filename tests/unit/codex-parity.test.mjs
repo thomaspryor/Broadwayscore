@@ -703,3 +703,115 @@ test('a Codex prompt does not go to the Claude owner-message spool or debug log'
   // A runner attempt: nothing runs for a prompt, so nothing is written at all.
   assert.deepEqual(readdirSync(prompt(roots.runner).spool), []);
 });
+
+// BRO-10040. Check what the real command receives after settings merge.
+// A stale variable from the launching shell must never decide this.
+test('only an identified interactive Stop runs the extra owner checks', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'owner-stop-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
+  const command = settings.hooks.Stop[0].hooks[0].command;
+  assert.match(command, /\.claude\/hooks\/verify-edits\.sh/);
+  const user = join(dir, 'user.json');
+  const observer = { type: 'command', command: 'printf "%s" "$BSC_CODEX_OWNER_STOP" > other' };
+  // The duplicate has to receive the right flag even when the user copy wins.
+  const hooks = [{ type: 'command', command }];
+  function run(name, expected, { event = 'Stop', data = {}, inherited = '1', real = false, wildcard = false } = {}) {
+    const root = join(dir, name);
+    const script = 'scripts/codex/hook-adapter.js';
+    // A user group with a different selector is a separate command object.
+    const group = { matcher: wildcard ? '*' : '', hooks: [observer, ...hooks] };
+    writeFileSync(user, JSON.stringify({ hooks: { Stop: [group] } }));
+    const guard = '.claude/hooks/verify-edits.sh';
+    mkdirSync(join(root, 'scripts/codex'), { recursive: true });
+    mkdirSync(join(root, '.claude/hooks'), { recursive: true });
+    symlinkSync(join(ROOT, script), join(root, script), 'file');
+    writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({ hooks: { Stop: [{ hooks }] } }));
+    if (real) {
+      copyFileSync(join(ROOT, guard), join(root, guard));
+      mkdirSync(join(root, 'scripts/lib'));
+      for (const f of ['owner-steps-stop.mjs', 'owner-steps.js', 'card-close-ask.js', 'is-main-module.mjs']) {
+        copyFileSync(join(ROOT, 'scripts/lib', f), join(root, 'scripts/lib', f));
+      }
+    } else writeFileSync(join(root, guard), 'printf "%s" "$BSC_CODEX_OWNER_STOP" >> seen\n');
+    const env = {
+      PATH: process.env.PATH, HOME: dir, TMPDIR: dir, BSC_CODEX_OWNER_STOP: inherited,
+      CODEX_HOOK_ADAPTER_USER_SETTINGS: user, CODEX_HOOK_ADAPTER_SHADOW_DIR: join(dir, 'shadow'),
+    };
+    const input = JSON.stringify({ hook_event_name: 'Stop', cwd: root, session_id: 'read_only-1',
+      last_assistant_message: 'You need to: move the Linear card to Done.', ...data });
+    const res = spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', join(root, script), ...(event ? ['--event', event] : [])],
+      { cwd: root, env, input, encoding: 'utf8', timeout: 15000 });
+    assert.equal(res.status, 0, res.stderr);
+    if (expected === null) {
+      assert.equal(res.stdout, '');
+      assert.ok(!readdirSync(root).some((f) => ['other', 'seen'].includes(f)));
+      return;
+    }
+    assert.equal(readFileSync(join(root, 'other'), 'utf8'), '0');
+    if (real) {
+      const result = JSON.parse(res.stdout || '{}');
+      assert.equal(result.decision, 'block');
+      assert.match(result.reason, /VE:OWNERSTEPS/);
+    } else assert.equal(readFileSync(join(root, 'seen'), 'utf8').split('').sort().join(''), expected, name);
+  }
+  run('interactive', '1', { inherited: '0' });
+  run('actual', '1', { real: true });
+  run('different-selectors', '01', { wildcard: true });
+  run('fallback', '0', { event: '' });
+  run('mismatch', '0', { data: { hook_event_name: 'PreCompact' } });
+  for (const [i, session_id] of [undefined, '', false, 'a/b', 'a'.repeat(129)].entries()) {
+    run('invalid-' + i, '0', { data: { session_id, BSC_CODEX_OWNER_STOP: '1' } });
+  }
+  run('.claude/worktrees/codex-runner-2', '0');
+  run('.claude/worktrees/codex-runner', null);
+});
+
+test('Codex recap trusts the source of each part, never the words the owner pasted', async (t) => {
+  const { walkTranscript } = await import('../../scripts/lib/transcript-scan.mjs');
+  const { sessionRecapDecision } = await import('../../scripts/lib/session-recap-stop.mjs');
+  const root = mkdtempSync(join(tmpdir(), 'recap-source-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const file = 'scripts/codex/hook-adapter.js';
+  mkdirSync(join(root, 'scripts/codex'), { recursive: true });
+  mkdirSync(join(root, '.claude'));
+  symlinkSync(join(ROOT, file), join(root, file), 'file');
+  writeFileSync(join(root, '.claude/settings.json'), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'true' }] }] } }));
+  const setup = '# AGENTS.md instructions for /demo\n\n<INSTRUCTIONS>\nfixture\n</INSTRUCTIONS>';
+  const extra = '<environment_context>\nfixture\n</environment_context>';
+  const feedback = '<hook_prompt>\nPlease correct this answer.\n</hook_prompt>';
+  const user = { type: 'user' };
+  const agents = { type: 'agents_md' };
+  const env = { type: 'harness', hook: false };
+  const hook = { type: 'harness', hook: true };
+  const row = (parts, sources) => ({ type: 'response_item', payload: {
+    type: 'message', role: 'user', content: parts.map(text => ({ type: 'input_text', text })),
+    internal_chat_message_metadata_passthrough: sources && {
+      content_item_metadata: sources.map(provenance => ({ provenance })),
+    },
+  } });
+  const rows = [
+    row([setup], [agents]), row([setup, extra], [agents, env]), row([feedback], [hook]),
+    row([setup], [user]), row([setup + '\n' + extra], [user]), row([feedback], [user]),
+    row([setup, extra], [agents, user]), row([setup, extra], [agents]),
+    row([feedback]), row([feedback], [null]), row([feedback], [{ type: 'unknown' }]),
+  ];
+  const path = join(root, 'rollout.jsonl');
+  writeFileSync(path, rows.map(r => JSON.stringify(r)).join('\n'));
+  const input = JSON.stringify({ hook_event_name: 'Stop', transcript_path: path, session_id: 'fixture', cwd: root });
+  const res = spawnSync(process.execPath, ['--preserve-symlinks', '--preserve-symlinks-main', join(root, file), '--event', 'Stop'], {
+    cwd: root, input, encoding: 'utf8', timeout: 15000,
+    env: { PATH: process.env.PATH, HOME: root, CODEX_HOOK_ADAPTER_SHADOW_DIR: root },
+  });
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(res.stdout, '');
+  const events = walkTranscript(join(root, 'fixture.jsonl'));
+  assert.deepEqual(events.map(e => e.text), rows.map(r => r.payload.content.map(c => c.text).join('\n')));
+  const check = items => sessionRecapDecision({
+    events: items, lastMessage: 'SAFE TO ARCHIVE — Finished the check.',
+    env: { CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: 'Stop', BSC_CODEX_OWNER_STOP: '1' },
+  }).decision;
+  const two = events.slice(3, 5);
+  for (const [i, event] of events.entries()) {
+    assert.equal(check([...two, event]), i < 3 ? 'allow' : 'block', 'source ' + i);
+  }
+});

@@ -48,7 +48,8 @@ export function blockMessage(problems) {
 
 /** PURE Stop-hook decision. -> { decision, reason, message?, key? } */
 export function stopHookDecision({ lastMessage = '', env = process.env }) {
-  if (env.CLAUDE_CODE_REMOTE !== 'true') return { decision: 'allow', reason: 'not a cloud session' };
+  const codexOwner = env.CODEX_HOOK_ADAPTER === '1' && env.CODEX_HOOK_EVENT === 'Stop' && env.BSC_CODEX_OWNER_STOP === '1';
+  if (!codexOwner && env.CLAUDE_CODE_REMOTE !== 'true') return { decision: 'allow', reason: 'not a cloud session' };
   if (env.OWNER_STEPS_STOP_DISABLE === '1') return { decision: 'allow', reason: 'OWNER_STEPS_STOP_DISABLE=1' };
   const cardAsk = env.CARD_CLOSE_ASK_STOP_DISABLE === '1' ? null : findCardCloseAsk(lastMessage);
   if (cardAsk) {

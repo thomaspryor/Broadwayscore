@@ -294,7 +294,10 @@ const IMAGE_ATTACH_PATTERNS = [
 function userTextEvent(r, text, ts, messageId) {
   const owner = ownerWakeText(r, text);
   if (owner !== null) return { kind: 'user_text', text: owner, ts, messageId, synthetic: false, foreignTurn: false, threadOwner: true };
-  return { kind: 'user_text', text, ts, messageId, synthetic: isSyntheticRecord(r, text), foreignTurn: isForeignTurnRecord(r, text) };
+  const event = { kind: 'user_text', text, ts, messageId, synthetic: isSyntheticRecord(r, text), foreignTurn: isForeignTurnRecord(r, text) };
+  // Only the Codex recap uses this hint. Do not change general owner or approval semantics.
+  if (r.bscRecapContext === true) event.bscRecapContext = true;
+  return event;
 }
 
 export function walkTranscript(transcriptPath) {

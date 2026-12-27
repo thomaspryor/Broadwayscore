@@ -148,3 +148,42 @@ test('hook replay: [VE:RECAP] blocks the "Nothing changed since my last message"
     assert.doesNotMatch(run('Nothing changed since my last message.' + CLOSE, { SESSION_RECAP_STOP_DISABLE: '1' }).stderr, /\[VE:RECAP\]/);
   } finally { fs.rmSync(counter, { force: true }); }
 });
+
+test('the added Codex recap check is scoped to interactive project Stop and keeps the same quality rules', () => {
+  const ctx = { CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: 'Stop', BSC_CODEX_OWNER_STOP: '1' };
+  assert.equal(decide(owner(3), TAIL, ctx).decision, 'block');
+  assert.equal(decide(owner(2), TAIL, ctx).decision, 'allow');
+  assert.equal(decide(owner(3), RECAP + TAIL, ctx).decision, 'allow');
+  assert.equal(decide(owner(3), 'This session — I checked both shows.\n\n' + TAIL, ctx).decision, 'allow');
+  assert.equal(decide(owner(3), 'This session — Nothing changed.\n\n' + TAIL, ctx).decision, 'block');
+  assert.equal(decide(owner(3), 'This session — I checked both shows.\n\n' + TAIL).decision, 'block');
+  assert.equal(decide(owner(3), TAIL, { ...ctx, SESSION_RECAP_STOP_DISABLE: '1' }).decision, 'allow');
+  for (const k of Object.keys(ctx)) {
+    for (const v of [undefined, '0', 'true', 'StopNow']) {
+      assert.equal(decide(owner(3), TAIL, { ...ctx, [k]: v }).decision, 'allow', k);
+    }
+  }
+});
+
+// The CLI saves its instructions plus the environment as one user record,
+// then another user record for the feedback from a blocked Stop.
+test('Codex setup and hook feedback do not turn one question into a long session', () => {
+  const env = { CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: 'Stop', BSC_CODEX_OWNER_STOP: '1' };
+  const row = (text) => ({ kind: 'user_text', text, synthetic: false });
+  const setup = '# AGENTS.md instructions for /demo\n\n<INSTRUCTIONS>\nfixture\n</INSTRUCTIONS>';
+  const combined = setup + '\n<environment_context>\nfixture\n</environment_context>';
+  const feedback = '<hook_prompt>\nPlease correct this answer.\n</hook_prompt>';
+  for (const preamble of [setup, combined]) {
+    const noise = [preamble, feedback].map(text => ({ ...row(text), bscRecapContext: true }));
+    for (const count of [1, 2, 3]) {
+      const rows = [noise[0], ...owner(count), noise[1]];
+      assert.equal(decide(rows, TAIL, env).decision, count === 3 ? 'block' : 'allow');
+      assert.equal(ownerMessageCount(rows), count + 2, 'leave the shared transcript alone');
+    }
+    assert.equal(decide([...noise, ...land()], TAIL, env).decision, 'block');
+    assert.equal(decide([...noise, ...owner(1)], TAIL).decision, 'block', 'Claude behavior stays unchanged');
+  }
+  for (const actual of [setup, combined, feedback, '# AGENTS.md instructions for /demo', 'Check <hook_prompt>', combined + '\nAnother request', feedback + ' my question']) {
+    assert.equal(decide([...owner(2), row(actual)], TAIL, env).decision, 'block', actual);
+  }
+});

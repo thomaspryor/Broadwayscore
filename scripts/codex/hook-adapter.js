@@ -125,7 +125,7 @@ function timeoutSeconds(hook) {
 // On the Mac several project hooks self-skip because a user-level copy exists,
 // so reading only the project file would drop those guards for Codex.
 // Identical commands run once, as Claude dedupes them.
-function loadSettings(files, warnings = []) {
+function loadSettings(files, warnings = [], projectStops) {
   const merged = { hooks: {} };
   const seen = new Map();
   for (const file of files) {
@@ -144,6 +144,10 @@ function loadSettings(files, warnings = []) {
         const hooks = (g.hooks || []).map(h => ({ ...h })).filter((h) => {
           const k = `${event}\0${g.matcher || ''}\0${h.command}`;
           const first = seen.get(k);
+          // Keep the surviving object when the same command is also in user settings.
+          if (event === 'Stop' && file === path.join(REPO_ROOT, '.claude', 'settings.json')) {
+            projectStops?.add(first || h);
+          }
           if (first) {
             // An advisory user copy must never mask a mandatory project guard.
             first.timeout = Math.min(timeoutSeconds(first), timeoutSeconds(h));
@@ -169,8 +173,15 @@ function claudeHooksFor(settings, event, matchValue) {
   return out;
 }
 
-// Rollout text messages that are real conversation, not injected context.
-function rolloutMessages(rolloutPath) {
+// A user can paste the exact setup or hook text. Only the CLI can set the
+// outer provenance for every content item. Count ambiguous rows as usual.
+function isRecapContext(p) {
+  const meta = p.internal_chat_message_metadata_passthrough?.content_item_metadata;
+  return p.role === 'user' && Array.isArray(meta) && meta.length === p.content.length && meta.length > 0 &&
+    meta.every(m => m?.provenance?.type === 'agents_md' || m?.provenance?.type === 'harness');
+}
+
+function rolloutMessages(rolloutPath, ownerStop) {
   const out = [];
   let text;
   try { text = fs.readFileSync(rolloutPath, 'utf8'); } catch { return out; }
@@ -182,7 +193,9 @@ function rolloutMessages(rolloutPath) {
     if (p.role !== 'user' && p.role !== 'assistant') continue;
     const body = (p.content || []).map((c) => c && c.text).filter(Boolean).join('\n');
     if (!body || (p.role === 'user' && /^<(environment_context|user_instructions|skills_instructions)/.test(body))) continue;
-    out.push({ ts: r.timestamp || '', role: p.role, text: body, id: p.id });
+    const message = { ts: r.timestamp || '', role: p.role, text: body, id: p.id };
+    if (ownerStop && isRecapContext(p)) message.bscRecapContext = true;
+    out.push(message);
   }
   return out;
 }
@@ -206,7 +219,9 @@ function readSidecar(sidecarPath) {
 function buildShadowLines(messages, toolEvents, lastAssistantMessage) {
   const items = [];
   for (const m of messages) {
-    items.push({ ts: m.ts, line: { type: m.role, timestamp: m.ts, message: { id: m.id, role: m.role, content: [{ type: 'text', text: m.text }] } } });
+    const line = { type: m.role, timestamp: m.ts, message: { id: m.id, role: m.role, content: [{ type: 'text', text: m.text }] } };
+    if (m.bscRecapContext === true) line.bscRecapContext = true;
+    items.push({ ts: m.ts, line });
   }
   for (const e of toolEvents) {
     if (e.kind === 'tool_use') {
@@ -290,8 +305,8 @@ function writeShadowTranscript(payload, perCall) {
   fs.mkdirSync(SHADOW_DIR, { recursive: true, mode: 0o700 });
   const sidecar = path.join(SHADOW_DIR, `${sid}.tools.jsonl`);
   const shadow = path.join(SHADOW_DIR, perCall ? `${sid}.${payload.hook_event_name}.${callId(payload).replace(/[^A-Za-z0-9_-]/g, '')}.jsonl` : `${sid}.jsonl`);
-  return { sidecar, shadow, perCall, build(pending = []) {
-    const lines = buildShadowLines(rolloutMessages(payload.transcript_path), [...readSidecar(sidecar), ...pending], payload.last_assistant_message);
+  return { sidecar, shadow, perCall, build(pending = [], ownerStop = false) {
+    const lines = buildShadowLines(rolloutMessages(payload.transcript_path, ownerStop), [...readSidecar(sidecar), ...pending], payload.last_assistant_message);
     const tmp = `${shadow}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, lines.map((l) => JSON.stringify(l)).join('\n') + (lines.length ? '\n' : ''), { mode: 0o600 });
     fs.renameSync(tmp, shadow);
@@ -450,7 +465,8 @@ async function main() {
 
   const projectSettings = path.join(REPO_ROOT, '.claude', 'settings.json');
   const warnings = [];
-  const settings = loadSettings([USER_SETTINGS, projectSettings], warnings);
+  const projectStops = new Set();
+  const settings = loadSettings([USER_SETTINGS, projectSettings], warnings, projectStops);
   if (!fs.existsSync(projectSettings) || warnings.some(w => w.startsWith('cannot read ' + projectSettings + ' '))) {
     const detail = 'Cannot read project guards. Check .claude/settings.json.';
     if (TOOL_EVENTS.has(hookEvent) || hookEvent === 'Stop') emitBlock(hookEvent, detail);
@@ -463,6 +479,12 @@ async function main() {
   // Sharing its safety rules does not authorize exporting another client's chats.
   const env = { ...process.env, CLAUDE_PROJECT_DIR: REPO_ROOT, CLAUDE_CODE_SESSION_ID: payload.session_id || '',
     CODEX_HOOK_ADAPTER: '1', CODEX_HOOK_EVENT: hookEvent, OWNER_VOICE_DISABLED: '1', OWNER_VOICE_NO_SINK: '1' };
+  // BRO-10040. Only add reporting checks for a named project session.
+  // Never infer this from an inherited variable or change the worker's other gates.
+  env.BSC_CODEX_OWNER_STOP = '0';
+  const ownerStop = event === 'Stop' && payload.hook_event_name === event &&
+    typeof payload.session_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(payload.session_id) &&
+    !isRunnerSlot(REPO_ROOT);
   const isTool = hookEvent === 'PreToolUse' || hookEvent === 'PostToolUse';
   const claudeEvents = isTool ? toClaudeToolEvents(payload.tool_name, payload.tool_input, cwd) : [null];
   // An unreadable edit or connector target cannot skip its guard.
@@ -485,7 +507,7 @@ async function main() {
     else if (hookEvent === 'PostToolUse') {
       fs.appendFileSync(shadow.sidecar, toolRows(payload, claudeEvents, true, callFailed(payload)).map((r) => JSON.stringify(r)).join('\n') + '\n', { mode: 0o600 });
     }
-    transcriptPath = shadow.build(pending);
+    transcriptPath = shadow.build(pending, ownerStop);
   } catch (e) {
     if (hookEvent === 'Stop') {
       emitBlock(hookEvent, 'The local guard transcript is unavailable. Restore its writable private directory and retry.');
@@ -519,7 +541,9 @@ async function main() {
         return;
       }
       const original = { ...payload, hook_event_name: hookEvent, transcript_path: transcriptPath };
-      const results = await Promise.all(hooks.map((hook) => runHook(hook, native.has(hook) ? original : claudePayload, env, cwd,
+      const results = await Promise.all(hooks.map((hook) => runHook(hook, native.has(hook) ? original : claudePayload,
+        ownerStop && projectStops.has(hook) && hook.command.includes('.claude/hooks/verify-edits.sh')
+          ? { ...env, BSC_CODEX_OWNER_STOP: '1' } : env, cwd,
         Math.min(timeoutSeconds(hook) * 1000, deadline - Date.now()))));
       for (let i = 0; i < results.length; i++) {
         const res = results[i];

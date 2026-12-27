@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// BRO-7985: the final message of a LONG cloud session must recap the whole session, not just the last turn.
+// BRO-7985: the final message of a long cloud or interactive Codex session must recap the whole session, not just the last turn.
 // Owner, 2026-11-21: "I had to scroll up so high on this message thread to even be able to remember what we did
 // recently." A real long session ended "Nothing changed since my last message", which tells the owner nothing.
 //
 // Fires only on a SAFE TO ARCHIVE ending (KEEP OPEN and ACTION NEEDED are exempt) in a long session: the session
 // landed changes (a land push) OR the owner wrote 3+ messages. The message must then carry a whole-session recap:
 // a "This session:" line followed by 1 to 5 plain-English lines with no card ids, file paths or commit hashes.
-// Short sessions are exempt. Cloud only, fails open on any error, up to MAX_NUDGES blocks per transcript.
+// Short sessions are exempt. Cloud and interactive Codex only, fails open on any error, up to MAX_NUDGES blocks per transcript.
 // Kill switch SESSION_RECAP_STOP_DISABLE=1; one-off bypass `NO-RECAP: <reason, 10+ chars>` in the closing message.
 // Wired in .claude/hooks/verify-edits.sh as [VE:RECAP]; pinned by session-recap-stop.test.mjs.
 import { createHash } from 'node:crypto';
@@ -70,16 +70,19 @@ const MSG = {
 
 /** PURE Stop-hook decision. -> { decision: 'allow'|'block', reason, message? } */
 export function sessionRecapDecision({ lastMessage = '', events = null, env = process.env }) {
-  if (env.CLAUDE_CODE_REMOTE !== 'true') return { decision: 'allow', reason: 'not a cloud session' };
+  const codexOwner = env.CODEX_HOOK_ADAPTER === '1' && env.CODEX_HOOK_EVENT === 'Stop' && env.BSC_CODEX_OWNER_STOP === '1';
+  if (!codexOwner && env.CLAUDE_CODE_REMOTE !== 'true') return { decision: 'allow', reason: 'not a cloud session' };
   if (env.SESSION_RECAP_STOP_DISABLE === '1') return { decision: 'allow', reason: 'SESSION_RECAP_STOP_DISABLE=1' };
   if (!claimsSafeToArchive(lastMessage)) return { decision: 'allow', reason: 'not claiming SAFE TO ARCHIVE' };
   if (/^[ \t>*_-]*NO-RECAP:[ \t]*\S.{9,}/m.test(String(lastMessage).replace(/```[\s\S]*?```/g, ''))) return { decision: 'allow', reason: 'NO-RECAP bypass' };
   if (!events || events.length === 0) return { decision: 'allow', reason: 'no transcript (fails open)' };
   const landed = landedPushIndices(events).length;
-  const owner = ownerMessageCount(events);
+  const owner = ownerMessageCount(codexOwner ? events.filter((e) => e.bscRecapContext !== true) : events);
   if (landed === 0 && owner < MIN_OWNER_MESSAGES) return { decision: 'allow', reason: 'short session (nothing landed, under 3 owner messages)' };
   const why = [landed ? 'it landed changes' : '', owner >= MIN_OWNER_MESSAGES ? `${owner} owner messages` : ''].filter(Boolean).join(' and ');
-  const { found, lines } = parseRecap(lastMessage);
+  // Codex also uses an em dash for a heading. Keep the same body checks.
+  const recap = codexOwner ? String(lastMessage).replace(/^([*_># \t]*This session[*_ \t]*)—/gim, '$1:') : lastMessage;
+  const { found, lines } = parseRecap(recap);
   if (!found) return { decision: 'block', reason: 'no recap', message: MSG.missing(why) };
   if (lines.length === 0) return { decision: 'block', reason: 'empty recap', message: MSG.empty };
   if (lines.length > MAX_LINES) return { decision: 'block', reason: 'recap too long', message: MSG.toolong(lines.length) };
