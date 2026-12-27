@@ -12,6 +12,8 @@
  *
  * A new data error code fails the first test until it is listed here, either
  * with the job that clears it (HEALED) or with why no job can (NOT_HEALED).
+ * HEALED means the listed cases clear, not that the code can never fire: a job
+ * that cannot read its source, or dates that contradict every stop, still errs.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,10 +22,11 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { auditTourPages } = require('../../scripts/audit-tour-pages.js');
-const { checkTourData } = require('../../scripts/lib/tour-page-audit.js');
+const { checkTourData, parseShowPage } = require('../../scripts/lib/tour-page-audit.js');
 const { pruneOrphanSchedules, settleSavedStops, scheduleFetchTargets } = require('../../scripts/lib/tour-schedule.js');
 const { pruneTicketRows, mergeTickets } = require('../../scripts/lib/todaytix-tour-tickets.js');
-const { artSearchTours } = require('../../scripts/lib/tour-art.js');
+const { fetchedStops, finishSchedules, rowsFromLaunch } = require('../../scripts/fetch-tour-schedules.js');
+const { artSearchTours, isTemporaryFetchError, outageCouldHideArt } = require('../../scripts/lib/tour-art.js');
 const { applyTourInheritance } = require('../../scripts/lib/tour-family.js');
 
 const TODAY = '2026-12-27';
@@ -44,7 +47,7 @@ async function errors(data) {
   return [...new Set(findings.filter(f => f.severity === 'error').map(f => f.code))].sort();
 }
 
-const settle = d => { settleSavedStops(d.schedules, d.shows); };
+const settle = d => { finishSchedules(d.schedules, d.shows, []); }; // the fetcher's own end of run
 const prune = d => { pruneOrphanSchedules(d.schedules, d.shows); };
 // fetch-tour-tickets.js main() on a day the row's TodayTix metro does not answer.
 const tickets = d => {
@@ -59,9 +62,18 @@ const HEALED = {
   'schedule-orphan': [['the tour was retired (BRO-4878)', world({ shows: [other] }), prune]],
   'schedule-non-tour': [['the show turned out to be a regional run', world({ shows: [other, tour({ category: 'regional' })] }), prune]],
   'stops-after-closing': ['open', 'closed'].map(status => [`closing announced after the stops were saved, ${status} (BRO-8574, BRO-8575)`, world({ shows: [tour({ status, closingDate: '2026-12-26' })] }), settle]),
-  'stops-before-opening': ['open', 'closed'].map(status => [`opening corrected after the stops were saved, ${status} (BRO-4978)`,
-    world({ shows: [tour({ status, openingDate: '2026-12-01', closingDate: status === 'closed' ? '2026-12-26' : null })], stops: [stop('Utica, NY', '2026-11-20'), STOPS[0]] }), settle]),
-  'stop-no-venue': [['a stop listed before its house is named', world({ stops: [STOPS[0], stop('Chicago, IL', '2027-01-05', '2027-01-10', '')] }), settle]],
+  'stops-before-opening': [
+    ['opening corrected after the stops were saved, open (BRO-4978)', world({ shows: [tour({ openingDate: '2026-12-01' })], stops: [stop('Utica, NY', '2026-11-20'), STOPS[0]] }), settle],
+    // A closed tour is read again, never cut in place: the page still has every stop, the saved file would not.
+    ['opening corrected after the stops were saved, closed', world({ shows: [tour({ status: 'closed', openingDate: '2026-12-01', closingDate: '2026-12-26' })], stops: [stop('Utica, NY', '2026-11-20'), STOPS[0]] }),
+      d => {
+        assert.deepEqual(settleSavedStops(d.schedules, d.shows), { dropped: [], sorted: [] }, 'nothing is deleted from a closed tour');
+        for (const t of scheduleFetchTargets(d.shows, d.schedules)) {
+          const read = rowsFromLaunch(d.schedules[t.id].stops.map(s => ({ ...s, end: new Date(`${s.end}T00:00:00Z`) })), t).map(r => r.start);
+          d.schedules[t.id].stops = d.schedules[t.id].stops.filter(s => read.includes(s.start));
+        }
+      }],
+  ],
   'stops-unsorted': [['a date override moved a stop past its neighbour', world({ stops: [stop('Chicago, IL', '2027-01-05'), stop('Ames, IA', '2026-12-01')] }), settle]],
   'ticket-no-stop': [['the stop moved while its TodayTix metro was down', world({ tickets: { 'x-tour-2026': [row('Chicago, IL', '2027-01-06')] } }), tickets]],
   'ticket-on-closed-tour': [['the tour closed while its TodayTix metro was down',
@@ -93,10 +105,11 @@ const NOT_HEALED = {
   'stop-bad-dates': 'parseDateRange never returns one',
   'schedule-copied': 'duplicateScheduleOf at fetch time, same three-stop rule',
   'ticket-bad-url': 'buildTodayTixUrl only builds TodayTix URLs',
+  'stop-no-venue': 'a warning until the stop starts, since the source may still name the house; after that only a person can (tour-stop-overrides.json)',
   'schedule-missing': 'a listed tour with no readable Tours To You page needs its slug set',
 };
 
-test('every data error code of the audit has a job that clears it, or a reason none can', () => {
+test('every data error code of the audit names a job that clears its known cases, or says why none can', () => {
   const lib = fs.readFileSync(new URL('../../scripts/lib/tour-page-audit.js', import.meta.url), 'utf8');
   const script = fs.readFileSync(new URL('../../scripts/audit-tour-pages.js', import.meta.url), 'utf8');
   const dataChecks = lib.slice(lib.indexOf('function checkTourData('), lib.indexOf('const EVENT_TYPES'));
@@ -104,7 +117,7 @@ test('every data error code of the audit has a job that clears it, or a reason n
   const codes = new Set();
   // finding('error', 'code', ...) and finding(cond ? 'error' : 'warn', cond ? 'a' : 'code', ...)
   for (const m of dataChecks.matchAll(/finding\(([^,]+), ([^,]+),/g)) {
-    if (m[1].includes("'error'")) for (const c of m[2].matchAll(/'([a-z-]+)'/g)) codes.add(c[1]);
+    if (/'error'/.test(m[1])) for (const c of m[2].matchAll(/'([a-z-]+)'/g)) codes.add(c[1]);
   }
   for (const m of scriptChecks.matchAll(/severity: 'error', code: '([a-z-]+)'/g)) codes.add(m[1]);
   codes.delete('poster-unfindable'); // the warn half of poster-missing
@@ -143,11 +156,62 @@ test('a healthy closed tour is not fetched again, and good rows and schedules ar
   assert.deepEqual(pruneTicketRows(d.tickets, [tour()], d.schedules), d.tickets);
 });
 
+test('a stop whose house is not named yet stays on the page: a warning ahead, an error once it plays', () => {
+  const show = tour();
+  const blank = (start, end) => { const s = { [show.id]: { stops: [stop('Boise, ID', start, end, '')] } }; finishSchedules(s, [show], []); return s[show.id]; };
+  const found = schedule => checkTourData({ show, schedule, today: TODAY }).filter(f => f.code === 'stop-no-venue').map(f => f.severity);
+  assert.deepEqual(blank('2027-02-01', '2027-02-06').stops.map(s => s.city), ['Boise, ID'], 'readers keep the city and dates');
+  assert.deepEqual(found(blank('2027-02-01', '2027-02-06')), ['warn']);
+  assert.deepEqual(found(blank('2026-12-22', '2027-01-02')), ['error']);
+});
+
+test('a hero naming a city with no house yet is read as playing there, not as a missing line', () => {
+  const page = parseShowPage('<div data-testid="show-meta-line"><p>Now in Boise, ID · </p></div>');
+  assert.deepEqual(page.now, { city: 'Boise, ID', venue: '' });
+  assert.deepEqual(parseShowPage('<div data-testid="show-meta-line"><p>Now in Boise, ID · Morrison Center · 2h 30m</p></div>').now, { city: 'Boise, ID', venue: 'Morrison Center' });
+});
+
+test('fetchedStops: what is compared is what will be saved, so a dropped stop is not a change every day', () => {
+  const show = tour({ openingDate: '2026-12-01', closingDate: '2027-01-10' });
+  const raw = [stop('Utica, NY', '2026-11-20'), stop('Chicago, IL', '2027-01-05', '2027-01-10'), stop('Boise, ID', '2027-02-01')];
+  const overrides = [{ tourId: show.id, start: '2027-01-05', was: { end: '2027-01-10' }, set: { end: '2027-01-09' }, reason: 'r' }];
+  const dropped = [];
+  const got = fetchedStops(show, raw, overrides, { onDrop: d => dropped.push(`${d.city} ${d.why}`) });
+  assert.deepEqual(got, [stop('Chicago, IL', '2027-01-05', '2027-01-09')]);
+  assert.deepEqual(dropped, ['Boise, ID after closingDate', 'Utica, NY before openingDate']);
+  assert.equal(finishSchedules({ [show.id]: { stops: got } }, [show], overrides), 0, 'the end of the run changes nothing more');
+  const kept = { [show.id]: { stops: [stop('Chicago, IL', '2027-01-05', '2027-01-10')] } };
+  assert.equal(finishSchedules(kept, [show], overrides), 1, 'a tour kept from an earlier run gets the hand fix too');
+  assert.equal(kept[show.id].stops[0].end, '2027-01-09');
+  assert.equal(raw.length, 3, 'the fetched rows are not mutated');
+  assert.equal(fetchedStops(show, null, overrides), null, 'no schedule read stays null, so the previous one is kept');
+});
+
+test('a running tour with a parent and no stops has not been searched: still an error', async () => {
+  const shows = over => [{ ...parent, images: {} }, tour({ tourOf: 'x-2010', images: {}, ...over })];
+  assert.ok((await errors(world({ shows: shows(), stops: [] }))).includes('poster-missing'));
+  assert.ok(!(await errors(world({ shows: shows({ status: 'closed', closingDate: '2026-12-06' }), stops: [] }))).includes('poster-missing'), 'closed: no stops will come');
+  assert.ok(!(await errors(world({ shows: shows({ tourOf: undefined }), stops: [] }))).includes('poster-missing'), 'standalone (BRO-5491)');
+});
+
+test('an outage is not an empty art search', () => {
+  for (const m of ['HTTP 429', 'HTTP 503', 'fetch failed', 'The operation was aborted due to timeout']) assert.equal(isTemporaryFetchError(new Error(m)), true, m);
+  for (const m of ['HTTP 403', 'HTTP 404', 'HTTP 410']) assert.equal(isTemporaryFetchError(new Error(m)), false, m);
+  assert.equal(outageCouldHideArt(STOPS, [3]), true, 'Chicago stop, Chicago metro down');
+  assert.equal(outageCouldHideArt(STOPS, [7]), false, 'no Massachusetts stop');
+  assert.equal(outageCouldHideArt(STOPS, []), false);
+  assert.equal(outageCouldHideArt(undefined, [3]), false);
+});
+
 test('the jobs call these rules', () => {
   const src = p => fs.readFileSync(new URL(`../../scripts/${p}`, import.meta.url), 'utf8');
   const schedules = src('fetch-tour-schedules.js');
   assert.match(schedules, /const targets = scheduleFetchTargets\(shows, out\.tours, only\)/);
-  assert.ok(schedules.indexOf('settleSavedStops(out.tours, shows)') > schedules.indexOf('applyAllOverrides(out.tours'), 'over every saved schedule, after the hand overrides');
+  assert.match(schedules, /const stops = fetchedStops\(tour, raw, overrides\.overrides,/);
+  assert.match(schedules, /changed \+= finishSchedules\(out\.tours, shows, overrides\.overrides,/, 'over every saved schedule, not only the fetched ones');
+  const art = src('fetch-tour-images.js');
+  assert.match(art, /ctx\.transient = outageCouldHideArt\(schedules\[tour\.id\]\?\.stops, failed\)/);
+  assert.match(art, /fetchBuffer\(url, 'image\/\*'\); } catch \(e\) { if \(isTemporaryFetchError\(e\)\) ctx\.transient = true;/);
   const tix = src('fetch-tour-tickets.js');
   assert.match(tix, /tours: pruneTicketRows\(mergeTickets\(/);
   assert.doesNotMatch(tix.slice(0, tix.indexOf('pruneTicketRows(mergeTickets(')), /process\.exit\(1\)/, 'a full TodayTix outage still drops dead rows');

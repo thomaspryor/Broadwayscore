@@ -260,7 +260,8 @@ export function tourSubEvents(
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       location: {
         '@type': 'PerformingArtsTheater',
-        name: s.venue,
+        // A stop announced before its house is named: the place is the city.
+        name: s.venue || s.city,
         address: {
           '@type': 'PostalAddress',
           addressLocality: place.locality,

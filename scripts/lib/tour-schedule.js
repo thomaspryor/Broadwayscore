@@ -735,20 +735,20 @@ function trimStopsAfterClose(tours, shows) {
   return dropped;
 }
 
+const endsBeforeLaunch = (stop, show) => Boolean(show.openingDate) && String(stop.end) < String(show.openingDate).slice(0, 10);
+
 /**
- * The end-of-run rules every saved schedule must meet, whether it was fetched
- * this run or kept from an earlier one (BRO-7118). The fetch path already cuts
- * stops to the tour's own run, but a closed tour is never fetched again and a
- * failed fetch keeps the old stops, so a corrected openingDate or closingDate
- * never reached them. Same rules as tour-page-audit's stops-after-closing,
- * stops-before-opening, stop-no-venue and stops-unsorted:
+ * The end-of-run rules for every saved schedule, whether it was fetched this
+ * run or kept from an earlier one (BRO-7118): a failed fetch keeps the old
+ * stops, so a corrected date or a hand override never reached them.
  *   - no stop that starts after closingDate (trimStopsAfterClose);
- *   - no stop that ends before openingDate;
- *   - no stop without a venue (the page would show a city and a blank; it comes
- *     back on the first fetch that names the house);
+ *   - a running tour keeps no stop that ends before its openingDate. A closed
+ *     one is left alone: it is not read daily, so a drop here could not be
+ *     undone by a later correction. scheduleFetchTargets reads it again instead;
  *   - in date order (a date override can move a stop past its neighbour).
- * No rule empties a schedule: when it would, the dates themselves are wrong
- * and the audit must keep saying so. Mutates.
+ * A stop whose house is not named yet stays: its city and dates are news to a
+ * reader. No rule empties a schedule: when it would, the dates themselves are
+ * wrong and the audit must keep saying so. Mutates.
  * @returns {{dropped: Array<{id, city, start, why}>, sorted: string[]}}
  */
 function settleSavedStops(tours, shows) {
@@ -757,14 +757,9 @@ function settleSavedStops(tours, shows) {
   for (const s of shows) {
     const t = tours[s.id];
     if (s.category !== 'tour' || !t || !Array.isArray(t.stops)) continue;
-    const launch = s.openingDate ? String(s.openingDate).slice(0, 10) : '';
-    for (const [why, keep] of [
-      ['before openingDate', x => !launch || String(x.end) >= launch],
-      ['no venue named yet', x => Boolean(String(x.venue || '').trim())],
-    ]) {
-      const kept = t.stops.filter(keep);
-      if (!kept.length || kept.length === t.stops.length) continue;
-      for (const x of t.stops) if (!keep(x)) dropped.push({ id: s.id, city: x.city, start: x.start, why });
+    const kept = s.status === 'closed' ? t.stops : t.stops.filter(x => !endsBeforeLaunch(x, s));
+    if (kept.length && kept.length < t.stops.length) {
+      for (const x of t.stops) if (endsBeforeLaunch(x, s)) dropped.push({ id: s.id, city: x.city, start: x.start, why: 'before openingDate' });
       t.stops = kept;
     }
     if (t.stops.some((x, i) => i && x.start < t.stops[i - 1].start)) {
@@ -777,10 +772,11 @@ function settleSavedStops(tours, shows) {
 
 /**
  * The tours one run of fetch-tour-schedules.js reads: every tour that is not
- * closed; a closed one until it has stops (BRO-4656); and a closed one whose
- * saved stops came from a page other than its tourScheduleSlug, i.e. the slug
- * was corrected after they were saved, which the audit reports as
- * schedule-source-mismatch until they are read again (BRO-7118).
+ * closed, a closed one until it has stops (BRO-4656), and a closed one whose
+ * saved stops no longer fit its entry (BRO-7118): they came from a page other
+ * than its tourScheduleSlug, or some end before its openingDate. Both mean the
+ * entry was corrected after the stops were saved; the audit reports them
+ * (schedule-source-mismatch, stops-before-opening) until the page is read again.
  */
 function scheduleFetchTargets(shows, saved, only = null) {
   return shows.filter(s => {
@@ -789,6 +785,7 @@ function scheduleFetchTargets(shows, saved, only = null) {
     if (s.status !== 'closed') return true;
     const entry = saved[s.id];
     if (!entry || !entry.stops || !entry.stops.length) return true;
+    if (entry.stops.some(x => endsBeforeLaunch(x, s))) return true;
     const from = (String(entry.source || '').match(/\/shows\/([^/]+)\/?$/) || [])[1];
     return Boolean(from && s.tourScheduleSlug && from !== s.tourScheduleSlug);
   });

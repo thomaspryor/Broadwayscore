@@ -32,7 +32,7 @@ const { IMAGE_WIDTH_CAPS } = require('./lib/show-image-caps');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { isTourShow, tourImageProblems, tourFallbackArt } = require('./lib/tour-family');
 const { TOUR_LOCATIONS } = require('./lib/todaytix-tour-tickets');
-const { todaytixArt, stopEventPages, pageImageUrls, rolesForSize, rolesNeeded, archivedUnreferenced, attemptAction, landscapeCroppable, cropAllowed, descriptionNamesTitle, artSearchTours, searchIsConclusive, broadwayRunArt, retryDue, RETRY_DAYS } = require('./lib/tour-art');
+const { todaytixArt, stopEventPages, pageImageUrls, rolesForSize, rolesNeeded, archivedUnreferenced, attemptAction, landscapeCroppable, cropAllowed, descriptionNamesTitle, artSearchTours, searchIsConclusive, broadwayRunArt, retryDue, RETRY_DAYS, isTemporaryFetchError, outageCouldHideArt } = require('./lib/tour-art');
 const { fetchSchedule } = require('./lib/tours-to-you');
 const { isPlaceholderFile } = require('./lib/show-images');
 const { sharedArtRefusal } = require('./lib/duplicate-images');
@@ -84,7 +84,7 @@ async function fetchListings() {
 async function vet(url, tour, wantRoles, ctx, label) {
   const mayCrop = cropAllowed(tour);
   let buffer;
-  try { buffer = await fetchBuffer(url, 'image/*'); } catch (e) { console.log(`    ${label}: download failed (${e.message})`); return null; }
+  try { buffer = await fetchBuffer(url, 'image/*'); } catch (e) { if (isTemporaryFetchError(e)) ctx.transient = true; console.log(`    ${label}: download failed (${e.message})`); return null; }
   let meta;
   try { meta = await ctx.sharp(buffer).metadata(); } catch { console.log(`    ${label}: not an image`); return null; }
   let roles = rolesForSize(meta.width, meta.height).filter(r => wantRoles.includes(r));
@@ -205,7 +205,7 @@ async function main() {
     const action = attemptAction({ need, written, searched, transient: ctx.transient });
     if (action === 'clear') delete attempts[id];
     else if (action === 'backoff') attempts[id] = { triedAt: now.toISOString(), result };
-    else if (ctx.transient) console.log(`    ${id}: Gemini errors this run, no backoff`);
+    else if (ctx.transient) console.log(`    ${id}: Gemini or fetch errors this run, no backoff`);
     saveAttempts();
   };
   // Last resort for a tour whose search found nothing: the parent's archived key art.
@@ -227,7 +227,8 @@ async function main() {
       if (applyParentArt(tour)) { report.push({ id: tour.id, result: 'parent-art', why: `backoff; using ${tour.tourOf} key art` }); changed++; continue; }
       report.push({ id: tour.id, result: 'backoff', why: `no art found ${attempts[tour.id].triedAt.slice(0, 10)}; next try after ${RETRY_DAYS} days` }); continue; }
     const need = rolesNeeded(tour, exists);
-    ctx.transient = false;
+    // A TodayTix metro this tour plays did not answer: finding nothing is no answer either (BRO-7118).
+    ctx.transient = outageCouldHideArt(schedules[tour.id]?.stops, failed);
     console.log(`\n${tour.id}: needs ${need.join('+')}`);
     const got = {};
     const tryUrl = async (url, roles, label) => {
@@ -247,14 +248,17 @@ async function main() {
     if (!need.every(r => got[r]) && stops.length) {
       const { html } = await fetchSchedule(tour);
       const pages = stopEventPages(html, stops).slice(0, MAX_EVENT_PAGES);
+      let down = 0;
       for (const p of pages) {
         if (need.every(r => got[r])) break;
         let pageHtml;
-        try { pageHtml = (await fetchBuffer(p.url, 'text/html')).toString('utf8'); } catch (e) { console.log(`    ${p.url}: ${e.message}`); continue; }
+        try { pageHtml = (await fetchBuffer(p.url, 'text/html')).toString('utf8'); } catch (e) { if (isTemporaryFetchError(e)) down++; console.log(`    ${p.url}: ${e.message}`); continue; }
         for (const img of pageImageUrls(pageHtml, p.url).slice(0, 3)) {
           await tryUrl(img, ['poster', 'thumbnail'], `${p.city} ${new URL(p.url).hostname}`);
         }
       }
+      // One slow presenter is normal; every page down is our outage.
+      if (pages.length && down === pages.length) ctx.transient = true;
     }
     const conclusive = searchIsConclusive(tour, stops);
     // A closed tour with nothing from its own stops and no parent art to borrow (BRO-10009).

@@ -157,9 +157,15 @@ async function auditTourPages({ data, fetchText, imageStatus, base: BASE, today,
   const findings = [];
   const add = fs_ => findings.push(...fs_);
 
+  // With no stops there is nothing to search, which is a final answer only for
+  // a closed tour (no stops will come) or one with no parent to take art from.
+  // A running tour with a parent has not been searched yet (BRO-7118).
+  const artSearchedNone = t => searchCameUpEmpty(artAttempts[t.id])
+    || (!((schedules[t.id] || {}).stops || []).length && (t.status === 'closed' || !byId.has(t.tourOf)));
+
   // 1. Data checks (no network).
   for (const t of tours) {
-    add(A.checkTourData({ show: t, parent: byId.get(t.tourOf), schedule: schedules[t.id], tickets: tickets[t.id] || [], others: schedules, today, shows, artSearchedNone: searchCameUpEmpty(artAttempts[t.id]) || !((schedules[t.id] || {}).stops || []).length }));
+    add(A.checkTourData({ show: t, parent: byId.get(t.tourOf), schedule: schedules[t.id], tickets: tickets[t.id] || [], others: schedules, today, shows, artSearchedNone: artSearchedNone(t) }));
   }
   for (const id of Object.keys(schedules)) {
     const s = byId.get(id);

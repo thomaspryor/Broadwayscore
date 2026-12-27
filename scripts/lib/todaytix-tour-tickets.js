@@ -70,6 +70,12 @@ function plausibleStop(l, stop) {
   return venuesAgree(l.venue, stop.venue);
 }
 
+/** The TodayTix metros (location ids) that could list one of these stops: same state rule as plausibleStop. */
+function stopLocations(stops) {
+  const states = new Set((stops || []).map(s => (String(s.city).match(/,\s*([A-Z]{2})$/) || [])[1]));
+  return Object.keys(LOCATION_STATES).map(Number).filter(id => LOCATION_STATES[id].some(st => states.has(st)));
+}
+
 function venuesAgree(listingVenue, ourVenue) {
   const a = venueWords(listingVenue);
   const b = venueWords(ourVenue);
@@ -259,4 +265,4 @@ function mergeRegional(prev, fresh, failedLocations) {
   return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
 }
 
-module.exports = { TOUR_LOCATIONS, REGIONAL_CITY_LOCATION, MATCH_DAYS, normTitle, venueWords, matchTourTickets, mergeTickets, pruneTicketRows, matchRegionalTickets, mergeRegional };
+module.exports = { TOUR_LOCATIONS, REGIONAL_CITY_LOCATION, MATCH_DAYS, normTitle, venueWords, matchTourTickets, mergeTickets, pruneTicketRows, stopLocations, matchRegionalTickets, mergeRegional };

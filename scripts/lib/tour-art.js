@@ -20,7 +20,7 @@
  * Pure: no I/O.
  */
 
-const { matchTourTickets } = require('./todaytix-tour-tickets');
+const { matchTourTickets, stopLocations } = require('./todaytix-tour-tickets');
 const { parseDateRange, FOOTNOTE_MARKS } = require('./tour-schedule');
 const { SAME_PRODUCTION_YEARS, isTourShow } = require('./tour-family');
 const { normalizeMezzTitle, mezzDateMs, sourceBase } = require('./image-source-match');
@@ -263,13 +263,28 @@ function retryDue(attempt, now = new Date()) {
 /**
  * What a finished search does to a tour's backoff record: 'clear' when every
  * needed role was written, 'keep' (try again next run) when nothing was really
- * searched or Gemini errored, else 'backoff' for RETRY_DAYS. Partial, refused
+ * searched or an outage may have hidden art, else 'backoff' for RETRY_DAYS. Partial, refused
  * and placeholder-only outcomes back off too: each search is ~30 Gemini calls.
  */
 function attemptAction({ need, written = [], searched, transient }) {
   if (need.length && need.every(r => written.includes(r))) return 'clear';
   if (transient || !searched) return 'keep';
   return 'backoff';
+}
+
+/**
+ * An outage, not an answer: no HTTP status at all (timeout, network), 429 or
+ * 5xx. A 403 or 404 is the answer, and asking daily would spend the search's
+ * Gemini calls on it forever.
+ */
+function isTemporaryFetchError(e) {
+  const m = /^HTTP (\d{3})/.exec(String((e && e.message) || ''));
+  return !m || m[1] === '429' || m[1][0] === '5';
+}
+
+/** Could a TodayTix metro that did not answer have listed this tour's art? */
+function outageCouldHideArt(stops, failedLocations) {
+  return stopLocations(stops).some(id => (failedLocations || []).map(Number).includes(id));
 }
 
 /**
@@ -327,6 +342,8 @@ module.exports = {
   attemptAction,
   retryDue,
   searchCameUpEmpty,
+  isTemporaryFetchError,
+  outageCouldHideArt,
   RETRY_DAYS,
   landscapeCroppable,
   cropAllowed,
