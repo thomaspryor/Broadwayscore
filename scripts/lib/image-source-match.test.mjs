@@ -486,4 +486,7 @@ test('a stock-photo agency picture is refused for every show, on every route', (
   const cleared = clearStockPhotos([row], { x: { thumbnail: 'https://c8.alamy.com/comp/a.jpg', poster: 'https://theatre.example/poster.jpg' } });
   assert.deepEqual(cleared.map((r) => r.format), ['thumbnail']);
   assert.deepEqual(row.images, { thumbnail: null, poster: '/images/shows/x/poster.jpg' });
+  const remote = { id: 'y', images: { poster: 'https://c8.alamy.com/comp/a.jpg', hero: null } };
+  assert.equal(clearStockPhotos([remote], {}).length, 1);
+  assert.equal(remote.images.poster, null);
 });

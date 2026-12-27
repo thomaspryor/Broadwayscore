@@ -3406,7 +3406,7 @@ async function main() {
   const results = await processShowsConcurrently(shows, apiLookup, todayTixIds, badImagesOnly, concurrency, verifyCtx, saveShowsData, maxRuntimeMin);
 
   // Before the thumbnail fallback below, so a cleared thumbnail is remade from the show's real poster.
-  const stockCleared = dryRunMode ? [] : clearStockPhotos(showsData.shows, imageSourcesForApply || {});
+  const stockCleared = dryRunMode ? [] : clearStockPhotos(shows, imageSourcesForApply || {});
   for (const r of stockCleared) console.log(`   ✗ Cleared ${r.id}.${r.format}: stock-photo preview (${r.source.slice(0, 90)})`);
 
   // Post-fetch duplicate image audit: byte-identical files on unrelated,

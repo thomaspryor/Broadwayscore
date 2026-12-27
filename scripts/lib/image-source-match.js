@@ -375,6 +375,10 @@ function findRejectedSourcesInUse(shows, sources) {
  */
 function clearStockPhotos(shows, sources) {
   const rows = findRejectedSourcesInUse(shows, sources).filter((r) => r.why === STOCK_PHOTO_REASON);
+  // A field can also hold the agency's own URL, before the archiver saves a copy.
+  for (const s of shows) for (const [format, u] of Object.entries((s && s.images) || {})) {
+    if (isStockPhotoSource(u)) rows.push({ id: s.id, format, source: u });
+  }
   const byId = new Map(shows.filter(Boolean).map((s) => [s.id, s]));
   for (const r of rows) byId.get(r.id).images[r.format] = null;
   return rows;
