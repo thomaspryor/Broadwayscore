@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9109",
   "planId": "f30ee1d6-85d7-4e31-9aeb-eac5ba281154",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T05:07:12.539Z",
   "submitter": {
     "name": null,
@@ -230,5 +230,129 @@
         "description": "grey-gardens-2006/theater-life--eric-march.json: dateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T05:57:54.784Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "13-2008/theater-life--eric-march.json publishDate: \"2009-01-14T01:28:00\" -> \"2008-10-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "13-2008/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "13-2008/theater-life--eric-march.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "13-2008/theater-life--eric-march.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-chorus-line-2006/theater-life--eric-march.json publishDate: \"2007-01-18T17:20:00\" -> \"2006-10-05\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-chorus-line-2006/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-little-night-music-2009/theater-life--eric-march.json publishDate: \"2010-03-22\" -> \"2009-12-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-little-night-music-2009/theater-life--eric-march.json dateSource: \"html-page\" -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-about-me-2010/theater-life--eric-march.json publishDate: \"2010-04-05T01:58:00\" -> \"2010-03-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-about-me-2010/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-about-me-2010/theater-life--eric-march.json rejectedAt: \"2026-02-15T01:47:59.400Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-about-me-2010/theater-life--eric-march.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-about-me-2010/theater-life--eric-march.json rejectionReason: \"wrong_show\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "all-about-me-2010/theater-life--eric-march.json rejectionReasoning: \"claude: This review is about 'All About Me' featuring Dame Edna Everage and Michael Feinstein, not the target show being scored.; openai: The text is primarily a detailed description of the show and its history, with no clear evaluative content or critical assessment of the current production.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "august-osage-county-2007/theater-life--eric-march.json publishDate: \"2009-01-14T01:39:00\" -> \"2007-12-04\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "august-osage-county-2007/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-2011/theater-life--eric-march.json publishDate: \"2012-09-17T17:26:00\" -> \"2011-03-24\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-2011/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bring-it-on-the-musical-2012/theater-life--eric-march.json publishDate: \"2012-09-17T17:24:00\" -> \"2012-08-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bring-it-on-the-musical-2012/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "god-of-carnage-2009/theater-life--eric-march.json publishDate: \"2010-04-05T01:53:00\" -> \"2009-03-22\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "god-of-carnage-2009/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "grey-gardens-2006/theater-life--eric-march.json publishDate: \"2007-02-05T21:34:00\" -> \"2006-11-02\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "grey-gardens-2006/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    }
+  ],
+  "executedIn": "ci"
 }
