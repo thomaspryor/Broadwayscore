@@ -39880,25 +39880,23 @@
       "resolveReason": "live-data test green"
     },
     "test-yml:red:Unit Test Shard:0e0a79a5": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "main test.yml red: Unit Test Shard (1) / Run scripts/lib tests shard — \"REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption\"",
+      "title": "main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption\"",
       "firstSeen": "2026-11-08T22:03:17.171Z",
-      "incidentOpenedAt": "2026-11-21T20:38:48.944Z",
-      "lastSeen": "2026-11-21T21:09:57.076Z",
-      "lastNotifiedAt": "2026-11-21T20:38:48.944Z",
+      "incidentOpenedAt": "2026-12-27T21:14:16.342Z",
+      "lastSeen": "2026-12-27T21:14:16.342Z",
+      "lastNotifiedAt": "2026-12-27T21:14:16.342Z",
       "lastSurfacedAt": null,
-      "notifyCount": 4,
+      "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": "BRO-8021",
+      "linearIdentifier": "BRO-10097",
       "dispatch": {
-        "requestedAt": "2026-11-21T20:33:48.506Z",
+        "requestedAt": "2026-12-27T21:14:16.342Z",
         "mode": "dispatch-at-filing",
-        "runId": "42736454915",
-        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/42736454915"
-      },
-      "resolvedAt": "2026-11-21T21:22:52.562Z",
-      "resolveReason": "job-green"
+        "runId": "52170562901",
+        "runUrl": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52170562901"
+      }
     },
     "land:land/bro-7150-fast-land": {
       "status": "resolved",
