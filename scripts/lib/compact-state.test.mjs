@@ -124,3 +124,83 @@ test('CLI never fails on garbage input', () => {
   const out = execFileSync('node', [CLI, 'auto'], { input: 'not json', encoding: 'utf8' });
   assert.equal(out, '');
 });
+
+// BRO-10031. A previous decision topic helps a resumed session recover context.
+// It cannot answer the question or approve a release.
+test('recover only a prior topic from an assistant decision heading', () => {
+  for (const label of ['DECISION NEEDED', '**DECISION NEEDED**']) {
+    const heading = label + ' \u2014 Check the two page previews.';
+    const msg = assistant([{ type: 'text', text: 'Preview ready.\r\n' + heading + '\r\nMore details.' }]);
+    const md = renderState(parseTranscript(msg + msg), null);
+    assert.match(md, /Earlier decision topic.*Check the two page previews\./);
+    assert.match(md, /check the latest owner reply/i);
+    assert.equal(md.split('Check the two page previews.').length, 2);
+    assert.doesNotMatch(md, /More details/);
+  }
+});
+
+test('omit examples, malformed markers and non-assistant material', () => {
+  const marker = 'DECISION NEEDED \u2014 Preview A';
+  const other = [user(marker), user([{ type: 'tool_result', content: marker }]),
+    assistant([tool('Other', { message: marker })]), line({type: 'assistant', isMeta: true,
+      message: {role: 'assistant', content: [{type: 'text', text: marker}]}})];
+  const ticks = String.fromCharCode(96).repeat(3);
+  for (const text of [
+    '> ' + marker, '    ' + marker, 'Example ' + marker, '- ' + marker,
+    '**' + marker, marker.replace('ED ', 'ED** '), 'Decision needed — A',
+    'DECISION NEEDED — ', 'DECISION NEEDED —  Two spaces',
+    'DECISION NEEDED \u2013 En dash', 'DECISION NEEDED --- ASCII',
+    ticks + 'text\n' + marker + '\n' + ticks, '~~~\n' + marker + '\n~~~',
+    ticks + ticks + '\n' + ticks + '\n' + marker + '\n' + ticks + ticks,
+  ]) other.push(assistant([{ type: 'text', text }]));
+  other.push(assistant([{ type: 'text', text: ticks }, { type: 'text', text: marker + '\n' + ticks }]));
+  for (const row of other) assert.doesNotMatch(renderState(parseTranscript(row), null), /Earlier decision topic/);
+});
+
+test('keep the latest topic bounded, preserve existing colon entries and the checkpoint cap', () => {
+  const say = (text) => assistant([{ type: 'text', text }]);
+  const ask = 'DECISION NEEDED — ';
+  const old = say(ask + 'First page');
+  const newer = say(ask + 'Second page ' + 'x'.repeat(4000) + ' OMIT');
+  const evidence = Array.from({length: 24}, (_, i) => say('VERIFY: ' + i + 'x'.repeat(300))).join('');
+  const md = renderState(parseTranscript(old + newer + evidence), null);
+  assert.match(md, /Earlier decision topic.*Second page/);
+  assert.doesNotMatch(md, /First page| OMIT/);
+  assert.ok(md.length <= MAX_CHARS);
+  const colon = 'DECISION NEEDED: First page';
+  const legacy = parseTranscript(old + say(colon));
+  assert.deepEqual(legacy.evidence, [colon]);
+  assert.doesNotMatch(renderState(legacy, null), /Earlier decision topic/);
+  const same = parseTranscript(say(colon) + old);
+  assert.equal(renderState(same, null).split('First page').length, 2);
+});
+
+test('a repeated topic still fits when earlier evidence fills the budget', () => {
+  const long = Array.from({length: 9}, (_, i) => 'VERIFY: ' + i + 'x'.repeat(300)).join('\n');
+  const topic = 'One final preview';
+  const msg = assistant([{ type: 'text', text: long + '\nDECISION NEEDED: ' + topic + '\nDECISION NEEDED — ' + topic }]);
+  const output = renderState(parseTranscript(msg), null);
+  assert.equal(output.split(topic).length, 2);
+  assert.ok(output.length <= MAX_CHARS);
+});
+
+test('new checkpoints are private even under a permissive umask', (t) => {
+  if (process.platform === 'win32') return t.skip('Unix file modes');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'checkpoint-mode-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  const run = 'process.umask(0o022);require(process.argv[1]).writeCheckpoint({session_id:"mode-test"});';
+  execFileSync(process.execPath, ['-e', run, CLI], { env: { ...process.env, TMPDIR: dir } });
+  const root = path.join(dir, 'bsc-compact-state');
+  const files = fs.readdirSync(root).filter(name => name.endsWith('.md'));
+  assert.equal(files.length, 1);
+  assert.equal(fs.statSync(path.join(root, files[0])).mode & 0o777, 0o600);
+  assert.equal(fs.statSync(root).mode & 0o777, 0o700);
+});
+
+test('keep the decision visible even when a long list of edits exhausts the checkpoint', () => {
+  const msg = assistant([{ type: 'text', text: '**DECISION NEEDED** — Confirm mobile choice' }]);
+  const git = { branch: 'example', lastCommit: 'example', status: Array.from({length: 30}, (_, i) => i + 'x'.repeat(201)) };
+  const output = renderState(parseTranscript(msg), git);
+  assert.match(output, /Earlier decision topic.*Confirm mobile choice/);
+  assert.ok(output.length <= MAX_CHARS);
+});
