@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { stripOnceAWeekFooter } = require('./lib/onceaweek-footer');
+const { stripRecord } = require('./lib/onceaweek-footer');
 const { classifyContentTier } = require('./lib/content-quality');
 const { safeWriteReview } = require('./lib/review-write-guard');
 
@@ -33,23 +33,28 @@ const expectArg = process.argv.find(a => a.startsWith('--expect='));
 
 function main() {
   const rows = [];
+  let unreadable = 0;
+  const at = new Date().toISOString();
   for (const showId of listShowDirs(DIR)) {
     for (const f of fs.readdirSync(path.join(DIR, showId))) {
       if (!f.startsWith('onceaweektheatre--') || !f.endsWith('.json')) continue;
       const file = path.join(DIR, showId, f);
       let d;
-      try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
-      const text = stripOnceAWeekFooter(d.fullText);
-      if (text === null) continue;
-      const tier = classifyContentTier({ ...d, fullText: text });
-      rows.push({ rel: `${showId}/${f}`, file, d, out: { ...d, fullText: text, contentTier: tier.contentTier, contentTierReason: tier.tierReason } });
+      try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { unreadable++; console.log(`  ? ${showId}/${f}: unreadable, skipped`); continue; }
+      const out = stripRecord(d, at);
+      if (!out) continue;
+      const tier = classifyContentTier(out);
+      out.contentTier = tier.contentTier;
+      out.contentTierReason = tier.tierReason;
+      rows.push({ rel: `${showId}/${f}`, file, d, out });
     }
   }
+  if (unreadable) console.log(`${unreadable} unreadable file(s)`);
   for (const { rel, d, out } of rows) {
     console.log(`  ${rel}: ${d.fullText.length} → ${out.fullText.length} chars, tier ${d.contentTier} → ${out.contentTier}`);
   }
   if (!apply) { console.log(`dry run: ${rows.length} row(s)`); return 0; }
-  if (!expectArg || Number(expectArg.slice(9)) !== rows.length) {
+  if (!expectArg || !/^--expect=\d+$/.test(expectArg) || Number(expectArg.slice(9)) !== rows.length) {
     console.log(`refused: --expect=N must equal the ${rows.length} row(s) found`);
     return 1;
   }
