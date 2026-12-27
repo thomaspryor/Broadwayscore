@@ -18,8 +18,11 @@ export async function loadShowSchedule(
     const r = await fetch(`/api/show-schedule/${encodeURIComponent(showId)}`, { signal: controller.signal });
     if (!r.ok) return null;
     const body = (await r.json()) as ShowScheduleResponse | null;
-    // An unknown show is a real answer (schedule: null); a body without currentMonday is not.
-    return body && typeof body.currentMonday === 'string' ? body : null;
+    // An unknown show is a real answer (schedule: null). Anything incomplete is a
+    // failure: read as "no schedule", it would let a generic time be saved.
+    if (!body || typeof body.currentMonday !== 'string') return null;
+    const complete = body.schedule === null || (!!body.schedule?.weeks && typeof body.schedule.weeks === 'object');
+    return complete ? body : null;
   } catch {
     return null;
   } finally {
@@ -30,16 +33,20 @@ export async function loadShowSchedule(
 /**
  * This show's live schedule. `failed` is not "no schedule listed": callers must
  * not fall back to generic curtain times on it, because the show may be dark
- * that day (BRO-9241).
+ * that day (BRO-9241). `active` is for panels that stay mounted while closed:
+ * reopening one after a failure tries again.
  */
-export function useShowSchedule(showId: string): { data: ShowScheduleResponse | null; loading: boolean; failed: boolean } {
+export function useShowSchedule(showId: string, active = true): { data: ShowScheduleResponse | null; loading: boolean; failed: boolean } {
   const [result, setResult] = useState<{ showId: string; data: ShowScheduleResponse | null } | null>(null);
+  const loaded = result?.showId === showId && !!result.data;
   useEffect(() => {
+    if (!active || loaded) return;
     let live = true;
+    setResult(null); // a retry shows as loading, not as the last failure
     const controller = new AbortController();
     loadShowSchedule(showId, controller).then((data) => { if (live) setResult({ showId, data }); });
     return () => { live = false; controller.abort(); };
-  }, [showId]);
+  }, [showId, active, loaded]);
   const settled = result?.showId === showId;
   const data = settled ? result.data : null;
   return { data, loading: !settled, failed: settled && !data };

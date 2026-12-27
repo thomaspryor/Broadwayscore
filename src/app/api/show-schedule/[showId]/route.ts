@@ -1,7 +1,8 @@
 import { getScheduleCurrentMonday, getShowSchedule } from '../../../../lib/data-showtimes';
 
-// Every show id is lowercase letters, digits and hyphens (longest today: 128).
-const SHOW_ID_RE = /^[a-z0-9][a-z0-9-]{0,199}$/;
+// Shows are lowercase slugs; diary-only shows end in a mixed-case Parse id
+// ("newsies-us-regional-mz1WVaw6Oz"). Longest today: 128.
+const SHOW_ID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,199}$/;
 
 /** One show's weekly schedule, so the browser never downloads all of them (BRO-9241). */
 export async function GET(_request: Request, { params }: { params: Promise<{ showId: string }> }) {

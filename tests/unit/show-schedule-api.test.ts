@@ -44,6 +44,12 @@ test('every real show id passes validation', async () => {
   for (const id of Object.keys(schedules.shows)) assert.equal((await get(id)).status, 200, id);
 });
 
+test('diary-only ids (mixed-case suffix) are unknown shows, not bad requests', async () => {
+  const res = await get('newsies-us-regional-mz1WVaw6Oz');
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).schedule, null);
+});
+
 test('loadShowSchedule: an unknown show is an answer, every failure is null', async (t) => {
   const real = globalThis.fetch;
   t.after(() => { globalThis.fetch = real; });
@@ -53,8 +59,10 @@ test('loadShowSchedule: an unknown show is an answer, every failure is null', as
   assert.deepEqual(await loadShowSchedule('x'), { schedule: null, currentMonday: '20261221' });
   reply({ error: 'boom' }, 500);
   assert.equal(await loadShowSchedule('x'), null);
-  reply({ unexpected: true });
-  assert.equal(await loadShowSchedule('x'), null);
+  for (const partial of [{ unexpected: true }, { currentMonday: '20261221' }, { schedule: {}, currentMonday: '20261221' }]) {
+    reply(partial);
+    assert.equal(await loadShowSchedule('x'), null, JSON.stringify(partial));
+  }
   globalThis.fetch = (async () => { throw new TypeError('offline'); }) as typeof fetch;
   assert.equal(await loadShowSchedule('x'), null);
   // A request that never answers is given up on, not waited for.
