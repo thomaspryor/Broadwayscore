@@ -470,6 +470,18 @@ test('class M asks only about a long article, dated in this run, that names its 
   assert.equal(namesOwnRun({ fullText: 'A hit on Broadway. '.repeat(60) }, { venue: 'Broadway Theatre' }), false);
 });
 
+test('class M asks about a review another run of the title took on a date guess, and only a unanimous yes brings it back (BRO-10035)', async () => {
+  const guessed = (over = {}) => ({ ...base(), showId: london.id, outletId: 'timeout-london', outlet: 'Time Out London', criticName: 'Jane Critic', url: 'https://www.timeout.com/london/theatre/test-show-review',
+    publishDate: '2025-03-02', fullText: 'Test Show is a triumph with its new star. '.repeat(60), wrongProduction: true, wrongProductionReason: 'ambiguous-production', ...over });
+  const fp = '/tmp/held-out-settler/test-show-west-end-2025/timeout-london--jane-critic.json';
+  const hold = (d) => ownRunHold(d, london, explainWithMarketGate(d, london, fp));
+  assert.equal(hold(guessed()), 'ambiguousProduction');
+  assert.equal(hold(guessed({ publishDate: '2024-03-02' })), null, 'dated in another run');
+  assert.equal(hold(guessed({ fullText: 'Test Show.' })), null, 'nothing to read');
+  assert.equal((await settleM(guessed(), ['review', 'review'], london, fp)).next.wrongProduction, false);
+  assert.equal((await settleM(guessed(), ['review', 'other_production'], london, fp)).next.wrongProduction, true);
+});
+
 test('the director guard yields to a live vote on the same text, not to a stale one', () => {
   const { evaluateDirectorGuard } = require('../../scripts/lib/review-guards.js');
   const dirs = new Map([['ivo van hove', { newerId: 'test-show-2030', newerStart: '2030-01-01' }]]);

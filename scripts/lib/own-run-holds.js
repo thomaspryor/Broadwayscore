@@ -2,10 +2,12 @@
 /**
  * own-run-holds.js (BRO-10085): reviews a blanket rule keeps off the site although their own text names this production.
  *
- * Three rules never read the text:
+ * Four rules never read the text:
  *   cross-market     a US outlet on a London show, or a London outlet on a New York one, is dropped as the other
  *                    city's review (critics do travel: 2026 London openings covered by New York outlets)
  *   director         an older production's review that names a newer production's director is dropped
+ *   ambiguousProduction  market routing hid a review because another run of the title matched its date or address and
+ *                    this one did not; one weak signal, never the text (223 hidden, 55 already scored, BRO-10035)
  *   fabricatedEntry  a row the deleted web-search step wrote is dropped even when a real article was fetched for it
  * They are right most of the time (a 2024 Broadway review of a title London saw a year later), so nothing here lifts
  * them. It picks the reviews worth asking about: a real stored article, dated inside this production's run, naming its
@@ -76,11 +78,14 @@ function namesOwnRun(d, show) {
 function ownRunHold(d, show, rule) {
   if (!d || !show || !rule) return null;
   const kind = rule === 'wrongProduction' && /^Cross-market: /.test(String(d.wrongProductionNote || '')) ? 'crossMarket'
+    : rule === 'wrongProduction' && d.wrongProductionReason === 'ambiguous-production' ? 'ambiguousProduction'
     : rule === 'crossMarket' || rule === 'directorMismatch' || rule === 'fabricatedEntry' ? rule : null;
   if (!kind) return null;
   if (String(d.fullText || '').length < MIN_BODY) return null;
   if (require('./legacy-web-search').isUserVerifiedFabrication(d)) return null;
   if (!require('./review-guards').isReviewWithinOwnProductionWindow(show, d.publishDate)) return null;
+  // Here the hold itself is a date guess, so a date inside this run is reason enough to ask; the vote must be unanimous.
+  if (kind === 'ambiguousProduction') return kind;
   return namesOwnRun(d, show) ? kind : null;
 }
 
