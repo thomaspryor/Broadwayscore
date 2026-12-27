@@ -1,4 +1,4 @@
-// LIVE-DATA-LANE: reads data/shows.json, data/grosses.json, data/audience-buzz.json (untracked core data) through src/lib. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
+// LIVE-DATA-LANE: reads data/shows.json, data/grosses.json, data/audience-buzz.json data/show-schedules.json, data/todaytix-showtimes.json (untracked core data) through src/lib. Runs in check-corpus-drift.yml, not test.yml's blocking batch (BRO-7101).
 'use strict';
 /**
  * App ranked-list feeds (BRO-9116) on real data: the rows
@@ -10,7 +10,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-const { buildCollections, sizes } = require('../../scripts/generate-mobile-collections.js');
+const { buildCollections, buildWhatsPlayingFeed, sizes } = require('../../scripts/generate-mobile-collections.js');
 const { getBroadwayShows, getWestEndShows } = require('../../src/lib/data-core.ts');
 const { getShowGrosses } = require('../../src/lib/data-grosses.ts');
 const { getAudienceBuzz } = require('../../src/lib/data-audience.ts');
@@ -48,4 +48,18 @@ test('each feed has v and generatedAt and fits the 30 KB gzip budget', () => {
     const { gzip } = sizes(JSON.stringify(payload));
     assert.ok(gzip <= BUDGET_GZIP, `${name}: ${gzip} B gzip > ${BUDGET_GZIP}`);
   }
+});
+
+test("what's playing feed is the page's own index, both markets, inside the budget (BRO-9637)", () => {
+  const { getWhatsPlayingData } = require('../../src/lib/whats-playing-data.ts');
+  const { index } = buildWhatsPlayingFeed({ generatedAt: '2026-01-01T00:00:00.000Z' });
+  assert.equal(index.v, 1);
+  assert.deepEqual(index.indexes, getWhatsPlayingData().indexes);
+  for (const market of ['broadway', 'off-broadway']) {
+    const ix = index.indexes[market];
+    assert.ok(ix.ids.length > 5, `${market}: ${ix.ids.length} shows`);
+    assert.ok(Object.values(ix.days).some((d) => d.p.length > 0), `${market}: some day has a performance`);
+  }
+  const { gzip } = sizes(JSON.stringify(index));
+  assert.ok(gzip <= BUDGET_GZIP, `${gzip} B gzip > ${BUDGET_GZIP}`);
 });

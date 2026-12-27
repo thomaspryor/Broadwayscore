@@ -6,6 +6,7 @@
  *   public/data/audience-buzz-mobile.json (native Audience Buzz screen, NYC + West End)
  *   public/data/browse/index.json + browse/<slug>.json (native Collections:
  *     /browse/<slug>, /best/<category> as best-<category>, ranked /guides/<slug> as guide-<slug>)
+ *   public/data/whats-playing/index.json (native What's playing screen, BRO-9637)
  *   public/data/gold/index.json + gold/<type>.json (native Gold Lists, every season)
  *
  * The rows come from the same TS functions the web pages call
@@ -221,6 +222,17 @@ function buildCastChangesFeed({ generatedAt = new Date().toISOString() } = {}) {
 }
 
 /**
+ * What's playing (BRO-9637): the /browse/whats-playing pick-a-date page. One file, index.json:
+ * the page's own per-day index for each market. Show ids only, best reviewed first; the app has
+ * the show details. Exported for tests.
+ */
+function buildWhatsPlayingFeed({ generatedAt = new Date().toISOString() } = {}) {
+  const { getWhatsPlayingData } = require('../src/lib/whats-playing-data.ts');
+  const { indexes } = getWhatsPlayingData();
+  return { index: { v: 1, generatedAt, path: '/browse/whats-playing', indexes }, files: new Map() };
+}
+
+/**
  * Replaces <dir> with index.json plus one <key>.json per file; returns the largest file's sizes.
  * Writes a staging directory first and swaps it in only when every file is written, so a
  * failure part way never leaves an index that lists files which are missing.
@@ -277,7 +289,7 @@ function main() {
         console.log(`[mobile-collections] ${name}: ${counts}; ${raw} B raw, ${gzip} B gzip -9`);
       }
     }),
-    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed], ['critics-index', buildCriticsIndexFeed], ['cast-changes', buildCastChangesFeed]].map(([dir, build]) => runGroup(dir, () => {
+    ...[['browse', buildBrowseFeed], ['gold', buildGoldFeed], ['theaters', buildTheatersFeed], ['tours', buildToursFeed], ['biz', buildBizFeed], ['people-index', buildPeopleIndexFeed], ['awards', buildAwardsFeed], ['critics-index', buildCriticsIndexFeed], ['cast-changes', buildCastChangesFeed], ['whats-playing', buildWhatsPlayingFeed]].map(([dir, build]) => runGroup(dir, () => {
       const r = writeFeedDir(path.join(OUT_DIR, dir), build());
       console.log(`[mobile-collections] ${dir}/: index + ${r.count} files; index ${r.index.raw} B raw, ${r.index.gzip} B gzip; `
         + `largest ${r.largest.name} ${r.largest.raw} B raw, ${r.largest.gzip} B gzip -9`);
@@ -286,7 +298,7 @@ function main() {
   if (ok.includes(false)) process.exit(1);
 }
 
-module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, buildCriticsIndexFeed, buildCastChangesFeed, writeFeedDir, sizes };
+module.exports = { buildCollections, buildBrowseFeed, buildGoldFeed, buildTheatersFeed, buildToursFeed, buildBizFeed, buildPeopleIndexFeed, buildAwardsFeed, buildCriticsIndexFeed, buildCastChangesFeed, buildWhatsPlayingFeed, writeFeedDir, sizes };
 
 if (require.main === module) {
   if (hasHelpFlag(process.argv.slice(2))) {
