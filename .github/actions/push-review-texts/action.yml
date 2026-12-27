@@ -438,18 +438,18 @@ runs:
         PUBLICATION_ERROR="Failed to push review-texts"
         # BRO-10081: when main renamed a review file that this run edited and
         # this run already holds an identical copy at the new path, git writes
-        # conflict markers into that copy and reports a clean merge. Put back
-        # the copy both sides agree on. PRE_STAGE_TIP covers checkpoint commits
+        # conflict markers into that copy and reports a clean merge. Redo that
+        # merge by field: main's copy plus this run's edits. PRE_STAGE_TIP covers checkpoint commits
         # replayed by the pre-stage pull. True only when something was repaired;
         # any other bad file still holds the push.
         repair_broken_renames() {
           local tip out repaired=1
           for tip in "$PRE_TIP" "$PRE_STAGE_TIP"; do
             out=$(node "$GITHUB_WORKSPACE/scripts/lib/rename-crosswire.js" repair --broken-json --ours "$tip" --remote origin/main) || continue
-            grep -q '^REPAIRED=[1-9]' <<<"$out" || continue
             printf '%s\n' "$out"
+            grep -q '^REPAIRED=[1-9]' <<<"$out" || continue
             bash "$GITHUB_WORKSPACE/scripts/lib/commit-or-amend.sh" origin/main "${COMMIT_MSG:-data: reconcile after concurrent push}" >/dev/null 2>&1 || return 1
-            echo "::warning::push-review-texts: git left conflict markers in $(sed -n 's/^REPAIRED=//p' <<<"$out") renamed review file(s); restored main's copy"
+            echo "::warning::push-review-texts: git left conflict markers in $(sed -n 's/^REPAIRED=//p' <<<"$out") renamed review file(s); rebuilt from main's copy plus this run's edits"
             repaired=0
           done
           return "$repaired"

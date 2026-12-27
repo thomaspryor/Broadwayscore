@@ -72,25 +72,36 @@ function mainRenames(s, content = NAMED) {
 }
 const cleanup = (s) => fs.rmSync(s.tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 
-// The staged edits also touch show-a/one.json, so the pre-stage pull and the
-// push loop both have real work to carry.
-for (const checkpoint of [false, true]) {
-  test(`a rename collision keeps both main's review and the rest of the update (${checkpoint ? 'checkpoint commit' : 'push loop'})`, { timeout: 180000 }, () => {
+// checkpoint: the job commit is replayed by the pre-stage pull. push loop: main
+// renames after that pull (post-commit hook), so only the loop's rebase sees it.
+for (const mode of ['checkpoint commit', 'push loop']) {
+  test(`a rename collision keeps main's review, the job's edit to it and the rest of the update (${mode})`, { timeout: 180000 }, () => {
     const s = setup();
     try {
       fs.writeFileSync(path.join(s.rt, OLD), review({ contentTierReason: 'job edit' }));
       fs.writeFileSync(path.join(s.rt, NEW), NAMED);
-      git(s.rt, 'add', '-A'); git(s.rt, 'commit', '-qm', 'job commit');
-      mainRenames(s);
-      if (checkpoint) fs.writeFileSync(path.join(s.rt, 'show-a', 'one.json'), '{"a":2}\n');
+      if (mode === 'checkpoint commit') {
+        git(s.rt, 'add', '-A'); git(s.rt, 'commit', '-qm', 'job commit');
+        mainRenames(s);
+        fs.writeFileSync(path.join(s.rt, 'show-a', 'one.json'), '{"a":2}\n');
+      } else {
+        git(s.seed, 'rm', '-q', OLD);
+        fs.writeFileSync(path.join(s.seed, NEW), NAMED);
+        git(s.seed, 'add', '-A'); git(s.seed, 'commit', '-qm', 'main renames');
+        const hook = path.join(s.rt, '.git', 'hooks', 'post-commit');
+        fs.mkdirSync(path.dirname(hook), { recursive: true });
+        fs.writeFileSync(hook, `#!/bin/sh\nrm -f "$0"\nenv -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE git -C '${s.seed}' push -q origin HEAD:main\n`, { mode: 0o755 });
+      }
       fs.writeFileSync(path.join(s.rt, 'show-a', 'two.json'), '{"b":2}\n');
       const r = runAction(s);
       assert.equal(r.status, 0, r.stdout.slice(-3000) + r.stderr.slice(-3000));
-      assert.match(r.stdout, /restored main's copy/, 'the collision really happened');
-      assert.equal(git(s.origin, 'show', `main:${NEW}`), NAMED.trim());
+      assert.match(r.stdout, /rebuilt from main's copy plus this run's edits/, 'the collision really happened');
+      const published = JSON.parse(git(s.origin, 'show', `main:${NEW}`));
+      assert.deepEqual(published, { ...JSON.parse(NAMED), contentTierReason: 'job edit' });
+      assert.throws(() => git(s.origin, 'show', `main:${OLD}`), 'the old name stays gone');
       assert.equal(git(s.origin, 'show', 'main:show-a/two.json'), '{"b":2}');
-      if (checkpoint) assert.equal(git(s.origin, 'show', 'main:show-a/one.json'), '{"a":2}');
-    } finally { if (!process.env.KEEP) cleanup(s); else console.log(s.rt); }
+      if (mode === 'checkpoint commit') assert.equal(git(s.origin, 'show', 'main:show-a/one.json'), '{"a":2}');
+    } finally { cleanup(s); }
   });
 }
 
