@@ -224,6 +224,23 @@ function stripOtherStoryStars(html) {
     });
 }
 
+/**
+ * BRO-10066: the same gallery once its page is plain text. Evening Standard reviews of 2015-2019 end in a
+ * "Latest theatre reviews" list, one item per OTHER show: "1/25 Company ★★★★★ 'Nothing short of a triumph' Read our
+ * review". With no star of its own in the text, the first item was stored as this review's: White Teeth (3/5) got
+ * 5/5, Hand to God (2/5) and Art (3/5) got 4/5. A star run, a quoted tagline and "Read our review" together are
+ * always such an item; a review's own star is never followed by a quoted tagline and that link.
+ */
+const RELATED_REVIEW_ITEM_RE = /[★☆]{1,5}(?![★☆])\s*['‘’"“][^★☆]{3,200}?['’"”]\s*Read our review/gi;
+// The older widget prints a venue in place of the tagline: "★★★, National Theatre Read our review of Dear Lupin".
+// One of those could follow a review's own verdict line, so only a list of three or more is stripped.
+const RELATED_REVIEW_VENUE_ITEM_RE = /[★☆]{1,5}(?![★☆])[^★☆\n]{0,90}?Read our review of/gi;
+function stripRelatedReviewItems(text) {
+  if (typeof text !== 'string' || !text.includes('★')) return text || '';
+  const out = text.replace(RELATED_REVIEW_ITEM_RE, ' ');
+  return (out.match(RELATED_REVIEW_VENUE_ITEM_RE) || []).length >= 3 ? out.replace(RELATED_REVIEW_VENUE_ITEM_RE, ' ') : out;
+}
+
 // Star rating to numeric (out of 5)
 function starsToNumeric(filled, total = 5) {
   return Math.round((filled / total) * 100);
@@ -2347,7 +2364,7 @@ function extractScore(html, text, outletId, showTitle) {
   // the raw-HTML outlet-extractor pass below read as 5/5 on a ★★★ review.
   // Drop those glyphs up front so every extractor (raw and cleaned) is covered.
   html = stripOtherStoryStars(stripStyleStarGlyphs(html || '')); // BRO-9708: nor do other stories' links and gallery captions
-  text = text || '';
+  text = stripRelatedReviewItems(text || ''); // BRO-10066: nor do the "Latest theatre reviews" items in the text
   outletId = (outletId || '').toLowerCase();
 
   // Clean HTML to avoid CSS/JS false positives
@@ -2743,6 +2760,7 @@ function publishesNoCriticRating(outletId, data) {
 const HOST_GATED_STAR_OUTLETS = new Set(['british-theatre', 'britishtheatrecom']);
 
 module.exports = {
+  stripRelatedReviewItems,
   extractScore,
   showTitleWants,
   countWord,

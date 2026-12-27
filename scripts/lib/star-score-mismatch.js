@@ -40,6 +40,7 @@ const { isIntentionalClear } = require('./review-write-guard');
 const { detectBandFromReviewFile, isUncorroboratedGenericStar } = require('./star-reliability');
 const { getSyndicationPrimaries, getSyndicationPrimariesInDir } = require('./syndication-pairs');
 const { isGalleryCounterRating } = require('./gallery-counter');
+const { isHumanVerifiedRating } = require('./verified-original-score');
 
 // A gap this large between an explicit critic rating and the site's independent
 // read almost always means the rating was mis-extracted (wrong show in a combined
@@ -164,6 +165,9 @@ function evaluateReview(review, opts = {}) {
 
   const expected = parsed.expected;
   if (humanScoreResolvesBand(review)) return null;
+  // BRO-10066: a star read by hand on the outlet's own page is not a misread. The rebuild serves it, and the
+  // stored llm/assigned scores only lag until the queued re-score (4 of the 10 rows on 2026-12-27).
+  if (isHumanVerifiedRating(review)) return null;
   // Rebuild P0a can serve an adjudicatedScore next to a dropped star. Skip
   // unless that adjudication sided with the junk star (then the served score
   // is the star's, and the LLM contradiction is still worth a look).

@@ -38,6 +38,7 @@ const { explainExclusion } = require('./lib/review-guards');
 const { hasExcerpt } = require('./lib/excerpt-fields');
 const { extractScore: extractScoreRuleBased } = require('./lib/score-extractors');
 const { buildCookieHeaderForUrl } = require('./lib/cookie-loader');
+const { pageIsAnotherCriticsReview } = require('./lib/page-critic-mismatch');
 const { setExtractedScore } = require('./lib/score-routing');
 const { isMissingOriginalScore } = require('./lib/star-score-mismatch');
 const { parseTimeBudgetMin, createRunBudget, phaseDeadlineReached, createFailureBreaker } = require('./lib/run-budget');
@@ -849,6 +850,12 @@ async function phase3ScrapeURLs(reviews) {
       }
 
       stats.phase3Scraped++;
+
+      // BRO-10066: a page another critic wrote (sister papers share a site) says nothing about this review's star.
+      if (html && html.length > 500 && pageIsAnotherCriticsReview(review.data, html)) {
+        console.log(`    → page is another critic's review, star ignored`);
+        html = '';
+      }
 
       if (html && html.length > 500) {
         // Try rule-based extractors first (free, handles SVG/CSS/image star patterns)
