@@ -49,6 +49,9 @@ const ACT_RES = [
   new RegExp(String.raw`\b(?:open|go to|visit)\s+(?:(?:the|this|that|its) (?:linear )?(?:card|issue|link)|linear|\[?BRO-\d+)\b[^\n]{0,60}?\b(?:and|then|to)\s+${VERB}\b`, 'i'),
 ];
 const LINE_RE = ACT_RES[ACT_RES.length - 1];
+// "Say yes or no on your decision list" (a Dec 26 worker report): the owner wants asks in the chat, not on a page.
+const DECISION_LIST_RE = /\bon (?:your|the) (?:decision|decisions|approval) list\b/i;
+const EMPTY_LIST_RE = /\b(?:nothing|no (?:questions?|items?|asks?|decisions?))(?: (?:is|are|new|left|waiting|open))*\s+on (?:your|the) \w+ list\b|\b(?:no longer|not|never)\b[^\n;.]{0,40}\blist\b/i;
 const OWNER_BLOCK_RE = new RegExp(String.raw`\b${VERB}\b[^\n]{0,90}?(?:${PLACE}|${TARGET})`, 'i');
 // A card tapped in the chat is the right place. "The Linear card linked below" is not.
 const CHAT_CARD_RE = /\b(?:decision|one-tap|question) card\b|\bcards?\s+(?:\w+\s+){0,3}?(?:above|below|in (?:the|this|your) (?:thread|chat|project))\b|\bcall sheet\b|\b(?:credit|debit|payment|gift|sim|bank) card\b/i;
@@ -62,6 +65,7 @@ function findCardActAsk(message) {
       if (/^\s*>/.test(line)) continue;
       const l = line.replace(/^\s*(?:\d+[.)]|[-*\u2022])\s+/, '').replace(/"[^"\n]*"|\u201c[^\u201d\n]*\u201d/g, ' ').trim();
       if (LINE_RE.test(l) && !chatCard(l) && !NEGATED_RE.test(l)) return l;
+      if (DECISION_LIST_RE.test(l) && !EMPTY_LIST_RE.test(l)) return l;
       for (const c of l.split(/(?<=[.!?;])\s+|\s[\u2014\u2013-]\s|:\s+(?!https?:)|[(),]\s*/).map((x) => x.trim()).filter(Boolean)) {
         if (res.some((r) => r.test(c)) && !chatCard(c) && !NEGATED_RE.test(c)) return c;
       }
@@ -100,7 +104,7 @@ const CARD_CLOSE_MESSAGE = [
 ].join('\n');
 
 const CARD_ACT_MESSAGE = [
-  'BLOCKED (BRO-10056): this message sends the owner to a Linear card to approve, answer, reply or comment. The owner does not work cards and cannot tell whether anything there is read.',
+  'BLOCKED (BRO-10056): this message sends the owner to a Linear card or a "decision list" to approve, answer, reply or comment. The owner does not work cards and cannot tell whether anything there is read.',
   'Rewrite it: ask here in the chat (in a project thread, on a decision card with the pictures).',
   // person-hold-ok: prompt rule telling workers where to put a real owner call; asks nothing itself
   'If this is an unattended worker nobody is talking to, write "One question is coming in the project chat: <the question>." and put it on the card as a `DECISION NEEDED: <question>` line in the description; the hourly sweep posts it to them.',

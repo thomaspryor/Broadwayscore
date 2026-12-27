@@ -109,6 +109,10 @@ test('sending the owner to a card to approve, answer or comment is flagged', () 
     'You need to: approve BRO-9241.', 'Can you approve this on the Linear card?', 'Go to the Linear card and approve it.',
     'Open BRO-9241 and reply with A.', 'You need to reply to the card.', 'Please confirm on the card.',
     'Tap Approve on the Linear card.', 'I need your approval on the Linear card.', 'Drop a comment on BRO-12.',
+    // Dec 26 worker report: "your decision list" is not a place the owner opens.
+    'You need to: say yes or no to the lottery-link change on your decision list (nothing on the page looks different).',
+    'The one open item is the visual yes or no, which is your call and is already on your decision list.',
+    'Nothing changes visually; say yes on your decision list.', 'Say yes on the decision list.',
   ]) assert.ok(findCardActAsk(m), m);
 });
 
@@ -130,6 +134,7 @@ test('reports about cards, and asks answered in the chat, pass', () => {
     "Don't reply on the card; answer here.",
     'Closed BRO-9241. Details are on the card.',
     'Choose a credit card on the payment page.',
+    'There is nothing on your decision list.', 'Fixed: visual asks no longer appear on your decision list.', 'Fixed the decision list page.', 'No questions are on your decision list right now.',
   ]) assert.equal(findCardActAsk(m), null, m);
 });
 
