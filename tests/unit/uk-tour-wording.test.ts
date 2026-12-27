@@ -1,6 +1,7 @@
 // BRO-10023: a UK tour's page never says it is playing at the house it opened in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { marketLabel as diaryMarketLabel } from '../../src/lib/diary-show-types';
 import { readdirSync, readFileSync } from 'node:fs';
 import { generateItemListSchema, generateShowSchema, getShowFAQs } from '../../src/lib/seo';
 import { getRegionalLabel, getUkTourOpeningHouse } from '../../src/lib/market-utils';
@@ -97,4 +98,15 @@ test('every list that can hold a tour passes the venue when it asks for a market
   assert.ok(checked >= 7, `only ${checked} calls found`);
   const imp = readFileSync(new URL('src/app/my-shows/ImportShows.tsx', root), 'utf8');
   assert.match(imp, /case 'regional':\s*case 'tour':\s*return s\.city \|\| getMarketLabel\(s\.category, s\.venue\)/);
+});
+
+test('a show known only from diaries names its tour, from the category and the venue', () => {
+  assert.equal(diaryMarketLabel('tour', 'North American Tour'), 'Tour');
+  assert.equal(diaryMarketLabel('regional', 'Theatre Royal, Windsor (UK Tour)'), 'UK Tour');
+  assert.equal(diaryMarketLabel('regional', 'Arena Stage, Washington, DC'), 'Regional');
+  assert.equal(diaryMarketLabel('off-west-end', 'Arcola Theatre'), 'Off-West End');
+  assert.equal(diaryMarketLabel('uk-regional', 'Lyceum Theatre'), 'Regional (UK)');
+  assert.equal(diaryMarketLabel(null), 'Regional');
+  const client = readFileSync(new URL('../../src/app/diary-show/[id]/DiaryShowClient.tsx', import.meta.url), 'utf8');
+  assert.match(client, /marketLabel\(show\.category, show\.venue\)/);
 });
