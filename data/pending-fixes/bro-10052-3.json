@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10052-3",
   "planId": "c784c9a5-0713-48e4-9259-13c676bd64ce",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T07:52:41.418Z",
   "submitter": {
     "name": null,
@@ -513,5 +513,99 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T10:09:32.394Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added priscilla-the-party-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added white-rose-the-musical-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-grinning-man-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added one-man-musical-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lovestuck-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pippin-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mamma-mia-the-party-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 101-dalmatians-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dracula-a-comedy-of-terrors-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added amelie-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added twelfth-night-regents-park-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added winnie-the-pooh-the-new-musical-adaptation-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added austentatious-an-improvised-jane-austen-novel-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mother-goose-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pantoland-at-the-palladium-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jack-and-the-beanstalk-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sleeping-beauty-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-west-end-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
