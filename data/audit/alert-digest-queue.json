@@ -1047,20 +1047,6 @@
     "queuedAt": "2026-12-27T04:39:51.715Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-27.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-27T05:02:16.514Z"
-  },
-  {
     "conditionKey": "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
     "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every BWW hub in the review corpus has a HUB_REGIONS row or is topical\" in scripts/lib/bww-hub-city-corpus.test.mjs is red against the live corpus.\n\nBWW hubs with no region row (add to HUB_REGIONS or TOPICAL_HUBS): ft-myers-naples, singapore, sweden\n+ actual - expected\n\n+ [\n+   'ft-myers-naples',\n+   'singapore',\n+   'sweden'\n+ ]\n- []\n",
@@ -1074,5 +1060,33 @@
     "testId": "scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical",
     "fields": [],
     "queuedAt": "2026-12-27T05:21:12.781Z"
+  },
+  {
+    "conditionKey": "corpus-drift:missing-earlier-runs",
+    "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
+    "description": "check-corpus-drift.js audit \"missing-earlier-runs\" (node scripts/cluster-orphan-productions.js --earlier-runs --gate) has been drifting. Latest output:\n\nFAIL: 195 earlier run(s) with 4+ held reviews, no page and no verdict:\n  slaveplay|broadway|2019-10 reviews=25 outlets=24 \"Slave Play\" 2019-10-04..2019-12-26 on slave-play-2021\n  hellskitchen|broadway|2023-11 reviews=22 outlets=21 \"Hell's Kitchen\" 2023-11-15..2023-12-04 on hells-kitchen-2024,hells-kitchen-tour-2025\n  pacificovertures|west-end|2023-12 reviews=22 outlets=18 \"Pacific Overtures\" 2023-12-04..2023-12-21 on pacific-overtures-1976,pacific-overtures-2004\n  rocknroll|west-end|2023-12 reviews=21 outlets=21 \"Rock 'n' Roll\" 2023-12-13..2024-01-13 on rock-n-roll-2007\n  tinybeautifulthings|broadway|2017-10 reviews=19 outlets=19 \"Tiny Beautiful Things\" 2017-10-02..2017-12-20 on tiny-beautiful-things-off-broadway-2016\n  222aghoststory|west-end|2021-08 reviews=18 outlets=14 \"2:22 – A Ghost Story\" 2021-08-11..2021-08-15 on 2-22-a-ghost-story-west-end-2021,2-22-a-ghost-story-west-end-2023\n  actofgod|broadway|2015-05 reviews=18 outlets=18 \"An Act of God\" 2015-05-15..2015-07-15 on an-act-of-god-2016\n  indecent|broadway|2016-05 reviews=18 outlets=17 \"Indecent\" 2016-05-15..2016-06-15 on indecent-2017\n  milesformary|broadway|2018-01 reviews=16 outlets=16 \"Miles for Mary\" 2018-01-15..2018-02-09 on miles-for-mary-off-broadway-2026\n  chorusline|west-end|2021-12 reviews=15 outlets=11 \"A Chorus Line\" 2021-12-07..2021-12-17 on a-chorus-line-1975,a-chorus-line-2006\n  sojourners|broadway|2017-04 reviews=15 outlets=15 \"Sojourners\" 2017-04-15..2017-06-05 on sojourners-off-broadway-2016\n  humans|broadway|2015-10 reviews=15 outlets=15 \"The Humans\" 2015-10-15..2015-11-29 on the-humans-2016\n  youreagoodmancharliebrown|broadway|2016-05 reviews=15 outlets=15 \"You're A Good Man, Charlie Brown\" 2016-05-17..2016-06-17 on youre-a-good-man-charlie-brown-off-broadway-2026,youre-a-good-man-charlie-brown-1999\n  heatedrivalry|west-end|2026-08 reviews=14 outlets=14 \"Heated Rivalry: The Unauthorized Musical Parody\" 2026-08-17..2026-10-27 on heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026\n  romeoandjuliet|west-end|2021-07 reviews=14 outlets=13 \"Romeo and Juliet\" 2021-07-09..2021-07-17 on romeo-and-juliet-west-end-2016,romeo-and-juliet-off-west-end-2023\n  betweenriversideandcrazy|west-end|2024-05 reviews=13 outlets=13 \"Between Riverside and Crazy\" 2024-05-14..2024-05-22 on between-riverside-and-crazy-2022\n  deathofasalesman|west-end|2019-05 reviews=13 outlets=12 \"Death of a Salesman\" 2019-05-08..2019-06-04 on death-of-a-salesman-1975,death-of-a-salesman-2026,death-of-a-salesman-west-end-2019\n  oklahoma|west-end|2022-05 reviews=13 outlets=11 \"Oklahoma!\" 2022-05-05..2022-05-06 on oklahoma-west-end-2023,oklahoma-2019\n  asyoulikeit|west-end|2023-08 reviews=12 outlets=11 \"As You Like It\" 2023-08-31..2023-09-14 on as-you-like-it-1974,as-you-like-it-globe-off-west-end-2026\n  carousel|west-end|2021-08 reviews=12 outlets=11 \"Carousel\" 2021-08-10..2021-08-28 on carousel-1994\n  porgyandbess|west-end|2018-10 reviews=12 outlets=10 \"Porgy and Bess\" 2018-10-04..2018-10-28 on porgy-and-bess-1976,porgy-and-bess-off-broadway-2025\n  songsforanewworld|broadway|2018-06 reviews=12 outlets=12 \"Songs for a New World\" 2018-06-15..2018-06-30 on songs-for-a-new-world-off-broadway-1995\n  straightwhitemen|west-end|2021-11 reviews=12 outlets=10 \"Straight White Men\" 2021-11-16..2021-12-11 on straight-white-men-2018\n  chess|west-end|2018-05 reviews=11 outlets=11 \"Chess\" 2018-05-02..2018-05-10 on chess-1988,chess-2025\n  faithhealer|west-end|2024-03 reviews=11 outlets=11 \"Faith Healer\" 2024-03-20..2024-03-23 on faith-healer-2006,faith-healer-1979\n  habeascorpus|west-end|2021-12 reviews=11 outlets=11 \"Habeas Corpus\" 2021-12-13..2021-12-26 on habeas-corpus-1975\n  henryv|west-end|2022-11 reviews=11 outlets=11 \"Henry V\" 2022-11-15..2023-06-26 on henry-v-west-end-2013,henry-v-off-west-end-2022\n  rent|broadway|2011-08 reviews=11 outlets=11 \"Rent\" 2011-08-11..2011-08-17 on rent-1996\n  cymbeline|broadway|2015-07 reviews=10 outlets=10 \"Cymbeline\" 2015-07-28..2015-08-17 on cymbeline-2007\n  eugenius|west-end|2017-10 reviews=10 outlets=10 \"Eugenius!\" 2017-10-26..2018-02-07 on eugenius-off-west-end-2018,eugenius-off-west-end-2023\nFix: add the run (add-show action) and move its reviews (scripts/rehome-listed-reviews.js), or record why not in data/audit/earlier-run-verdicts.json.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-27T05:45:45.286Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-27.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-27T05:45:45.648Z"
   }
 ]
