@@ -1,43 +1,21 @@
 {
-  "updatedAt": "2026-12-27T09:24:58.240Z",
-  "processed": 14,
-  "failed": 222,
-  "successRate": "5.9%",
+  "updatedAt": "2026-12-27T09:45:26.473Z",
+  "processed": 334,
+  "failed": 245,
+  "successRate": "57.7%",
   "tierBreakdown": {
-    "playwright": 177,
+    "playwright": 210,
     "amp": 16,
-    "browserbase": 10,
+    "browserbase": 16,
     "directCookies": 0,
     "scrapingdog": 14,
     "scrapingbee": 0,
-    "brightdata": 12,
-    "archiveToday": 129,
-    "archive": 71
+    "brightdata": 18,
+    "archiveToday": 140,
+    "archive": 81
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 10,
   "recentActivity": [
-    {
-      "t": "2026-12-27T05:40:59.962Z",
-      "event": "bb-session",
-      "session": "6e425e82",
-      "url": "http://www.usatoday.com/life/theater/reviews/2009-03-09-33-variations_N.htm"
-    },
-    {
-      "t": "2026-12-27T05:41:00.564Z",
-      "event": "bb-cookie-inject",
-      "domain": "usatoday.com"
-    },
-    {
-      "t": "2026-12-27T06:16:12.656Z",
-      "event": "bb-session",
-      "session": "363f3ea4",
-      "url": "https://www.nytimes.com/2023/06/16/theater/romeo-and-juliet-toheeb-jimoh"
-    },
-    {
-      "t": "2026-12-27T06:16:13.450Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
     {
       "t": "2026-12-27T07:39:04.861Z",
       "event": "bb-session",
@@ -120,10 +98,38 @@
       "url": "https://deadline.com/2020/03/bob-dylan-broadway-review-girl-from-the-north-count"
     },
     {
-      "t": "2026-12-27T09:21:33.793Z",
+      "t": "2026-12-27T09:12:07.823Z",
       "event": "bb-session",
-      "session": "5f5f0142",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+      "session": "f39efe19",
+      "url": "https://www.hollywoodreporter.com/review/slave-play-theater-review-1245704"
+    },
+    {
+      "t": "2026-12-27T09:15:36.369Z",
+      "event": "bb-session",
+      "session": "5cf5f296",
+      "url": "https://www.nytimes.com/2019/10/02/theater/freestyle-love-supreme-review.html?ea"
+    },
+    {
+      "t": "2026-12-27T09:15:37.226Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T09:16:10.086Z",
+      "event": "bb-session",
+      "session": "83706ffb",
+      "url": "https://www.hollywoodreporter.com/review/derren-brown-secret-theater-review-1239"
+    },
+    {
+      "t": "2026-12-27T09:16:53.969Z",
+      "event": "bb-session",
+      "session": "941eb315",
+      "url": "https://www.nytimes.com/2019/09/15/theater/derren-brown-secret-review.html"
+    },
+    {
+      "t": "2026-12-27T09:16:54.850Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
