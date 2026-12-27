@@ -74,6 +74,17 @@ test('the script moves only the expected count, and a re-run is safe', () => {
   assert.ok(fs.existsSync(path.join(dir, 'act-2013', 'guardian--a.json')));
   assert.ok(!fs.existsSync(path.join(dir, 'act-2016', 'guardian--a.json')));
   assert.equal(run(1).status, 0, 'second run: already moved counts as done');
+  // the site's own checks fetched the same article onto the new page first: done, unless the old copy still counts
+  const old = path.join(dir, 'act-2016', 'guardian--a.json');
+  fs.writeFileSync(old, JSON.stringify(rv()));
+  const there = plan(spec, [target], dir);
+  assert.deepEqual([there.moves.length, there.skipped[0].why], [0, 'already-there']);
+  assert.equal(run(1).status, 0);
+  assert.ok(fs.existsSync(old));
+  fs.writeFileSync(old, JSON.stringify(rv({ wrongProduction: undefined })));
+  assert.equal(run(1).status, 1, 'a copy still counting on the old page is not done');
+  fs.writeFileSync(old, JSON.stringify(rv({ url: 'https://a.co.uk/other' })));
+  assert.equal(run(1).status, 1, 'another article under the same file name is not done');
   fs.rmSync(root, { recursive: true, maxRetries: 10, retryDelay: 50 });
 });
 

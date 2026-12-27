@@ -67,7 +67,9 @@ function plan(spec, shows, dir) {
     const tdir = path.join(dir, targetId);
     const existing = fs.existsSync(tdir) ? fs.readdirSync(tdir).filter((f) => f.endsWith('.json')) : [];
     const names = new Set(existing);
-    const urls = new Set(existing.map((f) => readJson(path.join(tdir, f))).filter((j) => j && j.url).map((j) => urlKey(j.url)));
+    const held = existing.map((f) => readJson(path.join(tdir, f))).filter((j) => j && j.url);
+    const urls = new Set(held.map((j) => urlKey(j.url)));
+    const counting = new Set(held.filter((j) => !j.wrongProduction && !j.wrongShow && !j.duplicateOf).map((j) => urlKey(j.url)));
     for (const rel of files) {
       if (!NAME_RE.test(rel)) throw new Error(`bad file name in spec: ${rel}`);
       if (sources.has(rel)) throw new Error(`listed twice in spec: ${rel}`);
@@ -81,7 +83,10 @@ function plan(spec, shows, dir) {
         continue;
       }
       const j = readJson(from);
-      const why = listedRehomeProblem(j, target, { destExists: names.has(file), liveUrlsOnTarget: urls });
+      let why = listedRehomeProblem(j, target, { destExists: names.has(file), liveUrlsOnTarget: urls });
+      // Once the page exists the site's own gap checks fetch its reviews too (7 of 148 on 2026-12-27). The same article
+      // already counting there, with the old copy hidden, is what the move is for.
+      if ((why === 'already-on-target' || why === 'same-url-on-target') && j.wrongProduction && counting.has(urlKey(j.url || ''))) why = 'already-there';
       if (why) { skipped.push({ rel, targetId, why }); continue; }
       names.add(file);
       if (j.url) urls.add(urlKey(j.url));
@@ -128,8 +133,8 @@ function main(argv) {
   console.log(`to move: ${moves.length} (${moves.filter((m) => m.wasLive).length} were counting on the wrong page), skipped: ${skipped.length}`);
   if (!argv.includes('--apply')) return 0;
   const expect = Number((argv.find((a) => a.startsWith('--expect=')) || '').slice(9) || NaN);
-  const done = skipped.filter((s) => s.why === 'done-earlier').length;
-  if (moves.length + done !== expect) { console.error(`refused: --expect=${expect} but ${moves.length} to move + ${done} moved earlier; nothing written`); return 1; }
+  const done = skipped.filter((s) => s.why === 'done-earlier' || s.why === 'already-there').length;
+  if (moves.length + done !== expect) { console.error(`refused: --expect=${expect} but ${moves.length} to move + ${done} already on their page; nothing written`); return 1; }
   applyMoves(moves);
   console.log(`moved ${moves.length}`);
   return 0;
