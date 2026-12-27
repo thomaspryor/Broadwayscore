@@ -1,25 +1,25 @@
 {
-  "timestamp": "2026-12-27T09:58:05.653Z",
+  "timestamp": "2026-12-27T11:45:58.568Z",
   "hasIssues": true,
   "current": {
+    "date": "2026-12-27",
+    "totalReviews": 99587,
+    "unknownOutlets": 29,
+    "duplicates": 36,
+    "syncDelta": 35120
+  },
+  "previous": {
     "date": "2026-12-27",
     "totalReviews": 99342,
     "unknownOutlets": 28,
     "duplicates": 34,
     "syncDelta": 35349
   },
-  "previous": {
-    "date": "2026-12-20",
-    "totalReviews": 90786,
-    "unknownOutlets": 26,
-    "duplicates": 34,
-    "syncDelta": 33066
-  },
   "issues": [
     {
       "type": "unknown_outlets",
       "severity": "critical",
-      "message": "28 reviews have unknown outlets",
+      "message": "29 reviews have unknown outlets",
       "examples": [
         {
           "file": "data/review-texts/afterglow-off-broadway-2017/boyculture--matthew-rettenmund.json",
@@ -40,6 +40,11 @@
           "file": "data/review-texts/backstairs-billy-west-end-2023/stagedoor--lyn-gardner.json",
           "outletId": "stagedoor",
           "outlet": "stagedoor"
+        },
+        {
+          "file": "data/review-texts/cagney-off-broadway-2015/charged-fm--paul-hansen.json",
+          "outletId": "charged-fm",
+          "outlet": "charged-fm"
         },
         {
           "file": "data/review-texts/call-me-izzy-2025/new-york-stage-reviewpp--unknown.json",
@@ -65,18 +70,13 @@
           "file": "data/review-texts/garry-starr-classic-penguins-off-west-end-2026/frombroadway--helen-shaw.json",
           "outletId": "frombroadway",
           "outlet": "frombroadway"
-        },
-        {
-          "file": "data/review-texts/glengarry-glen-ross-2025/purlie-victorious--wilders-our-town.json",
-          "outletId": "purlie-victorious",
-          "outlet": "purlie-victorious"
         }
       ]
     },
     {
       "type": "duplicates",
       "severity": "critical",
-      "message": "34 duplicate reviews detected",
+      "message": "36 duplicate reviews detected",
       "examples": [
         {
           "file": "data/review-texts/baghdaddy-west-end-2022/times-uk--unknown.json",
@@ -123,18 +123,18 @@
     {
       "type": "sync_delta",
       "severity": "critical",
-      "message": "review-texts (99342) and reviews.json (63993) are out of sync by 35349 reviews"
+      "message": "review-texts (99587) and reviews.json (64467) are out of sync by 35120 reviews"
     },
     {
-      "type": "unknown_outlets_degradation",
+      "type": "duplicates_degradation",
       "severity": "warning",
-      "message": "Unknown outlets increased from 26 to 28"
+      "message": "Duplicates increased from 34 to 36"
     }
   ],
   "summary": {
-    "totalReviews": 99342,
-    "unknownOutlets": 28,
-    "duplicates": 34,
-    "syncDelta": 35349
+    "totalReviews": 99587,
+    "unknownOutlets": 29,
+    "duplicates": 36,
+    "syncDelta": 35120
   }
 }
