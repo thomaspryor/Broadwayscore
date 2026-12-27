@@ -1,32 +1,13 @@
 {
-  "generatedAt": "2026-12-27T16:33:45.099Z",
+  "generatedAt": "2026-12-27T17:16:50.330Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 358,
-  "clean": 357,
-  "defective": 1,
-  "byType": {
-    "score-drift": 1
-  },
-  "shows": [
-    {
-      "showId": "mamma-mia-the-party-off-west-end-2019",
-      "title": "Mamma Mia! The Party",
-      "openingDate": null,
-      "ok": false,
-      "defects": [
-        {
-          "type": "score-drift",
-          "detail": "deployed payload has no numeric cs (local 68.33)"
-        }
-      ],
-      "missingFromProd": [],
-      "localCount": 2,
-      "deployedCount": 2,
-      "firstDefectAt": "2026-12-27T16:33:41.393Z"
-    }
-  ],
+  "clean": 358,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }

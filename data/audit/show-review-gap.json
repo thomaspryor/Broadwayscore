@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-27T16:27:54.151Z",
+  "generatedAt": "2026-12-27T17:15:19.471Z",
   "windowDays": 1095,
-  "targets": 38,
-  "auditedThisRun": 38,
-  "carriedForward": 3455,
+  "targets": 1,
+  "auditedThisRun": 1,
+  "carriedForward": 3492,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -316607,14 +316607,12 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 601,
+        "count": 587,
         "byReason": {
-          "aggregator-internal-nav": 397,
-          "not-http-url": 113,
+          "not-http-url": 105,
+          "aggregator-internal-nav": 423,
           "aggregator-section-root": 8,
-          "non-review-host": 56,
-          "roundup-page": 3,
-          "podcast-episode": 24
+          "non-review-host": 51
         }
       },
       "dedupedVariants": [],
@@ -316714,6 +316712,9 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://www.wsj.com/articles/liberation-review-feminism-and-frustration-on-broadway-537a92b7": "2026-12-13T17:31:57.909Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [],
@@ -316836,7 +316837,7 @@
         "liveCount": 13,
         "candidateCount": 14
       },
-      "computedAt": "2026-12-13T17:31:57.909Z"
+      "computedAt": "2026-12-27T17:15:19.471Z"
     },
     {
       "showId": "liberation-regional-2026",
@@ -667819,28 +667820,16 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T16:27:54.151Z",
+    "at": "2026-12-27T17:15:19.471Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "an-irish-carol-regional-2026",
-      "beetlejuice-tour-2026",
-      "lanny-bristol-old-vic-regional-2026",
-      "cinderella-lyric-hammersmith-off-west-end-2026",
-      "king-philips-head-is-still-on-that-pike-just-down-the-road-regional-2026",
-      "fourteen-again-off-west-end-2026",
-      "wilderness-generation-regional-2026"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "mj-the-musical-west-end-2024",
-      "beetlejuice-regional-2026",
-      "the-parlour-of-deceptions-off-broadway-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "mj-the-musical-west-end-2024",
-      "computedAt": "2026-12-13T16:01:58.800Z",
-      "ageHours": 336.1
+      "showId": "liberation-off-broadway-2025",
+      "computedAt": "2026-12-13T17:31:57.909Z",
+      "ageHours": 335.7
     },
     "oldestDueRowAfterRun": null
   }
