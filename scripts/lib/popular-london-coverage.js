@@ -22,7 +22,9 @@ function similarTitle(a, b) {
   return (short.length >= 5 && long.includes(short)) || (head(a).length >= 3 && head(a) === head(b));
 }
 
-const GENERIC_VENUE_WORDS = new Set(['the', 'theatre', 'theater', 'royal', 'london', 'centre', 'center', 'hall', 'stage', 'studio', 'house', 'and', 'at', 'of', 'new', 'playhouse', 's']);
+const GENERIC_VENUE_WORDS = new Set(['the', 'theatre', 'theater', 'royal', 'london', 'centre', 'center', 'hall', 'stage', 'studio', 'house', 'and', 'at', 'of', 'new', 'playhouse', 's',
+  // shared by different houses: Old/Young Vic, Victoria Palace/Other Palace, Apollo Victoria/Eventim Apollo
+  'vic', 'palace', 'victoria', 'apollo', 'park', 'studios', 'garden']);
 const venueWords = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '')
   .split(/[^a-z0-9]+/).filter(w => w && !GENERIC_VENUE_WORDS.has(w));
 function sameVenue(a, b) {
@@ -58,9 +60,10 @@ function covers(show, run) {
 const EVENT_TITLE = /\b(in concert|west end live|musical con\b|live (at|in)\b|live 20\d\d)/i;
 
 // A page also covers the earlier runs it declares (The Producers: Menier, then Garrick).
-const pageRuns = s => [s, ...(s.priorRuns || []).map(p => ({ ...p, title: s.title, status: 'closed' }))];
+// An undated one covers nothing, or it would hide every later revival in that house.
+const pageRuns = s => [s, ...(s.priorRuns || []).filter(p => !Number.isNaN(firstTime(p.previewsStartDate, p.openingDate, p.closingDate))).map(p => ({ ...p, title: s.title, status: 'closed' }))];
 
-function popularLondonRunsWithoutPage(diaryShows, shows, { minRatings = 200, since = '2017-06', allow = {}, coveredElsewhere = {} } = {}) {
+function popularLondonRunsWithoutPage(diaryShows, shows, { minRatings = 100, since = '2017-06', allow = {}, coveredElsewhere = {} } = {}) {
   const pages = new Set(shows.map(s => s.id));
   const london = shows.filter(s => /west-end/.test(s.category || '')).flatMap(pageRuns);
   return diaryShows

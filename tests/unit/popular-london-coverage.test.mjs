@@ -55,6 +55,15 @@ test('a page covers an earlier run it declares (BRO-10052)', () => {
   const garrick = page('The Producers', 'Garrick Theatre', '2025-08-30', '2026-09-19');
   assert.ok(missing(menier, [garrick]));
   assert.ok(!missing(menier, [{ ...garrick, priorRuns: [{ venue: 'Menier Chocolate Factory', openingDate: '2024-12-09', closingDate: '2025-03-01' }] }]));
+  assert.ok(missing(menier, [{ ...garrick, priorRuns: [{ venue: 'Menier Chocolate Factory' }] }]), 'an undated earlier run covers nothing');
+});
+test('different houses that share a word are different venues; 100 ratings is the floor (BRO-10052)', () => {
+  const at = (a, b) => missing(run('Macbeth', a, '2024-02-10'), [page('Macbeth', b, '2024-02-01', '2024-03-01')]);
+  for (const [a, b] of [['Old Vic', 'Young Vic'], ['Victoria Palace Theatre', 'The Other Palace'], ['Apollo Theatre', 'Eventim Apollo'], ["Regent's Park Open Air Theatre", 'Park Theatre']])
+    assert.ok(at(a, b), `${a} is not ${b}`);
+  assert.ok(!at('The Old Vic', 'Old Vic Theatre'));
+  assert.ok(missing({ ...gd, audienceRatingsCount: 100 }, []));
+  assert.ok(!missing({ ...gd, audienceRatingsCount: 99 }, []));
 });
 test('the same title at another venue does not cover a run, unless listed as the same production (BRO-10052)', () => {
   const dockX = run('Macbeth', 'Dock X', '2024-02-10');
@@ -65,7 +74,7 @@ test('the same title at another venue does not cover a run, unless listed as the
   assert.ok(missing(dockX, [], { coveredElsewhere }), 'the listed page must still exist');
 });
 test('fan events and solo concerts are not shows; a show with "live" in its title is (BRO-10052)', () => {
-  for (const t of ['West End Live', 'Musical Con', 'Aaron Tveit in Concert', 'Jamie Muscato Live 2026', 'Jeremy Jordan - Live at The Royal Albert Hall'])
+  for (const t of ['West End Live', 'Musical Con', 'Aaron Tveit in Concert', 'Jamie Muscato Live 2026', 'Someone Live in London', 'Jeremy Jordan - Live at The Royal Albert Hall'])
     assert.ok(!missing(run(t, 'London Palladium', '2025-04-19'), []), t);
   assert.ok(missing(run('Private Lives', 'Ambassadors Theatre', '2023-09-07'), []));
   assert.ok(missing(run('A Musical Confession', 'Ambassadors Theatre', '2023-09-07'), []));
