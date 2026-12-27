@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { shouldExcludeVenueShow, VENUE_LISTING_PAGES } = require('./discover-new-shows.js');
+const { mintCandidateId, shouldExcludeVenueShow, VENUE_LISTING_PAGES } = require('./discover-new-shows.js');
 const SOURCE_PATH = fileURLToPath(new URL('./discover-new-shows.js', import.meta.url));
 
 test('two-word protagonist-style titles are NOT excluded (Space Dogs class)', () => {
@@ -243,4 +243,18 @@ test('applyVerifiedIbdbCreativeTeam: combined names are split before SERP verifi
   await applyVerifiedIbdbCreativeTeam(show, [{ name: 'Linus Karp & Joseph Martin', role: 'Director' }]);
   assert.equal(seenProposed.length, 2, 'combined name must be split into individual entries before verification');
   assert.deepEqual(seenProposed.map(m => m.name).sort(), ['Joseph Martin', 'Linus Karp']);
+});
+
+test('discoveries use the same US calendar day for production dates and ID year', t => {
+  const previous = process.env.TZ;
+  t.after(() => { if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous; });
+  process.env.TZ = 'Australia/Brisbane';
+  const show = { title: 'A New Year', category: 'broadway' };
+  const minted = mintCandidateId({ ...show, openingDate: '1/1/2027', previewsStartDate: '12/30/2026', closingDate: '1/31/2027' });
+  assert.equal(minted.openingDate, '2027-01-01');
+  assert.equal(minted.previewsStartDate, '2026-12-30');
+  assert.equal(minted.closingDate, '2027-01-31');
+  assert.equal(minted.showId, 'a-new-year-2027');
+  assert.equal(mintCandidateId({ ...show, openingDate: '2/30/2027' }).openingDate, null);
+  assert.equal(mintCandidateId({ ...show, openingDate: Date.UTC(2026, 11, 31) }).openingDate, '2026-12-31');
 });

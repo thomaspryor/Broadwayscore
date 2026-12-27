@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   classifyTodayTixStartDate,
+  normalizeIsoDate,
+  TODAYTIX_TRUSTED_START_WINDOW_MS,
   unconfirmedStartFlags,
   productionIdYear,
   TODAYTIX_TRUSTED_START_WINDOW_DAYS,
@@ -96,4 +98,36 @@ test('productionIdYear returns null (never a non-year string) when no date is us
   assert.equal(productionIdYear({ unconfirmedStartDate: 'not-a-date' }), null);
   // A non-ISO input must still yield exactly 4 digits, never "02/03/2027".
   assert.match(productionIdYear({ unconfirmedStartDate: '02/03/2027' }), /^\d{4}$/);
+});
+
+for (const zone of ['UTC', 'America/New_York', 'Europe/London', 'Australia/Brisbane', 'Asia/Tokyo']) {
+  test('US calendar dates keep January 1 and the 120-day cutoff in ' + zone, t => {
+    const previous = process.env.TZ;
+    t.after(() => { if (previous === undefined) delete process.env.TZ; else process.env.TZ = previous; });
+    process.env.TZ = zone;
+    const iso = '2027-01-01';
+    const cutoff = Date.parse(iso) - TODAYTIX_TRUSTED_START_WINDOW_MS;
+    const classify = (value, now) => classifyTodayTixStartDate(value, 'Fixture', { now, quiet: true });
+    for (const input of ['1/1/2027', ' 01/01/2027 ', iso]) {
+      assert.deepEqual(unconfirmedStartFlags(input), { unconfirmedStartDate: iso });
+      assert.equal(productionIdYear({ previewsStartDate: input }), '2027');
+      assert.deepEqual(classify(input, cutoff - 1), { previewsStartDate: null, unconfirmedStartDate: iso });
+      assert.deepEqual(classify(input, cutoff), { previewsStartDate: iso, unconfirmedStartDate: null });
+      assert.deepEqual(classify(input, cutoff + 1), { previewsStartDate: iso, unconfirmedStartDate: null });
+    }
+    const stamp = '2026-12-31T23:01:00-01:00';
+    assert.equal(normalizeIsoDate(stamp), iso);
+    assert.equal(classify(stamp, cutoff).unconfirmedStartDate, stamp);
+    assert.equal(classify(stamp, cutoff + 60000).previewsStartDate, stamp);
+  });
+}
+
+test('US calendar dates reject rollover and keep valid historical and leap days', () => {
+  assert.equal(normalizeIsoDate('2/29/2024'), '2024-02-29');
+  assert.equal(normalizeIsoDate('1/1/1899'), '1899-01-01');
+  for (const input of ['2/30/2025', '02/29/2027', '4/31/2026', '0/2/2026', '13/2/2026', '1/0/2026']) {
+    assert.equal(normalizeIsoDate(input), null);
+    assert.deepEqual(q(input), { previewsStartDate: null, unconfirmedStartDate: null });
+  }
+  assert.equal(normalizeIsoDate('12/31/2026 23:01:00 -0100'), '2027-01-01');
 });

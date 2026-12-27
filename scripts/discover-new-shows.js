@@ -49,7 +49,7 @@ const { ticketIdentityKeys } = require('./lib/show-duplicate-detection');
 const { hasBookableEvidence } = require('./lib/todaytix-reopen-guard');
 const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit, unreadableCandidateDates, planBreakerRelease, releasedByBreakerLast24h } = require('./lib/discovery-reconcile');
 const { validateChangeStability } = require('./lib/change-stability-guard');
-const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear } = require('./lib/todaytix-dates');
+const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear, normalizeIsoDate } = require('./lib/todaytix-dates');
 const { showsOutsideLondon } = require('./lib/todaytix-market');
 const { todayTixTitle } = require('./lib/todaytix-title');
 const { batchLookupIBDBDates, checkIBDBForPriorProductions } = require('./lib/ibdb-dates');
@@ -86,6 +86,7 @@ function tagSource(shows, sourceLabel) {
 
 function isoDateOrNull(value) {
   if (!value) return null;
+  if (typeof value === 'string') return normalizeIsoDate(value);
   const parsed = new Date(value);
   return isNaN(parsed.getTime()) ? null : parsed.toISOString().split('T')[0];
 }
