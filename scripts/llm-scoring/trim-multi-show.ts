@@ -159,6 +159,17 @@ function removedTextIsSameReview(section: string, removed: string, titleVariants
   return outside > 0 && outside * 2 >= countTitleMentions(section, titleVariants);
 }
 
+/**
+ * True for a short section that opens with production credits right under the heading. A critic who only
+ * writes "this show" leaves no title mentions for removedTextIsSameReview to count (Bronx Bombers, Front
+ * Row Center: 959 of 6182 chars kept). Under 1000 chars the scorer's body gate would refuse it anyway.
+ */
+function isCreditsBox(section: string): boolean {
+  if (section.length >= 1000) return false;
+  const firstBodyLine = section.split('\n').slice(1).find(l => l.trim()) || '';
+  return /^\s*(?:(?:written|directed|conceived|adapted|music|book|lyrics)\b.{0,60}\bby\b|by\s+[A-Z]|with:)/i.test(firstBodyLine);
+}
+
 function trimByHeading(
   fullText: string,
   targetShowTitle: string,
@@ -217,7 +228,7 @@ function trimByHeading(
   }
 
   const removed = [...lines.slice(0, startLine), ...lines.slice(endLine)].join('\n');
-  if (removedTextIsSameReview(section, removed, titleVariants)) {
+  if (isCreditsBox(section) || removedTextIsSameReview(section, removed, titleVariants)) {
     return fail;
   }
 

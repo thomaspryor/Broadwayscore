@@ -113,3 +113,8 @@ test('a very long column keeps its headed section despite other mentions of the 
   assert.ok(text.length > 25000);
   assert.equal(trimMultiShowText(text, 'Next to Normal', 'next-to-normal-2009').text, own.trim());
 });
+
+test('a closing credits box is not the review even when the prose never names the show', () => {
+  const text = `This one drags. ${longProse}\n\nNext to Normal\n\nWritten and directed by C. Director; ${'sets by D. Designer; '.repeat(25)}`;
+  assert.equal(trimMultiShowText(text, 'Next to Normal', 'next-to-normal-2009').text, text);
+});
