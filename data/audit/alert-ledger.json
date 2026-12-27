@@ -41849,23 +41849,20 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
-      "incidentOpenedAt": "2026-12-16T01:11:33.080Z",
+      "incidentOpenedAt": "2026-12-27T11:00:11.423Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-16T02:47:52.168Z",
-      "lastNotifiedAt": "2026-12-16T01:11:33.080Z",
-      "lastSurfacedAt": "2026-12-16T01:11:33.080Z",
-      "notifyCount": 22,
+      "lastSeen": "2026-12-27T11:00:11.423Z",
+      "lastNotifiedAt": "2026-12-27T11:00:11.423Z",
+      "lastSurfacedAt": "2026-12-27T11:00:11.423Z",
+      "notifyCount": 23,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
-      "sweptTracker": "BRO-8847",
-      "silentRefires": 3,
-      "resolvedAt": "2026-12-16T03:21:28.770Z",
-      "resolveReason": "step passed"
+      "sweptTracker": "BRO-8847"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
@@ -41906,13 +41903,13 @@
       "firstSeen": "2026-11-10T15:36:09.546Z",
       "incidentOpenedAt": "2026-12-27T03:35:59.972Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T10:15:07.331Z",
+      "lastSeen": "2026-12-27T11:00:11.460Z",
       "lastNotifiedAt": "2026-12-27T03:35:59.972Z",
       "lastSurfacedAt": "2026-12-27T03:35:59.972Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "land:land/bro-7291": {
       "status": "resolved",
