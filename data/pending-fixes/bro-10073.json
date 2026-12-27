@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10073",
   "planId": "7311c8c7-60ee-46d5-9380-11101519631e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T12:25:14.628Z",
   "submitter": {
     "name": null,
@@ -64,5 +64,34 @@
         "description": "shows.json: oliver-regional-2024.city"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T12:48:50.607Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for freestyle-love-supreme-tour-2022"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for charles-dickens-a-christmas-carol-tour-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: city updated for the-wiz-regional-2021"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: city updated for assassins-chichester-festival-regional-2023"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: city updated for oliver-regional-2024"
+    }
+  ],
+  "executedIn": "ci"
 }
