@@ -1,17 +1,19 @@
 // BRO-10034: the owner's own questions are asked before a project thread tells him something is done.
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { claimsDone, sessionLog, parseReview, priorState, decide, digest, turnId, MAX_BLOCKS } from './thread-done-claim-review.mjs';
 import { walkTranscript } from './transcript-scan.mjs';
+import { createRequire } from 'node:module';
+
+const { makeTmpDir } = createRequire(import.meta.url)('./tmpdir-for-tests.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const HOOK = path.join(ROOT, '.claude', 'hooks', 'worktree-enforce.sh');
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'done-claim-'));
+const tmp = () => makeTmpDir(after, 'done-claim-');
 const wake = (id, text = 'please add it') => ({ type: 'user', uuid: id, timestamp: '2026-12-26T20:00:00Z', message: { role: 'user', content: `<wake reason="mention"><message>${text}</message></wake>` } });
 const call = (id, name, input) => ({ type: 'assistant', uuid: `a-${id}`, timestamp: '2026-12-26T20:01:00Z', message: { id: `m-${id}`, content: [{ type: 'tool_use', id, name, input }] } });
 const result = (id, content, isError = false) => ({ type: 'user', uuid: `r-${id}`, timestamp: '2026-12-26T20:01:01Z', message: { content: [{ type: 'tool_result', tool_use_id: id, content, is_error: isError }] } });
