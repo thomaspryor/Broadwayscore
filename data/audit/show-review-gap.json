@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-27T01:38:51.142Z",
+  "generatedAt": "2026-12-27T02:52:48.663Z",
   "windowDays": 1095,
-  "targets": 8,
-  "auditedThisRun": 8,
-  "carriedForward": 3339,
+  "targets": 5,
+  "auditedThisRun": 5,
+  "carriedForward": 3342,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 722,
-    "missingCurrentRun": 1876,
+    "missingCurrentRun": 1874,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 898,
     "totalRecoverable": 42,
@@ -162798,6 +162798,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -162824,7 +162825,7 @@
         "liveCount": 0,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-20T02:47:37.854Z"
+      "computedAt": "2026-12-27T02:52:48.663Z"
     },
     {
       "showId": "dr-seusss-how-the-grinch-stole-christmas-regional-2026",
@@ -222754,7 +222755,7 @@
         "https://www.hollywoodreporter.com/review/hamilton-theater-1069614",
         "https://www.broadwayworld.com/article/Review-HAMILTON-at-The-Fisher-Theatre-20260505"
       ],
-      "dirFiles": 79,
+      "dirFiles": 80,
       "dirClean": 48,
       "inReviewsJson": 47,
       "missing": [
@@ -223232,9 +223233,9 @@
           "not-http-url": 6,
           "production-database-listing": 15,
           "aggregator-section-root": 4,
-          "aggregator-internal-nav": 67,
+          "aggregator-internal-nav": 69,
           "non-review-host": 21,
-          "non-stage-review": 4
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
@@ -223385,6 +223386,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -223567,7 +223569,7 @@
         "liveCount": 18,
         "candidateCount": 19
       },
-      "computedAt": "2026-12-20T02:47:37.854Z"
+      "computedAt": "2026-12-27T02:52:48.663Z"
     },
     {
       "showId": "hamilton-tour-2024",
@@ -351653,6 +351655,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -351663,7 +351666,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T01:53:16.575Z"
+      "computedAt": "2026-12-27T02:52:48.663Z"
     },
     {
       "showId": "millions-world-premiere-musical-regional-2025",
@@ -473069,19 +473072,17 @@
       "previewsStartDate": "2026-12-03",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
         "https://www.allthatdazzles.co.uk/post/review-stick-man-bloomsbury-theatre",
-        "https://thedailymumtra.com/stick-man-live-review-london/",
-        "https://www.timeout.com/london/theatre/stick-man-review",
-        "https://mumsclub.co.uk/stick-man-theatre-review",
         "https://www.thereviewshub.com/stick-man-bloomsbury-theatre-london/",
-        "https://minitravellers.co.uk/stick-man-live-on-stage/",
         "https://www.londonbornandbred.co.uk/post/stick-man-the-review",
+        "https://mumsclub.co.uk/stick-man-theatre-review",
         "https://hpmcq.com/stick-man",
         "https://www.wandermum.co.uk/stick-man-theatre-review",
         "https://mumsclub.co.uk/stick-man-theatre-review/",
         "https://www.wandermum.co.uk/stick-man-theatre-review/",
         "https://www.acrossthearts.co.uk/news/artsblog/theatre-review-stick-man--live-on-stage-/",
+        "https://everything-theatre.co.uk/2026/12/review-stick-man-montgomery-theatre-sheffield/",
+        "https://www.timeout.com/london/theatre/stick-man-review",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre",
         "https://www.ayoungertheatre.com/review-stick-man-leicester-square-theatre/"
       ],
@@ -473328,105 +473329,16 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Stick Man\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Stick Man\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Stick Man\" review bloomsbury",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"Stick Man\" Donaldson review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 7,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Stick Man Bloomsbury Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 8,
-        "error": null
+        "ran": false,
+        "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 14,
+        "count": 1,
         "byReason": {
-          "non-review-host": 4,
-          "stored-date-before-production": 1,
-          "no-review-evidence": 4,
-          "write-path-blocked": 4,
-          "ticket-seller-product-page": 1
+          "write-path-blocked": 1
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://thedailymumtra.com/stick-man-live-review-london/",
-          "host": "thedailymumtra.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2022-10-31"
-        },
-        {
-          "url": "https://minitravellers.co.uk/stick-man-live-on-stage/",
-          "host": "minitravellers.co.uk",
-          "knownOutletId": "mini-travellers",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2018-12-03"
-        }
-      ],
       "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
@@ -473651,22 +473563,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://thedailymumtra.com/stick-man-live-review-london/",
-            "host": "thedailymumtra.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://minitravellers.co.uk/stick-man-live-on-stage/",
-            "host": "minitravellers.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-26T14:11:26.486Z"
+      "computedAt": "2026-12-27T02:52:48.663Z"
     },
     {
       "showId": "stiletto-off-west-end-2025",
@@ -585153,41 +585054,16 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.mirror.co.uk/lifestyle/going-out/smartest-giant-town-review-west-38007634",
-        "https://www.aol.com/articles/smartest-giant-town-review-west-144714000",
-        "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
         "https://hitthetheatre.co.uk/london/shows/the-smartest-giant-in-town",
         "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-605378",
+        "https://www.timeout.com/london/theatre/the-smartest-giant-in-town-review",
         "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre",
         "https://musicaltheatrereview.com/the-smartest-giant-in-town-little-angel-theatre/"
       ],
-      "dirFiles": 5,
-      "dirClean": 0,
-      "inReviewsJson": 0,
+      "dirFiles": 6,
+      "dirClean": 1,
+      "inReviewsJson": 1,
       "missing": [
-        {
-          "url": "https://www.mirror.co.uk/lifestyle/going-out/smartest-giant-town-review-west-38007634",
-          "host": "mirror.co.uk",
-          "knownOutletId": "mirror",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.aol.com/articles/smartest-giant-town-review-west-144714000",
-          "host": "aol.com",
-          "knownOutletId": "travel-aol",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
         {
           "url": "https://hitthetheatre.co.uk/london/shows/the-smartest-giant-in-town",
           "host": "hitthetheatre.co.uk",
@@ -585350,77 +585226,12 @@
         "perSource": {}
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Smartest Giant in Town\" West End review",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Smartest Giant in Town\" West End review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Smartest Giant in Town\" review martin",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Smartest Giant in Town St. Martin's Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 12,
-        "byReason": {
-          "non-review-host": 5,
-          "census-junk-host": 1,
-          "no-review-evidence": 1,
-          "write-path-blocked": 1,
-          "ticketing-listing": 2,
-          "ticket-seller-product-page": 1,
-          "non-review-path": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 3,
@@ -585435,36 +585246,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://www.mirror.co.uk/lifestyle/going-out/smartest-giant-town-review-west-38007634",
-          "host": "mirror.co.uk",
-          "outletId": "mirror",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
-        {
-          "url": "https://www.aol.com/articles/smartest-giant-town-review-west-144714000",
-          "host": "aol.com",
-          "outletId": "travel-aol",
-          "provisional": false,
-          "ok": false,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": true,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=aol.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=aol.com): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nArticle extraction returned 0 ch"
-        },
         {
           "url": "https://www.primarytimes.co.uk/west_london/listings/the-smartest-giant-in-town-605378",
           "host": "primarytimes.co.uk",
@@ -585486,13 +585267,6 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "mirror",
-            "outlet": "mirror",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.mirror.co.uk/lifestyle/going-out/smartest-giant-town-review-west-38007634"
-          },
           {
             "outletId": "hitthetheatre.co.uk",
             "outlet": "hitthetheatre.co.uk",
@@ -585533,9 +585307,8 @@
         "candidates": [
           {
             "url": "https://www.mirror.co.uk/lifestyle/going-out/smartest-giant-town-review-west-38007634",
-            "outletId": "mirror",
-            "state": "IN_FLIGHT",
-            "reason": "within-grace",
+            "outletId": "mirror.co.uk",
+            "state": "live",
             "firstSeenAt": "2026-12-26T14:11:26.486Z"
           },
           {
@@ -585575,17 +585348,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.aol.com/articles/smartest-giant-town-review-west-144714000",
-            "host": "aol.com",
-            "reason": "syndication-portal"
-          }
-        ],
-        "liveCount": 0,
+        "excluded": [],
+        "liveCount": 1,
         "candidateCount": 5
       },
-      "computedAt": "2026-12-26T14:11:26.486Z"
+      "computedAt": "2026-12-27T02:52:48.663Z"
     },
     {
       "showId": "the-smile-of-her-off-west-end-2026",
@@ -653185,19 +652952,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T01:38:51.142Z",
+    "at": "2026-12-27T02:52:48.663Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "fly-you-fools-off-broadway-2026",
-      "aftermath-art-new-york-off-broadway-2026"
+      "million-dollar-quartet-regional-2024"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "aftermath-art-new-york-off-broadway-2026",
-      "computedAt": "2026-12-13T01:13:03.564Z",
-      "ageHours": 336.4
+      "showId": "million-dollar-quartet-regional-2024",
+      "computedAt": "2026-12-20T01:53:16.575Z",
+      "ageHours": 168.9
     },
     "oldestDueRowAfterRun": null
   }
