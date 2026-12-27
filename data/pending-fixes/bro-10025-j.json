@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10025-j",
   "planId": "8e9ab77e-d8a4-46ab-9397-6fe208be10b3",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T02:34:42.747Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: cats-off-west-end-2026.synopsis"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T03:04:51.524Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for cats-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
