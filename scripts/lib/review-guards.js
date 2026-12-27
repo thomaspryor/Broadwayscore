@@ -4125,6 +4125,37 @@ function isRevivalByCanonicalTitle(showId, shows) {
   return false;
 }
 
+// Title words that turn up in any English text, so they cannot show which play a page is about.
+const EVERYDAY_TITLE_WORDS = new Set(('all any are but can could did does down each else even ever every first get good had has have her here '
+  + 'him his how its just last let like little made make man many may men might much must new next not now off old once one other our out over '
+  + 'own right round same say see she should some still such take tell ten there they thing think three through time today too two under until '
+  + 'upon very want was way well went were while who why woman women would year years yes yet you your again after always another around away '
+  + 'back because before being best better big between come day days end enough few friends friend girl girls boy boys give going great home '
+  + 'house know life live long look love me mine my name never nothing night nobody people place put really read run something somebody '
+  + 'soon start story stay stop sure talk things together tonight try turn use wait week when where work world young').split(' '));
+
+/**
+ * BRO-10023: does a stored model verdict confirm that THIS text is a review of THIS show?
+ * Every part is needed, because a model alone says "valid" on junk pages (see
+ * checkLlmVerificationAgainstKeywords) and a revival shares its title with older productions:
+ * a high-confidence review verdict with no wrong-article / wrong-production / film finding,
+ * given on the same opening the verifier read, a distinctive show keyword in that text, and a date in this show's own run.
+ * @returns {boolean}
+ */
+function readerVerdictConfirmsShow(review, text, show) {
+  const cv = review && review.contentVerification;
+  if (!cv || !show || !text) return false;
+  if (review.wrongShow === true || review.wrongProduction === true) return false;
+  if (cv.isValid === false || cv.wrongArticle !== false || cv.wrongProduction !== false || cv.isFilmTv === true) return false;
+  if (cv.confidence !== 'high' || cv.articleType !== 'review') return false;
+  if (!cvSameVerdictWindow({ contentVerification: cv, fullText: text })) return false;
+  if (!isReviewWithinOwnProductionWindow(show, review.publishDate)) return false;
+  if (typeof cv.verifiedBy !== 'string' || !cv.verifiedBy.startsWith('llm:') || text.length < 300) return false;
+  // Any English page contains "just" or "her", so an everyday title word is no evidence here.
+  const keywords = new Set([...buildShowKeywordSet(show)].filter((k) => !EVERYDAY_TITLE_WORDS.has(k)));
+  return findShowKeywordInText(text, keywords) !== null;
+}
+
 /**
  * Show-mention heuristic guard.
  *
@@ -4214,6 +4245,13 @@ function evaluateShowMentionGuard(review, cleanedText, cleanedWordCount, showChe
   // is returned, so the collector's pass branch also clears a stale showNotMentioned flag.
   if (show && isReviewWithinOwnProductionWindow(show, review && review.publishDate)
     && require('./own-show-text-evidence').ownShowTextEvidence(cleanedText, show).strong) {
+    return { action: 'skip', repairStaleFlags: false };
+  }
+  // BRO-10023: the reader model read this exact text and confirmed the right show. The collector trusts that
+  // verdict (plus the keyword gate) and keeps the review; the weekly backfill then re-flagged it for the missing
+  // title, so a finished review never reached the scorer. Both now follow the same verdict. No reason is returned,
+  // so a stale showNotMentioned flag is cleared.
+  if (readerVerdictConfirmsShow(review, cleanedText, show)) {
     return { action: 'skip', repairStaleFlags: false };
   }
   // alreadyScored guard: never destroy a review that has a trusted aggregator score.
