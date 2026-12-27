@@ -394,6 +394,8 @@ test('gatherIgnoredInputs (BRO-9646): an old .env copy is disposable only while 
   assert.equal(verdict('A=1\n# keep me\n', 'A=1\n'), false, 'a comment main lacks');
   assert.equal(verdict('M="a\n  b\nc"\n', 'M="a\nb\nc"\n'), false, 'a multiline value is never compared line by line');
   assert.equal(verdict('M="a\nB=1\nc"\n', 'M="a\nc"\nB=1\n'), false, 'same lines, different multiline value');
+  assert.equal(verdict('V="p\\"\n#one\n#two"\n', 'V="p\\"\n#two"\n#one\n'), false, 'an escaped quote does not close the value');
+  assert.equal(verdict('V=a"b\n#c"\n', 'V=a"b\n#c"\nX=1\n'), false, 'a quote opened mid-value');
   assert.equal(verdict('A="x y" # why\n', 'A="x y" # why\nB=2\n'), true, 'a quoted one-line value');
   assert.equal(verdict('A=1\n', null), false, 'main has no such file');
   assert.equal(verdict('A=1\n', 'A=1\n'), true, 'identical');

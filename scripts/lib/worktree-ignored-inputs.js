@@ -203,15 +203,12 @@ function sameBytes(a, b) {
   } catch { return false; }
 }
 
-// One whole setting (or comment) on one line. A value that opens a quote and does
-// not close it spans lines, so comparing line by line would prove nothing.
-function isWholeEnvLine(line) {
-  if (/^\s*#/.test(line)) return true;
-  const m = /^(?:export )?[A-Za-z_]\w*=(.*)$/.exec(line);
-  if (!m) return false;
-  const quote = /^\s*(["'`])/.exec(m[1]);
-  return !quote || new RegExp(`^\\s*${quote[1]}[^${quote[1]}]*${quote[1]}\\s*(?:#.*)?$`).test(m[1]);
-}
+// One whole setting (or comment) on one line. Anything that could continue onto
+// the next line (a stray or escaped quote, any backslash) is refused, because
+// comparing such a file line by line would prove nothing.
+const PLAIN = '[^"\'`\\\\]*';
+const WHOLE_ENV_LINE_RE = new RegExp(`^(?:\\s*#.*|(?:export )?[A-Za-z_]\\w*=(?:${PLAIN}|"${PLAIN}"${PLAIN}|'${PLAIN}'${PLAIN}))$`);
+const isWholeEnvLine = (line) => WHOLE_ENV_LINE_RE.test(line);
 
 /** I/O: true iff env file `a` is only one-line settings and `b` has each line verbatim. Values are never logged. */
 function linesHeldIn(a, b) {
