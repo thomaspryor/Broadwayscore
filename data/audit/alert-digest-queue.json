@@ -500,5 +500,36 @@
     "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
     "fields": [],
     "queuedAt": "2026-12-27T11:57:00.710Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10073-uk-tour-checks",
+    "title": "Landing blocked: colocated-tests red on land/bro-10073-uk-tour-checks",
+    "description": "land.yml did not land land/bro-10073-uk-tour-checks: the colocated-tests gate went red at 8df508c1b5. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-10073-uk-tour-checks @ 8df508c1b5 (origin/land/bro-10073-uk-tour-checks) → origin/main @ a9381d6b52 [land] attempt 1/3: rebased onto a9381d6b52, 23 file(s) changed — running checks [land] verified-base: main moved 26a6886fc7 → a9381d6b52 across 291 file(s), substantive — re-checking on the merged tree (+2 test file(s) changed on main since the verified base); small re-check: no fil Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52102811481",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10073-uk-tour-checks"
+      },
+      {
+        "name": "gate",
+        "value": "colocated-tests"
+      },
+      {
+        "name": "tip",
+        "value": "8df508c1b5be9f9eb27867f332c66cad6601c0f0"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52102811481"
+      }
+    ],
+    "queuedAt": "2026-12-27T12:14:32.679Z"
   }
 ]
