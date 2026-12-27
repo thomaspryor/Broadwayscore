@@ -52,6 +52,7 @@ const { clearFailureFlags } = require('./clear-failure-flags');
 const { pickRerouteTarget, shouldSkipRoundupAudit, isRoundupPageAsReview, isRoundupUrl, isLikelyTourReview, getWrongProductionReasonForUnknownCritic, getWrongProductionReasonForBww, isWrongShowUnknownLocked } = require('./review-guards');
 const { findSiblingProductionCastMismatch } = require('./sibling-production-cast');
 const { findSameTitleSiblingMismatch } = require('./same-title-sibling-guard'); // BRO-9342
+const { findAdultsVariantMismatch } = require('./adults-variant-guard'); // BRO-9780
 const { printedBylineOverride } = require('./byline-from-text');
 const { isStaleScoreInput, markRescoreNeeded } = require('./rescore-flagging');
 const { captureStarFromTextOrPage, capturePublishedStar } = require('./published-star-capture');
@@ -1248,6 +1249,23 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
         fields.wrongShowReason = sameTitleSib.reason;
         if (sameTitleSib.routeTo) fields.wrongShowNote = `BRO-9342: belongs to ${sameTitleSib.routeTo}`;
         console.warn(`  ⚠️  ${sameTitleSib.reason} (${showId}/${outletId})`);
+      }
+    }
+  }
+
+  // --- Guard N: adults-only review filed under the family twin (BRO-9780) ---
+  // Same exemptions as Guard M. Flag-not-skip; see adults-variant-guard.js.
+  if (!fields.wrongProduction && !fields.wrongShow && input.source !== 'manual-entry') {
+    const variant = findAdultsVariantMismatch(input.url, _getShowById(showId), _getAllShows());
+    if (variant) {
+      const existingN = _lookupExistingWrongProductionData(
+        reviewTextsDir, showId, outletId, criticName !== 'Unknown' ? criticName : null, input.url
+      );
+      if (!(_isHumanClearedWrongProduction(existingN) || (existingN && (existingN.assignedScore != null || existingN.wrongShow === false)))) {
+        fields.wrongShow = true;
+        fields.wrongShowReason = variant.reason;
+        fields.wrongShowNote = `BRO-9780: belongs to ${variant.routeTo}`;
+        console.warn(`  ⚠️  ${variant.reason} (${showId}/${outletId})`);
       }
     }
   }
