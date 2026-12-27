@@ -63,7 +63,7 @@ test('the script moves only the expected count, and a re-run is safe', () => {
   assert.ok(fs.existsSync(path.join(dir, 'act-2013', 'guardian--a.json')));
   assert.ok(!fs.existsSync(path.join(dir, 'act-2016', 'guardian--a.json')));
   assert.equal(run(1).status, 0, 'second run: already moved counts as done');
-  fs.rmSync(root, { recursive: true });
+  fs.rmSync(root, { recursive: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test('a failed plan undoes review moves in CI and never touches a local clone', () => {
@@ -80,7 +80,7 @@ test('a failed plan undoes review moves in CI and never touches a local clone', 
   assert.equal(rollbackReviewTexts(dir, { ci: true }), true);
   assert.ok(fs.existsSync(path.join(dir, 'a', 'r.json')));
   assert.ok(!fs.existsSync(path.join(dir, 'b')));
-  fs.rmSync(dir, { recursive: true });
+  fs.rmSync(dir, { recursive: true, maxRetries: 10, retryDelay: 50 });
 });
 
 test('a stored date from outside the run is dropped when the URL places the review in it', () => {
