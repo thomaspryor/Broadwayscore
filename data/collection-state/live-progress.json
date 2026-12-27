@@ -1,19 +1,61 @@
 {
-  "updatedAt": "2026-12-27T00:30:09.290Z",
-  "processed": 53,
-  "failed": 11,
-  "successRate": "82.8%",
+  "updatedAt": "2026-12-27T00:40:05.171Z",
+  "processed": 157,
+  "failed": 68,
+  "successRate": "69.8%",
   "tierBreakdown": {
-    "playwright": 38,
+    "playwright": 109,
     "amp": 0,
-    "browserbase": 0,
-    "directCookies": 0,
-    "scrapingdog": 1,
+    "browserbase": 7,
+    "directCookies": 1,
+    "scrapingdog": 8,
     "scrapingbee": 0,
-    "brightdata": 1,
-    "archiveToday": 5,
-    "archive": 9
+    "brightdata": 2,
+    "archiveToday": 11,
+    "archive": 29
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 4,
+  "recentActivity": [
+    {
+      "t": "2026-12-26T23:42:28.031Z",
+      "event": "bb-session",
+      "session": "8f89a4cc",
+      "url": "https://bachtrack.com/review-messiah-emelyanychev-royal-philharmonic-orchestra-d"
+    },
+    {
+      "t": "2026-12-26T23:45:26.787Z",
+      "event": "bb-session",
+      "session": "dd235abd",
+      "url": "https://www.ft.com/content/b7e93de8-ce80-4b68-8581-6381e5c8dcc4?syn-25a6b1a6=1"
+    },
+    {
+      "t": "2026-12-26T23:45:27.386Z",
+      "event": "bb-cookie-inject",
+      "domain": "ft.com"
+    },
+    {
+      "t": "2026-12-27T00:14:42.705Z",
+      "event": "bb-session",
+      "session": "3ab2a193",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058"
+    },
+    {
+      "t": "2026-12-27T00:18:38.591Z",
+      "event": "bb-session",
+      "session": "200d3e64",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-27T00:21:19.130Z",
+      "event": "bb-session",
+      "session": "c14a05e2",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-27T00:39:41.574Z",
+      "event": "bb-session",
+      "session": "d14defd8",
+      "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=29318"
+    }
+  ]
 }
