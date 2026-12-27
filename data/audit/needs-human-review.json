@@ -1,10 +1,10 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-27T00:17:41.994Z",
-    "totalFlagged": 30,
+    "generatedAt": "2026-12-27T00:27:31.237Z",
+    "totalFlagged": 31,
     "reasons": {
       "originalScore-llm-conflict": 6,
-      "venue-url-mismatch": 13,
+      "venue-url-mismatch": 14,
       "possible-tour-fulltext": 5,
       "aggregatorStars-excerpt-mismatch": 2,
       "borderline-rave": 1,
@@ -81,7 +81,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T00:10:27.952Z"
+      "flaggedAt": "2026-12-27T00:26:39.364Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -249,7 +249,7 @@
       "dtliThumb": "Up",
       "bwwThumb": "Up",
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T00:14:00.187Z"
+      "flaggedAt": "2026-12-27T00:26:58.699Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -305,7 +305,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T00:14:39.314Z"
+      "flaggedAt": "2026-12-27T00:27:01.875Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -361,7 +361,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T00:15:57.767Z"
+      "flaggedAt": "2026-12-27T00:27:07.565Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -390,6 +390,20 @@
       "bwwThumb": null,
       "bwwScore": null,
       "flaggedAt": "2026-12-27T00:16:07.213Z"
+    },
+    {
+      "showId": "the-sugar-syndrome-off-west-end-2020",
+      "outletId": "independent",
+      "criticName": "Unknown",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions Royal Court but show venue is Orange Tree Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-27T00:27:08.512Z"
     },
     {
       "showId": "the-two-character-play-off-west-end-2021",
