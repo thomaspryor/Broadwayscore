@@ -550,7 +550,9 @@ git_push_traced() {
         # receive-pack traffic existed earlier in the SAME file. A `git push`
         # produces receive-pack exchanges and nothing else (verified locally
         # from both a full and a depth-1 shallow clone of this repo), so a
-        # non-zero upload-pack count here is the anomaly to chase.
+        # non-zero upload-pack count here is the anomaly to chase. Exception:
+        # where setup-local-data.sh ran, push.negotiate (BRO-10071) starts each
+        # push with a short `git fetch --negotiate-only`, which is upload-pack.
         local _census_raw
         _census_raw=$(node "$SCRIPT_DIR/../push-diagnostics-cli.js" census "$trace_file" 2>/dev/null || true)
         [ -n "$_census_raw" ] && printf '%s\n' "$_census_raw" | sed 's/^/    trace-census: /'

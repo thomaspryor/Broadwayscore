@@ -45,6 +45,11 @@ git config --global merge.ours.driver true 2>/dev/null \
 # BRO-7631: merge=keyed-jsonl (claude-session-cost.jsonl). Resolved at run time from the repo being merged.
 git config --global merge.keyed-jsonl.driver 'node "$(git rev-parse --show-toplevel)/scripts/lib/merge-keyed-jsonl.js" %O %A %B %P' 2>/dev/null \
   && echo "git: registered merge.keyed-jsonl.driver (session-cost ledger row merge)"
+# BRO-10071: main moves every few minutes, so at push time the remote rarely advertises a commit this clone has.
+# git then assumes GitHub lacks the recent history and re-packs it: 1,456 MB instead of 2 MB, 10-20 GB of memory,
+# and the 8 GB job cap killed three finished Mac jobs mid-push on 2026-12-27. This makes git ask first.
+git config --global push.negotiate true 2>/dev/null \
+  && echo "git: enabled push.negotiate (a push sends only what the remote lacks)"
 
 
 # Determine auth method (token takes priority if explicitly set).
