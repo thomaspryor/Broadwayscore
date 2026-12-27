@@ -71,7 +71,7 @@ function showOrEmpty(git, ref, rel) {
 /** Texts of a ledger's archive shards at a commit ([] when it has none). */
 function shardTextsAt(git, ref, ledgerRel) {
   return git(['ls-tree', '--name-only', '-z', ref, `${A.archiveDirOf(ledgerRel)}/`]).split('\0')
-    .filter((p) => p.endsWith('.jsonl')).map((p) => git(['show', `${ref}:${p}`]));
+    .filter((p) => p.endsWith('.jsonl')).map((p) => A.checkedShard(p, git(['show', `${ref}:${p}`])));
 }
 
 /**

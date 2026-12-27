@@ -113,6 +113,20 @@ test('readRows: an unreadable shard throws, never a partial history', () => {
   fs.rmSync(path.join(A.archiveDirOf(file), shards[0].name));
   fs.mkdirSync(path.join(A.archiveDirOf(file), shards[0].name));
   assert.throws(() => L.readRows(file), /EISDIR/);
+  const cut = writeLedger(scratch(), active, [{ ...shards[0], text: shards[0].text.slice(0, -200) }]);
+  assert.throws(() => L.readRows(cut), /does not match its content hash/);
+  const dir = scratch();
+  assert.throws(() => L.readRows(dir), /EISDIR/, 'an unreadable active file is not "no attempts yet"');
+  assert.deepEqual(L.readRows(path.join(dir, 'none.jsonl')), []);
+});
+
+test('stuck-push count: a landing in the same ms as its pending_push wins, whichever shard it is in', () => {
+  const N = require('./gap-recovery-nightly.js');
+  const row = (outcome, seq) => L.makeRow({ ts: at(0), seq, reviewKey: 's-2026/r.json', strategy: 'REFETCH_FREE', outcome });
+  const rows = [row('pending_push', 1), row('recovered', 2)];
+  assert.deepEqual(N.pendingStuckKeys(rows, START + 99 * 3600000), []);
+  assert.deepEqual(N.pendingStuckKeys([...rows].reverse(), START + 99 * 3600000), []);
+  assert.deepEqual(N.pendingStuckKeys(rows.slice(0, 1), START + 99 * 3600000), ['s-2026/r.json']);
 });
 
 test('publish: archives with zero new rows, then stays quiet; the full local ledger never brings rows back', () => {
@@ -203,11 +217,13 @@ test('limits leave room for a big day under the 100 MiB push limit', () => {
 
 // A raw parse of the ledger sees only the rows not archived yet and reads the rest as "never tried".
 test('no script parses the ledger file itself: every reader goes through readRows', () => {
-  const NAMES = /ledgerPathDefault\(|stateLedgerPath\(|gap-recovery-attempts\.jsonl|gap-recovery\/attempts\.jsonl/;
+  const NAMES = /ledgerPathDefault\(|stateLedgerPath\(|gap-recovery-attempts\.jsonl|gap-recovery\/attempts\.jsonl|'attempts\.jsonl'/;
   const rawReads = (src) => [...src.matchAll(/(?:const|let|var)\s+(\w+)\s*=([^\n]*)/g)].filter((m) => NAMES.test(m[2]) && !m[2].includes('publishLedgers(')).map((m) => m[1])
-    .filter((v) => new RegExp(`(?:readFileSync|createReadStream)\\(\\s*${v}\\b`).test(src))
+    .filter((v) => new RegExp(`\\b(?!readRows\\b)(?:read\\w*|createReadStream)\\(\\s*${v}\\b`).test(src))
     .concat(/(?:readFileSync|createReadStream)\([^\n]*(?:ledgerPathDefault\(|gap-recovery-attempts\.jsonl)/.test(src) ? ['inline'] : []);
   assert.deepEqual(rawReads("const x = path.join(R, 'gap-recovery-attempts.jsonl');\nfs.readFileSync(x, 'utf8')"), ['x'], 'the scan catches a raw read');
+  assert.deepEqual(rawReads("const x = arg('l') || path.join(STATE, 'attempts.jsonl');\nreadJsonl(x)"), ['x'], 'and one through a helper');
+  assert.deepEqual(rawReads("const x = L.ledgerPathDefault();\nL.readRows(x)"), []);
   const files = fs.readdirSync(path.join(ROOT, 'scripts'), { recursive: true }).map(String)
     .filter((f) => /\.(js|mjs|ts)$/.test(f) && !f.includes('node_modules') && path.basename(f) !== 'gap-recovery-ledger-size.test.mjs');
   assert.ok(files.length > 500);

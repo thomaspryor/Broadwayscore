@@ -232,16 +232,18 @@ function pendingStuckCount(ledgerRows, nowMs = Date.now()) {
 
 /** BRO-8737: the review files behind pendingStuckCount (sorted), so the alert can name them. */
 function pendingStuckKeys(ledgerRows, nowMs = Date.now()) {
+  const { compareRows } = require('./gap-recovery-ledger');
   const latest = new Map();
   for (const r of ledgerRows || []) {
     if (INERT.has(r.strategy)) continue; // read-only probe, never resolves a push
-    const t = Date.parse(r.ts || '');
+    // Same order as every other reader: a landing in the same ms as its
+    // pending_push comes after it, whatever the file order (BRO-10090).
     const prev = latest.get(r.reviewKey);
-    if (!prev || t >= prev.t) latest.set(r.reviewKey, { t, outcome: r.outcome });
+    if (!prev || compareRows(r, prev.row) >= 0) latest.set(r.reviewKey, { t: Date.parse(r.ts || ''), row: r });
   }
   const out = [];
   for (const [k, v] of latest) {
-    if (v.outcome === 'pending_push' && Number.isFinite(v.t) && nowMs - v.t > PENDING_STUCK_HOURS * 3600e3) out.push(String(k));
+    if (v.row.outcome === 'pending_push' && Number.isFinite(v.t) && nowMs - v.t > PENDING_STUCK_HOURS * 3600e3) out.push(String(k));
   }
   return out.sort();
 }

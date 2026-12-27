@@ -138,7 +138,7 @@ test('wayback recordAccepted now writes detail.acceptedHash (root cause: legacy 
   fs.writeFileSync(f, JSON.stringify({ fullText: 'hello review' }));
   const ledger = path.join(d, 'attempts.jsonl');
   W.recordAccepted({ filePath: f, url: 'https://x' }, { bytesBefore: 0, ledgerPath: ledger });
-  const row = JSON.parse(fs.readFileSync(ledger, 'utf8').trim().split('\n').pop());
+  const row = require('./gap-recovery-ledger.js').readRows(ledger).pop();
   assert.equal(row.outcome, 'pending_push');
   assert.equal(row.detail.acceptedHash, PL.sha256Text('hello review'));
   fs.rmSync(d, { recursive: true, force: true });

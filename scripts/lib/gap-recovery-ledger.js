@@ -165,7 +165,9 @@ function appendRows(rows, file = ledgerPathDefault()) {
  */
 function readRows(file = ledgerPathDefault()) {
   let text = '';
-  try { text = fs.readFileSync(file, 'utf8'); } catch { /* none yet */ }
+  try { text = fs.readFileSync(file, 'utf8'); } catch (e) {
+    if (e.code !== 'ENOENT') throw e; // not "no attempts yet": rows we cannot see
+  }
   const shards = require('./gap-recovery-archive').readShardTexts(file);
   const seen = shards.length ? new Set() : null;
   const out = [];

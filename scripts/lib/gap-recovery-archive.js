@@ -15,6 +15,9 @@
  * (~/.broadwayscore-state/gap-recovery/attempts.jsonl) is never pushed, stays
  * whole and has no shard directory; gap-recovery-publish.js subtracts the
  * archived rows when it merges that file back, or they would all return.
+ *
+ * To undo the split, append every shard to the active file BEFORE reverting
+ * this code: readers from before it see only the active file.
  */
 
 const crypto = require('crypto');
@@ -49,10 +52,11 @@ function tsOf(line) {
 // 20261127T081530Z: no colons, which artifact uploads and some filesystems refuse.
 const stamp = (ms) => (ms === null ? 'undated' : new Date(ms).toISOString().replace(/[-:]|\.\d+/g, ''));
 
+const shortSha = (text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 8);
+
 function makeShard(entries) {
   const text = joinLines(entries.map((e) => e.line));
-  const sha = crypto.createHash('sha256').update(text).digest('hex').slice(0, 8);
-  return { name: `${stamp(entries[0].ms)}-${stamp(entries[entries.length - 1].ms)}-${sha}.jsonl`, text, rows: entries.length };
+  return { name: `${stamp(entries[0].ms)}-${stamp(entries[entries.length - 1].ms)}-${shortSha(text)}.jsonl`, text, rows: entries.length };
 }
 
 /**
@@ -85,6 +89,12 @@ function splitForArchive(lines, { maxBytes = ACTIVE_MAX_BYTES, keepBytes = ACTIV
   return { active: sorted.slice(start).sort((a, b) => a.i - b.i).map((e) => e.line), shards };
 }
 
+/** The shard's text, or a throw when it is not the content its name was made from (cut short, edited). */
+function checkedShard(name, text) {
+  if (!path.basename(name).endsWith(`-${shortSha(text)}.jsonl`)) throw new Error(`gap-recovery archive shard ${name} does not match its content hash`);
+  return text;
+}
+
 /**
  * Text of every shard next to a ledger file on disk, [] when it has none. An
  * unreadable shard throws: a partial history reads as "never tried", which
@@ -94,7 +104,7 @@ function readShardTexts(ledgerPath) {
   const dir = archiveDirOf(ledgerPath);
   let names;
   try { names = fs.readdirSync(dir); } catch (e) { if (e.code === 'ENOENT') return []; throw e; }
-  return names.filter((n) => n.endsWith('.jsonl')).sort().map((n) => fs.readFileSync(path.join(dir, n), 'utf8'));
+  return names.filter((n) => n.endsWith('.jsonl')).sort().map((n) => checkedShard(n, fs.readFileSync(path.join(dir, n), 'utf8')));
 }
 
-module.exports = { ATTEMPTS_REL, ACTIVE_MAX_BYTES, ACTIVE_KEEP_BYTES, SHARD_MAX_BYTES, archiveDirOf, splitLines, joinLines, splitForArchive, readShardTexts };
+module.exports = { ATTEMPTS_REL, ACTIVE_MAX_BYTES, ACTIVE_KEEP_BYTES, SHARD_MAX_BYTES, archiveDirOf, splitLines, joinLines, splitForArchive, checkedShard, readShardTexts };
