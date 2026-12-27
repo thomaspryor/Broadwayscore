@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-b",
   "planId": "e7222365-5e0b-4d1c-bff5-0ca453a042ef",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:49:37.607Z",
   "submitter": {
     "name": null,
@@ -775,5 +775,129 @@
         "args": "data/orphan-production-specs/bro-10035-1.json --apply --expect=158"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T07:23:24.924Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added freestyle-love-supreme-2019 (priorRuns link on freestyle-love-supreme-tour-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-prisoner-of-second-avenue-west-end-2010"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added deathtrap-west-end-2010"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added design-for-living-west-end-2010"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added master-class-west-end-2012 (priorRuns -> master-class-2011)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added democracy-west-end-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-amen-corner-west-end-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added show-boat-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-threepenny-opera-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-plough-and-the-stars-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added oslo-west-end-2017 (priorRuns -> oslo-off-broadway-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jane-eyre-west-end-2017 (priorRuns -> jane-eyre-west-end-2015)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added glengarry-glen-ross-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mary-stuart-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added chess-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added red-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-lieutenant-of-inishmore-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added porgy-and-bess-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added equus-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blithe-spirit-west-end-2020 (priorRuns link on blithe-spirit-west-end-2021)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added love-letters-west-end-2020 (priorRuns link on love-letters-west-end-2021)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added 2-22-a-ghost-story-noel-coward-west-end-2021 (priorRuns link on 2-22-a-ghost-story-west-end-2021)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
