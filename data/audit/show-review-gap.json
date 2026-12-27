@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-27T19:13:29.346Z",
+  "generatedAt": "2026-12-27T20:27:12.412Z",
   "windowDays": 1095,
-  "targets": 2,
-  "auditedThisRun": 2,
-  "carriedForward": 3491,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3487,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 735,
-    "missingCurrentRun": 1946,
+    "withGap": 736,
+    "missingCurrentRun": 1948,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 900,
     "totalRecoverable": 44,
     "totalRecovered": 284,
     "humanExcluded": 62,
-    "automatedExcluded": 932,
+    "automatedExcluded": 933,
     "automatedExcludedListed": 736,
     "priorProductionCitations": 10349
   },
@@ -113576,8 +113576,10 @@
       "status": "closed",
       "category": "regional",
       "aggregatorArticles": [],
-      "aggregatorListedUrls": [],
-      "dirFiles": 0,
+      "aggregatorListedUrls": [
+        "https://cliffordgarstang.com/american-shakespeare-center-a-christmas-carol"
+      ],
+      "dirFiles": 4,
       "dirClean": 0,
       "inReviewsJson": 0,
       "missing": [],
@@ -113586,14 +113588,86 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Charles Dickens’ “A Christmas Carol”\" review commonwealth",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 7,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Charles Dickens’ “A Christmas Carol” Commonwealth Shakespeare Company, Boston, MA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 5,
+          "tag-index-page": 1,
+          "static-asset": 1
+        }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://cliffordgarstang.com/american-shakespeare-center-a-christmas-carol",
+          "host": "cliffordgarstang.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2008-12-24"
+        }
+      ],
+      "automatedExcludedListed": 0,
       "unextractable": [],
       "listedGapSince": {},
       "censusVerdict": {
@@ -113602,11 +113676,17 @@
         "suppressedMissing": [],
         "candidates": [],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://cliffordgarstang.com/american-shakespeare-center-a-christmas-carol",
+            "host": "cliffordgarstang.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-26T23:22:10.013Z"
+      "computedAt": "2026-12-27T20:27:12.412Z"
     },
     {
       "showId": "charles-dickens-a-christmas-carol-tour-2026",
@@ -121776,7 +121856,7 @@
       "showId": "clifford-odets-waiting-for-lefty-off-broadway-2026",
       "title": "Clifford Odets’ Waiting for Lefty",
       "openingDate": "2026-11-02",
-      "status": "open",
+      "status": "closed",
       "category": "off-broadway",
       "previewsStartDate": "2026-10-15",
       "aggregatorArticles": [
@@ -121794,14 +121874,33 @@
         "https://theaterpizzazz.com/finally-waiting-for-lefty-has-arrived/",
         "https://www.timeout.com/newyork/news/theater-review-waiting-for-lefty-takes-a-swing-for-workers-110426",
         "https://www.vulture.com/article/theater-reviews-waiting-for-lefty-odets-specky-clark-doherty.html",
+        "https://www.theaterscene.net/plays/offbway-plays/waiting-for-lefty/victor-gluck/",
         "https://culturesauce.com/waiting-for-lefty-clifford-odets-off-broadway-review",
         "https://www.adriandimanlig.com/the-hangover-report-steven-pasquale-directs-clifford-odets-waiting-for-lefty-infusing-music-and-movement-to-bring-soul-to-the-plays-blunt-didacticism/"
       ],
-      "dirFiles": 17,
-      "dirClean": 16,
-      "inReviewsJson": 16,
-      "missing": [],
+      "dirFiles": 19,
+      "dirClean": 17,
+      "inReviewsJson": 17,
+      "missing": [
+        {
+          "url": "https://www.theaterscene.net/plays/offbway-plays/waiting-for-lefty/victor-gluck/",
+          "host": "theaterscene.net",
+          "knownOutletId": "theater-scene",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/waiting-for-lefty"
+            }
+          ],
+          "listingDate": "2026-11-26",
+          "listingSource": "show-score"
+        }
+      ],
       "dirOnly": [
+        {
+          "host": "lightingandsoundamerica.com",
+          "count": 1
+        },
         {
           "host": "offoffonline.com",
           "count": 1
@@ -121827,22 +121926,49 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 100,
+        "count": 91,
         "byReason": {
-          "aggregator-internal-nav": 40,
+          "non-review-host": 20,
+          "aggregator-internal-nav": 38,
           "not-http-url": 20,
-          "production-database-listing": 9,
+          "production-database-listing": 6,
           "aggregator-section-root": 5,
-          "non-review-host": 25,
-          "non-stage-review": 1
+          "non-stage-review": 2
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.theaterscene.net/plays/offbway-plays/waiting-for-lefty/victor-gluck/",
+          "host": "theaterscene.net",
+          "outletId": "theater-scene",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
-        "verdict": "complete",
-        "missing": [],
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "theater-scene",
+            "outlet": "theater-scene",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.theaterscene.net/plays/offbway-plays/waiting-for-lefty/victor-gluck/"
+          }
+        ],
         "suppressedMissing": [],
         "candidates": [
           {
@@ -121922,14 +122048,21 @@
             "outletId": "adriandimanlig.com",
             "state": "live",
             "firstSeenAt": "2026-11-09T19:32:25.338Z"
+          },
+          {
+            "url": "https://www.theaterscene.net/plays/offbway-plays/waiting-for-lefty/victor-gluck/",
+            "outletId": "theater-scene",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-27T20:27:12.412Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 11,
-        "candidateCount": 11
+        "candidateCount": 12
       },
-      "computedAt": "2026-11-27T19:57:21.986Z"
+      "computedAt": "2026-12-27T20:27:12.412Z"
     },
     {
       "showId": "clinamen-off-broadway-2026",
@@ -174363,9 +174496,9 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://stagescenela.com/2026/12/elfton/",
         "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209",
         "https://www.artsbeatla.com/2026/12/the-troubies-elfton",
+        "https://stagescenela.com/2026/12/elfton/",
         "https://www.artsbeatla.com/2026/12/the-troubies-elfton/"
       ],
       "dirFiles": 4,
@@ -174387,7 +174520,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
+            "results": 3,
             "accepted": 0,
             "error": null
           },
@@ -174397,8 +174530,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 1,
+            "results": 5,
+            "accepted": 2,
             "error": null
           },
           {
@@ -174407,8 +174540,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 4,
-            "accepted": 2,
+            "results": 6,
+            "accepted": 1,
             "error": null
           },
           {
@@ -174417,7 +174550,7 @@
             "page": 1,
             "geo": "us",
             "ok": true,
-            "results": 4,
+            "results": 5,
             "accepted": 0,
             "error": null
           },
@@ -174427,7 +174560,7 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 2,
+            "results": 3,
             "accepted": 0,
             "error": null
           }
@@ -174438,11 +174571,12 @@
         "error": null
       },
       "candidatesRejected": {
-        "count": 7,
+        "count": 14,
         "byReason": {
-          "non-review-host": 3,
-          "tag-index-page": 1,
-          "no-review-evidence": 3
+          "non-review-host": 7,
+          "no-review-evidence": 4,
+          "tag-index-page": 2,
+          "aggregator-internal-nav": 1
         }
       },
       "dedupedVariants": [],
@@ -174454,12 +174588,6 @@
         "missing": [],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://stagescenela.com/2026/12/elfton/",
-            "outletId": "stagescenela.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-13T02:56:15.201Z"
-          },
           {
             "url": "https://www.broadwayworld.com/los-angeles/article/Review-ELFTON-at-Troubadour-Theater-Company-At-Colony-Theater-20261209",
             "outletId": "broadwayworld.com",
@@ -174473,6 +174601,12 @@
             "firstSeenAt": "2026-12-12T19:09:16.892Z"
           },
           {
+            "url": "https://stagescenela.com/2026/12/elfton/",
+            "outletId": "stagescenela.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-13T02:56:15.201Z"
+          },
+          {
             "url": "https://www.artsbeatla.com/2026/12/the-troubies-elfton/",
             "outletId": "artsbeatla.com",
             "state": "live",
@@ -174484,7 +174618,7 @@
         "liveCount": 3,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-26T23:22:10.013Z"
+      "computedAt": "2026-12-27T20:27:12.412Z"
     },
     {
       "showId": "elvis-presley-was-a-black-man-named-joe-regional-2025",
@@ -509993,7 +510127,7 @@
       "showId": "the-blue-violinist-over-west-end-avenue-off-broadway-2026",
       "title": "The Blue Violinist Over West End Avenue",
       "openingDate": "2026-11-01",
-      "status": "open",
+      "status": "closed",
       "category": "off-broadway",
       "previewsStartDate": "2026-10-28",
       "aggregatorArticles": [],
@@ -510005,17 +510139,49 @@
         "https://thefrontrowcenter.com/2026/11/the-blue-violinist-over-west-end-avenue",
         "https://theknockturnal.com/the-blue-violinist-over-west-end-avenue-review/"
       ],
-      "dirFiles": 9,
-      "dirClean": 6,
-      "inReviewsJson": 6,
+      "dirFiles": 18,
+      "dirClean": 14,
+      "inReviewsJson": 14,
       "missing": [],
       "dirOnly": [
+        {
+          "host": "goodmenproject.com",
+          "count": 1
+        },
+        {
+          "host": "neveralone.substack.com",
+          "count": 1
+        },
+        {
+          "host": "nysun.com",
+          "count": 1
+        },
+        {
+          "host": "nitelifeexchange.com",
+          "count": 1
+        },
+        {
+          "host": "offoffonline.com",
+          "count": 1
+        },
         {
           "host": "stageandcinema.com",
           "count": 1
         },
         {
           "host": "talkinbroadway.com",
+          "count": 1
+        },
+        {
+          "host": "thejewishvoiceandopinion.com",
+          "count": 1
+        },
+        {
+          "host": "theatrebeyondbroadway.com",
+          "count": 1
+        },
+        {
+          "host": "twiny.substack.com",
           "count": 1
         }
       ],
@@ -510033,6 +510199,7 @@
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
         "missing": [],
@@ -510080,7 +510247,7 @@
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-11-27T19:57:21.986Z"
+      "computedAt": "2026-12-27T20:27:12.412Z"
     },
     {
       "showId": "the-body-of-mary-a-play-in-three-acts-of-god-off-broadway-2026",
@@ -622995,22 +623162,36 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/",
+        "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
+        "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
+        "https://www.chicagotribune.com/2026/12/14",
         "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
+        "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
         "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
         "https://www.broadwayworld.com/chicago/article/Review-TITUBA-at-Court-Theatre-20261213",
         "https://chicagoreader.com/performing-arts/theater/theater-review/tituba-court-theatre-rockefeller-chapel/",
         "https://aroundthetownchicago.com/theatre-reviews/tituba-reviewed-by-mark-reinecke/",
-        "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
-        "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
         "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html",
         "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
-        "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
-        "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/"
+        "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html"
       ],
       "dirFiles": 12,
       "dirClean": 7,
       "inReviewsJson": 7,
       "missing": [
+        {
+          "url": "https://www.chicagotribune.com/2026/12/14",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
           "host": "thirdcoastreview.com",
@@ -623044,6 +623225,39 @@
       ],
       "flaggedMisses": [
         {
+          "url": "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "chicagotribune--web-behrens.json",
+              "flag": "clean",
+              "urlInDir": "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "rejectionReason"
+          ],
+          "confirmedNonReview": true,
+          "confirmedBasis": [
+            "non-review"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": false
+        },
+        {
           "url": "https://www.chicagotribune.com/2026/12/14/review-tituba-court-theatre/",
           "host": "chicagotribune.com",
           "knownOutletId": "chicagotribune",
@@ -623076,17 +623290,92 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Tituba\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Tituba\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Tituba\" review rockefeller",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Tituba Rockefeller Memorial Chapel, Chicago, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 5,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
       "ingestResults": [
+        {
+          "url": "https://www.chicagotribune.com/2026/12/14",
+          "host": "chicagotribune.com",
+          "outletId": "chicagotribune",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n::warning::scraper-spend ledger is at its size limit and now starts at 2026-12-26T04:35:26.118Z, after 2026-12-26T00:00:00.000Z: the daily spend check may undercount (scripts/lib/spend-ledger-trim.js)\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+        },
         {
           "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
           "host": "thirdcoastreview.com",
@@ -623100,7 +623389,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Cross-market reroute: tituba-regional-2026 → tituba-regional-2026-court-theatre (same-title-sibling: url-year, publish-date, venue-substring)\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/tituba-regional-2026-court-theatre/third-coast-review--karin-mckie.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "::warning::scraper-spend ledger is at its size limit and now starts at 2026-12-26T04:35:26.535Z, after 2026-12-26T00:00:00.000Z: the daily spend check may undercount (scripts/lib/spend-ledger-trim.js)\n  ⚠️  Cross-market reroute: tituba-regional-2026 → tituba-regional-2026-court-theatre (same-title-sibling: url-year, publish-date, venue-substring)\n\n❌ Stale merge: fullText still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/tituba-regional-2026-court-theatre/third-coast-review--karin-mckie.json that does not match this ingest — merge-into-existing o"
         },
         {
           "url": "http://www.buzznews.net/theatre/theatre-reviews/item/6905-court-s-tituba-reclaiming-the-voice-of-a-woman-history-discarded.html",
@@ -623115,7 +623404,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Cross-market reroute: tituba-regional-2026 → tituba-regional-2026-court-theatre (same-title-sibling: publish-date, venue-substring)\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/tituba-regional-2026-court-theatre/buzznews--wesley-david.json that does not match this ingest — merge-into-existing only fills blank fields, it does not correct a non-blank-but-wrong one. Manual field correction needed."
+          "reason": "::warning::scraper-spend ledger is at its size limit and now starts at 2026-12-26T04:35:26.585Z, after 2026-12-26T00:00:00.000Z: the daily spend check may undercount (scripts/lib/spend-ledger-trim.js)\n  ⚠️  Cross-market reroute: tituba-regional-2026 → tituba-regional-2026-court-theatre (same-title-sibling: publish-date, venue-substring)\n\n❌ Stale merge: url still hold a pre-existing value at /home/runner/work/Broadwayscore/Broadwayscore/data/review-texts/tituba-regional-2026-court-theatre/buzznews--wesley-david.json that does not match this ingest — merge-into-existing only fills blank fields, "
         }
       ],
       "ingestSkippedByCap": [],
@@ -623123,6 +623412,13 @@
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "chicagotribune",
+            "outlet": "chicagotribune",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.chicagotribune.com/2026/12/14"
+          },
           {
             "outletId": "third-coast-review",
             "outlet": "third-coast-review",
@@ -623148,10 +623444,22 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
+            "outletId": "newcitystage.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T12:55:53.379Z"
+          },
+          {
             "url": "https://chicagoreader.com/theater-review/tituba-court-theatre-rockefeller-chapel",
             "outletId": "chicagoreader.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T07:55:34.655Z"
+          },
+          {
+            "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
+            "outletId": "chicago.suntimes.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
           {
             "url": "https://chicago.suntimes.com/theater/2026/12/14/review-tituba-court-theatre-esperanza-spalding",
@@ -623178,22 +623486,17 @@
             "firstSeenAt": "2026-12-15T12:04:08.083Z"
           },
           {
-            "url": "https://www.newcitystage.com/2026/12/16/tituba-creates-a-mystical-atmosphere-inside-rockefeller-chapel/",
-            "outletId": "newcitystage.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T12:55:53.379Z"
-          },
-          {
-            "url": "https://chicago.suntimes.com/review-tituba-court-theatre-esperanza-spalding",
-            "outletId": "chicago.suntimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-15T12:04:08.083Z"
-          },
-          {
             "url": "https://www.hpherald.com/arts_and_entertainment/tituba-looks-at-salem-witch-trials-from-a-unique-point-of-view/article_b19f6569-e87c-49fe-9390-5fe8bd8f3716.html",
             "outletId": "hpherald.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T20:31:51.862Z"
+          },
+          {
+            "url": "https://www.chicagotribune.com/2026/12/14",
+            "outletId": "chicagotribune",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-27T20:27:12.412Z"
           },
           {
             "url": "https://thirdcoastreview.com/stages/2026/12/15/review-court-theatre-tituba",
@@ -623218,11 +623521,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.chicagotribune.com/2026/12/03/court-theatres-tituba-reinterprets-the-crucible/",
+            "host": "chicagotribune.com",
+            "reason": "confirmed-non-review"
+          }
+        ],
         "liveCount": 6,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-26T23:22:10.013Z"
+      "computedAt": "2026-12-27T20:27:12.412Z"
     },
     {
       "showId": "tituba-regional-2026-court-theatre",
@@ -653583,7 +653892,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -653610,75 +653920,12 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"West End Does: Christmas 2026\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"West End Does: Christmas 2026\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"West End Does: Christmas 2026\" review marylebone",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "West End Does: Christmas 2026 St Marylebone Church review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 8,
-        "byReason": {
-          "non-review-host": 3,
-          "tag-index-page": 1,
-          "no-review-evidence": 2,
-          "ticketing-listing": 1,
-          "show-listing-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -653693,7 +653940,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-26T23:22:10.013Z"
+      "computedAt": "2026-12-27T20:27:12.412Z"
     },
     {
       "showId": "west-side-story-regional-2026",
@@ -668317,18 +668564,19 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T19:13:29.345Z",
+    "at": "2026-12-27T20:27:12.412Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "lear-off-west-end-2026"
+      "the-blue-violinist-over-west-end-avenue-off-broadway-2026",
+      "clifford-odets-waiting-for-lefty-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "cinderella-west-end-2026",
-      "computedAt": "2026-12-27T06:49:40.349Z",
-      "ageHours": 12.4
+      "showId": "the-blue-violinist-over-west-end-avenue-off-broadway-2026",
+      "computedAt": "2026-11-27T19:57:21.986Z",
+      "ageHours": 720.4
     },
     "oldestDueRowAfterRun": null
   }

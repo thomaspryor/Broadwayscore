@@ -1,28 +1,190 @@
 {
-  "generatedAt": "2026-12-27T19:14:35.444Z",
+  "generatedAt": "2026-12-27T20:29:12.930Z",
   "maxAgeHours": 12,
-  "showsAffected": 0,
-  "strandedFiles": 0,
+  "showsAffected": 4,
+  "strandedFiles": 6,
   "blackoutShows": [],
   "agedStubHours": 48,
-  "agedStubFiles": 22,
-  "agedStubShows": 20,
+  "agedStubFiles": 180,
+  "agedStubShows": 160,
   "agedStubs": [
     {
-      "showId": "a-bronx-tale-the-musical-2016",
+      "showId": "finians-rainbow-2009",
       "status": "closed",
       "stubs": [
         {
-          "file": "theater-pizzazz--jk-clarke.json",
-          "url": "https://theaterpizzazz.com/a-bronx-tale-the-musical/",
-          "outlet": "Theater Pizzazz",
-          "ageHours": 7482.819567777778
+          "file": "hollywood-reporter--unknown.json",
+          "url": "http://www.hollywoodreporter.com/hr/film-reviews/finian-s-rainbow-theater-review-1004031901.story",
+          "outlet": "The Hollywood Reporter",
+          "ageHours": null
         },
         {
-          "file": "theatre-reviews-limited--david-roberts.json",
-          "url": "https://www.theatrereviews.com/broadway-review-a-bronx-tale-at-the-longacre-theatre/",
-          "outlet": "Theatre Reviews Limited",
-          "ageHours": 7482.819567777778
+          "file": "sfgate--unknown.json",
+          "url": "http://www.sfgate.com/cgi-bin/article.cgi?f=/n/a/2009/10/29/entertainment/e160037D66.DTL#ixzz0VN2XMYOy",
+          "outlet": "SFGate",
+          "ageHours": null
+        },
+        {
+          "file": "variety--unknown.json",
+          "url": "http://www.variety.com/review/VE1117941490.html?categoryid=33&cs=1",
+          "outlet": "Variety",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "irenas-vow-2009",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "ap--ty-roush.json",
+          "url": "http://www.forbes.com/feeds/ap/2009/03/29/ap6226824.html",
+          "outlet": "Associated Press",
+          "ageHours": null
+        },
+        {
+          "file": "nydailynews--unknown.json",
+          "url": "http://www.nydailynews.com/entertainment/arts/2009/03/30/2009-03-30_irenas_vow_provides_shelter_from_the_stu.html",
+          "outlet": "New York Daily News",
+          "ageHours": null
+        },
+        {
+          "file": "variety--andrew-hampp.json",
+          "url": "http://www.variety.com/review/VE1117939959.html?categoryid=33&cs=1",
+          "outlet": "Variety",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "let-it-be-2013",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "amny--matt-windman.json",
+          "url": "http://www.amny.com/urbanite-1.812039/theater-review-let-it-be-1-5-stars-1.5761645",
+          "outlet": "amNewYork",
+          "ageHours": null
+        },
+        {
+          "file": "ap--jennifer-farrar.json",
+          "url": "http://bigstory.ap.org/article/review-fakes-fab-beatles-tribute-let-it-be",
+          "outlet": "Associated Press",
+          "ageHours": null
+        },
+        {
+          "file": "hollywood-reporter--frank-scheck.json",
+          "url": "http://www.hollywoodreporter.com/review/let-be-theater-review-592468",
+          "outlet": "The Hollywood Reporter",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "oh-mary-2024",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "amny--matt-windman.json",
+          "url": "https://www.amny.com/entertainment/broadway/oh-mary-broadway-cole-escola/",
+          "outlet": "amNewYork",
+          "ageHours": null
+        },
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-in-oh-mary-cole-escola-is-a-tour-de-farce/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "oklahoma-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "carole-di-tosti--carole-di-tosti.json",
+          "url": "https://caroleditosti.com/2019/04/12/oklahoma-cool-convolution-a-review/",
+          "outlet": "Carole Di Tosti Reviews",
+          "ageHours": null
+        },
+        {
+          "file": "front-row-center--tulis-mccall.json",
+          "url": "https://thefrontrowcenter.com/2019/04/oklahoma/",
+          "outlet": "Front Row Center",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "king-lear-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theater-news-online--david-cote.json",
+          "url": "https://theaternewsonline.com/NYTheaterReviews/SHAMEOFTHRONES.cfm",
+          "outlet": "Theater News Online",
+          "ageHours": null
+        },
+        {
+          "file": "theater-news-online--jeremy-gerard.json",
+          "url": "https://theaternewsonline.com/NYTheaterReviews/NOTYOURTRADITIONALLEAR.cfm",
+          "outlet": "Theater News Online",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "be-more-chill-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "front-row-center--donna-herman.json",
+          "url": "https://thefrontrowcenter.com/2019/03/be-more-chill-2/",
+          "outlet": "Front Row Center",
+          "ageHours": 7484.063313888889
+        },
+        {
+          "file": "theater-news-online--joe-dziemianowicz.json",
+          "url": "http://www.theaternewsonline.com/NYTheaterReviews/INSTANTCOOL.cfm",
+          "outlet": "Theater News Online",
+          "ageHours": 7312.401369444445
+        }
+      ]
+    },
+    {
+      "showId": "the-waverly-gallery-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "drama-queen-nyc--jonathan-warman.json",
+          "url": "https://dramaqueennyc.com/2018/11/03/review-the-waverly-gallery/",
+          "outlet": "Drama Queen NYC",
+          "ageHours": null
+        },
+        {
+          "file": "journal-inquirer--tim-leininger.json",
+          "url": "https://www.journalinquirer.com/public/the-waverly-gallery-features-realistic-portrayal-of-dementia/article_8e852698-e094-11e8-aa5e-9b295f40d393.html",
+          "outlet": "journal-inquirer",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-gin-game-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "american-theater-web--andy-propst.json",
+          "url": "http://www.americantheaterweb.com/index.php/topnews/2015/10/15/the-gin-game-old-age",
+          "outlet": "American Theater Web",
+          "ageHours": null
+        },
+        {
+          "file": "nytg--megan-lohne.json",
+          "url": "http://nytheatreguide.com/2015/10/broadway-review-the-gin-game-at-the-golden-theatre/",
+          "outlet": "New York Theatre Guide",
+          "ageHours": null
         }
       ]
     },
@@ -40,6 +202,228 @@
           "file": "vulture--jesse-green.json",
           "url": "https://www.vulture.com/2013/03/theater-review-rodgers-hammersteins-cinderella.html",
           "outlet": "Vulture",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "death-of-a-salesman-2012",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--erik-haagensen.json",
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-death-of-a-salesman-1006478352.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        },
+        {
+          "file": "forbes--roger-friedman.json",
+          "url": "https://www.forbes.com/sites/rogerfriedman/2012/03/16/broadway-real-smash-mike-nichols-reinvents-death-of-a-salesman-62-years-old/",
+          "outlet": "Forbes",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-house-of-blue-leaves-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "northjerseycom--robert-feldberg.json",
+          "url": "https://www.northjersey.com/arts_entertainment/120681594_Theater_review___The_House_of_Blue_Leaves__.html",
+          "outlet": "NorthJersey.com",
+          "ageHours": null
+        },
+        {
+          "file": "nydailynews--joe-dziemianowicz.json",
+          "url": "http://www.nydailynews.com/entertainment/arts/2011/04/26/2011-04-26_ben_stiller_and_edie_falco_bring_excitement_to_the_stage_in_family_drama_the_hou.html?r=entertainment/arts",
+          "outlet": "New York Daily News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-scottsboro-boys-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--erik-haagensen.json",
+          "url": "https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3ib62280ea3f23aba7ffa2f2a7c3c5c187",
+          "outlet": "Backstage",
+          "ageHours": null
+        },
+        {
+          "file": "village-voice--michael-feingold.json",
+          "url": "https://www.villagevoice.com/2010-11-10/theater/in-the-wake-middletown-and-scottsboro-boys-enter-the-discomfort-zone/",
+          "outlet": "Village Voice",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-life-in-the-theatre-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--unknown.json",
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        },
+        {
+          "file": "variety--andrew-hampp.json",
+          "url": "http://www.variety.com/index.asp?layout=print_review&reviewid=VE1117943828&categoryid=33",
+          "outlet": "Variety",
+          "ageHours": 6421.074702777778
+        }
+      ]
+    },
+    {
+      "showId": "come-fly-away-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--john-simon.json",
+          "url": "http://www.bloomberg.com/apps/news?pid=20601088&sid=au_ZuxIoJRQU",
+          "outlet": "Bloomberg News",
+          "ageHours": null
+        },
+        {
+          "file": "hollywood-reporter--unknown.json",
+          "url": "http://www.hollywoodreporter.com/hr/film-reviews/come-fly-away-theater-review-1004078494.story",
+          "outlet": "The Hollywood Reporter",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "wicked-2003",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "ew--alice-king.json",
+          "url": "http://www.ew.com/article/2003/11/21/wicked",
+          "outlet": "Entertainment Weekly",
+          "ageHours": null
+        },
+        {
+          "file": "the-journal-news--jacques-le-sourd.json",
+          "url": "https://archive.lohud.com/article/20051031/ENTERTAINMENT08/510310375/Something-Wicked-wonderful-way-comes",
+          "outlet": "The Journal News (LoHud)",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "all-new-people-off-broadway-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theatermania--dan-bacalzo.json",
+          "url": "http://www.theatermania.com/off-broadway/reviews/07-2011/all-new-people_39188.html",
+          "outlet": "TheaterMania",
+          "ageHours": null
+        },
+        {
+          "file": "variety--marilyn-stasio.json",
+          "url": "http://www.variety.com/review/VE1117945718?categoryid=33&cs=1&cmpid=RSS|News|LatestNews",
+          "outlet": "Variety",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "ragtime-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "artsfuse--christopher-caggiano.json",
+          "url": "https://artsfuse.org/320704/theater-reviews-broadways-big-revivals-ragtime-reclaims-its-strength-chess-cant-find-its-footing/",
+          "outlet": "The Arts Fuse",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "dead-outlaw-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-dead-outlaw-makes-beautiful-music-in-the-dark/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "john-proctor-is-the-villain-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-john-proctor-is-the-villain-humbles-a-canonical-hero/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "stephen-sondheims-old-friends-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-old-friends-offers-new-memories-for-lifelong-sondheim-fans-and-first-timers-alike/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "glengarry-glen-ross-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-glengarry-glen-ross-wont-sell-first-timers-on-mamet/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-picture-of-dorian-gray-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-the-picture-of-dorian-gray-is-a-queer-requiem-for-oscar-wilde-2/?utm_source=sniply&utm_campaign=sniply&utm_medium=sniply",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "buena-vista-social-club-2025",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-buena-vista-social-club-brings-ebullient-trova-music-to-broadway-but-leaves-history-behind/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "redwood-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-redwood-is-a-good-natured-but-mundane-musical/",
+          "outlet": "Broadway News",
           "ageHours": null
         }
       ]
@@ -69,6 +453,18 @@
       ]
     },
     {
+      "showId": "mcneal-2024",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-mcneal-is-digitally-dressed-up-with-nowhere-to-go/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "the-hills-of-california-2024",
       "status": "closed",
       "stubs": [
@@ -76,6 +472,18 @@
           "file": "times-uk--ann-treneman.json",
           "url": "https://www.thetimes.com/uk/culture/theatre/article/the-hills-of-california-review-broadhurst-theatre-broadway-lbjr9k6qj",
           "outlet": "the-times-uk",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "home-2024",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-home-is-melodious-poetry-in-motion/",
+          "outlet": "Broadway News",
           "ageHours": null
         }
       ]
@@ -117,6 +525,78 @@
       ]
     },
     {
+      "showId": "a-christmas-carol-2022",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "vulture--jackson-mchenry.json",
+          "url": "https://www.vulture.com/2022/11/theater-review-christmas-carol-jefferson-mays-2022.html",
+          "outlet": "Vulture",
+          "ageHours": 7484.063313888889
+        }
+      ]
+    },
+    {
+      "showId": "topdog-underdog-2022",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "ew--jessica-wang.json",
+          "url": "https://ew.com/person/corey-hawkins/",
+          "outlet": "Entertainment Weekly",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-little-prince-2022",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "dailybeast--tim-teeman.json",
+          "url": "https://www.thedailybeast.com/the-little-prince-is-one-strange-and-beautiful-broadway-show/?via=twitter_page",
+          "outlet": "The Daily Beast",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "west-side-story-2020",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theater-news-online--mervyn-rothstein.json",
+          "url": "https://theaternewsonline.com/NYTheaterReviews/NOTTHETIMENOTTHEPLACE.cfm",
+          "outlet": "Theater News Online",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-soldiers-play-2020",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theater-news-online--jeremy-gerard.json",
+          "url": "http://theaternewsonline.com/NYTheaterReviews/GOODMEDICINE.cfm",
+          "outlet": "Theater News Online",
+          "ageHours": 7484.063313888889
+        }
+      ]
+    },
+    {
+      "showId": "king-kong-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "phindie--kathryn-osenlund.json",
+          "url": "https://phindie.com/18680-king-kong-broadway-theatre-going-ape-on-broadway/",
+          "outlet": "phindie",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "the-nap-2018",
       "status": "closed",
       "stubs": [
@@ -129,6 +609,90 @@
       ]
     },
     {
+      "showId": "bernhardthamlet-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "journal-inquirer--tim-leininger.json",
+          "url": "http://www.journalinquirer.com/public/stage-review-janet-mcteer-gives-a-bold-performance-in-bernhardt/article_ccf33c52-c8b2-11e8-b4c7-af947ebe1eb7.html",
+          "outlet": "Journal Inquirer",
+          "ageHours": 7484.063313888889
+        }
+      ]
+    },
+    {
+      "showId": "the-boys-in-the-band-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theater-news-online--david-cote.json",
+          "url": "http://theaternewsonline.com/NYTheaterReviews/BEHINDCLOSEDDOORS.cfm",
+          "outlet": "Theater News Online",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-iceman-cometh-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theater-news-online--david-cote.json",
+          "url": "http://theaternewsonline.com/NYTheaterReviews/BARROOMTRAGEDY.cfm",
+          "outlet": "Theater News Online",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "summer-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "timeout--adam-feldman.json",
+          "url": "https://www.timeout.com/newyork/theater/best-shows-on-broadway-and-beyond-to-see-this-summer",
+          "outlet": "Time Out New York",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "children-of-a-lesser-god-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "medium--christian-lewis.json",
+          "url": "https://medium.com/@christianlewis_11156/review-children-of-a-lesser-god-is-as-offensive-as-ever-436b44b26a20",
+          "outlet": "Medium",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "mean-girls-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "fastcompany--christopher-zara.json",
+          "url": "https://www.fastcompany.com/40556126/heres-why-mean-girls-crushes-it-as-a-broadway-musical-and-why-most-movies-dont",
+          "outlet": "fastcompany",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "angels-in-america-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theater-news-online--david-cote.json",
+          "url": "http://theaternewsonline.com/NYTheaterReviews/ASABOVESOBELOW.cfm",
+          "outlet": "Theatre News Online",
+          "ageHours": 7312.401369444445
+        }
+      ]
+    },
+    {
       "showId": "escape-to-margaritaville-2018",
       "status": "closed",
       "stubs": [
@@ -136,6 +700,294 @@
           "file": "vulture--jesse-green.json",
           "url": "https://www.vulture.com/2018/03/theater-review-escape-to-margaritaville.html",
           "outlet": "Vulture",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "john-lithgow-stories-by-heart-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "journal-inquirer--tim-leininger.json",
+          "url": "http://www.journalinquirer.com/public/stage-review-john-lithgow-endears-himself-as-a-storyteller/article_b465c4a2-fd1a-11e7-ad39-1b2aa7b52188.html",
+          "outlet": "Journal Inquirer",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "once-on-this-island-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "journal-inquirer--tim-leininger.json",
+          "url": "https://www.journalinquirer.com/public/stage-review-once-on-this-island-is-brilliant-for-its/article_7dc23e2a-e1cd-11e7-a19d-8f24e05ef464.html",
+          "outlet": "journal-inquirer",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-bands-visit-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "adriandimanlig--adrian-dimanlig.json",
+          "url": "http://www.adriandimanlig.com/the-hangover-report-the-bands-visit-quietly-opens-on-broadway-triumphantly/",
+          "outlet": "Adriandimanlig",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "1984-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--jason-zinoman.json",
+          "url": "https://www.bloomberg.com/news/articles/2017-06-23/1984-broadway-review",
+          "outlet": "Bloomberg",
+          "ageHours": 7288.497202777778
+        }
+      ]
+    },
+    {
+      "showId": "a-dolls-house-part-2-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "zeal-nyc--jil-picariello.json",
+          "url": "https://zealnyc.com/review-a-dolls-house-part-2-noras-back-and-better-than-ever/",
+          "outlet": "Zeal NYC",
+          "ageHours": 7484.063313888889
+        }
+      ]
+    },
+    {
+      "showId": "bandstand-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "artsfuse--iris-fanger.json",
+          "url": "http://artsfuse.org/158886/theater-review-new-york-stage-round-up-indecent-sweat-and-bandstand/",
+          "outlet": "The Arts Fuse",
+          "ageHours": 1491.4832233333334
+        }
+      ]
+    },
+    {
+      "showId": "the-little-foxes-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "drama-queen-nyc--jonathan-warman.json",
+          "url": "https://dramaqueennyc.com/2017/04/23/review-the-little-foxes/",
+          "outlet": "Drama Queen NYC",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "oslo-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "woman-around-town--alix-cohen.json",
+          "url": "https://www.womanaroundtown.com/sections/playing-around/oslo-important-and-entertaining",
+          "outlet": "Woman Around Town",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "present-laughter-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytg--marc-miller.json",
+          "url": "http://nytheatreguide.com/2017/04/broadway-review-present-laughter-at-st-james-theatre/",
+          "outlet": "New York Theatre Guide",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-play-that-goes-wrong-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "broadway-blog--samuel-l-leiter.json",
+          "url": "http://thebroadwayblog.com/?s=the+play+that+goes+wrong",
+          "outlet": "Broadway Blog",
+          "ageHours": 3783.568021388889
+        }
+      ]
+    },
+    {
+      "showId": "natasha-pierre-and-the-great-comet-of-1812-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "northjerseycom--robert-feldberg.json",
+          "url": "https://archive.northjersey.com/arts-and-entertainment/theater/whoever-thought-tolstoy-could-be-great-fun-1.1692177",
+          "outlet": "NorthJersey.com",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "cats-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "out-magazine--michael-musto.json",
+          "url": "https://www.out.com/michael-musto/2016/8/01/man-who-made-gay-porn-chic-my-actors-were-not-just-fg",
+          "outlet": "Out Magazine",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "an-act-of-god-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "vulture--jesse-green.json",
+          "url": "http://www.vulture.com/2016/06/theater-review-a-second-act-of-god.html",
+          "outlet": "Vulture",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "waitress-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "vulture--jesse-green.json",
+          "url": "http://www.vulture.com/2016/04/theater-review-waitress.html",
+          "outlet": "Vulture",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "spring-awakening-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "onstage-blog--c-f-kim.json",
+          "url": "http://www.onstageblog.com/reviews/2015/9/27/review-spring-awakenings-inspired-return",
+          "outlet": "OnStage Blog",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "fun-home-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "northjerseycom--robert-feldberg.json",
+          "url": "https://www.northjersey.com/arts-and-entertainment/theater/complex-fabric-of-a-family-s-life-1.1312774?page=all",
+          "outlet": "Bergen Record",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "it-shoulda-been-you-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theater-pizzazz--sandi-durell.json",
+          "url": "https://www.theaterpizzazz.com/it-shoulda-been-you/",
+          "outlet": "Theater Pizzazz",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-cripple-of-inishmaan-2014",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "guardian--jesse-green.json",
+          "url": "https://www.theguardian.com/stage/2014/apr/21/daniel-radcliffe-broadway-the-cripple-of-inishmaan-reviews",
+          "outlet": "The Guardian",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-gentlemans-guide-to-love-and-murder-2013",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--jeremy-gerard.json",
+          "url": "http://www.bloomberg.com/news/articles/2013-11-18/jefferson-mays-is-sliced-diced-in-gent-s-guide-review",
+          "outlet": "Bloomberg",
+          "ageHours": 7484.063313888889
+        }
+      ]
+    },
+    {
+      "showId": "the-winslow-boy-2013",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--jeremy-gerard.json",
+          "url": "http://www.businessweek.com/news/2013-10-17/golden-winslow-boy-judy-collins-harrowing-model-review",
+          "outlet": "Bloomberg",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "orphans-2013",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--jeremy-gerard.json",
+          "url": "http://www.businessweek.com/news/2013-04-18/skinny-baldwin-pales-in-orphans-booming-hyde-stage",
+          "outlet": "Bloomgberg",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "hands-on-a-hardbody-2013",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--jeremy-gerard.json",
+          "url": "https://www.bloomberg.com/news/articles/2013-03-21/in-hardbody-truck-stops-here-it-s-superman-review",
+          "outlet": "Bloomberg",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "nice-work-if-you-can-get-it-2012",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--david-sheward.json",
+          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-nice-work-if-you-can-get-it-1006861752.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "end-of-the-rainbow-2012",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--david-sheward.json",
+          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-end-of-the-rainbow-1006650352.story",
+          "outlet": "Backstage",
           "ageHours": null
         }
       ]
@@ -153,38 +1005,338 @@
       ]
     },
     {
-      "showId": "a-life-in-the-theatre-2010",
+      "showId": "once-2012",
       "status": "closed",
       "stubs": [
         {
-          "file": "backstage--unknown.json",
-          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-life-in-the-theatre-1004120506.story",
+          "file": "backstage--david-sheward.json",
+          "url": "https://www.backstage.com/bso/reviews-movie-tv-reviews/ny-review-once-1006500952.story",
           "outlet": "Backstage",
           "ageHours": null
         }
       ]
     },
     {
-      "showId": "come-fly-away-2010",
+      "showId": "wit-2012",
       "status": "closed",
       "stubs": [
         {
-          "file": "hollywood-reporter--unknown.json",
-          "url": "http://www.hollywoodreporter.com/hr/film-reviews/come-fly-away-theater-review-1004078494.story",
+          "file": "timeout--david-cote.json",
+          "url": "https://newyork.timeout.com/arts-culture/theater/2553567/review-wit",
+          "outlet": "Time Out NY",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "on-a-clear-day-you-can-see-forever-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--erik-haagensen.json",
+          "url": "https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3ie96e6fc0482707ac07dc8ef451881893",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "venus-in-fur-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--jeremy-gerard.json",
+          "url": "https://www.businessweek.com/news/2011-11-09/kinky-venus-sizzles-on-broadway-sam-waterston-s-lear-review.html",
+          "outlet": "Bloomberg News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "other-desert-cities-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--erik-haagensen.json",
+          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-other-desert-cities-1005474472.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "man-and-boy-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--david-sheward.json",
+          "url": "https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i20b7bc00f76da394c1d86529f4cd00f1",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-normal-heart-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "ap--mark-kennedy.json",
+          "url": "http://news.yahoo.com/s/ap/20110428/ap_en_re/us_theater_review_the_normal_heart",
+          "outlet": "Associated Press",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "born-yesterday-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "vulture--scott-brown.json",
+          "url": "http://nymag.com/daily/entertainment/2011/04/theater_review_a_born_yesterda.html",
+          "outlet": "New York Magazine",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "wonderland-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nydailynews--joe-dziamonowicz.json",
+          "url": "http://www.nydailynews.com/entertainment/arts/2011/04/18/2011-04-18_wonderland_broadway_musical_follows_grownup_alice_in_mixed_bag_of_meandering_sto.html",
+          "outlet": "New York Daily News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "ghetto-klown-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--david-sheward.json",
+          "url": "https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i7bcca54f31b69765213a468f2b0b11fc",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-importance-of-being-earnest-2011",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--jeremy-gerard.json",
+          "url": "https://www.bloomberg.com/news/2011-01-14/dark-secrets-roil-desert-wilde-s-too-tame-earnest-review.html",
+          "outlet": "Bloomberg News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-free-man-of-color-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--erik-haagensen.json",
+          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-free-man-of-color-1004128010.story",
+          "outlet": "Backstage",
+          "ageHours": 7484.063313888889
+        }
+      ]
+    },
+    {
+      "showId": "the-merchant-of-venice-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--charles-isherwood.json",
+          "url": "http://theater.nytimes.com/2011/03/05/theater/reviews/05merchant.html?ref=theater&pagewanted=1",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-peewee-herman-show-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nydailynews--joe-dziemianowicz.json",
+          "url": "http://www.nydailynews.com/entertainment/arts/2010/11/12/2010-11-12_peewee_herman_show_review_paul_reubens_returns_to_cast_a_spell_on_his_nostalgic_.html?r=entertainment",
+          "outlet": "New York Daily News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "women-on-the-verge-of-a-nervous-breakdown-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--erik-haagensen.json",
+          "url": "https://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i563df1ecb3a206bfbf86513445659d39",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "bloody-bloody-andrew-jackson-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "hollywood-reporter--frank-scheck.json",
+          "url": "https://www.hollywoodreporter.com/hr/film-reviews/bloody-bloody-andrew-jackson-theater-review-1004121072.story",
           "outlet": "The Hollywood Reporter",
           "ageHours": null
         }
       ]
     },
     {
-      "showId": "33-variations-2009",
+      "showId": "the-pitmen-painters-2010",
       "status": "closed",
       "stubs": [
         {
-          "file": "usatoday--usa-today-staff.json",
-          "url": "https://www.usatoday.com/life/theater/reviews/2009-03-09-33-variations_N.htm",
-          "outlet": "USA Today",
-          "ageHours": 5904.173178888889
+          "file": "bloomberg--john-simon.json",
+          "url": "https://www.bloomberg.com/news/2010-10-01/miners-morph-into-painters-in-play-by-billy-elliot-author-john-simon.html",
+          "outlet": "Bloomberg News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "la-cage-aux-folles-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--jeremy-gerard.json",
+          "url": "http://www.bloomberg.com/apps/news?pid=20601088&sid=a5CeCVBlZwPQ",
+          "outlet": "Bloomberg",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-addams-family-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "bloomberg--john-simon.json",
+          "url": "http://www.bloomberg.com/apps/news?pid=20601088&sid=acWgKuEcAkmw",
+          "outlet": "Bloomberg",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "lend-me-a-tenor-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--david-sheward.json",
+          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-lend-me-a-tenor-1004080406.story",
+          "outlet": "Back Stage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "all-about-me-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "variety--andrew-hampp.json",
+          "url": "http://www.variety.com/review/VE1117942425.html?categoryId=33&cs=1",
+          "outlet": "Variety",
+          "ageHours": 6420.831091666667
+        }
+      ]
+    },
+    {
+      "showId": "looped-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nydailynews--unknown.json",
+          "url": "http://www.nydailynews.com/entertainment/music/2010/03/14/2010-03-14_valerie_harper_star_of_matthew_lombardos_looped_saves_tallulah_bankhead_from_car.html",
+          "outlet": "New York Daily News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-behanding-in-spokane-2010",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--david-sheward.json",
+          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-a-behanding-in-spokane-1004072691.story",
+          "outlet": "Back Stage",
+          "ageHours": 7484.063313888889
+        }
+      ]
+    },
+    {
+      "showId": "wishful-drinking-2009",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--ben-brantley.json",
+          "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-wishful-drinking-1004018385.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "desire-under-the-elms-2009",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--david-sheward.json",
+          "url": "https://www.backstage.com/bso/reviews-ny-theatre-broadway/desire-under-the-elms-1003966879.story",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "next-to-normal-2009",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "newsday--linda-winer.json",
+          "url": "http://www.newsday.com/entertainment/next-to-normal-1.1219196?qr=1",
+          "outlet": "Newsday",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "guys-and-dolls-2009",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "backstage--adam-perlman.json",
+          "url": "http://www.backstage.com/bso/news_reviews/nyc/review_display.jsp?vnu_content_id=1003946486",
+          "outlet": "Backstage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "pal-joey-2008",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--patrick-healy.json",
+          "url": "https://www.nytimes.com/2008/12/18/theater/18joey.html",
+          "outlet": "The New York Times",
+          "ageHours": null
         }
       ]
     },
@@ -208,18 +1360,6 @@
           "file": "nypost--clive-barnes.json",
           "url": "https://nypost.com/2007/12/10/twain-wreck/",
           "outlet": "New York Post",
-          "ageHours": null
-        }
-      ]
-    },
-    {
-      "showId": "young-frankenstein-2007",
-      "status": "closed",
-      "stubs": [
-        {
-          "file": "variety--unknown.json",
-          "url": "https://www.variety.com/review/VE1117935362.html?categoryid=33&cs=1",
-          "outlet": "Variety",
           "ageHours": null
         }
       ]
@@ -249,6 +1389,630 @@
       ]
     },
     {
+      "showId": "hairspray-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9F0CE1DA173DF935A2575BC0A9649C8B63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "flower-drum-song-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=FLOWER%20DRUM%20SONG%20(PLAY)&pdate=20021018&byline=By%20BEN%20BRANTLEY&id=1077011429978",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "amour-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c04e0d91e3df932a15753c1a9649c8b63",
+          "outlet": "The New York Times",
+          "ageHours": 7394.992758333334
+        }
+      ]
+    },
+    {
+      "showId": "dinner-at-eight-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=DINNER%20AT%20EIGHT%20(PLAY)&byline=By%20BEN%20BRANTLEY&pdate=20021220&id=1077011429752",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "take-me-out-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c04e3d9123cf93ba15751c0a9659c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "vincent-in-brixton-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431924&html_title=&tols_title=&byline=&fid=NONE",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-day-in-the-death-of-joe-egg-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9b0ce3dc1638f937a35757c0a9659c8b63",
+          "outlet": "The New York Times",
+          "ageHours": 7394.992758333334
+        }
+      ]
+    },
+    {
+      "showId": "enchanted-april-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=ENCHANTED%20APRIL%20(PLAY)&pdate=20030430&byline=By%20BEN%20BRANTLEY&id=1077011429876",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-look-of-love-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=LOOK%20OF%20LOVE,%20THE%20(PLAY)&pdate=20030505&byline=By%20BRUCE%20WEBER&id=1077011432600",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "dance-of-death-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9f0ce0df143ff931a25753c1a9679c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "mamma-mia-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nydailynews--howard-kissel.json",
+          "url": "http://www.nydailynews.com/archives/nydn-features/hey-abba-musical-diehards-night-woe-mia-capable-cast-article-1.937314",
+          "outlet": "New York Daily News",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "thou-shalt-not-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431726&html_title=&tols_title=&byline=&fid=NONE",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "45-seconds-from-broadway-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=45%20SECONDS%20FROM%20BROADWAY%20(PLAY)&pdate=20011112&byline=By%20BEN%20BRANTLEY&id=1077011428991",
+          "outlet": "The New York Times",
+          "ageHours": 7394.992758333334
+        }
+      ]
+    },
+    {
+      "showId": "one-mo-time-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9903e1d81530f934a35750c0a9649c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-smell-of-the-kill-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9906e0dd133bf934a15750c0a9649c8b63&scp=2&sq=%22smell%20of%20the%20kill%22&st=cse",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "fortunes-fool-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9d0ce1dd133af930a35757c0a9649c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "thoroughly-modern-millie-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c0cefd8173ff93aa25757c0a9649c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "mornings-at-seven-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011430820&html_title=&tols_title=&byline=&fid=NONE",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-mystery-of-charles-dickens-2002",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?pagewanted=print&res=9c0ce3dc153ef935a15757c0a9649c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "after-the-fall-2004",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=950ce2d6103df933a05754c0a9629c8b63",
+          "outlet": "The New York Times",
+          "ageHours": 7227.049147222222
+        }
+      ]
+    },
+    {
+      "showId": "the-boy-from-oz-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=boy%20from%20oz,%20the%20(play)&pdate=20031017&byline=by%20ben%20brantley&id=1077011420311",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-retreat-from-moscow-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c03e7dd1431f937a15753c1a9659c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "henry-iv-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011430208&html_title=&tols_title=&byline=&fid=NONE",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "wonderful-town-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=1&res=9C0CE1D7103BF937A15752C1A9659C8B63&oref=login",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "i-am-my-own-wife-2003",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9505e5db163df937a35751c1a9659c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "bombay-dreams-2004",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9d06e0d6163df933a05757c0a9629c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-class-act-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9C03E1DE133AF931A25750C0A9679C8B63&n=Top%2FReference%2FTimes%20Topics%2FPeople%2FK%2FKleban%2C%20Edward",
+          "outlet": "The New York Times",
+          "ageHours": 7227.049147222222
+        }
+      ]
+    },
+    {
+      "showId": "judgment-at-nuremberg-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9d05e5db113cf934a15750c0a9679c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-invention-of-love-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?pagewanted=print&res=9C0DEEDF143FF933A05750C0A9679C8B63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "stones-in-his-pockets-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431562&html_title=&tols_title=&byline=&fid=NONE",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-gathering-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9B0CE4D71639F936A15757C0A9679C8B63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-adventures-of-tom-sawyer-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=3&html_title=&tols_title=adventures%20of%20tom%20sawyer,%20the%20(play)&pdate=20010427&byline=by%20bruce%20weber&id=1077011432230&oref=slogin",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "george-gershwin-alone-2001",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--bruce-weber.json",
+          "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c00e0d91f39f932a35756c0a9679c8b63",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-lion-king-tour-2021",
+      "status": "open",
+      "stubs": [
+        {
+          "file": "salt-lake-city-weekly--scott-renshaw.json",
+          "url": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
+          "outlet": "salt-lake-city-weekly",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "all-about-eve-west-end-2019",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "thestage--natasha-tripney.json",
+          "url": "https://www.thestage.co.uk/reviews/2019/all-eve-gillian-anderson-lily-james-ivo-van-hove-review-noel-coward-theatre-london/",
+          "outlet": "The Stage",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-king-and-i-west-end-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--matt-wolf.json",
+          "url": "https://www.nytimes.com/2018/07/05/theater/american-plays-london.html",
+          "outlet": "The New York Times",
+          "ageHours": 1607.976383611111
+        }
+      ]
+    },
+    {
+      "showId": "days-of-wine-and-roses-off-broadway-2023",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "theater-pizzazz--carole-di-tosti.json",
+          "url": "https://www.theaterpizzazz.com/days-of-wine-and-roses/",
+          "outlet": "Theater Pizzazz",
+          "ageHours": 1453.8124861111112
+        }
+      ]
+    },
+    {
+      "showId": "shear-madness-off-broadway-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "off-off-online--edward-karam.json",
+          "url": "http://offoffonline.com/?p=19209",
+          "outlet": "Off Off Online",
+          "ageHours": 1391.7996880555556
+        }
+      ]
+    },
+    {
+      "showId": "charm-off-broadway-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "dailybeast--tim-teeman.json",
+          "url": "http://www.thedailybeast.com/inside-chicagos-etiquette-class-for-transgender-youth-review-of-charm-at-mcc-theater",
+          "outlet": "The Daily Beast",
+          "ageHours": 1389.6880611111112
+        }
+      ]
+    },
+    {
+      "showId": "sweet-charity-off-broadway-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "frontmezzjunkies--steven-ross.json",
+          "url": "https://frontmezzjunkies.com/2016/11/20/sweet-charity/",
+          "outlet": "Front Mezz Junkies",
+          "ageHours": 1391.4172775
+        }
+      ]
+    },
+    {
+      "showId": "aubergine-off-broadway-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "frontmezzjunkies--steven-ross.json",
+          "url": "https://frontmezzjunkies.com/2016/09/12/aubergine/",
+          "outlet": "Front Mezz Junkies",
+          "ageHours": 1391.0710247222223
+        }
+      ]
+    },
+    {
+      "showId": "the-light-years-off-broadway-2017",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytg--tommy-partl.json",
+          "url": "http://nytheatreguide.com/2017/03/off-broadway-review-the-light-years-at-playwrights-horizons/",
+          "outlet": "New York Theatre Guide",
+          "ageHours": 1383.3111427777778
+        }
+      ]
+    },
+    {
+      "showId": "rancho-viejo-off-broadway-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "off-off-online--edward-karam.json",
+          "url": "http://offoffonline.com/?p=27289",
+          "outlet": "Off Off Online",
+          "ageHours": 1369.7955502777777
+        }
+      ]
+    },
+    {
+      "showId": "these-paper-bullets-off-broadway-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytg--diandra-rivera.json",
+          "url": "http://nytheatreguide.com/2015/12/off-broadway-review-these-paper-bullets-at-linda-gross-theater/",
+          "outlet": "New York Theatre Guide",
+          "ageHours": 1378.42284
+        }
+      ]
+    },
+    {
+      "showId": "forever-tango-2013",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--alastair-macaulay.json",
+          "url": "http://www.nytimes.com/2013/07/15/arts/dance/forever-tango-incudes-dancing-with-the-stars-alumni.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "a-knock-on-the-roof-west-end-2025",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "timeout-london--tim-bano.json",
+          "url": "https://www.timeout.com/london/theatre/a-knock-on-the-roof-review",
+          "outlet": "Time Out London",
+          "ageHours": 1523.7226713888888
+        }
+      ]
+    },
+    {
+      "showId": "whoopi-2004",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--charles-isherwood.json",
+          "url": "http://theater.nytimes.com/2004/11/18/theater/reviews/18whoo.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-blonde-in-the-thunderbird-2005",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/2005/07/18/theater/reviews/18blon.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "kiki-herb-alive-on-broadway-2006",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://theater.nytimes.com/2006/08/16/theater/reviews/16kiki.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "the-maids-off-broadway-2014",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://www.nytimes.com/2014/08/10/theater/cate-blanchett-and-isabelle-huppert-in-the-maids.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "hamilton-off-broadway-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--ben-brantley.json",
+          "url": "http://www.nytimes.com/2015/02/18/theater/review-in-hamilton-lin-manuel-miranda-forges-democracy-through-rap.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "colin-quinn-the-new-york-story-off-broadway-2015",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "nytimes--jason-zinoman.json",
+          "url": "http://www.nytimes.com/2015/07/24/theater/review-colin-quinn-full-of-nostalgia-for-gritty-old-new-york.html",
+          "outlet": "The New York Times",
+          "ageHours": null
+        }
+      ]
+    },
+    {
       "showId": "the-humans-off-broadway-2015",
       "status": "closed",
       "stubs": [
@@ -256,6 +2020,30 @@
           "file": "whatsonoffbroadway--scott-mitchell.json",
           "url": "https://whatsonoffbroadway.com/2015/10/26/lifes-struggles-and-victories-with-the-humans/",
           "outlet": "What's On Off Broadway",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "indecent-off-broadway-2016",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "ew--melissa-rose.json",
+          "url": "http://www.ew.com/article/2016/05/17/indecent-ew-stage-review",
+          "outlet": "Entertainment Weekly",
+          "ageHours": null
+        }
+      ]
+    },
+    {
+      "showId": "hallelujah-baby-off-broadway-2018",
+      "status": "closed",
+      "stubs": [
+        {
+          "file": "zeal-nyc--chris-caggiano.json",
+          "url": "https://zealnyc.com/review-hallelujah-baby-is-no-cause-to-celebrate/",
+          "outlet": "Zeal NYC",
           "ageHours": null
         }
       ]
@@ -320,5 +2108,94 @@
       "usable": 1
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "showId": "oh-mary-2024",
+      "title": "Oh, Mary!",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "amny--matt-windman.json",
+          "url": "https://www.amny.com/entertainment/broadway/oh-mary-broadway-cole-escola/",
+          "outlet": "amNewYork",
+          "ageHours": null
+        },
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-in-oh-mary-cole-escola-is-a-tour-de-farce/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ],
+      "usable": 74,
+      "discovered": 69,
+      "siteCount": 35,
+      "diskNotOnSite": false,
+      "pendingCollection": 0,
+      "totalBlackout": false
+    },
+    {
+      "showId": "wicked-2003",
+      "title": "Wicked",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "ew--alice-king.json",
+          "url": "http://www.ew.com/article/2003/11/21/wicked",
+          "outlet": "Entertainment Weekly",
+          "ageHours": null
+        },
+        {
+          "file": "the-journal-news--jacques-le-sourd.json",
+          "url": "https://archive.lohud.com/article/20051031/ENTERTAINMENT08/510310375/Something-Wicked-wonderful-way-comes",
+          "outlet": "The Journal News (LoHud)",
+          "ageHours": null
+        }
+      ],
+      "usable": 70,
+      "discovered": 89,
+      "siteCount": 24,
+      "diskNotOnSite": false,
+      "pendingCollection": 0,
+      "totalBlackout": false
+    },
+    {
+      "showId": "buena-vista-social-club-2025",
+      "title": "Buena Vista Social Club",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "broadwaynews--brittani-samuel.json",
+          "url": "https://www.broadwaynews.com/the-broadway-review-buena-vista-social-club-brings-ebullient-trova-music-to-broadway-but-leaves-history-behind/",
+          "outlet": "Broadway News",
+          "ageHours": null
+        }
+      ],
+      "usable": 46,
+      "discovered": 45,
+      "siteCount": 34,
+      "diskNotOnSite": false,
+      "pendingCollection": 0,
+      "totalBlackout": false
+    },
+    {
+      "showId": "the-lion-king-tour-2021",
+      "title": "The Lion King",
+      "status": "open",
+      "stranded": [
+        {
+          "file": "salt-lake-city-weekly--scott-renshaw.json",
+          "url": "https://www.cityweekly.net/BuzzBlog/archives/2022/10/03/theater-review-the-lion-king-at-broadway-at-the-eccles",
+          "outlet": "salt-lake-city-weekly",
+          "ageHours": null
+        }
+      ],
+      "usable": 104,
+      "discovered": 106,
+      "siteCount": 84,
+      "diskNotOnSite": false,
+      "pendingCollection": 0,
+      "totalBlackout": false
+    }
+  ]
 }

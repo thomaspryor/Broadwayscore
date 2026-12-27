@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T19:15:52.602Z",
+  "generatedAt": "2026-12-27T20:30:36.663Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -18,32 +18,8 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "thereviewshub",
-      "error": "HTTP 403 for https://www.thereviewshub.com/feed/"
-    },
-    {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
-    },
-    {
-      "outletId": "theater-pizzazz",
-      "error": "HTTP 403 for https://theaterpizzazz.com/feed/"
-    },
-    {
-      "outletId": "london-theatre-reviews",
-      "error": "HTTP 403 for https://www.londontheatrereviews.co.uk/"
-    },
-    {
       "outletId": "cote-notices",
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
-    },
-    {
-      "outletId": "seeing-dance",
-      "error": "HTTP 403 for https://www.seeingdance.com/feed/"
-    },
-    {
-      "outletId": "bachtrack",
-      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
     },
     {
       "outletId": "theartsdispatch",
@@ -60,25 +36,9 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
-    },
-    {
-      "outletId": "exeunt-magazine",
-      "error": "HTTP 403 for https://exeuntnyc.com/reviews/feed/"
-    },
-    {
-      "outletId": "fringereview",
-      "error": "HTTP 403 for https://fringereview.co.uk/review/feed/"
-    },
-    {
-      "outletId": "everything-theatre",
-      "error": "All scraping methods failed"
-    },
-    {
-      "outletId": "theatre-weekly",
-      "error": "All scraping methods failed"
     }
   ],
-  "itemsScanned": 1063,
+  "itemsScanned": 1227,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
