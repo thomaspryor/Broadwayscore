@@ -1,32 +1,191 @@
 {
-  "generatedAt": "2026-12-27T20:30:14.201Z",
+  "generatedAt": "2026-12-27T22:09:57.225Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 358,
-  "clean": 357,
-  "defective": 1,
+  "checked": 359,
+  "clean": 350,
+  "defective": 9,
   "byType": {
-    "missing-from-prod": 1
+    "score-drift": 8,
+    "missing-from-prod": 6
   },
   "shows": [
     {
-      "showId": "inala-off-west-end-2026",
-      "title": "Inala",
-      "openingDate": "2026-01-15",
+      "showId": "222-a-ghost-story-off-broadway-2026",
+      "title": "2:22 - A Ghost Story",
+      "openingDate": "2026-11-05",
       "ok": false,
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "1 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk"
+          "detail": "1 scored outlet(s) absent from the deployed payload: frontmezzjunkies"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 64.23 vs local 64.67 (Δ0.44)"
         }
       ],
       "missingFromProd": [
-        "all-that-dazzles-uk"
+        "frontmezzjunkies"
       ],
-      "localCount": 1,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-27T20:30:09.107Z"
+      "localCount": 18,
+      "deployedCount": 17,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
+    },
+    {
+      "showId": "the-lives-of-others-west-end-2026",
+      "title": "The Lives of Others",
+      "openingDate": "2026-10-29",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: new-york-sun"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 77.22 vs local 77.34 (Δ0.12)"
+        }
+      ],
+      "missingFromProd": [
+        "new-york-sun"
+      ],
+      "localCount": 37,
+      "deployedCount": 36,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
+    },
+    {
+      "showId": "oh-mary-tour-2026",
+      "title": "Oh, Mary!",
+      "openingDate": "2026-09-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: metrmag"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 86.13 vs local 86.26 (Δ0.13)"
+        }
+      ],
+      "missingFromProd": [
+        "metrmag"
+      ],
+      "localCount": 28,
+      "deployedCount": 27,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
+    },
+    {
+      "showId": "beauty-and-the-beast-tour-2025",
+      "title": "Beauty and the Beast",
+      "openingDate": "2025-06-25",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: talkinbroadway"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 83.87 vs local 83.76 (Δ0.11)"
+        }
+      ],
+      "missingFromProd": [
+        "talkinbroadway"
+      ],
+      "localCount": 44,
+      "deployedCount": 43,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
+    },
+    {
+      "showId": "matilda-the-musical-west-end-2021",
+      "title": "Matilda The Musical",
+      "openingDate": "2011-11-24",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: sarasota-herald-tribune"
+        }
+      ],
+      "missingFromProd": [
+        "sarasota-herald-tribune"
+      ],
+      "localCount": 18,
+      "deployedCount": 17,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
+    },
+    {
+      "showId": "mamma-mia-the-party-off-west-end-2019",
+      "title": "Mamma Mia! The Party",
+      "openingDate": null,
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: guardian"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 71.24 vs local 72.46 (Δ1.22)"
+        }
+      ],
+      "missingFromProd": [
+        "guardian"
+      ],
+      "localCount": 11,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
+    },
+    {
+      "showId": "inter-alia-2026",
+      "title": "Inter Alia",
+      "openingDate": "2026-12-01",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 74.56 vs local 74.73 (Δ0.17)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 34,
+      "deployedCount": 34,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
+    },
+    {
+      "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
+      "title": "Robin Hood and the Merry Mandem",
+      "openingDate": "2026-11-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 80.88 vs local 82.15 (Δ1.27)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 10,
+      "deployedCount": 10,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
+    },
+    {
+      "showId": "the-lion-king-west-end-2021",
+      "title": "The Lion King",
+      "openingDate": "1999-10-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 82.84 vs local 83.58 (Δ0.74)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 16,
+      "deployedCount": 16,
+      "firstDefectAt": "2026-12-27T22:09:51.289Z"
     }
   ],
   "persistentDefective": 0,
