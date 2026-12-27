@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { fileWeeklyCard, fileListCard } = require('../../scripts/lib/catalog-gap-weekly-card');
 const { proposeCatalogGapShows, findDisposition } = require('../../scripts/lib/catalog-gap-promote');
+const { evaluateVerifiability, isSafeCheckCommand } = require('../../scripts/lib/verify-gate');
 
 test('weekly catalogue card files a real verify command', () => {
   const calls = [];
@@ -12,10 +13,22 @@ test('weekly catalogue card files a real verify command', () => {
   assert.equal(fileWeeklyCard(plan, exec).action, 'created');
   const args = calls[1];
   assert.ok(!args.includes('--no-verify'));
-  assert.match(args[args.indexOf('--notes') + 1], /^VERIFY: node scripts\/catalog-gap-weekly\.js --verify$/m);
+  const notes = args[args.indexOf('--notes') + 1];
+  assert.match(notes, /^VERIFY: node scripts\/catalog-gap-weekly\.js --verify$/m);
+  const gate = evaluateVerifiability(notes);
+  assert.equal(gate.armed, true);
+  assert.equal(gate.cmd, 'node scripts/catalog-gap-weekly.js --verify');
   calls.length = 0;
   fileListCard({ title: 'Other', notes: 'other', week: plan.week }, exec);
   assert.ok(calls[1].includes('--no-verify'));
+});
+
+test('weekly catalogue safe form allows only the read-only verify command', () => {
+  const command = 'node scripts/catalog-gap-weekly.js';
+  assert.equal(isSafeCheckCommand(`${command} --verify`), true);
+  for (const suffix of ['', ' --card', ' --verify --out=x', ' --verify --card', ' --card --verify', ' --verify --dry-run']) {
+    assert.equal(isSafeCheckCommand(command + suffix), false, command + suffix);
+  }
 });
 
 test('trailing headline article finds a disposition while exact decisions win', () => {
