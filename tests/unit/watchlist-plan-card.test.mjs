@@ -102,6 +102,7 @@ test('diary-only show page can delete a rating', () => {
 test('no Matinee / Evening tap before the real schedule has loaded (BRO-9241)', () => {
   assert.match(CARD, /disabled=\{!date \|\| dark \|\| saving \|\| !scheduleReady\}/, 'a loading or failed schedule must keep the slots locked');
   assert.match(CARD, /const scheduleTime = date && scheduleReady && !dark \?/, 'no generic time is shown or saved without a schedule');
+  assert.match(CARD, /useShowSchedule\(showId, isOpen\)/, 'the sheet stays mounted, so reopening must retry a failed load');
   const seg = read('src/components/user/ShowtimeSegmented.tsx');
   assert.match(seg, /disabled=\{disabled \|\| dark \|\| !scheduleData\}/, 'same rule in the log/plan form');
 });

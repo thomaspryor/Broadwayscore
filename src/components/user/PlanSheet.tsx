@@ -18,7 +18,7 @@ export default function PlanSheet({ showId, showTitle, entry, event, onDateChang
   // One write at a time: rapid Matinee→Evening taps would otherwise race
   // (ship-check 2026-08-17). Every control in the sheet honours it.
   const [saving, setSaving] = useState(false);
-  const { data: scheduleData, failed: scheduleFailed } = useShowSchedule(showId);
+  const { data: scheduleData, failed: scheduleFailed } = useShowSchedule(showId, isOpen);
   // Until the real schedule is here, no slot is offered: a generic 2:00 / 7:00
   // PM could be saved for a day the show is dark (BRO-9241). "Other" still works.
   const scheduleReady = !!scheduleData;
