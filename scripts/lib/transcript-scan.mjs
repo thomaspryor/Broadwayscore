@@ -223,6 +223,48 @@ const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|s
 // A card about something other than how a change looks keeps its question even if it says "put ... live".
 const NON_VISUAL_CARD_RE = /\b(?:migrations?|backfill|scripts?|cron|workflows?|broadcasts?|secrets?|database|spend|budget|pric(?:e|es|ing)|payments?|stripe|delete|data fix)\b|\$\d/i;
 const CARD_PICK_RE = /^Chose "([^"]+)" on the decision card asking "([\s\S]*)"\s*$/;
+
+// BRO-10096: a visual topic alone says nothing about which action a yes would authorize.
+// These are complete, affirmative card forms, not keywords to look for in a longer question.
+// Detect the envelope even inside a batch. Only an entire single card can shed it.
+const CARD_CONTEXT_RE = /" on the decision card asking "/i;
+const SHIP_LABEL = /^(?:yes,? )?(?:ship (?:it|this|them|these|both)|(?:make|put) (?:it|this|them|these|both) live|go live)[.!]?$/i;
+const UI_TERM = /^(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?(?:hots?)?|footers?|headers?|banners?|buttons?|badges?|tweaks?|fix(?:es)?|mobile|redesign|styles?|colou?rs?|fonts?|icons?|posters?|hero|pop-ups?|menus?|tabs?|moves?|wording|text|answers?|copy)$/i;
+const UI_MODIFIER = /^(?:the|this|these|both|two|new|updated|revised|moved|built|real|settings|home|landing|login|(?:dark|light)-mode|show|tour|UK|tile|critics?|loved\/gripes|audience)$/i;
+const PRONOUN = /^(?:it|this|these|them)$/i;
+function displaySubject(name) {
+  if (PRONOUN.test(name)) return true;
+  // An email settings page is on screen. Sending a list or an email is a separate decision.
+  const words = name.replace(/\bemail (?=settings pages?$)/i, '').split(' ');
+  return words.length <= 10 && UI_TERM.test(words.pop()) && words.every(w => UI_MODIFIER.test(w) || UI_TERM.test(w));
+}
+
+function visualCardAnswer(q, label) {
+  if (!q || q.length > 320 || NON_VISUAL_CARD_RE.test(q)) return false;
+  // Keep the existing scope as an upper bound. Nothing below can admit a previously excluded topic.
+  const request = q.replace(/"[^"]*"|“[^”]*”/g, ' ');
+  if (!VISUAL_CARD_QUESTION_RE.test(q) && !(GO_LIVE_RE.test(request) && VISUAL_NOUN_RE.test(q))) return false;
+  // Quoted titles are display copy, never a source of verbs. A quoted UI name can still be the object.
+  const question = q.replace(/"([^"“”\n]+)"|“([^"“”\n]+)”/g, (_, a, b) => {
+    const title = a || b;
+    return !PRONOUN.test(title) && displaySubject(title) ? title : '«title»';
+  })
+    .replace(/«title» (?=wording\b|text\b|copy\b)/gi, '')
+    .replace(/^confirm once more: /i, '');
+  const publish = /^(?:should (?:we|I) )?(?:(?:ship|publish) (.+?)(?: live(?: now)?)?|(?:put|make) (.+?) live(?: now| on closed shows)?)\?$/i.exec(question);
+  if (publish) {
+    const subject = (publish[1] || publish[2]).replace(/^it: /i, '').replace(/ \(critic and audience lists\)$/i, '');
+    const namedYes = !PRONOUN.test(subject) && /^yes[.!]?$/i.test(label);
+    return displaySubject(subject) && (SHIP_LABEL.test(label) || namedYes);
+  }
+  // A positive opinion or design preference is not a release. Require an explicit ship button.
+  if (!SHIP_LABEL.test(label) || /^go live[.!]?$/i.test(label)) return false;
+  if (/^use (?:this|these) (?:(?:new|updated|revised) )?(?:pages?|designs?|layouts?|(?:wording|text|copy) on (?:(?:the|UK tour|the tour|show) )?pages?)\?$/i.test(question)) return true;
+  const assess = /^do(?:es)? (.+?) (?:look (?:right|good|ok(?:ay)?|ready)(?: on your phone| to put live)?|work well on mobile|match what you approved, ready to go live)\?$/i.exec(question);
+  return !!assess && displaySubject(assess[1]);
+}
+
+
 function unescapeXml(s) {
   return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&#(\d{1,7});/g, (m, n) => { const c = Number(n); return c <= 0x10ffff ? String.fromCodePoint(c) : m; }).replace(/&amp;/g, '&');
@@ -239,17 +281,12 @@ export function ownerWakeText(r, text) {
     const attrs = m[1];
     if (attrOf(attrs, 'trigger') !== 'true' || attrOf(attrs, 'from') !== 'human' || attrOf(attrs, 'trust') !== 'principal') continue;
     const body = unescapeXml(m[2]).trim();
-    // A tapped decision-card option arrives as: Chose "<label>" on the decision card asking "<question>". The label is
-    // the owner's answer (the platform verifies the tap came from the owner's own client), so it is what gets judged.
-    const pick = CARD_PICK_RE.exec(body);
-    const q = pick && pick[2];
-    // BRO-9818: punctuation inside quoted copy ("Was it worth seeing?") must not end the shipping request.
-    // Keep topic and exclusion checks on the whole question, including quoted UI names.
-    const request = q && q.replace(/"[^"]*"|“[^”]*”/g, ' ');
-    const visual = q && !NON_VISUAL_CARD_RE.test(q) && (VISUAL_CARD_QUESTION_RE.test(q) || (GO_LIVE_RE.test(request) && VISUAL_NOUN_RE.test(q)));
-    parts.push(visual ? pick[1] : body);
+    if (body) parts.push(body);
   }
-  const out = parts.filter(Boolean).join('\n');
+  // Preserve a batch intact: combining a release tap with any other answer loses scope.
+  const out = parts.join('\n');
+  const pick = parts.length === 1 && CARD_PICK_RE.exec(out);
+  if (pick && !CARD_CONTEXT_RE.test(pick[2]) && visualCardAnswer(pick[2], pick[1])) return pick[1];
   return out || null;
 }
 
@@ -527,7 +564,7 @@ export function queryApprovalOf(events, hash, { after = null, shot = null } = {}
     if (skips > 0 && e.kind === 'assistant_tool_use' && /request_decision|AskUserQuestion|post_widget/.test(String(e.name || ''))) newQuestionAfterYes = true;
     if (e.kind === 'user_text' && !e.synthetic) {
       // An unrecognized card question cannot approve through rules or the judge.
-      if (e.threadOwner && CARD_PICK_RE.test(e.text)) return { approved: false, via: null, lastUserText: e.text.slice(0, 200), matchedHash: hash, tier: 'hard-stop', reason: 'decision card is not a visual approval' };
+      if (e.threadOwner && CARD_CONTEXT_RE.test(e.text)) return { approved: false, via: null, lastUserText: e.text.slice(0, 200), matchedHash: hash, tier: 'hard-stop', reason: 'decision card is not a visual approval' };
       if (newQuestionAfterYes) return { approved: false, via: null, lastUserText: String(e.text).slice(0, 200), matchedHash: hash, tier: 'hard-stop', reason: 'a new question was asked after this reply' };
       const skip = skips < 3 && process.env.ASK_COMPLAINT_SKIP_DISABLED !== '1' && !re.test(e.text) && !isPlainApproval(e.text) && skippableReply(e.text);
       if (skip) { skips++; if (skip === 'question') skippedQuestion = true; continue; }
