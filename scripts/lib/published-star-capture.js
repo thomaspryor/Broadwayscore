@@ -134,7 +134,7 @@ function findPublishedStarInPage(data, html, ctx = {}) {
   const target = starCaptureTarget(data, ctx);
   if (!target) return null;
   // One section of a multi-show page: the page's star may be another show's.
-  if (ctx.sectionOfPage || require('./gap-acceptance').sectionRecordKind(data)) return null;
+  if (ctx.sectionOfPage || require('./section-record-kind').sectionRecordKind(data)) return null;
   // The extractors read the whole page, so its headline or article must name this show, not just a sidebar.
   const title = target.show && target.show.title;
   const { pageMentionsShowTitle, pageIsAboutShow } = require('./submission-show-match');
