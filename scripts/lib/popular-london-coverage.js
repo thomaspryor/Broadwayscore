@@ -47,7 +47,8 @@ function runCovers(show, openedAt) {
 function covers(show, run) {
   const exact = sameTitle(show.title, run.title);
   if (!exact && !similarTitle(show.title, run.title)) return false;
-  const undated = Number.isNaN(firstTime(show.previewsStartDate, show.openingDate, show.closingDate));
+  const undated = Number.isNaN(time(run.openingDate))
+    || Number.isNaN(firstTime(show.previewsStartDate, show.openingDate, show.closingDate));
   if (exact && !undated) return runCovers(show, run.openingDate);
   return sameVenue(show.venue, run.venue) && (undated || runCovers(show, run.openingDate));
 }

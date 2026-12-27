@@ -25,6 +25,7 @@ test('runs outside London, little-logged, or before 2017 are ignored; a missing 
   assert.ok(!missing({ ...gd, audienceRatingsCount: 3 }, []));
   assert.ok(!missing({ ...gd, openingDate: '2015-01-01' }, []));
   assert.ok(missing({ ...gd, openingDate: undefined }, []));
+  assert.ok(!missing({ ...gd, openingDate: undefined }, [bridge]));
 });
 test('a partly matching title counts only at the same venue', () => {
   const story = run('The Story', 'National Theatre Olivier', '2026-08-27');
