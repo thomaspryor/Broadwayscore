@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10023-uk",
   "planId": "af5152dd-8637-43a9-8db9-e5a2689457d5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T00:27:37.271Z",
   "submitter": {
     "name": null,
@@ -220,5 +220,34 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T02:50:20.002Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mean-girls-uk-tour-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added only-fools-and-horses-uk-tour-regional-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dear-evan-hansen-uk-tour-regional-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added birdsong-uk-tour-regional-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added girl-from-the-north-country-uk-tour-regional-2022"
+    }
+  ],
+  "executedIn": "ci"
 }
