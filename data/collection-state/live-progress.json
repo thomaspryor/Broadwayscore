@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-27T07:12:33.930Z",
-  "processed": 113,
-  "failed": 139,
-  "successRate": "44.8%",
+  "updatedAt": "2026-12-27T07:47:40.079Z",
+  "processed": 118,
+  "failed": 194,
+  "successRate": "37.8%",
   "tierBreakdown": {
-    "playwright": 63,
-    "amp": 7,
+    "playwright": 65,
+    "amp": 12,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 4,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 85,
-    "archive": 34
+    "brightdata": 6,
+    "archiveToday": 120,
+    "archive": 36
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 5,
   "recentActivity": [
     {
       "t": "2026-12-27T05:40:59.962Z",
@@ -37,6 +37,29 @@
       "t": "2026-12-27T06:16:13.450Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T07:39:04.861Z",
+      "event": "bb-session",
+      "session": "31c82829",
+      "url": "http://www.hollywoodreporter.com/hr/film-reviews/race-theater-review-1004051274."
+    },
+    {
+      "t": "2026-12-27T07:43:11.288Z",
+      "event": "bb-session",
+      "session": "3f0ad5fb",
+      "url": "http://www.usatoday.com/life/theater/reviews/2009-10-08-royal-family_N.htm"
+    },
+    {
+      "t": "2026-12-27T07:43:11.849Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
+    },
+    {
+      "t": "2026-12-27T07:44:33.454Z",
+      "event": "bb-session",
+      "session": "250b6abd",
+      "url": "http://www.hollywoodreporter.com/hr/film-reviews/theater-review-accent-on-youth-"
     }
   ]
 }
