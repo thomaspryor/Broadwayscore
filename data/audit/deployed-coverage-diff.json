@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-27T15:21:42.392Z",
+  "generatedAt": "2026-12-27T16:33:45.099Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 360,
-  "clean": 359,
+  "checked": 358,
+  "clean": 357,
   "defective": 1,
   "byType": {
     "score-drift": 1
   },
   "shows": [
     {
-      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
-      "title": "Cinderella",
-      "openingDate": "2026-11-21",
+      "showId": "mamma-mia-the-party-off-west-end-2019",
+      "title": "Mamma Mia! The Party",
+      "openingDate": null,
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 70.27 vs local 72.74 (Δ2.47)"
+          "detail": "deployed payload has no numeric cs (local 68.33)"
         }
       ],
       "missingFromProd": [],
-      "localCount": 19,
-      "deployedCount": 20,
-      "firstDefectAt": "2026-12-27T15:21:33.969Z"
+      "localCount": 2,
+      "deployedCount": 2,
+      "firstDefectAt": "2026-12-27T16:33:41.393Z"
     }
   ],
   "persistentDefective": 0,
