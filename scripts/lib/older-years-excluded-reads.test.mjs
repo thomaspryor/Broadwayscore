@@ -1,3 +1,4 @@
+// LIVE-DATA-LANE: asserts on committed data/pending-fixes/bro-7660*.json plans
 /**
  * BRO-7660: every older-years review the gap audit listed as an automated exclusion has
  * been read and is cleared or confirmed with a reason in a landed plan (or needed no edit,
