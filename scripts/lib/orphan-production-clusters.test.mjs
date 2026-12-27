@@ -172,14 +172,11 @@ test('BRO-10035: "2:22 - A Ghost Story" keeps its whole title as the key', () =>
   assert.equal(L.normTitle('Oliver! - The Musical'), 'oliver');
 });
 
-test('BRO-10035: every recorded verdict is well formed', () => {
-  const { verdicts } = createRequire(import.meta.url)('../../data/audit/earlier-run-verdicts.json');
-  assert.ok(verdicts.length > 50);
-  for (const v of verdicts) {
-    assert.match(v.key, /^[a-z0-9]+\|(broadway|west-end)$/);
-    assert.ok(Date.parse(v.from) <= Date.parse(v.to), v.key);
-    assert.ok(v.verdict && v.reason, v.key);
-  }
+test('BRO-10035: a malformed verdict row is reported, a good one is not', () => {
+  const good = { key: 'act|west-end', from: '2013-10-01', to: '2013-10-20', verdict: 'covered', reason: 'x' };
+  assert.deepEqual(L.verdictProblems([good]), []);
+  for (const bad of [{ ...good, key: 'Act|west-end' }, { ...good, from: '2014-01-01' }, { ...good, to: 'soon' }, { ...good, reason: '' }]) assert.equal(L.verdictProblems([good, bad]).length, 1);
+  assert.equal(L.verdictProblems(undefined).length, 1);
 });
 
 test('BRO-10035: a Broadway run on at the same time does not hide a London one', () => {

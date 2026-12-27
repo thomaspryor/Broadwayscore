@@ -267,6 +267,13 @@ function verdictFor(c, verdicts) {
   return (verdicts || []).find((v) => v.key === c.key && c.firstMs >= parseDate(v.from) - slack && c.lastMs <= parseDate(v.to) + slack) || null;
 }
 
+/** Rows of data/audit/earlier-run-verdicts.json that could not settle anything (typo in the key, date or fields). */
+function verdictProblems(verdicts) {
+  if (!Array.isArray(verdicts)) return ['no verdicts list'];
+  return verdicts.filter((v) => !(/^[a-z0-9]+\|(broadway|west-end)$/.test(v.key || '') && Date.parse(v.from) <= Date.parse(v.to) && v.verdict && v.reason))
+    .map((v) => `bad verdict row: ${JSON.stringify(v).slice(0, 160)}`);
+}
+
 /** Clusters of 4+ outlets with no page and no recorded verdict: each is an earlier run someone has to settle. */
 function unsettledEarlierRuns(orphans, verdicts) {
   return clusterOrphans(orphans).filter((c) => c.outlets.size >= EARLIER_RUN_MIN_OUTLETS && !verdictFor(c, verdicts));
@@ -308,7 +315,7 @@ function revertRehome(records, shows, addedIds, rehomeTargets) {
 }
 
 module.exports = {
-  findEarlierRunOrphans, unsettledEarlierRuns, verdictFor, isTourOrFringeNote, EARLIER_RUN_MIN_OUTLETS,
+  findEarlierRunOrphans, unsettledEarlierRuns, verdictFor, verdictProblems, isTourOrFringeNote, EARLIER_RUN_MIN_OUTLETS,
   findOrphans, gateKeyTotals, gateFailures, revertRehome,
   urlKey, titlesCompatible,
   DAY, COVER_SLACK_DAYS, CLUSTER_GAP_DAYS,

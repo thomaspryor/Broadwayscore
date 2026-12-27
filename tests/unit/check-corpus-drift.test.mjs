@@ -99,6 +99,8 @@ describe('BRO-3535: gates moved from test.yml', () => {
     'orphan-review-folders',
     // BRO-7929: digest-routed baseline-diff audit (wrongProduction reviews of a production missing from shows.json).
     'orphan-production-clusters',
+    // BRO-10035: digest-routed audit (held reviews of an earlier or London run with no page, any year).
+    'missing-earlier-runs',
   ];
 
   test('every moved audit is present, marked healPathRequired, and either has healExempt or is baseline-diff/scheduled-fix', () => {

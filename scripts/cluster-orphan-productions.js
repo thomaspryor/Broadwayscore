@@ -90,6 +90,8 @@ function collect(find = L.findOrphans) {
 /** BRO-10035: the all-years pass (see the lib). Exit 1 under --gate when a run has neither a page nor a verdict. */
 function earlierRuns() {
   const verdicts = JSON.parse(fs.readFileSync(VERDICTS_PATH, 'utf8')).verdicts;
+  const bad = L.verdictProblems(verdicts);
+  if (bad.length) throw new Error(bad.join('; '));
   const open = L.unsettledEarlierRuns(collect(L.findEarlierRunOrphans), verdicts);
   const line = (c) => `  ${c.id} reviews=${c.count} outlets=${c.outlets.size} "${c.title}" ${new Date(c.firstMs).toISOString().slice(0, 10)}..${new Date(c.lastMs).toISOString().slice(0, 10)} on ${Object.keys(c.hosts).join(',')}`;
   if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(open.map((c) => ({ ...c, outlets: [...c.outlets] })), null, 2));
