@@ -350,3 +350,33 @@ test('end to end: a page hidden on both shows comes back on one, never while ano
   assert.equal(isHidden('alpha-2001', 'shown'), true);
   assert.equal(isHidden('pal-joey-2008', 'dated'), false);
 });
+
+test('an import date inside a run does not shelter a review whose address ends in an older year', (t) => {
+  const { evaluateAddressYearGuard: G } = L;
+  const now = show('aladdin-2014x', 'Aladdin', '2014-04-01', '2014-12-01');
+  const old = (over) => ({ review: review({ url: 'https://variety.com/reviews/aladdin-the-old-vic-2004', ...over }), show: now, piles });
+  assert.equal(G(old()).flag, true, 'import date');
+  assert.equal(G(old({ publishDate: null })).flag, true, 'no date');
+  assert.equal(G(old({ publishDate: '2014-04-03' })).flag, false, 'a real date wins');
+  assert.equal(G(old({ url: 'https://variety.com/reviews/aladdin-2012' })).flag, false, 'tryout two years earlier');
+  assert.equal(G(old({ url: 'https://variety.com/2004/reviews/aladdin' })).flag, false, 'only a closing year');
+  assert.equal(G({ ...old(), show: { ...now, priorRuns: [{ openingDate: '2004-12-01' }] } }).flag, false, 'declared earlier run');
+  assert.equal(G({ ...old(), show: { ...now, title: 'Summer, 2004' } }).flag, false, 'year in the title');
+
+  const dir = require('../../scripts/lib/tmpdir-for-tests.js').makeTmpDir(t, 'address-year-');
+  const at = (id) => join(dir, 'review-texts', id, 'variety--unknown.json');
+  for (const [id, r] of [['aladdin-2014x', old({ publishDate: null, outlet: 'Variety', assignedScore: 58 }).review], ['thurgood-2008', review({ publishDate: '2008-05-01', outlet: 'Variety' })]]) {
+    mkdirSync(dirname(at(id)), { recursive: true });
+    writeFileSync(at(id), JSON.stringify({ showId: id, ...r }));
+  }
+  writeFileSync(join(dir, 'shows.json'), JSON.stringify({ shows: [...SHOWS, now] }));
+  const run = () => {
+    const r = spawnSync('node', [join(ROOT, 'scripts/flag-wrong-production-by-date.js'), '--apply'], { env: { ...process.env, REVIEW_TEXTS_DIR: join(dir, 'review-texts'), SHOWS_PATH: join(dir, 'shows.json') }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return readFileSync(at('aladdin-2014x'), 'utf8');
+  };
+  const first = run();
+  assert.equal(JSON.parse(first).wrongProductionReason, 'address-year-before-run');
+  assert.equal(run(), first, 'stays hidden on the next run');
+  assert.ok(!JSON.parse(readFileSync(at('thurgood-2008'), 'utf8')).wrongProduction);
+});

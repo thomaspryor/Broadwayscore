@@ -426,4 +426,21 @@ function sameTitleIndex(shows) {
   return (show) => (by.get(baseTitle(show.title)) || []).filter((s) => s.id !== show.id);
 }
 
-module.exports = { findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };
+/**
+ * The other direction: an import date that happens to land inside a run makes an old review look current. Some sites
+ * end the address with the production's year (/reviews/aladdin-the-old-vic-2004). When nothing trustworthy dates the
+ * review and that year is 3+ years before this production began, it is an earlier production's review.
+ */
+function evaluateAddressYearGuard({ review, show, piles }) {
+  const none = { flag: false };
+  const start = show && showStart(show);
+  if (!start || !review.url || (show.priorRuns || []).length || (show.tourLegs || []).length) return none;
+  if (dayOf(review.publishDate) && !isImportDated(review, piles)) return none;
+  let m;
+  try { m = /-((?:19|20)\d\d)(?:\.html?)?\/?$/.exec(new URL(review.url).pathname); } catch { return none; }
+  const year = m && +m[1], began = +start.slice(0, 4);
+  if (!year || showTitleYears(show).has(year) || began - year < 3) return none;
+  return { flag: true, year, began };
+}
+
+module.exports = { evaluateAddressYearGuard, findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };

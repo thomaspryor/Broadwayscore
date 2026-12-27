@@ -28,7 +28,7 @@ const { isAwaitingUrlCorrectionRefetch } = require('./lib/stale-flag-after-url-c
 const { evaluateDatePlausibility } = require('./lib/date-plausibility');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { isLondonMarket } = require('./lib/venue-classification');
-const { findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
+const { evaluateAddressYearGuard, findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
 
 /** Every review with its show, for the site import dates and the byline counts (BRO-10036). Keeps only the fields they read. */
 function corpusRows(showDirs, showMap) {
@@ -130,7 +130,7 @@ function run() {
   const importDateKept = {};
 
   let flaggedEarly = 0, flaggedLate = 0, skipped = 0, noDate = 0, noWindow = 0, ok = 0;
-  let priorRunSkipped = 0, datelessRevivalFlagged = 0, priorRunRepublishFlagged = 0, showScorePrevFlagged = 0, siteLaunchFlagged = 0;
+  let priorRunSkipped = 0, datelessRevivalFlagged = 0, priorRunRepublishFlagged = 0, showScorePrevFlagged = 0, siteLaunchFlagged = 0, addressYearFlagged = 0;
   let lockedSkipCount = 0, corroborationHeld = 0, corroborationWarned = 0;
   let awaitingRefetchSkipped = 0, overrideClearSkipped = 0, yearCorrected = 0;
   const yearCorrectedDetails = [];
@@ -273,6 +273,25 @@ function run() {
             invalidateWrongProductionAutoClear(data);
             data.wrongProductionReason = 'prior-run-republish';
             data.wrongProductionNote = `Prior-run republish guard: ${republish.reason} — "${republish.evidence}"`;
+            const r = safeWriteReview(filePath, data);
+            if (r.lockedSkipped) lockedSkipCount++;
+          }
+          continue;
+        }
+      }
+
+      // Address ends in an older production's year and the stored date is missing or a site import (BRO-10036)
+      if (data.humanReviewedWrongProduction !== false && !shouldSkipWrongProductionAudit(data)) {
+        const old = evaluateAddressYearGuard({ review: data, show, piles: importDatePiles });
+        if (old.flag) {
+          addressYearFlagged++;
+          flaggedDetails.push({ showId: showDir, title: show.title, file, date: data.publishDate || '(none)', issue: 'address_year_before_run', diffDays: 0, outlet: data.outlet || '?' });
+          if (!DRY_RUN) {
+            // lane-guarded: the per-file loop skips lane reviews via laneBypasses before any guard runs
+            data.wrongProduction = true;
+            invalidateWrongProductionAutoClear(data);
+            data.wrongProductionReason = 'address-year-before-run';
+            data.wrongProductionNote = `Address year guard: the address ends in ${old.year}, this production began in ${old.began}, and no real date says otherwise`;
             const r = safeWriteReview(filePath, data);
             if (r.lockedSkipped) lockedSkipCount++;
           }
@@ -544,9 +563,10 @@ function run() {
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (prior-run republish): ${priorRunRepublishFlagged}`);
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (Show Score previous production): ${showScorePrevFlagged}`);
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (site launched after closing): ${siteLaunchFlagged}`);
-  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} total:   ${flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged}`);
+  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (address names an older year): ${addressYearFlagged}`);
+  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} total:   ${flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged + addressYearFlagged}`);
   console.log(`[LOCKED-SKIP-COUNT] flag-wrong-production-by-date: ${lockedSkipCount}`);
-  if (DRY_RUN && (flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged) > 0) {
+  if (DRY_RUN && (flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged + addressYearFlagged) > 0) {
     console.log(`\nRun with --apply to write flags.`);
   }
 }
