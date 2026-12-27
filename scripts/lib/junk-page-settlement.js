@@ -23,7 +23,7 @@
  */
 const crypto = require('crypto');
 const { quarantineBody } = require('./quarantine-body');
-const { markRescoreFlagged } = require('./rescore-lifecycle');
+const { markRescoreNeeded } = require('./rescore-flagging');
 const { tallyVotes, parseVerdict } = require('./coverage-hole-settlement');
 
 const STAMP = 'junkPageSettlement';
@@ -211,9 +211,7 @@ function setJunkPageAside(input, { rule = null, votes = null, now = Date.now(), 
   d.wordCount = 0;
   d.isFullReview = false;
   d.needsRefetch = !again; // a second set-aside means the link itself brings the junk page
-  d.needsRescore = true;
-  markRescoreFlagged(d, at);
-  d.rescoreReason = 'junk page set aside; score from the listed quote (BRO-10085)';
+  markRescoreNeeded(d, 'junk page set aside; score from the listed quote (BRO-10085)', at, { requeue: true });
   d[ASIDE] = { at, by: SETTLER, rule, textHash: body.trim() ? textHash(body) : null, cleared, flags };
   d[STAMP] = { verdict: 'review', votes, by: SETTLER, boundTo: quoteBinding(d), at };
   return d;
