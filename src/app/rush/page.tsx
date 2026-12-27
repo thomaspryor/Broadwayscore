@@ -155,13 +155,12 @@ function RushShowCard({ show, rushData, index }: RushShowCardProps) {
           {rush && (
             <p className="flex items-start gap-1.5">
               <LocationIcon />
-              <span className="truncate">{rush.location || 'Box office'} · {rush.time?.split(',')[0]}</span>
+              <span className="truncate">{[rush.location || 'Box office', rush.time?.split(',')[0]].filter(part => part?.trim()).join(' · ')}</span>
             </p>
           )}
           {digitalRush && !rush && (
             <p className="truncate">
-              <span className="text-gray-300">{digitalRush.platform}</span>
-              <span className="text-fg-muted"> · {digitalRush.time}</span>
+              {[digitalRush.platform, digitalRush.time].filter(part => part?.trim()).join(' · ')}
             </p>
           )}
         </div>
