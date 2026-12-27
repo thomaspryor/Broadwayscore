@@ -106,7 +106,9 @@ test('offer: started, nothing to start, and a failing lane', async () => {
 test('offer: the slot was filled while the board was read, or the lane hangs: start nothing', async () => {
   let slots = 1;
   assert.equal((await offer(async () => { slots = 0; return { dispatched: [] }; }, { freeSlots: () => slots })).took, true);
-  assert.equal((await offer(() => new Promise(() => {}), { timeoutMs: 20 })).took, true);
+  let isCancelled;
+  assert.equal((await offer((c) => { isCancelled = c; assert.equal(c(), false); return new Promise(() => {}); }, { timeoutMs: 20 })).took, true);
+  assert.equal(isCancelled(), true); // a late board read can no longer start a card
 });
 
 test('offer: a failed board read does not leave the sweep process with a failing exit code', async () => {

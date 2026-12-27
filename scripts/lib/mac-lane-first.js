@@ -84,6 +84,7 @@ function macLaneStep({ plan, limit, freeSlots, lastStartMs = null, lastClaimMs =
  */
 async function offerSlotToMacLane(plan, { state, runLane, readLaneLedger, readDispatchLedger, limit, freeSlots, now = Date.now, env = process.env, onTick, tickMs = 30 * 1000, timeoutMs = LANE_TIMEOUT_MS, log = console.error }) {
   let drip = null;
+  let cancelled = false; // the lane must start nothing once this sweep has moved on
   try {
     const nowMs = now();
     const step = macLaneStep({ plan, limit: limit(), freeSlots: freeSlots(), lastStartMs: lastLaneStartMs(readLaneLedger(), nowMs), lastClaimMs: lastSweepClaimMs(readDispatchLedger(), nowMs), lastEmptyMs: state.lastEmptyMs ?? null, nowMs, env });
@@ -93,9 +94,10 @@ async function offerSlotToMacLane(plan, { state, runLane, readLaneLedger, readDi
     // The drain reports a failed board read through process.exitCode; that is its CLI's status, not the sweep's.
     const savedExitCode = process.exitCode;
     let result;
-    try { result = await withTimeout(runLane, timeoutMs, { resolveWith: 'timeout' }); }
+    try { result = await withTimeout(() => runLane(() => cancelled), timeoutMs, { resolveWith: 'timeout' }); }
     finally { process.exitCode = savedExitCode; }
-    if (result === 'timeout') { // it may still start a card, so leave the slot alone this sweep
+    if (result === 'timeout') { // it may have started a card just now, so leave the slot alone this sweep
+      cancelled = true;
       state.lastEmptyMs = nowMs;
       log('[watchdog] Mac lane offer timed out');
       return true;
