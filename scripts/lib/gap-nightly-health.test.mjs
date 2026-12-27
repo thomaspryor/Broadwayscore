@@ -298,3 +298,11 @@ test('browser launch failure is not reported as a missing login', () => {
   assert.equal(H.browserLoginAlert([night(4, up), night(5, mixed)]).key, 'browser_login_needed', 'any login-type failure keeps the login alert');
   assert.equal(H.browserLoginAlert([night(4, up), night(5, { ...launch, browserGate: 'no_console_session' })]).key, 'browser_login_needed', 'a shut gate is a login problem');
 });
+
+test('BRO-10090: the published attempt ledger is being archived, no file near the 100 MiB push limit (real files)', () => {
+  const A = require('./gap-recovery-archive.js');
+  // 75 MB, not the 20 MB archive limit: an older checkout may put archived rows back until the next publish.
+  if (fs.existsSync(ATTEMPTS)) assert.ok(fs.statSync(ATTEMPTS).size < 75e6, 'the active ledger is not being archived');
+  const dir = A.archiveDirOf(ATTEMPTS);
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) assert.ok(fs.statSync(path.join(dir, f)).size <= A.SHARD_MAX_BYTES, `${f} is over the shard size`);
+});

@@ -230,12 +230,3 @@ test('no script parses the ledger file itself: every reader goes through readRow
   const bad = files.flatMap((f) => { const src = fs.readFileSync(path.join(ROOT, 'scripts', f), 'utf8'); return NAMES.test(src) ? rawReads(src).map((v) => `${f}: ${v}`) : []; });
   assert.deepEqual(bad, []);
 });
-
-test('the committed ledger files are each well under the push limit', () => {
-  const file = path.join(ROOT, REL);
-  const dir = A.archiveDirOf(file);
-  const shards = fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => path.join(dir, f)) : []; // absent in a slim worktree
-  // 75 MB, not the 20 MB archive limit: an older checkout may put archived rows back until the next publish.
-  if (fs.existsSync(file)) assert.ok(fs.statSync(file).size < 75e6, 'the active ledger is not being archived');
-  for (const f of shards) assert.ok(fs.statSync(f).size <= A.SHARD_MAX_BYTES, `${path.basename(f)} is over the shard size`);
-});
