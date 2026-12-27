@@ -216,7 +216,7 @@ function attrOf(attrs, name) {
 // else cannot clear the visual gate.
 // BRO-9402: "Put the moved critics loved/gripes block live?" missed the old "put (it )?live" wording, so the owner's tap
 // read as unclear and he was asked twice. Shipping a named visual item also counts; unrelated cards remain excluded.
-const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|design|layout|page|go live|ship (?:it|this)|put (?:it|this|them|these) live|work(?:s)? well on mobile)\b/i;
+const VISUAL_CARD_QUESTION_RE = /\b(?:look(?:s)? (?:right|good|ok(?:ay)?)|screenshots?|designs?|layouts?|pages?|go live|ship (?:it|this)|put (?:it|this|them|these) live|work(?:s)? well on mobile)\b/i;
 // "Put X live?" / "Ship X?" count only when X names something on screen.
 const GO_LIVE_RE = /\b(?:(?:put|ship|take|make)\b[^?.!]{0,60}?\blive|goes live|ship\b)/i;
 const VISUAL_NOUN_RE = /\b(?:blocks?|sections?|cards?|pages?|layouts?|designs?|screens?|footers?|headers?|banners?|buttons?|badges?|tweaks?|fix(?:es)?|mobile|redesign|look|styles?|colou?rs?|fonts?|icons?|posters?|hero|menus?|tabs?|lists?|moves?|moved|scorecard|wording|text|answers?|copy)\b/i;
