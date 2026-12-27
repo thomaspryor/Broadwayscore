@@ -26,6 +26,17 @@ test('refuses everything that must not move', () => {
   assert.equal(p(rv(), target, { liveUrlsOnTarget: new Set([require('./orphan-production-clusters.js').urlKey('https://a.co.uk/1')]) }), 'same-url-on-target');
 });
 
+test('an approved "wrong production" verdict on the old page does not hold the move or follow the review', () => {
+  const verdict = { fixId: 'a', field: 'wrongProduction', newValue: true, at: '2026-12-27T07:08:19.532Z', boundTo: { url: 'a.co.uk/1', contentHash: 'excerpt-only' } };
+  const j = rv({ approvedFixes: [verdict, { fixId: 'b', field: 'originalScore', newValue: null, at: '2026-12-27T01:10:43.998Z' }] });
+  assert.equal(listedRehomeProblem(j, target), null);
+  const d = rehomedReview(j, target, 'act-2016');
+  assert.ok(!d.wrongProduction);
+  assert.deepEqual(d.approvedFixes.map((a) => a.field), ['originalScore']);
+  assert.equal(j.approvedFixes.length, 2);
+  assert.equal(listedRehomeProblem(rv({ approvedFixes: [{ ...verdict, field: 'wrongShow' }] }), target), 'held-approved-fix');
+});
+
 test('the moved copy counts on its new page and leaves the input alone', () => {
   const j = rv();
   const d = rehomedReview(j, target, 'act-2016');

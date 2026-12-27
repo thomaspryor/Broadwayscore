@@ -18,13 +18,27 @@ function runWindow(target) {
   return from && to ? [from - BEFORE_DAYS * DAY, to + AFTER_DAYS * DAY] : null;
 }
 
+/**
+ * An approved fix that marks a review as a wrong production was decided about the page it sits on. Moving the review to
+ * the run it does belong to agrees with that decision, so it neither blocks the move nor follows the review to its new
+ * page. Every other approved fix still holds. (2026-12-27: BRO-7660 confirmed three such flags hours before their
+ * run's page was added, and the whole batch of 148 moves was refused.)
+ */
+function withoutHostVerdict(j) {
+  if (!Array.isArray(j.approvedFixes)) return j;
+  const kept = j.approvedFixes.filter((a) => !(a && a.field === 'wrongProduction' && a.newValue === true));
+  if (kept.length === j.approvedFixes.length) return j;
+  const { approvedFixes: _host, ...rest } = j;
+  return kept.length ? { ...rest, approvedFixes: kept } : rest;
+}
+
 /** Why this review must not move to `target`, or null. */
 function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget = new Set() } = {}) {
   if (!target) return 'target-show-missing';
   if (!j || typeof j !== 'object') return 'unreadable';
   if (j.wrongShow) return 'wrong-show';
   if (j.duplicateOf) return 'duplicate';
-  if (clearHeldReason(j, { noOverrideStamp: true })) return 'held-approved-fix';
+  if (clearHeldReason(withoutHostVerdict(j), { noOverrideStamp: true })) return 'held-approved-fix';
   const ms = reviewDateMs(j);
   const win = runWindow(target);
   if (!ms || !win) return 'no-date';
@@ -36,7 +50,7 @@ function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget =
 
 /** The review as it is stored on the new page. The input is not changed. */
 function rehomedReview(j, target, fromId, now = new Date()) {
-  const d = structuredClone(j);
+  const d = structuredClone(withoutHostVerdict(j));
   clearWrongProductionFlags(d, { source: 'rehome-listed-reviews.js', reason: `BRO-10035 rehomed to ${target.id}`, noOverrideStamp: true });
   d.reroutedFrom = fromId;
   d.reroutedAt = now.toISOString();

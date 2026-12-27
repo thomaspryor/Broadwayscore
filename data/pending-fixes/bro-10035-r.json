@@ -1,0 +1,25 @@
+{
+  "issueNumber": "bro-10035-r",
+  "planId": "a523e60d-bb12-4f58-8bf1-4c698c6502b9",
+  "status": "pending",
+  "createdAt": "2026-12-27T11:43:41.226Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: move batch j's held reviews onto their pages",
+    "steps": [
+      "BRO-10035: move 148 held reviews onto the runs they review (batch j's pages are already added)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "BRO-10035: move 148 held reviews onto the runs they review (batch j's pages are already added).",
+        "script": "rehome-listed-reviews.js",
+        "args": "data/orphan-production-specs/bro-10035-9.json --apply --expect=148"
+      }
+    ]
+  }
+}
