@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10041",
   "planId": "90d77bf4-f8bb-401d-b326-942abeb4cf31",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T04:36:09.858Z",
   "submitter": {
     "name": null,
@@ -565,5 +565,132 @@
         "description": "BRO-10041: May 2026 review of the return run"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T05:41:00.976Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for jajas-african-hair-braiding-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for jajas-african-hair-braiding-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jajas-african-hair-braiding-off-west-end-2027 (priorRuns -> jajas-african-hair-braiding-off-west-end-2026)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for messy-millie-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for messy-millie-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added messy-millie-off-broadway-2027 (priorRuns -> messy-millie-off-broadway-2026)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for that-math-show-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for that-math-show-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added that-math-show-return-off-broadway-2026 (priorRuns -> that-math-show-off-broadway-2026)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for black-is-the-color-of-my-voice-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for black-is-the-color-of-my-voice-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added black-is-the-color-of-my-voice-west-end-2027 (priorRuns -> black-is-the-color-of-my-voice-west-end-2026)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-very-hungry-caterpillar-interactive-show-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-very-hungry-caterpillar-show-off-broadway-2026 (priorRuns -> the-very-hungry-caterpillar-interactive-show-off-broadway-2026)"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for the-harder-they-come-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-harder-they-come-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for the-harder-they-come-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for the-harder-they-come-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for the-harder-they-come-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: type updated for the-harder-they-come-off-broadway-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-harder-they-come-return-off-west-end-2026 (priorRuns -> the-harder-they-come-off-west-end-2026)"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-harder-they-come-off-west-end-2026/everything-theatre--sheilina-somani.json → the-harder-they-come-return-off-west-end-2026/everything-theatre--sheilina-somani.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-harder-they-come-off-west-end-2026/london-box-office--stuart-king.json → the-harder-they-come-return-off-west-end-2026/london-box-office--stuart-king.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-harder-they-come-off-west-end-2026/loureviews--louise-penn.json → the-harder-they-come-return-off-west-end-2026/loureviews--louise-penn.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
