@@ -65690,13 +65690,12 @@
       "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
       "firstSeen": "2026-12-25T18:56:41.383Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
-      "lastSeen": "2026-12-26T12:52:33.027Z",
-      "lastNotifiedAt": "2026-12-25T18:56:41.383Z",
-      "lastSurfacedAt": "2026-12-25T18:56:41.383Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-27T04:11:55.282Z",
+      "lastNotifiedAt": "2026-12-27T04:11:55.282Z",
+      "lastSurfacedAt": "2026-12-27T04:11:55.282Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 51
+      "linearIdentifier": null
     },
     "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor": {
       "status": "open",
@@ -65704,13 +65703,12 @@
       "title": "Test red on main: Mezzanine override collision auditor",
       "firstSeen": "2026-12-25T18:56:41.411Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
-      "lastSeen": "2026-12-26T12:52:33.053Z",
-      "lastNotifiedAt": "2026-12-25T18:56:41.411Z",
-      "lastSurfacedAt": "2026-12-25T18:56:41.411Z",
-      "notifyCount": 1,
+      "lastSeen": "2026-12-27T04:11:55.310Z",
+      "lastNotifiedAt": "2026-12-27T04:11:55.310Z",
+      "lastSurfacedAt": "2026-12-27T04:11:55.310Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 51
+      "linearIdentifier": null
     },
     "live-data-test:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title": {
       "status": "resolved",
@@ -66203,13 +66201,13 @@
       "title": "Test red on main: at least 300 UK regional productions with a city, each scoreable or listed below-bar [testCodeFailure]",
       "firstSeen": "2026-12-27T03:19:58.409Z",
       "incidentOpenedAt": "2026-12-27T03:19:58.409Z",
-      "lastSeen": "2026-12-27T03:45:10.568Z",
+      "lastSeen": "2026-12-27T04:11:55.336Z",
       "lastNotifiedAt": "2026-12-27T03:19:58.409Z",
       "lastSurfacedAt": "2026-12-27T03:19:58.409Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scoreable or listed below-bar": {
       "status": "open",
@@ -66234,6 +66232,19 @@
       "lastSeen": "2026-12-27T03:40:20.894Z",
       "lastNotifiedAt": "2026-12-27T03:40:20.894Z",
       "lastSurfacedAt": "2026-12-27T03:40:20.894Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed base#8b2f43c802": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
+      "firstSeen": "2026-12-27T04:11:55.252Z",
+      "incidentOpenedAt": "2026-12-27T04:11:55.252Z",
+      "lastSeen": "2026-12-27T04:11:55.252Z",
+      "lastNotifiedAt": "2026-12-27T04:11:55.252Z",
+      "lastSurfacedAt": "2026-12-27T04:11:55.252Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

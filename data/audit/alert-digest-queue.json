@@ -904,5 +904,86 @@
       }
     ],
     "queuedAt": "2026-12-27T03:40:20.895Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed base#8b2f43c802",
+    "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
+    "description": "tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9889. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52051941878",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52051941878"
+      }
+    ],
+    "queuedAt": "2026-12-27T04:11:55.252Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with anot#3471ab203b",
+    "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
+    "description": "tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9889. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52051941878",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52051941878"
+      }
+    ],
+    "queuedAt": "2026-12-27T04:11:55.282Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor",
+    "title": "Test red on main: Mezzanine override collision auditor",
+    "description": "tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9889. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52051941878",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52051941878"
+      }
+    ],
+    "queuedAt": "2026-12-27T04:11:55.310Z"
   }
 ]
