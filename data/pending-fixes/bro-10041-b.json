@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10041-b",
   "planId": "b090c724-f0a0-4021-9599-72f51b9711b3",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T04:36:09.858Z",
   "submitter": {
     "name": null,
@@ -269,5 +269,99 @@
         "description": "BRO-10041: reviews this run at The Vaults; flagged only because our page named the old venue"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T05:50:46.615Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for sacrilegious-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for sacrilegious-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for sacrilegious-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for sacrilegious-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: venue updated for the-magicians-table-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: previewsStartDate updated for the-magicians-table-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-magicians-table-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: akaTitles updated for the-magicians-table-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for the-magicians-table-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-magicians-table-off-west-end-2024 (priorRuns link on the-magicians-table-off-west-end-2026)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-magicians-table-off-west-end-2026/all-that-dazzles-uk--unknown.json rejectedAt: \"2026-10-07T15:20:54.168Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-magicians-table-off-west-end-2026/all-that-dazzles-uk--unknown.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-magicians-table-off-west-end-2026/all-that-dazzles-uk--unknown.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-magicians-table-off-west-end-2026/all-that-dazzles-uk--unknown.json rejectionReasoning: \"claude: The review is for The Magician's Table at The Vaults in Waterloo, but the Show context specifies the production at Ugly Duck (Off-West End). These are different venues, making this a different production.; openai: The review is about 'The Magician’s Table' at The Vaults, not at Ugly Duck as specified in the Show context.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-magicians-table-off-west-end-2026/all-that-dazzles-uk--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-magicians-table-off-west-end-2026/all-that-dazzles-uk--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-magicians-table-off-west-end-2026/loureviews--louise-penn.json wrongShow: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-magicians-table-off-west-end-2026/loureviews--louise-penn.json wrongShowManualClear: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
