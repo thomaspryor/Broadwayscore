@@ -1,0 +1,117 @@
+{
+  "issueNumber": "bro-7660-r-d",
+  "planId": "df50caa2-b173-446b-b394-8ff6e58ebefe",
+  "status": "pending",
+  "createdAt": "2026-12-27T05:06:58.801Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7660: last older-years round-up rows excluded by automated wrongProduction / wrongShow / non-review flags, each judged on the stored text, the same article held elsewhere, or the live page. Clears the wrong flags, re-asserts the right ones, and drops excerpts of The Producers stored on Les Miserables reviews. (part 4 of 4)",
+    "steps": [
+      "BRO-7660 CLEAR_WS: capsule notice of the NYTW run with its own verdict and 78% score; a later re-check had already lifted the earlier keep",
+      "BRO-7660 KEEP_WP: body is a 2011 revisit for replacement stars, not an opening notice",
+      "BRO-7660 KEEP_WP: body reviews the Pasadena Playhouse production",
+      "BRO-7660 KEEP_WP: live page read: 2024 second viewing with a replacement cast, a later revisit",
+      "BRO-7660 KEEP_WP: live page read: reviews the December return engagement at the Orpheum, not this Lortel run",
+      "BRO-7660 KEEP_WP: dated December 2023, during the Orpheum return engagement and ten weeks after this Lortel run closed",
+      "BRO-7660 KEEP_WP: dated December 2023, during the Orpheum return engagement and ten weeks after this Lortel run closed",
+      "BRO-7660: excerpt quotes The Producers, not this show",
+      "BRO-7660: excerpt quotes The Producers, not this show",
+      "BRO-7660: excerpt quotes The Producers, not this show",
+      "BRO-7660: excerpt quotes The Producers, not this show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "sing-street-off-broadway-2019/front-row-center--stanford-friedman.json",
+        "field": "wrongShowManualClear",
+        "oldValue": true,
+        "newValue": true,
+        "description": "BRO-7660 CLEAR_WS: capsule notice of the NYTW run with its own verdict and 78% score; a later re-check had already lifted the earlier keep"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chicago-1996/theatermania--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": true,
+        "description": "BRO-7660 KEEP_WP: body is a 2011 revisit for replacement stars, not an opening notice"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "little-shop-of-horrors-off-broadway-2019/deadline--dino-ray-ramos.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": true,
+        "description": "BRO-7660 KEEP_WP: body reviews the Pasadena Playhouse production"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hadestown-2019/pages-on-stages--mason-pilevsky.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": true,
+        "description": "BRO-7660 KEEP_WP: live page read: 2024 second viewing with a replacement cast, a later revisit"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-let-me-do-my-show-off-broadway-2023/front-row-center--tulis-mccall.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": true,
+        "description": "BRO-7660 KEEP_WP: live page read: reviews the December return engagement at the Orpheum, not this Lortel run"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-let-me-do-my-show-off-broadway-2023/lighting-and-sound-america--david-barbour.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": true,
+        "description": "BRO-7660 KEEP_WP: dated December 2023, during the Orpheum return engagement and ten weeks after this Lortel run closed"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-let-me-do-my-show-off-broadway-2023/theater-scene--joel-benjamin.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": true,
+        "description": "BRO-7660 KEEP_WP: dated December 2023, during the Orpheum return engagement and ten weeks after this Lortel run closed"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/standard--nick-curtis.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "fa370339e0fe13ad6917cb127266d291b31b5d02eab0b0ce12e9ae5a7b846125",
+        "newValue": null,
+        "description": "BRO-7660: excerpt quotes The Producers, not this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/thestage--matthew-hemley.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "e1f18eabac1e2a33d68848af62bd8d754b0c9d652bff836e2354bae5a4183406",
+        "newValue": null,
+        "description": "BRO-7660: excerpt quotes The Producers, not this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/timeout-london--andrzej-lukowski.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "73d9d8c5f084ddd82aadf968b1972c803f19d05713a5244d55b794a8a310cdfc",
+        "newValue": null,
+        "description": "BRO-7660: excerpt quotes The Producers, not this show"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-west-end-2021/whatsonstage--sarah-crompton.json",
+        "field": "westEndTheatreExcerpt",
+        "oldValueHash": "ba2e2ddc8d6eab3b675a10cf87847fa19eb8782f7240294346e161f0184461d4",
+        "newValue": null,
+        "description": "BRO-7660: excerpt quotes The Producers, not this show"
+      }
+    ]
+  }
+}
