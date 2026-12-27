@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9689",
   "planId": "5b3bd603-f69c-4709-b53e-153e5a56ef32",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T20:54:28.419Z",
   "submitter": {
     "name": null,
@@ -31,5 +31,14 @@
         "reason": "BRO-9689: winter encore of the autumn run (degenerates-off-broadway-2026); two-model vote kept it as its own row"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T21:37:02.278Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for degenerates-return-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
