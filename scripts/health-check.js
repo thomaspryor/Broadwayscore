@@ -1391,12 +1391,12 @@ function checkQuality() {
       if (contradictions.length > 0) {
         const { previewMoves } = require('./reconcile-uk-regional-opening-dates');
         const { splitPendingFixes } = require('./lib/opening-date-autocorrect');
-        let moves = [];
+        let moves = null;
         try {
           moves = previewMoves(shows, readJSON(path.join(DATA_DIR, 'reviews.json')).reviews || [], { acks });
         } catch { /* cannot tell what the job will do: every contradiction stays listed */ }
-        const split = splitPendingFixes(contradictions, moves, { firstSeen: loadHistory().openingDatePending });
-        openingDatePending = split.firstSeen;
+        const split = splitPendingFixes(contradictions, moves || [], { firstSeen: loadHistory().openingDatePending });
+        openingDatePending = moves ? split.firstSeen : null; // unknown: keep the saved clocks
         flagged = split.needsPerson;
         if (split.pending.length) pendingNote = `; ${split.pending.length} more will be corrected by today's show status job: ${split.pending.slice(0, 3).map((f) => f.id).join(', ')}`;
       }

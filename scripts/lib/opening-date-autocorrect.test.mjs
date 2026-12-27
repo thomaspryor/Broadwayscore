@@ -75,7 +75,7 @@ test('an undeclared earlier run is not this run\'s press night: repeat outlets o
   const plan = (day, later) => planOpeningDateMove(show, [...rows('t', at(day)), ...rows('t', later)], { now: NOW });
   assert.equal(plan('2026-02-25', {}).openingDate, '2026-02-25', 'one lone cluster still moves');
   assert.equal(plan('2026-02-25', { '2026-03-21': ['guardian'] }), null, 'the same outlet reviewed again');
-  assert.equal(plan('2026-02-25', { '2026-03-20': ['ft', 'times-uk', 'inews'] }), null, 'a second wave');
+  assert.equal(plan('2026-02-25', { '2026-03-20': ['ft', 'times-uk'] }), null, 'a second wave');
   assert.equal(plan('2026-01-10', {}), null, 'too far back to write without a person');
 });
 
@@ -96,7 +96,7 @@ test('the health check cards only what the daily job will not fix; previewing ch
 });
 
 // The cause of the recurrence: each new date writer brought a label the corrector did not know.
-test('every opening-date label the scripts write is classified: auto-correctable or person-only', () => {
+test('every opening-date label written as a literal in scripts/ or scripts/lib/ is classified: auto-correctable or person-only', () => {
   const root = path.join(import.meta.dirname, '..');
   const files = [root, path.join(root, 'lib')].flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.js') && !f.startsWith('one-time-')).map((f) => path.join(d, f)));
   const found = new Map();

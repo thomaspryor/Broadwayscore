@@ -37,7 +37,7 @@ const MIN_CLUSTER_SHARE = 0.6;
 const SAME_RUN_GAP_DAYS = 14;
 const MAX_AUTO_GAP_DAYS = 45;
 const SECOND_WAVE_DAYS = 3;
-const SECOND_WAVE_OUTLETS = 3;
+const SECOND_WAVE_OUTLETS = 2;
 // The status job runs daily, so a fix still pending after this long is not happening.
 const PENDING_MAX_MS = 36 * 3600000;
 
@@ -67,6 +67,7 @@ const PERSON_ONLY_SOURCES = new Set([
 
 function isMovableSource(show) {
   if (!show) return false;
+  // Unlabelled dates count as unconfirmed here on purpose: nothing vouches for them.
   // Unconfirmed first: 'ibdb' is a person-only source except off-Broadway.
   const src = show.openingDateSource;
   return isUnconfirmedDateSource(show) || MOVABLE_LISTING_SOURCES.has(src)

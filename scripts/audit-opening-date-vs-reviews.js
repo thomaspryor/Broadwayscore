@@ -52,6 +52,7 @@ const { previewMoves } = require('./reconcile-uk-regional-opening-dates');
 const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
 const REVIEWS_PATH = path.join(ROOT, 'data', 'reviews.json');
+const HEALTH_HISTORY_PATH = path.join(ROOT, 'data', 'audit', 'health-check-history.json');
 const REVIEW_TEXTS = path.join(ROOT, 'data', 'review-texts');
 
 const USAGE = `audit-opening-date-vs-reviews.js: shows whose stored openingDate is later than their review cluster (BRO-5156).
@@ -104,7 +105,9 @@ function main() {
   let split = { pending: [], needsPerson: scan.flagged };
   if (scan.flagged.length && fs.existsSync(REVIEWS_PATH)) {
     const reviews = JSON.parse(fs.readFileSync(REVIEWS_PATH, 'utf8')).reviews || [];
-    split = splitPendingFixes(scan.flagged, previewMoves(shows, reviews, { acks }));
+    let firstSeen;
+    try { firstSeen = JSON.parse(fs.readFileSync(HEALTH_HISTORY_PATH, 'utf8')).openingDatePending; } catch { /* no history: nothing overdue */ }
+    split = splitPendingFixes(scan.flagged, previewMoves(shows, reviews, { acks }), { firstSeen });
   }
   const { pending, needsPerson: flagged } = split;
   // BRO-8955: the too-EARLY mirror. Advisory: listed, never counted by --strict.
