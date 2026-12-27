@@ -557,6 +557,9 @@ async function extractExplicitScore(opts) {
   const showTitle = opts.showTitle || (opts.showId ? require('./known-show-titles').showTitleForId(opts.showId) : null);
   const sectionScore = require('./multi-verdict-sections').multiVerdictScore(text, outletId, showTitle);
   if (sectionScore !== undefined) return sectionScore;
+  // BRO-10032: likewise an Express / Scotsman / i page, whose page data carries the first show's stars.
+  const roundup = require('./roundup-page-star').roundupPageStar(html || '', text || '', outletId, showTitle);
+  if (roundup !== undefined) return roundup;
 
   // Resolve outlet's known star scale (when available) once, pass it as
   // ground truth to JSON-LD and LLM paths. Pre-fix: Gemini guessed

@@ -2359,6 +2359,9 @@ function extractScore(html, text, outletId, showTitle) {
   const sectionScore = require('./multi-verdict-sections').multiVerdictScore(text, outletId, showTitle);
   if (sectionScore === null) return null;
   if (sectionScore) return { ...sectionScore, outlet: outletId };
+  // BRO-10032: an Express / Scotsman / i page reviewing several shows: this show's own star, or none.
+  const roundup = require('./roundup-page-star').roundupPageStar(html, text, outletId, showTitle);
+  if (roundup !== undefined) return roundup && { ...roundup, outlet: outletId };
 
   // Try outlet-specific extractor first
   // Some outlets (Telegraph) have rating elements that cleanHtmlForScoring corrupts,
@@ -2741,6 +2744,8 @@ const HOST_GATED_STAR_OUTLETS = new Set(['british-theatre', 'britishtheatrecom']
 
 module.exports = {
   extractScore,
+  showTitleWants,
+  countWord,
   dailyMailRatingSections,
   pickDailyMailRatingForShow,
   extractLeadEmojiStars,
