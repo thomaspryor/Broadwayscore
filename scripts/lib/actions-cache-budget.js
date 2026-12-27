@@ -125,3 +125,23 @@ function selectEntriesToEvict(
 module.exports.selectEntriesToEvict = selectEntriesToEvict;
 module.exports.HEAL_TARGET_BYTES = HEAL_TARGET_BYTES;
 module.exports.EVICTABLE_PREFIXES = EVICTABLE_PREFIXES;
+
+// BRO-10050: gather-reviews' merge-serp-cache job is continue-on-error, so when it
+// broke (2026-12-26) every run stayed green while later runs restored one shard's
+// searches and bought the rest again. Shards are saved minutes before the merge,
+// so a shard entry much newer than the newest merged entry means merging stopped.
+const MERGE_LAG_HOURS = 6;
+
+/** @returns {string|null} what is wrong, or null when merging keeps up (or no gather ran). */
+function serpMergeLag(entries, maxLagHours = MERGE_LAG_HOURS) {
+  const newest = (re) =>
+    (Array.isArray(entries) ? entries : [])
+      .filter((e) => re.test(String(e.key || '')))
+      .reduce((t, e) => Math.max(t, new Date(e.createdAt || e.created_at || 0).getTime() || 0), 0);
+  const shard = newest(/^bd-serp-cache-\d+-gather-/);
+  const merged = newest(/^bd-serp-cache-\d+-merged-/);
+  if (!shard || shard - merged <= maxLagHours * 3600e3) return null;
+  return `gather-reviews last saved a search-cache shard at ${new Date(shard).toISOString()} but the newest merged cache is ${merged ? new Date(merged).toISOString() : 'missing'}: read the merge-serp-cache job log of a recent Gather Review Data run`;
+}
+
+module.exports.serpMergeLag = serpMergeLag;
