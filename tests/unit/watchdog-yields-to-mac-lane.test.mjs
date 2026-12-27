@@ -11,7 +11,7 @@ const LEDGER = path.join(os.tmpdir(), `mac-lane-first-ledger-${process.pid}.json
 process.env.DISPATCH_LEDGER_PATH = LEDGER;
 process.once('exit', () => fs.rmSync(LEDGER, { force: true }));
 
-const { macLaneStep, offerSlotToMacLane, lastLaneStartMs, LANE_START_GRACE_MS, LANE_EMPTY_RETRY_MS, BLOCKING_HOLDS } = require('../../scripts/lib/mac-lane-first.js');
+const { macLaneStep, offerSlotToMacLane, lastLaneStartMs, laneLaunchesSince, LANE_START_GRACE_MS, LANE_EMPTY_RETRY_MS } = require('../../scripts/lib/mac-lane-first.js');
 const core = require('../../scripts/lib/dispatch-watchdog-core.js');
 const flowHealth = require('../../scripts/lib/dispatch-flow-health.js');
 const watchdog = require('../../scripts/dispatch-watchdog.js');
@@ -30,19 +30,39 @@ test('a free slot goes to the Mac lane, with or without High cards queued', () =
 
 test('no job limit, no free slot, or switched off: the sweep works as before', () => {
   assert.equal(step({ limit: Infinity, freeSlots: Infinity }), 'sweep');
-  assert.equal(step({ freeSlots: 0 }), 'sweep');
+  assert.equal(step({ freeSlots: 0, limit: Infinity }), 'sweep');
   assert.equal(step({ env: { MAC_LANE_FIRST_DISABLED: '1' } }), 'sweep');
 });
 
-test('holds that refuse every job stop the lane; the watchdog\'s own spend pacing does not', () => {
-  for (const k of BLOCKING_HOLDS) assert.equal(step({ plan: mkPlan({ flags: { [k]: true } }) }), 'sweep', k);
-  for (const k of ['dayBudget', 'hourly']) assert.equal(step({ plan: mkPlan({ toDispatch: [], flags: { [k]: true } }) }), 'lane', k);
+test('no free slot under the limit: start nothing, also when it was filled after the plan was made', () => {
+  assert.equal(step({ freeSlots: 0 }), 'wait');
 });
 
-test('an Urgent card goes first, also when a retry sorts ahead of it or it is itself a retry', () => {
-  const urgent = { taskId: 'linear:BRO-2', priority: 'P0' };
-  assert.equal(step({ plan: mkPlan({ toDispatch: [{ taskId: 'linear:BRO-3', deaths: 1, priority: 'P1' }], p01Queue: [urgent] }) }), 'sweep');
-  assert.equal(step({ plan: mkPlan({ toDispatch: [{ ...urgent, deaths: 1 }], p01Queue: [] }) }), 'sweep');
+test('every global hold stops the lane except the watchdog\'s own pacing', () => {
+  const T = (m) => new Date(NOW - m * MIN).toISOString();
+  const real = Object.keys(core.planSweep([{ ts: T(9), event: 'launch', taskId: 'linear:BRO-8' }], new Map(), { now: NOW }).budgets.globalHoldFlags);
+  assert.ok(real.includes('spendHalt') && real.includes('claimOutage') && real.length >= 10);
+  for (const k of real) {
+    const want = k === 'dayBudget' || k === 'hourly' ? 'lane' : 'sweep';
+    assert.equal(step({ plan: mkPlan({ toDispatch: [], flags: { [k]: true } }) }), want, k);
+  }
+});
+
+test('an Urgent card goes ahead of the lane wherever it is queued, unless the sweep cannot start it', () => {
+  const urgent = { taskId: 'linear:BRO-20', priority: 'P0' };
+  const retry = { taskId: 'linear:BRO-10', deaths: 1, priority: 'P1' };
+  assert.equal(step({ plan: mkPlan({ toDispatch: [retry], p01Queue: [urgent] }) }), 'sweep');
+  assert.equal(step({ plan: { ...mkPlan({ toDispatch: [retry], p01Queue: [] }), retryable: [retry, { ...urgent, deaths: 1 }] } }), 'sweep');
+  // Day budget spent: toDispatch is empty, so holding the lane back would only idle the slot.
+  assert.equal(step({ plan: mkPlan({ toDispatch: [], p01Queue: [urgent], flags: { dayBudget: true } }) }), 'lane');
+});
+
+test('High cards and Mac-only cards take turns', () => {
+  const lastStartMs = NOW - 60 * MIN;
+  assert.equal(step({ lastStartMs, lastClaimMs: NOW - 120 * MIN }), 'sweep');
+  assert.equal(step({ lastStartMs, lastClaimMs: null }), 'sweep');
+  assert.equal(step({ lastStartMs, lastClaimMs: NOW - 30 * MIN }), 'lane');
+  assert.equal(step({ lastStartMs, lastClaimMs: NOW - 120 * MIN, plan: mkPlan({ toDispatch: [] }) }), 'lane');
 });
 
 test('a retry carries its card\'s priority out of the real planner', () => {
@@ -58,7 +78,7 @@ test('a retry carries its card\'s priority out of the real planner', () => {
 
 test('after a start the sweep waits for the job to claim the slot; after an empty try it does not ask again at once', () => {
   assert.equal(step({ lastStartMs: NOW - LANE_START_GRACE_MS + 1 }), 'wait');
-  assert.equal(step({ lastStartMs: NOW - LANE_START_GRACE_MS }), 'lane');
+  assert.equal(step({ lastStartMs: NOW - LANE_START_GRACE_MS, plan: mkPlan({ toDispatch: [] }) }), 'lane');
   assert.equal(step({ lastEmptyMs: NOW - LANE_EMPTY_RETRY_MS + 1 }), 'sweep');
   assert.equal(step({ lastEmptyMs: NOW - LANE_EMPTY_RETRY_MS }), 'lane');
 });
@@ -70,7 +90,7 @@ test('lastLaneStartMs reads only Mac-lane starts, never a future row', () => {
 
 const offer = (runLane, o = {}) => {
   const state = o.state || {};
-  return offerSlotToMacLane(mkPlan(), { state, runLane, readLaneLedger: () => [], limit: () => 1, freeSlots: () => 1, now: () => NOW, env: {}, log: () => {}, ...o }).then((took) => ({ took, state }));
+  return offerSlotToMacLane(mkPlan(), { state, runLane, readLaneLedger: () => [], readDispatchLedger: () => [], limit: () => 1, freeSlots: () => 1, now: () => NOW, env: {}, log: () => {}, ...o }).then((took) => ({ took, state }));
 };
 
 test('offer: started, nothing to start, and a failing lane', async () => {
@@ -81,6 +101,12 @@ test('offer: started, nothing to start, and a failing lane', async () => {
     assert.equal(state.lastEmptyMs, NOW);
   }
   assert.equal((await offer(async () => ({ dispatched: [] }), { readLaneLedger: () => { throw new Error('unreadable'); } })).took, false);
+});
+
+test('offer: the slot was filled while the board was read, or the lane hangs: start nothing', async () => {
+  let slots = 1;
+  assert.equal((await offer(async () => { slots = 0; return { dispatched: [] }; }, { freeSlots: () => slots })).took, true);
+  assert.equal((await offer(() => new Promise(() => {}), { timeoutMs: 20 })).took, true);
 });
 
 test('offer: a failed board read does not leave the sweep process with a failing exit code', async () => {
@@ -102,15 +128,18 @@ const SWEEP_PLAN = {
 
 test('the real executeSweep skips toDispatch, and only that, when the lane took the slot', async () => {
   const toDispatch = { [Symbol.iterator]() { throw new Error('toDispatch was read'); } };
-  const r = await watchdog.executeSweep({ ...SWEEP_PLAN, toDispatch }, { heartbeat: false, laneTookSlot: async () => true });
+  const r = await watchdog.executeSweep({ ...SWEEP_PLAN, toDispatch }, { heartbeat: false, memoryPass: async () => {}, laneTookSlot: async () => true });
   assert.deepEqual(r.dispatched, []);
-  await assert.rejects(watchdog.executeSweep({ ...SWEEP_PLAN, toDispatch }, { heartbeat: false, laneTookSlot: async () => false }), /toDispatch was read/);
+  await assert.rejects(watchdog.executeSweep({ ...SWEEP_PLAN, toDispatch }, { heartbeat: false, memoryPass: async () => {}, laneTookSlot: async () => false }), /toDispatch was read/);
 });
 
-test('six hours of Mac-lane starts do not page "dispatch flow DEAD"', () => {
-  const dead = (lane) => flowHealth.isDispatchFlowDead({ liveAutoWorkspaces: 0, launchesLast45m: 1, dispatchableDepth: 3, claimsLastWindow: watchdog.claimsInClaimWindow(NOW, [], lane) });
-  assert.equal(dead([laneRow(120)]), false);
-  assert.equal(dead([laneRow(7 * 60)]), true);
-  assert.equal(dead([]), true);
+test('Mac-only cards that launched count as work; one whose launch was refused does not', () => {
+  const launch = (minAgo) => ({ event: 'launch', taskId: 'linear:BRO-9', ts: new Date(NOW - minAgo * MIN).toISOString() });
+  const dead = (lane, ledger) => flowHealth.isDispatchFlowDead({ liveAutoWorkspaces: 0, launchesLast45m: 1, dispatchableDepth: 3, claimsLastWindow: watchdog.claimsInClaimWindow(NOW, ledger, lane) });
+  assert.equal(dead([laneRow(120)], [launch(119)]), false);
+  assert.equal(dead([laneRow(120)], []), true);
+  assert.equal(dead([laneRow(120)], [launch(300)]), true); // an older launch of the same card
+  assert.equal(dead([laneRow(7 * 60)], [launch(7 * 60 - 1)]), true);
   assert.equal(watchdog.claimsInClaimWindow(NOW, null, [laneRow(1)]), -1);
+  assert.equal(laneLaunchesSince(null, null, 0, NOW), 0);
 });

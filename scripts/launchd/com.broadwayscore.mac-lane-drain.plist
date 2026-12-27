@@ -16,6 +16,8 @@
          checkout-sync (scripts/lib/mac-launchd-installer.js) within a tick of reaching main.
          Manual run: launchctl kickstart -k gui/$(id -u)/com.broadwayscore.mac-lane-drain
          Kill:       launchctl bootout gui/$(id -u)/com.broadwayscore.mac-lane-drain  (or LINEAR_NEXT_DISABLED=1)
+         BRO-10086: while the Mac runs one job at a time, the dispatch watchdog runs this lane too
+         (scripts/lib/mac-lane-first.js); MAC_LANE_FIRST_DISABLED=1 in .env stops that half.
          Retire for good: list the label in config/mac-retired.json. -->
     <key>Label</key>
     <string>com.broadwayscore.mac-lane-drain</string>

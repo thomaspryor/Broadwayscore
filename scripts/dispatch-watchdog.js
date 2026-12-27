@@ -583,12 +583,12 @@ function macLaneTookSlot(plan, onTick) {
   return macLaneFirst.offerSlotToMacLane(plan, {
     state: macLaneState, onTick,
     limit: () => jobLimit.macJobLimit(), freeSlots: () => jobLimit.freeJobSlots(),
-    readLaneLedger: () => drain.readLedger(),
+    readLaneLedger: () => drain.readLedger(), readDispatchLedger: () => dispatchLedger.readEntries(),
     runLane: () => drain.main(['--mac-lane'], { log: m => console.error(m) }),
   });
 }
 
-async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSlot = macLaneTookSlot } = {}) {
+async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSlot = macLaneTookSlot, memoryPass = memoryCapPass } = {}) {
   const results = { dispatched: [], failed: [], parked: [] };
   const hb = extra => { if (heartbeat && !dryRun) writeHeartbeat({ mode: 'sweep', ...summarize(plan), ...extra }); };
   hb({});
@@ -619,7 +619,7 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSl
   }
   // BRO-8167 backstop: the runner samples its own tree (claude-cli.js); this
   // catches a worker whose runner is gone or wedged. Never blocks the sweep.
-  try { await memoryCapPass({ dryRun: false }); } catch (e) { console.error(`[watchdog] memory-cap pass failed: ${e.message}`); }
+  try { await memoryPass({ dryRun: false }); } catch (e) { console.error(`[watchdog] memory-cap pass failed: ${e.message}`); }
 
   for (const item of plan.toPark) {
     // Card #1233: item.deaths is substantive-only unless the park itself was
@@ -706,6 +706,7 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSl
   }
 
   const laneTook = await laneTookSlot(plan, () => hb({ busy: 'offering the slot to a Mac-only card' }));
+  hb({});
   for (const item of laneTook ? [] : plan.toDispatch) {
     // Claim BEFORE the spawn: the day budget must survive a crash mid-dispatch
     // (plan-review: a durable claimed attempt precedes every dispatch).
@@ -1308,13 +1309,12 @@ function hlog(msg, stream = 'log') {
 // second counter, with excludeFuture:true — a future-dated row must never
 // read as "claimed recently" here or a real stall never pages. Pacing keeps
 // the opposite (over-count => spend less) default; see that function's note.
-// BRO-10086: a MAC-ONLY card the sweep started (its row is in the drain's ledger) is new work too; without it,
-// six hours of Mac-only cards would page "dispatch flow DEAD".
+// BRO-10086: a MAC-ONLY card that launched is new work too; without it, a Mac busy with Mac-only cards would
+// page "dispatch flow DEAD".
 function claimsInClaimWindow(now, entries, laneEntries = isTestRun() ? [] : require('./linear-drain-parked.js').readLedger()) {
   if (!entries) return -1;
-  const lastLane = macLaneFirst.lastLaneStartMs(laneEntries, now);
   return core.watchdogClaimsInWindow(entries, now, flowHealth.CLAIM_WINDOW_MS, { excludeFuture: true }).length
-    + (lastLane !== null && now - lastLane < flowHealth.CLAIM_WINDOW_MS ? 1 : 0);
+    + macLaneFirst.laneLaunchesSince(laneEntries, entries, now - flowHealth.CLAIM_WINDOW_MS, now);
 }
 
 // async since 2026-09-21: the flow check must `await refreshLinearTasks()`
