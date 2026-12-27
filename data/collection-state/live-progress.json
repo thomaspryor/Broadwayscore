@@ -1,26 +1,31 @@
 {
-  "updatedAt": "2026-12-27T03:47:00.836Z",
-  "processed": 45,
-  "failed": 4,
-  "successRate": "91.8%",
+  "updatedAt": "2026-12-27T03:55:42.344Z",
+  "processed": 49,
+  "failed": 12,
+  "successRate": "80.3%",
   "tierBreakdown": {
-    "playwright": 26,
-    "amp": 0,
-    "browserbase": 2,
+    "playwright": 40,
+    "amp": 1,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 5,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 13
+    "brightdata": 1,
+    "archiveToday": 4,
+    "archive": 4
   },
   "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2026-12-27T03:21:46.574Z",
+      "t": "2026-12-27T03:53:34.726Z",
       "event": "bb-session",
-      "session": "89c8df85",
-      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+      "session": "70d87f63",
+      "url": "https://www.nytimes.com/2018/05/21/theater/obie-awards-describe-the-night.html"
+    },
+    {
+      "t": "2026-12-27T03:53:35.001Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
