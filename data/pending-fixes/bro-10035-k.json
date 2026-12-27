@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-k",
   "planId": "7bbec1ca-5e10-4143-82cf-48e500dfb427",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:50:02.602Z",
   "submitter": {
     "name": null,
@@ -53,5 +53,19 @@
         "args": "data/orphan-production-specs/bro-10035-10.json --apply --expect=43"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T11:51:29.056Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added whos-afraid-of-virginia-woolf-regional-2026"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
