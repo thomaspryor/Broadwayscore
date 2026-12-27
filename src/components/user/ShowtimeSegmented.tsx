@@ -45,7 +45,7 @@ export default function ShowtimeSegmented({
 }: ShowtimeSegmentedProps) {
   const [moreOpen, setMoreOpen] = useState(value.time_slot === 'custom');
   const slot = value.time_slot;
-  const { data: scheduleData, loading: scheduleLoading, failed: scheduleFailed } = useShowSchedule(showId);
+  const { data: scheduleData, loading: scheduleLoading, failed: scheduleFailed } = useShowSchedule(showId, true, date);
   const liveSchedule = scheduleData?.schedule ?? undefined;
   const { isKnownDarkForSlot, onlyPerformanceSlot, resolveShowtimeDefault, scheduledShowtime } = createShowtimeCalculations(liveSchedule, scheduleData?.currentMonday ?? '');
   // Past dates (before the live window) read the lazily fetched archive (BRO-6877).
@@ -119,7 +119,8 @@ export default function ShowtimeSegmented({
         type="button"
         role="radio"
         aria-checked={selected}
-        disabled={disabled || dark || !scheduleData}
+        // The selected one stays tappable without a schedule: tapping it again clears it.
+        disabled={disabled || dark || (!scheduleData && !selected)}
         onClick={() => pick(s)}
         data-testid={`showtime-${s}`}
         title={dark ? `No ${s === 'matinee' ? 'matinee' : 'evening show'} that day` : undefined}
