@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10011-b",
   "planId": "f2ac9058-e882-48a9-9b1c-21cb69b49238",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T13:03:26.790Z",
   "submitter": {
     "name": null,
@@ -226,5 +226,147 @@
         "description": "Rename to the named critic (BRO-10011)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T13:37:51.063Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved here-comes-j-edgar-off-west-end-2026/jonathan-baz--unknown.json → here-comes-j-edgar-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "high-school-musical-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved high-school-musical-off-west-end-2026/jonathan-baz--unknown.json → high-school-musical-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "high-society-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved high-society-off-west-end-2026/jonathan-baz--unknown.json → high-society-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "idiots-assemble-spitting-image-the-musical-west-end-2023/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved idiots-assemble-spitting-image-the-musical-west-end-2023/jonathan-baz--unknown.json → idiots-assemble-spitting-image-the-musical-west-end-2023/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "im-every-woman-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved im-every-woman-off-west-end-2026/jonathan-baz--unknown.json → im-every-woman-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jack-and-the-beanstalk-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jack-and-the-beanstalk-off-west-end-2026/jonathan-baz--unknown.json → jack-and-the-beanstalk-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "kimberly-akimbo-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved kimberly-akimbo-off-west-end-2026/jonathan-baz--unknown.json → kimberly-akimbo-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "king-lear-west-end-2023/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved king-lear-west-end-2023/jonathan-baz--unknown.json → king-lear-west-end-2023/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "memoriam-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved memoriam-off-west-end-2026/jonathan-baz--unknown.json → memoriam-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "now-you-see-me-live-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved now-you-see-me-live-off-west-end-2026/jonathan-baz--unknown.json → now-you-see-me-live-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oklahoma-west-end-2023/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved oklahoma-west-end-2023/jonathan-baz--unknown.json → oklahoma-west-end-2023/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "sinatra-the-musical-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved sinatra-the-musical-west-end-2026/jonathan-baz--unknown.json → sinatra-the-musical-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/jonathan-baz--unknown.json criticName: \"Unknown\" -> \"Jonathan Baz\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/jonathan-baz--unknown.json → the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/jonathan-baz--jonathan-baz.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
