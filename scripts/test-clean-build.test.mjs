@@ -43,6 +43,7 @@ test('local prebuild only regenerates ignored prerequisites, including with NODE
       'build-actor-slugs-manifest.js',
       'build-cast-manifest.js', 'build-coverage-floor-snapshot.js', 'generate-stats-shows.js',
       'generate-people-mobile.js', 'generate-critics-mobile.js', 'run-show-refresh-manifest.js',
+      'run-site-shell-snapshot.js',
     ]);
   }
 });
@@ -73,7 +74,9 @@ test('CI, Vercel and an explicit local refresh retain the full publishing path',
   assert.ok(ci.calls.indexOf('generate-mobile-data.js') < ci.calls.indexOf('generate-stats-shows.js'));
   // BRO-8056: the show-refresh manifest hashes the final data files, so it runs
   // after every generator; the page-parity snapshot pins that manifest, so it follows it.
-  assert.equal(ci.calls.at(-2), 'run-show-refresh-manifest.js');
+  // BRO-9809: the page-frame snapshot hashes the same final data.
+  assert.equal(ci.calls.at(-3), 'run-show-refresh-manifest.js');
+  assert.equal(ci.calls.at(-2), 'run-site-shell-snapshot.js');
   assert.equal(ci.calls.at(-1), 'prod-data-parity.js');
   assert.ok(ci.calls.indexOf('generate-blog-reviews-for-scoring.js') < ci.calls.indexOf('run-show-refresh-manifest.js'));
   for (const env of [{ CI: '1' }, { VERCEL: '1' }, { REGENERATE_BUILD_DATA: 'true' }]) {
@@ -91,8 +94,9 @@ test('the code-only CI path still refreshes show details before skipping heavy g
   // BRO-9116: the app's critic/outlet files and their link check run on this path too.
   assert.ok(result.calls.includes('generate-critics-mobile.js'));
   assert.ok(result.calls.includes('check-mobile-critic-links.js'));
-  assert.equal(result.calls.at(-3), 'generate-stats-shows.js');
-  assert.equal(result.calls.at(-2), 'run-show-refresh-manifest.js');
+  assert.equal(result.calls.at(-4), 'generate-stats-shows.js');
+  assert.equal(result.calls.at(-3), 'run-show-refresh-manifest.js');
+  assert.equal(result.calls.at(-2), 'run-site-shell-snapshot.js');
   assert.equal(result.calls.at(-1), 'prod-data-parity.js');
 });
 

@@ -1,4 +1,4 @@
-import { getSiteStats } from '@/lib/data-core';
+import { getSiteStats } from '@/lib/site-shell';
 
 export const dynamic = 'force-static';
 

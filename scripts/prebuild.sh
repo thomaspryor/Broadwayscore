@@ -53,6 +53,14 @@ build_critics_mobile() {
     || echo '::warning::[critics-mobile] generator failed; previous critic/outlet files kept.'
 }
 
+# BRO-9809: page-frame numbers (footer review total, market menu) worked out once
+# here so cold servers do not score every show (gitignored). Hashes the data and code
+# it read, so it runs after every step that writes data. Always exits 0.
+build_site_shell_snapshot() {
+  node scripts/lib/site-shell/run-site-shell-snapshot.js \
+    || echo '::warning::[site-shell] runner failed to start; the build computes these numbers live.'
+}
+
 # Pin the page-parity reference to this build's canonical scores and review data
 # and to this build's show-refresh manifest (refreshBuildInstant). Must run
 # after build_show_refresh_manifest.
@@ -102,6 +110,7 @@ if [ "${CI:-}" != "true" ] && [ "${CI:-}" != "1" ] && \
   build_people_mobile
   build_critics_mobile
   build_show_refresh_manifest
+  build_site_shell_snapshot
   echo "Using committed build data (local build). Set REGENERATE_BUILD_DATA=true to refresh it."
   exit 0
 fi
@@ -158,6 +167,7 @@ if [ "$SKIP_HEAVY_PREBUILD" = "true" ]; then
   build_follow_membership
   node scripts/generate-stats-shows.js
   build_show_refresh_manifest
+  build_site_shell_snapshot
   pin_parity_snapshot
   exit 0
 fi
@@ -178,4 +188,5 @@ node scripts/generate-off-broadway-archive.js
 node scripts/generate-off-west-end-archive.js
 node scripts/generate-west-end-archive.js
 build_show_refresh_manifest
+build_site_shell_snapshot
 pin_parity_snapshot

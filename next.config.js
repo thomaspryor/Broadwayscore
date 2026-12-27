@@ -22,6 +22,11 @@ const heldBoxOfficeBuild = builtFeatures.includes('boxOfficeV2');
 
 const { swapRuntimeJson } = require('./scripts/lib/runtime-json');
 
+// BRO-9809: page-frame numbers worked out at prebuild, compiled in only when they
+// match the data and code of this build. '' = src/lib/site-shell.ts computes them live.
+const siteShellSnapshot = require('./scripts/lib/site-shell/snapshot')
+  .inlineSnapshot({ production: process.env.NODE_ENV === 'production' });
+
 const nextConfig = {
   reactStrictMode: true,
   // BRO-9787: `page.dev.tsx` routes (e.g. /dev/show-states) exist only under
@@ -33,7 +38,7 @@ const nextConfig = {
   agentRules: false,
   deploymentId,
   // NEXT_PUBLIC_BUILD_DATE: the "today" seat-note expiry is judged against, fixed per build so server HTML and client hydration agree (BRO-8057).
-  env: { HELD_BOX_OFFICE_BUILD: heldBoxOfficeBuild ? 'true' : 'false', NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10) },
+  env: { HELD_BOX_OFFICE_BUILD: heldBoxOfficeBuild ? 'true' : 'false', NEXT_PUBLIC_BUILD_DATE: new Date().toISOString().slice(0, 10), SITE_SHELL_SNAPSHOT: siteShellSnapshot },
   trailingSlash: false,
   // Type checking and ESLint run separately in test.yml.
   // Next 16 no longer runs ESLint during builds.
