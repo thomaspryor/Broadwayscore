@@ -1494620,5 +1494620,51 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-26T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-27T01:50:34.053Z",
+    "completedAt": "2026-12-27T01:54:39.004Z",
+    "totalReviews": 98209,
+    "processed": 218,
+    "skipped": 97981,
+    "errors": 1,
+    "tokensUsed": {
+      "input": 1182132,
+      "output": 72236,
+      "cacheRead": 802207,
+      "cacheWrite": 56449,
+      "total": 3146285
+    },
+    "costUsd": 1.177003575,
+    "runId": "52039890428",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "elektra-off-broadway-2026",
+        "outletId": "new-york-notebook",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-26T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-27T01:54:54.817Z",
+    "completedAt": "2026-12-27T02:02:18.372Z",
+    "totalReviews": 103,
+    "processed": 103,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 248447,
+      "output": 23322,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 271769
+    },
+    "costUsd": 0.23761054999999998,
+    "runId": "52039890428",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-26T00:00:00.000Z"
   }
 ]
