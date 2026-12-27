@@ -492,6 +492,13 @@ function checkLinearDoneTransition(args = {}) {
       ? { ...result, gated: true, allowed: false, verdict: de.verdict, reason: de.message }
       : addWarning(result, de.message);
   }
+  // BRO-8774: a rolling alert card that already came back waits out 48 quiet hours.
+  const flap = require('./alert-flap-close.js').flapCloseCheck(args);
+  if (flap) {
+    result = flap.blocking && result.allowed !== false
+      ? { ...result, gated: true, allowed: false, verdict: require('./alert-flap-close.js').VERDICT, reason: flap.message }
+      : addWarning(result, flap.message);
+  }
   const rw = recurrenceWarning(args);
   if (rw) {
     if (rw.blocking && result.allowed !== false) {
