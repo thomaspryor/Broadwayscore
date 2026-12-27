@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9345-b",
   "planId": "bec978eb-a0aa-4cad-a676-0898ba16c720",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-27T19:15:50.299Z",
   "submitter": {
     "name": null,
@@ -143,5 +143,86 @@
         "description": "news story on audience behaviour, not about Hamilton"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T23:45:18.879Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved heathers-the-musical-off-west-end-2021/jolienstheatrediary--unknown.json → heathers-the-musical-off-west-end-2026/jolienstheatrediary--unknown.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved south-pacific-off-west-end-2011/abundantart--unknown.json → south-pacific-off-west-end-2022/abundantart--unknown.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": false,
+      "reason": "Source not found: south-pacific-off-west-end-2011/thereviewshub--unknown.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": false,
+      "reason": "Source not found: the-resistible-rise-of-arturo-ui-off-west-end-2017/thereviewshub--unknown.json"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "next-to-normal-west-end-2024/london-theatre--marianka-swain.json wrongProductionReason: null -> \"manual (BRO-9345): Reviews the 2023 Donmar run, where the same article is already filed\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "next-to-normal-west-end-2024/london-theatre--marianka-swain.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blithe-spirit-west-end-2014/variety--unknown.json wrongProductionReason: null -> \"manual (BRO-9345): Reviews the 2009 Broadway revival (Blakemore, Lansbury, Jayne Atkinson), where the same article is already filed\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blithe-spirit-west-end-2014/variety--unknown.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "operation-mincemeat-west-end-2024/fairypoweredproductions--unknown.json isNonReviewReason: null -> \"manual (not a review): press release about extra tour tickets\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "operation-mincemeat-west-end-2024/fairypoweredproductions--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "operation-mincemeat-west-end-2024/fairypoweredproductions--fairypoweredproductions.json isNonReviewReason: null -> \"manual (not a review): press release announcing the Australian tour leg\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "operation-mincemeat-west-end-2024/fairypoweredproductions--fairypoweredproductions.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-west-end-2021/daily-mail--jennifer-ruby.json isNonReviewReason: null -> \"manual (not a review): news story on audience behaviour, not about Hamilton\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-west-end-2021/daily-mail--jennifer-ruby.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
 }
