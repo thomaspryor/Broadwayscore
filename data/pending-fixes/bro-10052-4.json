@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10052-4",
   "planId": "e62a90d4-944d-48f0-98bf-9dfdb85d508f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T12:02:02.870Z",
   "submitter": {
     "name": null,
@@ -70,5 +70,19 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T12:20:42.692Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added macbeth-dock-x-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-midsummer-nights-dream-globe-off-west-end-2019"
+    }
+  ],
+  "executedIn": "ci"
 }
