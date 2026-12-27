@@ -11,7 +11,7 @@ let s = Number(arg('seed', 9521)) >>> 0;
 const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 // target per stratum; strata with a smaller population are taken whole, shortfall goes to the big two
 const STRATA = ['identity_unproven', 'non_review_url', 'wrong_article', 'date_implausible', 'not_materially_longer', 'url_found_unreadable'];
-const rows = fs.readFileSync(ATT, 'utf8').split('\n').map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(r => r && r.ts >= SINCE.replace('Z', ''));
+const rows = require('./lib/gap-recovery-ledger').readRows(ATT).filter(r => r.ts >= SINCE.replace('Z', ''));
 const pool = {};
 for (const st of STRATA) {
   const seen = new Set(); pool[st] = [];

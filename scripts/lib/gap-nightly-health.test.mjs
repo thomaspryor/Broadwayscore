@@ -128,11 +128,8 @@ test('busy streak names the lock holder pid and command; buildNightlyRow carries
 // ---- rule 3: stuck uploads ------------------------------------------------------
 test('stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2)', () => {
   if (!fs.existsSync(ATTEMPTS)) return;
-  const ledger = [];
-  for (const l of fs.readFileSync(ATTEMPTS, 'utf8').split('\n')) {
-    if (!l) continue;
-    try { const j = JSON.parse(l); if (Date.parse(j.ts) <= at('2026-12-03T06:57:26Z')) ledger.push(j); } catch { /* torn */ }
-  }
+  // readRows, not the file alone: these rows are old enough to live in its archive shards.
+  const ledger = require('./gap-recovery-ledger.js').readRows(ATTEMPTS).filter((j) => Date.parse(j.ts) <= at('2026-12-03T06:57:26Z'));
   const keys = N.pendingStuckKeys(ledger, at('2026-12-03T06:57:26Z'));
   assert.equal(keys.length, N.pendingStuckCount(ledger, at('2026-12-03T06:57:26Z')));
   assert.ok(keys.length >= 1, 'pending pushes older than 24h existed on 12-03');

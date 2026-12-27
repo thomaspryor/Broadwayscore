@@ -29,7 +29,7 @@ function countPendingCandidatesFor(base) {
   const heldIndex = reviews ? require('./lib/pending-triage').buildHeldUrlIndex(reviews.reviews || reviews) : null;
   return countPendingCandidates({ base, showsById, heldIndex });
 }
-const { INERT_STRATEGIES } = require('./lib/gap-recovery-ledger');
+const { INERT_STRATEGIES, readRows } = require('./lib/gap-recovery-ledger');
 const { assertReviewTextCorpus, exitIfCorpusNotScanned } = require('./lib/corpus-scan-guard');
 
 const argv = process.argv.slice(2);
@@ -49,10 +49,10 @@ function main() {
   const attemptedKeys = new Set();
   let ledgerRows = 0;
   try {
-    for (const line of fs.readFileSync(ledger, 'utf8').split('\n')) {
-      if (!line.trim()) continue;
+    fs.accessSync(ledger, fs.constants.R_OK); // readRows reads a missing ledger as empty
+    for (const r of readRows(ledger)) {
       // A probe (URL_FIND_PROBE, inert in the ledger) is not a recovery attempt.
-      try { const r = JSON.parse(line); if (r && r.reviewKey && !INERT_STRATEGIES.has(r.strategy)) { attemptedKeys.add(r.reviewKey); ledgerRows++; } } catch { /* torn line */ }
+      if (!INERT_STRATEGIES.has(r.strategy)) { attemptedKeys.add(r.reviewKey); ledgerRows++; }
     }
   } catch (e) { console.error(`check-outlet-fulltext-floors: ledger unreadable (${ledger}): ${e.message}`); return 2; }
   const { rates, gaps } = computeOutletFulltext({ base });

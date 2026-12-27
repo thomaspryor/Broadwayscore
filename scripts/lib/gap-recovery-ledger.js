@@ -4,7 +4,9 @@
  * engine (BRO-7171 Stage 2): data/audit/gap-recovery-attempts.jsonl,
  * merge=union in .gitattributes. One JSON row per attempt; state is DERIVED
  * by reading all rows (sorted by ts, never by file order: a union merge
- * appends the other side's rows after ours).
+ * appends the other side's rows after ours). The published copy keeps its
+ * oldest rows in shard files next to it (gap-recovery-archive.js), so read a
+ * ledger through readRows, never by parsing the file yourself.
  *
  * Row: { ts, reviewKey ("<showId>/<file>"), gapClass, strategy, outcome,
  *        reason, url, bytesBefore, bytesAfter, priorFullTextHash, pushedBlob,
@@ -156,13 +158,23 @@ function appendRows(rows, file = ledgerPathDefault()) {
   return rows.length;
 }
 
+/**
+ * Every row of a ledger: its archive shards (published copy only) then the
+ * file. A row in both is read once: a merge or an older checkout can put
+ * archived rows back in the file, and twice would count as two attempts.
+ */
 function readRows(file = ledgerPathDefault()) {
-  let text;
-  try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch { /* none yet */ }
+  const shards = require('./gap-recovery-archive').readShardTexts(file);
+  const seen = shards.length ? new Set() : null;
   const out = [];
-  for (const line of text.split('\n')) {
-    if (!line.trim()) continue;
-    try { const j = JSON.parse(line); if (j && j.reviewKey && j.outcome) out.push(j); } catch { /* skip torn line */ }
+  for (const t of [...shards, text]) {
+    for (const line of t.split('\n')) {
+      if (!line.trim()) continue;
+      if (seen) { if (seen.has(line)) continue; seen.add(line); }
+      try { const j = JSON.parse(line); if (j && j.reviewKey && j.outcome) out.push(j); } catch { /* skip torn line */ }
+    }
   }
   return out;
 }
