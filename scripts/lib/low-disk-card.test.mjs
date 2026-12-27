@@ -12,6 +12,7 @@ const require = createRequire(import.meta.url);
 const { decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
 const { blockedStreak, readyFromJobs, recordHeartbeat, readRecordedHeartbeat, recordPath, FRESH_MS } = require('./app-heartbeat.js');
 const { main: checkMain, checkAppTests } = require('../check-mac-disk-free.js');
+const { swapDiskNote } = require('./swap-pressure.js');
 const { wrapIfSandboxed } = require('./readonly-check-sandbox.js');
 const { checksEnv } = require('./autonomous-checks.js');
 const { hasMacOnlyLine, macLaneVerdict } = require('./mac-only-marker.js');
@@ -240,4 +241,17 @@ test('a live answer beats the record; a Mac that stopped beating is "cannot tell
   assert.equal(ask(() => beats([5, null])), 3);
   assert.equal(ask(() => beats([5, false])), 1);
   assert.equal(ask(down), 1, 'a live run saves what it read');
+});
+
+// BRO-9661: four sessions searched worktrees for space that swap files held.
+test('both cards name the swap files and the process behind them, above the cleanup steps', () => {
+  const swapNote = swapDiskNote({ swap: { totalMB: 21504 }, top: { pid: 562, uid: 0, gib: 38, name: 'fseventsd' } });
+  const cards = [cardArgs({ free: 24, floorGb: 41, swapNote }), blockedCardArgs({ free: 24, since: iso(NOW), swapNote })];
+  for (const a of cards) {
+    const notes = a[a.indexOf('--notes') + 1];
+    assert.match(notes, /Swap files hold 21\.0 GiB.*fseventsd \(pid 562\) at 38\.0 GiB.*restart/);
+    assert.ok(notes.indexOf('Swap files') < notes.indexOf('1. '));
+    assert.ok(evaluateVerifiability(notes, []).cmd.startsWith('node scripts/check-mac-disk-free.js'));
+  }
+  assert.doesNotMatch(cardArgs({ free: 24, floorGb: 41 }).join('\n'), /Swap files/);
 });

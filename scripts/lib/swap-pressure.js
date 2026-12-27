@@ -149,7 +149,51 @@ function currentVmPressure() {
   }
 }
 
+/**
+ * BRO-9661: swap files live on the same disk as everything else, and only the
+ * process holding the memory (or a restart) gives them back. On 2026-12-27
+ * fseventsd had leaked to 38 GiB, swap held 21 GiB of disk, and every cleanup
+ * script freed nothing because none of them looks here.
+ */
+const SWAP_HOG_GIB = 8; // normal load on this Mac leaves a few GiB; a leak passes this
+
+/** Parse `top -l 1 -o mem -stats pid,uid,mem,command`: the biggest process, or null. */
+function parseTopProcess(output) {
+  const lines = String(output || '').split('\n');
+  const head = lines.findIndex((l) => /^PID\s+UID\s+MEM\s+COMMAND/.test(l));
+  if (head < 0) return null;
+  let best = null;
+  for (const l of lines.slice(head + 1)) {
+    const m = /^\s*(\d+)\s+(\d+)\s+([\d.]+)([BKMGT])[+-]?\s+(.+?)\s*$/.exec(l);
+    if (!m) continue;
+    const gib = Number(m[3]) * { B: 1 / 1024 ** 3, K: 1 / 1024 ** 2, M: 1 / 1024, G: 1, T: 1024 }[m[4]];
+    if (Number.isFinite(gib) && (!best || gib > best.gib)) best = { pid: Number(m[1]), uid: Number(m[2]), gib, name: m[5] };
+  }
+  return best;
+}
+
+/** I/O wrapper. `top` counts swapped-out memory, which ps rss does not. */
+function currentTopProcess() {
+  try {
+    return parseTopProcess(execFileSync('/usr/bin/top', ['-l', '1', '-o', 'mem', '-n', '5', '-stats', 'pid,uid,mem,command'],
+      { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'ignore'] }));
+  } catch { return null; }
+}
+
+/** Pure: one paragraph for a disk card when swap is what fills the disk, else ''. */
+function swapDiskNote({ swap, top }) {
+  if (!swap || !(swap.totalMB / 1024 >= SWAP_HOG_GIB)) return '';
+  const size = `Swap files hold ${(swap.totalMB / 1024).toFixed(1)} GiB of this disk, and no cleanup script can free that.`;
+  if (!top) return `${size} Find the process holding the memory first: \`top -l 1 -o mem -n 5\`.`;
+  const who = `The largest process is ${top.name} (pid ${top.pid}) at ${top.gib.toFixed(1)} GiB.`;
+  if (top.gib < SWAP_HOG_GIB) return `${size} ${who} No single process explains it: look for many jobs running at once.`;
+  return top.uid < 500 // macOS accounts; people start at 501
+    ? `${size} ${who} It is a macOS system process, so only an admin or a restart of the Mac clears it: ask the owner for the restart, do not hunt through worktrees.`
+    : `${size} ${who} Find out what it is and why it grew before anything else.`;
+}
+
 module.exports = {
+  SWAP_HOG_GIB, parseTopProcess, currentTopProcess, swapDiskNote,
   parseSwapUsage, currentSwapUsage, isSwapPressureCritical,
   VM_PRESSURE_LEVELS, classifyVmPressureLevel, currentVmPressure,
 };

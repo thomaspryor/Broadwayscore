@@ -6,7 +6,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSwapUsage, isSwapPressureCritical } from '../../scripts/lib/swap-pressure.js';
+import { parseSwapUsage, isSwapPressureCritical, parseTopProcess, swapDiskNote } from '../../scripts/lib/swap-pressure.js';
 
 test('parseSwapUsage: parses a real macOS vm.swapusage line (encrypted swap)', () => {
   const result = parseSwapUsage('vm.swapusage: total = 14336.00M  used = 13365.19M  free = 970.81M  (encrypted)');
@@ -47,4 +47,35 @@ test('isSwapPressureCritical: totalMB=0 (no swap allocated yet) is never critica
   // positive floor despite there being no actual pressure. totalMB===0
   // means "no pressure data yet", not "critical".
   assert.equal(isSwapPressureCritical({ totalMB: 0, freeMB: 0, floorMB: 1024 }), false);
+});
+
+// BRO-9661: real `top -l 1 -o mem -stats pid,uid,mem,command` output, 2026-12-27.
+const TOP = `Processes: 903 total, 4 running
+PhysMem: 35G used (4120M wired, 14G compressor), 280M unused.
+
+PID   UID MEM   COMMAND
+562   0   38G   fseventsd
+631   88  1882M+ WindowServer
+8454  501 495M  Brave Browser He
+`;
+
+test('parseTopProcess: reads the biggest process, spaces and growth marks included', () => {
+  assert.deepEqual(parseTopProcess(TOP), { pid: 562, uid: 0, gib: 38, name: 'fseventsd' });
+  const noLeak = TOP.replace(/^562.*\n/m, '');
+  assert.deepEqual(parseTopProcess(noLeak), { pid: 631, uid: 88, gib: 1882 / 1024, name: 'WindowServer' });
+  assert.equal(parseTopProcess(noLeak.replace(/^631.*\n/m, '')).name, 'Brave Browser He');
+  for (const bad of ['', undefined, 'top: error', '562 0 38G fseventsd']) assert.equal(parseTopProcess(bad), null);
+});
+
+test('swapDiskNote: silent under the limit or unreadable; else says who can clear it', () => {
+  const swap = { totalMB: 21504 };
+  const top = parseTopProcess(TOP);
+  assert.equal(swapDiskNote({ swap: null, top }), '');
+  assert.equal(swapDiskNote({ swap: { totalMB: 8191 }, top }), '');
+  assert.match(swapDiskNote({ swap: { totalMB: 8192 }, top }), /hold 8\.0 GiB/);
+  assert.match(swapDiskNote({ swap, top }), /system process.*restart/);
+  assert.match(swapDiskNote({ swap, top: { ...top, uid: 88 } }), /system process/);
+  assert.doesNotMatch(swapDiskNote({ swap, top: { ...top, uid: 501 } }), /restart/);
+  assert.match(swapDiskNote({ swap, top: { ...top, gib: 2 } }), /No single process/);
+  assert.match(swapDiskNote({ swap, top: null }), /top -l 1/);
 });
