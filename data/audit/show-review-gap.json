@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-27T17:15:19.471Z",
+  "generatedAt": "2026-12-27T18:51:10.109Z",
   "windowDays": 1095,
-  "targets": 1,
-  "auditedThisRun": 1,
-  "carriedForward": 3492,
+  "targets": 10,
+  "auditedThisRun": 10,
+  "carriedForward": 3483,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 735,
-    "missingCurrentRun": 1947,
+    "missingCurrentRun": 1946,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 900,
     "totalRecoverable": 44,
@@ -16,7 +16,7 @@
     "humanExcluded": 62,
     "automatedExcluded": 932,
     "automatedExcludedListed": 736,
-    "priorProductionCitations": 10339
+    "priorProductionCitations": 10349
   },
   "results": [
     {
@@ -166554,6 +166554,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -166564,7 +166565,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T18:40:57.308Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "dr-strangelove-west-end-2024",
@@ -347098,61 +347099,82 @@
       "venue": "North American Tour",
       "market": "tour",
       "aggregatorArticles": [
-        "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112",
-        "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Launches-North-American-Tour-20260930"
+        "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
       ],
       "aggregatorListedUrls": [
-        "https://www.nytimes.com/2024/11/12/theater/maybe-happy-ending-review-darren-criss.html",
-        "https://www.timeout.com/newyork/theater/maybe-happy-ending-broadway-musical-review-darren-criss-helen-shen-robots",
-        "https://ew.com/maybe-happy-ending-review-broadway-darren-criss-brings-charm-robot-love-story-8743079",
-        "https://variety.com/2024/legit/reviews/maybe-happy-ending-review-darren-criss-broadway-musical-1236207518/",
-        "https://deadline.com/2024/11/maybe-happy-ending-broadway-review-1236172693/",
+        "https://cititour.com/NYC_Broadway/Maybe-Happy-Ending/1263",
+        "https://culturesauce.com/2024/11/12/maybe-happy-ending-is-an-instant-musical-classic-both-old-fashioned-and-cutting-edge-broadway-review/",
         "https://www.thedailybeast.com/review-maybe-happy-ending-is-the-best-new-musical-on-broadway/",
-        "https://www.usatoday.com/story/entertainment/music/2024/11/12/maybe-happy-ending-review-broadway-darren-criss/76193072007/",
-        "https://www.thewrap.com/maybe-happy-ending-broadway-review-darren-criss/",
-        "https://nystagereview.com/2024/11/12/maybe-happy-ending-beguiling-musical-charmer-from-korea/",
+        "https://deadline.com/2024/11/maybe-happy-ending-broadway-review-1236172693/",
+        "https://ew.com/maybe-happy-ending-review-broadway-darren-criss-brings-charm-robot-love-story-8743079",
+        "https://thefrontrowcenter.com/2024/11/maybe-happy-ending/",
+        "https://nypost.com/2024/11/12/entertainment/maybe-happy-ending-review-romantic-robot-musical-is-glorious-on-broadway-really/",
         "https://nystagereview.com/2024/11/12/maybe-happy-ending-a-futuristic-love-story-with-old-fashioned-heart/",
-        "https://www.newyorktheatreguide.com/reviews/maybe-happy-ending-broadway-review-darren-criss-helen-j-shen",
-        "https://www.nydailynews.com/2024/11/12/broadway-review-maybe-happy-ending-darren-criss-helen-shen/",
+        "https://nystagereview.com/2024/11/12/maybe-happy-ending-beguiling-musical-charmer-from-korea/",
         "https://www.nysun.com/article/broadway-theatergoers-may-want-to-pack-tissues-for-maybe-happy-ending-the-most-enchanting-new-musical-in-years",
-        "https://mdtheatreguide.com/2026/09/theatre-review-maybe-happy-ending-at-the-hippodrome/",
+        "https://newyorktheater.me/2024/11/13/maybe-happy-ending-review/",
+        "https://www.newyorktheatreguide.com/reviews/maybe-happy-ending-broadway-review-darren-criss-helen-j-shen",
+        "https://www.nytimes.com/2024/11/12/theater/maybe-happy-ending-review-darren-criss.html",
+        "https://www.showbiz411.com/2024/11/12/broadway-glee-star-darren-criss-opens-in-charming-original-musical-maybe-happy-ending",
+        "https://www.slantmagazine.com/theater/maybe-happy-ending-review-darren-criss/",
+        "https://www.theatermania.com/news/review-maybe-happy-ending-with-darren-criss-and-helen-j-shen-a-balm-for-trying-times_1755342/",
+        "https://www.theatrely.com/post/maybe-happy-ending-a-visionary-ode-to-emotion----review",
+        "https://www.timeout.com/newyork/theater/maybe-happy-ending-broadway-musical-review-darren-criss-helen-shen-robots",
+        "https://www.usatoday.com/story/entertainment/music/2024/11/12/maybe-happy-ending-review-broadway-darren-criss/76193072007/",
+        "https://variety.com/2024/legit/reviews/maybe-happy-ending-review-darren-criss-broadway-musical-1236207518/",
+        "https://www.washingtonpost.com/entertainment/theater/2024/11/12/maybe-happy-ending-broadway-review/",
+        "https://www.thewrap.com/maybe-happy-ending-broadway-review-darren-criss/",
         "https://www.baltimoresun.com/2026/09/17/maybe-happy-ending-review/",
-        "https://mdtheatreguide.com/2026/10/theatre-review-maybe-happy-ending-at-broadway-at-the-national/",
-        "https://www.hourdetroit.com/art-and-entertainment/maybe-happy-ending-review-fisher-theatre/",
         "https://www.theonlycritic.com/post/maybe-happy-ending-review-a-tender-inventive-musical-that-pushes-all-the-right-buttons",
         "https://www.theoaklandpress.com/2026/10/22/maybe-happy-ending-is-for-sure-a-delight-at-the-fisher-theatre/",
         "https://revuewm.com/arts/review-maybe-happy-ending-offers-a-beautifully-staged-vision-of-love",
         "https://www.twincities.com/2026/11/18/theater-review-maybe-happy-ending-a-tender-touching-tale-of-robots-in-love/",
         "https://captimes.com/entertainment/arts-and-theatre/maybe-happy-ending-gives-robots-a-human-touch/article_21c63e16-5f9c-4ed9-9b40-3285b38f3583.html",
-        "https://www.broadwayworld.com/des-moines/article/Review-MAYBE-HAPPY-ENDING-at-Civic-Center-Of-Greater-Des-Moines-20261204"
+        "https://www.broadwayworld.com/des-moines/article/Review-MAYBE-HAPPY-ENDING-at-Civic-Center-Of-Greater-Des-Moines-20261204",
+        "https://mdtheatreguide.com/2026/10/theatre-review-maybe-happy-ending-at-broadway-at-the-national/",
+        "https://www.hourdetroit.com/art-and-entertainment/maybe-happy-ending-review-fisher-theatre/",
+        "https://mdtheatreguide.com/2026/09/theatre-review-maybe-happy-ending-at-the-hippodrome/"
       ],
-      "dirFiles": 25,
-      "dirClean": 17,
-      "inReviewsJson": 17,
+      "dirFiles": 28,
+      "dirClean": 18,
+      "inReviewsJson": 18,
       "missing": [
         {
-          "url": "https://www.nytimes.com/2024/11/12/theater/maybe-happy-ending-review-darren-criss.html",
-          "host": "nytimes.com",
-          "knownOutletId": "nytimes",
+          "url": "https://cititour.com/NYC_Broadway/Maybe-Happy-Ending/1263",
+          "host": "cititour.com",
+          "knownOutletId": "cititour",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thedailybeast.com/review-maybe-happy-ending-is-the-best-new-musical-on-broadway/",
+          "host": "thedailybeast.com",
+          "knownOutletId": "dailybeast",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ]
         },
         {
-          "url": "https://www.timeout.com/newyork/theater/maybe-happy-ending-broadway-musical-review-darren-criss-helen-shen-robots",
-          "host": "timeout.com",
-          "knownOutletId": "timeout",
+          "url": "https://deadline.com/2024/11/maybe-happy-ending-broadway-review-1236172693/",
+          "host": "deadline.com",
+          "knownOutletId": "deadline",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ]
         },
@@ -347165,85 +347187,33 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ]
         },
         {
-          "url": "https://variety.com/2024/legit/reviews/maybe-happy-ending-review-darren-criss-broadway-musical-1236207518/",
-          "host": "variety.com",
-          "knownOutletId": "variety",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
-        },
-        {
-          "url": "https://deadline.com/2024/11/maybe-happy-ending-broadway-review-1236172693/",
-          "host": "deadline.com",
-          "knownOutletId": "deadline",
+          "url": "https://thefrontrowcenter.com/2024/11/maybe-happy-ending/",
+          "host": "thefrontrowcenter.com",
+          "knownOutletId": "front-row-center",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ]
         },
         {
-          "url": "https://www.thedailybeast.com/review-maybe-happy-ending-is-the-best-new-musical-on-broadway/",
-          "host": "thedailybeast.com",
-          "knownOutletId": "dailybeast",
+          "url": "https://nypost.com/2024/11/12/entertainment/maybe-happy-ending-review-romantic-robot-musical-is-glorious-on-broadway-really/",
+          "host": "nypost.com",
+          "knownOutletId": "nypost",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
-            }
-          ]
-        },
-        {
-          "url": "https://www.usatoday.com/story/entertainment/music/2024/11/12/maybe-happy-ending-review-broadway-darren-criss/76193072007/",
-          "host": "usatoday.com",
-          "knownOutletId": "usatoday",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
-            }
-          ]
-        },
-        {
-          "url": "https://www.thewrap.com/maybe-happy-ending-broadway-review-darren-criss/",
-          "host": "thewrap.com",
-          "knownOutletId": "thewrap",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
-            }
-          ]
-        },
-        {
-          "url": "https://nystagereview.com/2024/11/12/maybe-happy-ending-beguiling-musical-charmer-from-korea/",
-          "host": "nystagereview.com",
-          "knownOutletId": "nysr",
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ]
         },
@@ -347256,7 +347226,46 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2024/11/12/maybe-happy-ending-beguiling-musical-charmer-from-korea/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://www.nysun.com/article/broadway-theatergoers-may-want-to-pack-tissues-for-maybe-happy-ending-the-most-enchanting-new-musical-in-years",
+          "host": "nysun.com",
+          "knownOutletId": "new-york-sun",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2024/11/13/maybe-happy-ending-review/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ]
         },
@@ -347269,33 +347278,137 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ]
         },
         {
-          "url": "https://www.nydailynews.com/2024/11/12/broadway-review-maybe-happy-ending-darren-criss-helen-shen/",
-          "host": "nydailynews.com",
-          "knownOutletId": "nydailynews",
+          "url": "https://www.nytimes.com/2024/11/12/theater/maybe-happy-ending-review-darren-criss.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://www.showbiz411.com/2024/11/12/broadway-glee-star-darren-criss-opens-in-charming-original-musical-maybe-happy-ending",
+          "host": "showbiz411.com",
+          "knownOutletId": "showbiz411",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/maybe-happy-ending-review-darren-criss/",
+          "host": "slantmagazine.com",
+          "knownOutletId": "slantmagazine",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ],
           "priorRun": true,
           "priorRunSource": "aggregator-article-date"
         },
         {
-          "url": "https://www.nysun.com/article/broadway-theatergoers-may-want-to-pack-tissues-for-maybe-happy-ending-the-most-enchanting-new-musical-in-years",
-          "host": "nysun.com",
-          "knownOutletId": "new-york-sun",
+          "url": "https://www.theatermania.com/news/review-maybe-happy-ending-with-darren-criss-and-helen-j-shen-a-balm-for-trying-times_1755342/",
+          "host": "theatermania.com",
+          "knownOutletId": "theatermania",
           "priorRun": true,
           "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112"
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theatrely.com/post/maybe-happy-ending-a-visionary-ode-to-emotion----review",
+          "host": "theatrely.com",
+          "knownOutletId": "theatrely",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/maybe-happy-ending-broadway-musical-review-darren-criss-helen-shen-robots",
+          "host": "timeout.com",
+          "knownOutletId": "timeout",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/music/2024/11/12/maybe-happy-ending-review-broadway-darren-criss/76193072007/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://variety.com/2024/legit/reviews/maybe-happy-ending-review-darren-criss-broadway-musical-1236207518/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater/2024/11/12/maybe-happy-ending-broadway-review/",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/maybe-happy-ending-broadway-review-darren-criss/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
             }
           ]
         },
@@ -347303,21 +347416,11 @@
           "url": "https://mdtheatreguide.com/2026/10/theatre-review-maybe-happy-ending-at-broadway-at-the-national/",
           "host": "mdtheatreguide.com",
           "knownOutletId": "maryland-theatre-guide",
+          "serpCensus": true,
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Launches-North-American-Tour-20260930"
-            }
-          ]
-        },
-        {
-          "url": "https://www.hourdetroit.com/art-and-entertainment/maybe-happy-ending-review-fisher-theatre/",
-          "host": "hourdetroit.com",
-          "knownOutletId": "hourdetroit",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Launches-North-American-Tour-20260930"
+              "source": "serp-census",
+              "sourceUrl": null
             }
           ]
         }
@@ -347346,6 +347449,36 @@
       ],
       "flaggedMisses": [
         {
+          "url": "https://culturesauce.com/2024/11/12/maybe-happy-ending-is-an-instant-musical-classic-both-old-fashioned-and-cutting-edge-broadway-review/",
+          "host": "culturesauce.com",
+          "knownOutletId": "culturesauce",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "culturesauce--thom-geier.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://culturesauce.com/2024/11/12/maybe-happy-ending-is-an-instant-musical-classic-both-old-fashioned-and-cutting-edge-broadway-review/"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "reverify": false
+        },
+        {
           "url": "https://mdtheatreguide.com/2026/09/theatre-review-maybe-happy-ending-at-the-hippodrome/",
           "host": "mdtheatreguide.com",
           "knownOutletId": "maryland-theatre-guide",
@@ -347367,14 +347500,11 @@
           ],
           "sources": [
             {
-              "source": "aggregator-article",
-              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Launches-North-American-Tour-20260930"
-            },
-            {
               "source": "serp-census",
               "sourceUrl": null
             }
           ],
+          "serpCensus": true,
           "reverify": true
         }
       ],
@@ -347385,19 +347515,21 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 589,
+        "count": 107,
         "byReason": {
-          "non-review-host": 56,
-          "not-http-url": 104,
-          "aggregator-section-root": 8,
-          "aggregator-internal-nav": 419,
-          "non-stage-review": 2
+          "not-http-url": 5,
+          "aggregator-internal-nav": 62,
+          "aggregator-section-root": 4,
+          "non-review-host": 22,
+          "production-database-listing": 11,
+          "non-stage-review": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
       "priorRunArticles": [
         {
-          "url": "https://www.broadwayworld.com/article/Review-Roundup-MAYBE-HAPPY-ENDING-Starring-Darren-Criss-and-Helen-J-Shen-20241112",
+          "url": "https://playbill.com/article/read-the-broadway-reviews-for-maybe-happy-ending",
           "publishDate": "2024-11-12"
         }
       ],
@@ -347405,36 +347537,8 @@
       "unextractable": [],
       "weIngestBlocked": [
         {
-          "url": "https://www.nytimes.com/2024/11/12/theater/maybe-happy-ending-review-darren-criss.html",
-          "host": "nytimes.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.timeout.com/newyork/theater/maybe-happy-ending-broadway-musical-review-darren-criss-helen-shen-robots",
-          "host": "timeout.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://ew.com/maybe-happy-ending-review-broadway-darren-criss-brings-charm-robot-love-story-8743079",
-          "host": "ew.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://variety.com/2024/legit/reviews/maybe-happy-ending-review-darren-criss-broadway-musical-1236207518/",
-          "host": "variety.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://deadline.com/2024/11/maybe-happy-ending-broadway-review-1236172693/",
-          "host": "deadline.com",
+          "url": "https://cititour.com/NYC_Broadway/Maybe-Happy-Ending/1263",
+          "host": "cititour.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -347447,22 +347551,29 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.usatoday.com/story/entertainment/music/2024/11/12/maybe-happy-ending-review-broadway-darren-criss/76193072007/",
-          "host": "usatoday.com",
+          "url": "https://deadline.com/2024/11/maybe-happy-ending-broadway-review-1236172693/",
+          "host": "deadline.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://www.thewrap.com/maybe-happy-ending-broadway-review-darren-criss/",
-          "host": "thewrap.com",
+          "url": "https://ew.com/maybe-happy-ending-review-broadway-darren-criss-brings-charm-robot-love-story-8743079",
+          "host": "ew.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
         },
         {
-          "url": "https://nystagereview.com/2024/11/12/maybe-happy-ending-beguiling-musical-charmer-from-korea/",
-          "host": "nystagereview.com",
+          "url": "https://thefrontrowcenter.com/2024/11/maybe-happy-ending/",
+          "host": "thefrontrowcenter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nypost.com/2024/11/12/entertainment/maybe-happy-ending-review-romantic-robot-musical-is-glorious-on-broadway-really/",
+          "host": "nypost.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -347475,15 +347586,8 @@
           "censusGateOn": true
         },
         {
-          "url": "https://www.newyorktheatreguide.com/reviews/maybe-happy-ending-broadway-review-darren-criss-helen-j-shen",
-          "host": "newyorktheatreguide.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "https://www.nydailynews.com/2024/11/12/broadway-review-maybe-happy-ending-darren-criss-helen-shen/",
-          "host": "nydailynews.com",
+          "url": "https://nystagereview.com/2024/11/12/maybe-happy-ending-beguiling-musical-charmer-from-korea/",
+          "host": "nystagereview.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -347491,6 +347595,90 @@
         {
           "url": "https://www.nysun.com/article/broadway-theatergoers-may-want-to-pack-tissues-for-maybe-happy-ending-the-most-enchanting-new-musical-in-years",
           "host": "nysun.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2024/11/13/maybe-happy-ending-review/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newyorktheatreguide.com/reviews/maybe-happy-ending-broadway-review-darren-criss-helen-j-shen",
+          "host": "newyorktheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2024/11/12/theater/maybe-happy-ending-review-darren-criss.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.showbiz411.com/2024/11/12/broadway-glee-star-darren-criss-opens-in-charming-original-musical-maybe-happy-ending",
+          "host": "showbiz411.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/maybe-happy-ending-review-darren-criss/",
+          "host": "slantmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatermania.com/news/review-maybe-happy-ending-with-darren-criss-and-helen-j-shen-a-balm-for-trying-times_1755342/",
+          "host": "theatermania.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theatrely.com/post/maybe-happy-ending-a-visionary-ode-to-emotion----review",
+          "host": "theatrely.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/newyork/theater/maybe-happy-ending-broadway-musical-review-darren-criss-helen-shen-robots",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usatoday.com/story/entertainment/music/2024/11/12/maybe-happy-ending-review-broadway-darren-criss/76193072007/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2024/legit/reviews/maybe-happy-ending-review-darren-criss-broadway-musical-1236207518/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater/2024/11/12/maybe-happy-ending-broadway-review/",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/maybe-happy-ending-broadway-review-darren-criss/",
+          "host": "thewrap.com",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -347511,24 +347699,10 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "⛔ Refusing write: maryland-theatre-guide--unknown.json is a flagged/rejected record (wrongProduction/duplicateOf/rejectionReason) and the incoming critic is unresolved — a human/override flow must clear it first\n\n❌ Write-guard refused the write — nothing changed on disk (flagged-filename-collision)"
-        },
-        {
-          "url": "https://www.hourdetroit.com/art-and-entertainment/maybe-happy-ending-review-fisher-theatre/",
-          "host": "hourdetroit.com",
-          "outletId": "hourdetroit",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -347538,13 +347712,6 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://mdtheatreguide.com/2026/10/theatre-review-maybe-happy-ending-at-broadway-at-the-national/"
-          },
-          {
-            "outletId": "hourdetroit",
-            "outlet": "hourdetroit",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.hourdetroit.com/art-and-entertainment/maybe-happy-ending-review-fisher-theatre/"
           },
           {
             "outletId": "maryland-theatre-guide",
@@ -347599,15 +347766,14 @@
             "firstSeenAt": "2026-12-20T18:40:57.308Z"
           },
           {
-            "url": "https://mdtheatreguide.com/2026/10/theatre-review-maybe-happy-ending-at-broadway-at-the-national/",
-            "outletId": "maryland-theatre-guide",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "url": "https://www.hourdetroit.com/art-and-entertainment/maybe-happy-ending-review-fisher-theatre/",
+            "outletId": "hourdetroit.com",
+            "state": "live",
             "firstSeenAt": "2026-12-20T18:40:57.308Z"
           },
           {
-            "url": "https://www.hourdetroit.com/art-and-entertainment/maybe-happy-ending-review-fisher-theatre/",
-            "outletId": "hourdetroit",
+            "url": "https://mdtheatreguide.com/2026/10/theatre-review-maybe-happy-ending-at-broadway-at-the-national/",
+            "outletId": "maryland-theatre-guide",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-20T18:40:57.308Z"
@@ -347622,10 +347788,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 7,
+        "liveCount": 8,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-20T18:40:57.308Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "maybe-tomorrow-oran-mor-regional-2025",
@@ -353032,6 +353198,7 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
         "missing": [],
@@ -353042,7 +353209,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-20T18:40:57.308Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "mensa-regional-2026",
@@ -364873,9 +365040,9 @@
         "https://nystagereview.com/2026/02/23/mother-russia-finding-comedy-in-a-countrys-dark-history/",
         "https://theaterpizzazz.com/mother-russia-an-unsuccessful-notch-in-the-borscht-belt/",
         "https://www.londontheatre.co.uk/reviews/mother-russia-review-hampstead-theatre",
-        "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
         "https://www.allthatdazzles.co.uk/post/review-mother-russia-hampstead-theatre",
         "https://theatreandtonic.co.uk/blog/mother-russia-at-hampstead-theatre-london-review",
+        "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
         "https://therecs.co.uk/mother-russia-hampstead-theatre/",
         "https://www.londonboxoffice.co.uk/news/post/mother-russia-hampstead-theatre-review",
         "https://www.thetimes.com/culture/theatre-dance/article/mother-russia-review-ngh9sqkjc",
@@ -365029,17 +365196,75 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Mother Russia\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Mother Russia\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Mother Russia\" review hampstead",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Mother Russia Hampstead Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 3,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 287,
+        "count": 292,
         "byReason": {
-          "non-review-host": 27,
           "not-http-url": 52,
-          "aggregator-internal-nav": 199,
+          "aggregator-internal-nav": 202,
           "aggregator-section-root": 4,
-          "roundup-page": 5
+          "non-review-host": 30,
+          "roundup-page": 3,
+          "venue-production-page": 1
         }
       },
       "dedupedVariants": [],
@@ -365118,12 +365343,6 @@
             "firstSeenAt": "2026-12-18T18:49:34.919Z"
           },
           {
-            "url": "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
-            "outletId": "theguardian.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-18T18:49:34.919Z"
-          },
-          {
             "url": "https://www.allthatdazzles.co.uk/post/review-mother-russia-hampstead-theatre",
             "outletId": "allthatdazzles.co.uk",
             "state": "live",
@@ -365134,6 +365353,12 @@
             "outletId": "theatreandtonic.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-20T06:48:46.860Z"
+          },
+          {
+            "url": "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
+            "outletId": "theguardian.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-18T18:49:34.919Z"
           },
           {
             "url": "https://therecs.co.uk/mother-russia-hampstead-theatre/",
@@ -365214,7 +365439,7 @@
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-27T06:49:40.349Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -389146,13 +389371,13 @@
       "previewsStartDate": "2026-12-17",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.londontheatre.co.uk/reviews/nutcracker-review-london-coliseum-2026",
         "https://everything-theatre.co.uk/2026/12/review-nutcracker-london-coliseum/",
         "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-26330",
+        "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-16951",
         "https://theatreweekly.com/review-nutcracker-at-london-coliseum",
         "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-12419",
         "https://www.thereviewshub.com/eno-nutcracker-london-coliseum/",
-        "https://www.londontheatre.co.uk/reviews/nutcracker-review-london-coliseum-2026",
-        "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-16951",
         "https://www.jackstage.co.uk/post/english-national-ballet-s-nutcracker-review-london-coliseum",
         "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-24060",
         "https://theatreweekly.com/review-nutcracker-at-london-coliseum/",
@@ -389174,7 +389399,7 @@
         "https://www.thestage.co.uk/reviews/nutcracker-review-tuff-nutt-jazz-club-southbank-centre-london-by-drew-mconie-and-cassie-kinoshi",
         "https://www.londonboxoffice.co.uk/news/post/the-nutcracker-london-coliseum-review"
       ],
-      "dirFiles": 35,
+      "dirFiles": 36,
       "dirClean": 18,
       "inReviewsJson": 18,
       "missing": [
@@ -389406,12 +389631,72 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Nutcracker\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Nutcracker\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Nutcracker\" review london",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Nutcracker London Coliseum review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Nutcracker London Coliseum review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Nutcracker London Coliseum review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 7,
+        "byReason": {
+          "non-review-host": 5,
+          "write-path-blocked": 2
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -389503,7 +389788,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -389529,6 +389814,12 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://www.londontheatre.co.uk/reviews/nutcracker-review-london-coliseum-2026",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T01:06:42.702Z"
+          },
+          {
             "url": "https://everything-theatre.co.uk/2026/12/review-nutcracker-london-coliseum/",
             "outletId": "everything-theatre.co.uk",
             "state": "live",
@@ -389539,6 +389830,12 @@
             "outletId": "britishtheatreguide.info",
             "state": "live",
             "firstSeenAt": "2026-12-20T11:17:49.786Z"
+          },
+          {
+            "url": "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-16951",
+            "outletId": "britishtheatreguide.info",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T14:20:40.415Z"
           },
           {
             "url": "https://theatreweekly.com/review-nutcracker-at-london-coliseum",
@@ -389557,18 +389854,6 @@
             "outletId": "thereviewshub.com",
             "state": "live",
             "firstSeenAt": "2026-12-19T12:24:06.383Z"
-          },
-          {
-            "url": "https://www.londontheatre.co.uk/reviews/nutcracker-review-london-coliseum-2026",
-            "outletId": "londontheatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-21T01:06:42.702Z"
-          },
-          {
-            "url": "https://www.britishtheatreguide.info/reviews/nutcracker-london-coliseum-16951",
-            "outletId": "britishtheatreguide.info",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T14:20:40.415Z"
           },
           {
             "url": "https://www.jackstage.co.uk/post/english-national-ballet-s-nutcracker-review-london-coliseum",
@@ -389650,7 +389935,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-27T06:49:40.349Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -454443,8 +454728,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -454563,7 +454847,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-27T15:19:51.726Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -516371,6 +516655,12 @@
       ],
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.scenemag.co.uk/review-the-choir-of-man-theatre-royal",
+        "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+        "https://theartsdesk.com/theatre/choir-man-arts-theatre-review-old-school-hits-old-school-pub",
+        "https://www.artbite.co.uk/the-choir-of-man/",
+        "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre",
+        "https://www.curtaincallreviews.co.uk/the-choir-of-man-3",
         "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
         "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch",
         "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
@@ -516394,7 +516684,6 @@
         "https://ayoungishperspective.co.uk/2026/12/17/review-the-choir-of-man-5/",
         "https://www.londonmumsmagazine.com/whats-on/the-choir-of-man-review-londons-most-joyful-west-end-musical/",
         "https://www.westendbestfriend.co.uk/news/review-the-choir-of-man-the-arts-at-marble-arch",
-        "https://www.curtaincallreviews.co.uk/the-choir-of-man-3",
         "https://www.curtaincallreviews.co.uk/the-choir-of-man",
         "https://northwestend.com/the-choir-of-man-the-arts-at-marble-arch/",
         "https://theatrevibe.co.uk/2026/12/22/review-the-choir-of-man-arts-marble-arch-2026/",
@@ -516407,6 +516696,21 @@
       "dirClean": 30,
       "inReviewsJson": 28,
       "missing": [
+        {
+          "url": "https://theartsdesk.com/theatre/choir-man-arts-theatre-review-old-school-hits-old-school-pub",
+          "host": "theartsdesk.com",
+          "knownOutletId": "artsdesk",
+          "publishDate": "2021-11-10",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "pending-file-date:2021-11-10",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
           "host": "fringereview.co.uk",
@@ -516524,18 +516828,131 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"The Choir of Man\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"The Choir of Man\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"The Choir of Man\" review marble",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"The Choir of Man\" Doodson review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "The Choir of Man The Arts at Marble Arch review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 11,
         "byReason": {
-          "write-path-blocked": 2
+          "non-review-host": 7,
+          "non-stage-review": 1,
+          "write-path-blocked": 2,
+          "non-review-path": 1
         }
       },
       "dedupedVariants": [],
+      "nonReviewCandidates": [
+        {
+          "url": "https://www.scenemag.co.uk/review-the-choir-of-man-theatre-royal",
+          "host": "scenemag.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-04-22"
+        },
+        {
+          "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+          "host": "bradeymillsshow.substack.com",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2026-10-19"
+        },
+        {
+          "url": "https://www.artbite.co.uk/the-choir-of-man/",
+          "host": "artbite.co.uk",
+          "knownOutletId": null,
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2021-08-16"
+        },
+        {
+          "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre",
+          "host": "theatreweekly.com",
+          "knownOutletId": "theatre-weekly",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2021-11-09"
+        }
+      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://theartsdesk.com/theatre/choir-man-arts-theatre-review-old-school-hits-old-school-pub",
+          "host": "theartsdesk.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
       "ingestResults": [
         {
           "url": "https://fringereview.co.uk/review/brighton-year-round/the-choir-of-man",
@@ -516550,7 +516967,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=fringereview.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -516568,6 +516985,12 @@
         ],
         "suppressedMissing": [],
         "candidates": [
+          {
+            "url": "https://www.curtaincallreviews.co.uk/the-choir-of-man-3",
+            "outletId": "curtaincallreviews.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-11T05:35:44.682Z"
+          },
           {
             "url": "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
             "outletId": "thereviewshub.com",
@@ -516707,12 +517130,6 @@
             "firstSeenAt": "2026-12-20T19:09:15.151Z"
           },
           {
-            "url": "https://www.curtaincallreviews.co.uk/the-choir-of-man-3",
-            "outletId": "curtaincallreviews.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-11T05:35:44.682Z"
-          },
-          {
             "url": "https://www.curtaincallreviews.co.uk/the-choir-of-man",
             "outletId": "curtaincallreviews.co.uk",
             "state": "live",
@@ -516751,11 +517168,32 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://www.scenemag.co.uk/review-the-choir-of-man-theatre-royal",
+            "host": "scenemag.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
+            "host": "bradeymillsshow.substack.com",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://www.artbite.co.uk/the-choir-of-man/",
+            "host": "artbite.co.uk",
+            "reason": "page-date-before-run"
+          },
+          {
+            "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre",
+            "host": "theatreweekly.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 23,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-27T06:49:40.349Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "the-choir-of-man-off-west-end-2026",
@@ -572873,8 +573311,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -572932,7 +573369,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-27T15:19:51.726Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -573148,7 +573585,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-27T15:19:51.726Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -618153,7 +618590,7 @@
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-27T15:19:51.726Z"
+      "computedAt": "2026-12-27T18:51:10.109Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -667820,16 +668257,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T17:15:19.471Z",
+    "at": "2026-12-27T18:51:10.109Z",
     "reserveEvery": 4,
-    "reservedAttempted": [],
+    "reservedAttempted": [
+      "mother-russia-off-west-end-2026",
+      "dr-seusss-how-the-grinch-stole-christmas-regional-2026"
+    ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [],
+    "catalogueAttempted": [
+      "maybe-happy-ending-tour-2026"
+    ],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "liberation-off-broadway-2025",
-      "computedAt": "2026-12-13T17:31:57.909Z",
-      "ageHours": 335.7
+      "showId": "maybe-happy-ending-tour-2026",
+      "computedAt": "2026-12-20T18:40:57.308Z",
+      "ageHours": 168.1
     },
     "oldestDueRowAfterRun": null
   }
