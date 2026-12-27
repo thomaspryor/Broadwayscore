@@ -113,9 +113,38 @@ function planWordingProblems(name, plan) {
   return problems;
 }
 
+const ID_FILLER = new Set(['the', 'a', 'an', 'and', 'of', 'in', 'at', 'on', 'to', 'off', 'west', 'end', 'broadway', 'regional', 'tour', 'musical', 'play']);
+
+/**
+ * BRO-8432: a plan's synopsis that validate-data.js errors on lands and applies, then every data job that
+ * validates before committing is refused. Runs the same shared checks. An edit carries no title, so
+ * there the opening passes when it holds any word of the show id; validate-data.js, with the title, still catches it.
+ */
+function planSynopsisProblems(name, plan) {
+  const actions = isPending(plan) && plan.plan && plan.plan.actions;
+  if (!Array.isArray(actions)) return [];
+  const { ledeTitleMismatch, synopsisTextProblems } = require('./synopsis-fact-check.js');
+  const problems = [];
+  for (const a of actions) {
+    const isEdit = a && a.type === 'data-edit' && a.file === 'shows.json' && a.field === 'synopsis';
+    const show = a && a.type === 'add-show' && a.show ? a.show : null;
+    const id = isEdit ? a.showId : show && show.id;
+    const synopsis = isEdit ? a.newValue : show && show.synopsis;
+    if (!id || typeof synopsis !== 'string' || !synopsis) continue;
+    for (const problem of synopsisTextProblems(synopsis)) problems.push(`${name}: ${id} synopsis ${problem}`);
+    const known = show && show.title;
+    const words = String(id).split('-').filter((w, i) => w && !(i && /^\d{4}$/.test(w)) && !ID_FILLER.has(w));
+    const subject = ledeTitleMismatch({ id, title: known || words.join(' '), synopsis });
+    const inconclusive = !known && subject
+      && subject.toLowerCase().split(/[^\p{L}\p{N}]+/u).some((w) => words.includes(w));
+    if (subject && !inconclusive) problems.push(`${name}: ${id} synopsis is about "${subject.slice(0, 60)}", not this show`);
+  }
+  return problems;
+}
+
 /** Every problem that would stop a pending plan applying. */
 function pendingPlanProblems(name, plan) {
-  return [...planShapeProblems(name, plan), ...planWordingProblems(name, plan)];
+  return [...planShapeProblems(name, plan), ...planWordingProblems(name, plan), ...planSynopsisProblems(name, plan)];
 }
 
 /**
@@ -164,4 +193,4 @@ function localRunProblems(name, plan) {
   return [`${name}: status "${plan.status}" was written by a local execute-approved-fix run (executedIn: local), so the CI apply would skip it as done; set status back to "pending" and drop executedAt, results, rejectedAt and executedIn`];
 }
 
-module.exports = { handoffPlanProblems, pendingPlanProblems, planShapeProblems, planWordingProblems, planStatusWarning, finishedOnBranchProblems, localRunProblems };
+module.exports = { handoffPlanProblems, pendingPlanProblems, planShapeProblems, planWordingProblems, planSynopsisProblems, planStatusWarning, finishedOnBranchProblems, localRunProblems };

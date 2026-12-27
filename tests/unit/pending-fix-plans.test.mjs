@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { MAX_PLAN_ACTIONS } = require('../../scripts/lib/pending-fix-limits.js');
-const { planShapeProblems, planWordingProblems, pendingPlanProblems, planStatusWarning, finishedOnBranchProblems, localRunProblems } = require('../../scripts/lib/pending-fix-plan-checks.js');
+const { planShapeProblems, planWordingProblems, planSynopsisProblems, pendingPlanProblems, planStatusWarning, finishedOnBranchProblems, localRunProblems } = require('../../scripts/lib/pending-fix-plan-checks.js');
 const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../data/pending-fixes');
 const plans = () => fs.readdirSync(dir).filter(f => /^bro-.*\.json$/.test(f))
   .map(f => [f, JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))]);
@@ -32,6 +32,10 @@ test('pending bro-* plans are applicable by execute-approved-fix', () => {
 
 test('pending bro-* plans write no internal wording into public commercial fields', () => {
   assert.deepEqual(plans().flatMap(([f, plan]) => planWordingProblems(f, plan)), []);
+});
+
+test('pending bro-* plans write no synopsis validate-data.js would refuse (BRO-8432)', () => {
+  assert.deepEqual(plans().flatMap(([f, plan]) => planSynopsisProblems(f, plan)), []);
 });
 
 // BRO-5647: the executor tags each status it writes with where it ran; a

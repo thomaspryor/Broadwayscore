@@ -19,7 +19,7 @@
  * Page-chrome text (cookie banners) is rejected in synopsis-validation.js.
  */
 
-const { SCRAPED_PAGE_CHROME_RE } = require('./synopsis-validation');
+const { SCRAPED_PAGE_CHROME_RE, detectRefusalPattern } = require('./synopsis-validation');
 const { foldDiacritics } = require('./title-match');
 const { tidySynopsisText } = require('./synopsis-source');
 
@@ -241,6 +241,55 @@ const LEDE_MISMATCH_ALLOW = new Set([
   'long-days-journey-into-night-2016', // opens on stage directions, still the right play
 ]);
 
+// "is a playwright", "is a film actor", "is the musical director": a job straight after the article, with
+// nothing between that names a work ("is a musical by composer X", "is an actor-musician musical").
+const JOB_RE =
+  /^\*?\s+is\s+(?:an?|the)\s+(?:(?!(?:by|with|about|from|of|for|in|on|and|based|written|that|who)\s)[\w'’,-]+\s+){0,5}?(?:playwright|actor|actress|director|screenwriter|composer|lyricist|filmmaker|author|comedian|singer(?:-songwriter)?)(?![\w-])(?!\s+(?:musical|play|show|revue|drama|comedy)\b)/i;
+
+/**
+ * "In 1986 New York, Tony is a playwright who isn't writing" introduces a
+ * character; "Richard Greenberg (1958-2025) was an American playwright" is a
+ * biography. A character is in the present tense, has a setting in front or
+ * goes by one name, and is not given a nationality ("Madonna is an American
+ * singer"). A pronoun subject stays a biography.
+ * @param {string} subject - the lede subject (WIKI_LEDE_RE group 1)
+ * @param {string} synopsis
+ * @returns {boolean}
+ */
+function introducesCharacter(subject, synopsis) {
+  const rest = synopsis.slice(synopsis.indexOf(subject) + subject.length);
+  if (!JOB_RE.test(rest) || /^\*?\s+is\s+(?:an?|the)\s+(?:[\w-]+\s+)?\p{Lu}/u.test(rest)) return false;
+  const name = subject.split(',').pop().trim();
+  if (/^(?:he|she|they)$/i.test(name)) return false;
+  const hasSetting = /^(?:set\s+)?in\s+(?!addition\b)[^,]*,/i.test(subject.trim());
+  return hasSetting || /^\p{Lu}[\p{L}'’-]*$/u.test(name);
+}
+
+const ACCESSIBILITY_RE = /\bwheelchair\b|\bhearing assist\b|\belevator access\b|\baccessible seating\b|\bada seating\b|\brestrooms\b|\bclosed captioning\b|\bassistive listening\b/i;
+
+/**
+ * What makes a text unusable as a synopsis whatever show it is on. validate-data.js
+ * errors on each; the pending-plan check refuses a plan that would write one.
+ * @param {string} text
+ * @returns {string[]} problems, each completing "synopsis ..."
+ */
+function synopsisTextProblems(text) {
+  const problems = [];
+  if (ACCESSIBILITY_RE.test(text)) problems.push('contains accessibility text');
+  if (text.length < 30) problems.push(`is very short (${text.length} chars)`);
+  if (/,\s*$/.test(text)) problems.push('ends mid-sentence (trailing comma)');
+  if (/\{\{|\}\}|\[\[|\]\]|\|\s*\w+\s*=/.test(text)) problems.push('contains wiki markup');
+  if (/may refer to:/i.test(text.substring(0, 200))) problems.push('is a disambiguation page');
+  // LLM refusals: 16 shipped to prod before 2026-07-14. Never inline a second regex here
+  // (its false-positive history lives in synopsis-validation.js).
+  if (detectRefusalPattern(text)) problems.push('is an LLM refusal, not a synopsis — delete it or write a real one');
+  if (/^.{0,30}is a \d{4} American .* film/i.test(text)) problems.push('describes a film, not a stage show');
+  if (/^Act [12I]/i.test(text) && /["\u201C\u201D][^"\u201C\u201D]+["\u201C\u201D]\s*[-–—]\s*/.test(text)) problems.push('is a song list, not a plot summary');
+  // Cookie banner saved as the synopsis (BRO-4853).
+  if (SCRAPED_PAGE_CHROME_RE.test(text)) problems.push('is scraped page chrome (cookie banner / JS notice)');
+  return problems;
+}
+
 /**
  * A synopsis written as a Wikipedia lede about a DIFFERENT work than the show
  * ("Linda Vista" carrying Buena Vista Social Club's lede) is the wrong-article
@@ -255,6 +304,7 @@ function ledeTitleMismatch(show) {
   if (!m) return null;
   // "It is a two-act play..." (The Woolgatherer): a pronoun subject names no other work.
   if (/^(?:it|this|that)$/i.test(m[1].trim())) return null;
+  if (introducesCharacter(m[1], show.synopsis)) return null;
   const key = (t) => foldDiacritics(String(t || '')).toLowerCase().replace(/&/g, 'and').replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
   const subject = key(m[1].replace(/\([^)]*\)/g, ''));
   const title = key(show.title);
@@ -327,6 +377,7 @@ module.exports = {
   splitSentences,
   truncateAtSentence,
   ledeTitleMismatch,
+  synopsisTextProblems,
   extractTonyCategoryClaims,
   lineageIds,
   checkAwardClaims,

@@ -88,9 +88,8 @@ const { isBroadwayCategory, isMisCategorisedNonNycRow, isUnreviewedNonTheatreRow
 const { classifyReverseCrossMarket, classifyUsOnWeCrossMarket } = require('./lib/cross-market-guard');
 const { earliestShowDate, evaluatePreWindowInclusion } = require('./lib/date-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { detectRefusalPattern, SCRAPED_PAGE_CHROME_RE } = require('./lib/synopsis-validation');
 const { synopsisSourceProblem } = require('./lib/synopsis-source');
-const { checkAwardClaims, findSharedSentences, loadAwardsByShow, ledeTitleMismatch } = require('./lib/synopsis-fact-check');
+const { checkAwardClaims, findSharedSentences, loadAwardsByShow, ledeTitleMismatch, synopsisTextProblems } = require('./lib/synopsis-fact-check');
 const { openingDateSourceHint, venuePageDomainSourceProblem } = require('./lib/opening-date-sources');
 const { needsOpeningDate, loadBaselineIds, findStaleBaselineIds } = require('./lib/opening-date-required');
 const MISSING_OPENING_BASELINE = loadBaselineIds();
@@ -1844,67 +1843,15 @@ function validateSynopsisQuality(shows) {
   const awardsByShow = loadAwardsByShow();
   const showsById = Object.fromEntries(shows.map(s => [s.id, s]));
 
-  const accessibilityPattern = /\bwheelchair\b|\bhearing assist\b|\belevator access\b|\baccessible seating\b|\bada seating\b|\brestrooms\b|\bclosed captioning\b|\bassistive listening\b/i;
-
   for (const show of shows) {
     // BRO-4856: provenance stamp must be a known writer (unstamped legacy rows are allowed).
     const srcProblem = synopsisSourceProblem(show);
     if (srcProblem) { error(`Show "${show.title}" (${show.id}) ${srcProblem}`); issues++; } // armed BRO-9464 (clean week after BRO-4856) // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
     if (!show.synopsis) continue;
 
-    if (accessibilityPattern.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis contains accessibility text`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
-      issues++;
-    }
-
-    if (show.synopsis.length < 30) {
-      error(`Show "${show.title}" (${show.id}) synopsis is very short (${show.synopsis.length} chars)`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
-      issues++;
-    }
-
-    if (/,\s*$/.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis ends mid-sentence (trailing comma)`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
-      issues++;
-    }
-
-    // Wiki markup remnants
-    if (/\{\{|\}\}|\[\[|\]\]|\|\s*\w+\s*=/.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis contains wiki markup`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
-      issues++;
-    }
-
-    // Wikipedia disambiguation page content
-    if (/may refer to:/i.test(show.synopsis.substring(0, 200))) {
-      error(`Show "${show.title}" (${show.id}) synopsis is a disambiguation page`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
-      issues++;
-    }
-
-    // LLM refusal text instead of a synopsis ("I'm afraid I don't have enough
-    // information about..."). 16 of these shipped to prod pages + JSON-LD
-    // before the 2026-07-14 sweep. Uses the canonical detector shared with
-    // auto-fix-show-data.js / pre-deploy-check.js — do NOT inline a second
-    // regex here (its FP history lives in scripts/lib/synopsis-validation.js).
-    // ERROR not warn: a refusal is never a valid synopsis.
-    if (detectRefusalPattern(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis is an LLM refusal, not a synopsis — delete it or write a real one`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
-      issues++;
-    }
-
-    // Film description instead of stage show
-    if (/^.{0,30}is a \d{4} American .* film/i.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis describes a film, not a stage show`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
-      issues++;
-    }
-
-    // Song list instead of plot
-    if (/^Act [12I]/i.test(show.synopsis) && /[""\u201C\u201D][^"""\u201C\u201D]+[""\u201C\u201D]\s*[-–—]\s*/.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis is a song list, not a plot summary`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
-      issues++;
-    }
-
-    // Scraped page chrome (cookie banner) saved as the synopsis — BRO-4853.
-    if (SCRAPED_PAGE_CHROME_RE.test(show.synopsis)) {
-      error(`Show "${show.title}" (${show.id}) synopsis is scraped page chrome (cookie banner / JS notice)`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
+    // Text-only rules, shared with the pending-plan check so a data fix cannot land what this refuses (BRO-8432).
+    for (const problem of synopsisTextProblems(show.synopsis)) {
+      error(`Show "${show.title}" (${show.id}) synopsis ${problem}`); // gate-arm-ok: node scripts/validate-data.js on live tree = 0 synopsis errors (BRO-9464)
       issues++;
     }
 

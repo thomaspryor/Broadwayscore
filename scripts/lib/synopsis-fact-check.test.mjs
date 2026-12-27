@@ -201,3 +201,26 @@ test('ledeTitleMismatch: it/this/that-led ledes pass, he/she-led bios and other-
   assert.ok(ledeTitleMismatch({ title: 'Cats', synopsis: 'She is an American actress born in 1950.' }));
   assert.ok(ledeTitleMismatch({ title: 'Linda Vista', synopsis: 'Buena Vista Social Club is a musical about Cuban musicians.' }));
 });
+
+test('ledeTitleMismatch: a character introduced by job is not a biography of someone else', () => {
+  const at = (synopsis) => ledeTitleMismatch({ id: 'x', title: 'Engines and Instruments of Flight', synopsis });
+  assert.equal(at("In 1986 New York, Tony is a playwright who isn't writing."), null);
+  assert.equal(at('Tony is a struggling actor with one last audition.'), null);
+  assert.equal(at('Set in 1950s Harlem, Ray Porter is a singer on the rise.'), null);
+  assert.equal(at('Tony is a young, struggling actor with one last audition.'), null);
+  assert.equal(at('Tony is a film actor down on his luck.'), null);
+  assert.equal(at('In 1986 New York, Tony is a musical director with a secret.'), null);
+  assert.equal(at('Maya is a singer-songwriter who has lost her voice.'), null);
+  // Still caught: full-name and past-tense biographies, pronouns, and other works behind a setting.
+  assert.ok(at('Tony Kushner is an American playwright and screenwriter.'));
+  assert.ok(at('Madonna is an American singer, songwriter and actress.'));
+  assert.ok(at('At 82, Stephen Sondheim is a composer still at work.'));
+  assert.ok(at('In 1946, Tennessee Williams is an American playwright living in Key West.'));
+  assert.ok(at('In addition to her stage work, Audra McDonald is a singer.'));
+  assert.ok(at('Hadestown is a singer-songwriter musical by Anais Mitchell.'));
+  assert.ok(at('Amadeus is a composer-centred play by Peter Shaffer.'));
+  assert.ok(at('Hadestown is a musical by singer Anais Mitchell.'));
+  assert.ok(at('Molière was a French playwright and actor.'));
+  assert.ok(at('In 1950, she is an American actress.'));
+  assert.ok(at('Set in Cuba, Buena Vista Social Club is a stage musical about musicians.'));
+});

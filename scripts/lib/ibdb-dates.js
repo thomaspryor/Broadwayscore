@@ -867,6 +867,8 @@ async function checkIBDBForPriorProductions(title, options = {}) {
             console.log(`  ➡️  Transfer detected: Broadway production (${ibdbYear}) still running — concurrent with our ${showCategory} show`);
             return { isTransfer: true, ibdbYear };
           }
+          // No closing date on an old production is missing data: neither a transfer nor proof of a revival.
+          if (!pageDates.closingDate) return { isTransfer: false };
           const closingYear = parseInt(pageDates.closingDate.split('-')[0]);
           if (closingYear >= options.currentYear) {
             console.log(`  ➡️  Transfer detected: Broadway production closed ${closingYear}, same year or after our show (${options.currentYear})`);
