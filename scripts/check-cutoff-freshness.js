@@ -5,8 +5,8 @@
  * Fails (exit 1) when:
  *   - the CURRENT ceremony's `end` is within FRESHNESS_WINDOW_DAYS of today
  *   - AND the entry's `lastVerified` is more than STALE_THRESHOLD_DAYS old
- *     (a `cutoffProvisional` placeholder is checked earlier and monthly), or
- *   - no season's window holds today, so the next season has to be added
+ *     (a `cutoffProvisional` placeholder is checked earlier, and weekly at the end), or
+ *   - no season's window holds the week ahead, so the next season has to be added
  *
  * This catches the case where SOLT or the Tony Awards Administration
  * Committee changes a window late in the season and our hard-coded date is
@@ -62,7 +62,7 @@ function checkCutoffs(label, records, today) {
     );
   }
   const uncovered = isUncovered(records, today);
-  if (uncovered) console.log(`::warning::${label}: no season window holds ${today}. Add the next season's record.`);
+  if (uncovered) console.log(`::warning::${label}: no season window holds the week after ${today}. Add the next season's record.`);
   return stale.length + (uncovered ? 1 : 0);
 }
 

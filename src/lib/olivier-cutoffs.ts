@@ -19,7 +19,8 @@
  * `lastVerified`: ISO date the entry was last cross-checked against an
  * authoritative SOLT/Wikipedia source. The check-cutoff-freshness CI gate
  * fails (exit 1) when the current ceremony's `end` is within 60 days AND `lastVerified`
- * is more than 60 days old.
+ * is more than 60 days old. A `cutoffProvisional` record alarms from 120 days before `end`,
+ * monthly, then weekly from 30 days before until it is confirmed (BRO-9923).
  *
  * Update annually when SOLT announces the next season's calendar (typically
  * autumn of the season-start year).

@@ -55,9 +55,9 @@ export interface TonySeasonRecord {
   /** ISO date this window was last checked against `source` (BRO-3040).
    *  scripts/check-cutoff-freshness.js fails (exit 1) when a season's `end`
    *  is within 60 days and this is more than 60 days old, and on a record
-   *  without it or with a future date. Re-stamp only after actually re-checking the source; a
-   *  provisional record keeps its old date so the check fires before its
-   *  placeholder cutoff arrives. */
+   *  without it or with a future date. Re-stamp only after actually re-checking the source. A
+   *  cutoffProvisional record alarms from 120 days before `end`, monthly, then
+   *  weekly from 30 days before until it is confirmed (BRO-9923). */
   lastVerified: string;
 }
 

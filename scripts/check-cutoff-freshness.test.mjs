@@ -63,16 +63,24 @@ test('a placeholder cutoff alarms again a month after its stamp, a confirmed one
   assert.equal(findStaleCutoffs([rec], '2027-02-01').length, 0);
 });
 
-test('the day after the last season ends, the missing next season alarms', () => {
+test('re-stamping a placeholder close to its end does not silence it, before or after the end', () => {
+  const rec = { label: '2026-27', end: '2027-02-16', lastVerified: '2027-02-01', cutoffProvisional: true };
+  assert.equal(findStaleCutoffs([rec], '2027-02-08').length, 1);
+  assert.equal(findStaleCutoffs([rec], '2027-02-22').length, 1);
+  assert.equal(findStaleCutoffs([{ ...rec, cutoffProvisional: false }], '2027-02-22').length, 0);
+});
+
+test('a missing next season alarms on the Monday before the last one ends', () => {
   const recs = [{ start: '2026-02-18', end: '2027-02-16' }];
-  assert.equal(isUncovered(recs, '2027-02-16'), false);
-  assert.equal(isUncovered(recs, '2027-02-17'), true);
+  assert.equal(isUncovered(recs, '2027-02-08'), false);
+  assert.equal(isUncovered(recs, '2027-02-15'), true);
+  assert.equal(isUncovered([...recs, { start: '2027-02-17', end: '2028-02-15' }], '2027-02-15'), false);
 });
 
 test('a record whose note says PROVISIONAL carries cutoffProvisional: true', () => {
   for (const f of ['tony-cutoffs.ts', 'olivier-cutoffs.ts']) {
     const src = fs.readFileSync(path.join(here, '..', 'src', 'lib', f), 'utf8');
-    const recs = src.split(/\n  \{\n/).slice(1).filter((r) => /notes: 'PROVISIONAL/.test(r));
+    const recs = src.split(/\n  \{\n/).slice(1).filter((r) => /notes:\s*['"`]PROVISIONAL/.test(r));
     for (const r of recs) assert.match(r, /cutoffProvisional: true/, `${f}: ${r.slice(0, 60)}`);
   }
 });
