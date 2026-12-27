@@ -72,7 +72,29 @@ function isUrgentShowId(showId, { showsPath = DEFAULT_SHOWS_PATH, now = new Date
   }
 }
 
-module.exports = { urgentScoringShowIds, isPlainBacklogDispatch, isUrgentShowId };
+/**
+ * The run's slots, with a share kept for the reviews that have waited longest (BRO-10085).
+ *
+ * The queue is sorted newest show first, and a run takes the first `limit`. With the queue always longer than one run,
+ * reviews of older shows never reached the front: on 2026-12-27, 41 had waited over 30 days, some since September.
+ * @param {Array} sorted  the queue in priority order
+ * @param {number|undefined} limit  slots in this run (none: the whole queue)
+ * @param {{waitingSince:(f)=>number|null, isUrgent?:(f)=>boolean, share?:number, minDays?:number, now?:number}} opts
+ *   waitingSince: ms the review was first seen; null (no date on record) counts as the longest wait
+ */
+function takeWithLongestWaiting(sorted, limit, { waitingSince, isUrgent = () => false, share = 0.25, minDays = 7, now = Date.now() }) {
+  if (!limit || sorted.length <= limit) return sorted.slice(0, limit || sorted.length);
+  const at = (f) => { const t = waitingSince(f); return Number.isFinite(t) ? t : 0; };
+  const waiting = sorted.slice(limit).filter((f) => now - at(f) >= minDays * 864e5).sort((a, b) => at(a) - at(b));
+  const head = sorted.slice(0, limit);
+  let room = Math.min(Math.floor(limit * share), waiting.length);
+  const kept = [];
+  // Give up slots from the back of the line, never an urgent review's.
+  for (let i = head.length - 1; i >= 0; i--) { if (room > 0 && !isUrgent(head[i])) room--; else kept.unshift(head[i]); }
+  return [...kept, ...waiting.slice(0, limit - kept.length)];
+}
+
+module.exports = { urgentScoringShowIds, isPlainBacklogDispatch, isUrgentShowId, takeWithLongestWaiting };
 
 // CLI for the workflow: prints "true"/"false" from the env the step sets.
 if (require.main === module) {

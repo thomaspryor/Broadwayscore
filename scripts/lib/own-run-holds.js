@@ -13,6 +13,8 @@
  *
  * Pure apart from reading the outlet registry once.
  */
+const { foldDiacritics } = require('./title-match');
+
 const MIN_BODY = 1000;
 const MIN_CAST = 2;
 
@@ -54,7 +56,7 @@ function explainWithMarketGate(d, show, filePath) {
   return require('./review-guards').explainExclusion(d, show, filePath) || (marketGateHolds(d, show) ? 'crossMarket' : null);
 }
 
-const normName = (s) => ` ${require('./venue-tokens').normalizeForMatch(s).replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim()} `;
+const normName = (s) => ` ${require('./venue-tokens').normalizeForMatch(foldDiacritics(s || '')).replace(/'/g, '').replace(/[^a-z0-9]+/g, ' ').trim()} `;
 // Every New York review says "broadway", and the Broadway Theatre's token is that word.
 const CITY_WORDS = new Set(['broadway', 'london', 'new york', 'off broadway', 'west end']);
 
