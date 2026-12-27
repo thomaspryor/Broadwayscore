@@ -27757,7 +27757,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a synopsis, or is a documented gap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: every national tour has a synopsis, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
       "firstSeen": "2026-10-26T02:13:50.863Z",
@@ -27769,7 +27769,9 @@
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-27T14:55:14.141Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-6268-ocr-probe-2": {
       "status": "resolved",
@@ -29665,7 +29667,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:tests/unit/venue-complex-live-data.test.mjs::no West End venue-complex has an unlinked bare-form/keyword-overlap sub-venue slug": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no West End venue-complex has an unlinked bare-form/keyword-overlap sub-venue slug (tests/unit/venue-complex-live-data.test.mjs)",
       "firstSeen": "2026-10-28T10:58:13.736Z",
@@ -29677,7 +29679,9 @@
       "notifyCount": 13,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-27T14:55:14.174Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/job/linear-BRO-6114-mvs1f793": {
       "status": "resolved",
@@ -32455,7 +32459,7 @@
       "resolvedAt": "2026-10-29T23:52:38.989Z"
     },
     "live-data-test:tests/unit/doubled-market-ids-live-data.test.mjs::the live corpus has zero unallowlisted doubled-market ids": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: the live corpus has zero unallowlisted doubled-market ids (tests/unit/doubled-market-ids-live-data.test.mjs)",
       "firstSeen": "2026-10-29T23:10:05.391Z",
@@ -32469,7 +32473,9 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 7,
       "sweptTracker": "BRO-7011",
-      "silentRefires": 13
+      "silentRefires": 13,
+      "resolvedAt": "2026-12-27T14:55:14.202Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/duplicate-images-live-data.test.mjs::real data: no byte-identical art across unrelated, unlinked shows": {
       "status": "resolved",
@@ -38231,13 +38237,13 @@
       "firstSeen": "2026-11-06T04:56:22.650Z",
       "incidentOpenedAt": "2026-12-27T10:50:22.622Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.403Z",
+      "lastSeen": "2026-12-27T14:55:14.052Z",
       "lastNotifiedAt": "2026-12-27T10:50:22.622Z",
       "lastSurfacedAt": "2026-12-27T10:50:22.622Z",
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39393,13 +39399,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.254Z",
+      "lastSeen": "2026-12-27T14:55:13.954Z",
       "lastNotifiedAt": "2026-12-27T12:41:55.067Z",
       "lastSurfacedAt": "2026-12-27T12:41:55.067Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -53087,7 +53093,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: every national tour has a runtime, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
       "firstSeen": "2026-11-29T01:27:34.166Z",
@@ -53099,7 +53105,9 @@
       "notifyCount": 4,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 8,
+      "resolvedAt": "2026-12-27T14:55:14.233Z",
+      "resolveReason": "live-data test green"
     },
     "opening-night-review-cards-complete-fly-you-fools-off-west-end-2026": {
       "status": "resolved",
@@ -53279,7 +53287,7 @@
       "resolvedAt": "2026-11-29T12:49:33.003Z"
     },
     "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
       "firstSeen": "2026-11-29T14:27:26.219Z",
@@ -53290,7 +53298,9 @@
       "lastSurfacedAt": "2026-12-27T13:50:46.546Z",
       "notifyCount": 13,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-27T14:55:14.267Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-8498-dead-end": {
       "status": "resolved",
@@ -55447,7 +55457,7 @@
       "resolveReason": "absent"
     },
     "live-data-test:scripts/lib/bww-hub-city-corpus.test.mjs::every BWW hub in the review corpus has a HUB_REGIONS row or is topical": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: every BWW hub in the review corpus has a HUB_REGIONS row or is topical (scripts/lib/bww-hub-city-corpus.test.mjs)",
       "firstSeen": "2026-12-04T05:49:35.336Z",
@@ -55459,7 +55469,9 @@
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-27T14:55:14.295Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/codex-bro-8750": {
       "status": "resolved",
@@ -55813,12 +55825,13 @@
       "firstSeen": "2026-12-05T13:42:28.694Z",
       "incidentOpenedAt": "2026-12-27T13:50:46.110Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.110Z",
+      "lastSeen": "2026-12-27T14:55:13.885Z",
       "lastNotifiedAt": "2026-12-27T13:50:46.110Z",
       "lastSurfacedAt": "2026-12-27T13:50:46.110Z",
       "notifyCount": 5,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "limbo-refetch-stuck": {
       "status": "resolved",
@@ -56323,13 +56336,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.330Z",
+      "lastSeen": "2026-12-27T14:55:14.022Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.193Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.193Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -64905,7 +64918,7 @@
       "resolvedAt": "2026-12-23T05:38:19.160Z"
     },
     "live-data-test:tests/unit/skew-protection-deployment-id.test.mjs::a production build emits the same dpl ID in JavaScript and CSS URLs on every page": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: a production build emits the same dpl ID in JavaScript and CSS URLs on every page (tests/unit/skew-protection-deployment-id.test.mjs)",
       "firstSeen": "2026-12-23T07:35:52.206Z",
@@ -64917,7 +64930,9 @@
       "notifyCount": 5,
       "cardId": null,
       "linearIdentifier": "BRO-9924",
-      "silentRefires": 17
+      "silentRefires": 17,
+      "resolvedAt": "2026-12-27T14:55:14.323Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/lib/synopsis-gate-armed.test.mjs::scripts/lib/synopsis-gate-armed.test.mjs": {
       "status": "resolved",
@@ -65717,7 +65732,7 @@
       "silentRefires": 42
     },
     "live-data-test:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: no bare-string override collides with another tracked show's own title (tests/unit/mezzanine-override-collision-auditor.test.mjs)",
       "firstSeen": "2026-12-25T19:07:21.148Z",
@@ -65729,7 +65744,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-27T14:55:14.355Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:scripts/lib/same-title-sibling-guard.live.test.mjs::real files: no review that is still live on the Lyric show is flagged": {
       "status": "resolved",
@@ -65947,13 +65964,13 @@
       "firstSeen": "2026-12-26T14:11:24.997Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.714Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.909Z",
+      "lastSeen": "2026-12-27T14:55:14.113Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.714Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.714Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e": {
       "status": "open",
@@ -66073,7 +66090,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/duplicate-images-live-data.test.mjs::real data: no byte-identical art between same-title productions 3+ years apart": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: real data: no byte-identical art between same-title productions 3+ years apart (tests/unit/duplicate-images-live-data.test.mjs)",
       "firstSeen": "2026-12-26T23:16:15.590Z",
@@ -66085,7 +66102,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 13,
+      "resolvedAt": "2026-12-27T14:55:14.383Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-10028-next-step": {
       "status": "resolved",
@@ -66213,7 +66232,7 @@
       "silentRefires": 44
     },
     "live-data-test:scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scoreable or listed below-bar": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: at least 300 UK regional productions with a city, each scoreable or listed below-bar (scripts/uk-regional-coverage.test.mjs)",
       "firstSeen": "2026-12-27T03:49:32.576Z",
@@ -66225,7 +66244,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 7,
+      "resolvedAt": "2026-12-27T14:55:14.410Z",
+      "resolveReason": "live-data test green"
     },
     "land:land/bro-10035-earlier-runs": {
       "status": "resolved",
@@ -66257,7 +66278,7 @@
       "silentRefires": 41
     },
     "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: classify-market-routing parity vs committed baseline (95 samples) (tests/unit/classify-market-routing-parity.test.mjs)",
       "firstSeen": "2026-12-27T04:39:51.229Z",
@@ -66269,7 +66290,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 6,
+      "resolvedAt": "2026-12-27T14:55:14.441Z",
+      "resolveReason": "live-data test green"
     },
     "corpus-drift:missing-earlier-runs": {
       "status": "resolved",
@@ -66293,13 +66316,13 @@
       "firstSeen": "2026-12-27T06:10:04.384Z",
       "incidentOpenedAt": "2026-12-27T06:10:04.384Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.291Z",
+      "lastSeen": "2026-12-27T14:55:13.987Z",
       "lastNotifiedAt": "2026-12-27T06:10:04.384Z",
       "lastSurfacedAt": "2026-12-27T06:10:04.384Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "land:land/bro-10054-repeat-failure-repair": {
       "status": "resolved",
@@ -66373,7 +66396,7 @@
       "linearIdentifier": null
     },
     "live-data-test:tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: London opera show pages read as Opera in the nav, not West End (tests/unit/west-end-opera-section.test.mjs)",
       "firstSeen": "2026-12-27T10:50:26.161Z",
@@ -66385,10 +66408,12 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-27T14:55:14.468Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\"": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Live-data test failing: NO MATCH: \"Reviews of Mamma Mia! The Party\" (tests/unit/wet-title-extraction.test.mjs)",
       "firstSeen": "2026-12-27T10:50:26.190Z",
@@ -66400,7 +66425,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 3,
+      "resolvedAt": "2026-12-27T14:55:14.495Z",
+      "resolveReason": "live-data test green"
     },
     "land-preexisting:tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\" [testCodeFailure]": {
       "status": "open",
@@ -66464,13 +66491,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.220Z",
+      "lastSeen": "2026-12-27T14:55:13.923Z",
       "lastNotifiedAt": "2026-12-27T12:41:52.190Z",
       "lastSurfacedAt": "2026-12-27T12:41:52.190Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "open",
@@ -66479,13 +66506,13 @@
       "firstSeen": "2026-12-27T12:41:55.335Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.335Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T13:50:46.582Z",
+      "lastSeen": "2026-12-27T14:55:14.084Z",
       "lastNotifiedAt": "2026-12-27T12:41:55.335Z",
       "lastSurfacedAt": "2026-12-27T12:41:55.335Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     }
   }
 }
