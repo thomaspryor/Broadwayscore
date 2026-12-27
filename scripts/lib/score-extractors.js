@@ -1044,6 +1044,34 @@ function pickUnicodeStarsForShow(text, showTitle) {
   return [g, g];
 }
 
+/**
+ * BRO-10032: the star on a Times / Sunday Times page with at most one star group in its text. A paywalled column
+ * prints its stars only in the page description, which quotes the FIRST show's review ("BeginnersUnicorn, London
+ * SE1 ★★★★★The Unicorn ..."); reading it for a show reviewed further down gave Ruthless! Beginners' 5/5. When the
+ * headline lists several shows ("A; B; C"), a star counts only if its own words name this show.
+ * @returns {string[]|null|false} the star match; null when there is no star; false when it is another show's
+ */
+function columnStar(html, text, showTitle) {
+  const anyStar = text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/);
+  if (!anyStar || !showTitle) return anyStar;
+  const { decodeHtmlEntities } = require('./text-cleaning');
+  const headline = decodeHtmlEntities((html.match(/<title[^>]*>([^<]*)/i) || [])[1] || '');
+  if (!/;\s*\S/.test(headline)) return anyStar;
+  const { normalizeShowLabel } = require('./known-show-titles');
+  const wants = showTitleWants(showTitle);
+  // Descriptions glue words ("THEATREUncle VanyaHarold", "1984Playhouse"): look at them glued and split.
+  const names = (str) => [str, str.replace(/([a-z0-9!?.])([A-Z])/g, '$1 $2').replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')]
+    .some((v) => wants.some((w) => countWord(normalizeShowLabel(v), w) > 0));
+  const inText = text.match(/((?:[★☆]\s*){2,5})/);
+  // The headline names every show, so it does not count.
+  if (inText) return names(text.split(headline.trim()).join(' ')) ? inText : false;
+  const meta = (html.match(/<meta\s[^>]*>/gi) || []).find((t) => /\bname=["']description["']/i.test(t)) || '';
+  const desc = decodeHtmlEntities((meta.match(/\bcontent="([^"]*)"/i) || meta.match(/\bcontent='([^']*)'/i) || [])[1] || '');
+  const groups = [...desc.matchAll(/(?:[★☆]\s*){1,5}/g)];
+  const named = groups.filter((m, i) => names(desc.slice(i > 0 ? groups[i - 1].index + groups[i - 1][0].length : 0, m.index).slice(-100)));
+  return named.length === 1 ? [named[0][0], named[0][0]] : false;
+}
+
 /** Normalized forms of showTitle to look for in a heading: the full title and its pre-subtitle head. */
 function showTitleWants(showTitle) {
   const { normalizeShowLabel } = require('./known-show-titles');
@@ -1416,7 +1444,8 @@ function extractUKStarRating(html, text, showTitle, opts) {
   // one "Title (★★☆☆☆)" group per show. Taking the first group gave Beaches
   // Schmigadoon!'s 5/5. With 2+ groups and a known show, take only the group
   // whose lead-in names this show, else abstain from this step.
-  const unicodeMatch = (opts && opts.multiShowColumn ? pickUnicodeStarsForShow(text, showTitle) : null) || (opts && opts.multiShowColumn && hasMultipleStarGroups(text) && showTitle ? null : (text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/)));
+  const unicodeMatch = (opts && opts.multiShowColumn ? pickUnicodeStarsForShow(text, showTitle) : null) || (opts && opts.multiShowColumn && hasMultipleStarGroups(text) && showTitle ? null : (opts && opts.multiShowColumn ? columnStar(html, text, showTitle) : (text.match(/((?:[★☆]\s*){2,5})/) || html.match(/((?:[★☆]\s*){2,5})/))));
+  if (unicodeMatch === false) return { __skipGeneric: true }; // another show's star: the generic scan must not take it either
   if (unicodeMatch) {
     const stars = unicodeMatch[1].replace(/\s/g, '');
     const filled = (stars.match(/★/g) || []).length;
