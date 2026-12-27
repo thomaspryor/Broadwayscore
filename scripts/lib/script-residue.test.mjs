@@ -132,8 +132,7 @@ const WSJ_CSS = 'style[data-emotion]{display:none;} A Made-Up Caption Photo: Som
 
 test('BRO-9650: a Word style block ahead of a review is cut (fewer than 3 markers)', () => {
   const out = stripScriptResidue(`${WORD_STYLE}\n\n${REVIEW}`);
-  assert.ok(!/MsoNormal|Style Definitions|mso-/.test(out), out.slice(0, 120));
-  assert.ok(out.includes(PROSE[0]) && out.includes(PROSE[2]));
+  assert.equal(out, REVIEW);
 });
 
 test('BRO-9650: WSJ emotion CSS after a caption is cut, the caption stays', () => {
