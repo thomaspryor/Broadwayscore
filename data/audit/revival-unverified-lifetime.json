@@ -1,11 +1,12 @@
 {
-  "updatedAt": "2026-12-26T08:40:07.834Z",
-  "scanned": 5534,
-  "showsWithViolations": 11,
-  "totalViolations": 11,
-  "newSinceLastRun": 1,
+  "updatedAt": "2026-12-27T08:49:21.014Z",
+  "scanned": 5879,
+  "showsWithViolations": 13,
+  "totalViolations": 13,
+  "newSinceLastRun": 2,
   "newViolationKeys": [
-    "the-lives-of-others-west-end-2026"
+    "rent-san-regional-2026",
+    "the-kings-speech-uk-tour-regional-2026"
   ],
   "actionableViolations": 0,
   "newActionableSinceLastRun": 0,
@@ -24,7 +25,9 @@
     "its-a-wonderful-life-off-west-end-2026",
     "the-christmas-schooner-regional-2026",
     "a-view-from-the-bridge-regional-2026",
-    "the-secret-garden-regional-2026"
+    "rent-san-regional-2026",
+    "the-secret-garden-regional-2026",
+    "the-kings-speech-uk-tour-regional-2026"
   ],
   "hits": [
     {
@@ -148,6 +151,18 @@
       ]
     },
     {
+      "showId": "rent-san-regional-2026",
+      "title": "Rent",
+      "openingDate": "2026-12-11",
+      "message": "rent-san-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
+        }
+      ]
+    },
+    {
       "showId": "the-secret-garden-regional-2026",
       "title": "The Secret Garden",
       "openingDate": "2026-12-11",
@@ -156,6 +171,18 @@
         {
           "titleMatch": false,
           "mentionCount": 4
+        }
+      ]
+    },
+    {
+      "showId": "the-kings-speech-uk-tour-regional-2026",
+      "title": "The King's Speech",
+      "openingDate": "2026-10-13",
+      "message": "the-kings-speech-uk-tour-regional-2026 review text mentions \"revival\" 3x but isRevival is not true — verify and set isRevival if this is a revival",
+      "violations": [
+        {
+          "titleMatch": false,
+          "mentionCount": 3
         }
       ]
     }
