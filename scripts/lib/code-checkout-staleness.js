@@ -39,9 +39,16 @@ const CLOUD_FETCH_TIMEOUT_MS = 40000;
  * cached ref (whatever was last fetched) is strictly better than hanging.
  */
 function fetchOriginMain(repoDir, execFn = execFileSync, timeoutMs = FETCH_TIMEOUT_MS) {
+  // BRO-10034: catching up a two-week-old shallow clone downloads every old file version (14 min measured, so each
+  // 5-min attempt was killed and began again from zero). Without old file contents it is seconds; the merge then
+  // fetches only the files it needs. Never --depth: that loses the history the "nothing local is lost" check reads.
+  let shallow = false;
+  try {
+    shallow = String(execFn('git', ['-C', repoDir, 'rev-parse', '--is-shallow-repository'], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] })).trim() === 'true';
+  } catch { /* plain fetch */ }
   try {
     // unbounded-fetch-ok: session-start refresh of one ref with a hard timeout (never a workflow checkout step); it only ever deepens a clone the session already has
-    execFn('git', ['-C', repoDir, 'fetch', 'origin', '+refs/heads/main:refs/remotes/origin/main', '-q'], {
+    execFn('git', ['-C', repoDir, 'fetch', ...(shallow ? ['--filter=blob:none'] : []), 'origin', '+refs/heads/main:refs/remotes/origin/main', '-q'], {
       timeout: timeoutMs,
       stdio: 'ignore',
     });
@@ -493,8 +500,15 @@ function bgLockPath(repoDir) {
 }
 const BG_LOCK_STALE_MS = 90 * 60 * 1000;
 /** BRO-7789: true while a background catch-up holds a fresh lock for this checkout; a compact sync then stays out of its way. */
-function backgroundSyncRunning(repoDir) {
-  try { return Date.now() - require('fs').statSync(bgLockPath(repoDir)).mtimeMs < BG_LOCK_STALE_MS; } catch { return false; }
+function backgroundSyncRunning(repoDir) { return bgLockHeld(bgLockPath(repoDir)); }
+/** Held = refreshed in the last 90 min and its owner still alive; a killed job must not block the next one (BRO-10034). */
+function bgLockHeld(lockPath) {
+  const fs = require('fs');
+  try { if (Date.now() - fs.statSync(lockPath).mtimeMs >= BG_LOCK_STALE_MS) return false; } catch { return false; }
+  let pid = 0;
+  try { pid = Number(fs.readFileSync(`${lockPath}/pid`, 'utf8')); } catch { /* older job or just taken: trust the age */ }
+  if (!(pid > 0)) return true;
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; }
 }
 
 function backgroundCatchUp({ repoDir, expectHead = null, execFn = execFileSync, sleepFn = null, attempts = BG_ATTEMPTS,
@@ -605,11 +619,11 @@ function runBackgroundSyncMain(argv) {
   const logPath = bgPath('CODE_CHECKOUT_BG_LOG', '/tmp/code-checkout-bg-sync.log');
   const lockPath = bgLockPath(argv[0]);
   const log = (m) => { try { fs.appendFileSync(logPath, `${new Date().toISOString()} ${m}\n`); } catch { /* ignore */ } };
-  const take = () => { fs.mkdirSync(lockPath); };
+  const take = () => { fs.mkdirSync(lockPath); try { fs.writeFileSync(`${lockPath}/pid`, String(process.pid)); } catch { /* age still guards it */ } };
   try {
     try { take(); } catch (e) {
       if (e.code !== 'EEXIST') throw e;
-      if (Date.now() - fs.statSync(lockPath).mtimeMs < BG_LOCK_STALE_MS) { log('another catch-up is already running; exiting'); return { skipped: true }; }
+      if (bgLockHeld(lockPath)) { log('another catch-up is already running; exiting'); return { skipped: true }; }
       fs.rmSync(lockPath, { recursive: true, force: true });
       take();
     }
