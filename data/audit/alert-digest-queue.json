@@ -1137,7 +1137,7 @@
   {
     "conditionKey": "land-preexisting:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers #759a229310",
     "title": "Test red on main: real data loads and gives the expected answers for the four JS outlets [testCodeFailure]",
-    "description": "tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10035-parked-text. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52163281120",
+    "description": "tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9371-fairview-test. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52163459387",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -1156,15 +1156,15 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52163281120"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52163459387"
       }
     ],
-    "queuedAt": "2026-12-27T20:25:35.826Z"
+    "queuedAt": "2026-12-27T20:28:28.537Z"
   },
   {
     "conditionKey": "land-preexisting:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggrega#7bcc0e123b",
     "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure]",
-    "description": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10035-parked-text. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52163281120",
+    "description": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9371-fairview-test. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52163459387",
     "severity": "warning",
     "url": null,
     "decision": false,
@@ -1183,9 +1183,9 @@
       },
       {
         "name": "run",
-        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52163281120"
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52163459387"
       }
     ],
-    "queuedAt": "2026-12-27T20:25:35.908Z"
+    "queuedAt": "2026-12-27T20:28:28.631Z"
   }
 ]
