@@ -84,7 +84,8 @@ async function processReview(filePath, showId) {
     const criticName = data.criticName || data.critic || 'unknown';
 
     // Try to find archived HTML
-    const html = findArchivedHtml(showId, outletId, criticName);
+    let html = findArchivedHtml(showId, outletId, criticName);
+    if (html && require('./lib/page-critic-mismatch').pageIsAnotherCriticsReview(data, html)) html = ''; // BRO-10066: another critic's page
 
     // Combine all text sources
     const textSources = [

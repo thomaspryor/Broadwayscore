@@ -231,7 +231,8 @@ function stripOtherStoryStars(html) {
  * 5/5, Hand to God (2/5) and Art (3/5) got 4/5. A star run, a quoted tagline and "Read our review" together are
  * always such an item; a review's own star is never followed by a quoted tagline and that link.
  */
-const RELATED_REVIEW_ITEM_RE = /[★☆]{1,5}(?![★☆])\s*['‘’"“][^★☆]{3,200}?['’"”]\s*Read our review/gi;
+// Tags between the parts are allowed, so page html is covered by the same rule.
+const RELATED_REVIEW_ITEM_RE = /[★☆]{1,5}(?![★☆])(?:\s|<[^<>]{0,300}>)*(?:['‘’"“]|&[#\w]{2,6};)(?:<[^<>]{0,300}>|[^★☆<]){3,300}?(?:['’"”]|&[#\w]{2,6};)(?:\s|<[^<>]{0,300}>)*Read our review/gi;
 // The older widget prints a venue in place of the tagline: "★★★, National Theatre Read our review of Dear Lupin".
 // One of those could follow a review's own verdict line, so only a list of three or more is stripped.
 const RELATED_REVIEW_VENUE_ITEM_RE = /[★☆]{1,5}(?![★☆])[^★☆\n]{0,90}?Read our review of/gi;
@@ -2363,7 +2364,7 @@ function extractScore(html, text, outletId, showTitle) {
   // carry star glyphs (inews.co.uk's Jetpack widget: content:"★★★★★"), which
   // the raw-HTML outlet-extractor pass below read as 5/5 on a ★★★ review.
   // Drop those glyphs up front so every extractor (raw and cleaned) is covered.
-  html = stripOtherStoryStars(stripStyleStarGlyphs(html || '')); // BRO-9708: nor do other stories' links and gallery captions
+  html = stripRelatedReviewItems(stripOtherStoryStars(stripStyleStarGlyphs(html || ''))); // BRO-9708: nor do other stories' links and gallery captions
   text = stripRelatedReviewItems(text || ''); // BRO-10066: nor do the "Latest theatre reviews" items in the text
   outletId = (outletId || '').toLowerCase();
 

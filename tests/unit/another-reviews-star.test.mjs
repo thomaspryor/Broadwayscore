@@ -4,12 +4,13 @@
 // Review wording is filler; the list items and page shapes copy the real pages.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { extractScore, stripRelatedReviewItems } = require('../../scripts/lib/score-extractors.js');
 const { findPublishedStarInText, findPublishedStarInPage } = require('../../scripts/lib/published-star-capture.js');
-const { pageIsAnotherCriticsReview, pageAuthors } = require('../../scripts/lib/page-critic-mismatch.js');
+const { pageIsAnotherCriticsReview, pageAuthors, sharedWordShare } = require('../../scripts/lib/page-critic-mismatch.js');
 const { evaluateReview } = require('../../scripts/lib/star-score-mismatch.js');
 
 const PROSE = 'The cast is lively and the staging is clever, though the second act drags in places. '.repeat(6);
@@ -77,4 +78,47 @@ test('a fix plan can replace an old bare-number rating with a printed star, and 
     { loadData: () => ({}), readReview: () => ({ [field]: 100 }) }).problems;
   assert.deepEqual(run('originalScore'), []);
   assert.match(run('assignedScore')[0], /would change from number to string/);
+});
+
+test('the list is dropped from page html and from what the AI reader sees too', () => {
+  const list = `<li><h4>Company</h4><span class="s">★★★★★</span><p>&#x27;Nothing short of a triumph&#x27;</p><a href="/x">Read our review</a></li>`;
+  assert.equal(extractScore(`<article><p>${PROSE}</p></article><ul>${list}</ul>`, PROSE, 'standard', 'White Teeth'), null);
+  const src = readFileSync(new URL('../../scripts/lib/llm-score-extractor.js', import.meta.url), 'utf8');
+  assert.match(src, /const text = opts\.text && .*stripRelatedReviewItems\(opts\.text\)/);
+});
+
+test('a short cut of the same page is the same text; a different review of the show is not', () => {
+  const words = Array.from({ length: 200 }, (_, i) => `word${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))}`);
+  assert.equal(sharedWordShare(words.join(' '), words.slice(0, 60).join(' ')), 1);
+  assert.ok(sharedWordShare(words.join(' '), `${words.slice(0, 20).join(' ')} ${words.slice(0, 40).map((w) => `${w}zz`).join(' ')}`) < 0.6);
+});
+
+// Every script that reads a star off a page for an existing review must first ask whose page it is. A new reader
+// either calls the check or says here why the stored text and the star always come from the same page. (scripts/test-* are hand-run
+// reports that store nothing.)
+const SAME_PAGE = {
+  'scripts/collect-review-texts.js': 'stores the page text and its star together',
+  'scripts/collect-review-texts-v2.js': 'stores the page text and its star together',
+  'scripts/recover-serp-text.js': 'stores the page text and its star together, after the text identity gate',
+  'scripts/recover-wayback-reviews.js': 'stores the archived text and its star together',
+  'scripts/ingest-review-from-url.js': 'builds the review, critic included, from this page',
+  'scripts/gather-reviews.js': 'builds the review from this page',
+  'scripts/lib/empty-body-retry.js': 'stores the page text and its star together',
+  'scripts/lib/opening-night-lane/inline-score.js': 'builds the review, critic included, from this page',
+  'scripts/lib/recover-manual-review-score.js': 'a url the person submitted with the review; it has no record yet',
+  'scripts/lib/ingest-html-score.js': 'the shared reader itself; its callers are listed',
+  'scripts/lib/score-extractors.js': 'the extractor itself',
+  'scripts/lib/llm-score-extractor.js': 'the AI reader itself; its callers are listed',
+};
+test('every reader of a page\'s star checks whose review the page is', () => {
+  const root = new URL('../../scripts/', import.meta.url).pathname;
+  const files = readdirSync(root, { recursive: true }).map(String)
+    .filter((f) => /\.(js|mjs|cjs|ts)$/.test(f) && !/\.test\.|node_modules|^test-/.test(f));
+  const unguarded = files.filter((f) => {
+    const src = readFileSync(root + f, 'utf8');
+    const reads = /(?<!function )\b(?:extractScore|extractScoreRuleBased|recoverScoreFromHtml)\((?!''|"")\w/.test(src)
+      || /extractExplicitScore\(\{[^}]*\bhtml\b/.test(src);
+    return reads && !/pageIsAnotherCriticsReview\(/.test(src);
+  }).map((f) => `scripts/${f}`).filter((f) => !SAME_PAGE[f]);
+  assert.deepEqual(unguarded, []);
 });

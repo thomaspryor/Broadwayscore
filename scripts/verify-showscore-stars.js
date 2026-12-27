@@ -243,7 +243,9 @@ async function phase3Scrape(reviews) {
     }
 
     if (html && html.length > 500) {
-      const result = extractScoreRuleBased(html, review.data.fullText || '', review.outletId);
+      // BRO-10066: a page another critic wrote says nothing about this review's star.
+      const otherCritic = require('./lib/page-critic-mismatch').pageIsAnotherCriticsReview(review.data, html);
+      const result = otherCritic ? null : extractScoreRuleBased(html, review.data.fullText || '', review.outletId);
       if (result && result.normalizedScore) {
         stats.phase3++;
         applyResult(review, result, 'scraped-html');

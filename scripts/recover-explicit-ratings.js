@@ -854,7 +854,8 @@ async function phase3ScrapeURLs(reviews) {
       // BRO-10066: a page another critic wrote (sister papers share a site) says nothing about this review's star.
       if (html && html.length > 500 && pageIsAnotherCriticsReview(review.data, html)) {
         console.log(`    → page is another critic's review, star ignored`);
-        html = '';
+        if (i < toProcess.length - 1) await sleep(2000);
+        continue;
       }
 
       if (html && html.length > 500) {

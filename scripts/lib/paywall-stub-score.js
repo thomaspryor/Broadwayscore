@@ -104,6 +104,8 @@ function pageStarPatch(data, html, { show, publishDate } = {}) {
   const { isReviewWithinOwnProductionWindow } = require('./review-guards');
   const date = publishDate || data.publishDate;
   if (!show || !date || !isReviewWithinOwnProductionWindow(show, date)) return null;
+  // BRO-10066: a page another critic wrote says nothing about this review's star.
+  if (require('./page-critic-mismatch').pageIsAnotherCriticsReview(data, html)) return null;
   // The page must declare itself a review with a rating: a bare
   // "ratingValue" can be a product/aggregate rating elsewhere on the page.
   if (!/"reviewRating"|"@type"\s*:\s*"(?:Critic)?Review"/.test(html)) return null;

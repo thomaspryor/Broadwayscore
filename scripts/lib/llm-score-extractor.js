@@ -547,7 +547,9 @@ function normalizeScore(result) {
  * @returns {Promise<{originalScore: string, normalizedScore: number, source: string, raw: string} | null>}
  */
 async function extractExplicitScore(opts) {
-  const { text, html, outletId, verbose } = opts;
+  const { html, outletId, verbose } = opts;
+  // BRO-10066: a "Latest theatre reviews" list at the end carries other shows' stars; the model must not see it.
+  const text = opts.text && require('./score-extractors').stripRelatedReviewItems(opts.text);
   const provider = opts.provider || (process.env.GEMINI_API_KEY ? 'gemini' : 'openai');
   const currentScore = opts.currentScore || null;
 
