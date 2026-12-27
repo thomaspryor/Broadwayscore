@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-t",
   "planId": "9ace5cb9-0d38-4c7d-96cb-2620d917ee42",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T13:12:42.663Z",
   "submitter": {
     "name": null,
@@ -54,5 +54,19 @@
         "args": "data/orphan-production-specs/bro-10035-14.json --apply --expect=5"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T14:07:23.703Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added equus-off-west-end-2019 (priorRuns link on equus-west-end-2019)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
