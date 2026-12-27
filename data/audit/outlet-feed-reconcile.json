@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T06:51:39.393Z",
+  "generatedAt": "2026-12-27T08:34:47.001Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -18,8 +18,8 @@
   "feedsChecked": 116,
   "feedsFailed": [
     {
-      "outletId": "theater-life",
-      "error": "Timeout fetching https://theaterlife.com/feed"
+      "outletId": "theater-pizzazz",
+      "error": "Timeout fetching https://theaterpizzazz.com/feed/"
     },
     {
       "outletId": "cote-notices",
@@ -44,9 +44,17 @@
     {
       "outletId": "onin",
       "error": "HTTP 403 for https://onin.london/feed/"
+    },
+    {
+      "outletId": "fringereview",
+      "error": "Timeout fetching https://fringereview.co.uk/review/feed/"
+    },
+    {
+      "outletId": "lighting-and-sound-america",
+      "error": "Timeout fetching https://lightingandsoundamerica.com/news/rss.asp"
     }
   ],
-  "itemsScanned": 1224,
+  "itemsScanned": 1212,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []
