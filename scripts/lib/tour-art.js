@@ -286,6 +286,15 @@ function isTemporaryFetchError(e) {
   return !m || m[1] === '429' || m[1][0] === '5';
 }
 
+/**
+ * One slow or throttled host among several says nothing about the rest: only
+ * when every request of a search failed temporarily is it our outage.
+ * @param {Array<Error|null>} outcomes one per request, null when it worked
+ */
+function allTemporarilyDown(outcomes) {
+  return outcomes.length > 0 && outcomes.every(e => e !== null && isTemporaryFetchError(e));
+}
+
 /** Could a TodayTix metro that did not answer have listed this tour's art? */
 function outageCouldHideArt(stops, failedLocations) {
   return stopLocations(stops).some(id => (failedLocations || []).map(Number).includes(id));
@@ -298,6 +307,27 @@ function outageCouldHideArt(stops, failedLocations) {
  */
 function searchCameUpEmpty(attempt) {
   return ['none', 'refused', 'placeholder'].includes((attempt || {}).result);
+}
+
+// Runs in a row an outage may stand in the way before the search counts as
+// done anyway: one host that always answers 500 would otherwise keep a tour
+// searching daily and reported as poster-missing for good (BRO-7118).
+const MAX_OUTAGE_RUNS = 3;
+
+/**
+ * A tour's record in data/tour-art-attempts.json after a search, or null for
+ * none. An outage changes nothing but its count until MAX_OUTAGE_RUNS in a
+ * row; from then on it backs off like any finished search, weekly, until a
+ * search runs clean. Pure.
+ */
+function nextAttempt(prev, { need, written, searched, transient, result, now = new Date() }) {
+  const action = attemptAction({ need, written, searched, transient });
+  if (action === 'clear') return null;
+  const done = { triedAt: now.toISOString(), result };
+  if (action === 'backoff') return done;
+  if (!transient || !searched) return prev || null;
+  const outageRuns = Math.min(((prev && prev.outageRuns) || 0) + 1, MAX_OUTAGE_RUNS);
+  return outageRuns >= MAX_OUTAGE_RUNS ? { ...done, outageRuns } : { ...prev, outageRuns };
 }
 
 const ownPath = (tour, v) => typeof v === 'string' && v.startsWith(`/images/shows/${tour.id}/`);
@@ -344,9 +374,12 @@ module.exports = {
   rolesForSize,
   rolesNeeded,
   attemptAction,
+  nextAttempt,
+  MAX_OUTAGE_RUNS,
   retryDue,
   searchCameUpEmpty,
   isTemporaryFetchError,
+  allTemporarilyDown,
   outageCouldHideArt,
   RETRY_DAYS,
   landscapeCroppable,

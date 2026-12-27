@@ -32,7 +32,7 @@ const { IMAGE_WIDTH_CAPS } = require('./lib/show-image-caps');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { isTourShow, tourImageProblems, tourFallbackArt } = require('./lib/tour-family');
 const { TOUR_LOCATIONS } = require('./lib/todaytix-tour-tickets');
-const { todaytixArt, stopEventPages, pageImageUrls, rolesForSize, rolesNeeded, archivedUnreferenced, attemptAction, landscapeCroppable, cropAllowed, descriptionNamesTitle, artSearchTours, searchIsConclusive, broadwayRunArt, retryDue, RETRY_DAYS, isTemporaryFetchError, outageCouldHideArt } = require('./lib/tour-art');
+const { todaytixArt, stopEventPages, pageImageUrls, rolesForSize, rolesNeeded, archivedUnreferenced, nextAttempt, landscapeCroppable, cropAllowed, descriptionNamesTitle, artSearchTours, searchIsConclusive, broadwayRunArt, retryDue, RETRY_DAYS, allTemporarilyDown, outageCouldHideArt } = require('./lib/tour-art');
 const { fetchSchedule } = require('./lib/tours-to-you');
 const { isPlaceholderFile } = require('./lib/show-images');
 const { sharedArtRefusal } = require('./lib/duplicate-images');
@@ -84,7 +84,7 @@ async function fetchListings() {
 async function vet(url, tour, wantRoles, ctx, label) {
   const mayCrop = cropAllowed(tour);
   let buffer;
-  try { buffer = await fetchBuffer(url, 'image/*'); } catch (e) { if (isTemporaryFetchError(e)) ctx.transient = true; console.log(`    ${label}: download failed (${e.message})`); return null; }
+  try { buffer = await fetchBuffer(url, 'image/*'); ctx.downloads.push(null); } catch (e) { ctx.downloads.push(e); console.log(`    ${label}: download failed (${e.message})`); return null; }
   let meta;
   try { meta = await ctx.sharp(buffer).metadata(); } catch { console.log(`    ${label}: not an image`); return null; }
   let roles = rolesForSize(meta.width, meta.height).filter(r => wantRoles.includes(r));
@@ -200,12 +200,11 @@ async function main() {
   const attempts = fs.existsSync(ATTEMPTS_PATH) ? JSON.parse(fs.readFileSync(ATTEMPTS_PATH, 'utf8')) : {};
   // Written after every tour, so a killed run keeps the backoff records it made.
   const saveAttempts = () => { if (!dryRun) fs.writeFileSync(ATTEMPTS_PATH, JSON.stringify(attempts, null, 2) + '\n'); };
-  // Backoff record after each tour's search (attemptAction has the rules).
+  // Backoff record after each tour's search (nextAttempt has the rules).
   const settle = (id, { need, written, searched, result }) => {
-    const action = attemptAction({ need, written, searched, transient: ctx.transient });
-    if (action === 'clear') delete attempts[id];
-    else if (action === 'backoff') attempts[id] = { triedAt: now.toISOString(), result };
-    else if (ctx.transient) console.log(`    ${id}: Gemini or fetch errors this run, no backoff`);
+    const next = nextAttempt(attempts[id], { need, written, searched, transient: ctx.transient, result, now });
+    if (ctx.transient && next) console.log(`    ${id}: Gemini or fetch errors, run ${next.outageRuns || 0} in a row${retryDue(next, now) ? '; next run tries again' : '; backing off'}`);
+    if (next) attempts[id] = next; else delete attempts[id];
     saveAttempts();
   };
   // Last resort for a tour whose search found nothing: the parent's archived key art.
@@ -229,6 +228,7 @@ async function main() {
     const need = rolesNeeded(tour, exists);
     // A TodayTix metro this tour plays did not answer: finding nothing is no answer either (BRO-7118).
     ctx.transient = outageCouldHideArt(schedules[tour.id]?.stops, failed);
+    ctx.downloads = []; // one outcome per image download, for allTemporarilyDown
     console.log(`\n${tour.id}: needs ${need.join('+')}`);
     const got = {};
     const tryUrl = async (url, roles, label) => {
@@ -246,19 +246,20 @@ async function main() {
     }
     const stops = schedules[tour.id]?.stops || [];
     if (!need.every(r => got[r]) && stops.length) {
-      const { html } = await fetchSchedule(tour);
+      const { url: scheduleUrl, html } = await fetchSchedule(tour);
+      // The stops came from this page, so not reading it is an outage, not an empty search.
+      if (!scheduleUrl) ctx.transient = true;
       const pages = stopEventPages(html, stops).slice(0, MAX_EVENT_PAGES);
-      let down = 0;
+      const pageReads = [];
       for (const p of pages) {
         if (need.every(r => got[r])) break;
         let pageHtml;
-        try { pageHtml = (await fetchBuffer(p.url, 'text/html')).toString('utf8'); } catch (e) { if (isTemporaryFetchError(e)) down++; console.log(`    ${p.url}: ${e.message}`); continue; }
+        try { pageHtml = (await fetchBuffer(p.url, 'text/html')).toString('utf8'); pageReads.push(null); } catch (e) { pageReads.push(e); console.log(`    ${p.url}: ${e.message}`); continue; }
         for (const img of pageImageUrls(pageHtml, p.url).slice(0, 3)) {
           await tryUrl(img, ['poster', 'thumbnail'], `${p.city} ${new URL(p.url).hostname}`);
         }
       }
-      // One slow presenter is normal; every page down is our outage.
-      if (pages.length && down === pages.length) ctx.transient = true;
+      if (allTemporarilyDown(pageReads)) ctx.transient = true;
     }
     const conclusive = searchIsConclusive(tour, stops);
     // A closed tour with nothing from its own stops and no parent art to borrow (BRO-10009).
@@ -268,6 +269,7 @@ async function main() {
         if (Object.keys(got).length) break; // one run's art, never a mix of two
       }
     }
+    if (allTemporarilyDown(ctx.downloads)) ctx.transient = true;
     const roles = Object.keys(got);
     if (!roles.length) {
       // Back off only after a real search: a tour with no stops yet is tried

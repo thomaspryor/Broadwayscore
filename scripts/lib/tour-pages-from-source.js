@@ -61,8 +61,6 @@ function tourFixture(hubs, today) {
     if (i < 2 || i === 7 || i === 8) cities = [...cities, 'Twotour, IA']; // two scored + two unscored: no page (BRO-4979)
     const start = i === 9 ? -7 * cities.length - 30 : i === 10 ? 20 : -45 - i;
     const stops = cities.map((city, k) => ({ city, venue: `${city.split(',')[0]} Playhouse ${i % 3 + 1}`, start: day(start + 7 * k), end: day(start + 7 * k + (k % 4 === 3 ? 0 : 5)) }));
-    // A stop announced before its house is named, past the days the test plays through (BRO-7118).
-    if (i === 4) stops.push({ city: 'St. Louis, MO', venue: '', start: day(60), end: day(65) });
     const closing = i === 9 ? stops[stops.length - 1].end : null;
     shows.push(base(id, { title, category: 'tour', market: 'tour', venue: 'North American Tour', tourOf: parentId, openingDate: stops[0].start, closingDate: closing, status: i === 9 ? 'closed' : i === 10 ? 'upcoming' : 'open', images: art(i % 2 ? id : parentId) }));
     if (i === 7 || i === 8) scored(id, 1); else if (i !== 10) scored(id);

@@ -82,8 +82,7 @@ function parseShowPage(html) {
   const metaText = metaP.text().replace(/\s+/g, ' ').trim();
   const runtimeM = metaText.match(/·\s*(\d+h(?:\s*\d+m)?|\d+m)\s*$/);
   const venueLine = runtimeM ? metaText.slice(0, runtimeM.index).trim() : metaText;
-  // The venue is blank while a stop's house is not named (reported as stop-no-venue).
-  const nowM = venueLine.match(/^Now in (.+?) ·(?: (.+))?$/);
+  const nowM = venueLine.match(/^Now in (.+?) · (.+)$/);
   const nextM = venueLine.match(/^Next: (.+), ([A-Z][a-z]{2} \d{1,2})$/);
 
   const card = $('#tour-schedule');
@@ -123,7 +122,7 @@ function parseShowPage(html) {
     h1: $('h1').first().text().replace(/\s+/g, ' ').trim(),
     tourSubtitle: $('[data-testid="tour-subtitle"]').first().text().trim() || null,
     venueLine,
-    now: nowM ? { city: nowM[1], venue: nowM[2] || '' } : null,
+    now: nowM ? { city: nowM[1], venue: nowM[2] } : null,
     next: nextM ? { city: nextM[1], date: nextM[2] } : null,
     runtime: runtimeM ? runtimeM[1].replace(/\s+/g, ' ') : null,
     reviewCount: rcM ? Number(rcM[1]) : (/Critic Scorecard/.test(reviewsHeader) ? 0 : null),
@@ -297,10 +296,7 @@ function checkTourData({ show, parent, schedule, tickets = [], others = {}, toda
         out.push(finding('error', 'stop-bad-dates', w, `stop ${s.city} has dates ${s.start}..${s.end}`));
       }
       if (!s.city || !/,\s*[A-Z]{2}$/.test(s.city)) out.push(finding('warn', 'stop-city-format', w, `stop city "${s.city}" is not "City, ST"`));
-      // Ahead, the source has not named the house yet and the next fetch may.
-      // Once it has started, the page says "Now in Ames, IA ·" and only a
-      // venue in data/tour-stop-overrides.json fixes it (BRO-7118).
-      if (!s.venue) out.push(finding(s.start > today ? 'warn' : 'error', 'stop-no-venue', w, `stop ${s.city} ${s.start} has no venue`));
+      if (!s.venue) out.push(finding('error', 'stop-no-venue', w, `stop ${s.city} ${s.start} has no venue`));
       if (i && s.start < stops[i - 1].start) out.push(finding('error', 'stops-unsorted', w, `stops out of date order at ${s.city} ${s.start}`));
       if (i && s.start <= stops[i - 1].end && s.city !== stops[i - 1].city) {
         out.push(finding('error', 'stops-overlap', w, `${stops[i - 1].city} (${stops[i - 1].start}..${stops[i - 1].end}) overlaps ${s.city} (${s.start}..${s.end}): two companies merged into one schedule?`));
@@ -536,7 +532,7 @@ function checkShowPage({ url, page, show, parent, schedule, tickets = [], todays
     const ahead = stops.filter(s => s.end >= todays[todays.length - 1]);
     if (closed && subs.length) err('ld-closed-subevents', `closed tour still lists ${subs.length} subEvents`);
     for (const se of subs) {
-      const s = stops.find(x => x.start === se.startDate && x.end === se.endDate && (x.venue || x.city) === (se.location && se.location.name));
+      const s = stops.find(x => x.start === se.startDate && x.end === se.endDate && x.venue === (se.location && se.location.name));
       if (!s) err('ld-subevent-unknown', `subEvent ${se.name} ${se.startDate}..${se.endDate} matches no schedule stop`);
       // todays[0]: yesterday's build rightly lists a stop that ended yesterday (BRO-7118).
       else if (s.end < todays[0]) err('ld-subevent-past', `subEvent ${se.name} ended ${s.end}`);

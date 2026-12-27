@@ -22,11 +22,11 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { auditTourPages } = require('../../scripts/audit-tour-pages.js');
-const { checkTourData, parseShowPage } = require('../../scripts/lib/tour-page-audit.js');
+const { checkTourData } = require('../../scripts/lib/tour-page-audit.js');
 const { pruneOrphanSchedules, settleSavedStops, scheduleFetchTargets } = require('../../scripts/lib/tour-schedule.js');
 const { pruneTicketRows, mergeTickets } = require('../../scripts/lib/todaytix-tour-tickets.js');
 const { fetchedStops, finishSchedules, rowsFromLaunch } = require('../../scripts/fetch-tour-schedules.js');
-const { artSearchTours, isTemporaryFetchError, outageCouldHideArt } = require('../../scripts/lib/tour-art.js');
+const { artSearchTours, isTemporaryFetchError, allTemporarilyDown, outageCouldHideArt, nextAttempt, MAX_OUTAGE_RUNS, retryDue, searchCameUpEmpty } = require('../../scripts/lib/tour-art.js');
 const { applyTourInheritance } = require('../../scripts/lib/tour-family.js');
 
 const TODAY = '2026-12-27';
@@ -106,7 +106,7 @@ const NOT_HEALED = {
   'stop-bad-dates': 'parseDateRange never returns one',
   'schedule-copied': 'duplicateScheduleOf at fetch time, same three-stop rule',
   'ticket-bad-url': 'buildTodayTixUrl only builds TodayTix URLs',
-  'stop-no-venue': 'a warning until the stop starts, since the source may still name the house; after that only a person can (tour-stop-overrides.json)',
+  'stop-no-venue': 'loud on purpose, ahead or playing: a blank venue prints broken text ("playing  in Boise" in the seo.ts FAQ, the show and city pages); the source names the house or a person does in tour-stop-overrides.json',
   'schedule-missing': 'a listed tour with no readable Tours To You page needs its slug set',
 };
 
@@ -157,19 +157,14 @@ test('a healthy closed tour is not fetched again, and good rows and schedules ar
   assert.deepEqual(pruneTicketRows(d.tickets, [tour()], d.schedules), d.tickets);
 });
 
-test('a stop whose house is not named yet stays on the page: a warning ahead, an error once it plays', () => {
+test('a stop whose house is not named yet stays on the page, and stays an error, ahead or playing', () => {
   const show = tour();
-  const blank = (start, end) => { const s = { [show.id]: { stops: [stop('Boise, ID', start, end, '')] } }; finishSchedules(s, [show], []); return s[show.id]; };
-  const found = schedule => checkTourData({ show, schedule, today: TODAY }).filter(f => f.code === 'stop-no-venue').map(f => f.severity);
-  assert.deepEqual(blank('2027-02-01', '2027-02-06').stops.map(s => s.city), ['Boise, ID'], 'readers keep the city and dates');
-  assert.deepEqual(found(blank('2027-02-01', '2027-02-06')), ['warn']);
-  assert.deepEqual(found(blank('2026-12-22', '2027-01-02')), ['error']);
-});
-
-test('a hero naming a city with no house yet is read as playing there, not as a missing line', () => {
-  const page = parseShowPage('<div data-testid="show-meta-line"><p>Now in Boise, ID · </p></div>');
-  assert.deepEqual(page.now, { city: 'Boise, ID', venue: '' });
-  assert.deepEqual(parseShowPage('<div data-testid="show-meta-line"><p>Now in Boise, ID · Morrison Center · 2h 30m</p></div>').now, { city: 'Boise, ID', venue: 'Morrison Center' });
+  for (const [start, end] of [['2027-02-01', '2027-02-06'], ['2026-12-22', '2027-01-02']]) {
+    const saved = { [show.id]: { stops: [stop('Boise, ID', start, end, '')] } };
+    finishSchedules(saved, [show], []);
+    assert.deepEqual(saved[show.id].stops.map(s => s.city), ['Boise, ID'], 'readers keep the city and dates');
+    assert.deepEqual(checkTourData({ show, schedule: saved[show.id], today: TODAY }).filter(f => f.code === 'stop-no-venue').map(f => f.severity), ['error'], start);
+  }
 });
 
 test('fetchedStops: what is compared is what will be saved, so a dropped stop is not a change every day', () => {
@@ -203,10 +198,38 @@ test('an outage is not an empty art search', () => {
     assert.equal(isTemporaryFetchError(failed(c)), false, `${c}: asking tomorrow gives the same answer`);
   }
   for (const c of ['EAI_AGAIN', 'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT']) assert.equal(isTemporaryFetchError(failed(c)), true, c);
+  const [down, gone] = [new Error('HTTP 429'), new Error('HTTP 404')];
+  assert.equal(allTemporarilyDown([down, down]), true, 'nothing could be downloaded');
+  assert.equal(allTemporarilyDown([down, null]), false, 'one throttled image among working ones');
+  assert.equal(allTemporarilyDown([down, gone]), false, 'one of them did answer');
+  assert.equal(allTemporarilyDown([]), false, 'nothing was tried');
   assert.equal(outageCouldHideArt(STOPS, [3]), true, 'Chicago stop, Chicago metro down');
   assert.equal(outageCouldHideArt(STOPS, [7]), false, 'no Massachusetts stop');
   assert.equal(outageCouldHideArt(STOPS, []), false);
   assert.equal(outageCouldHideArt(undefined, [3]), false);
+});
+
+test('one host that never answers cannot keep a tour searching daily: outages are capped', () => {
+  const day = n => new Date(Date.parse(`${TODAY}T08:00:00Z`) + n * 86400000);
+  const outage = (prev, n) => nextAttempt(prev, { need: ['poster'], written: [], searched: true, transient: true, result: 'none', now: day(n) });
+  let rec;
+  for (let n = 0; n < MAX_OUTAGE_RUNS - 1; n++) {
+    rec = outage(rec, n);
+    assert.equal(retryDue(rec, day(n + 1)), true, `run ${n + 1}: tried again the next day`);
+    assert.equal(searchCameUpEmpty(rec), false, 'and not yet an empty search');
+  }
+  rec = outage(rec, MAX_OUTAGE_RUNS - 1);
+  assert.equal(retryDue(rec, day(MAX_OUTAGE_RUNS)), false, 'the capped run backs off');
+  assert.equal(searchCameUpEmpty(rec), true, 'and counts as an empty search for the audit');
+  const week = MAX_OUTAGE_RUNS + 7;
+  assert.equal(retryDue(rec, day(week)), true, 'searched again a week later');
+  assert.equal(retryDue(outage(rec, week), day(week + 1)), false, 'still down: one search a week, not three');
+  const clean = nextAttempt(rec, { need: ['poster'], written: [], searched: true, transient: false, result: 'none', now: day(week) });
+  assert.equal(clean.outageRuns, undefined, 'a clean search resets the count');
+  assert.equal(nextAttempt(rec, { need: ['poster'], written: ['poster'], searched: true, transient: true, now: day(week) }), null, 'art found clears the record');
+  const old = { triedAt: '2026-12-01T08:00:00.000Z', result: 'none' };
+  assert.deepEqual(outage(old, 0), { ...old, outageRuns: 1 }, 'an outage keeps the last real answer');
+  assert.equal(nextAttempt(undefined, { need: ['poster'], searched: false, transient: true, now: day(0) }), null, 'nothing to search yet: no record');
 });
 
 test('the jobs call these rules', () => {
@@ -217,7 +240,11 @@ test('the jobs call these rules', () => {
   assert.match(schedules, /changed \+= finishSchedules\(out\.tours, shows, overrides\.overrides,/, 'over every saved schedule, not only the fetched ones');
   const art = src('fetch-tour-images.js');
   assert.match(art, /ctx\.transient = outageCouldHideArt\(schedules\[tour\.id\]\?\.stops, failed\)/);
-  assert.match(art, /fetchBuffer\(url, 'image\/\*'\); } catch \(e\) { if \(isTemporaryFetchError\(e\)\) ctx\.transient = true;/);
+  assert.match(art, /nextAttempt\(attempts\[id\], \{ need, written, searched, transient: ctx\.transient, result, now \}\)/);
+  assert.match(art, /if \(!scheduleUrl\) ctx\.transient = true;/, 'Tours To You down is an outage');
+  assert.match(art, /ctx\.downloads\.push\(null\); } catch \(e\) { ctx\.downloads\.push\(e\); console/, 'one bad image is only counted');
+  assert.match(art, /if \(allTemporarilyDown\(ctx\.downloads\)\) ctx\.transient = true;/);
+  assert.match(art, /if \(allTemporarilyDown\(pageReads\)\) ctx\.transient = true;/);
   const tix = src('fetch-tour-tickets.js');
   assert.match(tix, /tours: pruneTicketRows\(mergeTickets\(/);
   assert.doesNotMatch(tix.slice(0, tix.indexOf('pruneTicketRows(mergeTickets(')), /process\.exit\(1\)/, 'a full TodayTix outage still drops dead rows');
