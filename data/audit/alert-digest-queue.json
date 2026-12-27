@@ -1103,5 +1103,24 @@
     "testId": "tests/unit/audit-stale-baseline-detection.test.mjs::audit-duplicate-shows.js: baseline holds no stale entries",
     "fields": [],
     "queuedAt": "2026-12-27T06:10:04.385Z"
+  },
+  {
+    "conditionKey": "t1-coverage:new-gaps-24h",
+    "title": "T1 Coverage — new gaps past 24h — escalated after 96 notifications",
+    "description": "Filed BRO-10048 for owner triage after 96 repeats with no tracker.\n\n1 T1/T2 outlet(s) still missing >24h after they became measurable.",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-10048",
+    "fields": [
+      {
+        "name": "My Neighbour Totoro — sunday-times (25h)",
+        "value": "gh workflow run gather-reviews.yml -f shows=\"my-neighbour-totoro-west-end-2025\" -f max_tier=3 -f aggregators_only=false"
+      }
+    ],
+    "queuedAt": "2026-12-27T06:29:53.118Z"
   }
 ]

@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-27T04:51:57.491Z",
+  "generatedAt": "2026-12-27T06:27:19.028Z",
   "windowDays": 1095,
-  "targets": 26,
-  "auditedThisRun": 26,
-  "carriedForward": 3400,
+  "targets": 12,
+  "auditedThisRun": 12,
+  "carriedForward": 3419,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 723,
-    "missingCurrentRun": 1873,
+    "missingCurrentRun": 1872,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 899,
+    "totalFlaggedMisses": 898,
     "totalRecoverable": 42,
-    "totalRecovered": 260,
+    "totalRecovered": 263,
     "humanExcluded": 62,
-    "automatedExcluded": 932,
-    "automatedExcludedListed": 734,
-    "priorProductionCitations": 10265
+    "automatedExcluded": 931,
+    "automatedExcludedListed": 733,
+    "priorProductionCitations": 10284
   },
   "results": [
     {
@@ -119306,7 +119306,6 @@
         "https://www.theguardian.com/stage/2026/dec/22/cinderella-london-palladium-review-french-and-saunders",
         "https://www.timeout.com/london/theatre/cinderella-58",
         "https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/",
-        "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
         "https://www.londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
         "https://www.timeout.com/london/news/cinderella-2026-french-saunders-palladium-review-122226",
         "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
@@ -119316,7 +119315,7 @@
         "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review",
         "https://www.thetimes.com/culture/theatre-dance/article/cinderella-review-french-saunders-london-palladium-panto-xhg53gfdn"
       ],
-      "dirFiles": 83,
+      "dirFiles": 84,
       "dirClean": 9,
       "inReviewsJson": 8,
       "missing": [
@@ -119436,83 +119435,14 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Cinderella\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Cinderella\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Cinderella\" review london",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Cinderella London Palladium review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Cinderella London Palladium review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 2,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Cinderella London Palladium review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 2,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 4,
-        "byReason": {
-          "non-review-host": 4
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
-          "host": "britishtheatreguide.info",
-          "knownOutletId": "british-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2016-12-14"
-        }
-      ],
       "automatedExcludedListed": 1,
       "unextractable": [
         {
@@ -119557,7 +119487,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -119658,17 +119588,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.britishtheatreguide.info/reviews/cinderella-london-palladiu-13850",
-            "host": "britishtheatreguide.info",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 8,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-26T17:20:08.005Z"
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -141470,10 +141394,6 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-dead-outlaw-off-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
           ],
           "priorRun": true,
@@ -141530,18 +141450,14 @@
           "url": "https://www.thewrap.com/dead-outlaw-off-broadway-review-mummy-musical-elmer-mccurdy/",
           "host": "thewrap.com",
           "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
           "sources": [
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-dead-outlaw-off-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
             }
-          ],
-          "priorRun": true,
-          "priorRunSource": "aggregator-article-date"
+          ]
         }
       ],
       "dirOnly": [
@@ -141612,13 +141528,13 @@
           "dirFlags": [
             {
               "file": "today--unknown.json",
-              "flag": "clean",
+              "flag": "wrongShow",
               "urlInDir": "https://www.today.com/video/-dead-outlaw-cast-performs-something-from-nothing-on-today-239632965745"
             }
           ],
           "exclusion": "automatedExcluded",
           "basis": [
-            "rejectedAt"
+            "wrongShow"
           ],
           "sources": [
             {
@@ -141637,18 +141553,16 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 799,
+        "count": 792,
         "byReason": {
-          "aggregator-internal-nav": 533,
-          "not-http-url": 97,
-          "production-database-listing": 22,
+          "non-review-host": 92,
+          "not-http-url": 94,
+          "aggregator-internal-nav": 561,
           "aggregator-section-root": 16,
-          "non-review-host": 98,
+          "production-database-listing": 22,
           "non-stage-review": 4,
           "bare-host": 2,
-          "review-index-page": 1,
-          "roundup-page": 2,
-          "podcast-episode": 24
+          "review-index-page": 1
         }
       },
       "dedupedVariants": [],
@@ -141703,6 +141617,7 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -141889,7 +141804,7 @@
         "liveCount": 21,
         "candidateCount": 22
       },
-      "computedAt": "2026-12-13T05:22:35.072Z"
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "dead-outlaw-off-broadway-2024",
@@ -309068,7 +308983,7 @@
         "liveCount": 41,
         "candidateCount": 46
       },
-      "computedAt": "2026-12-26T17:20:08.005Z"
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "lear-pitlochry-festival-regional-2026",
@@ -360921,7 +360836,6 @@
         "https://www.theguardian.com/stage/2026/dec/18/mother-russia-review-hampstead-theatre-lauren-yee-soviet-perestroika",
         "https://www.allthatdazzles.co.uk/post/review-mother-russia-hampstead-theatre",
         "https://theatreandtonic.co.uk/blog/mother-russia-at-hampstead-theatre-london-review",
-        "https://www.timeout.com/london/theatre/mother-russia",
         "https://therecs.co.uk/mother-russia-hampstead-theatre/",
         "https://www.londonboxoffice.co.uk/news/post/mother-russia-hampstead-theatre-review",
         "https://www.thetimes.com/culture/theatre-dance/article/mother-russia-review-ngh9sqkjc",
@@ -361075,77 +360989,17 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Mother Russia\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Mother Russia\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Mother Russia\" review hampstead",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Mother Russia Hampstead Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Mother Russia Hampstead Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Mother Russia Hampstead Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 6,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 293,
+        "count": 288,
         "byReason": {
+          "non-review-host": 27,
           "not-http-url": 52,
+          "aggregator-internal-nav": 202,
           "aggregator-section-root": 4,
-          "aggregator-internal-nav": 199,
-          "non-review-host": 30,
-          "roundup-page": 5,
-          "venue-production-page": 1,
-          "write-path-blocked": 1,
-          "non-review-path": 1
+          "roundup-page": 3
         }
       },
       "dedupedVariants": [],
@@ -361153,15 +361007,6 @@
         {
           "url": "https://www.broadwayworld.com/article/Review-Roundup-MOTHER-RUSSIA-Opens-At-Signature-Theatre-20260223",
           "publishDate": "2026-02-23"
-        }
-      ],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/london/theatre/mother-russia",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
         }
       ],
       "automatedExcludedListed": 0,
@@ -361325,17 +361170,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/mother-russia",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
-          }
-        ],
+        "excluded": [],
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-26T17:04:43.482Z"
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -385356,8 +385195,8 @@
         "https://www.londonboxoffice.co.uk/news/post/the-nutcracker-london-coliseum-review"
       ],
       "dirFiles": 35,
-      "dirClean": 17,
-      "inReviewsJson": 17,
+      "dirClean": 18,
+      "inReviewsJson": 18,
       "missing": [
         {
           "url": "https://www.theguardian.com/stage/dec/nutcracker-review-london-coliseum",
@@ -385506,6 +385345,10 @@
           "count": 1
         },
         {
+          "host": "bachtrack.com",
+          "count": 1
+        },
+        {
           "host": "firstnightmagazine.com",
           "count": 1
         },
@@ -385583,72 +385426,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Nutcracker\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Nutcracker\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Nutcracker\" review london",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Nutcracker London Coliseum review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Nutcracker London Coliseum review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Nutcracker London Coliseum review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "write-path-blocked": 2
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -385725,7 +385508,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=theguardian.com): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: live page is the site's not-found template; archive_auth_required (archive.org CDX blocked for this host, capture unknown)"
         },
         {
           "url": "https://www.voicemag.uk/review/nutcracker-ballet-review",
@@ -385740,7 +385523,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=voicemag.uk): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\n⚠️  Scrapingdog failed (dynamic=false, stealth_mode, domain=voicemag.uk): Scrapingdog HTTP 500: {\"message\":\"Oops! Something went wrong. You won’t be charged for this request. If the issue continues, feel free to email us at info@scrapingdog.com.\",\"help\":\"info@scrapingdog.com\",\"success\":false,\"st\nFetch failed: fetch fail"
         }
       ],
       "ingestSkippedByCap": [],
@@ -385887,7 +385670,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-26T17:04:43.482Z"
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -498055,6 +497838,107 @@
       "computedAt": "2026-12-26T17:04:43.482Z"
     },
     {
+      "showId": "that-math-show-return-off-broadway-2026",
+      "title": "That Math Show",
+      "openingDate": "2026-12-19",
+      "status": "open",
+      "category": "off-broadway",
+      "previewsStartDate": "2026-12-19",
+      "priorRuns": [
+        {
+          "id": "that-math-show-off-broadway-2026",
+          "venue": "Theater 555",
+          "openingDate": "2026-06-30",
+          "closingDate": "2026-08-16",
+          "previewsStartDate": "2026-06-11",
+          "inheritReviews": false
+        }
+      ],
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": true,
+        "complete": true,
+        "query": "\"That Math Show\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"That Math Show\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "That Math Show Theater 555 review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "That Math Show Theater 555 review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "That Math Show Theater 555 review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 0,
+        "error": null
+      },
+      "candidatesRejected": {
+        "count": 9,
+        "byReason": {
+          "non-review-host": 7,
+          "show-listing-page": 1,
+          "stored-date-before-production": 1
+        }
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T06:27:19.028Z"
+    },
+    {
       "showId": "that-parenting-musical-off-broadway-2024",
       "title": "That Parenting Musical",
       "openingDate": "2024-09-12",
@@ -512237,19 +512121,9 @@
       ],
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
-        "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
-        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
-        "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
-        "https://bradeymillsshow.substack.com/the-choir-of-man-review",
-        "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
-        "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
         "https://www.thereviewshub.com/the-choir-of-man-festival-theatre-edinburgh/",
-        "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
         "https://musicaltheatrereview.com/the-choir-of-man-the-arts-at-marble-arch",
         "https://boxofficeradio.co.uk/review-the-choir-of-man-the-arts-at-marble-arch",
-        "https://www.timeout.com/london/theatre/the-choir-of-man",
-        "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
         "https://www.curtaincallreviews.co.uk/the-choir-of-man-5",
         "https://www.allthatdazzles.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch",
         "https://www.harrytheatrelife.co.uk/post/review-the-choir-of-man-the-arts-at-marble-arch-london",
@@ -512315,130 +512189,6 @@
         }
       ],
       "flaggedMisses": [
-        {
-          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "theatreandtonic--emmie-newitt.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://theatreandtonic.co.uk/blog/the-choir-of-man-uk-tour-review-2026"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-10",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring",
-          "host": "alwaystimefortheatre.com",
-          "knownOutletId": "always-time-for-theatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "always-time-for-theatre--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-01",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://enjoy-things.com/the-choir-of-man-uk-tour-review/",
-          "host": "enjoy-things.com",
-          "knownOutletId": "enjoy-things",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "enjoy-things--kyle-pedley.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://enjoy-things.com/the-choir-of-man-uk-tour-review"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-14",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
-        {
-          "url": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring/",
-          "host": "alwaystimefortheatre.com",
-          "knownOutletId": "always-time-for-theatre",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "always-time-for-theatre--unknown.json",
-              "flag": "wrongProduction",
-              "urlInDir": "https://alwaystimefortheatre.com/2026/07/01/review-the-choir-of-man-touring"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "wrongProduction"
-          ],
-          "priorRun": true,
-          "priorRunSource": "flagged-file-date:2026-07-01",
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "serpCensus": true,
-          "reverify": false
-        },
         {
           "url": "https://www.londonboxoffice.co.uk/news/post/review-choir-of-man-arts-theatre",
           "host": "londonboxoffice.co.uk",
@@ -512524,135 +512274,16 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"The Choir of Man\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"The Choir of Man\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"The Choir of Man\" review marble",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped2",
-            "query": "\"The Choir of Man\" Doodson review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 3,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 6,
-            "accepted": 5,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "The Choir of Man The Arts at Marble Arch review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 6,
-        "queriesTotal": 6,
-        "resultCount": 14,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 7,
+        "count": 2,
         "byReason": {
-          "non-review-host": 5,
           "write-path-blocked": 2
         }
       },
       "dedupedVariants": [],
-      "nonReviewCandidates": [
-        {
-          "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
-          "host": "timeout.com",
-          "knownOutletId": "timeout-london",
-          "nonReviewVerdict": "timeout-listing-blurb",
-          "nonReviewDetail": "unauthored-and-pre-opening"
-        },
-        {
-          "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
-          "host": "londontheatre1.com",
-          "knownOutletId": "londontheatre1",
-          "publishDate": "2025-10-08",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2025-10-08"
-        },
-        {
-          "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
-          "host": "lisainthetheatre.com",
-          "knownOutletId": "lisa-in-the-theatre",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-04-29"
-        },
-        {
-          "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
-          "host": "bradeymillsshow.substack.com",
-          "knownOutletId": null,
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2026-10-19"
-        },
-        {
-          "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
-          "host": "theatreweekly.com",
-          "knownOutletId": "theatre-weekly",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2021-11-09"
-        },
-        {
-          "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
-          "host": "theatreandtonic.co.uk",
-          "knownOutletId": "theatreandtonic",
-          "publishDate": "2022-02-20",
-          "serpCensus": true,
-          "nonReviewVerdict": "page-date-before-run",
-          "nonReviewDetail": "2022-02-20"
-        }
-      ],
       "automatedExcludedListed": 0,
       "unextractable": [],
       "ingestResults": [
@@ -512669,7 +512300,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: live page is the site's not-found template; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -512870,42 +512501,11 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [
-          {
-            "url": "https://www.timeout.com/london/theatre/the-choir-of-man",
-            "host": "timeout.com",
-            "reason": "timeout-listing-blurb"
-          },
-          {
-            "url": "https://www.londontheatre1.com/reviews/the-choir-of-man-arts-theatre-review",
-            "host": "londontheatre1.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://www.lisainthetheatre.com/post/review-the-choir-of-man-uk-tour",
-            "host": "lisainthetheatre.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://bradeymillsshow.substack.com/the-choir-of-man-review",
-            "host": "bradeymillsshow.substack.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreweekly.com/review-the-choir-of-man-at-the-arts-theatre/",
-            "host": "theatreweekly.com",
-            "reason": "page-date-before-run"
-          },
-          {
-            "url": "https://theatreandtonic.co.uk/blog/the-choir-of-man-review",
-            "host": "theatreandtonic.co.uk",
-            "reason": "page-date-before-run"
-          }
-        ],
+        "excluded": [],
         "liveCount": 23,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-26T17:04:43.482Z"
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "the-choir-of-man-off-west-end-2026",
@@ -527122,6 +526722,84 @@
       "computedAt": "2026-11-30T04:46:15.675Z"
     },
     {
+      "showId": "the-fear-of-13-off-west-end-2024",
+      "title": "The Fear of 13",
+      "openingDate": "2024-10-10",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2024-10-04",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.broadwayworld.com/westend/article/Review-THE-FEAR-OF-13-Donmar-Warehouse-20241011",
+          "host": "broadwayworld.com",
+          "file": "broadwayworld--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/the-fear-of-13-review-donmar-warehouse",
+          "host": "londontheatre.co.uk",
+          "file": "london-theatre--matt-wolf.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://theatreweekly.com/review-the-fear-of-13-at-donmar-warehouse/",
+          "host": "theatreweekly.com",
+          "file": "theatre-weekly--jonathan-marshall.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T06:27:19.028Z"
+    },
+    {
       "showId": "the-fears-off-broadway-2023",
       "title": "The Fears",
       "openingDate": "2023-05-18",
@@ -537185,6 +536863,236 @@
       "computedAt": "2026-10-20T06:53:09.029Z"
     },
     {
+      "showId": "the-harder-they-come-return-off-west-end-2026",
+      "title": "The Harder They Come",
+      "openingDate": "2026-05-16",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2026-05-16",
+      "priorRuns": [
+        {
+          "id": "the-harder-they-come-off-west-end-2026",
+          "venue": "Theatre Royal Stratford East",
+          "openingDate": "2025-09-23",
+          "closingDate": "2025-11-01",
+          "previewsStartDate": "2025-09-13",
+          "inheritReviews": false
+        }
+      ],
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.nytimes.com/2023/03/15/theater/the-harder-they-come-review.html",
+        "https://www.thewrap.com/the-harder-they-come-theater-review-suzan-lori-parks/",
+        "https://www.slantmagazine.com/theater/the-harder-they-come-review-suzan-lori-parks/",
+        "https://nystagereview.com/2023/03/15/the-harder-they-come-crime-pays-up-to-a-point/",
+        "https://nystagereview.com/2023/03/15/the-harder-they-come-the-easier-this-musical-pops/",
+        "https://newyorktheater.me/2023/03/15/the-harder-they-come-review-suzan-lori-parks-adapts-jimmy-cliffs-reggae-movie/",
+        "https://observer.com/2023/03/review-off-broadway-sways-to-reggae-beat-in-the-harder-they-come/"
+      ],
+      "dirFiles": 3,
+      "dirClean": 3,
+      "inReviewsJson": 3,
+      "missing": [
+        {
+          "url": "https://www.nytimes.com/2023/03/15/theater/the-harder-they-come-review.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thewrap.com/the-harder-they-come-theater-review-suzan-lori-parks/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315"
+            }
+          ]
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/the-harder-they-come-review-suzan-lori-parks/",
+          "host": "slantmagazine.com",
+          "knownOutletId": "slantmagazine",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/03/15/the-harder-they-come-crime-pays-up-to-a-point/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315"
+            }
+          ]
+        },
+        {
+          "url": "https://nystagereview.com/2023/03/15/the-harder-they-come-the-easier-this-musical-pops/",
+          "host": "nystagereview.com",
+          "knownOutletId": "nysr",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315"
+            }
+          ]
+        },
+        {
+          "url": "https://newyorktheater.me/2023/03/15/the-harder-they-come-review-suzan-lori-parks-adapts-jimmy-cliffs-reggae-movie/",
+          "host": "newyorktheater.me",
+          "knownOutletId": "nyt-theater",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315"
+            }
+          ]
+        },
+        {
+          "url": "https://observer.com/2023/03/review-off-broadway-sways-to-reggae-beat-in-the-harder-they-come/",
+          "host": "observer.com",
+          "knownOutletId": "observer",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
+        {
+          "host": "everything-theatre.co.uk",
+          "count": 1
+        },
+        {
+          "host": "londonboxoffice.co.uk",
+          "count": 1
+        },
+        {
+          "host": "loureviews.blog",
+          "count": 1
+        }
+      ],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 318,
+        "byReason": {
+          "non-review-host": 24,
+          "not-http-url": 76,
+          "aggregator-internal-nav": 214,
+          "aggregator-section-root": 4
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-HARDER-THEY-COME-at-The-Public-Theater-20230315",
+          "publishDate": "2023-03-15"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.nytimes.com/2023/03/15/theater/the-harder-they-come-review.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/the-harder-they-come-theater-review-suzan-lori-parks/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.slantmagazine.com/theater/the-harder-they-come-review-suzan-lori-parks/",
+          "host": "slantmagazine.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/03/15/the-harder-they-come-crime-pays-up-to-a-point/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://nystagereview.com/2023/03/15/the-harder-they-come-the-easier-this-musical-pops/",
+          "host": "nystagereview.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://newyorktheater.me/2023/03/15/the-harder-they-come-review-suzan-lori-parks-adapts-jimmy-cliffs-reggae-movie/",
+          "host": "newyorktheater.me",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://observer.com/2023/03/review-off-broadway-sways-to-reggae-beat-in-the-harder-they-come/",
+          "host": "observer.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T06:27:19.028Z"
+    },
+    {
       "showId": "the-haunting-of-hill-house-uk-tour-regional-2026",
       "title": "The Haunting of Hill House",
       "openingDate": "2026-10-08",
@@ -538501,7 +538409,8 @@
       "previewsStartDate": "2024-09-11",
       "aggregatorArticles": [
         "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california",
-        "https://playbill.com/article/read-the-reviews-for-the-hills-of-california-on-broadway"
+        "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-Opens-on-Broadway-Updating-Live-20240929",
+        "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
       ],
       "aggregatorListedUrls": [
         "https://www.express.co.uk/entertainment/theatre/1864762/The-Hills-of-California-review-Jez-Butterworth-Laura-Donnelly",
@@ -538517,38 +538426,38 @@
         "https://www.thetimes.co.uk/article/the-hills-of-california-theatre-review-jez-butterworths-new-play-falters-at-the-end-p9qhvmhxw",
         "https://www.timeout.com/london/theatre/the-hills-of-california-review",
         "https://www.whatsonstage.com/news/the-hills-of-california-review-four-sisters-soar-in-new-jez-butterworth-play_1570271/",
-        "https://cititour.com/NYC_Broadway/The-Hills-of-California/1251",
-        "https://www.amny.com/news/the-hills-of-california-sam-mendes/",
-        "https://www.broadwaynews.com/the-broadway-review-the-hills-of-california-is-an-excellent-if-overburdened-new-play/",
-        "https://www.chicagotribune.com/2024/09/29/review-in-the-hills-of-california-on-broadway-grown-sisters-reckon-with-their-dreams/",
-        "https://culturesauce.com/2024/09/29/hills-of-california-butterworth-broadway-review/",
-        "https://www.thedailybeast.com/broadway-review-the-hills-of-california-gets-lost-in-timeand-loses-us-too",
-        "https://deadline.com/2024/09/hills-of-california-broadway-review-1236100364/",
-        "https://www.digitaljournal.com/entertainment/review-laura-donnelly-takes-us-over-the-hills-of-california-in-new-broadway-show/article",
-        "https://ew.com/the-hills-of-california-review-broadway-8720070",
-        "https://www.vulture.com/article/theater-review-the-hills-of-california.html",
-        "https://nypost.com/2024/09/29/entertainment/hills-of-california-review-a-cutthroat-new-stage-mother-on-broadway/",
-        "https://nystagereview.com/2024/09/29/the-hills-of-california-le-jez-hot/",
-        "https://nystagereview.com/2024/09/29/the-hills-of-california-jez-butterworths-piercing-gaze-on-four-sisters/",
-        "https://www.nysun.com/article/arriving-from-across-the-pond-jez-butterworths-the-hills-of-california-is-theater-at-its-best",
-        "https://newyorktheater.me/2024/09/29/the-hills-of-california-broadway-review/",
-        "https://www.newyorktheatreguide.com/reviews/the-hills-of-california-broadway-review",
         "https://www.nytimes.com/2024/09/29/theater/the-hills-of-california-review.html",
-        "https://observer.com/2024/09/review-long-bumpy-ride-to-sisterly-reconciliation-over-the-hills-of-california/",
-        "https://www.theatermania.com/news/review-four-sisters-and-the-secret-that-destroyed-a-family-in-the-hills-of-california_1751568/",
-        "https://www.theatrely.com/post/the-hills-of-california-chart-a-familys-act-review",
-        "https://www.timeout.com/newyork/theater/the-hills-of-california-broadway-review-jez-butterworth-laura-donnelly",
         "https://variety.com/2024/legit/reviews/the-hills-of-california-review-broadway-sam-mendes-jez-butterworth-1236159482/",
         "https://www.washingtonpost.com/entertainment/theater/2024/09/29/hills-of-california-broadway-review/",
+        "https://nypost.com/2024/09/29/entertainment/hills-of-california-review-a-cutthroat-new-stage-mother-on-broadway/",
+        "https://www.amny.com/news/the-hills-of-california-sam-mendes/",
+        "https://deadline.com/2024/09/hills-of-california-broadway-review-1236100364/",
+        "https://ew.com/the-hills-of-california-review-broadway-8720070",
+        "https://www.timeout.com/newyork/theater/the-hills-of-california-broadway-review-jez-butterworth-laura-donnelly",
+        "https://observer.com/2024/09/review-long-bumpy-ride-to-sisterly-reconciliation-over-the-hills-of-california/",
+        "https://www.vulture.com/article/theater-review-the-hills-of-california.html",
+        "https://www.thedailybeast.com/broadway-review-the-hills-of-california-gets-lost-in-timeand-loses-us-too",
+        "https://www.chicagotribune.com/2024/09/29/review-in-the-hills-of-california-on-broadway-grown-sisters-reckon-with-their-dreams/",
+        "https://www.nysun.com/article/arriving-from-across-the-pond-jez-butterworths-the-hills-of-california-is-theater-at-its-best",
         "https://www.thewrap.com/the-hills-of-california-broadway-review-jez-butterworth-sam-mendes/",
+        "https://nystagereview.com/2024/09/29/the-hills-of-california-jez-butterworths-piercing-gaze-on-four-sisters/",
+        "https://nystagereview.com/2024/09/29/the-hills-of-california-le-jez-hot/",
+        "https://www.theatrely.com/post/the-hills-of-california-chart-a-familys-act-review",
+        "https://newyorktheater.me/2024/09/29/the-hills-of-california-broadway-review/",
+        "https://www.newyorktheatreguide.com/reviews/the-hills-of-california-broadway-review",
+        "https://cititour.com/NYC_Broadway/The-Hills-of-California/1251",
         "http://www.lightingandsoundamerica.com/news/story.asp?ID=BIAUZ4",
         "https://www.theaterscene.net/plays/broadway-plays/the-hills-of-california/joseph-pisano/",
         "https://www.theatrereviews.com/broadway-review-the-hills-of-california-at-the-broadhurst-theatre-extended-through-sunday-december-22-2024/",
-        "https://pagesonstages.wordpress.com/2024/09/29/hills-of-california/"
+        "https://culturesauce.com/2024/09/29/hills-of-california-butterworth-broadway-review/",
+        "https://pagesonstages.wordpress.com/2024/09/29/hills-of-california/",
+        "https://www.broadwaynews.com/the-broadway-review-the-hills-of-california-is-an-excellent-if-overburdened-new-play/",
+        "https://www.theatermania.com/news/review-four-sisters-and-the-secret-that-destroyed-a-family-in-the-hills-of-california_1751568/",
+        "https://www.digitaljournal.com/entertainment/review-laura-donnelly-takes-us-over-the-hills-of-california-in-new-broadway-show/article"
       ],
-      "dirFiles": 68,
-      "dirClean": 36,
-      "inReviewsJson": 37,
+      "dirFiles": 69,
+      "dirClean": 38,
+      "inReviewsJson": 39,
       "missing": [
         {
           "url": "https://www.nytimes.com/2024/02/09/theater/hills-of-california-review-jez-butterworth.html",
@@ -538560,21 +538469,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
-            }
-          ]
-        },
-        {
-          "url": "https://www.digitaljournal.com/entertainment/review-laura-donnelly-takes-us-over-the-hills-of-california-in-new-broadway-show/article",
-          "host": "digitaljournal.com",
-          "knownOutletId": "digital-journal",
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-hills-of-california-on-broadway"
             },
             {
-              "source": "serp-census",
-              "sourceUrl": null
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ]
         }
@@ -538648,6 +538546,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538683,6 +538585,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538713,6 +538619,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538743,6 +538653,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538773,6 +538687,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538803,6 +538721,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538833,6 +538755,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538863,6 +538789,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538893,6 +538823,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538923,6 +538857,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538958,6 +538896,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -538988,6 +538930,10 @@
             {
               "source": "aggregator-article",
               "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california"
+            },
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209"
             }
           ],
           "reverify": false
@@ -539015,51 +538961,13 @@
           "sources": [
             {
               "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-hills-of-california-on-broadway"
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-Opens-on-Broadway-Updating-Live-20240929"
             },
             {
               "source": "serp-census",
               "sourceUrl": null
             }
           ],
-          "reverify": true
-        },
-        {
-          "url": "https://newyorktheater.me/2024/09/29/the-hills-of-california-broadway-review/",
-          "host": "newyorktheater.me",
-          "knownOutletId": "nyt-theater",
-          "recoverable": false,
-          "recoverableFile": null,
-          "recoverableOutletId": null,
-          "recoverableCritic": null,
-          "recoverableCount": 0,
-          "dirFlags": [
-            {
-              "file": "nyt-theater--jonathan-mandell.json",
-              "flag": "clean",
-              "urlInDir": "https://newyorktheater.me/2024/09/29/the-hills-of-california-broadway-review/"
-            }
-          ],
-          "exclusion": "automatedExcluded",
-          "basis": [
-            "rejectionReason"
-          ],
-          "sources": [
-            {
-              "source": "aggregator-article",
-              "sourceUrl": "https://playbill.com/article/read-the-reviews-for-the-hills-of-california-on-broadway"
-            },
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/broadway-shows/the-hills-of-california-broadway"
-            },
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ],
-          "listingDate": "2024-09-29",
-          "listingSource": "show-score",
           "reverify": true
         },
         {
@@ -539101,16 +539009,15 @@
         "reason": "out-of-window"
       },
       "candidatesRejected": {
-        "count": 216,
+        "count": 661,
         "byReason": {
-          "aggregator-internal-nav": 128,
-          "not-http-url": 11,
-          "production-database-listing": 22,
-          "aggregator-section-root": 8,
-          "non-review-host": 40,
-          "non-stage-review": 4,
-          "bare-host": 1,
-          "stored-date-before-production": 2
+          "non-review-host": 70,
+          "not-http-url": 88,
+          "aggregator-internal-nav": 477,
+          "aggregator-section-root": 12,
+          "production-database-listing": 11,
+          "non-stage-review": 2,
+          "bare-host": 1
         }
       },
       "dedupedVariants": [],
@@ -539118,9 +539025,13 @@
         {
           "url": "https://playbill.com/article/reviews-what-do-critics-think-of-jez-butterworths-new-play-the-hills-of-california",
           "publishDate": "2024-02-09"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Jez-Butterworths-THE-HILLS-OF-CALIFORNIA-20240209",
+          "publishDate": "2024-02-09"
         }
       ],
-      "automatedExcludedListed": 2,
+      "automatedExcludedListed": 1,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -539131,84 +539042,51 @@
           "censusGateOn": true
         }
       ],
-      "ingestResults": [
-        {
-          "url": "https://www.digitaljournal.com/entertainment/review-laura-donnelly-takes-us-over-the-hills-of-california-in-new-broadway-show/article",
-          "host": "digitaljournal.com",
-          "outletId": "digital-journal",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        }
-      ],
+      "ingestResults": [],
       "ingestSkippedByCap": [],
+      "listedGapSince": {
+        "https://www.nysun.com/article/arriving-from-across-the-pond-jez-butterworths-the-hills-of-california-is-theater-at-its-best": "2026-12-13T06:22:52.978Z"
+      },
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
-          {
-            "outletId": "digital-journal",
-            "outlet": "digital-journal",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.digitaljournal.com/entertainment/review-laura-donnelly-takes-us-over-the-hills-of-california-in-new-broadway-show/article"
-          },
           {
             "outletId": "new-york-sun",
             "outlet": "new-york-sun",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.nysun.com/article/arriving-from-across-the-pond-jez-butterworths-the-hills-of-california-is-theater-at-its-best"
-          },
-          {
-            "outletId": "nyt-theater",
-            "outlet": "nyt-theater",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://newyorktheater.me/2024/09/29/the-hills-of-california-broadway-review/"
           }
         ],
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://cititour.com/NYC_Broadway/The-Hills-of-California/1251",
-            "outletId": "cititour.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://www.amny.com/news/the-hills-of-california-sam-mendes/",
-            "outletId": "amny.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://www.broadwaynews.com/the-broadway-review-the-hills-of-california-is-an-excellent-if-overburdened-new-play/",
-            "outletId": "broadwaynews.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://www.chicagotribune.com/2024/09/29/review-in-the-hills-of-california-on-broadway-grown-sisters-reckon-with-their-dreams/",
-            "outletId": "chicagotribune.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://culturesauce.com/2024/09/29/hills-of-california-butterworth-broadway-review/",
-            "outletId": "culturesauce.com",
+            "url": "https://www.nytimes.com/2024/09/29/theater/the-hills-of-california-review.html",
+            "outletId": "nytimes.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
-            "url": "https://www.thedailybeast.com/broadway-review-the-hills-of-california-gets-lost-in-timeand-loses-us-too",
-            "outletId": "thedailybeast.com",
+            "url": "https://variety.com/2024/legit/reviews/the-hills-of-california-review-broadway-sam-mendes-jez-butterworth-1236159482/",
+            "outletId": "variety.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
+            "url": "https://www.washingtonpost.com/entertainment/theater/2024/09/29/hills-of-california-broadway-review/",
+            "outletId": "washingtonpost.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
+            "url": "https://nypost.com/2024/09/29/entertainment/hills-of-california-review-a-cutthroat-new-stage-mother-on-broadway/",
+            "outletId": "nypost.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
+            "url": "https://www.amny.com/news/the-hills-of-california-sam-mendes/",
+            "outletId": "amny.com",
             "state": "live",
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
@@ -539225,20 +539103,38 @@
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
           {
+            "url": "https://www.timeout.com/newyork/theater/the-hills-of-california-broadway-review-jez-butterworth-laura-donnelly",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
+            "url": "https://observer.com/2024/09/review-long-bumpy-ride-to-sisterly-reconciliation-over-the-hills-of-california/",
+            "outletId": "observer.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
             "url": "https://www.vulture.com/article/theater-review-the-hills-of-california.html",
             "outletId": "vulture.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
-            "url": "https://nypost.com/2024/09/29/entertainment/hills-of-california-review-a-cutthroat-new-stage-mother-on-broadway/",
-            "outletId": "nypost.com",
+            "url": "https://www.thedailybeast.com/broadway-review-the-hills-of-california-gets-lost-in-timeand-loses-us-too",
+            "outletId": "thedailybeast.com",
             "state": "live",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
           {
-            "url": "https://nystagereview.com/2024/09/29/the-hills-of-california-le-jez-hot/",
-            "outletId": "nystagereview.com",
+            "url": "https://www.chicagotribune.com/2024/09/29/review-in-the-hills-of-california-on-broadway-grown-sisters-reckon-with-their-dreams/",
+            "outletId": "chicagotribune.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
+            "url": "https://www.thewrap.com/the-hills-of-california-broadway-review-jez-butterworth-sam-mendes/",
+            "outletId": "thewrap.com",
             "state": "live",
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
@@ -539249,26 +539145,8 @@
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
           {
-            "url": "https://www.newyorktheatreguide.com/reviews/the-hills-of-california-broadway-review",
-            "outletId": "newyorktheatreguide.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
-          },
-          {
-            "url": "https://www.nytimes.com/2024/09/29/theater/the-hills-of-california-review.html",
-            "outletId": "nytimes.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
-          },
-          {
-            "url": "https://observer.com/2024/09/review-long-bumpy-ride-to-sisterly-reconciliation-over-the-hills-of-california/",
-            "outletId": "observer.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
-          },
-          {
-            "url": "https://www.theatermania.com/news/review-four-sisters-and-the-secret-that-destroyed-a-family-in-the-hills-of-california_1751568/",
-            "outletId": "theatermania.com",
+            "url": "https://nystagereview.com/2024/09/29/the-hills-of-california-le-jez-hot/",
+            "outletId": "nystagereview.com",
             "state": "live",
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
@@ -539279,26 +539157,20 @@
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
           {
-            "url": "https://www.timeout.com/newyork/theater/the-hills-of-california-broadway-review-jez-butterworth-laura-donnelly",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://variety.com/2024/legit/reviews/the-hills-of-california-review-broadway-sam-mendes-jez-butterworth-1236159482/",
-            "outletId": "variety.com",
+            "url": "https://newyorktheater.me/2024/09/29/the-hills-of-california-broadway-review/",
+            "outletId": "newyorktheater.me",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
-            "url": "https://www.washingtonpost.com/entertainment/theater/2024/09/29/hills-of-california-broadway-review/",
-            "outletId": "washingtonpost.com",
+            "url": "https://www.newyorktheatreguide.com/reviews/the-hills-of-california-broadway-review",
+            "outletId": "newyorktheatreguide.com",
             "state": "live",
-            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
-            "url": "https://www.thewrap.com/the-hills-of-california-broadway-review-jez-butterworth-sam-mendes/",
-            "outletId": "thewrap.com",
+            "url": "https://cititour.com/NYC_Broadway/The-Hills-of-California/1251",
+            "outletId": "cititour.com",
             "state": "live",
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
@@ -539315,16 +539187,33 @@
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
+            "url": "https://culturesauce.com/2024/09/29/hills-of-california-butterworth-broadway-review/",
+            "outletId": "culturesauce.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-16T23:13:35.325Z"
+          },
+          {
             "url": "https://pagesonstages.wordpress.com/2024/09/29/hills-of-california/",
             "outletId": "pagesonstages.wordpress.com",
             "state": "live",
             "firstSeenAt": "2026-08-16T23:13:35.325Z"
           },
           {
+            "url": "https://www.broadwaynews.com/the-broadway-review-the-hills-of-california-is-an-excellent-if-overburdened-new-play/",
+            "outletId": "broadwaynews.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
+            "url": "https://www.theatermania.com/news/review-four-sisters-and-the-secret-that-destroyed-a-family-in-the-hills-of-california_1751568/",
+            "outletId": "theatermania.com",
+            "state": "live",
+            "firstSeenAt": "2026-08-31T14:43:54.309Z"
+          },
+          {
             "url": "https://www.digitaljournal.com/entertainment/review-laura-donnelly-takes-us-over-the-hills-of-california-in-new-broadway-show/article",
-            "outletId": "digital-journal",
-            "state": "GAP",
-            "reason": "sla-breach",
+            "outletId": "digitaljournal.com",
+            "state": "live",
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
           },
           {
@@ -539333,13 +539222,6 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-08-31T14:43:54.309Z"
-          },
-          {
-            "url": "https://newyorktheater.me/2024/09/29/the-hills-of-california-broadway-review/",
-            "outletId": "nyt-theater",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-08-16T23:13:35.325Z"
           }
         ],
         "censusSchema": 4,
@@ -539350,10 +539232,10 @@
             "reason": "live-in-reviews"
           }
         ],
-        "liveCount": 23,
+        "liveCount": 25,
         "candidateCount": 26
       },
-      "computedAt": "2026-12-13T06:22:52.978Z"
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "the-hills-of-california-west-end-2024",
@@ -561795,6 +561677,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-11T06:23:47.154Z"
+    },
+    {
+      "showId": "the-magicians-table-off-west-end-2024",
+      "title": "The Magicians Table",
+      "openingDate": "2024-09-20",
+      "status": "closed",
+      "category": "off-west-end",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "the-magicians-table-off-west-end-2026",
@@ -603386,6 +603307,407 @@
         "candidateCount": 2
       },
       "computedAt": "2026-11-01T17:41:14.610Z"
+    },
+    {
+      "showId": "the-very-hungry-caterpillar-show-off-broadway-2026",
+      "title": "The Very Hungry Caterpillar Show",
+      "openingDate": "2026-06-27",
+      "status": "open",
+      "category": "off-broadway",
+      "previewsStartDate": "2026-06-27",
+      "priorRuns": [
+        {
+          "id": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
+          "venue": "Manhattan Movement & Arts Center",
+          "openingDate": "2026-02-14",
+          "closingDate": "2026-06-14",
+          "previewsStartDate": "2026-02-14",
+          "inheritReviews": false
+        }
+      ],
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [
+        "http://www.nytimes.com/2016/02/05/arts/for-children-listings-for-feb-5-11.html",
+        "http://www.curtainup.com/veryhungrycaterpillarshow.html",
+        "http://thefrontrowcenter.com/2017/10/hungry-caterpillar-show/",
+        "http://stagebuddy.com/reviews/review-hungry-caterpillar",
+        "http://t2conline.com/very-hungry-caterpillar-show-is-a-delight/",
+        "http://www.huffingtonpost.com/fern-siegel/stage-door-the-very-hungr_b_9184538.html",
+        "http://nytheatreguide.com/2016/02/off-broadway-review-the-very-hungry-caterpillar-at-47th-street-theatre/",
+        "http://www.themamamaven.com/2016/02/06/must-see-the-hungry-caterpillar-show/",
+        "http://offoffonline.com/?p=20946",
+        "http://mommypoppins.com/kids/review-very-hungry-caterpillar-childrens-show-soars-in-nyc",
+        "http://newyorktheatrereview.blogspot.com/2016/03/libby-emmons-charles-marcus-on-very.html",
+        "http://www.teachertypes.com/2015/07/the-very-hungry-caterpillar-show-review.html",
+        "http://www.au.timeout.com/sydney/kids/events/40844/the-very-hungry-caterpillar-show-sydney-festival-2015",
+        "http://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-caterpillar-at-riverside-theatres-parramatta/story-fniv7rak-1227182466944",
+        "http://www.glamadelaide.com.au/main/theatre-review-the-very-hungry-caterpillar-show/",
+        "http://www.theculturemom.com/theveryhungrycaterpillar/",
+        "http://www.newsday.com/lifestyle/family/kidsday/the-very-hungry-caterpillar-show-review-puppets-bring-stories-to-life-1.11451267"
+      ],
+      "dirFiles": 1,
+      "dirClean": 1,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "http://www.nytimes.com/2016/02/05/arts/for-children-listings-for-feb-5-11.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-url-year"
+        },
+        {
+          "url": "http://www.curtainup.com/veryhungrycaterpillarshow.html",
+          "host": "curtainup.com",
+          "knownOutletId": "curtainup",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://thefrontrowcenter.com/2017/10/hungry-caterpillar-show/",
+          "host": "thefrontrowcenter.com",
+          "knownOutletId": "front-row-center",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-url-year"
+        },
+        {
+          "url": "http://stagebuddy.com/reviews/review-hungry-caterpillar",
+          "host": "stagebuddy.com",
+          "knownOutletId": "stagebuddy",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://t2conline.com/very-hungry-caterpillar-show-is-a-delight/",
+          "host": "t2conline.com",
+          "knownOutletId": "times-square-chronicles",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://www.huffingtonpost.com/fern-siegel/stage-door-the-very-hungr_b_9184538.html",
+          "host": "huffingtonpost.com",
+          "knownOutletId": "huffpost",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://nytheatreguide.com/2016/02/off-broadway-review-the-very-hungry-caterpillar-at-47th-street-theatre/",
+          "host": "nytheatreguide.com",
+          "knownOutletId": "nytg",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-url-year"
+        },
+        {
+          "url": "http://www.themamamaven.com/2016/02/06/must-see-the-hungry-caterpillar-show/",
+          "host": "themamamaven.com",
+          "knownOutletId": "the-mama-maven",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-url-year"
+        },
+        {
+          "url": "http://offoffonline.com/?p=20946",
+          "host": "offoffonline.com",
+          "knownOutletId": "off-off-online",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://mommypoppins.com/kids/review-very-hungry-caterpillar-childrens-show-soars-in-nyc",
+          "host": "mommypoppins.com",
+          "knownOutletId": "mommypoppins",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://newyorktheatrereview.blogspot.com/2016/03/libby-emmons-charles-marcus-on-very.html",
+          "host": "newyorktheatrereview.blogspot.com",
+          "knownOutletId": "newyorktheatrereview",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-url-year"
+        },
+        {
+          "url": "http://www.teachertypes.com/2015/07/the-very-hungry-caterpillar-show-review.html",
+          "host": "teachertypes.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-url-year"
+        },
+        {
+          "url": "http://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-caterpillar-at-riverside-theatres-parramatta/story-fniv7rak-1227182466944",
+          "host": "dailytelegraph.com.au",
+          "knownOutletId": "daily-telegraph-au",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://www.glamadelaide.com.au/main/theatre-review-the-very-hungry-caterpillar-show/",
+          "host": "glamadelaide.com.au",
+          "knownOutletId": "glam-adelaide",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://www.theculturemom.com/theveryhungrycaterpillar/",
+          "host": "theculturemom.com",
+          "knownOutletId": "the-culture-mom",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        },
+        {
+          "url": "http://www.newsday.com/lifestyle/family/kidsday/the-very-hungry-caterpillar-show-review-puppets-bring-stories-to-life-1.11451267",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "show-score",
+              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "show-score-tile-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://www.nytimes.com/2016/02/05/arts/for-children-listings-for-feb-5-11.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.curtainup.com/veryhungrycaterpillarshow.html",
+          "host": "curtainup.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://thefrontrowcenter.com/2017/10/hungry-caterpillar-show/",
+          "host": "thefrontrowcenter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://stagebuddy.com/reviews/review-hungry-caterpillar",
+          "host": "stagebuddy.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://t2conline.com/very-hungry-caterpillar-show-is-a-delight/",
+          "host": "t2conline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.huffingtonpost.com/fern-siegel/stage-door-the-very-hungr_b_9184538.html",
+          "host": "huffingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://nytheatreguide.com/2016/02/off-broadway-review-the-very-hungry-caterpillar-at-47th-street-theatre/",
+          "host": "nytheatreguide.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.themamamaven.com/2016/02/06/must-see-the-hungry-caterpillar-show/",
+          "host": "themamamaven.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://offoffonline.com/?p=20946",
+          "host": "offoffonline.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://mommypoppins.com/kids/review-very-hungry-caterpillar-childrens-show-soars-in-nyc",
+          "host": "mommypoppins.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://newyorktheatrereview.blogspot.com/2016/03/libby-emmons-charles-marcus-on-very.html",
+          "host": "newyorktheatrereview.blogspot.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.teachertypes.com/2015/07/the-very-hungry-caterpillar-show-review.html",
+          "host": "teachertypes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-caterpillar-at-riverside-theatres-parramatta/story-fniv7rak-1227182466944",
+          "host": "dailytelegraph.com.au",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.glamadelaide.com.au/main/theatre-review-the-very-hungry-caterpillar-show/",
+          "host": "glamadelaide.com.au",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.theculturemom.com/theveryhungrycaterpillar/",
+          "host": "theculturemom.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.newsday.com/lifestyle/family/kidsday/the-very-hungry-caterpillar-show-review-puppets-bring-stories-to-life-1.11451267",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "complete",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "http://www.au.timeout.com/sydney/kids/events/40844/the-very-hungry-caterpillar-show-sydney-festival-2015",
+            "outletId": "au.timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T06:27:19.028Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 1,
+        "candidateCount": 1
+      },
+      "computedAt": "2026-12-27T06:27:19.028Z"
     },
     {
       "showId": "the-vessel-off-broadway-2026",
@@ -660343,19 +660665,21 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T04:51:57.490Z",
+    "at": "2026-12-27T06:27:19.027Z",
     "reserveEvery": 4,
-    "reservedAttempted": [],
+    "reservedAttempted": [
+      "mother-russia-off-west-end-2026",
+      "dead-outlaw-2025"
+    ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "bright-places-uk-tour-regional-2024",
-      "here-you-come-again-uk-tour-regional-2024"
+      "the-fear-of-13-off-west-end-2024"
     ],
-    "neverAuditedDueAtStart": 25,
+    "neverAuditedDueAtStart": 5,
     "oldestDueRowAtStart": {
-      "showId": "a-wonderful-life-regional-2026",
-      "computedAt": "2026-12-26T08:23:12.707Z",
-      "ageHours": 20.4
+      "showId": "dead-outlaw-2025",
+      "computedAt": "2026-12-13T05:22:35.072Z",
+      "ageHours": 337
     },
     "oldestDueRowAfterRun": null
   }

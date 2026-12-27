@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-27T04:53:58.939Z",
+  "generatedAt": "2026-12-27T06:29:43.997Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
-  "checked": 362,
-  "clean": 356,
-  "defective": 6,
+  "checked": 359,
+  "clean": 346,
+  "defective": 13,
   "byType": {
-    "score-drift": 4,
-    "missing-from-prod": 2,
+    "score-drift": 8,
+    "missing-from-prod": 8,
     "unreachable": 1
   },
   "shows": [
@@ -29,6 +29,115 @@
       "firstDefectAt": "2026-12-27T04:53:55.915Z"
     },
     {
+      "showId": "the-curious-incident-of-the-dog-in-the-night-time-uk-tour-regional-2026",
+      "title": "The Curious Incident of the Dog in the Night-Time",
+      "openingDate": "2026-09-17",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "4 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, guardian, thereviewshub, whatsonstage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 80)"
+        }
+      ],
+      "missingFromProd": [
+        "all-that-dazzles-uk",
+        "guardian",
+        "thereviewshub",
+        "whatsonstage"
+      ],
+      "localCount": 4,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+    },
+    {
+      "showId": "the-other-side-of-murder-uk-tour-regional-2026",
+      "title": "The Other Side of Murder",
+      "openingDate": "2026-09-04",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "3 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, thereviewshub, whatsonstage"
+        }
+      ],
+      "missingFromProd": [
+        "all-that-dazzles-uk",
+        "thereviewshub",
+        "whatsonstage"
+      ],
+      "localCount": 3,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+    },
+    {
+      "showId": "the-silence-of-the-lambs-uk-tour-regional-2026",
+      "title": "The Silence of the Lambs",
+      "openingDate": "2026-08-05",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "5 scored outlet(s) absent from the deployed payload: broadwayworld, guardian, telegraph, thereviewshub, whatsonstage"
+        }
+      ],
+      "missingFromProd": [
+        "broadwayworld",
+        "guardian",
+        "telegraph",
+        "thereviewshub",
+        "whatsonstage"
+      ],
+      "localCount": 5,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+    },
+    {
+      "showId": "the-magicians-table-off-west-end-2026",
+      "title": "The Magicians Table",
+      "openingDate": "2026-06-11",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk"
+        }
+      ],
+      "missingFromProd": [
+        "all-that-dazzles-uk"
+      ],
+      "localCount": 1,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+    },
+    {
+      "showId": "annie-uk-tour-regional-2026",
+      "title": "Annie",
+      "openingDate": "2026-05-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "3 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, everything-theatre, thereviewshub"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 80)"
+        }
+      ],
+      "missingFromProd": [
+        "all-that-dazzles-uk",
+        "everything-theatre",
+        "thereviewshub"
+      ],
+      "localCount": 3,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+    },
+    {
       "showId": "operation-mincemeat-uk-tour-regional-2026",
       "title": "Operation Mincemeat",
       "openingDate": "2026-02-24",
@@ -36,14 +145,20 @@
       "defects": [
         {
           "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: independent, telegraph"
+          "detail": "4 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, everything-theatre, thereviewshub, whatsonstage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 96.74)"
         }
       ],
       "missingFromProd": [
-        "independent",
-        "telegraph"
+        "all-that-dazzles-uk",
+        "everything-theatre",
+        "thereviewshub",
+        "whatsonstage"
       ],
-      "localCount": 2,
+      "localCount": 4,
       "deployedCount": 0,
       "firstDefectAt": "2026-12-27T04:53:55.915Z"
     },
@@ -71,6 +186,24 @@
       "firstDefectAt": "2026-12-27T04:53:55.915Z"
     },
     {
+      "showId": "legally-blonde-uk-tour-regional-2026",
+      "title": "Legally Blonde",
+      "openingDate": "2026-02-07",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "1 scored outlet(s) absent from the deployed payload: guardian"
+        }
+      ],
+      "missingFromProd": [
+        "guardian"
+      ],
+      "localCount": 1,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+    },
+    {
       "showId": "nutcracker-west-end-2026",
       "title": "Nutcracker",
       "openingDate": "2026-12-17",
@@ -85,6 +218,22 @@
       "localCount": 18,
       "deployedCount": 18,
       "firstDefectAt": "2026-12-27T04:53:55.915Z"
+    },
+    {
+      "showId": "the-little-match-girl-off-west-end-2026",
+      "title": "The Little Match Girl",
+      "openingDate": "2026-12-05",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 84.1 vs local 87.41 (Δ3.31)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 12,
+      "deployedCount": 12,
+      "firstDefectAt": "2026-12-27T06:29:37.256Z"
     },
     {
       "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",
