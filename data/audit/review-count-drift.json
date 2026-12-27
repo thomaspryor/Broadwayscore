@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-27T01:18:03.322Z",
+  "generatedAt": "2026-12-27T15:52:56.738Z",
   "summary": {
-    "reviewsJsonLastUpdated": "2026-12-27T01:03:27.129Z",
+    "reviewsJsonLastUpdated": "2026-12-27T15:40:37.869Z",
     "reviewsJsonAgeHours": 0.2,
     "freshnessBreach": false,
     "showsScanned": 2,
-    "allShowsScanned": 5698,
-    "filesScanned": 97644,
+    "allShowsScanned": 6099,
+    "filesScanned": 100552,
     "showsOverThreshold": 0,
-    "newOffenders": 0,
-    "blindShows": 34,
+    "newOffenders": 2,
+    "blindShows": 33,
     "orphanReviews": 2
   },
   "thresholds": {
@@ -18,7 +18,32 @@
     "maxAgeHours": 30
   },
   "showsOverThreshold": [],
-  "newOffenders": [],
+  "newOffenders": [
+    {
+      "showDir": "pop-off-michelangelo-off-west-end-2025",
+      "suppressed": 2,
+      "actual": 0,
+      "files": [
+        "broadwayworld--katie-kirkpatrick.json",
+        "musical-theatre-review--ian-bowkett.json"
+      ],
+      "newFiles": [
+        "broadwayworld--katie-kirkpatrick.json",
+        "musical-theatre-review--ian-bowkett.json"
+      ]
+    },
+    {
+      "showDir": "slavas-snowshow-2019",
+      "suppressed": 1,
+      "actual": 0,
+      "files": [
+        "timeout--naveen-kumar.json"
+      ],
+      "newFiles": [
+        "timeout--naveen-kumar.json"
+      ]
+    }
+  ],
   "staleBaseline": [],
   "orphanReviews": [
     {
@@ -31,6 +56,45 @@
     }
   ],
   "perShow": [
+    {
+      "showDir": "pop-off-michelangelo-off-west-end-2025",
+      "actual": 0,
+      "scanned": 5,
+      "suppressedCount": 2,
+      "suppressed": [
+        {
+          "file": "broadwayworld--katie-kirkpatrick.json",
+          "outletId": "broadwayworld",
+          "criticName": "Katie Kirkpatrick",
+          "publishDate": "2025-05-24",
+          "url": "https://www.broadwayworld.com/westend/article/Review-POP-OFF-MICHELANGELO-Underbelly-Boulevard-Soho-20250524"
+        },
+        {
+          "file": "musical-theatre-review--ian-bowkett.json",
+          "outletId": "musical-theatre-review",
+          "criticName": "Ian Bowkett",
+          "publishDate": "2025-05-26",
+          "url": "https://musicaltheatrereview.com/pop-off-michelangelo-underbelly-boulevard-soho/"
+        }
+      ],
+      "overThreshold": false
+    },
+    {
+      "showDir": "slavas-snowshow-2019",
+      "actual": 0,
+      "scanned": 13,
+      "suppressedCount": 1,
+      "suppressed": [
+        {
+          "file": "timeout--naveen-kumar.json",
+          "outletId": "timeout",
+          "criticName": "Naveen Kumar",
+          "publishDate": "2019-11-14T21:09:00-05:00",
+          "url": "https://www.timeout.com/newyork/theater/slavas-snowshow-broadway-review-2019"
+        }
+      ],
+      "overThreshold": false
+    },
     {
       "showDir": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
       "actual": 2,
