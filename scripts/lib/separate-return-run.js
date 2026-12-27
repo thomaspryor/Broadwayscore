@@ -33,7 +33,7 @@ const plainVenue = (v) => foldDiacritics(String(v)).toLowerCase().replace(/theat
 /** Two names of one theatre, one often longer: "92NY Buttenwieser Hall" / "... at The Arnhold Center". */
 function sameTheatre(row, venue) {
   const [a, b] = [plainVenue(row.venue), plainVenue(venue)];
-  return a.startsWith(b) || b.startsWith(a) || sameHouseVenue(row, { venue });
+  return !a || !b || `${a} `.startsWith(`${b} `) || `${b} `.startsWith(`${a} `) || sameHouseVenue(row, { venue });
 }
 
 const venueName = (v) => (v && typeof v === 'object' ? v.name : v) || null;
@@ -63,14 +63,31 @@ function rowForTodayTixListing(rowsOnId, listing) {
   return latestRow((rowsOnId || []).filter((r) => !isSeparateReturnRun(r, listing)));
 }
 
+/** A row that has not closed, else the one that closed last (rows with no closing date first). */
 function latestRow(list) {
-  const rows = [...(list || [])];
+  const rows = [...(list || [])].sort((a, b) => (dayMs(a.closingDate) || 0) - (dayMs(b.closingDate) || 0));
   return rows.filter((r) => r.status !== 'closed').pop() || rows.pop() || null;
+}
+
+/**
+ * The new dates when a run that has not begun was put back past its whole old run, else null. Sacrilegious was
+ * announced for 5 December 2026 to 23 January 2027, then moved to 3 April; our row kept December, turned "open" on
+ * the 5th with nothing on stage, and took the May closing as an extension.
+ */
+function postponedDates(row, listing, today) {
+  if (!row || row.status !== 'upcoming' || row.humanCorrectedOpeningDate === true || !row.closingDate) return null;
+  const oldStart = row.previewsStartDate || row.openingDate;
+  const start = listingStartOf(listing);
+  if (!start || !(dayMs(start) > dayMs(row.closingDate)) || !(dayMs(start) > dayMs(today))) return null;
+  if (oldStart && dayMs(oldStart) < dayMs(today)) return null; // it may have played
+  const end = dayMs(listing.endDate) >= dayMs(start) ? String(listing.endDate).slice(0, 10) : null;
+  return { previewsStartDate: String(start).slice(0, 10), closingDate: end };
 }
 
 /** The priorRuns entry that links a return's new row to the run before it. The earlier reviews stay with that run. */
 function priorRunLink(rowsOnId) {
-  const row = [...(rowsOnId || [])].sort((a, b) => dayMs(a.closingDate) - dayMs(b.closingDate)).pop();
+  const dated = (rowsOnId || []).filter((r) => r.openingDate || r.previewsStartDate);
+  const row = latestRow(dated);
   const openingDate = row && (row.openingDate || row.previewsStartDate);
   if (!openingDate) return null; // PriorRun.openingDate is required
   const link = { id: row.id, venue: sanitizeVenueForWrite(row.venue), openingDate, closingDate: row.closingDate, inheritReviews: false };
@@ -86,4 +103,4 @@ function returnRunId(id) {
   return String(id).replace(/((?:-(?:off-broadway|off-west-end|west-end|regional|tour))?-\d{4})$/, '-return$1');
 }
 
-module.exports = { isSeparateReturnRun, listingStartOf, priorRunLink, returnRunId, rowForTodayTixListing };
+module.exports = { isSeparateReturnRun, latestRow, listingStartOf, postponedDates, priorRunLink, returnRunId, rowForTodayTixListing };

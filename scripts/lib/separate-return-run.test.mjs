@@ -92,4 +92,41 @@ test('the new row links to the latest earlier run and leaves its reviews there',
   assert.deepEqual(link, { id: 'a-return-show-off-broadway-2026', venue: 'Theater 555', openingDate: '2026-03-26',
     closingDate: '2026-04-25', inheritReviews: false, previewsStartDate: '2026-03-18' });
   assert.equal(priorRunLink([]), null);
+  // Row order in the file does not matter, and an undated row does not hide a dated one.
+  const undated = oldRun({ id: 'undated', closingDate: '2026-08-01', openingDate: null, previewsStartDate: null });
+  assert.equal(priorRunLink([undated, oldRun()]).id, 'a-return-show-off-broadway-2026');
+});
+
+test('with two closed runs on one id, the later one decides, whatever the file order', async () => {
+  const older = oldRun({ id: 'older', closingDate: '2024-01-01' });
+  for (const shows of [[older, oldRun()], [oldRun(), older]]) {
+    const res = await refresh(shows, listing('2027-01-28', '2027-02-27'));
+    assert.equal(res.blockedReopens[0].id, 'a-return-show-off-broadway-2026');
+  }
+});
+
+test('a run put back past its old closing before it began moves to the new dates and is not opened', async () => {
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const soon = () => oldRun({ status: 'upcoming', previewsStartDate: day(5), openingDate: day(12), closingDate: day(40) });
+  const row = soon();
+  await refresh([row], listing(day(100), day(150)));
+  assert.deepEqual([row.status, row.previewsStartDate, row.openingDate, row.closingDate], ['upcoming', day(100), null, day(150)]);
+  assert.equal(row.closingExtensions, undefined);
+  // Later weeks of the same run, and a hand-set date, stay.
+  for (const [r, tt] of [[soon(), listing(day(20), day(40))], [{ ...soon(), humanCorrectedOpeningDate: true }, listing(day(100), day(150))]]) {
+    await refresh([r], tt);
+    assert.equal(r.previewsStartDate, day(5));
+  }
+});
+
+test('a return on sale does not count as the earlier run still playing', async () => {
+  const listed = await refresh([oldRun({ status: 'open' })], listing('2026-03-18', '2026-04-25'));
+  assert.equal(listed.ttActiveShowIds.size, 1);
+  const returned = await refresh([oldRun({ status: 'open' })], listing('2027-01-28', '2027-02-27'));
+  assert.equal(returned.ttActiveShowIds.size, 0);
+});
+
+test('a theatre whose name merely starts another name is a different theatre', () => {
+  const next = { ...listing('2026-05-08', '2026-09-01'), venue: 'Parkside Hall' };
+  assert.equal(isSeparateReturnRun(oldRun({ venue: 'Park' }), next), true);
 });

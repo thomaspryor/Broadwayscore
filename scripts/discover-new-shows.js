@@ -3155,10 +3155,18 @@ async function discoverShows() {
     // here mutates `show`, so (a same-year return aside) this is byte-for-byte the id the retired-id
     // check just cleared.
     // Step 0 let this through, so our rows on its TodayTix id are earlier runs (a recycled id has another title).
-    const returnOf = show.todaytixId ? priorRunLink((existingTodaytixIds.get(show.todaytixId) || [])
-      .filter((r) => titleKeyLoose(r.title) === titleKeyLoose(show.title))) : null;
+    const earlierRuns = show.todaytixId ? existingTodaytixIds.get(show.todaytixId) || [] : [];
+    const returnOf = priorRunLink(earlierRuns.filter((r) => titleKeyLoose(r.title) === titleKeyLoose(show.title)));
     // A return in the same year as the first run mints the first run's id, and would be dropped below.
-    if (returnOf && existingIds.has(minted.showId)) minted.marketSlug = minted.showId = returnRunId(minted.showId);
+    if (earlierRuns.some((r) => r.id === minted.showId)) {
+      minted.marketSlug = minted.showId = returnRunId(minted.showId);
+      const retired = matchesRetired({ id: minted.showId }, retiredEntries); // the check above saw the first run's id
+      if (retired) {
+        console.log(`  retired-skip: ${minted.showId} ("${show.title}") matched retired ${retired.id}`);
+        retiredSkipped.push({ title: show.title, venue: candidateVenue, candidateId: minted.showId, retiredId: retired.id, matchedBy: retired.matchedBy });
+        continue;
+      }
+    }
     const { openingDate, closingDate, previewsStartDate, idYear, idYearProvisional, marketSlug, showId } = minted;
 
     // Guard: skip if generated ID collides with existing DB or batch.
@@ -3687,7 +3695,8 @@ async function discoverShows() {
         // BRO-9285: a title guessed from a URL slug stays findable for a fix.
         ...(show.titleFromUrl ? { titleFromUrl: true } : {}),
         ...(show.unconfirmedStartDate ? { unconfirmedStartDate: show.unconfirmedStartDate } : {}),
-        ...(show.priorRuns ? { priorRuns: show.priorRuns } : {}),
+        // A return keeps its listing id, so the next run matches it and not the earlier run on that id.
+        ...(show.priorRuns ? { priorRuns: show.priorRuns, ...(show.todaytixId ? { todaytixId: show.todaytixId } : {}) } : {}),
       };
       // BRO-4856: provenance, only when the gate kept the producer copy.
       if (showEntry.synopsis) showEntry.synopsisSource = 'discovery';

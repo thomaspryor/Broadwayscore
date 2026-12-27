@@ -1,14 +1,14 @@
 {
   "issueNumber": "bro-10041",
-  "planId": "d9642d19-342e-43aa-a294-05663738d117",
+  "planId": "90d77bf4-f8bb-401d-b326-942abeb4cf31",
   "status": "pending",
-  "createdAt": "2026-12-27T04:22:06.238Z",
+  "createdAt": "2026-12-27T04:36:09.858Z",
   "submitter": {
     "name": null,
     "email": null
   },
   "plan": {
-    "summary": "Give five returning shows and The Harder They Come one page per run, with true closing dates",
+    "summary": "One page per run for returning shows, true dates for a postponed show, with their reviews on the right run (part 1 of 2)",
     "steps": [
       "BRO-10041: the 2026 UK premiere ran 18 March to 25 April 2026 (WhatsOnStage, Playbill).",
       "BRO-10041: the 2026 run is over; the 2027 return is its own page.",
@@ -22,6 +22,7 @@
       "BRO-10041: the 2026 dates at the Garrick ended 12 July 2026.",
       "BRO-10041: the 2026 dates are over; the January 2027 dates are their own page.",
       "BRO-10041: Return dates at the Garrick, 11 and 18 January 2027",
+      "BRO-10041: no separate press night; first performance 14 February 2026, needed for the link from the summer return.",
       "BRO-10041: Return run at DR2 Theatre, 27 June 2026 to 10 January 2027",
       "BRO-10041: the first run began 13 September 2025.",
       "BRO-10041: press night was 23 September 2025 (Theatre Weekly).",
@@ -323,9 +324,18 @@
         }
       },
       {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": null,
+        "newValue": "2026-02-14",
+        "description": "BRO-10041: no separate press night; first performance 14 February 2026, needed for the link from the summer return."
+      },
+      {
         "type": "add-show",
         "description": "BRO-10041: Return run at DR2 Theatre, 27 June 2026 to 10 January 2027",
-        "priorRunOf": "the-very-hungry-caterpillar-show-off-broadway-2023",
+        "priorRunOf": "the-very-hungry-caterpillar-interactive-show-off-broadway-2026",
         "inheritReviews": false,
         "show": {
           "id": "the-very-hungry-caterpillar-show-off-broadway-2026",
