@@ -44,6 +44,8 @@ const MAX_PROMPT_SOURCE_CHARS = 2000;  // longer user-role texts are skill bodie
 const CMD_CHARS = 200;
 
 const EVIDENCE_RE = /^(?:[-*]\s+)?(?:\*\*)?(EXECUTED:|VERIFY:|PR-EVIDENCE:|DISPATCHED:|LANDED:|NO-VERIFY:|NO-SHIP-CHECK:|NO-CARD:|DECISION NEEDED:|PREVENTION:|RECHECK-AFTER:)/;
+// Use the same heading pattern for both precedence and deduplication.
+const PLAIN_DECISION_RE = /^DECISION NEEDED:([\s\S]*)$/;
 const EVIDENCE_SECTION_CHARS = 2500; // so status lines can never crowd out the edited-files and commands sections
 const CARD_RE = /\bBRO-\d+\b/g;
 const EDIT_TOOLS = /^(Edit|Write|MultiEdit|NotebookEdit)$/;
@@ -78,7 +80,7 @@ function parseTranscript(text) {
         } else if (!assistant.fence) {
           // BRO-10031. Codex also uses an em dash, sometimes with a bold label.
           // Leave existing colon entries and their evidence ordering alone.
-          if (/^DECISION NEEDED:/.test(raw)) topic = '';
+          if (PLAIN_DECISION_RE.test(raw)) topic = '';
           const match = /^(?:DECISION NEEDED|\*\*DECISION NEEDED\*\*) \u2014 (\S.*)$/.exec(raw.replace(/\r$/, ''));
           if (match) topic = truncate(match[1], 215);
         }
@@ -170,7 +172,7 @@ function renderState(facts, git, now = new Date()) {
   let used = 0;
   if (facts.topic) {
     // Prioritize the decision even when its duplicate falls beyond the evidence budget.
-    const same = ev.indexOf('DECISION NEEDED: ' + facts.topic);
+    const same = ev.findIndex(line => PLAIN_DECISION_RE.exec(line)?.[1] === ' ' + facts.topic);
     if (same !== -1) ev.splice(same, 1);
     if (ev.length === KEEP_EVIDENCE) ev.shift();
     // Count against the same cap, but place it before potentially long lists of files or cards.
