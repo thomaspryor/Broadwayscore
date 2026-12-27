@@ -90,9 +90,23 @@ async function pool(items, n, fn) {
 
 // ── enumerators ────────────────────────────────────────────────────────────────
 
-async function enumerateWpJson(src, since) {
+const parsePosts = (body) => { try { const j = JSON.parse(body); return Array.isArray(j) ? j : null; } catch { return null; } };
+
+/** One listing page through the paid page reader: a JSON array of posts, or null (block page, error, no key). */
+async function paidPosts(url, fetchPage) {
+  try {
+    const read = fetchPage || require('./lib/scraper').fetchPage;
+    const r = await read(url, { renderJs: false });
+    return parsePosts(r && r.content);
+  } catch (e) { console.log(`  paid read failed: ${e.message}`); return null; }
+}
+
+async function enumerateWpJson(src, since, deps = {}) {
+  const read = deps.get || get;
   const items = [];
   const notes = [];
+  const paidMax = src.weeklyPaidPages || 0; // sources that refuse our runners and are approved for paid reads
+  let paid = 0;
   for (let page = 1; page < 500; page++) {
     const q = new URLSearchParams({ per_page: '100', page: String(page), after: `${since}T00:00:00`, orderby: 'date', order: 'desc', _fields: 'link,date,title,excerpt' });
     if (src.categories) q.set('categories', src.categories.join(','));
@@ -102,10 +116,18 @@ async function enumerateWpJson(src, since) {
     let status = 0;
     let body = '';
     let err = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    // Once refused, later pages go straight to the paid reader instead of knocking again.
+    for (let attempt = 0; attempt < 3 && !paid; attempt++) {
       if (attempt) await new Promise((r) => setTimeout(r, 2000 * attempt));
-      try { ({ status, body } = await get(`${src.apiBase}?${q}`)); err = null; } catch (e) { err = e; status = 0; }
+      try { ({ status, body } = await read(`${src.apiBase}?${q}`)); err = null; } catch (e) { err = e; status = 0; }
       if (!census.isTransientFetch(status, err)) break;
+    }
+    if (paidMax && (paid || status === 403 || status === 429 || (status === 200 && !parsePosts(body)))) {
+      if (paid >= paidMax) { notes.push(`page cap: stopped after ${paidMax} paid pages`); break; }
+      paid++;
+      const viaPaid = await paidPosts(`${src.apiBase}?${q}`, deps.fetchPage);
+      if (!viaPaid) { notes.push(`page ${page}: HTTP ${status || 403} (paid read failed too)`); break; }
+      status = 200; err = null; body = JSON.stringify(viaPaid);
     }
     // Unreachable from the first page: fail the outlet as before rather than write an empty report.
     if (err && page === 1) throw err;
@@ -124,6 +146,7 @@ async function enumerateWpJson(src, since) {
     }
     if (posts.length < 100) break;
   }
+  if (paid) console.log(`  ${paid} page(s) read through the paid page reader`);
   return { items, notes };
 }
 
@@ -845,4 +868,4 @@ async function main() {
 
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });
 
-module.exports = { parseArgs, readEmittedItems, emitItems, datedSitemapUrls, sitemapPeriodDate, cdxItems };
+module.exports = { enumerateWpJson, parseArgs, readEmittedItems, emitItems, datedSitemapUrls, sitemapPeriodDate, cdxItems };

@@ -119,7 +119,7 @@ function cardNotes(plan) {
 /** A blind week lists nothing, which looks like "no tours missing", so it gets a card of its own. */
 const blindNotes = (plan) => [
   `${plan.week}: the finder checked nothing. ${plan.problems.join('; ')}.`, '',
-  'New UK tours are not being noticed until this is fixed. The "UK tours we have no page for" step of the latest audit-census-recall.yml run prints which listing failed and why. If a site refused the request, do not route around it: whether to read a refusing site another way is the owner\'s decision (BRO-10023).', '',
+  'New UK tours are not being noticed until this is fixed. The "UK tours we have no page for" step of the latest audit-census-recall.yml run prints which listing failed and why. The Reviews Hub is read through the paid page reader when it refuses the runner (owner approved, weekly, BRO-10023), so check that reader\'s keys, budget and credits first. Any other refusing site: do not route around it, that is the owner\'s decision.', '',
   'Closes when a run of that step prints a "UK tours we do not list" section with no HEALTH line.',
 ].join('\n');
 
