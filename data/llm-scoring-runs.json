@@ -1500220,5 +1500220,56 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-26T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-27T17:09:27.535Z",
+    "completedAt": "2026-12-27T17:48:13.288Z",
+    "totalReviews": 101301,
+    "processed": 383,
+    "skipped": 99725,
+    "errors": 2,
+    "tokensUsed": {
+      "input": 2281537,
+      "output": 128591,
+      "cacheRead": 1451250,
+      "cacheWrite": 56458,
+      "total": 5831594
+    },
+    "costUsd": 2.18632805,
+    "runId": "52141721696",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "elektra-off-broadway-2026",
+        "outletId": "new-york-notebook",
+        "error": "input_validation_failed:body_too_short"
+      },
+      {
+        "showId": "dear-england-west-end-2023",
+        "outletId": "cherylmarkosky",
+        "error": "input_validation_failed:body_too_short"
+      }
+    ],
+    "logKeepsSince": "2026-12-26T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-27T17:48:37.898Z",
+    "completedAt": "2026-12-27T17:51:48.772Z",
+    "totalReviews": 108,
+    "processed": 108,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 198151,
+      "output": 16557,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 214708
+    },
+    "costUsd": 0.1830587,
+    "runId": "52141721696",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-26T00:00:00.000Z"
   }
 ]
