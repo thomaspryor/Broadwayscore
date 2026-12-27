@@ -953,7 +953,7 @@ function hasNoFurtherDispatchWork(taskId, entries) {
  *     cmux was unobservable (degraded mode: report-only, never dispatch)
  *   - recheckFailures: [{taskSubject, notionId, ts}] recent verifyCmd
  *     failures from the nightly acceptance-recheck ledger (surfaced, not run)
- *   - alreadyPasses: [{id, name, verifyCmd, detail}] BRO-3551's open-backlog
+ *   - alreadyPasses: [{id}] BRO-3551's open-backlog
  *     sweep report — Linear cards whose OWN acceptance command already
  *     passes on main (BRO-3924, R3). Surfaced under needsYou/renderNarrative
  *     only; the exclusion from the dispatch queue itself already happened
@@ -1512,10 +1512,11 @@ function renderNarrative(plan) {
     for (const u of plan.unlandedDone) lines.push(`  • #${u.taskId} "${(u.subject || '').slice(0, 60)}" — session reported done but its work never reached origin/main (job ${u.jobId}, ${u.cwd}); check git log there and land it, or bsc-next.js --id ${u.taskId} --force to redispatch`);
     for (const r of plan.recheckFailures.slice(0, 8)) lines.push(`  • acceptance recheck FAILED: "${(r.taskSubject || r.notionId || '').slice(0, 60)}"`);
     for (const c of plan.crownSessionTabs) lines.push(`  • crowned session tab ${c.ref} ("${String(c.title).slice(0, 50)}") — check it's still alive`);
-    // BRO-3924 (R3): BRO-3551's sweep already re-ran each card's own
-    // acceptance command against main — a human can close these straight
-    // from the report, no re-verification needed.
-    for (const a of plan.alreadyPasses.slice(0, 8)) lines.push(`  • ${a.id} "${(a.name || '').slice(0, 56)}" — already passes its own acceptance command (\`${a.verifyCmd}\`); see data/audit/open-backlog-acceptance-sweep.json`);
+    // Read older sweep reports safely too. Titles and commands belong in the private task.
+    for (const row of plan.alreadyPasses.slice(0, 8)) {
+      if (typeof row?.id !== 'string' || !/^BRO-[0-9]{1,10}$/.test(row.id)) continue;
+      lines.push('  • ' + row.id + ' already passes its own acceptance command. Check the task before closing.');
+    }
   }
   lines.push('');
   lines.push(`Budget: ${plan.budgets.usedToday}/${plan.budgets.caps.perDay} dispatches today · ${plan.budgets.usedThisHour}/${plan.budgets.caps.perHour} this hour · ${plan.budgets.liveNow}/${plan.budgets.caps.watchdogConcurrent} watchdog sessions live`);
