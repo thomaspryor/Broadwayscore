@@ -47,8 +47,15 @@ function firstCheckRecord(result, now = Date.now()) {
     ...result,
     confidence: 'low',
     articleTypeConfidence: 'low',
+    // The rebuild also acts on a LOW verdict whose issues or reasoning say "different show" (hasStrongDifferentShowSignal),
+    // so the words are kept aside, where only a reader of this record sees them.
+    issues: [],
+    reasoning: '',
     verifiedAt: at,
-    firstCheck: { modelConfidence: result.confidence || null, modelArticleTypeConfidence: result.articleTypeConfidence || null },
+    firstCheck: {
+      modelConfidence: result.confidence || null, modelArticleTypeConfidence: result.articleTypeConfidence || null,
+      issues: result.issues || [], reasoning: result.reasoning || '',
+    },
   };
 }
 

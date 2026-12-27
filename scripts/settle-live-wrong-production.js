@@ -29,11 +29,14 @@ const path = require('path');
 const S = require('./lib/live-wrong-production-settlement');
 
 const F = require('./lib/first-content-check');
+// venue-write-guard-ok: show.venue is only passed to the content checker's prompt, never written
 
 const ROOT = path.join(__dirname, '..');
-// The workflow step is killed at 8 minutes: the first checks and then the votes each stop on their own before that.
+// The workflow step is killed at 8 minutes. Both limits count from the start of the run, so slow reads of the corpus
+// eat into them rather than adding to them, and the calls still in flight at the end have over a minute to finish.
 const FIRST_CHECK_MS = 3 * 60 * 1000;
-const VOTE_MS = 4 * 60 * 1000;
+const VOTE_MS = 6.5 * 60 * 1000;
+const FIRST_CHECK_CALL_MS = 45 * 1000; // the verifier's own calls have no time limit; one that hangs is tried next run
 
 // inScope lives in the pure lib so the lifetime sweep reads the same scope (BRO-7894).
 const { inScope } = S;
@@ -132,7 +135,7 @@ function collectRows({ only = null, recentDays = S.DEFAULT_RECENT_DAYS, all = re
       const why = S.whyNotRow(d, { live, promotion, venueMismatch, laneHolds, now });
       if (why === 'settler-failing') stuck.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d) });
       if (why !== null) continue;
-      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(venueInText ? { venueInText: true } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
+      rows.push({ show: dir, file: `${dir}/${name}`, failures: S.failureCount(d), fresh: S.freshVerdict(d, now), opening: show.openingDate || '', ...(venueMismatch ? { venueMismatch: true } : {}), ...(venueInText ? { venueInText: String(d.contentVerification.reviewedVenue).slice(0, 120) } : {}), ...(borrowed ? { verdictFrom: dupVerdicts.source.get(name) } : {}) });
     }
   }
   // A verdict from this week goes ahead of the back catalogue: the daily sweep alarms on one that waits past 36 hours.
@@ -178,12 +181,11 @@ function collectUnchecked({ only = null, limit = Infinity, reviewDir = path.join
 }
 
 /** Run the first checks, a few at a time, until the rows or the time run out. Counts only; never review text. */
-async function runFirstChecks({ rows, showsById, apply, verify, write, reviewDir = path.join(ROOT, 'data', 'review-texts'), budgetMs = FIRST_CHECK_MS, workers = 16, now = () => Date.now() }) {
+async function runFirstChecks({ rows, showsById, apply, verify, write, reviewDir = path.join(ROOT, 'data', 'review-texts'), stop = Date.now() + FIRST_CHECK_MS, workers = 16, callMs = FIRST_CHECK_CALL_MS, now = () => Date.now() }) {
   const { verifierExcerpt } = require('./lib/excerpt-fields');
   const { resolveCvMarket } = require('./lib/content-verifier');
   const { isLongRunningProduction } = require('./lib/long-runner-registry');
-  const stop = now() + budgetMs;
-  const out = { checked: 0, doubted: 0, unanswered: 0, refused: 0 };
+  const out = { checked: 0, doubted: 0, unanswered: 0, refused: 0, refusals: [] };
   let next = 0;
   await Promise.all(Array.from({ length: workers }, async () => {
     while (next < rows.length && now() < stop) {
@@ -192,18 +194,21 @@ async function runFirstChecks({ rows, showsById, apply, verify, write, reviewDir
       const show = showsById[row.show];
       try {
         const d = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-        const result = await verify({
+        let timer;
+        const late = new Promise((resolve) => { timer = setTimeout(() => resolve(null), callMs); });
+        const result = await Promise.race([late, verify({
           scrapedText: d.fullText, excerpt: verifierExcerpt(d), showTitle: show.title, outletName: d.outlet || d.outletId || '',
           criticName: d.criticName || '', openingDate: show.openingDate || '', publishDate: d.publishDate || '', venue: show.venue || '',
           market: resolveCvMarket(show), show, isLongRunningProduction: isLongRunningProduction(show), url: d.url || '',
-        });
+        })]).finally(() => clearTimeout(timer));
         const record = F.firstCheckRecord(result, now());
         if (!record) { out.unanswered++; continue; }
+        if (apply) {
+          const w = write(filePath, { ...d, contentVerification: record });
+          if (!w || w.wrote === false) { out.refused++; out.refusals.push(`${row.file} (${(w && w.skipped) || 'unknown'})`); continue; }
+        }
         out.checked++;
         if (F.isDoubt(result)) out.doubted++;
-        if (!apply) continue;
-        const w = write(filePath, { ...d, contentVerification: record });
-        if (!w || w.wrote === false) out.refused++;
       } catch { out.unanswered++; }
     }
   }));
@@ -211,6 +216,7 @@ async function runFirstChecks({ rows, showsById, apply, verify, write, reviewDir
 }
 
 async function main() {
+  const startedAt = Date.now();
   const arg = (n) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : null; };
   const APPLY = process.argv.includes('--apply');
   const LIMIT = Number(arg('limit') || 90);
@@ -240,6 +246,7 @@ async function main() {
     return;
   }
 
+  let writeProblems = 0;
   const FIRST = arg('first-check') === null ? 1000 : Number(arg('first-check'));
   if (FIRST > 0) {
     const un = collectUnchecked({ only: arg('show'), limit: FIRST });
@@ -250,9 +257,11 @@ async function main() {
     console.log = () => {};
     let r;
     try {
-      r = await runFirstChecks({ rows: un.rows, showsById: Object.fromEntries((rawShows.shows || rawShows).map((s) => [s.id, s])), apply: APPLY, verify: verifyContent, write: safeWriteReview });
+      r = await runFirstChecks({ rows: un.rows, showsById: Object.fromEntries((rawShows.shows || rawShows).map((s) => [s.id, s])), apply: APPLY, verify: verifyContent, write: safeWriteReview, stop: startedAt + FIRST_CHECK_MS });
     } finally { console.log = log; }
     console.log(`[settle-live-wp] first content check: ${r.checked} checked, ${r.doubted} doubted, ${r.unanswered} unanswered, ${r.refused} write(s) refused; about ${Math.max(0, un.waiting - r.checked)} unchecked file(s) left`);
+    for (const x of r.refusals) console.log(`[settle-live-wp] first check not written: ${x}`);
+    writeProblems += r.refused;
   }
 
   const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: RECENT });
@@ -261,8 +270,7 @@ async function main() {
   console.log(`[settle-live-wp] ${rows.length} live review(s) the content check or the URL's venue called another production; voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
 
   const results = [];
-  let writeProblems = 0;
-  const stopVotes = Date.now() + VOTE_MS;
+  const stopVotes = startedAt + VOTE_MS;
   for (const row of rows.slice(0, LIMIT)) {
     if (Date.now() >= stopVotes) { console.log(`[settle-live-wp] time is up after ${results.length} vote(s); the rest wait for the next run`); break; }
     if (totalUsd() >= MAX_USD) { results.push({ ...row, action: 'deferred (spend cap)' }); continue; }
@@ -272,7 +280,7 @@ async function main() {
     const show = showsById[row.show];
     const r = await S.settleRecord(d, {
       show, filePath, explain: explainExclusion, voterCount: voters.length, venueRow: !!row.venueMismatch,
-      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), row.venueInText ? { venueMismatch: String(d.contentVerification.reviewedVenue).slice(0, 120), venueInText: true } : { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
+      prompt: () => S.buildPrompt(show, d, siblingProductions(show, shows), row.venueInText ? { venueMismatch: row.venueInText, venueInText: true } : { venueMismatch: row.venueMismatch ? venueNamed(d, show) : null }),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
     let action = r.action;
@@ -307,5 +315,6 @@ async function main() {
 module.exports = { collectRows, collectUnchecked, runFirstChecks, inScope, duplicateCopyVerdicts };
 
 if (require.main === module) {
-  main().catch((err) => { console.error(`[settle-live-wp] ${err.stack || err.message}`); process.exitCode = 1; });
+  main().catch((err) => { console.error(`[settle-live-wp] ${err.stack || err.message}`); process.exitCode = 1; })
+    .finally(() => process.exit(process.exitCode || 0)); // a hung call's open socket must not hold the step to its kill time
 }

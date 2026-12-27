@@ -14,6 +14,7 @@ process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFi
 const F = require('../../scripts/lib/first-content-check.js');
 const S = require('../../scripts/lib/live-wrong-production-settlement.js');
 const { collectRows, collectUnchecked, runFirstChecks } = require('../../scripts/settle-live-wrong-production.js');
+const { hasStrongDifferentShowSignal } = require('../../scripts/lib/review-guards.js');
 const { cvWrongProductionPromotion } = require('../../scripts/lib/cv-wrongproduction-promotion.js');
 
 const NOW = Date.parse('2026-12-27T12:00:00Z');
@@ -66,6 +67,12 @@ test('a confident doubt is stored at low confidence, so only the vote can take t
   assert.equal(rec.firstCheck.modelConfidence, 'high');
   const p = S.rebuildEffectivePromotion(review({ contentVerification: rec }), cvWrongProductionPromotion(review({ contentVerification: rec }), show, {}), false);
   assert.equal(p.promote, false);
+  // The rebuild acts on a low verdict too when its words say "different show": they must not be where it looks.
+  const strong = { ...doubt, issues: ['The review is about a completely different show'], reasoning: 'This is a review of a different production, not the expected show.' };
+  assert.equal(hasStrongDifferentShowSignal(strong.issues, strong.reasoning), true, 'fixture');
+  const sr = F.firstCheckRecord(strong, NOW);
+  assert.equal(hasStrongDifferentShowSignal(sr.issues, sr.reasoning), false);
+  assert.deepEqual(sr.firstCheck.issues, strong.issues);
   for (const other of [{ ...clean, wrongArticle: true }, { ...clean, isFilmTv: true }, { ...clean, articleType: 'feature' }]) {
     const o = F.firstCheckRecord(other, NOW);
     assert.equal(o.confidence, 'low');
@@ -80,7 +87,7 @@ test('a doubted review of a 2022 show is written and then reaches the vote', asy
   const showsById = { [show.id]: show };
   const { rows } = collectUnchecked(c);
   const out = await runFirstChecks({ rows, showsById, apply: true, verify: verifyAs(doubt), write, reviewDir: c.reviewDir });
-  assert.deepEqual(out, { checked: 1, doubted: 1, unanswered: 0, refused: 0 });
+  assert.deepEqual(out, { checked: 1, doubted: 1, unanswered: 0, refused: 0, refusals: [] });
   const votes = collectRows({ ...c, now: NOW });
   assert.deepEqual(votes.rows.map((r) => r.file), [`${show.id}/whatsonstage--critic-one.json`]);
   assert.equal(collectUnchecked(c).rows.length, 0, 'not asked again');
@@ -97,11 +104,12 @@ test('a check that approves a review but names another house sends it to the vot
   const c = corpus({ 'a--jack.json': at('The Jack Studio') });
   const { rows } = collectRows({ ...c, now: NOW });
   assert.equal(rows.length, 1);
-  assert.equal(rows[0].venueInText, true);
+  assert.equal(rows[0].venueInText, 'The Jack Studio');
   assert.match(S.buildPrompt(show, at('The Jack Studio'), [], { venueMismatch: 'The Jack Studio', venueInText: true }), /content check read a different venue in the text \(The Jack Studio\)/);
   assert.equal(S.namesAnotherVenue(at('Bridge Theatre, London'), show), false);
   assert.equal(S.namesAnotherVenue(at(null), show), false);
   assert.equal(S.namesAnotherVenue(at('The Jack Studio'), { ...show, priorRuns: [{ venue: 'Jack Studio', openingDate: '2022-11-20', closingDate: '2022-12-10' }] }), false);
+  assert.equal(S.namesAnotherVenue(at('The Jack Studio'), { ...show, priorRuns: [{ venue: 'Jack Studio', openingDate: '2022-11-20', closingDate: '2022-12-10', inheritReviews: false }] }), true, 'that run has its own page');
 });
 
 test('a dry run, a failed call and a spent time budget write nothing', async () => {
@@ -110,7 +118,10 @@ test('a dry run, a failed call and a spent time budget write nothing', async () 
   const common = { rows, showsById: { [show.id]: show }, write: () => assert.fail('must not write'), reviewDir: c.reviewDir };
   assert.equal((await runFirstChecks({ ...common, apply: false, verify: verifyAs(clean) })).checked, 1);
   assert.equal((await runFirstChecks({ ...common, apply: true, verify: async () => { throw new Error('down'); } })).unanswered, 1);
-  assert.equal((await runFirstChecks({ ...common, apply: true, verify: verifyAs(clean), budgetMs: 0 })).checked, 0);
+  assert.equal((await runFirstChecks({ ...common, apply: true, verify: verifyAs(clean), stop: 0 })).checked, 0);
+  assert.equal((await runFirstChecks({ ...common, apply: true, verify: () => new Promise(() => {}), callMs: 5 })).unanswered, 1, 'a hung call ends');
+  const refused = await runFirstChecks({ ...common, apply: true, verify: verifyAs(clean), write: () => ({ wrote: false, skipped: 'locked' }) });
+  assert.deepEqual([refused.checked, refused.refused, refused.refusals], [0, 1, [`${show.id}/x--one.json (locked)`]]);
 });
 
 test("an old show's kept review is not asked about again; a new show's is", async () => {

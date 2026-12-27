@@ -288,8 +288,10 @@ async function settleRecord(d, { show, filePath, explain, castVote, prompt, vote
 function namesAnotherVenue(d, show) {
   const { reviewedVenueContradicts, computeCvIsStale } = require('./review-guards');
   if (!reviewedVenueContradicts(d, show) || computeCvIsStale(d)) return false;
-  const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
-  return !isWithinPriorRun(d.publishDate, show.priorRuns) && !isWithinTourLeg(d.publishDate, show.tourLegs);
+  const { isWithinPriorRun, isWithinOptOutPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+  // An earlier run that has its own page (inheritReviews: false) explains nothing: its reviews belong there.
+  const counted = isWithinPriorRun(d.publishDate, show.priorRuns) && !isWithinOptOutPriorRun(d.publishDate, show.priorRuns);
+  return !counted && !isWithinTourLeg(d.publishDate, show.tourLegs);
 }
 
 /** The vote prompt: the shared dispute question with the other productions of the title listed. */
