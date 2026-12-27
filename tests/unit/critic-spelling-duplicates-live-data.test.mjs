@@ -172,8 +172,9 @@ test('the Markoski/Markosky pair itself is gone from the live corpus (directed r
 });
 
 // BRO-6928: critic PAGES (reviews.json, the site's grouping) split by a spelling
-// variant. A pair that is not held in data/audit/critic-splits-baseline.json and that no
-// alias resolves fails here. Fix: add the alias (node scripts/audit-critic-splits.js --apply
+// variant. A 'merge' pair that is not held in data/audit/critic-splits-baseline.json and that no
+// alias resolves fails here. A 'review' pair belongs to the daily model vote (settle-critic-splits.js), so it
+// fails only when unvoted pairs pile up, i.e. the vote stopped running (BRO-9034). Fix: add the alias (node scripts/audit-critic-splits.js --apply
 // for 'merge' pairs), or record different people in data/audit/critic-distinct-people.json.
 test('reviews.json: no NEW critic page split by a byline spelling variant', (t) => {
   const reviewsPath = path.join(REPO_ROOT, 'data', 'reviews.json');
@@ -182,8 +183,11 @@ test('reviews.json: no NEW critic page split by a byline spelling variant', (t) 
     t.skip('no data/reviews.json (run ./scripts/setup-local-data.sh)');
     return;
   }
-  const { buildPages, findSplitPairs, loadDistinct, loadBaseline, newSplitPairs } = require('../../scripts/audit-critic-splits.js');
+  const { buildPages, findSplitPairs, loadDistinct, loadBaseline, loadVotes, triageSplitPairs } = require('../../scripts/audit-critic-splits.js');
   const reviews = JSON.parse(fs.readFileSync(reviewsPath, 'utf8')).reviews || [];
-  const fresh = newSplitPairs(findSplitPairs(buildPages(reviews), { distinct: loadDistinct() }), loadBaseline());
-  assert.deepEqual(fresh.map((p) => `${p.verdict}: ${p.variant.name} (${p.variant.count}) -> ${p.canonical.name} (${p.canonical.count}) [${p.reason}]`), []);
+  const { failing, voted, pending } = triageSplitPairs(findSplitPairs(buildPages(reviews), { distinct: loadDistinct() }), loadBaseline(), loadVotes());
+  for (const [label, list] of [['voted, both pages kept for now', voted], ['waiting for the daily model vote', pending]]) {
+    for (const p of list) t.diagnostic(`${label}: ${p.variant.name} -> ${p.canonical.name}`);
+  }
+  assert.deepEqual(failing.map((p) => `${p.verdict}: ${p.variant.name} (${p.variant.count}) -> ${p.canonical.name} (${p.canonical.count}) [${p.reason}]`), []);
 });

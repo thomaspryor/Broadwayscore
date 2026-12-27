@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { newSplitPairs } = require('../../scripts/lib/critic-split-resolution');
+const { newSplitPairs, triageSplitPairs, MAX_PENDING_REVIEW } = require('../../scripts/lib/critic-split-resolution');
 const { displayCriticName } = require('../../scripts/lib/critic-display-name');
 const { normalizeCritic } = require('../../scripts/lib/review-normalization');
 const { criticProfileKey } = require('../../scripts/lib/url-slug');
@@ -96,4 +96,53 @@ test('BRO-7855 cousin: verified joint credit stays distinct from either solo aut
   // Other joint bylines still need review; this is an evidenced exception.
   assert.equal(classifyVariantPair({ ...joint, name: 'David Fox and Jane Smith' },
     { ...page('David Fox', 20), outlets: ['Parterre Box'] }, { distinct: new Set(distinctPairs) }).verdict, 'review');
+});
+
+test('BRO-9034: Marina Holmes Smith (West End Best Friend) is Marina Holmes (Musical Theatre Review)', () => {
+  // Her 2026 Musical Theatre Review piece on Manic Street Creature recalls seeing the 2023 Southwark Playhouse run,
+  // which Marina Holmes-Smith reviewed for West End Best Friend.
+  for (const raw of ['Marina Holmes Smith', 'Marina Holmes-Smith', 'Marina Holmes']) {
+    assert.equal(criticProfileKey(displayCriticName(raw, 'West End Best Friend')), 'marina-holmes', raw);
+  }
+  const p = { ...pair(page('Marina Holmes', 2), page('Marina Holmes Smith')), verdict: 'review' };
+  assert.deepEqual(newSplitPairs([p], new Set()), []);
+});
+
+test('BRO-9034 cousins: verified byline variants land on the one critic page', () => {
+  // Publisher bylines read 2026-12-27: houstonpress.com prints Natalie de la Garza, london-unattached.com Fiona Maclean;
+  // Holly O'Mahony's London Theatre bio names her as a former Culture Whisper editor.
+  for (const [raw, real, outlet] of [
+    ['La Garza', 'Natalie de la Garza', 'Houston Press'],
+    ['Fiona Maclean London', 'Fiona Maclean', 'London Unattached'],
+    ["Holly O'Mahoney", "Holly O'Mahony", 'Culture Whisper'],
+    ['Irenie Forshaw, The Week UK', 'Irenie Forshaw', 'The Week UK'],
+  ]) {
+    assert.equal(criticProfileKey(displayCriticName(raw, outlet)), criticProfileKey(displayCriticName(real, outlet)), raw);
+  }
+});
+
+test('BRO-9034: James Mac (The Reviews Hub, North West England) is not James Mae (Washington City Paper)', () => {
+  const [a, b] = [{ ...page('James Mac'), outlets: ['The Reviews Hub'] }, { ...page('James Mae'), outlets: ['Washington City Paper'] }];
+  assert.equal(classifyVariantPair(a, b, { distinct: new Set(distinctPairs) }).verdict, 'distinct');
+});
+
+test('BRO-9034: a new review pair waits for the daily vote instead of failing the live gate', () => {
+  const mk = (n, verdict = 'review') => ({ ...pair(page(`Testa Alpha${n}`), page(`Testo Alpha${n}`)), verdict });
+  const [p] = [mk('x')];
+  const run = (pairs, votes = {}, baseline = new Set()) => triageSplitPairs(pairs, baseline, votes);
+  assert.deepEqual(run([p]), { failing: [], voted: [], pending: [p] });
+  for (const result of ['retry', 'unsettled', 'blocked']) {
+    assert.deepEqual(run([p], { [p.key]: { attempts: 1, result } }), { failing: [], voted: [p], pending: [] }, result);
+  }
+  // an uncounted check (model outage) is not a vote
+  assert.deepEqual(run([p], { [p.key]: { attempts: 0, waiting: true } }).pending, [p]);
+  // a merge pair always fails: the self-heal should have written its alias, whatever the vote file says
+  const m = mk('m', 'merge');
+  assert.deepEqual(run([m, p]).failing, [m]);
+  assert.deepEqual(run([m], { [m.key]: { attempts: 1, result: 'retry' } }).failing, [m]);
+  assert.deepEqual(run([m], {}, new Set([m.key])).failing, []);
+  // a pile-up means the vote stopped running: every unvoted pair fails, voted ones do not
+  const many = Array.from({ length: MAX_PENDING_REVIEW + 1 }, (_, i) => mk('n' + String.fromCharCode(97 + i)));
+  assert.deepEqual(run(many.slice(1)).failing, []);
+  assert.deepEqual(run([p, ...many], { [p.key]: { attempts: 1, result: 'retry' } }).failing, many);
 });
