@@ -47,16 +47,17 @@ function corpusRows(showDirs, showMap) {
   return rows;
 }
 
-/** Does another show's page display this url? Judged on the corpus as it stood when the run began. */
-function shownElsewhereIndex(rows) {
+/** Which shows' pages display a url. A release is added as it happens, so two hidden copies cannot both come back. */
+function shownUrlIndex(rows) {
   const shows = new Map();
-  for (const { show, review, shown } of rows) {
-    if (!shown || !review.url) continue;
-    const key = normalizeUrl(review.url);
+  const add = (url, showId) => {
+    if (!url) return;
+    const key = normalizeUrl(url);
     if (!shows.has(key)) shows.set(key, new Set());
-    shows.get(key).add(show.id);
-  }
-  return (url, showId) => !!url && [...(shows.get(normalizeUrl(url)) || [])].some((id) => id !== showId);
+    shows.get(key).add(showId);
+  };
+  for (const { show, review, shown } of rows) if (shown) add(review.url, show.id);
+  return { add, elsewhere: (url, showId) => !!url && [...(shows.get(normalizeUrl(url)) || [])].some((id) => id !== showId) };
 }
 
 // Multi-production (revival) title index: a show id whose base title has ≥2
@@ -123,7 +124,7 @@ function run() {
   const corpus = corpusRows(showDirs, showMap);
   const importDatePiles = findImportDatePiles(corpus);
   const counts = bylineCounts(corpus);
-  const shownElsewhere = shownElsewhereIndex(corpus);
+  const shownUrls = shownUrlIndex(corpus);
   const sameTitle = sameTitleIndex(Object.values(showMap));
   let importDateReleased = 0, importDateUnflagged = 0, strandedReleased = 0;
   const importDateKept = {};
@@ -183,7 +184,7 @@ function run() {
         let imported = decideImportDated({ review: data, show, piles: importDatePiles, sameTitle: rivals });
         if (imported.action === 'none') imported = decideDefaultedDate({ review: data, show, sameTitle: rivals });
         if (imported.action === 'none') imported = decideEarlyDated({ review: data, show, sameTitle: rivals });
-        if (imported.action === 'none') imported = decideStranded({ review: data, show, piles: importDatePiles, sameTitle: rivals, shownElsewhere: shownElsewhere(data.url, showDir) });
+        if (imported.action === 'none') imported = decideStranded({ review: data, show, piles: importDatePiles, sameTitle: rivals, shownElsewhere: shownUrls.elsewhere(data.url, showDir) });
         const siblings = imported.action !== 'release' ? [] : fs.readdirSync(path.dirname(filePath)).sort().filter((f) => f.endsWith('.json') && f !== file)
           .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), f), 'utf8')); } catch { return {}; } });
         if (data.wrongProduction && alreadyShown(data, siblings, { early: imported.early || imported.samePage })) imported = { action: 'keep', why: 'already-shown' };
@@ -191,6 +192,7 @@ function run() {
           const { wasFlagged } = applyImportDateRelease(data, imported.why, imported);
           const repaired = repairReleased(data, { counts, siblings, early: imported.early });
           importDateReleased++;
+          shownUrls.add(data.url, showDir);
           if (wasFlagged) importDateUnflagged++;
           if (imported.stranded) strandedReleased++;
           console.log(`  IMPORT-DATE ${showDir}/${file}: ${imported.stranded ? 'hidden as another show\'s page, but' : `${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date,`} review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);

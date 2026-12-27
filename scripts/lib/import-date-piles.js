@@ -258,7 +258,6 @@ const OWNER_NOTES = [
   /^Same URL correctly belongs in (\S+)$/,
   /^Same URL exists in (\S+) which is closer to review year \d{4}$/,
 ];
-const NEAR_OPENING_DAYS = 45;
 
 /**
  * Two productions held one page, and a cleanup hid the copy whose year looked further off. It went wrong two ways:
@@ -283,13 +282,10 @@ function decideStranded({ review, show, piles, sameTitle, shownElsewhere }) {
   if (stored && !onImportDate && !near(stored, show.closingDate || '2100-01-01')) return keep('stranded-date-outside-run');
   const standing = otherVerdict(review, show, dayOf(review.importPublishDate) || stored || start, /^/);
   if (standing) return keep(standing);
-  const ev = runEvidence({ review, show, sameTitle, writtenBy: imported ? null : new Date().toISOString().slice(0, 10) });
+  // Both copies carry this url, so it cannot settle which one is right: the words must name this run's people.
+  const ev = runEvidence({ review: { ...review, url: '' }, show, sameTitle, writtenBy: imported ? null : new Date().toISOString().slice(0, 10) });
   if (!ev.ok) return keep(ev.why);
-  if (!imported && ev.why !== 'names') {
-    // With no names, only a page that calls itself a review and is dated around this opening will do.
-    const ym = ev.why === 'url-date' && /review/i.test(review.url) && !/round-?up|interview|preview/i.test(review.url) ? urlYearMonth(review.url, show) : null;
-    if (!ym || Math.abs(Date.UTC(ym.year, ym.month - 1, 15) - Date.parse(show.openingDate || start)) > NEAR_OPENING_DAYS * DAY) return keep('no-evidence');
-  }
+  if (!imported && ev.why !== 'names') return keep('no-evidence');
   return { action: 'release', stranded: true, samePage: true, keepDate: !onImportDate, why: ev.why };
 }
 
@@ -326,7 +322,8 @@ function applyImportDateRelease(review, why, { keepDate = false, stranded = fals
     if (cv && cv.wrongProduction === true) review.importCvReasoning = cv.reasoning; // the clear below overwrites it
     const note = review.wrongProductionNote || review._wrongProductionReason;
     // The body was parked because of the flag. Put it back before the tier is worked out again.
-    require('./wrong-production-autoclear').restoreParkedFullText(review);
+    // Not when it was also found to be some other page (a hijacked domain's photography tips).
+    if (!review.misattributedFullText && !review.showNotMentioned && !review.textMismatch) require('./wrong-production-autoclear').restoreParkedFullText(review);
     require('./wrong-production-clear').clearWrongProductionFlags(review, {
       source: 'import-date-piles', reason: `${stranded ? 'hidden as another show\'s page' : 'the date behind the flag is a site import, page-update or defaulted date'}, review tied to this run by ${why}`, noOverrideStamp: true,
     });
