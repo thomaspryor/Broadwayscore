@@ -455,8 +455,8 @@ runs:
           return "$repaired"
         }
         read_verified_tip() {
-          VERIFIED_TIP=$(node "$GITHUB_WORKSPACE/scripts/lib/outgoing-review-json.js") &&
-            [[ "$VERIFIED_TIP" =~ ^[0-9a-f]{40}$ ]]
+          if ! VERIFIED_TIP=$(node "$GITHUB_WORKSPACE/scripts/lib/outgoing-review-json.js"); then return 1; fi
+          [[ "$VERIFIED_TIP" =~ ^[0-9a-f]{40}$ ]]
         }
         verify_outgoing() {
           if read_verified_tip; then return 0; fi

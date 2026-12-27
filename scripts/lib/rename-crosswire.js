@@ -160,7 +160,7 @@ function repairBrokenJson(ours, remote) {
   const plan = planBrokenJson({ paths: wanted, blobs, renames });
   for (const r of plan) {
     git(['checkout', remote, '--', r.path]);
-    fs.writeFileSync(r.path, r.content);
+    require('./review-write-guard').writeReviewFileAtomic(r.path, r.content); // lazy: heavy module, rare path
     git(['add', '--sparse', '--', r.path]);
     console.log(`  rename-crosswire: rebuilt ${r.path} (renamed from ${r.from} upstream${r.carried ? '; kept our edits to it' : ''})`);
   }
