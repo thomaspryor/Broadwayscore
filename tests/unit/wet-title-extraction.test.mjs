@@ -219,6 +219,8 @@ describe('WET title → show match (full pipeline)', () => {
     // "A Christmas Carol". (Was previously a mustNotMatchHigh case; flipped when
     // the real show was added — 2026-06-22.)
     ['Christmas Carol Goes Wrong', 'Christmas Carol Goes Wrong'],
+    // The O2 dinner show joined the catalogue 2026-12-27; it must match itself, not "Mamma Mia!".
+    ['Reviews of Mamma Mia! The Party', 'Mamma Mia! The Party'],
   ];
 
   for (const [wpTitle, expectedShow] of highConfidenceExpected) {
@@ -245,7 +247,8 @@ describe('WET title → show match (full pipeline)', () => {
 
   // These should produce NO match at all
   const noMatchExpected = [
-    'Reviews of Mamma Mia! The Party',
+    // Invented titles only: a real one starts matching the day the show is added (BRO-10073).
+    'Reviews of Mamma Mia! The Zeppelin Years',
     'What the critics say about The Phantom Returns',
   ];
 

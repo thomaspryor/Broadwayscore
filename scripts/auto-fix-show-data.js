@@ -874,13 +874,19 @@ function isOpeningSoon(s, now = Date.now()) {
   return Number.isFinite(t) && t - now <= SYNOPSIS_LOOKAHEAD_DAYS * 86400000 && now - t <= 3 * 86400000;
 }
 
+// BRO-10073: the tour-schedule job (BRO-4262) also adds past tours, already closed. Excluding every closed tour
+// left those with no synopsis path at all, so tour-runtime-coverage.test.mjs stayed red until a person wrote one.
+function isScheduleAddedClosedTour(s) {
+  return isTourShow(s) && s.status === 'closed' && /^tour-schedule:/.test(String(s.discoverySource || ''));
+}
+
 function selectDailyTargets(shows, now = Date.now()) {
   const byId = new Map((shows || []).map(s => [s.id, s]));
   const cannotInherit = s => !s.tourOf || !byId.has(s.tourOf) || needsSynopsis(byId.get(s.tourOf));
   return (shows || []).filter(s =>
     isOpenOrPreviews(s) ||
     (isOpeningSoon(s, now) && needsSynopsis(s)) ||
-    (isTourShow(s) && s.status !== 'closed' && needsSynopsis(s) && cannotInherit(s)));
+    (isTourShow(s) && (s.status !== 'closed' || isScheduleAddedClosedTour(s)) && needsSynopsis(s) && cannotInherit(s)));
 }
 
 /**
@@ -915,12 +921,13 @@ function prioritizeDailyTargets(targets) {
 }
 
 /**
- * A not-yet-open tour gets only the synopsis step, in every mode (daily and
+ * A not-yet-open tour (or a past tour the schedule job added) gets only the synopsis step, in every mode (daily and
  * --show): tours have their own art pipeline, and the LLM creative-team path
  * would credit a tour with another production's director.
  */
 function isSynopsisOnlyTarget(show, now = Date.now()) {
-  return (isTourShow(show) || isOpeningSoon(show, now)) && !isOpenOrPreviews(show) && show.status !== 'closed';
+  return (isTourShow(show) || isOpeningSoon(show, now)) && !isOpenOrPreviews(show)
+    && (show.status !== 'closed' || isScheduleAddedClosedTour(show));
 }
 
 /** Ids of a --show= list. Empty entries ("a,,b") are dropped; an all-empty list targets nothing, never everything. */

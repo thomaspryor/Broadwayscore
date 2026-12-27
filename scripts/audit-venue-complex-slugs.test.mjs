@@ -238,11 +238,11 @@ test('London candidate gaps still catch bare National Theatre auditorium names',
 test('findCandidateGaps skips a slug already linked to a different complex (BRO-7455)', () => {
   const defs = {
     'soho-theatre': { name: 'Soho Theatre', subVenueSlugs: ['soho-theatre-upstairs'] },
-    'royal-court': { name: 'Royal Court', subVenueSlugs: ['royal-court-theatre-upstairs'] },
+    'royal-court': { name: 'Royal Court', subVenueSlugs: ['royal-court-soho-rooms'] },
   };
   const shows = [
     { venue: 'Soho Theatre Upstairs', category: 'off-west-end' },
-    { venue: 'Royal Court Theatre Upstairs', category: 'off-west-end' },
+    { venue: 'Royal Court Soho Rooms', category: 'off-west-end' },
   ];
   assert.deepEqual(findCandidateGaps(shows, defs, londonMarket.matches, londonMarket.key), {});
   // Reverted guard would flag each Upstairs slug under the other complex.

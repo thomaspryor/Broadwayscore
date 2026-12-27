@@ -1,0 +1,38 @@
+{
+  "issueNumber": "bro-10073",
+  "planId": "e4bb838f-04bc-4475-8ef7-79df1dee1a98",
+  "status": "pending",
+  "createdAt": "2026-12-27T11:08:47.157Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Synopses for two past national tours that have none",
+    "steps": [
+      "shows.json: freestyle-love-supreme-tour-2022.synopsis",
+      "shows.json: charles-dickens-a-christmas-carol-tour-2026.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "freestyle-love-supreme-tour-2022",
+        "field": "synopsis",
+        "oldValue": null,
+        "newValue": "Performers take suggestions from the audience and turn them on the spot into freestyle raps, comic riffs and full-length songs. No two nights are the same in this improvised hip-hop comedy show, created by Thomas Kail, Lin-Manuel Miranda and Anthony Veneziale.",
+        "description": "shows.json: freestyle-love-supreme-tour-2022.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "charles-dickens-a-christmas-carol-tour-2026",
+        "field": "synopsis",
+        "oldValue": null,
+        "newValue": "On Christmas Eve in Victorian London, the miser Ebenezer Scrooge is visited by the ghost of his old partner, Jacob Marley. The Ghosts of Christmas Past, Present and Future then show him what his life has cost him and what it could still become.",
+        "description": "shows.json: charles-dickens-a-christmas-carol-tour-2026.synopsis"
+      }
+    ]
+  }
+}

@@ -33,6 +33,7 @@ const { pickRerouteTarget, urlYearFromPath, isLikelyTourReview, shouldSkipWrongP
 const { pickTourForDate } = require('./tour-family');
 const { isBroadwayUrl, isLondonMarket, getShowMarketPool, GENERIC_VENUE_SLUGS } = require('./venue-classification');
 const { VENUE_STOPWORDS } = require('./production-match-gate');
+const { isUkTourVenue } = require('./market-label');
 
 const DAY = 86400000;
 
@@ -602,6 +603,15 @@ function isInheritedRun(sibData, sib) {
   return dates.some((d) => d == null || Math.abs(d - sibMs) <= INHERITED_VENUE_MATCH_DAYS * DAY);
 }
 
+function isLondonUrlDuringLondonRun(sibData, url, publishDate) {
+  if (!isLondonMarket(sibData.category) || !sibData.openingDate) return false;
+  const slug = urlPathSlug(url);
+  // A London paper also files tour reviews under /london/: a URL that says "tour" stays ambiguous.
+  if (!/-(london|west-end)-/.test(slug) || /-(tour|tours|touring)-/.test(slug)) return false;
+  const pub = parseDate(typeof publishDate === 'string' ? publishDate : null);
+  return !!pub && pub >= sibData.openingDate && (!sibData.closingDate || pub <= sibData.closingDate);
+}
+
 function classifyMarketRouting(args) {
   const {
     showId,
@@ -776,7 +786,16 @@ function classifyMarketRouting(args) {
       }
       // No strong reroute target — but if the current show has zero signals
       // AND ANY sibling has ≥1 signal, mark ambiguous so manual review handles it.
-      if (currentSignals.length === 0 && scored.some(s => s.signals.length > 0)) {
+      // Not ambiguous (BRO-10073): the only rivals are UK tours, the URL says London, and our
+      // London run was playing on the review date. A tour and a long-running London production
+      // overlap for months, so "published during the tour" is no evidence against the London page.
+      const signalled = scored.filter(s => s.signals.length > 0);
+      // Falls through, never returns: Guard H below must still reject a Broadway URL or outlet.
+      const onlyTourOverlap = signalled.length > 0
+        && signalled.every(s => !s.signals.includes('venue-substring')
+          && isUkTourVenue(sameMarketSiblings.find(x => x.id === s.id).venue))
+        && isLondonUrlDuringLondonRun(dateSibData, url, publishDate);
+      if (currentSignals.length === 0 && signalled.length > 0 && !onlyTourOverlap) {
         return {
           action: 'accept',
           flag: 'wrongProduction',
