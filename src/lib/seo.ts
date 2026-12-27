@@ -15,7 +15,7 @@ import { shortCity, stopPlace, stopKey, type TourNowNext, type TourStop } from '
 import { isTourScored, isTourScoreHidden } from './tour-listing';
 import { displaysCriticScore } from './critic-score-display';
 import { getAudienceGrade, getTotalAudienceReviews, hasEnoughAudienceReviews, FULL_CONFIDENCE_AUDIENCE_REVIEWS } from './audience-grade-utils';
-import { getCurrencySymbol, getTierMarket, isAuRegionalShow, getRegionalTitleCity, getRegionalCityLabel } from './market-utils';
+import { isUkTour, getCurrencySymbol, getTierMarket, isAuRegionalShow, getRegionalTitleCity, getRegionalCityLabel } from './market-utils';
 import type { AudienceBuzzData, ShowLotteryRush } from './data-types';
 
 export const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
@@ -500,7 +500,7 @@ export function generateItemListSchema(items: {
       const itemCountry = getMarketCountry(item.category, item.venue);
       // US is also the fallback for unmapped countries (e.g. Toronto, ON).
       // Preserve a plain venue address there rather than assert the wrong country.
-      const regionalCity = itemCountry === 'US' ? undefined : getRegionalTitleCity(item);
+      const regionalCity = itemCountry === 'US' || isUkTour(item) ? undefined : getRegionalTitleCity(item);
       event.location = item.venue ? {
         '@type': 'PerformingArtsTheater',
         name: item.venue,
@@ -696,7 +696,7 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   const isClosed = show.status === 'closed';
   const isOpera = isOperaShow(show);
   const regionalCityLabel = getRegionalCityLabel(show);
-  const regionalLabel = regionalCityLabel ? `in ${regionalCityLabel}` : isAuRegionalShow(show) ? 'in Australia' : 'in a regional production';
+  const regionalLabel = isUkTour(show) ? 'on its UK tour' : regionalCityLabel ? `in ${regionalCityLabel}` : isAuRegionalShow(show) ? 'in Australia' : 'in a regional production';
   const marketLabel = isOpera ? getOperaHouseSuffix(show) : isLondon ? 'in London' : isOffBroadway ? 'Off-Broadway' : isRegional ? regionalLabel : isTour ? 'on tour' : 'on Broadway';
 
   const faqs: { question: string; answer: string }[] = [];

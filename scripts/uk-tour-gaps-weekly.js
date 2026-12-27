@@ -50,6 +50,9 @@ function parseArgs(argv) {
   return o;
 }
 
+const MIN_FRESH = 5; // of the 7 outlets the workflow step refreshes
+const MASS_EDIT = 60; // more items than this last edited on one day is a site-wide re-save (busiest real day: 48, The Stage)
+
 const readJson = (f, fallback) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; } };
 
 /** The London census manifests: { rows, listings }, rows shaped for uk-tour-gaps.js, listings = outlet -> generatedAt. */
@@ -62,8 +65,16 @@ function loadListings(dir) {
     const m = readJson(path.join(dir, f), null);
     if (!m || !m.outletId) continue;
     listings[m.outletId] = m.generatedAt || null;
-    // A soft date is the sitemap's last edit, not the day the review came out.
-    for (const i of m.items || []) if (i.url && i.publishDate && !i.dateSoft) rows.push({ o: m.outletId, d: String(i.publishDate).slice(0, 10), h: i.headline, u: i.url });
+    // A soft date is the sitemap's last edit. Four of our seven listings have no other date (without them Hamilton
+    // has too few outlets), and it is normally the day of the review; a day with a mass re-save is not, so skip it.
+    const items = (m.items || []).filter((i) => i.url && i.publishDate);
+    const softOn = {};
+    for (const i of items) if (i.dateSoft) { const d = String(i.publishDate).slice(0, 10); softOn[d] = (softOn[d] || 0) + 1; }
+    for (const i of items) {
+      const d = String(i.publishDate).slice(0, 10);
+      if (i.dateSoft && softOn[d] > MASS_EDIT) continue;
+      rows.push({ o: m.outletId, d, h: i.headline, u: i.url });
+    }
   }
   return { rows, listings };
 }
@@ -77,7 +88,12 @@ function buildPlan({ rows, listings }, shows, { now, recentDays = 150, maxNew = 
   const age = (Date.parse(now) - Date.parse((listings || {})[HUB] || 0)) / DAY;
   if (!(age <= FRESH_DAYS)) problems.push('The Reviews Hub listing was not refreshed in this run');
   if (!rows.some((r) => r.o === HUB && r.d >= since)) problems.push('no recent rows from The Reviews Hub');
-  const all = problems.length ? [] : missingTours(rows, shows).filter((t) => t.last >= since && !dispositions[t.key]);
+  // A tour needs three outlets, so too few refreshed listings would read as "nothing missing".
+  const fresh = Object.values(listings || {}).filter((d) => (Date.parse(now) - Date.parse(d || 0)) / DAY <= FRESH_DAYS).length;
+  if (fresh < MIN_FRESH) problems.push(`only ${fresh} listings were refreshed in this run, at least ${MIN_FRESH} are needed`);
+  // A decision covers the tour it was made about, not a later one of the same title.
+  const decided = (t) => { const d = dispositions[t.key]; return !!d && (!d.decidedAt || t.first <= d.decidedAt); };
+  const all = problems.length ? [] : missingTours(rows, shows).filter((t) => t.last >= since && !decided(t));
   return { ok: problems.length === 0, problems, week: isoWeek(now), tours: all.slice(0, maxNew), capped: all.slice(maxNew).map((t) => t.title) };
 }
 
@@ -85,7 +101,7 @@ function cardNotes(plan) {
   const lines = [
     `Weekly list (${plan.week}): ${plan.tours.length} show(s) being reviewed at several theatres outside London that data/shows.json has no page for. One page per tour, as with Hamilton (data/pending-fixes/bro-10023.json is the model).`,
     '',
-    'For each title: (1) confirm it is one touring production and get its first venue, first performance and final date from two sources; (2) add it with an add-show approved-fix plan: id `<title>-uk-tour-regional-<year>`, category and market `regional`, tags `regional`, `uk-tour`, venue `<Theatre>, <Town> (UK Tour)` (or `(UK and Ireland Tour)`), so the site files it under Beyond London; (3) send the review links below through ingest-urls.yml, one per outlet, and confirm the page shows a score. If an existing page already is this production, or it is not a tour, add {"titles": {"<key>": {"decision": "...", "reason": "..."}}} to data/audit/uk-tour-dispositions.json so it is not listed again.',
+    'For each title: (1) confirm it is one touring production and get its first venue, first performance and final date from two sources; (2) add it with an add-show approved-fix plan: id `<title>-uk-tour-regional-<year>`, category and market `regional`, tags `regional`, `uk-tour`, venue `<Theatre>, <Town> (UK Tour)` (or `(UK and Ireland Tour)`), so the site files it under Beyond London; (3) send the review links below through ingest-urls.yml, one per outlet, and confirm the page shows a score. If an existing page already is this production, or it is not a tour, add {"titles": {"<key>": {"decision": "...", "reason": "...", "decidedAt": "YYYY-MM-DD"}}} to data/audit/uk-tour-dispositions.json so it is not listed again.',
     '',
   ];
   plan.tours.forEach((t, i) => {

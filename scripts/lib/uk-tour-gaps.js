@@ -24,14 +24,14 @@ const BEFORE_DAYS = 45;
 const AFTER_DAYS = 90;
 
 // Not a play or a musical, or not a live tour. Concerts, dance, opera and stand-up have no page here.
-const NOT_THEATRE = /\b(ballet|opera north|opera\b(?! house)|orchestra|symphony|philharmonic|concert|tribute|in conversation|an evening with|live on stage|cirque|circus|motionhouse|dance|comedy (?:club|store)|stand ?up|pantomime|panto|jongleurs|candlelight|rambert|matthew bourne s?|strictly|riverdance|film|festival of|swan lake|nutcracker|edward scissorhands|la boheme|la traviata|tosca|carmen|magic flute|don giovanni|cosi fan tutte|marriage of figaro|rigoletto|peter grimes|madama butterfly|a christmas carol|trockadero)\b/;
+const NOT_THEATRE = /\b(ballet|opera north|opera\b(?! house)|orchestra|symphony|philharmonic|concert|tribute|in conversation|an evening with|live on stage|cirque|circus|motionhouse|dance|comedy (?:club|store)|stand ?up|pantomime|panto|jongleurs|candlelight|rambert|matthew bournes?|strictly|riverdance|film|festival of|swan lake|nutcracker|edward scissorhands|la boheme|la traviata|tosca|carmen|magic flute|don giovanni|cosi fan tutte|marriage of figaro|rigoletto|peter grimes|madama butterfly|a christmas carol|trockadero)\b/;
 // Several companies stage these at once, so two houses in a season are usually two productions, not one on the road.
 const SHAKESPEARE = /^(hamlet|macbeth|othello|king lear|romeo and juliet|a? ?midsummer nights dream|tempest|twelfth night|as you like it|much ado about nothing|merchant of venice|winters tale|julius caesar|antony and cleopatra|coriolanus|cymbeline|pericles|measure for measure|alls well that ends well|comedy of errors|taming of the shrew|merry wives of windsor|loves labours lost|richard (?:ii|iii|2|3)|henry (?:iv|v|vi|viii)\b.*|titus andronicus|troilus and cressida|timon of athens)$/;
 const NOT_A_HOUSE = /\b(cinema|film festival|fringe|online|digital|edinburgh festival|assembly|pleasance|underbelly|gilded balloon|summerhall|bfi|channel|bbc|netflix|zoom|streaming)\b/;
 const PANTO = /^(aladdin|cinderella|snow white|sleeping beauty|jack and the beanstalk|dick whittington|peter pan|mother goose|beauty and the beast|robin hood|goldilocks|puss in boots)$/;
 // A run of the same title that is not this tour: a West End house or the National.
 const LONDON_TOWN = /\blondon\b/;
-const LONDON_TOURING_HOUSE = /\b(new wimbledon|richmond theatre|churchill theatre|orchard|ashcroft|fairfield|sadler s wells|peacock theatre|troubadour|alexandra palace|rose theatre)\b/;
+const LONDON_TOURING_HOUSE = /\b(new wimbledon|richmond theatre|churchill theatre|orchard|ashcroft|fairfield|sadlers wells|peacock theatre|troubadour|alexandra palace|rose theatre)\b/;
 const NOT_A_REVIEW = /\b(announc\w*|preview|cast (?:photos|revealed|confirmed)|first look|trailer|interview|competition|extends|tickets|begins performances|round ?up|to star|to play)\b/;
 
 const clean = (h) => norm(String(h || '').replace(/&#8217;|’|‘|'/g, '').replace(/&#8211;|–|—/g, ' - ').replace(/&#0?38;|&amp;|&/g, ' and '))
@@ -53,7 +53,7 @@ const isLondonOnly = (house) => { const n = norm(house); return LONDON_TOWN.test
 const time = (d) => Date.parse(`${String(d).slice(0, 10)}T12:00:00Z`);
 
 // "review-kiss-of-the-spider-woman-uk-tour": two houses are enough when a review itself says it is touring.
-const saysTour = (r) => /\b(?:uk|national|ireland)\b.{0,12}\btour\b|\btouring\b|\bon tour\b/.test(norm(`${r.h} ${r.u}`));
+const saysTour = (r) => /\b(?:uk|national|ireland)\b.{0,12}\btour\b|\btouring\b|\bon tour\b/.test(norm(r.h));
 
 /** Group rows into tours: one title at 3+ houses outside London (2 when a review says "UK tour"), no silence over GAP_DAYS. */
 function findTours(rows, { minOutlets = MIN_OUTLETS } = {}) {
@@ -105,6 +105,13 @@ function sameTitle(row, key) {
 const UK = new Set(['regional', 'west-end', 'off-west-end']);
 const US_STATE = /, [A-Z]{2}\s*$/;
 
+/** True when The Reviews Hub reviewed the tour at this venue ("Leeds Playhouse, Leeds" ~ "Leeds Playhouse"). */
+function playedAt(tour, venue) {
+  const tidy = (v) => norm(v).replace(/^the /, '');
+  const name = tidy(String(venue || '').split(',')[0]);
+  return !!name && tour.houses.some((h) => { const x = tidy(h); return ` ${x} `.includes(` ${name} `) || ` ${tidy(venue)} `.includes(` ${x} `); });
+}
+
 /** Catalogue rows that already stand for a tour: a uk-tour row of that title in the window, or the regional house that made it
  *  (War Horse at the Lowry, The Lion, the Witch and the Wardrobe at Leeds). A London run in the window is only named. */
 function catalogueMatch(tour, shows) {
@@ -113,14 +120,16 @@ function catalogueMatch(tour, shows) {
     if (!UK.has(s.category) || US_STATE.test(s.venue || '') || bare(clean(s.title)) !== tour.key) continue;
     const opened = Date.parse(s.openingDate || s.previewsStartDate || '');
     if (Number.isNaN(opened)) continue;
-    const closed = Date.parse(s.closingDate || '') || opened + 400 * DAY;
+    const isTourRow = (s.tags || []).includes('uk-tour');
+    // A listed tour with no closing date is still on the road; any other undated run is taken as about a year.
+    const closed = Date.parse(s.closingDate || '') || (isTourRow ? Infinity : opened + 400 * DAY);
     const inWindow = opened <= time(tour.last) + 30 * DAY && closed >= time(tour.first) - 60 * DAY;
     if (!inWindow) continue;
-    if ((s.tags || []).includes('uk-tour')) out.tourRow = s.id;
+    if (isTourRow) out.tourRow = s.id;
     else if (opened >= time(tour.first) - 120 * DAY) {
       out.stops.push(s.id);
       // The house that made it opens the tour; another theatre's staging months later is a different production.
-      if (s.category === 'regional' && !out.origin && opened <= time(tour.first) + 21 * DAY) out.origin = s.id;
+      if (s.category === 'regional' && !out.origin && opened <= time(tour.first) + 21 * DAY && playedAt(tour, s.venue)) out.origin = s.id;
     }
   }
   return out;
