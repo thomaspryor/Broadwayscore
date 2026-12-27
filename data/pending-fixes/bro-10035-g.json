@@ -1,0 +1,768 @@
+{
+  "issueNumber": "bro-10035-g",
+  "planId": "e7288149-70c1-46c7-8e2c-2c86126eba67",
+  "status": "pending",
+  "createdAt": "2026-12-27T01:49:51.717Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: add 23 earlier runs as their own pages and move the reviews already held onto them",
+    "steps": [
+      "BRO-10035: earlier run at Little Shubert Theatre, 2011-01-05 to 2011-01-09.",
+      "BRO-10035: earlier run at New York City Center Stage II, 2011-01-23 to 2011-02-20.",
+      "BRO-10035: earlier run at Second Stage Theater, 2011-07-25 to 2011-08-14.",
+      "BRO-10035: earlier run at New World Stages, 2011-08-11 to 2012-09-09.",
+      "BRO-10035: earlier run at Mitzi E. Newhouse Theater, 2011-11-21 to 2012-01-08.",
+      "BRO-10035: earlier run at Lucille Lortel Theatre, 2012-03-01 to 2012-04-08.",
+      "BRO-10035: earlier run at Delacorte Theater, 2012-06-21 to 2012-06-30.",
+      "BRO-10035: earlier run at Rose Theater, 2012-07-05 to 2012-07-14.",
+      "BRO-10035: earlier run at Delacorte Theater, 2012-08-09 to 2012-09-01.",
+      "BRO-10035: earlier run at Irish Repertory Theatre, 2013-05-23 to 2013-07-07.",
+      "BRO-10035: earlier run at The Public Theater, 2013-10-22 to 2014-01-12.",
+      "BRO-10035: earlier run at Lucille Lortel Theatre, 2014-01-16 to 2014-02-09.",
+      "BRO-10035: earlier run at Lucille Lortel Theatre, 2014-03-10 to 2014-03-30.",
+      "BRO-10035: earlier run at Abrons Arts Center, 2014-03-16 to 2014-03-30.",
+      "BRO-10035: earlier run at New World Stages, 2014-03-31 to 2014-08-04.",
+      "BRO-10035: earlier run at Delacorte Theater, 2014-06-16 to 2014-07-06.",
+      "BRO-10035: earlier run at New York City Center, 2014-08-07 to 2014-08-16.",
+      "BRO-10035: earlier run at Clurman Theatre, 2014-09-30 to 2014-10-18.",
+      "BRO-10035: earlier run at Pershing Square Signature Center, 2014-11-06 to 2014-12-14.",
+      "BRO-10035: earlier run at The Public Theater, 2015-02-17 to 2015-05-03.",
+      "BRO-10035: earlier run at Classic Stage Company, 2015-04-15 to 2015-05-10.",
+      "BRO-10035: earlier run at York Theatre Company at Saint Peter's, 2015-05-27 to 2015-06-21.",
+      "BRO-10035: earlier run at New York City Center Stage II, 2015-06-03 to 2015-07-18.",
+      "BRO-10035: move 145 held reviews onto the 23 runs they review."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Little Shubert Theatre, 2011-01-05 to 2011-01-09.",
+        "inheritReviews": false,
+        "show": {
+          "id": "dracula-off-broadway-2011",
+          "title": "Dracula",
+          "slug": "dracula-off-broadway-2011",
+          "venue": "Little Shubert Theatre",
+          "previewsStartDate": "2010-12-14",
+          "openingDate": "2011-01-05",
+          "closingDate": "2011-01-09",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/dracula_33002/",
+            "https://www.theatermania.com/news/off-broadway-dracula-shutters-early_33165/",
+            "http://theater.nytimes.com/2011/01/06/theater/reviews/06dracula.html",
+            "http://abcnews.go.com/Entertainment/wireStory?id=12550925"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center Stage II, 2011-01-23 to 2011-02-20.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-misanthrope-off-broadway-2011",
+          "title": "The Misanthrope",
+          "slug": "the-misanthrope-off-broadway-2011",
+          "venue": "New York City Center Stage II",
+          "previewsStartDate": "2011-01-14",
+          "openingDate": "2011-01-23",
+          "closingDate": "2011-02-20",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/janie-brookshire-shawn-fagan-sean-mcnall-et-al-set-for-pearl-theatres-the-misanthrope_32923/",
+            "http://theater.nytimes.com/2011/01/25/theater/reviews/25misanthrope.html?ref=theater",
+            "http://www.theatermania.com/off-broadway/reviews/01-2011/the-misanthrope_33507.html?utm_source=twitterfeed&utm_medium=twitter"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Second Stage Theater, 2011-07-25 to 2011-08-14.",
+        "inheritReviews": false,
+        "show": {
+          "id": "all-new-people-off-broadway-2011",
+          "title": "All New People",
+          "slug": "all-new-people-off-broadway-2011",
+          "venue": "Second Stage Theater",
+          "previewsStartDate": "2011-06-28",
+          "openingDate": "2011-07-25",
+          "closingDate": "2011-08-14",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/justin-bartha-anna-camp-et-al-set-for-zach-braffs-all-new-people-at-second-stage_37623/",
+            "http://theater.nytimes.com/2011/07/27/theater/reviews/all-new-people-by-zach-braff-review.html?ref=theater",
+            "http://www.hollywoodreporter.com/review/all-new-people-theater-review-214793"
+          ]
+        },
+        "crossLinkFrom": "all-new-people-west-end-2012"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New World Stages, 2011-08-11 to 2012-09-09.",
+        "inheritReviews": false,
+        "show": {
+          "id": "rent-off-broadway-2011",
+          "title": "Rent",
+          "slug": "rent-off-broadway-2011",
+          "venue": "New World Stages",
+          "previewsStartDate": "2011-07-14",
+          "openingDate": "2011-08-11",
+          "closingDate": "2012-09-09",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/photo-flash-opening-night-of-off-broadways-rent_39728/",
+            "https://www.theatermania.com/news/photo-flash-cast-of-off-broadways-rent-meets-the-press_39422/",
+            "http://theater.nytimes.com/2011/08/12/theater/reviews/rent-revival-at-new-world-stages-review.html",
+            "http://www.variety.com/review/VE1117945798"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Mitzi E. Newhouse Theater, 2011-11-21 to 2012-01-08.",
+        "inheritReviews": false,
+        "show": {
+          "id": "blood-and-gifts-off-broadway-2011",
+          "title": "Blood and Gifts",
+          "slug": "blood-and-gifts-off-broadway-2011",
+          "venue": "Mitzi E. Newhouse Theater",
+          "previewsStartDate": "2011-10-27",
+          "openingDate": "2011-11-21",
+          "closingDate": "2012-01-08",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/blood-and-gifts_45069/",
+            "https://www.theatermania.com/news/blood-and-gifts-extends-at-lincoln-center-through-january-8_45880/",
+            "http://theater.nytimes.com/2011/11/22/theater/reviews/blood-and-gifts-at-mitzi-e-newhouse-theater-review.html?ref=theater",
+            "http://www.backstage.com/bso/content_display/reviews/ny-theatre-reviews/e3i13b9841dbc87d1ca537847be17571194"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Lucille Lortel Theatre, 2012-03-01 to 2012-04-08.",
+        "inheritReviews": false,
+        "show": {
+          "id": "carrie-the-musical-off-broadway-2012",
+          "title": "Carrie: The Musical",
+          "slug": "carrie-the-musical-off-broadway-2012",
+          "venue": "Lucille Lortel Theatre",
+          "openingDate": "2012-03-01",
+          "closingDate": "2012-04-08",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/photo-flash-edie-falco-megan-hilty-jane-krakowski-celebrate-mcc-theaters-carrie-opening_51613/",
+            "https://www.theatermania.com/news/mcc-theater-extends-carrie-through-april-22_51202/",
+            "http://theater.nytimes.com/2012/03/02/theater/reviews/mccs-carrie-the-musical-at-the-lucille-lortel.html?adxnnl=1&ref=theater&adxnnlx=1330960819-CP5iNitNu1eqTLYwyZK6aA",
+            "http://www.hollywoodreporter.com/review/carrie-theater-review-296385"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Delacorte Theater, 2012-06-21 to 2012-06-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "as-you-like-it-off-broadway-2012",
+          "title": "As You Like It",
+          "slug": "as-you-like-it-off-broadway-2012",
+          "venue": "Delacorte Theater",
+          "previewsStartDate": "2012-06-05",
+          "openingDate": "2012-06-21",
+          "closingDate": "2012-06-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/photo-flash-andre-braugher-jonathan-groff-judith-light-zachary-quinto-lily-rabe-at-as-you-like-it-opening_58673/",
+            "http://www.hollywoodreporter.com/review/as-you-like-it-shakespeare-review-340743",
+            "http://www.huffingtonpost.com/wilborn-hampton/as-you-like-it-review-shakespeare-in-the-park_b_1609146.html"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Rose Theater, 2012-07-05 to 2012-07-14.",
+        "inheritReviews": false,
+        "show": {
+          "id": "macbeth-off-broadway-2012",
+          "title": "Macbeth",
+          "slug": "macbeth-off-broadway-2012",
+          "venue": "Rose Theater",
+          "openingDate": "2012-07-05",
+          "closingDate": "2012-07-14",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/alan-cummings-macbeth-is-available-on-cd_59153/",
+            "https://www.theatermania.com/news/tessa-auberjonois-bo-foxworth-rob-nagle-set-for-antaeus-companys-macbeth_57910/",
+            "http://theater.nytimes.com/2012/07/09/theater/reviews/alan-cumming-in-macbeth-at-lincoln-center-festival.html?ref=theater",
+            "http://www.theatermania.com/new-york-city-theater/reviews/07-2012/macbeth_58875.html"
+          ]
+        },
+        "crossLinkFrom": "macbeth-2013"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Delacorte Theater, 2012-08-09 to 2012-09-01.",
+        "inheritReviews": false,
+        "show": {
+          "id": "into-the-woods-off-broadway-2012",
+          "title": "Into the Woods",
+          "slug": "into-the-woods-off-broadway-2012",
+          "venue": "Delacorte Theater",
+          "openingDate": "2012-08-09",
+          "closingDate": "2012-09-01",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/video-flash-amy-adams-donna-murphy-denis-ohare-in-into-the-woods_60414/",
+            "https://www.theatermania.com/news/photo-flash-amy-adams-alan-cumming-sally-field-cynthia-nixon-rutina-wesley-at-into-the-woods-opening_60430/",
+            "https://www.huffpost.com/entry/into-the-woods-review_b_1752641",
+            "https://www.cbsnews.com/detroit/news/review-into-the-woods-shines-in-second-act/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Irish Repertory Theatre, 2013-05-23 to 2013-07-07.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-weir-off-broadway-2013",
+          "title": "The Weir",
+          "slug": "the-weir-off-broadway-2013",
+          "venue": "Irish Repertory Theatre",
+          "openingDate": "2013-05-23",
+          "closingDate": "2013-07-07",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://exeuntmagazine.com/reviews/the-weir-2/",
+            "http://www.huffingtonpost.com/michael-giltz/theater-the-weir-still-ha_b_3333163.html",
+            "http://www.huffingtonpost.com/wilborn-hampton/the-weir-conor-mcpherson-ghosts-are-back-at-irish-repertory_b_3311579.html",
+            "http://www.irishcentral.com/opinion/cahirodoherty/silent-night-in-the-country-conor-mcphersons-the-weir-at-the-irish-rep-208985991-238183581.html"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at The Public Theater, 2013-10-22 to 2014-01-12.",
+        "inheritReviews": false,
+        "show": {
+          "id": "fun-home-off-broadway-2013",
+          "title": "Fun Home",
+          "slug": "fun-home-off-broadway-2013",
+          "venue": "The Public Theater",
+          "openingDate": "2013-10-22",
+          "closingDate": "2014-01-12",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/michael-cerveris-judy-kuhn-and-more-celebrate-opening-night-at-the-public-theaters-fun-home_66421/",
+            "https://www.theatermania.com/news/lisa-kron-jeanine-tesori-musical-fun-home-to-receive-original-cast-recording_66766/",
+            "https://www.afterellen.com/books/200609-off-broadway-musical-fun-home-tackles-love-and-loss-with-a-lesbian-lead",
+            "https://www.newyorker.com/culture/culture-desk/watching-sondheim-watch-fun-home"
+          ]
+        },
+        "crossLinkFrom": "fun-home-2015"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Lucille Lortel Theatre, 2014-01-16 to 2014-02-09.",
+        "inheritReviews": false,
+        "show": {
+          "id": "loot-off-broadway-2014",
+          "title": "Loot",
+          "slug": "loot-off-broadway-2014",
+          "venue": "Lucille Lortel Theatre",
+          "openingDate": "2014-01-16",
+          "closingDate": "2014-02-09",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://www.nytimes.com/2014/01/20/theater/joe-ortons-loot-is-a-comedy-of-bad-manners.html?ref=theater&_r=0",
+            "https://thefrontrowcenter.com/2014/01/loot/",
+            "http://www.theepochtimes.com/n3/454368-theater-review-loot/",
+            "http://www.ew.com/ew/article/0,,20364394_20776721,00.html"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Lucille Lortel Theatre, 2014-03-10 to 2014-03-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "hand-to-god-off-broadway-2014",
+          "title": "Hand to God",
+          "slug": "hand-to-god-off-broadway-2014",
+          "venue": "Lucille Lortel Theatre",
+          "previewsStartDate": "2014-02-19",
+          "openingDate": "2014-03-10",
+          "closingDate": "2014-03-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/hand-to-god_67795/",
+            "https://www.theatermania.com/news/watch-a-clip-from-mcc-theaters-hilariously-holy-hand-to-god_67764/",
+            "http://www.theatermania.com/new-york-city-theater/reviews/03-2014/hand-to-god_67795.html",
+            "https://gothamist.com/2014/03/18/hand_to_god_review.php"
+          ]
+        },
+        "crossLinkFrom": "hand-to-god-2015"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Abrons Arts Center, 2014-03-16 to 2014-03-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "beauty-and-the-beast-off-broadway-2014",
+          "title": "Beauty and the Beast",
+          "slug": "beauty-and-the-beast-off-broadway-2014",
+          "venue": "Abrons Arts Center",
+          "previewsStartDate": "2014-03-13",
+          "openingDate": "2014-03-16",
+          "closingDate": "2014-03-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://www.nytimes.com/2014/03/18/theater/julie-atlas-muz-and-mat-fraser-reinvent-a-fabled-couple.html",
+            "http://newyorktheatrereview.blogspot.com/2014/03/hallie-sekoff-on-beauty-and-beast-at.html",
+            "http://www.broadwayworld.com/off-broadway/article/BWW-Reviews-BEAUTY-AND-THE-BEAST-As-A-Sideshow-Attraction-20140318#.UyhaOuewK4w",
+            "http://stagebuddy.com/reviews/review-beauty-beast/",
+            "https://www.broadwayworld.com/off-off-broadway/article/Abrons-Arts-Center-to-Welcome-Julie-Atlas-Muz-and-Mat-Fraser-in-BEAUTY-AND-THE-BEAST-313-30-20140205"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New World Stages, 2014-03-31 to 2014-08-04.",
+        "inheritReviews": false,
+        "show": {
+          "id": "heathers-the-musical-off-broadway-2014",
+          "title": "Heathers: The Musical",
+          "slug": "heathers-the-musical-off-broadway-2014",
+          "venue": "New World Stages",
+          "previewsStartDate": "2014-03-15",
+          "openingDate": "2014-03-31",
+          "closingDate": "2014-08-04",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://www.nytimes.com/2014/04/02/theater/heathers-the-musical-brings-back-guilt-free-mayhem.html",
+            "http://www.hollywoodreporter.com/review/heathers-musical-theater-review-692398",
+            "http://www.vulture.com/2014/03/theater-review-heathers-the-musical.html",
+            "http://www.nbcnewyork.com/entertainment/the-scene/heathers-newworld-review-253177461.html"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Delacorte Theater, 2014-06-16 to 2014-07-06.",
+        "inheritReviews": false,
+        "show": {
+          "id": "much-ado-about-nothing-off-broadway-2014",
+          "title": "Much Ado About Nothing",
+          "slug": "much-ado-about-nothing-off-broadway-2014",
+          "venue": "Delacorte Theater",
+          "previewsStartDate": "2014-06-03",
+          "openingDate": "2014-06-16",
+          "closingDate": "2014-07-06",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/for-hamish-linklater-and-lily-rabe-much-ado-about-nothing-was-a-no-brainer_68720/",
+            "http://www.nytimes.com/2014/06/17/theater/lily-rabe-in-much-ado-about-nothing-in-central-park.html",
+            "http://variety.com/2014/legit/reviews/review-much-ado-about-nothing-shakespeare-in-the-park-1201221204/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center, 2014-08-07 to 2014-08-16.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-maids-off-broadway-2014",
+          "title": "The Maids",
+          "slug": "the-maids-off-broadway-2014",
+          "venue": "New York City Center",
+          "openingDate": "2014-08-07",
+          "closingDate": "2014-08-16",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/the-maids_69517/",
+            "http://variety.com/2014/legit/reviews/theater-review-the-maids-cate-blanchett-isabelle-huppert-1201279258/",
+            "https://www.hollywoodreporter.com/news/general-news/maids-theater-review-724402/",
+            "http://www.timeout.com/newyork/theater/the-maids-2"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Clurman Theatre, 2014-09-30 to 2014-10-18.",
+        "inheritReviews": false,
+        "show": {
+          "id": "a-walk-in-the-woods-off-broadway-2014",
+          "title": "A Walk in the Woods",
+          "slug": "a-walk-in-the-woods-off-broadway-2014",
+          "venue": "Clurman Theatre",
+          "openingDate": "2014-09-30",
+          "closingDate": "2014-10-18",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/meryl-streep-anna-kendrick-emily-blunt-and-more-walk-the-red-carpet-at-into-the-woods-premiere_70906/",
+            "http://www.nytimes.com/2014/10/01/theater/a-walk-in-the-woods-is-revived-with-kathleen-chalfant.html",
+            "https://thefrontrowcenter.com/2014/10/a-walk-in-the-woods/",
+            "https://www.timeout.com/newyork/theater/a-walk-in-the-woods"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Pershing Square Signature Center, 2014-11-06 to 2014-12-14.",
+        "inheritReviews": false,
+        "show": {
+          "id": "sticks-and-bones-off-broadway-2014",
+          "title": "Sticks and Bones",
+          "slug": "sticks-and-bones-off-broadway-2014",
+          "venue": "Pershing Square Signature Center",
+          "previewsStartDate": "2014-10-21",
+          "openingDate": "2014-11-06",
+          "closingDate": "2014-12-14",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/sticks-and-bones_70544/",
+            "https://www.theatermania.com/news/meet-richard-chamberlain-bill-pullman-and-holly-hunter-of-sticks-and-bones_70095/",
+            "http://www.nytimes.com/2014/11/07/theater/holly-hunter-and-bill-pullman-in-david-rabes-sticks-and-bones.html",
+            "http://variety.com/2014/legit/reviews/off-broadway-review-sticks-and-bones-with-bill-pullman-holly-hunter-1201348541/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at The Public Theater, 2015-02-17 to 2015-05-03.",
+        "inheritReviews": false,
+        "show": {
+          "id": "hamilton-off-broadway-2015",
+          "title": "Hamilton",
+          "slug": "hamilton-off-broadway-2015",
+          "venue": "The Public Theater",
+          "previewsStartDate": "2015-01-20",
+          "openingDate": "2015-02-17",
+          "closingDate": "2015-05-03",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/lin-manuel-miranda-and-the-handsome-cast-of-hamilton-celebrate-opening-night-at-the-public-theater_71768/",
+            "http://www.hollywoodreporter.com/review/lin-manuel-mirandas-hamilton-theater-774361",
+            "http://www.vulture.com/2015/02/theater-review-lin-manuel-mirandas-hamilton.html"
+          ]
+        },
+        "crossLinkFrom": "hamilton-2015"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Classic Stage Company, 2015-04-15 to 2015-05-10.",
+        "inheritReviews": false,
+        "show": {
+          "id": "hamlet-off-broadway-2015",
+          "title": "Hamlet",
+          "slug": "hamlet-off-broadway-2015",
+          "venue": "Classic Stage Company",
+          "previewsStartDate": "2015-03-27",
+          "openingDate": "2015-04-15",
+          "closingDate": "2015-05-10",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/full-casting-for-hamlet-starring-peter-sarsgaard-includes-stephen-spinella-and-more_71886/",
+            "http://www.theguardian.com/stage/2015/apr/16/hamlet-review-peter-saarsgard-dane-emoji-age",
+            "http://www.nytimes.com/2015/04/15/theater/review-hamlet-as-an-after-party-that-got-out-of-hand.html"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at York Theatre Company at Saint Peter's, 2015-05-27 to 2015-06-21.",
+        "inheritReviews": false,
+        "show": {
+          "id": "cagney-off-broadway-2015",
+          "title": "Cagney",
+          "slug": "cagney-off-broadway-2015",
+          "venue": "York Theatre Company at Saint Peter's",
+          "previewsStartDate": "2015-05-19",
+          "openingDate": "2015-05-27",
+          "closingDate": "2015-06-21",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/robert-creighton-offers-preview-of-his-new-james-cagney-bio-musical_72898/",
+            "http://www.theatermania.com/off-broadway/reviews/cagney_73062.html",
+            "http://broadwayshowbiz.com/review-cagney-a-new-musical-about-hollywoods-tough-guy-in-tap-shoes/"
+          ]
+        },
+        "crossLinkFrom": "cagney-off-broadway-2016"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center Stage II, 2015-06-03 to 2015-07-18.",
+        "inheritReviews": false,
+        "show": {
+          "id": "heisenberg-off-broadway-2015",
+          "title": "Heisenberg",
+          "slug": "heisenberg-off-broadway-2015",
+          "venue": "New York City Center Stage II",
+          "previewsStartDate": "2015-05-19",
+          "openingDate": "2015-06-03",
+          "closingDate": "2015-07-18",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/heisenberg_73126/",
+            "https://www.theatermania.com/news/mary-louise-parker-returns-to-the-stage-in-heisenberg_73130/",
+            "http://www.theguardian.com/stage/2015/jun/04/heisenberg-review-sweet-drama-mary-louise-parker",
+            "http://variety.com/2015/legit/reviews/heisenberg-review-mary-louise-parker-1201510323/"
+          ]
+        },
+        "crossLinkFrom": "heisenberg-2016"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10035: move 145 held reviews onto the 23 runs they review.",
+        "script": "rehome-listed-reviews.js",
+        "args": "data/orphan-production-specs/bro-10035-6.json --apply --expect=145"
+      }
+    ]
+  }
+}

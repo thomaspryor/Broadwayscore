@@ -1,0 +1,762 @@
+{
+  "issueNumber": "bro-10035-i",
+  "planId": "c74a9e73-b843-4af2-9309-ea0f661d408d",
+  "status": "pending",
+  "createdAt": "2026-12-27T01:49:57.184Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: add 23 earlier runs as their own pages and move the reviews already held onto them",
+    "steps": [
+      "BRO-10035: earlier run at Classic Stage Company, 2018-05-03 to 2018-05-20.",
+      "BRO-10035: earlier run at New York City Center, 2018-06-27 to 2018-06-30.",
+      "BRO-10035: earlier run at Classic Stage Company, 2018-06-27 to 2018-08-19.",
+      "BRO-10035: earlier run at Irish Repertory Theatre, 2018-06-28 to 2018-09-06.",
+      "BRO-10035: earlier run at National Black Theatre, 2018-07-16 to 2018-07-29.",
+      "BRO-10035: earlier run at Pershing Square Signature Center, 2018-12-10 to 2019-01-13.",
+      "BRO-10035: earlier run at The Public Theater, 2019-02-14 to 2019-03-31.",
+      "BRO-10035: earlier run at Laura Pels Theatre, 2019-02-19 to 2019-04-13.",
+      "BRO-10035: earlier run at A.R.T./New York Theatres, 2019-05-01 to 2019-05-11.",
+      "BRO-10035: earlier run at Pershing Square Signature Center, 2019-05-13 to 2019-06-02.",
+      "BRO-10035: earlier run at Delacorte Theater, 2019-06-11 to 2019-06-23.",
+      "BRO-10035: earlier run at Metropolitan Opera House, 2019-09-23 to 2020-02-15.",
+      "BRO-10035: earlier run at BAM Harvey Theater, 2020-01-30 to 2020-03-08.",
+      "BRO-10035: earlier run at Theaterlab, 2022-01-14 to 2022-01-30.",
+      "BRO-10035: earlier run at New York City Center, 2022-02-02 to 2022-02-06.",
+      "BRO-10035: earlier run at Greenwich House Theater, 2022-03-30 to 2022-05-14.",
+      "BRO-10035: earlier run at Park Avenue Armory, 2022-06-28 to 2022-08-13.",
+      "BRO-10035: earlier run at Delacorte Theater, 2022-08-30 to 2022-09-11.",
+      "BRO-10035: earlier run at Theatre Row, 2022-09-19 to 2022-11-27.",
+      "BRO-10035: earlier run at The Public Theater, 2022-10-25 to 2022-11-20.",
+      "BRO-10035: earlier run at Various NYC locations (Keen Company), 2022-11-02 to 2022-11-20.",
+      "BRO-10035: earlier run at BAM Harvey Theater, 2023-02-23 to 2023-03-24.",
+      "BRO-10035: earlier run at Pershing Square Signature Center, 2023-02-28 to 2023-04-09.",
+      "BRO-10035: move 142 held reviews onto the 23 runs they review."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Classic Stage Company, 2018-05-03 to 2018-05-20.",
+        "inheritReviews": false,
+        "show": {
+          "id": "summer-and-smoke-off-broadway-2018",
+          "title": "Summer and Smoke",
+          "slug": "summer-and-smoke-off-broadway-2018",
+          "venue": "Classic Stage Company",
+          "openingDate": "2018-05-03",
+          "closingDate": "2018-05-20",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/marin-ireland-led-summer-and-smoke-opens-at-classic-stage-company_85077/",
+            "https://www.nytimes.com/2018/05/03/theater/summer-and-smoke-review.html",
+            "http://www.vulture.com/2018/05/theater-summer-and-smoke-has-that-immaterial-something.html"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center, 2018-06-27 to 2018-06-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "songs-for-a-new-world-off-broadway-2018",
+          "title": "Songs for a New World",
+          "slug": "songs-for-a-new-world-off-broadway-2018",
+          "venue": "New York City Center",
+          "openingDate": "2018-06-27",
+          "closingDate": "2018-06-30",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/jason-robert-browns-songs-for-a-new-world-kicks-off-encores-off-center-season_85708/",
+            "https://www.nytimes.com/2018/06/28/theater/songs-for-a-new-world-review.html",
+            "https://www.theatermania.com/new-york-city-theater/reviews/songs-for-a-new-world_85724.html"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Classic Stage Company, 2018-06-27 to 2018-08-19.",
+        "inheritReviews": false,
+        "show": {
+          "id": "carmen-jones-off-broadway-2018",
+          "title": "Carmen Jones",
+          "slug": "carmen-jones-off-broadway-2018",
+          "venue": "Classic Stage Company",
+          "previewsStartDate": "2018-06-08",
+          "openingDate": "2018-06-27",
+          "closingDate": "2018-08-19",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/anika-noni-rose-and-company-of-carmen-jones-celebrate-opening-night_85719/",
+            "https://thefrontrowcenter.com/2018/06/carmen-jones/",
+            "https://www.thewrap.com/carmen-jones-theater-review-anika-noni-rose-bizet-hammerstein-dreamgirl-femme-fatale/",
+            "https://www.newsday.com/entertainment/theater/carmen-jones-j41516"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Irish Repertory Theatre, 2018-06-28 to 2018-09-06.",
+        "inheritReviews": false,
+        "show": {
+          "id": "on-a-clear-day-you-can-see-forever-off-broadway-2018",
+          "title": "On a Clear Day You Can See Forever",
+          "slug": "on-a-clear-day-you-can-see-forever-off-broadway-2018",
+          "venue": "Irish Repertory Theatre",
+          "openingDate": "2018-06-28",
+          "closingDate": "2018-09-06",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/on-a-clear-day-you-can-see-forever-extends-at-irish-repertory-theatre_85817/",
+            "https://www.hollywoodreporter.com/lifestyle/style/on-a-clear-day-you-can-see-forever-harry-connick-jr-272200/",
+            "https://thefrontrowcenter.com/2018/07/on-a-clear-day-you-can-see-forever/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at National Black Theatre, 2018-07-16 to 2018-07-29.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-peculiar-patriot-off-broadway-2018",
+          "title": "The Peculiar Patriot",
+          "slug": "the-peculiar-patriot-off-broadway-2018",
+          "venue": "National Black Theatre",
+          "previewsStartDate": "2018-07-11",
+          "openingDate": "2018-07-16",
+          "closingDate": "2018-07-29",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://amsterdamnews.com/news/2018/jul/26/peculiar-patriot-powerful-nbt/",
+            "http://www.lightingandsoundamerica.com/news/story.asp?ID=-EJM10U",
+            "http://theaterlife.com/the-peculiar-patriot-1-2/",
+            "https://www.timeout.com/newyork/theater/the-peculiar-patriot",
+            "https://playbill.com/article/liza-jessie-petersons-acclaimed-solo-show-to-return-to-national-black-theatre"
+          ]
+        },
+        "crossLinkFrom": "the-peculiar-patriot-off-broadway-2026"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Pershing Square Signature Center, 2018-12-10 to 2019-01-13.",
+        "inheritReviews": false,
+        "show": {
+          "id": "fabulation-or-the-re-education-of-undine-off-broadway-2018",
+          "title": "Fabulation, or the Re-Education of Undine",
+          "slug": "fabulation-or-the-re-education-of-undine-off-broadway-2018",
+          "venue": "Pershing Square Signature Center",
+          "previewsStartDate": "2018-11-19",
+          "openingDate": "2018-12-10",
+          "closingDate": "2019-01-13",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/lynn-nottages-busy-winter-fabulation-sweat-and-the-secret-life-of-bees_87251/",
+            "https://www.theatermania.com/news/fabulation-or-the-re-education-of-undine-extends-again-at-signature-theatre_87304/",
+            "https://www.theatermania.com/off-broadway/reviews/fabulation-or-the-re-education-of-undine_87276.html",
+            "http://exeuntnyc.com/reviews/review-fabulation-re-education-undine-signature-theatre/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at The Public Theater, 2019-02-14 to 2019-03-31.",
+        "inheritReviews": false,
+        "show": {
+          "id": "sea-wall-a-life-off-broadway-2019",
+          "title": "Sea Wall / A Life",
+          "slug": "sea-wall-a-life-off-broadway-2019",
+          "venue": "The Public Theater",
+          "openingDate": "2019-02-14",
+          "closingDate": "2019-03-31",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/jake-gyllenhaal-and-tom-sturridge-play-souls-caught-in-the-riptide-in-sea-wall-a-life_87817/",
+            "https://www.theatermania.com/news/see-who-celebrated-jake-gyllenhaal-and-tom-sturridges-opening-in-sea-wall-a-life_87843/",
+            "https://www.hollywoodreporter.com/review/sea-wall-a-life-1186357",
+            "https://www.vulture.com/2019/02/theater-review-the-tasteful-goodness-of-sea-wall-and-a-life.html"
+          ]
+        },
+        "crossLinkFrom": "sea-wall-a-life-2019"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Laura Pels Theatre, 2019-02-19 to 2019-04-13.",
+        "inheritReviews": false,
+        "show": {
+          "id": "merrily-we-roll-along-off-broadway-2019",
+          "title": "Merrily We Roll Along",
+          "slug": "merrily-we-roll-along-off-broadway-2019",
+          "venue": "Laura Pels Theatre",
+          "previewsStartDate": "2019-01-12",
+          "openingDate": "2019-02-19",
+          "closingDate": "2019-04-13",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.newsday.com/entertainment/theater/merrily-we-roll-along-1.27482965",
+            "https://stagebuddy.com/theater/theater-review/review-merrily-roll-along",
+            "https://theaterpizzazz.com/merrily-we-roll-along/",
+            "http://www.theaterscene.net/musicals/offbway/merrily-we-roll-along/david-kaufman/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at A.R.T./New York Theatres, 2019-05-01 to 2019-05-11.",
+        "inheritReviews": false,
+        "show": {
+          "id": "entangled-off-broadway-2019",
+          "title": "Entangled",
+          "slug": "entangled-off-broadway-2019",
+          "venue": "A.R.T./New York Theatres",
+          "openingDate": "2019-05-01",
+          "closingDate": "2019-05-11",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.nytimes.com/2019/05/02/theater/entangled-review-the-amoralists.html",
+            "http://www.theaterscene.net/plays/offbway-plays/entangled/darryl-reilly/",
+            "http://www.theasy.com/Reviews/2019/E/entangled.php",
+            "http://stagebiz.com/entangled-at-jeffrey-and-paula-gural-theatre-a-r-t-new-york-theatres/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Pershing Square Signature Center, 2019-05-13 to 2019-06-02.",
+        "inheritReviews": false,
+        "show": {
+          "id": "curse-of-the-starving-class-off-broadway-2019",
+          "title": "Curse of the Starving Class",
+          "slug": "curse-of-the-starving-class-off-broadway-2019",
+          "venue": "Pershing Square Signature Center",
+          "openingDate": "2019-05-13",
+          "closingDate": "2019-06-02",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/curse-of-the-starving-class-starring-maggie-siff-opens-at-signature_88743/",
+            "https://www.theatermania.com/off-broadway/reviews/a-well-fed-curse-of-the-starving-class_88717.html",
+            "http://www.theaterscene.net/plays/offbway-plays/curse-of-the-starving-class/joel-benjamin/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Delacorte Theater, 2019-06-11 to 2019-06-23.",
+        "inheritReviews": false,
+        "show": {
+          "id": "much-ado-about-nothing-off-broadway-2019",
+          "title": "Much Ado About Nothing",
+          "slug": "much-ado-about-nothing-off-broadway-2019",
+          "venue": "Delacorte Theater",
+          "previewsStartDate": "2019-05-21",
+          "openingDate": "2019-06-11",
+          "closingDate": "2019-06-23",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/see-a-preview-of-danielle-brooks-and-more-in-much-ado-about-nothing_88999/",
+            "https://www.theatermania.com/news/much-ado-about-nothing-opens-shakespeare-in-the-parks-season_89008/",
+            "http://broadwayjournal.com/whats-going-on-delightful-much-ado-in-the-park/",
+            "https://www.thedailybeast.com/much-ado-about-nothing-a-shakespeare-classic-celebrates-its-black-power-in-central-park"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Metropolitan Opera House, 2019-09-23 to 2020-02-15.",
+        "inheritReviews": false,
+        "show": {
+          "id": "porgy-and-bess-off-broadway-2019",
+          "title": "Porgy and Bess",
+          "slug": "porgy-and-bess-off-broadway-2019",
+          "venue": "Metropolitan Opera House",
+          "openingDate": "2019-09-23",
+          "closingDate": "2020-02-15",
+          "status": "closed",
+          "type": "opera",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.nytimes.com/2019/09/24/arts/music/porgy-bess-met-opera-review.html",
+            "https://www.vulture.com/2019/09/justin-davidson-on-the-metropolitan-operas-porgy-and-bess.html",
+            "https://operawire.com/metropolitan-opera-2019-20-review-porgy-and-bess/",
+            "https://observer.com/2019/09/porgy-and-bess-review-metropolitan-opera-angel-blue-eric-owens/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at BAM Harvey Theater, 2020-01-30 to 2020-03-08.",
+        "inheritReviews": false,
+        "show": {
+          "id": "medea-off-broadway-2020",
+          "title": "Medea",
+          "slug": "medea-off-broadway-2020",
+          "venue": "BAM Harvey Theater",
+          "previewsStartDate": "2020-01-12",
+          "openingDate": "2020-01-30",
+          "closingDate": "2020-03-08",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/dylan-baker-joins-rose-byrne-and-bobby-cannavale-in-medea_89753/",
+            "https://www.vulture.com/2020/01/how-do-you-solve-a-problem-like-medea.html",
+            "https://observer.com/2020/01/medea-bam-rose-byrne-bobby-cannavale-review/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Theaterlab, 2022-01-14 to 2022-01-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "this-beautiful-future-theaterlab-off-broadway-2022",
+          "title": "This Beautiful Future",
+          "slug": "this-beautiful-future-theaterlab-off-broadway-2022",
+          "venue": "Theaterlab",
+          "openingDate": "2022-01-14",
+          "closingDate": "2022-01-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://exeuntnyc.com/reviews/review-this-beautiful-future-at-theaterlab/",
+            "https://thefrontrowcenter.com/2022/01/this-beautiful-future/",
+            "https://newyorktheater.me/2022/01/16/%EF%BF%BCtheater-reviews-witness-and-this-beautiful-future-two-takes-on-the-holocaust-indirectly/",
+            "http://www.theaterscene.net/plays/offbway-plays/this-beautiful-future/darryl-reilly/"
+          ]
+        },
+        "crossLinkFrom": "this-beautiful-future-off-broadway-2022"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New York City Center, 2022-02-02 to 2022-02-06.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-tap-dance-kid-off-broadway-2022",
+          "title": "The Tap Dance Kid",
+          "slug": "the-tap-dance-kid-off-broadway-2022",
+          "venue": "New York City Center",
+          "openingDate": "2022-02-02",
+          "closingDate": "2022-02-06",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.nytimes.com/2022/02/03/theater/the-tap-dance-kid-review.html",
+            "https://www.theatermania.com/news/review-the-tap-dance-kid-taps-its-way-back-to-new-york-in-encores-revival_93321/",
+            "https://thefrontrowcenter.com/2022/02/the-tap-dance-kid/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Greenwich House Theater, 2022-03-30 to 2022-05-14.",
+        "inheritReviews": false,
+        "show": {
+          "id": "oratorio-for-living-things-off-broadway-2022",
+          "title": "Oratorio for Living Things",
+          "slug": "oratorio-for-living-things-off-broadway-2022",
+          "venue": "Greenwich House Theater",
+          "openingDate": "2022-03-30",
+          "closingDate": "2022-05-14",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.nytimes.com/2022/03/30/theater/oratorio-for-living-things-review.html",
+            "https://www.theatermania.com/off-broadway/reviews/review-heather-christian-oratorio-for-living-things_93579.html",
+            "https://newyorktheater.me/2022/03/30/oratorio-for-living-things-review/",
+            "https://www.offoffonline.com/offoffonline/2022/3/28/oratorio-for-living-things"
+          ]
+        },
+        "crossLinkFrom": "oratorio-for-living-things-off-broadway-2026"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Park Avenue Armory, 2022-06-28 to 2022-08-13.",
+        "inheritReviews": false,
+        "show": {
+          "id": "hamlet-off-broadway-2022",
+          "title": "Hamlet",
+          "slug": "hamlet-off-broadway-2022",
+          "venue": "Park Avenue Armory",
+          "previewsStartDate": "2022-06-10",
+          "openingDate": "2022-06-28",
+          "closingDate": "2022-08-13",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/review-robert-ickes-hamlet-is-simultaneously-innovative-and-too-predictable_93987/",
+            "https://www.theatermania.com/news/jennifer-ehle-and-anastasia-hille-join-park-avenue-armorys-hamlet-and-oresteia_93852/",
+            "https://theaterlife.com/hamlet-5/",
+            "https://nystagereview.com/2022/06/29/hamlet-the-william-shakespeare-classic-declassified-and-the-rest-is-silence/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Delacorte Theater, 2022-08-30 to 2022-09-11.",
+        "inheritReviews": false,
+        "show": {
+          "id": "as-you-like-it-off-broadway-2022",
+          "title": "As You Like It",
+          "slug": "as-you-like-it-off-broadway-2022",
+          "venue": "Delacorte Theater",
+          "previewsStartDate": "2022-08-10",
+          "openingDate": "2022-08-30",
+          "closingDate": "2022-09-11",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/public-works-as-you-like-it-announces-complete-casting_94009/",
+            "https://www.nytimes.com/2022/08/30/theater/review-as-you-like-it.html",
+            "https://variety.com/2022/legit/reviews/as-you-like-it-review-public-works-central-park-shaina-taub-1235354601/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Theatre Row, 2022-09-19 to 2022-11-27.",
+        "inheritReviews": false,
+        "show": {
+          "id": "sesame-street-the-musical-off-broadway-2022",
+          "title": "Sesame Street: The Musical",
+          "slug": "sesame-street-the-musical-off-broadway-2022",
+          "venue": "Theatre Row",
+          "previewsStartDate": "2022-09-08",
+          "openingDate": "2022-09-19",
+          "closingDate": "2022-11-27",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/sesame-street-the-musical-announces-sensory-friendly-performances_94361/",
+            "https://www.theatermania.com/off-broadway/reviews/review-sesame-street-the-musical_94313.html",
+            "https://www.newyorktheatreguide.com/reviews/sesame-street-the-musical-off-broadway-review"
+          ]
+        },
+        "crossLinkFrom": "sesame-street-the-musical-off-broadway-2023"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at The Public Theater, 2022-10-25 to 2022-11-20.",
+        "inheritReviews": false,
+        "show": {
+          "id": "a-raisin-in-the-sun-off-broadway-2022",
+          "title": "A Raisin in the Sun",
+          "slug": "a-raisin-in-the-sun-off-broadway-2022",
+          "venue": "The Public Theater",
+          "previewsStartDate": "2022-09-27",
+          "openingDate": "2022-10-25",
+          "closingDate": "2022-11-20",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/tonya-pinkins-and-francois-battiste-to-lead-cast-of-a-raisin-in-the-sun-revival_94198/",
+            "https://theaterlife.com/a-raisin-in-the-sun-1-2/",
+            "https://thefrontrowcenter.com/2022/10/a-raisin-in-the-sun/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Various NYC locations (Keen Company), 2022-11-02 to 2022-11-20.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-year-of-magical-thinking-off-broadway-2022",
+          "title": "The Year of Magical Thinking",
+          "slug": "the-year-of-magical-thinking-off-broadway-2022",
+          "venue": "Various NYC locations (Keen Company)",
+          "openingDate": "2022-11-02",
+          "closingDate": "2022-11-20",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/review-emotion-is-kept-at-a-sensible-distance-in-joan-didions-the-year-of-magical-thinking_94508/",
+            "https://www.nytimes.com/2022/11/02/theater/the-year-of-magical-thinking-review.html",
+            "https://www.theatermania.com/off-broadway/reviews/the-year-of-magical-thinking-keen-chalfant_94508.html",
+            "https://thefrontrowcenter.com/2022/11/the-year-of-magical-thinking/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at BAM Harvey Theater, 2023-02-23 to 2023-03-24.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-sign-in-sidney-brusteins-window-off-broadway-2023",
+          "title": "The Sign in Sidney Brustein's Window",
+          "slug": "the-sign-in-sidney-brusteins-window-off-broadway-2023",
+          "venue": "BAM Harvey Theater",
+          "previewsStartDate": "2023-02-04",
+          "openingDate": "2023-02-23",
+          "closingDate": "2023-03-24",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/oscar-isaac-and-rachel-brosnahan-to-bring-sidney-brusteins-window-to-broadway_1695299/",
+            "https://www.nytimes.com/2023/02/27/theater/the-sign-in-sidney-brusteins-window-bam-review.html",
+            "https://www.theatermania.com/new-york-city-theater/reviews/review-oscar-issac-and-rachel-brosnahan-brustein_94908.html"
+          ]
+        },
+        "crossLinkFrom": "the-sign-in-sidney-brusteins-window-2023"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Pershing Square Signature Center, 2023-02-28 to 2023-04-09.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-seagull-woodstock-ny-off-broadway-2023",
+          "title": "The Seagull/Woodstock, NY",
+          "slug": "the-seagull-woodstock-ny-off-broadway-2023",
+          "venue": "Pershing Square Signature Center",
+          "previewsStartDate": "2023-02-07",
+          "openingDate": "2023-02-28",
+          "closingDate": "2023-04-09",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatermania.com/news/parker-posey-hari-nef-and-more-cast-in-world-premiere-of-the-seagull-woodstock-ny_94652/",
+            "https://www.nytimes.com/2023/02/28/theater/the-seagull-woodstock-ny-review.html",
+            "https://www.vulture.com/2023/02/theater-review-the-woodstock-ny-parker-posey.html"
+          ]
+        }
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10035: move 142 held reviews onto the 23 runs they review.",
+        "script": "rehome-listed-reviews.js",
+        "args": "data/orphan-production-specs/bro-10035-8.json --apply --expect=142"
+      }
+    ]
+  }
+}

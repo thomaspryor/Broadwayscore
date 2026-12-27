@@ -532,6 +532,16 @@ const AUDITS = [
     crashCodes: [2],           // 0 under baseline / 1 = new or grown cluster / 2 = corpus missing
   },
   {
+    name: 'missing-earlier-runs',
+    healPathRequired: true, // BRO-10035
+    label: 'held reviews of an earlier or London run that has no page (any year, no baseline)',
+    // Heal path: add the run (add-show action) + scripts/rehome-listed-reviews.js in one fix plan, or record why not
+    // in data/audit/earlier-run-verdicts.json. The gate above sees two years and skips cross-market notes.
+    script: 'cluster-orphan-productions.js',
+    args: ['--earlier-runs', '--gate'],
+    crashCodes: [2],           // 0 all settled / 1 = a run nobody has settled / 2 = corpus missing
+  },
+  {
     name: 'duplicate-shows',
     healPathRequired: true, // BRO-3535: moved from test.yml's blocking gate
     label: 'duplicate SHOW entries in shows.json (baseline-diff)',

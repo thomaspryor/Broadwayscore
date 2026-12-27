@@ -1,0 +1,784 @@
+{
+  "issueNumber": "bro-10035-e",
+  "planId": "d648b377-e391-489e-a43f-b60654d2a6f0",
+  "status": "pending",
+  "createdAt": "2026-12-27T01:49:46.677Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: add 23 earlier runs as their own pages and move the reviews already held onto them",
+    "steps": [
+      "BRO-10035: earlier run at Charing Cross Theatre, 2021-07-05 to 2021-10-03.",
+      "BRO-10035: earlier run at Shakespeare's Globe, 2021-07-08 to 2021-10-17.",
+      "BRO-10035: earlier run at Regent's Park Open Air Theatre, 2021-08-09 to 2021-09-25.",
+      "BRO-10035: earlier run at Sam Wanamaker Playhouse, 2021-10-07 to 2021-10-30.",
+      "BRO-10035: earlier run at Southwark Playhouse Borough, 2021-11-15 to 2021-12-04.",
+      "BRO-10035: earlier run at Orange Tree Theatre, 2021-11-24 to 2022-01-08.",
+      "BRO-10035: earlier run at Sam Wanamaker Playhouse, 2021-12-02 to 2022-01-15.",
+      "BRO-10035: earlier run at Menier Chocolate Factory, 2021-12-13 to 2022-02-27.",
+      "BRO-10035: earlier run at Young Vic, 2022-02-24 to 2022-04-02.",
+      "BRO-10035: earlier run at Young Vic, 2022-05-05 to 2022-06-25.",
+      "BRO-10035: earlier run at Royal Albert Hall, 2022-06-10 to 2022-06-19.",
+      "BRO-10035: earlier run at Lyric Hammersmith, 2022-07-19 to 2022-08-13.",
+      "BRO-10035: earlier run at Unicorn Theatre, 2022-11-17 to 2022-12-31.",
+      "BRO-10035: earlier run at Sam Wanamaker Playhouse, 2022-11-23 to 2023-02-04.",
+      "BRO-10035: earlier run at Theatre Royal Stratford East, 2022-11-26 to 2023-01-07.",
+      "BRO-10035: earlier run at Troubadour Wembley Park Theatre, 2022-12-08 to 2023-07-30.",
+      "BRO-10035: earlier run at Orange Tree Theatre, 2023-01-26 to 2023-02-04.",
+      "BRO-10035: earlier run at Shakespeare's Globe, 2023-02-22 to 2023-04-16.",
+      "BRO-10035: earlier run at New Diorama Theatre, 2023-03-08 to 2023-04-01.",
+      "BRO-10035: earlier run at Lyric Hammersmith, 2023-03-15 to 2023-04-08.",
+      "BRO-10035: earlier run at The Coronet Theatre, 2023-03-16 to 2023-03-31.",
+      "BRO-10035: earlier run at Union Theatre, 2023-04-04 to 2023-04-22.",
+      "BRO-10035: earlier run at New Diorama Theatre, 2023-04-14 to 2023-05-13.",
+      "BRO-10035: move 176 held reviews onto the 23 runs they review."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Charing Cross Theatre, 2021-07-05 to 2021-10-03.",
+        "inheritReviews": false,
+        "show": {
+          "id": "pippin-off-west-end-2021",
+          "title": "Pippin",
+          "slug": "pippin-off-west-end-2021",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2021-06-30",
+          "openingDate": "2021-07-05",
+          "closingDate": "2021-10-03",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/volume/41/dest/13_pippin",
+            "https://www.whatsonstage.com/news/watch-ryan-anderson-sing-corner-of-the-sky-from-pippin-ahead-of-charing-cross-theatre-run_54398/"
+          ],
+          "season": "2021-2022"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Shakespeare's Globe, 2021-07-08 to 2021-10-17.",
+        "inheritReviews": false,
+        "show": {
+          "id": "romeo-and-juliet-off-west-end-2021",
+          "title": "Romeo and Juliet",
+          "slug": "romeo-and-juliet-off-west-end-2021",
+          "venue": "Shakespeare's Globe",
+          "openingDate": "2021-07-08",
+          "closingDate": "2021-10-17",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/volume/41/dest/13_romeo_and_juliet",
+            "https://www.whatsonstage.com/news/romeo-and-juliet-with-alfred-enoch-and-rebekah-murrell-first-look_54401/",
+            "https://www.whatsonstage.com/news/romeo-and-juliet-at-regents-park-open-air-theatre-full-casting-announced_54065/",
+            "https://www.theguardian.com/stage/2016/may/26/romeo-and-juliet-review-branagh-lily-james-richard-madden-garrick-theatre"
+          ],
+          "season": "2021-2022"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Regent's Park Open Air Theatre, 2021-08-09 to 2021-09-25.",
+        "inheritReviews": false,
+        "show": {
+          "id": "carousel-off-west-end-2021",
+          "title": "Carousel",
+          "slug": "carousel-off-west-end-2021",
+          "venue": "Regent's Park Open Air Theatre",
+          "previewsStartDate": "2021-07-31",
+          "openingDate": "2021-08-09",
+          "closingDate": "2021-09-25",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/volume/41/dest/15_carousel",
+            "https://www.whatsonstage.com/news/carousel-at-regents-park-open-air-theatre-review_54657/"
+          ],
+          "season": "2021-2022"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Sam Wanamaker Playhouse, 2021-10-07 to 2021-10-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "metamorphoses-off-west-end-2021",
+          "title": "Metamorphoses",
+          "slug": "metamorphoses-off-west-end-2021",
+          "venue": "Sam Wanamaker Playhouse",
+          "previewsStartDate": "2021-09-30",
+          "openingDate": "2021-10-07",
+          "closingDate": "2021-10-30",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/volume/41/dest/19_metamorphoses",
+            "https://www.whatsonstage.com/news/metamorphoses-at-the-sam-wanamaker-playhouse-review_55080/"
+          ],
+          "season": "2021-2022"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Southwark Playhouse Borough, 2021-11-15 to 2021-12-04.",
+        "inheritReviews": false,
+        "show": {
+          "id": "straight-white-men-off-west-end-2021",
+          "title": "Straight White Men",
+          "slug": "straight-white-men-off-west-end-2021",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2021-11-10",
+          "openingDate": "2021-11-15",
+          "closingDate": "2021-12-04",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/volume/41/dest/22_straight_white_men"
+          ],
+          "season": "2021-2022"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Orange Tree Theatre, 2021-11-24 to 2022-01-08.",
+        "inheritReviews": false,
+        "show": {
+          "id": "while-the-sun-shines-off-west-end-2021",
+          "title": "While the Sun Shines",
+          "slug": "while-the-sun-shines-off-west-end-2021",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2021-11-20",
+          "openingDate": "2021-11-24",
+          "closingDate": "2022-01-08",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "http://fringereview.co.uk/review/fringereview-uk/2021/while-the-sun-shines-2/",
+            "https://www.gauravnijjer.com/post/review-of-while-the-sun-shines-at-the-orange-tree-theatre",
+            "https://www.essentialsurrey.co.uk/theatre-arts/while-the-sun-shines-review/",
+            "https://everything-theatre.co.uk/2021/11/review-while-the-sun-shines-orange-tree-theatre/"
+          ],
+          "season": "2021-2022"
+        },
+        "priorRunOf": "while-the-sun-shines-off-west-end-2019"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Sam Wanamaker Playhouse, 2021-12-02 to 2022-01-15.",
+        "inheritReviews": false,
+        "show": {
+          "id": "measure-for-measure-off-west-end-2021",
+          "title": "Measure for Measure",
+          "slug": "measure-for-measure-off-west-end-2021",
+          "venue": "Sam Wanamaker Playhouse",
+          "previewsStartDate": "2021-11-19",
+          "openingDate": "2021-12-02",
+          "closingDate": "2022-01-15",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/volume/41/dest/23_measure_for_measure",
+            "https://www.whatsonstage.com/news/measure-for-measure-review-a-joyously-comedic-take-on-a-challenging-play_55475/",
+            "https://www.whatsonstage.com/news/shakespeares-globe-announces-cast-for-measure-for-measure_55224/"
+          ],
+          "season": "2021-2022"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Menier Chocolate Factory, 2021-12-13 to 2022-02-27.",
+        "inheritReviews": false,
+        "show": {
+          "id": "habeas-corpus-off-west-end-2021",
+          "title": "Habeas Corpus",
+          "slug": "habeas-corpus-off-west-end-2021",
+          "venue": "Menier Chocolate Factory",
+          "previewsStartDate": "2021-12-03",
+          "openingDate": "2021-12-13",
+          "closingDate": "2022-02-27",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/volume/41/dest/23_habeas_corpus",
+            "https://www.whatsonstage.com/news/habeas-corpus-at-the-menier-chocolate-factory-review_55543/"
+          ],
+          "season": "2021-2022"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Young Vic, 2022-02-24 to 2022-04-02.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-collaboration-off-west-end-2022",
+          "title": "The Collaboration",
+          "slug": "the-collaboration-off-west-end-2022",
+          "venue": "Young Vic",
+          "previewsStartDate": "2022-02-16",
+          "openingDate": "2022-02-24",
+          "closingDate": "2022-04-02",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theguardian.com/stage/2022/feb/25/the-collaboration-review-young-vic-london",
+            "https://www.thetimes.co.uk/article/the-collaboration-review-day-glo-portrait-of-two-pop-art-titans-packs-a-real-punch-bkqhbspsj",
+            "https://www.telegraph.co.uk/theatre/what-to-see/collaboration-review-paul-bettany-brings-agony-ecstasy-role/",
+            "https://www.standard.co.uk/culture/theatre/the-collaboration-review-young-vic-basquiat-warhol-paul-bettany-jeremy-pope-b984415.html"
+          ],
+          "season": "2021-2022"
+        },
+        "crossLinkFrom": "the-collaboration-2022"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Young Vic, 2022-05-05 to 2022-06-25.",
+        "inheritReviews": false,
+        "show": {
+          "id": "oklahoma-off-west-end-2022",
+          "title": "Oklahoma!",
+          "slug": "oklahoma-off-west-end-2022",
+          "venue": "Young Vic",
+          "previewsStartDate": "2022-04-26",
+          "openingDate": "2022-05-05",
+          "closingDate": "2022-06-25",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theguardian.com/stage/2022/may/06/oklahoma-review-young-vic-london",
+            "https://www.thetimes.co.uk/article/oklahoma-review-stirring-singing-in-a-reworked-classic-vwv20ln0k",
+            "https://www.whatsonstage.com/london-theatre/reviews/oklahoma-at-the-young-vic-review_56446.html?msclkid=b9133724cf8111ecb258391b0cf441c2",
+            "https://www.telegraph.co.uk/theatre/what-to-see/oklahoma-review-punchy-playful-sexy-production-absolute-knockout/"
+          ],
+          "season": "2021-2022"
+        },
+        "crossLinkFrom": "oklahoma-west-end-2023"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Royal Albert Hall, 2022-06-10 to 2022-06-19.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-car-man-off-west-end-2022",
+          "title": "The Car Man",
+          "slug": "the-car-man-off-west-end-2022",
+          "venue": "Royal Albert Hall",
+          "previewsStartDate": "2022-06-09",
+          "openingDate": "2022-06-10",
+          "closingDate": "2022-06-19",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/news/matthew-bournes-the-car-man-at-the-royal-albert-hall-review_56708/",
+            "https://www.independent.co.uk/independentpremium/culture/the-car-man-review-royal-albert-hall-b2098818.html",
+            "https://www.attitude.co.uk/culture/film-tv/the-car-man-review-a-revved-up-version-of-bizets-carmen-full-of-sex-sensuality-and-edge-of-the-seat-403675/",
+            "https://www.express.co.uk/entertainment/theatre/1625466/The-Car-Man-review-Matthew-Bourne-Royal-Albert-Hall-tickets-dates-dance-theatre"
+          ],
+          "season": "2022-2023"
+        },
+        "crossLinkFrom": "the-car-man-off-west-end-2026"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Lyric Hammersmith, 2022-07-19 to 2022-08-13.",
+        "inheritReviews": false,
+        "show": {
+          "id": "closer-off-west-end-2022",
+          "title": "Closer",
+          "slug": "closer-off-west-end-2022",
+          "venue": "Lyric Hammersmith",
+          "openingDate": "2022-07-19",
+          "closingDate": "2022-08-13",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2022/7/518-closer",
+            "https://www.whatsonstage.com/news/closer-at-the-lyric-hammersmith-theatre-first-look-images-released_56952/",
+            "https://www.whatsonstage.com/news/watch-the-stars-of-the-25th-anniversary-production-of-closer-plug-the-show-in-25-seconds_57084/"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Unicorn Theatre, 2022-11-17 to 2022-12-31.",
+        "inheritReviews": false,
+        "show": {
+          "id": "pinocchio-off-west-end-2022",
+          "title": "Pinocchio",
+          "slug": "pinocchio-off-west-end-2022",
+          "venue": "Unicorn Theatre",
+          "previewsStartDate": "2022-11-06",
+          "openingDate": "2022-11-17",
+          "closingDate": "2022-12-31",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/volume/37/page/1362",
+            "https://www.timeout.com/london/theatre/pinocchio-review-1",
+            "https://www.whatsonstage.com/london-theatre/reviews/pinocchio-eve-leigh-unicorn_57838.html",
+            "https://www.standard.co.uk/culture/theatre/pinocchio-unicorn-theatre-review-children-wonderfully-imaginative-b1040789.html"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Sam Wanamaker Playhouse, 2022-11-23 to 2023-02-04.",
+        "inheritReviews": false,
+        "show": {
+          "id": "henry-v-sam-wanamaker-playhouse-off-west-end-2022",
+          "title": "Henry V",
+          "slug": "henry-v-sam-wanamaker-playhouse-off-west-end-2022",
+          "venue": "Sam Wanamaker Playhouse",
+          "previewsStartDate": "2022-11-10",
+          "openingDate": "2022-11-23",
+          "closingDate": "2023-02-04",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theguardian.com/stage/2022/nov/24/henry-v-review-sam-wanamaker-playhouse-london",
+            "https://www.thetimes.co.uk/article/henry-v-at-the-sam-wanamaker-playhouse-at-shakespeare-s-globe-a-back-to-basics-staging-gsh8273dt",
+            "https://www.timeout.com/london/theatre/henry-v-review-1",
+            "https://www.whatsonstage.com/london-theatre/reviews/henry-v-sam-wanamaker-playhouse-globe_57883.html"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Theatre Royal Stratford East, 2022-11-26 to 2023-01-07.",
+        "inheritReviews": false,
+        "show": {
+          "id": "cinderella-off-west-end-2022",
+          "title": "Cinderella",
+          "slug": "cinderella-off-west-end-2022",
+          "venue": "Theatre Royal Stratford East",
+          "previewsStartDate": "2022-11-19",
+          "openingDate": "2022-11-26",
+          "closingDate": "2023-01-07",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.thetimes.co.uk/article/cinderella-review-a-muddled-panto-thats-short-on-pure-fun-79d8059vq",
+            "https://www.timeout.com/london/theatre/cinderella-review-3",
+            "https://www.telegraph.co.uk/theatre/what-to-see/cinderella-theatre-royal-stratford-east-review-cinders-meets/",
+            "https://www.allthatdazzles.co.uk/post/review-cinderella-theatre-royal-stratford-east",
+            "https://www.westendbestfriend.co.uk/news/casting-announced-for-theatre-royal-stratford-easts-pantomime-with-a-twist-cinderella"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Troubadour Wembley Park Theatre, 2022-12-08 to 2023-07-30.",
+        "inheritReviews": false,
+        "show": {
+          "id": "newsies-off-west-end-2022",
+          "title": "Newsies",
+          "slug": "newsies-off-west-end-2022",
+          "venue": "Troubadour Wembley Park Theatre",
+          "previewsStartDate": "2022-11-29",
+          "openingDate": "2022-12-08",
+          "closingDate": "2023-07-30",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theguardian.com/stage/2022/dec/08/newsies-review-disney-musical-industrial-relations-troubadour-wembley-park-theatre",
+            "https://www.thetimes.co.uk/article/9fcb3b64-7702-11ed-be91-363346a310de",
+            "https://www.timeout.com/london/theatre/newsies-review",
+            "https://www.standard.co.uk/culture/theatre/newsies-troubadour-wembley-park-theatre-review-disney-christian-bale-b1045918.html"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Orange Tree Theatre, 2023-01-26 to 2023-02-04.",
+        "inheritReviews": false,
+        "show": {
+          "id": "two-billion-beats-off-west-end-2023",
+          "title": "Two Billion Beats",
+          "slug": "two-billion-beats-off-west-end-2023",
+          "venue": "Orange Tree Theatre",
+          "openingDate": "2023-01-26",
+          "closingDate": "2023-02-04",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.allthatdazzles.co.uk/post/review-two-billion-beats-orange-tree-theatre",
+            "https://sierz.co.uk/reviews/two-billion-beats-orange-tree-theatre/",
+            "https://theartsdesk.com/theatre/two-billion-beats-orange-tree-theatre-review-lively-overly-idealistic",
+            "https://firstnightmagazine.com/2023/01/30/review-of-two-billion-beats-its-finding-its-pulse/"
+          ],
+          "season": "2022-2023"
+        },
+        "priorRunOf": "two-billion-beats-off-west-end-2022"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Shakespeare's Globe, 2023-02-22 to 2023-04-16.",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-winters-tale-off-west-end-2023",
+          "title": "The Winter's Tale",
+          "slug": "the-winters-tale-off-west-end-2023",
+          "venue": "Shakespeare's Globe",
+          "previewsStartDate": "2023-02-09",
+          "openingDate": "2023-02-22",
+          "closingDate": "2023-04-16",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theguardian.com/stage/2023/feb/23/the-winters-tale-review-sam-wanamaker-playhouse-shakespeares-globe",
+            "https://www.thetimes.co.uk/article/the-winters-tale-review-a-jolly-caper-that-needs-to-find-its-heart-qnkv8jlnk",
+            "https://www.timeout.com/london/theatre/the-winters-tale-review-1",
+            "https://www.telegraph.co.uk/theatre/what-to-see/winters-tale-sam-wanamaker-playhouse-shakespeares-globe-review/"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New Diorama Theatre, 2023-03-08 to 2023-04-01.",
+        "inheritReviews": false,
+        "show": {
+          "id": "after-the-act-off-west-end-2023",
+          "title": "After the Act",
+          "slug": "after-the-act-off-west-end-2023",
+          "venue": "New Diorama Theatre",
+          "openingDate": "2023-03-08",
+          "closingDate": "2023-04-01",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/news/after-the-act-at-new-diorama-theatre-review-breachs-verbatim-musical-tackles-section-28_58504/",
+            "https://www.timeout.com/london/theatre/after-the-act-review",
+            "https://www.whatsonstage.com/london-theatre/news/after-the-act-new-diorama_58504.html"
+          ],
+          "season": "2022-2023"
+        },
+        "crossLinkFrom": "after-the-act-west-end-2025"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Lyric Hammersmith, 2023-03-15 to 2023-04-08.",
+        "inheritReviews": false,
+        "show": {
+          "id": "accidental-death-of-an-anarchist-off-west-end-2023",
+          "title": "Accidental Death of an Anarchist",
+          "slug": "accidental-death-of-an-anarchist-off-west-end-2023",
+          "venue": "Lyric Hammersmith",
+          "openingDate": "2023-03-15",
+          "closingDate": "2023-04-08",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/news/accidental-death-of-an-anarchist-to-transfer-to-the-west-end_58878/",
+            "https://www.theguardian.com/stage/2023/apr/02/drive-your-plow-over-the-bones-of-the-dead-complicite-simon-mcburney-amanda-hadingue-barbican-review-accidental-death-of-an-anarchist-lyric-hammersmith-berlusconi-a-new-musical-southwark-playhouse",
+            "https://www.timeout.com/london/theatre/accidental-death-of-an-anarchist-review"
+          ],
+          "season": "2022-2023"
+        },
+        "crossLinkFrom": "accidental-death-of-an-anarchist-west-end-2023"
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at The Coronet Theatre, 2023-03-16 to 2023-03-31.",
+        "inheritReviews": false,
+        "show": {
+          "id": "dance-of-death-off-west-end-2023",
+          "title": "Dance of Death",
+          "slug": "dance-of-death-off-west-end-2023",
+          "venue": "The Coronet Theatre",
+          "openingDate": "2023-03-16",
+          "closingDate": "2023-03-31",
+          "status": "closed",
+          "type": "play",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.theatrerecord.com/archive/2023/3/3695-dance-of-death",
+            "https://www.thestage.co.uk/reviews/dance-of-death-review-at-the-coronet-theatre-london-from-august-strindberg"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at Union Theatre, 2023-04-04 to 2023-04-22.",
+        "inheritReviews": false,
+        "show": {
+          "id": "betty-blue-eyes-off-west-end-2023",
+          "title": "Betty Blue Eyes",
+          "slug": "betty-blue-eyes-off-west-end-2023",
+          "venue": "Union Theatre",
+          "previewsStartDate": "2023-03-29",
+          "openingDate": "2023-04-04",
+          "closingDate": "2023-04-22",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.allthatdazzles.co.uk/post/review-betty-blue-eyes-union-theatre",
+            "https://theartsdesk.com/theatre/betty-blue-eyes-union-theatre-review-musical-revival-pigs-out-nostalgia",
+            "https://everything-theatre.co.uk/2023/04/review-betty-blue-eyes-union-theatre/",
+            "https://theatreweekly.com/review-betty-blue-eyes-at-the-union-theatre/"
+          ],
+          "season": "2022-2023"
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10035: earlier run at New Diorama Theatre, 2023-04-14 to 2023-05-13.",
+        "inheritReviews": false,
+        "show": {
+          "id": "little-scratch-off-west-end-2023",
+          "title": "little scratch",
+          "slug": "little-scratch-off-west-end-2023",
+          "venue": "New Diorama Theatre",
+          "openingDate": "2023-04-14",
+          "closingDate": "2023-05-13",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical"
+          ],
+          "discoverySource": "orphan-cluster-bro-10035",
+          "openingDateSource": "press-research",
+          "closingDateSource": "press-research",
+          "evidenceUrls": [
+            "https://www.allthatdazzles.co.uk/post/review-little-scratch-new-diorama-theatre",
+            "https://www.thestage.co.uk/reviews/little-scratch-review-at-the-new-diorama-theatre-london",
+            "https://www.londonboxoffice.co.uk/news/post/little-scratch-review",
+            "https://www.thereviewshub.com/little-scratch-new-diorama-theatre-london/"
+          ],
+          "season": "2022-2023"
+        },
+        "priorRunOf": "little-scratch-off-west-end-2021"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10035: move 176 held reviews onto the 23 runs they review.",
+        "script": "rehome-listed-reviews.js",
+        "args": "data/orphan-production-specs/bro-10035-4.json --apply --expect=176"
+      }
+    ]
+  }
+}
