@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
+const { main: cardMain, decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
 const { blockedStreak, readyFromJobs, recordHeartbeat, readRecordedHeartbeat, recordPath, FRESH_MS } = require('./app-heartbeat.js');
 const { main: checkMain, checkAppTests } = require('../check-mac-disk-free.js');
 const { swapDiskNote } = require('./swap-pressure.js');
@@ -244,14 +244,31 @@ test('a live answer beats the record; a Mac that stopped beating is "cannot tell
 });
 
 // BRO-9661: four sessions searched worktrees for space that swap files held.
-test('both cards name the swap files and the process behind them, above the cleanup steps', () => {
-  const swapNote = swapDiskNote({ swap: { totalMB: 21504 }, top: { pid: 562, uid: 0, gib: 38, name: 'fseventsd' } });
-  const cards = [cardArgs({ free: 24, floorGb: 41, swapNote }), blockedCardArgs({ free: 24, since: iso(NOW), swapNote })];
-  for (const a of cards) {
-    const notes = a[a.indexOf('--notes') + 1];
-    assert.match(notes, /Swap files hold 21\.0 GiB.*fseventsd \(pid 562\) at 38\.0 GiB.*restart/);
-    assert.ok(notes.indexOf('Swap files') < notes.indexOf('1. '));
-    assert.ok(evaluateVerifiability(notes, []).cmd.startsWith('node scripts/check-mac-disk-free.js'));
+test('a run that files either card puts the measured swap and process above the cleanup steps', (t) => {
+  const { main: repo } = tempRepo(t);
+  const stateFile = path.join(repo, '.git', 'state.json');
+  const ago = (min) => new Date(Date.now() - min * MIN).toISOString();
+  const skipped = [5, 35, 65].map((m) => ({ at: ago(m), ready: false }));
+  const file = (heartbeats, swapGiB) => {
+    fs.writeFileSync(stateFile, JSON.stringify({ lowSince: ago(60) }));
+    const filed = [];
+    const code = cardMain([`--repo=${repo}`, `--state=${stateFile}`], {
+      file: (_, args) => { filed.push(args); return 'BRO-1'; },
+      heartbeats: () => heartbeats,
+      free: () => 24,
+      swap: () => ({ totalMB: swapGiB * 1024 }),
+      top: () => ({ pid: 562, uid: 0, gib: 38, name: 'fseventsd' }),
+    });
+    assert.equal(code, 0);
+    assert.equal(filed.length, 1);
+    return { key: filed[0][filed[0].indexOf('--condition-key') + 1], notes: filed[0][filed[0].indexOf('--notes') + 1] };
+  };
+  for (const [heartbeats, key] of [[skipped, 'mac-app-tests-disk-blocked'], [[{ at: ago(5), ready: true }], 'mac-low-disk']]) {
+    const card = file(heartbeats, 21);
+    assert.equal(card.key, key);
+    assert.match(card.notes, /Swap files hold 21\.0 GiB.*fseventsd \(pid 562, uid 0\) at 38\.0 GiB/);
+    assert.ok(card.notes.indexOf('Swap files') < card.notes.indexOf('1. '));
+    assert.ok(evaluateVerifiability(card.notes, []).cmd.startsWith('node scripts/check-mac-disk-free.js'));
+    assert.doesNotMatch(file(heartbeats, 2).notes, /Swap files/);
   }
-  assert.doesNotMatch(cardArgs({ free: 24, floorGb: 41 }).join('\n'), /Swap files/);
 });

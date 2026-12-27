@@ -180,16 +180,19 @@ function currentTopProcess() {
   } catch { return null; }
 }
 
-/** Pure: one paragraph for a disk card when swap is what fills the disk, else ''. */
+/** Pure: one paragraph for a disk card when swap takes a large share of the disk,
+ *  else ''. Measurements and what to check, not a verdict: neither number proves
+ *  that the biggest process owns the swap, or that swap is the whole shortfall. */
 function swapDiskNote({ swap, top }) {
-  if (!swap || !(swap.totalMB / 1024 >= SWAP_HOG_GIB)) return '';
-  const size = `Swap files hold ${(swap.totalMB / 1024).toFixed(1)} GiB of this disk, and no cleanup script can free that.`;
-  if (!top) return `${size} Find the process holding the memory first: \`top -l 1 -o mem -n 5\`.`;
-  const who = `The largest process is ${top.name} (pid ${top.pid}) at ${top.gib.toFixed(1)} GiB.`;
+  if (!swap) return 'Swap size could not be read. Check it by hand: `sysctl vm.swapusage` (swap files use this same disk).';
+  if (!(swap.totalMB / 1024 >= SWAP_HOG_GIB)) return '';
+  const size = `Swap files hold ${(swap.totalMB / 1024).toFixed(1)} GiB of this disk. The cleanup scripts cannot free that part; it comes back when the process holding the memory exits, or at a restart of the Mac.`;
+  if (!top) return `${size} Find the biggest process: \`top -l 1 -o mem -n 5\`.`;
+  const who = `The largest process now is ${top.name} (pid ${top.pid}, uid ${top.uid}) at ${top.gib.toFixed(1)} GiB.`;
   if (top.gib < SWAP_HOG_GIB) return `${size} ${who} No single process explains it: look for many jobs running at once.`;
-  return top.uid < 500 // macOS accounts; people start at 501
-    ? `${size} ${who} It is a macOS system process, so only an admin or a restart of the Mac clears it: ask the owner for the restart, do not hunt through worktrees.`
-    : `${size} ${who} Find out what it is and why it grew before anything else.`;
+  return `${size} ${who} Find out what it is and why it grew. ${top.uid === 0
+    ? 'It runs as root, so a worker cannot stop it: if it is the cause, the owner has to restart the Mac.'
+    : 'If it is the cause, ending it frees the space; never end the owner\'s own apps without asking.'}`;
 }
 
 module.exports = {

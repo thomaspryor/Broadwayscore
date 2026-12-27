@@ -156,7 +156,7 @@ function fileCard(repo, args) {
   return id ? id[0] : '(no id in output)';
 }
 
-function main(argv) {
+function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measure = freeGb, swap = currentSwapUsage, top = currentTopProcess } = {}) {
   const get = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
   const repo = get('repo');
   const stateFile = get('state');
@@ -164,7 +164,7 @@ function main(argv) {
   if (!repo || !stateFile || !(floorGb > 0)) { console.error('usage: low-disk-card.js --repo=<path> --state=<file> [--floor-gb=N, default readyThresholdGiB()] [--dry-run]'); return 2; }
   let state = null;
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
-  const free = freeGb(repo);
+  const free = measure(repo);
   const nowMs = Date.now();
   const appTestLease = readAppTestLease(repo);
   const d = decide({ state, free, floorGb, nowMs, appTestLease });
@@ -182,16 +182,16 @@ function main(argv) {
   let streak = { blocked: false, since: null };
   let beat;
   try {
-    const beats = readHeartbeats();
+    const beats = heartbeats();
     // The card's own VERIFY reads this where GitHub is out of reach (BRO-9661).
     if (!argv.includes('--dry-run')) recordHeartbeat(repo, beats[0]);
     streak = blockedStreak(beats, nowMs);
     beat = streak.blocked ? `app tests blocked since ${streak.since}` : 'app tests not blocked for an hour';
   } catch (err) { beat = `app heartbeat unreadable (${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 120)})`; }
   const fileBlocked = streak.blocked && !filedRecently({ filedAt: d.state.blockedFiledAt }, nowMs);
-  const swapNote = d.low || fileBlocked ? swapDiskNote({ swap: currentSwapUsage(), top: currentTopProcess() }) : '';
+  const swapNote = d.low || fileBlocked ? swapDiskNote({ swap: swap(), top: top() }) : '';
+  if (swapNote) console.log(`swap: ${swapNote}`); // in the GC log every low run, not only when a card is filed
   if (argv.includes('--dry-run')) {
-    if (swapNote) console.log(`swap (dry-run): ${swapNote}`);
     console.log(`low-disk card (dry-run): ${what}; would ${d.file ? '' : 'not '}file`);
     console.log(`app-test card (dry-run): ${beat}; would ${fileBlocked ? '' : 'not '}file`);
     return 0;
@@ -203,7 +203,7 @@ function main(argv) {
   // A failed filing is logged, retried next run, and never stops the general one.
   if (fileBlocked) {
     try {
-      const id = fileCard(repo, blockedCardArgs({ free, since: streak.since, swapNote }));
+      const id = file(repo, blockedCardArgs({ free, since: streak.since, swapNote }));
       next = { ...next, blockedFiledAt: new Date().toISOString() };
       save(next);
       console.log(`app-test card: ${beat}; filed ${id}`);
@@ -211,7 +211,7 @@ function main(argv) {
     } catch (err) { console.error(`app-test card failed: ${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 300)}`); }
   } else console.log(`app-test card: ${beat}; nothing to file`);
   if (!d.file) { console.log(`low-disk card: ${what}; nothing to file`); return 0; }
-  const id = fileCard(repo, cardArgs({ free, floorGb, swapNote }));
+  const id = file(repo, cardArgs({ free, floorGb, swapNote }));
   save({ ...next, filedAt: new Date().toISOString() });
   console.log(`low-disk card: ${what}; filed ${id}`);
   return 0;
@@ -224,4 +224,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, MIN_LOW_MS, REFILE_MS };
+module.exports = { main, decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, MIN_LOW_MS, REFILE_MS };

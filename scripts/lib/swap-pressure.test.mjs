@@ -67,15 +67,14 @@ test('parseTopProcess: reads the biggest process, spaces and growth marks includ
   for (const bad of ['', undefined, 'top: error', '562 0 38G fseventsd']) assert.equal(parseTopProcess(bad), null);
 });
 
-test('swapDiskNote: silent under the limit or unreadable; else says who can clear it', () => {
+test('swapDiskNote: silent under the limit; else measurements and who can clear it', () => {
   const swap = { totalMB: 21504 };
   const top = parseTopProcess(TOP);
-  assert.equal(swapDiskNote({ swap: null, top }), '');
+  assert.match(swapDiskNote({ swap: null, top }), /could not be read/, 'unreadable is not the same as fine');
   assert.equal(swapDiskNote({ swap: { totalMB: 8191 }, top }), '');
   assert.match(swapDiskNote({ swap: { totalMB: 8192 }, top }), /hold 8\.0 GiB/);
-  assert.match(swapDiskNote({ swap, top }), /system process.*restart/);
-  assert.match(swapDiskNote({ swap, top: { ...top, uid: 88 } }), /system process/);
-  assert.doesNotMatch(swapDiskNote({ swap, top: { ...top, uid: 501 } }), /restart/);
+  assert.match(swapDiskNote({ swap, top }), /if it is the cause, the owner has to restart/);
+  assert.doesNotMatch(swapDiskNote({ swap, top: { ...top, uid: 501 } }), /owner has to restart/);
   assert.match(swapDiskNote({ swap, top: { ...top, gib: 2 } }), /No single process/);
   assert.match(swapDiskNote({ swap, top: null }), /top -l 1/);
 });
