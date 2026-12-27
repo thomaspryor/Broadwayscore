@@ -691,5 +691,59 @@
     "tracked": null,
     "fields": [],
     "queuedAt": "2026-12-27T14:34:54.800Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e",
+    "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
+    "description": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8774-flap. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52120569493",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52120569493"
+      }
+    ],
+    "queuedAt": "2026-12-27T14:40:21.174Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling",
+    "title": "Test red on main: Unknown-critic backlog ceiling",
+    "description": "tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-8774-flap. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52120569493",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52120569493"
+      }
+    ],
+    "queuedAt": "2026-12-27T14:40:21.214Z"
   }
 ]
