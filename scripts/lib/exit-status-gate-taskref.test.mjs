@@ -243,8 +243,7 @@ test('BRO-3949: ambient hook seam env (live titles, worktree status, tasks dir) 
 function spawnsGateUnpinned(source) {
   const code = source.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
   return /['"/]exit-status-gate\.sh['"`]/.test(code)
-    && /\bspawn\w*\(\s*'bash'/.test(code)
-    && /\.\.\.process\.env/.test(code)
+    && /\b(?:spawn|exec)\w*\(\s*['"`]bash\b/.test(code)
     && !/ESG_LIVE_SHELLS/.test(code);
 }
 
@@ -255,6 +254,10 @@ test('every repo test that spawns exit-status-gate.sh pins ESG_LIVE_SHELLS', () 
   const sources = files.filter((f) => existsSync(path.join(root, f)))
     .map((f) => [f, readFileSync(path.join(root, f), 'utf8')]);
   assert.deepEqual(sources.filter(([, s]) => spawnsGateUnpinned(s)).map(([f]) => f), []);
+  // No env option inherits everything; execFile and a bare process.env leak too.
+  for (const call of ["spawnSync('bash', [H], { input })", 'execFileSync("bash", [H], { env: process.env })']) {
+    assert.ok(spawnsGateUnpinned(`const H = path.join(h, 'exit-status-gate.sh');\n${call}`), call);
+  }
   // The scan must recognise the two known spawners once their pin is removed.
   const unpinned = sources.filter(([, s]) => spawnsGateUnpinned(s.replaceAll('ESG_LIVE_SHELLS', 'X'))).map(([f]) => f);
   for (const f of ['scripts/lib/exit-status-gate-taskref.test.mjs', 'scripts/tests/dispatch-claim-requires-workspace.test.mjs']) {
