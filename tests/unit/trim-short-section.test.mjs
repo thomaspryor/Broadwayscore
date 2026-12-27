@@ -8,7 +8,7 @@ const prose = 'The performers develop each scene carefully, and the staging lets
 // BRO-9452: the NYT review of Next to Normal was cut to an 839-char opening and then refused as too short.
 test('a short heading section is dropped only when the rest of the page keeps naming the show', () => {
   const page = (n, rest) => `## Invented Alpha\n${'Alpha is sung with real feeling. '.repeat(n)}\n## Invented Beta\n${rest}${prose}`;
-  const trim = (text) => trimMultiShowText(text, 'Invented Alpha', 'invented-alpha-2009');
+  const trim = (text) => trimMultiShowText(text, 'Invented Alpha', ''); // no id: the heading path only, no shows.json read
   const oneReview = page(25, 'Invented Alpha never lets up. The cast of Invented Alpha is superb. ');
   assert.equal(trim(oneReview).trimFailed, true);
   assert.equal(trim(oneReview).text, oneReview);
