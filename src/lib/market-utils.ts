@@ -94,7 +94,12 @@ type UkRegionalVenueEntry = { match: string; city: string; aliases?: string[] };
 
 // "Curve, Leicester (UK Tour)": a UK tour is named by the house it opened at, which need not be
 // in the table (BRO-10023). Same pattern in scripts/lib/market-label.js and the iOS app.
-const UK_TOUR_VENUE = /,\s*([^,()]+?)\s*\(UK(?: and Ireland)? Tour\)\s*$/i;
+const UK_TOUR_VENUE = /\(UK( and Ireland)? Tour\)\s*$/i;
+
+/** A UK tour has no single town: copy says "UK Tour" or "on tour", never the town it opened in. */
+export function isUkTour(show: { category?: string; venue?: string }): boolean {
+  return show.category === 'regional' && UK_TOUR_VENUE.test(show.venue || '');
+}
 
 // A hand-entered venue ("Sheffield Crucible", "Royal Exchange Manchester") may
 // carry an alias instead of the canonical `match` string; the pipeline accepts
@@ -102,12 +107,10 @@ const UK_TOUR_VENUE = /,\s*([^,()]+?)\s*\(UK(?: and Ireland)? Tour\)\s*$/i;
 function findUkRegionalVenue(category?: string, venue?: string): UkRegionalVenueEntry | undefined {
   if (category !== 'regional' || !venue) return undefined;
   const v = venue.toLowerCase();
-  const listed = (ukRegionalVenues as UkRegionalVenueEntry[]).find(
+  if (isUkTour({ category, venue })) return { match: v, city: 'UK Tour' };
+  return (ukRegionalVenues as UkRegionalVenueEntry[]).find(
     (entry) => v.includes(entry.match) || (entry.aliases ?? []).some((alias) => v.includes(alias)),
   );
-  if (listed) return listed;
-  const tour = UK_TOUR_VENUE.exec(venue);
-  return tour ? { match: v, city: tour[1].trim() } : undefined;
 }
 
 function isUkRegionalVenue(category?: string, venue?: string): boolean {
@@ -187,7 +190,7 @@ export function getAuRegionalVenueCity(category?: string, venue?: string): strin
     ?? (AU_VENUE_SUFFIX.test(venue || '') ? /,\s*([^,]+?),\s*[A-Za-z]+\s*$/.exec(venue || '')?.[1]?.trim() : undefined);
 }
 
-/** City for a UK-regional venue (e.g. 'Stratford-upon-Avon' for RSC), from data/uk-regional-venues.json. Undefined for non-UK-regional venues. */
+/** City for a UK-regional venue (e.g. 'Stratford-upon-Avon' for RSC; 'UK Tour' for a tour), from data/uk-regional-venues.json. Undefined for non-UK-regional venues. */
 export function getUkRegionalVenueCity(category?: string, venue?: string): string | undefined {
   return findUkRegionalVenue(category, venue)?.city;
 }
@@ -220,6 +223,7 @@ export function getRegionalTitleCity(show: { category?: string; venue?: string }
 export function getRegionalCityLabel(show: { category?: string; venue?: string }): string | undefined {
   const city = getRegionalTitleCity(show);
   if (!city) return undefined;
+  if (isUkTour(show)) return UK_TOUR_VENUE.exec(show.venue || '')?.[1] ? 'the UK and Ireland' : 'the UK';
   const country = getRegionalCountry(show);
   return country === 'AU' ? `${city}, Australia` : country === 'UK' ? `${city}, UK` : city;
 }

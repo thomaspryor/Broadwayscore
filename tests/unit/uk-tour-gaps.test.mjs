@@ -5,10 +5,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const { findTours, missingTours, catalogueMatch, hubHeadline } = require('../../scripts/lib/uk-tour-gaps.js');
-const { buildPlan, cardNotes } = require('../../scripts/uk-tour-gaps-weekly.js');
+const { buildPlan, cardNotes, loadListings } = require('../../scripts/uk-tour-gaps-weekly.js');
 const { isUkRegionalVenue } = require('../../scripts/lib/market-label.js');
 const { resolveMetro } = require('../../scripts/lib/venue-metro.js');
 
@@ -39,9 +42,29 @@ test('a tour with its own page is not listed again', () => {
 
 test('the regional house that made the show stands for its tour, a later staging elsewhere does not', () => {
   const [tour] = findTours(HAMILTON);
-  const at = (openingDate) => ({ id: 'x', title: 'Hamilton', category: 'regional', tags: ['regional'], venue: 'Leeds Playhouse, Leeds', openingDate });
+  const at = (openingDate) => ({ id: 'x', title: 'Hamilton', category: 'regional', tags: ['regional'], venue: 'Palace Theatre, Manchester', openingDate });
   assert.equal(catalogueMatch(tour, [at('2023-11-01')]).origin, 'x');
   assert.equal(catalogueMatch(tour, [at('2024-05-01')]).origin, null);
+  // The same title at a house the tour never played is somebody else's production, here or abroad.
+  for (const venue of ['Tron Theatre, Glasgow', 'Lyric Theatre, Sydney, NSW']) assert.equal(catalogueMatch(tour, [{ ...at('2023-11-01'), venue }]).origin, null, venue);
+});
+
+test('a listed tour with no closing date stays listed however long it runs', () => {
+  const page = { id: 'h', title: 'Hamilton', category: 'regional', tags: ['regional', 'uk-tour'], venue: 'Palace Theatre, Manchester (UK Tour)', openingDate: '2021-01-01', closingDate: null };
+  assert.equal(missingTours(HAMILTON, [page]).length, 0);
+});
+
+// Real rows from the committed listings: three of the outlets only publish a sitemap date (dateSoft).
+test('listings with only sitemap dates still count, a mass re-save day does not', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'uk-tours-'));
+  const put = (outletId, items) => writeFileSync(join(dir, `${outletId}.manifest.json`), JSON.stringify({ outletId, generatedAt: '2024-08-15T00:00:00Z', items }));
+  const it = (publishDate, headline, dateSoft) => ({ url: `https://example.com/${headline.replace(/ /g, '-')}`, publishDate, headline, ...(dateSoft ? { dateSoft } : {}) });
+  put('thereviewshub', [it('2023-11-22', 'Hamilton – Palace Theatre, Manchester'), it('2024-06-29', 'Hamilton – Birmingham Hippodrome')]);
+  put('west-end-best-friend', [it('2024-03-06', 'review hamilton uk tour', true)]);
+  put('all-that-dazzles-uk', [it('2024-06-29', 'review hamilton uk ireland tour', true)]);
+  assert.deepEqual(findTours(loadListings(dir).rows).map((t) => t.title), ['Hamilton']);
+  put('all-that-dazzles-uk', [it('2024-06-29', 'review hamilton uk ireland tour', true), ...Array.from({ length: 80 }, (_, i) => it('2024-06-29', `review old show ${i}`, true))]);
+  assert.equal(findTours(loadListings(dir).rows).length, 0);
 });
 
 test('separate stagings of a much-produced title are not a tour', () => {
@@ -64,22 +87,28 @@ test('a longer title that starts the same way does not lend its reviews', () => 
 test('a missing listing is reported, never read as "nothing missing"', () => {
   const now = '2024-08-01T00:00:00Z';
   const shows = [{ id: 'a', title: 'A' }];
-  const fresh = (rows) => ({ rows, listings: { thereviewshub: '2024-07-31T12:00:00Z' } });
+  const fresh = (rows) => ({ rows, listings: Object.fromEntries(['thereviewshub', 'whatsonstage', 'thestage', 'theatre-weekly', 'west-end-best-friend'].map((o) => [o, '2024-07-31T12:00:00Z'])) });
   assert.equal(buildPlan(fresh([]), shows, { now }).ok, false);
   assert.equal(buildPlan(fresh(HAMILTON.filter((r) => r.o !== 'thereviewshub')), shows, { now }).ok, false);
   assert.equal(buildPlan(fresh(HAMILTON), [], { now }).ok, false);
   // A failed fetch leaves the committed listing of two months ago on disk.
   assert.equal(buildPlan({ rows: HAMILTON, listings: { thereviewshub: '2024-06-01T00:00:00Z' } }, shows, { now }).ok, false);
+  // The Hub alone is not enough: a tour needs three outlets.
+  assert.equal(buildPlan({ rows: HAMILTON, listings: { thereviewshub: '2024-07-31T12:00:00Z' } }, shows, { now }).ok, false);
   const plan = buildPlan(fresh(HAMILTON), shows, { now });
   assert.equal(plan.ok, true);
   assert.equal(plan.tours.length, 1);
   assert.match(cardNotes(plan), /Hamilton \(key: hamilton; 3 outlets/);
   assert.equal(buildPlan(fresh(HAMILTON), shows, { now, dispositions: { hamilton: { decision: 'x' } } }).tours.length, 0);
+  // A decision about an earlier tour does not cover this one.
+  assert.equal(buildPlan(fresh(HAMILTON), shows, { now, dispositions: { hamilton: { decision: 'x', decidedAt: '2022-01-01' } } }).tours.length, 1);
+  assert.equal(buildPlan(fresh(HAMILTON), shows, { now, dispositions: { hamilton: { decision: 'x', decidedAt: '2024-07-20' } } }).tours.length, 0);
 });
 
 test('a tour page counts as UK regional wherever the tour opened', () => {
   assert.equal(isUkRegionalVenue('Theatre Royal, Plymouth (UK Tour)'), true);
   assert.equal(isUkRegionalVenue('Mayflower Theatre, Southampton (UK and Ireland Tour)'), true);
+  assert.equal(isUkRegionalVenue('Mayflower Theatre (UK Tour)'), true);
   assert.equal(isUkRegionalVenue('Goodman Theatre, Chicago, IL'), false);
   assert.equal(resolveMetro('Curve, Leicester (UK Tour)'), 'leicester-uk');
 });

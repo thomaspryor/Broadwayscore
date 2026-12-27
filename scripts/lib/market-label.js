@@ -113,7 +113,7 @@ function getRegionalCountry(venue) {
  * so a venue added there is picked up here with no second edit.
  */
 // "Curve, Leicester (UK Tour)" (BRO-10023): same pattern as src/lib/market-utils.ts.
-const UK_TOUR_VENUE = /,\s*([^,()]+?)\s*\(UK(?: and Ireland)? Tour\)\s*$/i;
+const UK_TOUR_VENUE = /\(UK(?: and Ireland)? Tour\)\s*$/i;
 let _ukRegionalVenues = null;
 let _ukRegionalVenuesWarned = false;
 function ukRegionalVenueMatches() {

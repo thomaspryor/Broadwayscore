@@ -1,4 +1,4 @@
-import { getAuRegionalVenueCity, getUkRegionalVenueCity, getUsVenueCity } from './market-utils';
+import { isUkTour, getAuRegionalVenueCity, getUkRegionalVenueCity, getUsVenueCity } from './market-utils';
 
 /**
  * Today (YYYY-MM-DD) in the viewer's own device timezone — for personal data
@@ -250,6 +250,7 @@ export function getDurationSuffix(category?: string, venue?: string, hubProducti
   if (category === 'off-broadway') return 'Off-Broadway';
   // Regional tryouts are emphatically NOT "on Broadway" — that's the point.
   if (category === 'regional') {
+    if (isUkTour({ category, venue })) return 'on tour';
     const ukCity = getUkRegionalVenueCity(category, venue);
     if (ukCity) return `in ${ukCity}`;
     const auCity = getAuRegionalVenueCity(category, venue);
