@@ -14,6 +14,7 @@ import { createRequire } from 'node:module';
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'check-review-count-drift.js');
 const { isAwaitingFirstRebuild, readyAtOf } = createRequire(import.meta.url)('./check-review-count-drift.js');
 const HOUR = 3600000;
+const NOW = Date.parse('2026-12-27T17:00:00Z');
 const REVIEW = {
   outletId: 'nytimes', criticName: 'Ben Brantley', humanReviewScore: 80,
   fullText: 'A glowing review of the production.', publishDate: '2020-02-12T12:00:00-04:00', url: 'https://nytimes.com/old-review',
@@ -46,10 +47,10 @@ const ago = (h) => new Date(Date.now() - h * HOUR).toISOString();
 test('the three real files of 2026-12-27 were waiting for their first rebuild', () => {
   const built = '2026-12-27T15:40:37.869Z';
   for (const t of ['2026-12-27T15:19:26.878Z', '2026-12-27T15:50:22.692Z', '2026-12-27T15:50:31.603Z']) {
-    assert.equal(isAwaitingFirstRebuild(t, built), true, t);
+    assert.equal(isAwaitingFirstRebuild(t, built, NOW), true, t);
   }
   // Same day: 24 reviews saved 13:50 to 13:58 by a collection job that pushed them only at 16:30.
-  assert.equal(isAwaitingFirstRebuild('2026-12-27T13:50:06.229Z', '2026-12-27T16:15:20.283Z'), true);
+  assert.equal(isAwaitingFirstRebuild('2026-12-27T13:50:06.229Z', '2026-12-27T16:15:20.283Z', NOW), true);
   assert.equal(isAwaitingFirstRebuild('2026-12-27T07:00:00Z', built), false);
 });
 
@@ -57,6 +58,12 @@ test('a missing time never excuses a file', () => {
   assert.equal(readyAtOf({ publishDate: '2020-02-12' }), null);
   assert.equal(isAwaitingFirstRebuild(null, '2026-12-27T15:40:00Z'), false);
   assert.equal(isAwaitingFirstRebuild('2026-12-27T15:40:00Z', null), false);
+});
+
+test('a time in the future never excuses a file', () => {
+  const now = Date.parse('2026-12-27T16:00:00Z');
+  assert.equal(isAwaitingFirstRebuild('2026-12-27T15:55:00Z', '2026-12-27T15:40:00Z', now), true);
+  assert.equal(isAwaitingFirstRebuild('2027-06-01T00:00:00Z', '2026-12-27T15:40:00Z', now), false);
 });
 
 test('ready time is the later of first saved and scored; a refetch does not count', () => {

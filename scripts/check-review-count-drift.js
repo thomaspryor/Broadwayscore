@@ -272,12 +272,12 @@ function isInOpeningWindow(show, now) {
 /**
  * PURE. Did this review become publishable too late for the rebuild that wrote reviews.json to have seen
  * it? Ready = first saved or last scored, whichever is later. Fetch times are left out: they move on files
- * that have been hidden for months. No readable time = not in flight, so it alerts.
+ * that have been hidden for months. No readable time, or one in the future, = not in flight, so it alerts.
  */
-function isAwaitingFirstRebuild(readyAt, lastUpdated) {
+function isAwaitingFirstRebuild(readyAt, lastUpdated, nowMs = Date.now()) {
   const ready = Date.parse(readyAt || '');
   const built = Date.parse(lastUpdated || '');
-  return Number.isFinite(ready) && Number.isFinite(built) && ready > built - REBUILD_LAG_MS;
+  return Number.isFinite(ready) && Number.isFinite(built) && ready > built - REBUILD_LAG_MS && ready <= nowMs + 3600000;
 }
 
 // A score only counts while the file is new: a file rescored every day would otherwise never alert.
