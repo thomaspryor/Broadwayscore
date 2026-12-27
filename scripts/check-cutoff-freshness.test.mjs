@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const { findMissingLastVerified, findStaleCutoffs } = require('./lib/cutoff-freshness.js');
+const { findMissingLastVerified, findStaleCutoffs, isUncovered } = require('./lib/cutoff-freshness.js');
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const provisional2027 = { label: '2026-27', end: '2027-04-25', lastVerified: '2026-04-28' };
@@ -53,4 +53,26 @@ test('a lastVerified in the future is invalid', () => {
   const recs = [{ label: 'f', end: '2027-04-25', lastVerified: '2062-10-13' }, { label: 'ok', end: '2027-04-25', lastVerified: '2026-10-13' }];
   assert.deepEqual(findMissingLastVerified(recs, '2026-10-14').map((r) => r.label), ['f']);
   assert.deepEqual(findMissingLastVerified(recs).map((r) => r.label), []);
+});
+
+// BRO-9923: a placeholder stamped 51 days before its cutoff was quiet until after the cutoff.
+test('a placeholder cutoff alarms again a month after its stamp, a confirmed one does not', () => {
+  const rec = { label: '2026-27', end: '2027-02-16', lastVerified: '2026-12-27' };
+  assert.equal(findStaleCutoffs([{ ...rec, cutoffProvisional: true }], '2027-02-01').length, 1);
+  assert.equal(findStaleCutoffs([{ ...rec, cutoffProvisional: true }], '2027-01-11').length, 0);
+  assert.equal(findStaleCutoffs([rec], '2027-02-01').length, 0);
+});
+
+test('the day after the last season ends, the missing next season alarms', () => {
+  const recs = [{ start: '2026-02-18', end: '2027-02-16' }];
+  assert.equal(isUncovered(recs, '2027-02-16'), false);
+  assert.equal(isUncovered(recs, '2027-02-17'), true);
+});
+
+test('a record whose note says PROVISIONAL carries cutoffProvisional: true', () => {
+  for (const f of ['tony-cutoffs.ts', 'olivier-cutoffs.ts']) {
+    const src = fs.readFileSync(path.join(here, '..', 'src', 'lib', f), 'utf8');
+    const recs = src.split(/\n  \{\n/).slice(1).filter((r) => /notes: 'PROVISIONAL/.test(r));
+    for (const r of recs) assert.match(r, /cutoffProvisional: true/, `${f}: ${r.slice(0, 60)}`);
+  }
 });

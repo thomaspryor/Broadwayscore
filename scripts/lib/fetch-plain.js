@@ -26,7 +26,7 @@ const { isBrowserOnlyUrl } = require('./wsj-route');
  *   fetchPage keeps that on its error so a caller can tell a login wall from a
  *   broken fetch).
  */
-async function fetchWithCookiesPlain(url, { onHttpStatus = null } = {}) {
+async function fetchWithCookiesPlain(url, { onHttpStatus = null, _retried = false } = {}) {
   // BRO-8813: WSJ serves this route the paywall teaser (or a 401) even with valid
   // subscriber cookies; only a logged-in real browser reads the article. Refuse it
   // here so no caller scores a teaser or reads one as a dead login.
@@ -81,7 +81,11 @@ async function fetchWithCookiesPlain(url, { onHttpStatus = null } = {}) {
     };
   } catch (error) {
     clearTimeout(timeout);
-    console.error(`⚠️  Cookie-plain fetch failed: ${error.message}`);
+    // undici reports every network failure as "fetch failed" and keeps the reason on error.cause.
+    const reason = error.cause ? ` (${error.cause.code || error.cause.message})` : '';
+    console.error(`⚠️  Cookie-plain fetch failed: ${error.message}${reason}`);
+    // A dropped connection gets one more try; an HTTP answer or our own timeout does not.
+    if (error.cause && !_retried) return fetchWithCookiesPlain(url, { onHttpStatus, _retried: true });
     return null;
   }
 }

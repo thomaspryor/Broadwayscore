@@ -5,6 +5,8 @@
  * Fails (exit 1) when:
  *   - the CURRENT ceremony's `end` is within FRESHNESS_WINDOW_DAYS of today
  *   - AND the entry's `lastVerified` is more than STALE_THRESHOLD_DAYS old
+ *     (a `cutoffProvisional` placeholder is checked earlier and monthly), or
+ *   - no season's window holds today, so the next season has to be added
  *
  * This catches the case where SOLT or the Tony Awards Administration
  * Committee changes a window late in the season and our hard-coded date is
@@ -24,9 +26,9 @@ const { execSync } = require('child_process');
 
 const {
   FRESHNESS_WINDOW_DAYS,
-  STALE_THRESHOLD_DAYS,
   findMissingLastVerified,
   findStaleCutoffs,
+  isUncovered,
 } = require('./lib/cutoff-freshness.js');
 
 function loadCutoffsViaTsc(tsSrc) {
@@ -56,10 +58,12 @@ function checkCutoffs(label, records, today) {
   const stale = findStaleCutoffs(records, today);
   for (const { record: r, daysToEnd, daysStale } of stale) {
     console.log(
-      `::warning::${label} ${r.label} ends in ${daysToEnd}d but lastVerified is ${daysStale}d old (>${STALE_THRESHOLD_DAYS}d). Re-verify against ${r.source || 'official source'}.`
+      `::warning::${label} ${r.label} ends in ${daysToEnd}d but lastVerified is ${daysStale}d old${r.cutoffProvisional ? ' and its end date is a placeholder' : ''}. Re-verify against ${r.source || 'official source'}.`
     );
   }
-  return stale.length;
+  const uncovered = isUncovered(records, today);
+  if (uncovered) console.log(`::warning::${label}: no season window holds ${today}. Add the next season's record.`);
+  return stale.length + (uncovered ? 1 : 0);
 }
 
 function main() {
@@ -93,7 +97,7 @@ function main() {
   if (totalWarnings === 0) {
     console.log(`OK — all cutoff windows fresh (checked ${tonyRecords.length} Tony + ${olivierRecords.length} Olivier records, today=${today}).`);
   } else {
-    console.log(`${totalWarnings} stale cutoff record(s): re-verify against the source, update the dates if they moved, and stamp lastVerified.`);
+    console.log(`${totalWarnings} cutoff problem(s): add a missing season, or re-verify against the source, update the dates if they moved, and stamp lastVerified.`);
   }
 
   process.exit(totalWarnings > 0 ? 1 : 0);

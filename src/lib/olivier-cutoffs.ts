@@ -36,6 +36,8 @@ export interface OlivierSeasonRecord {
   end: string;
   /** ISO date this entry was last cross-checked against SOLT/source. */
   lastVerified: string;
+  /** True while `end` is our projection, not SOLT's announced cutoff. */
+  cutoffProvisional?: boolean;
   /** Optional explanation when the window deviates from the standard ~Feb→Feb pattern */
   notes?: string;
   /** Citation for verifiability — URL or short description */
@@ -130,9 +132,10 @@ export const OLIVIER_CUTOFFS: OlivierSeasonRecord[] = [
     label: '2026-27',
     start: '2026-02-18',
     end: '2027-02-16',
-    lastVerified: '2026-05-16',
-    notes: 'PROVISIONAL — SOLT has not yet announced the 51st window. Start is day after the 50th cutoff. End is a placeholder using the recent ~mid-February trend; update when announced (typically autumn of season-start year).',
-    source: 'projected — pending official 51st announcement',
+    lastVerified: '2026-12-27',
+    cutoffProvisional: true,
+    notes: 'PROVISIONAL — on 2026-11-18 SOLT confirmed "February 2026 to February 2027" but no exact day. Start is day after the 50th cutoff. End is a placeholder using the recent ~mid-February trend; last season the exact day was published on 30 January.',
+    source: 'whatsonstage.com/news/olivier-awards-announces-2027-dates-venue-and-host_1737644 (month only); exact day pending',
   },
 ];
 

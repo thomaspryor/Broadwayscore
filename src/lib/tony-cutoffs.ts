@@ -176,7 +176,7 @@ export const TONY_CUTOFFS: TonySeasonRecord[] = [
     end: '2027-04-25',
     notes: 'PROVISIONAL — Tony Awards Administration Committee has not yet announced the 80th cutoff. Start is the day after the 79th cutoff. End is a placeholder using the recent ~Apr 25 trend; update when announced (typically released summer/fall of the season-start year).',
     source: 'projected — pending official 80th announcement',
-    lastVerified: '2026-04-28',
+    lastVerified: '2026-12-27',
     cutoffProvisional: true,
     // Announced 2026-11-04: https://www.broadwaynews.com/tony-awards-announces-2027-ceremony-date-extends-broadcast-deal-with-cbs/
     announcedCeremonyDate: '2027-06-13',

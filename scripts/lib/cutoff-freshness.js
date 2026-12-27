@@ -10,6 +10,10 @@
 
 const FRESHNESS_WINDOW_DAYS = 60;
 const STALE_THRESHOLD_DAYS = 60;
+// A placeholder end date (cutoffProvisional: true) is looked at sooner and more often: stamping one
+// 51 days out silenced the check until after the cutoff had passed (BRO-9923).
+const PROVISIONAL_WINDOW_DAYS = 120;
+const PROVISIONAL_STALE_DAYS = 30;
 
 function daysBetween(isoA, isoB) {
   return Math.round((new Date(isoB) - new Date(isoA)) / 86400000);
@@ -30,17 +34,26 @@ function findMissingLastVerified(records, today) {
 
 /**
  * Stale records: `end` is 0..FRESHNESS_WINDOW_DAYS away and lastVerified is
- * more than STALE_THRESHOLD_DAYS old. Returns [{ record, daysToEnd, daysStale }].
+ * more than STALE_THRESHOLD_DAYS old (120 and 30 days for a cutoffProvisional
+ * record). Returns [{ record, daysToEnd, daysStale }].
  */
 function findStaleCutoffs(records, today) {
   const stale = [];
   for (const r of records) {
     const daysToEnd = daysBetween(today, r.end);
-    if (daysToEnd < 0 || daysToEnd > FRESHNESS_WINDOW_DAYS) continue;
+    if (daysToEnd < 0 || daysToEnd > (r.cutoffProvisional ? PROVISIONAL_WINDOW_DAYS : FRESHNESS_WINDOW_DAYS)) continue;
     const daysStale = daysBetween(r.lastVerified || '1970-01-01', today);
-    if (daysStale > STALE_THRESHOLD_DAYS) stale.push({ record: r, daysToEnd, daysStale });
+    if (daysStale > (r.cutoffProvisional ? PROVISIONAL_STALE_DAYS : STALE_THRESHOLD_DAYS)) stale.push({ record: r, daysToEnd, daysStale });
   }
   return stale;
 }
 
-module.exports = { FRESHNESS_WINDOW_DAYS, STALE_THRESHOLD_DAYS, daysBetween, findMissingLastVerified, findStaleCutoffs };
+/**
+ * True when no record's window holds `today`: the last season ended and the next one was never added,
+ * so new openings drop out of the "this season" ranking (BRO-9923).
+ */
+function isUncovered(records, today) {
+  return !records.some((r) => r.start <= today && today <= r.end);
+}
+
+module.exports = { FRESHNESS_WINDOW_DAYS, STALE_THRESHOLD_DAYS, daysBetween, findMissingLastVerified, findStaleCutoffs, isUncovered };
