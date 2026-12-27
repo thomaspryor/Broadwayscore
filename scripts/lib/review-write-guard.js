@@ -2242,6 +2242,15 @@ function safeWriteReview(filePath, newData, options = {}) {
     }
   }
 
+  // BRO-10085: a link removed with its junk page (a ticket page, another article) must not be filled back in by a
+  // listing import, which would hide the review again.
+  if (newData && newData.url && fs.existsSync(filePath)) {
+    try {
+      const onDisk = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+      if (!onDisk.url && require('./junk-page-settlement').isRemovedLink(onDisk, newData.url)) newData = { ...newData, url: null };
+    } catch { /* unreadable file: nothing to compare */ }
+  }
+
   // Wrong-article write guard (BRO-4383). Text ARRIVING (new or changed fullText)
   // that never names the show and carries no cast/creative/venue evidence is a
   // different article. Recovery writers (wayback, WSJ, SERP) validate against a

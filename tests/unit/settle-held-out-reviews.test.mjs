@@ -480,3 +480,11 @@ test('the director guard yields to a live vote on the same text, not to a stale 
   assert.equal(evaluateDirectorGuard(voted, older, dirs), null);
   assert.ok(evaluateDirectorGuard({ ...voted, fullText: `${voted.fullText} A different page.` }, older, dirs));
 });
+
+test('an invented row is released only by class M, whose rows had their byline proven', () => {
+  const S = require('../../scripts/lib/held-out-settlement.js');
+  const d = { fabricatedEntry: true, url: 'https://x.com/a', fullText: 'x'.repeat(1200) };
+  assert.equal(S.planRow({ cls: 'M', rule: 'fabricatedEntry' }, d).action, 'vote');
+  assert.equal(S.planRow({ cls: 'H', rule: 'fabricatedEntry' }, d).action, 'kept-other-rule');
+  assert.equal(S.planRow({ cls: 'X', rule: 'fabricatedEntry' }, d).action, 'kept-other-rule');
+});

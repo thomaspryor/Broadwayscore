@@ -55,7 +55,8 @@ const BODY_FIELDS = Object.freeze([
   'fetchAttempts', 'fetchTier', 'fetchMethod', 'sourceMethod', 'archivePath',
 ]);
 const TEXT_STAR_FIELDS = Object.freeze(['originalScore', 'originalScoreNormalized', 'originalScoreSource', 'scoreSource']);
-const TEXT_STAR_SOURCE = /unicode|llm|text|body|numeric|word|emoji|grade|regex/i;
+// A rating stays only when a listing page or a person supplied it (or no source is recorded): one read off the junk page goes with it.
+const LISTING_STAR_SOURCE = /show-?score|dtli|bww|lbo|westendtheatre|stagedoor|roundup|playbill|nyc-?theatre|aggregator|theatre-reviews|manual|human|approved|owner/i;
 
 const words = (s) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const hashOf = (v) => crypto.createHash('sha1').update(typeof v === 'string' ? v : JSON.stringify(v)).digest('hex').slice(0, 16);
@@ -95,6 +96,22 @@ function quoteBinding(d) {
 function settled(d) {
   const s = d && d[STAMP];
   return !!(s && s.boundTo === quoteBinding(d) && (s.verdict || (Number(s.failures) || 0) >= MAX_FAILURES));
+}
+
+/**
+ * The models already said these quotes are a review of this production, and the file is hidden again: a fetch stored
+ * the junk page once more (the collector writes its own verdict and quarantines the body, which refusesArrivingPage
+ * never sees). The earlier answer still holds, so the page is set aside again without a new vote.
+ */
+function releasedBefore(d) {
+  const s = d && d[STAMP];
+  return !!(s && s.verdict === 'review' && s.boundTo === quoteBinding(d));
+}
+
+/** Did a release remove this very link from the record? A listing import must not fill it back in. */
+function isRemovedLink(existing, url) {
+  const a = existing && existing[ASIDE];
+  return !!(url && a && a.cleared && a.cleared.url && a.cleared.url === hashOf(url));
 }
 
 /**
@@ -171,16 +188,18 @@ function decide(votes) {
  * Set the junk page aside with everything read from it. Returns a new record; the input is not changed.
  * Fields are written as null, never deleted: a missing key is copied back from disk by the write guard.
  */
-function setJunkPageAside(input, { rule = null, votes = null, now = Date.now() } = {}) {
+function setJunkPageAside(input, { rule = null, votes = null, now = Date.now(), again = false } = {}) {
   const d = JSON.parse(JSON.stringify(input));
   const at = new Date(now).toISOString();
   const body = String(d.fullText || d.wrongFullText || '');
-  const starFromText = !empty(d.originalScore) && TEXT_STAR_SOURCE.test(String(d.originalScoreSource || d.scoreSource || ''));
+  // scoreSource can name the scorer ("anchored-v6"), which says nothing about where the rating came from.
+  const starSource = String(d.originalScoreSource || (/^anchored/.test(String(d.scoreSource || '')) ? '' : d.scoreSource) || '');
+  const starFromText = !(empty(d.originalScore) && empty(d.originalScoreNormalized)) && !!starSource && !LISTING_STAR_SOURCE.test(starSource);
   const fields = [...FLAG_FIELDS, ...BODY_FIELDS, ...(starFromText ? TEXT_STAR_FIELDS : [])];
   // A link another search step swapped in led to the other article: the review keeps no link until a new search finds
   // one. (Putting previousUrl back would make the write guard clear the quote along with the old link's fields.)
-  const swapped = d.previousUrl && d.url !== d.previousUrl && d.urlDiscoveryMethod && !/protocol-upgrade/.test(d.urlDiscoveryMethod);
-  const cleared = {};
+  const swapped = d.url && d.previousUrl && d.url !== d.previousUrl && d.urlDiscoveryMethod && !/protocol-upgrade/.test(d.urlDiscoveryMethod);
+  const cleared = d[ASIDE] && d[ASIDE].cleared && d[ASIDE].cleared.url ? { url: d[ASIDE].cleared.url } : {}; // a removed link stays removed
   const flags = {};
   for (const f of fields) if (!empty(d[f])) { cleared[f] = hashOf(d[f]); if (FLAG_FIELDS.includes(f) && String(d[f]).length < 200) flags[f] = d[f]; }
   quarantineBody(d);
@@ -191,7 +210,7 @@ function setJunkPageAside(input, { rule = null, votes = null, now = Date.now() }
   d.contentTierReason = 'Only aggregator excerpts available';
   d.wordCount = 0;
   d.isFullReview = false;
-  d.needsRefetch = true;
+  d.needsRefetch = !again; // a second set-aside means the link itself brings the junk page
   d.needsRescore = true;
   markRescoreFlagged(d, at);
   d.rescoreReason = 'junk page set aside; score from the listed quote (BRO-10085)';
@@ -264,6 +283,6 @@ function withoutArrivingPage(incoming, existing) {
 
 module.exports = {
   STAMP, ASIDE, SETTLER, MAX_FAILURES, PAGE_RULES, LINK_RULES, FLAG_FIELDS, BODY_FIELDS, LISTED_QUOTE_FIELDS,
-  listedQuotes, quoteInBody, quoteBinding, settled, junkPageCase, buildQuotePrompt, decide, setJunkPageAside, dropJunkLink, stampVerdict,
+  listedQuotes, quoteInBody, quoteBinding, settled, junkPageCase, buildQuotePrompt, decide, setJunkPageAside, dropJunkLink, stampVerdict, releasedBefore, isRemovedLink,
   junkPageClearedField, refusesArrivingPage, withoutArrivingPage, textHash, parseVerdict,
 };

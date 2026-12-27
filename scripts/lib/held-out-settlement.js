@@ -142,7 +142,8 @@ function planRow(row, d, { tally = null, round = 1, now = Date.now() } = {}) {
   if (d && d._locked === true) {
     return { action: 'kept-locked', stamp: stampOf(d, row.cls, { verdict: 'locked', reason: 'record is locked; left as curated' }, now) };
   }
-  const edits = releaseEdits(row.rule, d);
+  // An invented row needs its byline proven too (BRO-7171), and only class M rows went through that proof.
+  const edits = row.rule === 'fabricatedEntry' && row.cls !== 'M' ? null : releaseEdits(row.rule, d);
   if (!edits) {
     return { action: 'kept-other-rule', stamp: stampOf(d, row.cls, { verdict: 'blocked-by-other-rule', reason: `held by ${row.rule || 'no rule'}, which a review verdict does not lift`, recheckAfter: recheck(now) }, now) };
   }
@@ -252,7 +253,7 @@ async function settleRecord(row, d, { show, filePath, explain, castVote, prompt,
     return { action: `release-ineffective (${rule} still holds)`, changed: true, next, votes };
   }
   const released = [rule];
-  for (let i = 1; still && i < MAX_RELEASE_STEPS && releaseEdits(still, next); i++) {
+  for (let i = 1; still && still !== 'fabricatedEntry' && i < MAX_RELEASE_STEPS && releaseEdits(still, next); i++) {
     const before = JSON.parse(JSON.stringify(next));
     next = applyPlan(next, { edits: releaseEdits(still, next), approvedFix: { rule: still }, votes: plan.votes }, now);
     const after = explain(next, show, filePath);

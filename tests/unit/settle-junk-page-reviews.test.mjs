@@ -104,3 +104,45 @@ test('a settled quote is not voted on again until it changes', () => {
   assert.equal(J.settled({ ...d, dtliExcerpt: `${QUOTE} And more.` }), false);
   assert.equal(J.settled(J.stampVerdict(base(), { decision: 'failed' })), false);
 });
+
+test('the collector storing the junk page again (body quarantined, its own verdict) is undone without a second vote', () => {
+  const explain = (d) => explainExclusion(d, show, FP);
+  const first = releaseRecord(base(HIDDEN.nonReview), show, FP, { rule: 'nonReview', votes: { review: 3 }, explain }).next;
+  assert.equal(first.needsRefetch, true);
+  const again = { ...first, fullText: null, wrongFullText: JUNK, contentTier: 'invalid', ...HIDDEN.cvWrongArticleHighConfidence };
+  const rule = explain(again);
+  assert.ok(rule);
+  assert.equal(J.junkPageCase(again, { rule }).ok, true);
+  assert.equal(J.releasedBefore(again), true);
+  const r = releaseRecord(again, show, FP, { rule, votes: first[J.STAMP].votes, explain, again: true });
+  assert.equal(r.still, null);
+  assert.equal(r.next.needsRefetch, false); // or the same link would bring it back every few hours
+  assert.equal(J.releasedBefore(J.stampVerdict(base(), { decision: 'stands', votes: { not_review: 2 } })), false);
+});
+
+test('a listing import cannot fill a removed link back in, and another link is taken', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'junk-link-'));
+  const fp = path.join(dir, 'review-texts', show.id, 'usatoday--jane-critic.json');
+  fs.mkdirSync(path.dirname(fp), { recursive: true });
+  const aside = J.setJunkPageAside(base(HIDDEN.nonReview), { rule: 'listingPageUrl' });
+  const removed = J.dropJunkLink(aside);
+  assert.equal(removed.url, null);
+  fs.writeFileSync(fp, JSON.stringify(removed));
+  safeWriteReview(fp, { ...removed, url: aside.url });
+  assert.equal(JSON.parse(fs.readFileSync(fp, 'utf8')).url, null);
+  const real = 'https://www.usatoday.com/story/life/theater/2015/03/02/another-link/2/';
+  safeWriteReview(fp, { ...removed, url: real });
+  assert.equal(JSON.parse(fs.readFileSync(fp, 'utf8')).url, real);
+  assert.equal(J.isRemovedLink(J.setJunkPageAside(removed, { rule: 'nonReview', again: true }), aside.url), true);
+});
+
+test('a rating read off the junk page goes with it; one a listing supplied stays', () => {
+  const star = (originalScoreSource, scoreSource) => J.setJunkPageAside(base({ originalScore: '4/5', originalScoreNormalized: 80, originalScoreSource, scoreSource })).originalScore;
+  assert.equal(star('json-ld'), null);
+  assert.equal(star('css-stars'), null);
+  assert.equal(star('telegraph-svg-stars', 'anchored-v6'), null);
+  assert.equal(star('show-score-stars'), '4/5');
+  assert.equal(star(null, 'lbo-css-stars'), '4/5');
+  assert.equal(star(null, 'anchored-v6'), '4/5');
+  assert.doesNotThrow(() => J.setJunkPageAside(base({ url: null, previousUrl: 'https://a.com/x', urlDiscoveryMethod: 'serp' })));
+});
