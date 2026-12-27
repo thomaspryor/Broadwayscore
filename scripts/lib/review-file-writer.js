@@ -878,6 +878,16 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     console.warn(`  ⚠️  Unvalidated domain for ${showId}/${outletId}: ${domainCheck.reason}`);
   }
 
+  // --- Guard N: adults-only review offered to the family twin (BRO-9780) ---
+  // Reroute before any lookup or merge, so no family-row record is touched.
+  if (input.source !== 'manual-entry') {
+    const variant = findAdultsVariantMismatch(input.url, _getShowById(showId), _getAllShows());
+    if (variant) {
+      console.warn(`  ⚠️  Adults-variant reroute: ${showId} → ${variant.routeTo} (${variant.reason})`);
+      return createOrMergeReviewFile(variant.routeTo, input, options);
+    }
+  }
+
   // --- Guard A: Cross-market sibling reroute (+ Guard H URL rejection) ---
   // Delegated to scripts/lib/market-routing.js so gather-reviews.js and this
   // writer share one decision function. Thresholds preserved: sibling ≤30d,
@@ -1249,23 +1259,6 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
         fields.wrongShowReason = sameTitleSib.reason;
         if (sameTitleSib.routeTo) fields.wrongShowNote = `BRO-9342: belongs to ${sameTitleSib.routeTo}`;
         console.warn(`  ⚠️  ${sameTitleSib.reason} (${showId}/${outletId})`);
-      }
-    }
-  }
-
-  // --- Guard N: adults-only review filed under the family twin (BRO-9780) ---
-  // Same exemptions as Guard M. Flag-not-skip; see adults-variant-guard.js.
-  if (!fields.wrongProduction && !fields.wrongShow && input.source !== 'manual-entry') {
-    const variant = findAdultsVariantMismatch(input.url, _getShowById(showId), _getAllShows());
-    if (variant) {
-      const existingN = _lookupExistingWrongProductionData(
-        reviewTextsDir, showId, outletId, criticName !== 'Unknown' ? criticName : null, input.url
-      );
-      if (!(_isHumanClearedWrongProduction(existingN) || (existingN && (existingN.assignedScore != null || existingN.wrongShow === false)))) {
-        fields.wrongShow = true;
-        fields.wrongShowReason = variant.reason;
-        fields.wrongShowNote = `BRO-9780: belongs to ${variant.routeTo}`;
-        console.warn(`  ⚠️  ${variant.reason} (${showId}/${outletId})`);
       }
     }
   }
