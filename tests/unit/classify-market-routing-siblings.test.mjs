@@ -427,5 +427,11 @@ test('BRO-10073: a London URL during the London run is not moved to the Broadway
     siblingIndex: buildSiblingIndex([london, tour, broadway]),
   });
   assert.deepEqual(run('https://www.timeout.com/london/theatre/mamma-mia'), { action: 'accept' });
+  // A New York review naming London or the West End in its headline still moves to Broadway.
+  for (const url of [
+    'https://www.nytimes.com/2025/10/01/theater/mamma-mia-review-london.html',
+    'https://www.vulture.com/article/mamma-mia-review-the-london-import.html',
+    'https://deadline.com/2025/10/mamma-mia-review-west-end-hit-1234/',
+  ]) assert.equal(run(url).targetShowId, 'mamma-mia-2025', url);
   assert.notDeepEqual(run('https://www.example.com/london/mamma-mia-swansea-review'), { action: 'accept' });
 });

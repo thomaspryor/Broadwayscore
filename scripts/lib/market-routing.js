@@ -667,7 +667,10 @@ function classifyMarketRouting(args) {
     && !collectSameTitleSignals(s, { url, publishDate }).includes('venue-substring');
   // Without the tour's vote the Broadway run would win the same date comparison, so a London URL
   // with no Broadway marker gives a non-London production no date vote either.
-  const isOtherSideOfOcean = s => londonReview && getShowMarketPool(s) !== 'london'
+  // A New York headline can say "London" or "West End" too, so this needs a London section
+  // (/london/, /west-end/) or a UK outlet, not just the word in the slug.
+  const londonSectionOrUk = londonReview && (/\/(london|west-end)\//i.test(url) || isStrictlyUkUrl(url));
+  const isOtherSideOfOcean = s => londonSectionOrUk && getShowMarketPool(s) !== 'london'
     && !urlPathSlug(url).includes('-broadway-');
   const dateSibData = sibData && {
     ...sibData,
