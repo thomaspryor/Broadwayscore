@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-27T04:09:45.636Z",
+  "generatedAt": "2026-12-27T04:51:57.491Z",
   "windowDays": 1095,
-  "targets": 84,
-  "auditedThisRun": 84,
-  "carriedForward": 3317,
+  "targets": 26,
+  "auditedThisRun": 26,
+  "carriedForward": 3400,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 723,
-    "missingCurrentRun": 1874,
+    "missingCurrentRun": 1873,
     "totalCitedNoUrl": 0,
-    "totalFlaggedMisses": 898,
+    "totalFlaggedMisses": 899,
     "totalRecoverable": 42,
     "totalRecovered": 260,
     "humanExcluded": 62,
-    "automatedExcluded": 931,
-    "automatedExcludedListed": 733,
-    "priorProductionCitations": 10203
+    "automatedExcluded": 932,
+    "automatedExcludedListed": 734,
+    "priorProductionCitations": 10265
   },
   "results": [
     {
@@ -53,6 +53,279 @@
         "candidateCount": 0
       },
       "computedAt": "2026-08-14T18:40:18.949Z"
+    },
+    {
+      "showId": "101-dalmatians-uk-tour-regional-2024",
+      "title": "101 Dalmatians",
+      "openingDate": "2024-06-22",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.cityam.com/101-dalmatians-musical-at-regents-park-open-air-theatre-review/",
+        "https://www.standard.co.uk/culture/theatre/101-dalmatians-regents-park-open-air-theatre-review-kate-fleetwood-douglas-hodge-b1014429.html",
+        "https://www.theguardian.com/stage/2022/jul/24/101-dalmatians-review-puppyish-enthusiasm-cant-save-a-patchy-production",
+        "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/101-dalmatians-review-regents-park-theatre-b2130553.html",
+        "https://www.londontheatre.co.uk/reviews/101-dalmatians-review-regents-park-open-air-theatre",
+        "https://www.thestage.co.uk/reviews/101-dalmatians-review-regents-park-open-air-theatre-london-starring-kate-fleetwood",
+        "https://www.telegraph.co.uk/theatre/what-to-see/101-dalmatians-open-air-theatre-regents-park-review-bit-dogs/",
+        "https://www.timeout.com/london/theatre/101-dalmatians-review",
+        "https://www.thetimes.co.uk/article/101-dalmatians-review-wild-woofs-of-approval-rxhnpclmk",
+        "https://www.whatsonstage.com/london-theatre/reviews/101-dalmatians-musical-regents-park-open-air_56991.html"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.cityam.com/101-dalmatians-musical-at-regents-park-open-air-theatre-review/",
+          "host": "cityam.com",
+          "knownOutletId": "city-am",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/101-dalmatians-regents-park-open-air-theatre-review-kate-fleetwood-douglas-hodge-b1014429.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2022/jul/24/101-dalmatians-review-puppyish-enthusiasm-cant-save-a-patchy-production",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/101-dalmatians-review-regents-park-theatre-b2130553.html",
+          "host": "independent.co.uk",
+          "knownOutletId": "independent",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/101-dalmatians-review-regents-park-open-air-theatre",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/101-dalmatians-review-regents-park-open-air-theatre-london-starring-kate-fleetwood",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/101-dalmatians-open-air-theatre-regents-park-review-bit-dogs/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/101-dalmatians-review",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/101-dalmatians-review-wild-woofs-of-approval-rxhnpclmk",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        },
+        {
+          "url": "https://www.whatsonstage.com/london-theatre/reviews/101-dalmatians-musical-regents-park-open-air_56991.html",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 140,
+        "byReason": {
+          "not-http-url": 6,
+          "aggregator-internal-nav": 46,
+          "aggregator-section-root": 4,
+          "non-review-host": 20,
+          "production-database-listing": 11,
+          "non-stage-review": 2,
+          "roundup-page": 50,
+          "census-junk-host": 1
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-do-critics-think-of-101-dalmatians-at-regents-park",
+          "publishDate": "2022-07-25"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.cityam.com/101-dalmatians-musical-at-regents-park-open-air-theatre-review/",
+          "host": "cityam.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/culture/theatre/101-dalmatians-regents-park-open-air-theatre-review-kate-fleetwood-douglas-hodge-b1014429.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/stage/2022/jul/24/101-dalmatians-review-puppyish-enthusiasm-cant-save-a-patchy-production",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.independent.co.uk/arts-entertainment/theatre-dance/reviews/101-dalmatians-review-regents-park-theatre-b2130553.html",
+          "host": "independent.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/101-dalmatians-review-regents-park-open-air-theatre",
+          "host": "londontheatre.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/101-dalmatians-review-regents-park-open-air-theatre-london-starring-kate-fleetwood",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/theatre/what-to-see/101-dalmatians-open-air-theatre-regents-park-review-bit-dogs/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/101-dalmatians-review",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/101-dalmatians-review-wild-woofs-of-approval-rxhnpclmk",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.whatsonstage.com/london-theatre/reviews/101-dalmatians-musical-regents-park-open-air_56991.html",
+          "host": "whatsonstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "11-to-midnight-off-broadway-2026",
@@ -26671,6 +26944,46 @@
       "computedAt": "2026-12-14T05:09:43.481Z"
     },
     {
+      "showId": "a-song-for-ella-grey-uk-tour-regional-2024",
+      "title": "A Song for Ella Grey",
+      "openingDate": "2024-02-07",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-02-01",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "a-song-of-songs-off-west-end-2024",
       "title": "A Song of Songs",
       "openingDate": "2024-05-14",
@@ -34357,17 +34670,17 @@
       "category": "regional",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
-        "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
-        "https://www.theatreinla.com/a-wonderful-life",
         "https://stageraw.com/stage-raw-review-a-wonderful-life/",
         "https://stageraw.com/stage-raw-review-a-wonderful-life",
+        "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
+        "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
         "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
         "https://alangodwin.substack.com/a-wonderful-life",
+        "https://www.theatreinla.com/a-wonderful-life",
         "https://mickeyjotheatre.substack.com/p/its-a-wonderful-life-a-live-radio-e6cc2647",
         "https://www.marinij.com/2026/11/28/theater-review-ross-valley-players-its-a-wonderful-life-is-simply-wonderful/"
       ],
-      "dirFiles": 8,
+      "dirFiles": 9,
       "dirClean": 2,
       "inReviewsJson": 2,
       "missing": [
@@ -34375,18 +34688,6 @@
           "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
           "host": "mickeyjotheatre.substack.com",
           "knownOutletId": "mickeyjotheatre",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
-          "host": "pacificsun.com",
-          "knownOutletId": "pacific-sun",
           "serpCensus": true,
           "sources": [
             {
@@ -34427,6 +34728,35 @@
         }
       ],
       "flaggedMisses": [
+        {
+          "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
+          "host": "pacificsun.com",
+          "knownOutletId": "pacific-sun",
+          "recoverable": false,
+          "recoverableFile": null,
+          "recoverableOutletId": null,
+          "recoverableCritic": null,
+          "recoverableCount": 0,
+          "dirFlags": [
+            {
+              "file": "pacific-sun--beulah-f-vega.json",
+              "flag": "wrongProduction",
+              "urlInDir": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players"
+            }
+          ],
+          "exclusion": "automatedExcluded",
+          "basis": [
+            "wrongProduction"
+          ],
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ],
+          "serpCensus": true,
+          "reverify": true
+        },
         {
           "url": "https://www.theatreinla.com/a-wonderful-life",
           "host": "theatreinla.com",
@@ -34518,76 +34848,15 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"A Wonderful Life\" Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"A Wonderful Life\" Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"A Wonderful Life\" review ruskin",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "A Wonderful Life Ruskin Group Theatre, Santa Monica, CA review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 4,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "non-review-host": 4,
-          "bare-host": 1,
-          "tag-index-page": 1
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
-      "automatedExcludedListed": 3,
+      "automatedExcludedListed": 4,
       "unextractable": [],
       "weIngestBlocked": [
         {
@@ -34599,21 +34868,6 @@
         }
       ],
       "ingestResults": [
-        {
-          "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
-          "host": "pacificsun.com",
-          "outletId": "pacific-sun",
-          "provisional": false,
-          "ok": true,
-          "noop": false,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": null
-        },
         {
           "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647",
           "host": "mickeyjotheatre.substack.com",
@@ -34627,7 +34881,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown"
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         },
         {
           "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
@@ -34658,13 +34912,6 @@
             "url": "https://mickeyjotheatre.substack.com/its-a-wonderful-life-a-live-radio-e6cc2647"
           },
           {
-            "outletId": "pacific-sun",
-            "outlet": "pacific-sun",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players"
-          },
-          {
             "outletId": "nytimes",
             "outlet": "nytimes",
             "critic": "Unknown",
@@ -34677,6 +34924,13 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://alangodwin.substack.com/a-wonderful-life"
+          },
+          {
+            "outletId": "pacific-sun",
+            "outlet": "pacific-sun",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players"
           },
           {
             "outletId": "theatreinla",
@@ -34722,13 +34976,6 @@
             "firstSeenAt": "2026-12-23T06:21:18.968Z"
           },
           {
-            "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
-            "outletId": "pacific-sun",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-26T08:23:12.707Z"
-          },
-          {
             "url": "https://www.nytimes.com/2026/11/23/theater/its-a-wonderful-life-blue-man-group-now-you-see-me-review.html",
             "outletId": "nytimes",
             "state": "GAP",
@@ -34741,6 +34988,13 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-22T04:40:06.958Z"
+          },
+          {
+            "url": "https://pacificsun.com/its-a-wonderful-life-ross-valley-players",
+            "outletId": "pacific-sun",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-26T08:23:12.707Z"
           },
           {
             "url": "https://www.theatreinla.com/a-wonderful-life",
@@ -34769,7 +35023,7 @@
         "liveCount": 1,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-26T08:23:12.707Z"
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "a-wonderful-world-the-louis-armstrong-musical-2024",
@@ -53005,6 +53259,45 @@
       "computedAt": "2026-11-07T16:40:53.890Z"
     },
     {
+      "showId": "an-inspector-calls-uk-tour-regional-2024",
+      "title": "An Inspector Calls",
+      "openingDate": "2024-08-30",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "an-irish-carol-regional-2026",
       "title": "An Irish Carol",
       "openingDate": "2026-12-07",
@@ -53634,6 +53927,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-21T16:53:28.851Z"
+    },
+    {
+      "showId": "an-officer-and-a-gentleman-uk-tour-regional-2024",
+      "title": "An Officer and a Gentleman",
+      "openingDate": "2024-02-26",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-02-23",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "anansi-the-spider-off-west-end-2026",
@@ -56089,6 +56422,113 @@
         "candidateCount": 41
       },
       "computedAt": "2026-12-24T21:50:32.465Z"
+    },
+    {
+      "showId": "and-juliet-uk-tour-regional-2024",
+      "title": "& Juliet",
+      "openingDate": "2024-07-11",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-07-08",
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-are-critics-saying-about-the-north-american-premiere-of-the-broadway-bound-juliet"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.thestar.com/entertainment/stage/review/2022/07/07/-juliet-is-pop-king-max-martins-latest-guaranteed-hit.html",
+        "https://www.theglobeandmail.com/arts/theatre-and-performance/reviews/article-broadway-bound-juliet-brings-a-shakespearean-heroine-and-the-jukebox/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.thestar.com/entertainment/stage/review/2022/07/07/-juliet-is-pop-king-max-martins-latest-guaranteed-hit.html",
+          "host": "thestar.com",
+          "knownOutletId": "toronto-star",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-north-american-premiere-of-the-broadway-bound-juliet"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theglobeandmail.com/arts/theatre-and-performance/reviews/article-broadway-bound-juliet-brings-a-shakespearean-heroine-and-the-jukebox/",
+          "host": "theglobeandmail.com",
+          "knownOutletId": "the-globe-and-mail",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-north-american-premiere-of-the-broadway-bound-juliet"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 146,
+        "byReason": {
+          "not-http-url": 7,
+          "aggregator-internal-nav": 49,
+          "aggregator-section-root": 4,
+          "non-review-host": 20,
+          "production-database-listing": 11,
+          "non-stage-review": 3,
+          "roundup-page": 50,
+          "census-junk-host": 1,
+          "show-hub": 1
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-are-critics-saying-about-the-north-american-premiere-of-the-broadway-bound-juliet",
+          "publishDate": "2022-07-08"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.thestar.com/entertainment/stage/review/2022/07/07/-juliet-is-pop-king-max-martins-latest-guaranteed-hit.html",
+          "host": "thestar.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theglobeandmail.com/arts/theatre-and-performance/reviews/article-broadway-bound-juliet-brings-a-shakespearean-heroine-and-the-jukebox/",
+          "host": "theglobeandmail.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "and-then-the-rodeo-burned-down-off-broadway-2026",
@@ -75840,6 +76280,280 @@
       "computedAt": "2026-12-06T06:00:32.615Z"
     },
     {
+      "showId": "bat-out-of-hell-uk-tour-regional-2025",
+      "title": "Bat Out of Hell",
+      "openingDate": "2025-01-06",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620",
+        "https://www.broadwayworld.com/article/Review-Roundup-Critics-Weigh-In-On-BAT-OUT-OF-HELL-in-Toronto-Updating-LIVE-20171026"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.theguardian.com/stage/2017/jun/20/bat-out-of-hell-review-meat-loaf-musical-jim-steinman",
+        "https://www.thestage.co.uk/reviews/2017/jim-steinmans-bat-out-of-hell-the-musical-review-at-the-london-coliseum/",
+        "http://www.theupcoming.co.uk/2017/06/20/bat-out-of-hell-the-musical-at-the-london-coliseum-theatre-review/",
+        "http://www.whatsonstage.com/london-theatre/reviews/bat-out-of-hell-coliseum-jim-steinman-meat-loaf_43917.html",
+        "https://www.standard.co.uk/goingout/theatre/bat-out-of-hell-the-musical-theatre-review-a-jawdropping-spectacle-a3569521.html",
+        "https://www.thetimes.co.uk/article/theatre-review-bat-out-of-hell-the-musical-at-the-coliseum-wc2-5nk0hqbb3",
+        "https://www.timeout.com/london/theatre/bat-out-of-hell-the-musical",
+        "https://www.thestar.com/entertainment/stage/2017/10/25/meat-loaf-musical-bat-out-of-hell-the-musical-engine-is-world-class-the-vehicle-needs-some-work-review.html",
+        "http://torontosun.com/entertainment/theatre/review-bat-out-of-hell-stage-show-hugely-entertaining",
+        "https://beta.theglobeandmail.com/arts/theatre-and-performance/theatre-reviews/review-bat-out-of-hell-is-a-rock-n-roll-force-but-the-plot-gets-lost-in-the-spectacle/article36740672/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.theguardian.com/stage/2017/jun/20/bat-out-of-hell-review-meat-loaf-musical-jim-steinman",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2017/jim-steinmans-bat-out-of-hell-the-musical-review-at-the-london-coliseum/",
+          "host": "thestage.co.uk",
+          "knownOutletId": "thestage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620"
+            }
+          ]
+        },
+        {
+          "url": "http://www.theupcoming.co.uk/2017/06/20/bat-out-of-hell-the-musical-at-the-london-coliseum-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "knownOutletId": "theupcoming",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620"
+            }
+          ]
+        },
+        {
+          "url": "http://www.whatsonstage.com/london-theatre/reviews/bat-out-of-hell-coliseum-jim-steinman-meat-loaf_43917.html",
+          "host": "whatsonstage.com",
+          "knownOutletId": "whatsonstage",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620"
+            }
+          ]
+        },
+        {
+          "url": "https://www.standard.co.uk/goingout/theatre/bat-out-of-hell-the-musical-theatre-review-a-jawdropping-spectacle-a3569521.html",
+          "host": "standard.co.uk",
+          "knownOutletId": "standard",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620"
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/theatre-review-bat-out-of-hell-the-musical-at-the-coliseum-wc2-5nk0hqbb3",
+          "host": "thetimes.co.uk",
+          "knownOutletId": "sunday-times",
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620"
+            }
+          ]
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/bat-out-of-hell-the-musical",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thestar.com/entertainment/stage/2017/10/25/meat-loaf-musical-bat-out-of-hell-the-musical-engine-is-world-class-the-vehicle-needs-some-work-review.html",
+          "host": "thestar.com",
+          "knownOutletId": "toronto-star",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Critics-Weigh-In-On-BAT-OUT-OF-HELL-in-Toronto-Updating-LIVE-20171026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://torontosun.com/entertainment/theatre/review-bat-out-of-hell-stage-show-hugely-entertaining",
+          "host": "torontosun.com",
+          "knownOutletId": "toronto-sun",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Critics-Weigh-In-On-BAT-OUT-OF-HELL-in-Toronto-Updating-LIVE-20171026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://beta.theglobeandmail.com/arts/theatre-and-performance/theatre-reviews/review-bat-out-of-hell-is-a-rock-n-roll-force-but-the-plot-gets-lost-in-the-spectacle/article36740672/",
+          "host": "theglobeandmail.com",
+          "knownOutletId": "the-globe-and-mail",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Critics-Weigh-In-On-BAT-OUT-OF-HELL-in-Toronto-Updating-LIVE-20171026"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 572,
+        "byReason": {
+          "not-http-url": 99,
+          "aggregator-internal-nav": 415,
+          "aggregator-section-root": 8,
+          "non-review-host": 50
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Meatloafs-BAT-OUT-OF-HELL-Opens-on-the-West-End-20170620",
+          "publishDate": "2017-06-20"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-Critics-Weigh-In-On-BAT-OUT-OF-HELL-in-Toronto-Updating-LIVE-20171026",
+          "publishDate": "2017-10-26"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.theguardian.com/stage/2017/jun/20/bat-out-of-hell-review-meat-loaf-musical-jim-steinman",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestage.co.uk/reviews/2017/jim-steinmans-bat-out-of-hell-the-musical-review-at-the-london-coliseum/",
+          "host": "thestage.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.theupcoming.co.uk/2017/06/20/bat-out-of-hell-the-musical-at-the-london-coliseum-theatre-review/",
+          "host": "theupcoming.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.whatsonstage.com/london-theatre/reviews/bat-out-of-hell-coliseum-jim-steinman-meat-loaf_43917.html",
+          "host": "whatsonstage.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.standard.co.uk/goingout/theatre/bat-out-of-hell-the-musical-theatre-review-a-jawdropping-spectacle-a3569521.html",
+          "host": "standard.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thetimes.co.uk/article/theatre-review-bat-out-of-hell-the-musical-at-the-coliseum-wc2-5nk0hqbb3",
+          "host": "thetimes.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/london/theatre/bat-out-of-hell-the-musical",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thestar.com/entertainment/stage/2017/10/25/meat-loaf-musical-bat-out-of-hell-the-musical-engine-is-world-class-the-vehicle-needs-some-work-review.html",
+          "host": "thestar.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://torontosun.com/entertainment/theatre/review-bat-out-of-hell-stage-show-hugely-entertaining",
+          "host": "torontosun.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://beta.theglobeandmail.com/arts/theatre-and-performance/theatre-reviews/review-bat-out-of-hell-is-a-rock-n-roll-force-but-the-plot-gets-lost-in-the-spectacle/article36740672/",
+          "host": "theglobeandmail.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "be-like-blippi-off-west-end-2026",
       "title": "Be Like Blippi",
       "openingDate": null,
@@ -92505,6 +93219,45 @@
       "computedAt": "2026-11-29T19:29:41.945Z"
     },
     {
+      "showId": "blood-brothers-uk-tour-regional-2025",
+      "title": "Blood Brothers",
+      "openingDate": "2025-01-14",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "blood-brothers-west-end-2026",
       "title": "Blood Brothers",
       "openingDate": "2026-05-12",
@@ -96954,6 +97707,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-21T13:12:51.166Z"
+    },
+    {
+      "showId": "bright-places-uk-tour-regional-2024",
+      "title": "Bright Places",
+      "openingDate": "2024-10-30",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-10-24",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "broadway-bounty-hunter-off-broadway-2019",
@@ -103053,6 +103846,46 @@
         "candidateCount": 13
       },
       "computedAt": "2026-11-01T16:17:39.675Z"
+    },
+    {
+      "showId": "calamity-jane-uk-tour-regional-2025",
+      "title": "Calamity Jane",
+      "openingDate": "2025-01-21",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2025-01-14",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "calendar-girls-the-musical-stephen-joseph-regional-2026",
@@ -114137,6 +114970,45 @@
       "computedAt": "2026-12-25T20:26:20.677Z"
     },
     {
+      "showId": "chicago-uk-tour-regional-2024",
+      "title": "Chicago",
+      "openingDate": "2024-10-12",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "chicka-chicka-boom-boom-the-musical-off-broadway-2026",
       "title": "Chicka Chicka Boom Boom: The Musical",
       "openingDate": "2026-02-14",
@@ -114408,6 +115280,46 @@
         "candidateCount": 18
       },
       "computedAt": "2026-11-01T02:25:54.906Z"
+    },
+    {
+      "showId": "chitty-chitty-bang-bang-uk-tour-regional-2024",
+      "title": "Chitty Chitty Bang Bang",
+      "openingDate": "2024-05-02",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-04-30",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "choir-boy-off-west-end-2026",
@@ -127910,6 +128822,239 @@
         "candidateCount": 1
       },
       "computedAt": "2026-10-31T19:29:46.681Z"
+    },
+    {
+      "showId": "come-from-away-uk-tour-regional-2024",
+      "title": "Come From Away",
+      "openingDate": "2024-03-06",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-03-01",
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-broadways-come-from-away",
+        "https://playbill.com/article/critics-review-broadway-bound-9-11-musical-come-from-away",
+        "https://playbill.com/article/read-reviews-for-come-from-away-tour",
+        "https://www.broadwayworld.com/article/Review-Roundup-COME-FROM-AWAY-Lands-on-Broadway-Updating-Live-20170312"
+      ],
+      "aggregatorListedUrls": [
+        "http://dcmetrotheaterarts.com/2016/09/09/review-come-away-fords/",
+        "https://www.washingtonpost.com/entertainment/theater_dance/come-from-away-stirs-powerful-memories-of-911/2016/09/08/32e8d5d0-7577-11e6-be4f-3f42f2e5a49e_story.html",
+        "https://ew.com/theater-reviews/2018/11/29/come-from-away-tour-review/",
+        "https://www.dailynews.com/2018/11/30/theater-review-come-from-away-heads-straight-for-the-heart/",
+        "https://www.hollywoodreporter.com/review/come-from-away-theater-1165004",
+        "https://www.latimes.com/entertainment/arts/theater/reviews/la-et-cm-come-from-away-tour-review-20181129-htmlstory.html",
+        "https://onstageandscreen.com/2018/11/29/theater-review-come-from-away-at-the-ahmanson-theatre/"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "http://dcmetrotheaterarts.com/2016/09/09/review-come-away-fords/",
+          "host": "dcmetrotheaterarts.com",
+          "knownOutletId": "dc-theater-arts",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-review-broadway-bound-9-11-musical-come-from-away"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater_dance/come-from-away-stirs-powerful-memories-of-911/2016/09/08/32e8d5d0-7577-11e6-be4f-3f42f2e5a49e_story.html",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/critics-review-broadway-bound-9-11-musical-come-from-away"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ew.com/theater-reviews/2018/11/29/come-from-away-tour-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-come-from-away-tour"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.dailynews.com/2018/11/30/theater-review-come-from-away-heads-straight-for-the-heart/",
+          "host": "dailynews.com",
+          "knownOutletId": "los-angeles-daily-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-come-from-away-tour"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/come-from-away-theater-1165004",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-come-from-away-tour"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/arts/theater/reviews/la-et-cm-come-from-away-tour-review-20181129-htmlstory.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-come-from-away-tour"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://onstageandscreen.com/2018/11/29/theater-review-come-from-away-at-the-ahmanson-theatre/",
+          "host": "onstageandscreen.com",
+          "knownOutletId": "on-stage-and-screen",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-come-from-away-tour"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 635,
+        "byReason": {
+          "not-http-url": 81,
+          "aggregator-internal-nav": 408,
+          "aggregator-section-root": 16,
+          "non-review-host": 89,
+          "production-database-listing": 34,
+          "non-stage-review": 6,
+          "bare-host": 1
+        }
+      },
+      "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-broadways-come-from-away",
+          "ownerShowId": "come-from-away-2017",
+          "owned": 0,
+          "total": 14,
+          "reason": "same-title-new-york-run"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-COME-FROM-AWAY-Lands-on-Broadway-Updating-Live-20170312",
+          "ownerShowId": "come-from-away-2017",
+          "owned": 0,
+          "total": 15,
+          "reason": "same-title-new-york-run"
+        }
+      ],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/critics-review-broadway-bound-9-11-musical-come-from-away",
+          "publishDate": "2016-09-12"
+        },
+        {
+          "url": "https://playbill.com/article/read-reviews-for-come-from-away-tour",
+          "publishDate": "2018-11-30"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://dcmetrotheaterarts.com/2016/09/09/review-come-away-fords/",
+          "host": "dcmetrotheaterarts.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/entertainment/theater_dance/come-from-away-stirs-powerful-memories-of-911/2016/09/08/32e8d5d0-7577-11e6-be4f-3f42f2e5a49e_story.html",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/theater-reviews/2018/11/29/come-from-away-tour-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.dailynews.com/2018/11/30/theater-review-come-from-away-heads-straight-for-the-heart/",
+          "host": "dailynews.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/come-from-away-theater-1165004",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/arts/theater/reviews/la-et-cm-come-from-away-tour-review-20181129-htmlstory.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://onstageandscreen.com/2018/11/29/theater-review-come-from-away-at-the-ahmanson-theatre/",
+          "host": "onstageandscreen.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "coming-to-america-an-immigrant-cabaret-regional-2026",
@@ -206980,6 +208125,62 @@
       "computedAt": "2026-12-25T19:11:38.904Z"
     },
     {
+      "showId": "ghost-the-musical-uk-tour-regional-2024",
+      "title": "Ghost the Musical",
+      "openingDate": "2024-08-22",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-GHOST-THE-MUSICAL-Opens-on-Broadway-Updating-Live-20120423"
+      ],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 287,
+        "byReason": {
+          "not-http-url": 40,
+          "aggregator-internal-nav": 213,
+          "aggregator-section-root": 4,
+          "non-review-host": 27,
+          "roundup-page": 3
+        }
+      },
+      "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-GHOST-THE-MUSICAL-Opens-on-Broadway-Updating-Live-20120423",
+          "ownerShowId": "ghost-the-musical-2012",
+          "owned": 0,
+          "total": 14,
+          "reason": "same-title-new-york-run"
+        }
+      ],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "ghosts-off-broadway-2025",
       "title": "Ghosts",
       "openingDate": "2025-03-10",
@@ -250038,6 +251239,45 @@
         "candidateCount": 1
       },
       "computedAt": "2026-11-08T11:05:31.272Z"
+    },
+    {
+      "showId": "here-you-come-again-uk-tour-regional-2024",
+      "title": "Here You Come Again",
+      "openingDate": "2024-05-11",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "heroes-of-the-fourth-turning-off-broadway-2019",
@@ -339119,6 +340359,361 @@
       "computedAt": "2026-11-02T18:07:09.402Z"
     },
     {
+      "showId": "mary-poppins-uk-tour-regional-2024",
+      "title": "Mary Poppins",
+      "openingDate": "2024-11-04",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [
+        "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+      ],
+      "aggregatorListedUrls": [
+        "http://www.bbc.com/culture/story/20181212-film-review-mary-poppins-returns",
+        "https://www.businessinsider.com/mary-poppins-returns-review-the-feel-good-movie-of-the-holidays-2018-12",
+        "http://collider.com/mary-poppins-returns-review/",
+        "https://ew.com/movie-reviews/2018/12/12/mary-poppins-returns-ew-review/",
+        "https://www.theguardian.com/film/2018/dec/12/mary-poppins-returns-review-sequel-emily-blunt",
+        "https://www.hollywoodreporter.com/review/mary-poppins-returns-review-1167792",
+        "https://www.ign.com/articles/2018/12/12/mary-poppins-returns-review",
+        "https://www.indiewire.com/2018/12/mary-poppins-returns-review-emily-blunt-lin-manuel-miranda-1202027350/",
+        "https://www.latimes.com/entertainment/movies/la-et-mn-mary-poppins-review-20181212-story.html",
+        "https://www.vulture.com/2018/12/mary-poppins-returns-review.html",
+        "https://www.telegraph.co.uk/films/0/mary-poppins-returns-review-practically-perfect-every-way/",
+        "https://www.usatoday.com/story/life/movies/2018/12/12/mary-poppins-returns-review-emily-blunt-endlessly-charming-iconic-nanny/2278478002/",
+        "https://variety.com/2018/film/reviews/mary-poppins-returns-review-emily-blunt-1203085530/",
+        "https://www.vox.com/2018/12/12/18136044/mary-poppins-returns-review-emily-blunt-lin-manuel-miranda"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "http://www.bbc.com/culture/story/20181212-film-review-mary-poppins-returns",
+          "host": "bbc.com",
+          "knownOutletId": "bbc-news",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.businessinsider.com/mary-poppins-returns-review-the-feel-good-movie-of-the-holidays-2018-12",
+          "host": "businessinsider.com",
+          "knownOutletId": "business-insider",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://collider.com/mary-poppins-returns-review/",
+          "host": "collider.com",
+          "knownOutletId": "collider",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2018/12/12/mary-poppins-returns-ew-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.theguardian.com/film/2018/dec/12/mary-poppins-returns-review-sequel-emily-blunt",
+          "host": "theguardian.com",
+          "knownOutletId": "guardian",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/mary-poppins-returns-review-1167792",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.ign.com/articles/2018/12/12/mary-poppins-returns-review",
+          "host": "ign.com",
+          "knownOutletId": "ign",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.indiewire.com/2018/12/mary-poppins-returns-review-emily-blunt-lin-manuel-miranda-1202027350/",
+          "host": "indiewire.com",
+          "knownOutletId": "indiewire",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/movies/la-et-mn-mary-poppins-review-20181212-story.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vulture.com/2018/12/mary-poppins-returns-review.html",
+          "host": "vulture.com",
+          "knownOutletId": "vulture",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.telegraph.co.uk/films/0/mary-poppins-returns-review-practically-perfect-every-way/",
+          "host": "telegraph.co.uk",
+          "knownOutletId": "sunday-telegraph",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.usatoday.com/story/life/movies/2018/12/12/mary-poppins-returns-review-emily-blunt-endlessly-charming-iconic-nanny/2278478002/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://variety.com/2018/film/reviews/mary-poppins-returns-review-emily-blunt-1203085530/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.vox.com/2018/12/12/18136044/mary-poppins-returns-review-emily-blunt-lin-manuel-miranda",
+          "host": "vox.com",
+          "knownOutletId": "vox",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 99,
+        "byReason": {
+          "not-http-url": 6,
+          "aggregator-internal-nav": 54,
+          "aggregator-section-root": 4,
+          "non-review-host": 20,
+          "production-database-listing": 13,
+          "non-stage-review": 2
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/read-reviews-for-mary-poppins-returns-with-emily-blunt-and-lin-manuel-miranda",
+          "publishDate": "2018-12-12"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "http://www.bbc.com/culture/story/20181212-film-review-mary-poppins-returns",
+          "host": "bbc.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.businessinsider.com/mary-poppins-returns-review-the-feel-good-movie-of-the-holidays-2018-12",
+          "host": "businessinsider.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://collider.com/mary-poppins-returns-review/",
+          "host": "collider.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://ew.com/movie-reviews/2018/12/12/mary-poppins-returns-ew-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.theguardian.com/film/2018/dec/12/mary-poppins-returns-review-sequel-emily-blunt",
+          "host": "theguardian.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.hollywoodreporter.com/review/mary-poppins-returns-review-1167792",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.ign.com/articles/2018/12/12/mary-poppins-returns-review",
+          "host": "ign.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.indiewire.com/2018/12/mary-poppins-returns-review-emily-blunt-lin-manuel-miranda-1202027350/",
+          "host": "indiewire.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.latimes.com/entertainment/movies/la-et-mn-mary-poppins-review-20181212-story.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vulture.com/2018/12/mary-poppins-returns-review.html",
+          "host": "vulture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.telegraph.co.uk/films/0/mary-poppins-returns-review-practically-perfect-every-way/",
+          "host": "telegraph.co.uk",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.usatoday.com/story/life/movies/2018/12/12/mary-poppins-returns-review-emily-blunt-endlessly-charming-iconic-nanny/2278478002/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://variety.com/2018/film/reviews/mary-poppins-returns-review-emily-blunt-1203085530/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.vox.com/2018/12/12/18136044/mary-poppins-returns-review-emily-blunt-lin-manuel-miranda",
+          "host": "vox.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "mary-shelleys-frankenstein-off-broadway-2017",
       "title": "Mary Shelley's Frankenstein",
       "openingDate": "2017-12-27",
@@ -368792,6 +370387,468 @@
       "computedAt": "2026-11-11T17:15:17.876Z"
     },
     {
+      "showId": "murder-on-the-orient-express-uk-tour-regional-2024",
+      "title": "Murder on the Orient Express",
+      "openingDate": "2024-09-10",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-09-06",
+      "aggregatorArticles": [
+        "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.usatoday.com/story/life/movies/2017/11/08/review-kenneth-branagh-star-cast-stumbles-imperfect-murder-orient-express/843074001/",
+        "http://www.chicagotribune.com/entertainment/movies/sc-mov-murder-orient-express-review-1108-story.html",
+        "https://www.guidelive.com/movie-reviews/2017/11/09/murder-orient-express-kenneth-branagh",
+        "http://ew.com/movies/2017/11/07/murder-on-the-orient-express-review/",
+        "https://beta.theglobeandmail.com/arts/film/film-reviews/review-murder-on-the-orient-expresss-modernization-attempt-fails-to-connect/article36893149/",
+        "http://www.hollywoodreporter.com/review/murder-orient-express-review-1053433",
+        "http://www.latimes.com/entertainment/movies/la-et-mn-murder-orient-express-review-20171109-story.html",
+        "https://www.nytimes.com/2017/11/08/movies/murder-on-the-orient-express-review-kenneth-branagh.html",
+        "https://www.newsday.com/entertainment/movies/murder-on-the-orient-express-review-1.14868503",
+        "https://www.npr.org/2017/11/09/561907207/latest-murder-on-the-orient-express-is-a-classic-whydoit",
+        "http://www.philly.com/philly/entertainment/murder-on-the-orient-express-agatha-christies-mystery-gets-a-showy-star-studded-remake-20171109.html",
+        "http://www.rollingstone.com/movies/reviews/peter-travers-murder-on-the-orient-express-is-fast-train-to-nowhere-w511177",
+        "http://www.sfchronicle.com/movies/article/A-successful-new-stab-at-Murder-on-the-Orient-12343368.php",
+        "https://www.seattletimes.com/entertainment/movies/murder-on-the-orient-express-review-a-sometimes-bumpy-but-always-enjoyable-ride/",
+        "https://www.thewrap.com/murder-on-the-orient-express-review-kenneth-branagh-daisy-ridley-johnny-depp-2017/",
+        "https://www.timeout.com/london/film/murder-on-the-orient-express-2017",
+        "http://variety.com/2017/film/reviews/murder-on-the-orient-express-review-1202605173/",
+        "https://www.wsj.com/articles/murder-on-the-orient-express-review-losing-track-of-entertainment-1510253064",
+        "https://www.washingtonpost.com/goingoutguide/movies/murder-on-the-orient-express-is-a-slow-ride-with-a-few-twists-along-the-way/2017/11/08/a114ed96-bc0c-11e7-a908-a3470754bbb9_story.html"
+      ],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.usatoday.com/story/life/movies/2017/11/08/review-kenneth-branagh-star-cast-stumbles-imperfect-murder-orient-express/843074001/",
+          "host": "usatoday.com",
+          "knownOutletId": "usatoday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/movies/sc-mov-murder-orient-express-review-1108-story.html",
+          "host": "chicagotribune.com",
+          "knownOutletId": "chicagotribune",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.guidelive.com/movie-reviews/2017/11/09/murder-orient-express-kenneth-branagh",
+          "host": "guidelive.com",
+          "knownOutletId": null,
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://ew.com/movies/2017/11/07/murder-on-the-orient-express-review/",
+          "host": "ew.com",
+          "knownOutletId": "ew",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://beta.theglobeandmail.com/arts/film/film-reviews/review-murder-on-the-orient-expresss-modernization-attempt-fails-to-connect/article36893149/",
+          "host": "theglobeandmail.com",
+          "knownOutletId": "the-globe-and-mail",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/murder-orient-express-review-1053433",
+          "host": "hollywoodreporter.com",
+          "knownOutletId": "hollywood-reporter",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.latimes.com/entertainment/movies/la-et-mn-murder-orient-express-review-20171109-story.html",
+          "host": "latimes.com",
+          "knownOutletId": "latimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.nytimes.com/2017/11/08/movies/murder-on-the-orient-express-review-kenneth-branagh.html",
+          "host": "nytimes.com",
+          "knownOutletId": "nytimes",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.newsday.com/entertainment/movies/murder-on-the-orient-express-review-1.14868503",
+          "host": "newsday.com",
+          "knownOutletId": "newsday",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.npr.org/2017/11/09/561907207/latest-murder-on-the-orient-express-is-a-classic-whydoit",
+          "host": "npr.org",
+          "knownOutletId": "npr",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.philly.com/philly/entertainment/murder-on-the-orient-express-agatha-christies-mystery-gets-a-showy-star-studded-remake-20171109.html",
+          "host": "philly.com",
+          "knownOutletId": "philadelphia-inquirer",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.rollingstone.com/movies/reviews/peter-travers-murder-on-the-orient-express-is-fast-train-to-nowhere-w511177",
+          "host": "rollingstone.com",
+          "knownOutletId": "rolling-stone-au",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://www.sfchronicle.com/movies/article/A-successful-new-stab-at-Murder-on-the-Orient-12343368.php",
+          "host": "sfchronicle.com",
+          "knownOutletId": "san-francisco-chronicle",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.seattletimes.com/entertainment/movies/murder-on-the-orient-express-review-a-sometimes-bumpy-but-always-enjoyable-ride/",
+          "host": "seattletimes.com",
+          "knownOutletId": "seattle-times",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.thewrap.com/murder-on-the-orient-express-review-kenneth-branagh-daisy-ridley-johnny-depp-2017/",
+          "host": "thewrap.com",
+          "knownOutletId": "thewrap",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.timeout.com/london/film/murder-on-the-orient-express-2017",
+          "host": "timeout.com",
+          "knownOutletId": "timeout-london",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "http://variety.com/2017/film/reviews/murder-on-the-orient-express-review-1202605173/",
+          "host": "variety.com",
+          "knownOutletId": "variety",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.wsj.com/articles/murder-on-the-orient-express-review-losing-track-of-entertainment-1510253064",
+          "host": "wsj.com",
+          "knownOutletId": "wsj",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        },
+        {
+          "url": "https://www.washingtonpost.com/goingoutguide/movies/murder-on-the-orient-express-is-a-slow-ride-with-a-few-twists-along-the-way/2017/11/08/a114ed96-bc0c-11e7-a908-a3470754bbb9_story.html",
+          "host": "washingtonpost.com",
+          "knownOutletId": "washpost",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express"
+            }
+          ],
+          "priorRun": true,
+          "priorRunSource": "aggregator-article-date"
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 147,
+        "byReason": {
+          "not-http-url": 7,
+          "aggregator-internal-nav": 51,
+          "aggregator-section-root": 4,
+          "non-review-host": 20,
+          "production-database-listing": 13,
+          "non-stage-review": 2,
+          "roundup-page": 50
+        }
+      },
+      "dedupedVariants": [],
+      "priorRunArticles": [
+        {
+          "url": "https://playbill.com/article/what-did-critics-think-of-the-film-remake-of-murder-on-the-orient-express",
+          "publishDate": "2017-11-10"
+        }
+      ],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "weIngestBlocked": [
+        {
+          "url": "https://www.usatoday.com/story/life/movies/2017/11/08/review-kenneth-branagh-star-cast-stumbles-imperfect-murder-orient-express/843074001/",
+          "host": "usatoday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.chicagotribune.com/entertainment/movies/sc-mov-murder-orient-express-review-1108-story.html",
+          "host": "chicagotribune.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.guidelive.com/movie-reviews/2017/11/09/murder-orient-express-kenneth-branagh",
+          "host": "guidelive.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://ew.com/movies/2017/11/07/murder-on-the-orient-express-review/",
+          "host": "ew.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://beta.theglobeandmail.com/arts/film/film-reviews/review-murder-on-the-orient-expresss-modernization-attempt-fails-to-connect/article36893149/",
+          "host": "theglobeandmail.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.hollywoodreporter.com/review/murder-orient-express-review-1053433",
+          "host": "hollywoodreporter.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.latimes.com/entertainment/movies/la-et-mn-murder-orient-express-review-20171109-story.html",
+          "host": "latimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.nytimes.com/2017/11/08/movies/murder-on-the-orient-express-review-kenneth-branagh.html",
+          "host": "nytimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.newsday.com/entertainment/movies/murder-on-the-orient-express-review-1.14868503",
+          "host": "newsday.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.npr.org/2017/11/09/561907207/latest-murder-on-the-orient-express-is-a-classic-whydoit",
+          "host": "npr.org",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.philly.com/philly/entertainment/murder-on-the-orient-express-agatha-christies-mystery-gets-a-showy-star-studded-remake-20171109.html",
+          "host": "philly.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.rollingstone.com/movies/reviews/peter-travers-murder-on-the-orient-express-is-fast-train-to-nowhere-w511177",
+          "host": "rollingstone.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://www.sfchronicle.com/movies/article/A-successful-new-stab-at-Murder-on-the-Orient-12343368.php",
+          "host": "sfchronicle.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.seattletimes.com/entertainment/movies/murder-on-the-orient-express-review-a-sometimes-bumpy-but-always-enjoyable-ride/",
+          "host": "seattletimes.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.thewrap.com/murder-on-the-orient-express-review-kenneth-branagh-daisy-ridley-johnny-depp-2017/",
+          "host": "thewrap.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.timeout.com/london/film/murder-on-the-orient-express-2017",
+          "host": "timeout.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "http://variety.com/2017/film/reviews/murder-on-the-orient-express-review-1202605173/",
+          "host": "variety.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.wsj.com/articles/murder-on-the-orient-express-review-losing-track-of-entertainment-1510253064",
+          "host": "wsj.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.washingtonpost.com/goingoutguide/movies/murder-on-the-orient-express-is-a-slow-ride-with-a-few-twists-along-the-way/2017/11/08/a114ed96-bc0c-11e7-a908-a3470754bbb9_story.html",
+          "host": "washingtonpost.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        }
+      ],
+      "ingestResults": [],
+      "ingestSkippedByCap": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "murder-she-didnt-write-west-end-2025",
       "title": "Murder, She Didn't Write",
       "openingDate": "2025-03-24",
@@ -369158,6 +371215,46 @@
         "candidateCount": 3
       },
       "computedAt": "2026-12-22T07:45:01.178Z"
+    },
+    {
+      "showId": "my-beautiful-laundrette-uk-tour-regional-2024",
+      "title": "My Beautiful Laundrette",
+      "openingDate": "2024-02-21",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-02-17",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "my-brothers-a-genius-sheffield-regional-2026",
@@ -377387,6 +379484,46 @@
       "computedAt": "2026-11-10T14:52:32.075Z"
     },
     {
+      "showId": "never-let-me-go-uk-tour-regional-2024",
+      "title": "Never Let Me Go",
+      "openingDate": "2024-09-25",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-09-20",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "new-born-off-broadway-2026",
       "title": "New Born",
       "openingDate": "2026-05-08",
@@ -382457,6 +384594,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-08-13T06:23:39.338Z"
+    },
+    {
+      "showId": "now-thats-what-i-call-a-musical-uk-tour-regional-2024",
+      "title": "Now That's What I Call a Musical",
+      "openingDate": "2024-09-06",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "now-you-see-me-live-2026",
@@ -432833,6 +435009,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-29T18:40:37.341Z"
+    },
+    {
+      "showId": "rebus-a-game-called-malice-uk-tour-regional-2024",
+      "title": "Rebus: A Game Called Malice",
+      "openingDate": "2024-09-02",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-08-29",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "recent-alien-abductions-regional-2026",
@@ -497054,6 +499270,45 @@
       "computedAt": "2026-12-14T06:20:20.078Z"
     },
     {
+      "showId": "the-39-steps-uk-tour-regional-2024",
+      "title": "The 39 Steps",
+      "openingDate": "2024-03-14",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "the-39-steps-west-end-2024",
       "title": "The 39 Steps",
       "openingDate": "2024-08-16",
@@ -504429,6 +506684,46 @@
         "candidateCount": 0
       },
       "computedAt": "2026-10-31T17:58:22.702Z"
+    },
+    {
+      "showId": "the-boy-at-the-back-of-the-class-uk-tour-regional-2024",
+      "title": "The Boy at the Back of the Class",
+      "openingDate": "2024-02-08",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-02-03",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "the-boy-who-harnessed-the-wind-royal-shakespeare-regional-2026",
@@ -544934,6 +547229,74 @@
       "computedAt": "2026-12-27T04:09:45.636Z"
     },
     {
+      "showId": "the-kite-runner-uk-tour-regional-2024",
+      "title": "The Kite Runner",
+      "openingDate": "2024-03-13",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-03-08",
+      "aggregatorArticles": [
+        "https://playbill.com/article/reviews-what-do-critics-think-of-broadways-the-kite-runner",
+        "https://www.broadwayworld.com/article/Review-Roundup-THE-KITE-RUNNER-Opens-On-Broadway-20220721"
+      ],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 481,
+        "byReason": {
+          "not-http-url": 101,
+          "aggregator-internal-nav": 264,
+          "aggregator-section-root": 8,
+          "non-review-host": 45,
+          "production-database-listing": 10,
+          "non-stage-review": 2,
+          "roundup-page": 50,
+          "bare-host": 1
+        }
+      },
+      "dedupedVariants": [],
+      "otherShowArticles": [
+        {
+          "url": "https://playbill.com/article/reviews-what-do-critics-think-of-broadways-the-kite-runner",
+          "ownerShowId": "the-kite-runner-2022",
+          "owned": 0,
+          "total": 12,
+          "reason": "same-title-new-york-run"
+        },
+        {
+          "url": "https://www.broadwayworld.com/article/Review-Roundup-THE-KITE-RUNNER-Opens-On-Broadway-20220721",
+          "ownerShowId": "the-kite-runner-2022",
+          "owned": 0,
+          "total": 10,
+          "reason": "same-title-new-york-run"
+        }
+      ],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "the-knight-of-the-burning-pestle-off-broadway-2023",
       "title": "The Knight of the Burning Pestle",
       "openingDate": "2023-04-17",
@@ -583406,6 +585769,45 @@
         "candidateCount": 0
       },
       "computedAt": "2026-11-01T10:24:15.703Z"
+    },
+    {
+      "showId": "the-rocky-horror-show-uk-tour-regional-2024",
+      "title": "The Rocky Horror Show",
+      "openingDate": "2024-08-19",
+      "status": "closed",
+      "category": "regional",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
     },
     {
       "showId": "the-rocky-horror-show-west-end-2024",
@@ -654600,6 +657002,46 @@
       "computedAt": "2026-12-11T11:06:19.644Z"
     },
     {
+      "showId": "wonder-boy-uk-tour-regional-2024",
+      "title": "Wonder Boy",
+      "openingDate": "2024-09-11",
+      "status": "closed",
+      "category": "regional",
+      "previewsStartDate": "2024-09-06",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T04:51:57.491Z"
+    },
+    {
       "showId": "wonder-regional-2026",
       "title": "Wonder",
       "openingDate": "2025-12-18",
@@ -657901,38 +660343,19 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T04:09:45.636Z",
+    "at": "2026-12-27T04:51:57.490Z",
     "reserveEvery": 4,
-    "reservedAttempted": [
-      "finn-off-broadway-2026",
-      "tropical-secrets-regional-2026",
-      "inspecting-carol-regional-2026",
-      "its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
-      "the-parlour-of-deceptions-off-broadway-2026",
-      "the-little-match-girl-off-west-end-2026",
-      "pinocchio-globe-off-west-end-2026",
-      "alice-formerly-of-wonderland-regional-2026",
-      "fourteen-again-off-west-end-2026",
-      "the-christmas-schooner-regional-2026",
-      "kilgallen-off-broadway-2026",
-      "13-going-on-30-toronto-regional-2026",
-      "wilderness-generation-regional-2026"
-    ],
+    "reservedAttempted": [],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "mamma-mia-uk-tour-regional-2025",
-      "midsomer-murders-the-killings-at-badgers-drift-uk-tour-regional-2025",
-      "sunny-afternoon-uk-tour-regional-2025",
-      "miss-saigon-uk-tour-regional-2025",
-      "fawlty-towers-uk-tour-regional-2025",
-      "here-and-now-uk-tour-regional-2025",
-      "tina-the-tina-turner-musical-uk-tour-regional-2025"
+      "bright-places-uk-tour-regional-2024",
+      "here-you-come-again-uk-tour-regional-2024"
     ],
-    "neverAuditedDueAtStart": 54,
+    "neverAuditedDueAtStart": 25,
     "oldestDueRowAtStart": {
-      "showId": "cirque-alice-west-end-2026",
-      "computedAt": "2026-12-26T07:15:39.753Z",
-      "ageHours": 20.5
+      "showId": "a-wonderful-life-regional-2026",
+      "computedAt": "2026-12-26T08:23:12.707Z",
+      "ageHours": 20.4
     },
     "oldestDueRowAfterRun": null
   }
