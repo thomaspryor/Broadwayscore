@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9958-d",
   "planId": "608533c8-a99f-48ac-938c-fa0711a3ef9f",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T13:30:05.421Z",
   "submitter": {
     "name": null,
@@ -38,5 +38,27 @@
         "description": "Rename to the bare critic slug (BRO-9958 cousin)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T13:42:25.582Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved downstate-2026/broadwaynews--sophia-rubino-for-broadwaycom.json → downstate-2026/broadwaynews--sophia-rubino.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved oh-mary-tour-2026/timesofsandiego--drew-sitton-times-of-san-diego.json → oh-mary-tour-2026/timesofsandiego--drew-sitton.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved stereophonic-tour-2025/piedmontexedra--leslie-katz-bay-city-news.json → stereophonic-tour-2025/piedmontexedra--leslie-katz.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
 }
