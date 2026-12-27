@@ -4132,6 +4132,7 @@ const EVERYDAY_TITLE_WORDS = new Set(('all any are but can could did does down e
   + 'upon very want was way well went were while who why woman women would year years yes yet you your again after always another around away '
   + 'back because before being best better big between come day days end enough few friends friend girl girls boy boys give going great home '
   + 'house know life live long look love me mine my name never nothing night nobody people place put really read run something somebody '
+  + 'full half part parts real open high low company stage street court royal national city music song songs dance night light dark '
   + 'soon start story stay stop sure talk things together tonight try turn use wait week when where work world young').split(' '));
 
 /**
@@ -4139,7 +4140,7 @@ const EVERYDAY_TITLE_WORDS = new Set(('all any are but can could did does down e
  * Every part is needed, because a model alone says "valid" on junk pages (see
  * checkLlmVerificationAgainstKeywords) and a revival shares its title with older productions:
  * a high-confidence review verdict with no wrong-article / wrong-production / film finding,
- * given on the same opening the verifier read, a distinctive show keyword in that text, and a date in this show's own run.
+ * given on the same opening the verifier read, a title, cast or creative name in that opening, and a date in this show's own run.
  * @returns {boolean}
  */
 function readerVerdictConfirmsShow(review, text, show) {
@@ -4151,9 +4152,10 @@ function readerVerdictConfirmsShow(review, text, show) {
   if (!cvSameVerdictWindow({ contentVerification: cv, fullText: text })) return false;
   if (!isReviewWithinOwnProductionWindow(show, review.publishDate)) return false;
   if (typeof cv.verifiedBy !== 'string' || !cv.verifiedBy.startsWith('llm:') || text.length < 300) return false;
-  // Any English page contains "just" or "her", so an everyday title word is no evidence here.
-  const keywords = new Set([...buildShowKeywordSet(show)].filter((k) => !EVERYDAY_TITLE_WORDS.has(k)));
-  return findShowKeywordInText(text, keywords) !== null;
+  // Any page contains "just" or "royal", so everyday title words and venue words are no evidence here (a venue
+  // also vouches for the next show in the same house). Only the opening the verifier's hash covers is read.
+  const keywords = new Set([...buildShowKeywordSet({ ...show, venue: null })].filter((k) => !EVERYDAY_TITLE_WORDS.has(k)));
+  return findShowKeywordInText(text.slice(0, 2500), keywords) !== null;
 }
 
 /**

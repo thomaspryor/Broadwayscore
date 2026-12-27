@@ -53,6 +53,14 @@ test('a junk page is not vouched for by an everyday word from the title', () => 
   }
 });
 
+test('a venue word, or a name found only past the opening the verdict covers, is not evidence', () => {
+  const elsewhere = 'Theatre Royal company members share the full experience on this street stage tonight. '.repeat(40);
+  const s = { ...show, venue: 'Theatre Royal Haymarket' };
+  const r = { publishDate: '2024-04-15', contentVerification: verdict(elsewhere) };
+  assert.equal(act(r, elsewhere, s), 'null-text');
+  assert.equal(act(r, `${elsewhere} Michael Gyngell directs.`, s), 'null-text');
+});
+
 test('the weekly backfill clears a wrong flag and leaves an unconfirmed one', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'show-mention-'));
   const repo = path.resolve(import.meta.dirname, '../..');
