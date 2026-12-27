@@ -570,6 +570,10 @@ function idOnDiskForOtherSite(id, host, reviewTextsDir) {
 // a real 2026 probe gap). On an unregistered site that is more likely a listing than a review.
 const LISTING_PATH_RE = /\/(?:productions?|shows?|events?|tickets?|products?|shop|tours?|whats-on)\//i;
 
+// Site builders missing from the shared platform list: a blog on one would be filed as the company
+// ("Weebly"), and the next blog there would collide with it.
+const SHARED_HOSTING_RE = /(^|\.)(weebly\.com|typepad\.com|beehiiv\.com|github\.io|livejournal\.com|godaddysites\.com|wpcomstaging\.com|webnode\.[a-z.]+|jimdosite\.com|blog\.fc2\.com)$/i;
+
 /**
  * BRO-9850: the provisional outlet for a review URL whose site is not registered, or null when a
  * person has to decide. Same id the other provisional lanes mint (provisionalOutletIdFromHost); the
@@ -592,6 +596,7 @@ function provisionalOutletForUrl(url, { reviewTextsDir, stagedHosts } = {}) {
   if (LISTING_PATH_RE.test(parsed.pathname)) return null;
   const host = plainHost(article);
   if (net.isIP(host.replace(/^\[|\]$/g, ''))) return null;
+  if (SHARED_HOSTING_RE.test(host)) return null;
   const { isSyndicationHost, isSisterSiteHost } = require('./syndication-canonical');
   if (isSyndicationHost(article) || isSisterSiteHost(article) || apWirePath(article)) return null;
   // A mirror or shared link host (open.substack.com/pub/x) is not the publication's own host.
@@ -603,6 +608,9 @@ function provisionalOutletForUrl(url, { reviewTextsDir, stagedHosts } = {}) {
   const stagedHost = (stagedHosts || stagedOutletHosts()).get(id);
   if (stagedHost && isOtherSite(stagedHost, host)) return null;
   if (reviewTextsDir && idOnDiskForOtherSite(id, host, reviewTextsDir)) return null;
+  // The writer refuses these for an unregistered outlet (review-file-writer.js): sending one
+  // would stamp it dispatched and write nothing.
+  if (require('./review-normalization').classifyJunkOutletForUrl(id, article, { outletKnown: false }).junk) return null;
   return { outletId: id, displayName: id, host };
 }
 

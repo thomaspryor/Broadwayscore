@@ -107,3 +107,10 @@ test('the rebuild parks the provisional outlet until its real name is found, the
   assert.deepEqual([decide([]).action, decide([]).reason], ['stage', STAGE_REASONS.NAME_UNRESOLVED]);
   assert.deepEqual(decide(['ZZQ Stage Post']), { name: 'ZZQ Stage Post', action: 'register', domain: host });
 });
+
+test('shared hosting sites and URLs the writer would refuse are left for a person', () => {
+  const { provisionalOutletForUrl: mint } = createRequire(import.meta.url)('../../scripts/lib/outlet-canonicalize.js');
+  for (const url of ['https://zzqbob.weebly.com/blog/a-review', 'https://zzqbob.typepad.com/blog/a-review', 'https://www.zzqbob.com/theatre/tickets']) {
+    assert.equal(mint(url, { stagedHosts: new Map() }), null, url);
+  }
+});
