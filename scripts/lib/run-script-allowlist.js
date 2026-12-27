@@ -102,6 +102,7 @@ const ALLOWED_SCRIPTS = [
   'strip-variety-promo-bleed.js', // BRO-5254: strip Variety promo modules from stored texts
   'strip-script-residue.js', // BRO-9639: cut inline page JS/CSS (and Metro Weekly related-review tail) from stored texts; plans pass --apply --expect=N [--files=...]
   'strip-leading-site-nav.js', // BRO-5859: cut site nav menus / Stage and Cinema footer from stored texts
+  'strip-onceaweek-footer.js', // BRO-9933: cut booking line, photo credit and tags from stored onceaweektheatre texts; plans pass --apply --expect=N
   // BRO-5080: West End historical rows whose openingDate is a WhatsOnStage
   // first-performance date (221 rows, past the plan action cap). --apply
   // recomputes from live data and is idempotent; rules in
