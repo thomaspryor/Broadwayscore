@@ -1,7 +1,7 @@
 ---
 name: visual-qa
 version: "1.0.0"
-description: "MANDATORY for any UI change before push. Sweeps localhost at 5 widths (360-1440), takes element-cropped legibility shots (full pixel resolution — NOT thumbnail), runs structural overflow probe (scrollWidth > clientWidth), and (optionally) runs two-model LLM diff review against reference designs. Writes verdict.json with contentHash. ALWAYS run + Read every element crop at full size + share manifest with user BEFORE pushing UI changes. The pre-push hook blocks deploys until the user gives a plain affirmative (yes/ship it/looks good) in their most recent message — never ask them to copy a hash."
+description: "MANDATORY for any UI change before push. Sweeps localhost at 5 widths (360-1440), takes element-cropped legibility shots (full pixel resolution — NOT thumbnail), runs structural overflow probe (scrollWidth > clientWidth), and (optionally) runs two-model LLM diff review against reference designs. Writes verdict.json with contentHash. Always run the sweep. Review all crops at full size and show screenshots inline for owner choices. Follow Step 5 for the existing fix-only exception and prior approvals. Ask only about unapproved items. Never ask the owner for a hash."
 allowed-tools: Bash, Read, Write
 user-invocable: true
 ---
@@ -59,9 +59,11 @@ The runner prints `Read <path>` instructions. Run them. The Read tool surfaces t
 
 Then compare what you see with `docs/owner-design-decisions.md`, row by row for the pieces on screen. If your change adds or alters something listed under "Rejected", fix it before you show the owner. Leave older leftovers you did not touch.
 
-### 4. Paste the manifest into your reply to the user
+### 4. Record the manifest and show the owner the page
 
-Format:
+Keep this full manifest with the review evidence for every sweep.
+Use all five widths. Keep raw paths for inspection. Check Step 5 first and ask
+only about items that still need approval.
 
 ```
 Visual QA — branch <branch>, URL <url>
@@ -77,19 +79,63 @@ Overflow findings: <N>
 LLM review (if --refs):
   - OpenAI: PASS|FAIL — <specific issues>
   - Gemini: PASS|FAIL — <specific issues>
-
-Look good? Reply "yes" / "ship it" / "looks good" to push, or tell me what to fix.
 ```
 
-**DO NOT ask the user to type or copy a hash.** The gate accepts any plain affirmative in their most recent message — bare ship/push/send/deploy verbs in any phrasing all count: "ship it", "ship all four", "ship them", "push it", "send everything", "yes", "lgtm", "looks good", "go ahead", "good to go", "approved". The human glance after seeing the visual IS the safety, the hash never was. Asking a non-technical user to transcribe a 16-char hex string is exactly the friction that was removed; reintroducing it in your phrasing is a regression. Keep the verdict hash out of your reply entirely.
+For each change, name the page, say what changed and what stayed the same, and
+distinguish a preview from a live result. Show its real screenshot inline and link
+the full-size view. Check that the owner can open it. Use a reachable preview URL
+when available. A cloud localhost link will not open on the owner's device.
+Show before and after for visible changes. Include any required video.
 
-### 5. STOP. Wait for the user's plain affirmative (or change request).
+**Routine sign-off for one item only.** Use this only when Step 5 calls for a
+decision on one specific preview. Say what passed, flag any problem and name
+the actual page and change in place of both brackets.
 
-The pre-push hook blocks `git push` / `gh pr merge` / wrapped push scripts until the LAST user message is a clean approval. A plain affirmative is enough; the gate fails safe on negation or conditionals ("looks good but fix X", "yes, wait") so those do NOT unlock.
+> Reply "yes" to ship only the [specific change] shown here on [page], or tell me what to fix.
+
+Never use this single-item prompt for a group.
+
+**Only when there is a choice between options or separate changes**, put a short
+`DECISION NEEDED:` block above the final verdict. Explain why the owner decides.
+For each choice, pair the page and screenshot with its benefit and downside.
+Give your recommendation and why. Offer either change, both or neither for a pair. Ask for a plain affirmative naming exactly
+what to ship, so the owner can answer in one reply. State the default explicitly.
+Without approval, the affected change stays on hold.
+
+For both cases, include the running work and owner action lines from `/wrap-up`.
+Keep links above the final four plain lines. A preference, a recommendation or
+silence never authorizes a push. Never infer approval for another item. If an answer is
+missing or unclear, hold only that item and continue independent work.
+
+**Check the scope before asking.** Follow Step 5 first. When sign-off is
+needed, never ask the owner to type or copy a hash. Keep it out of chat.
+
+### 5. Check what the release needs. STOP for outstanding owner approval.
+
+1. For missing, failed or stale checks, fix the issue and rerun the review on
+   the exact change before asking. Check the actual source ref you will push.
+   For an intentionally demo-only change, confirm that scope separately
+   with the owner if unresolved. This does not authorize release.
+   A passing sweep, model review or identical screenshots cannot grant approval.
+2. For the existing fix-only exception, use the same inputs as the pre-push hook.
+   Run `node scripts/lib/visual-design-diff.js --self-clear --range="origin/main...$DIFF_REF" --verdict="$VERDICT_PATH"`
+   with the actual push source ref and its current passing verdict. Require
+   exit 0 and JSON with `"allowed":true`. Only then can a fix-only change
+   proceed without asking under this exception. The pre-push hook still applies.
+   `--explain` is informational and never proves clearance. If the check is
+   disabled, fails or is unclear, do not assume clearance. Resolve any error
+   and follow the ordinary gate.
+3. For approval already valid for these exact items, do not ask again.
+   Otherwise STOP and wait for a plain affirmative from the owner for each
+   outstanding design choice. A bare yes can confirm one unambiguous item.
+   It cannot select among separate choices. Match the answer to the question
+   and reviewed version. For changed evidence, recheck the affected item.
+   A conditional or negative answer does not approve the change.
+   Continue independent work while any item is held.
 
 ## What the user can say to unlock
 
-- Any plain affirmative — `yes`, `ship it`, `ship all four`, `ship them`, `push it`, `send everything`, `looks good`, `lgtm`, `go ahead`, `good to go`, `approved` — in their most recent message. This is the normal path. (`APPROVED: <hash>` still works for back-compat and is honored strictly per-hash, but never *ask* for it.) Approval is recorded in the local ledger (`.claude/visual-qa/approvals.jsonl`) so a later merge of this commit into main is auto-allowed.
+- For a single named preview, `yes`, `ship it` or `looks good` is enough. For separate choices, request one answer identifying which items to ship. A clear `ship both` applies to that pair only. Do not apply it to another release. The existing `APPROVED: <hash>` form still applies only to that hash. Never request it. The existing approval ledger stays in force.
 - `ship immediately for: <reason>` — one-shot override. Use when user wants to skip preview entirely (hotfix, etc.). Consumed after one push; subsequent pushes require fresh approval.
 
 Otherwise the gate is firm. If you genuinely cannot run /visual-qa (cloud sandbox with no Playwright, dev server can't boot due to data issue, etc.), put `NO-VERIFY: <specific reason>` in **the same assistant message** as the `git push` Bash call — the pre-push hook scans the in-flight turn (the message containing the gated tool_use), not the prior turn. **Expect the user to ask why.** Stale NO-VERIFY from earlier turns no longer bypasses the push gate.
@@ -105,14 +151,14 @@ Otherwise the gate is firm. If you genuinely cannot run /visual-qa (cloud sandbo
 ## See also
 
 - `scripts/visual-qa.mjs` — the runner. Anti-hallucination prompt + element-crop preference + structural overflow probe inline.
-- `.claude/hooks/pre-push-visual-gate.sh` — PreToolUse Bash hook that blocks pushes without APPROVED.
+- `.claude/hooks/pre-push-visual-gate.sh` — PreToolUse Bash hook that checks the exact change under Step 5.
 - `.claude/hooks/verify-edits.sh` — Stop hook with `is_ui_edit` branch.
 - `memory/feedback_local_preview_before_push.md` — why this gate exists (FeaturedSpot post-mortem).
 - `memory/feedback_two_model_ui_review.md` — original two-model rationale.
 
 ## Optional before/after check (BRO-7491, trial run only)
 
-With a dev server on origin/main and one on your change, `node scripts/visual-identical.mjs --base-url=<main> --head-url=<change> --paths=/,/x [--states=states.json]` screenshots both at every width (and in listed states such as a panel open) and writes `identical.json`. `visual-approval.js request` then notes the result on the card. This phase only collects evidence: the owner is still asked every time. States JSON: `{ "/route": [ { "name": "panel open", "click": "<selector>", "waitFor": "<selector>" } ] }`.
+With a dev server on origin/main and one on your change, `node scripts/visual-identical.mjs --base-url=<main> --head-url=<change> --paths=/,/x [--states=states.json]` screenshots both at every width (and in listed states such as a panel open) and writes `identical.json`. `visual-approval.js request` then notes the result on the card. This phase only collects evidence. Follow Step 5 for the actual change. States JSON: `{ "/route": [ { "name": "panel open", "click": "<selector>", "waitFor": "<selector>" } ] }`.
 
 ## Interactive flows: before/after video (BRO-9788, owner ask 2026-12-22)
 

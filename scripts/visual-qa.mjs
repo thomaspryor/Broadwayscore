@@ -4,9 +4,8 @@
 // Forcing function for visual QA. Run before pushing UI changes so the agent
 // (and the user) can SEE the change at multiple breakpoints + at full pixel
 // resolution. The companion hook (.claude/hooks/pre-push-visual-gate.sh)
-// requires `.claude/visual-qa/<branch>/verdict.json` newer than the latest
-// UI edit plus a plain affirmative from the user before any push touching
-// src/**/*.{tsx,jsx,css,scss} can proceed.
+// checks the verdict for the source being pushed and applies the existing
+// fix-only exception and scoped owner approvals. See /visual-qa Step 5.
 //
 // CLI:
 //   --url <required>            localhost URL of the running dev server
@@ -31,7 +30,7 @@ import llmBatch from './lib/llm-batch.js';
 import { computeContentHash, generateRunId, VERDICT_SCHEMA_VERSION } from './lib/verdict-hash.mjs';
 import { parseDemoFeatures, detectFlagGatedChangedFiles } from './lib/visual-qa-flag-awareness.mjs';
 import { rolePromptHeader, parseVerdictJson } from './lib/visual-qa-prompt.mjs';
-import { OWNER_APPROVAL_INSTRUCTION } from './lib/visual-qa-agent-instructions.mjs';
+import { OWNER_APPROVAL_INSTRUCTION, FAILED_VISUAL_INSTRUCTION, DEMO_SCOPE_INSTRUCTION } from './lib/visual-qa-agent-instructions.mjs';
 import { WIDTHS, AD_NETWORK_URL_RE, launchChromium } from './lib/visual-capture.mjs';
 import { devServerReachable } from './lib/dev-server-reachable.mjs';
 import { isMainModule } from './lib/is-main-module.mjs';
@@ -755,9 +754,7 @@ Then re-run this command.`);
       const viaSuffix = f.via.length ? ` (gated via ${f.via.join(', ')})` : '';
       console.error(`  - ${f.file} is only reachable via demo flag(s) [${f.flags.join(', ')}]${viaSuffix} — production will NOT render this.`);
     }
-    console.error('  These flags never reach production NEXT_PUBLIC_FEATURES (vercel-deploy.yml enforces it), so');
-    console.error('  screenshots above prove nothing about what ships. Re-run with --features excluding them, or');
-    console.error('  get explicit sign-off that this file is intentionally demo-gated before treating this PASS.');
+    console.error(DEMO_SCOPE_INSTRUCTION);
   }
 
   const overallPass = redirectReport.length > 0
@@ -870,7 +867,7 @@ Then re-run this command.`);
     console.error(`[visual-qa] pruned stale branch dirs: ${pruned.join(', ')}`);
   }
 
-  // Manifest the agent should paste back to the user.
+  // Keep the technical manifest for inspection. Show the owner the actual page.
   console.log('━'.repeat(60));
   console.log(`VISUAL QA — branch ${branch} — overallPass=${overallPass}`);
   console.log(`URL: ${args.url}  Paths: ${args.paths.join(', ')}`);
@@ -884,8 +881,7 @@ Then re-run this command.`);
       const viaSuffix = f.via.length ? ` (via ${f.via.join(', ')})` : '';
       console.log(`  - ${f.file} — gated behind [${f.flags.join(', ')}]${viaSuffix}`);
     }
-    console.log('  Production never gets these flags (vercel-deploy.yml blocks it). Re-run without them, or get');
-    console.log('  explicit owner sign-off that this file is intentionally demo-only before treating this as shippable.');
+    console.log(DEMO_SCOPE_INSTRUCTION);
   }
   if (menuReport.length > 0) {
     console.log('');
@@ -913,14 +909,12 @@ Then re-run this command.`);
     console.log('     Full-page screenshots:');
     for (const s of screenshots.slice(0, 3)) console.log(`     Read ${s.file}`);
   }
-  console.log('  2. Paste the above paths + verdict summary in your next message to the user.');
   // BRO-9788: advice only (never in verdict.json, never changes the exit code).
   try {
     const flowAdvice = createRequire(import.meta.url)('./lib/flow-recording.js').adviceFor(getChangedSourceFiles());
     if (flowAdvice) console.log(`  🎬 ${flowAdvice.split('\n').join('\n     ')}`);
   } catch { /* advice is optional */ }
-  console.log(OWNER_APPROVAL_INSTRUCTION);
-  console.log(`     OR: a description of what to fix.`);
+  console.log(overallPass ? OWNER_APPROVAL_INSTRUCTION : FAILED_VISUAL_INSTRUCTION);
   console.log('━'.repeat(60));
 
   process.exit(overallPass ? 0 : 2);
