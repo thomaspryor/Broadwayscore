@@ -1933,12 +1933,22 @@ function _compactName(n) {
 // chicagotribune). These are real bylines wherever they appear: Sierz writes
 // for The Arts Desk, Teeman for the Daily Beast, Cote for Time Out (BRO-5572).
 let _knownPersonSet = null;
-let _ownCritics = null; // outletId -> compacted defaultCritic
+let _ownCritics = null; // outletId -> compacted own critic
 function _loadOutletNameSets() {
   if (!_outletNameSet) {
     _outletNameSet = new Set();
-    _knownPersonSet = new Set();
-    _ownCritics = new Map();
+    // Page-confirmed people at self-named outlets that also publish guests.
+    // This only admits a supplied byline; defaultCritic would auto-credit unread
+    // or unsigned posts in other callers (BRO-10011).
+    _ownCritics = new Map([
+      ['jonathan-baz', 'Jonathan Baz'],
+      // RULE21 cousins: printed or previously page-extracted names, not defaults.
+      ['andrew-j-stillman', 'Andrew J. Stillman'],
+      ['colin-thomas', 'Colin Thomas'],
+      ['ashleyhajimirsadeghi', 'Ashley Hajimirsadeghi'],
+      ['gauravnijjer', 'Gaurav Singh Nijjer'],
+    ].map(([outlet, name]) => [outlet, _compactName(name)]));
+    _knownPersonSet = new Set(_ownCritics.values());
     try {
       const reg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'data', 'outlet-registry.json'), 'utf8'));
       const outlets = reg.outlets || reg;

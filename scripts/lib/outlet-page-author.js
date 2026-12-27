@@ -25,7 +25,7 @@ const PAGE_READER_VERSIONS = {
   frontmezzjunkies: 1,
   firstnightmagazine: 1,
   'boston-globe': 1, // JSON-LD author.name is a list (byline-extraction.js extractJsonLdAuthor)
-  'jonathan-baz': 1,
+  'jonathan-baz': 2,
 };
 
 // One "Friday, 2nd June 2017 — By <a href="/author/julie-tomlin">Julie Tomlin</a>" line under the
@@ -94,13 +94,18 @@ function jonathanBaz(html) {
   const posts = $('.post.hentry');
   if (posts.length !== 1) return null;
   const post = posts.first();
-  let guest = null;
-  post.find('.post-body *').each((_, el) => {
-    if (guest) return;
-    const match = $(el).text().trim().match(/^Reviewed by\s*:?\s+([\p{L}][\p{L}'’.-]*(?:\s+[\p{L}][\p{L}'’.-]*){1,3})\s*\.?$/u);
-    if (match) guest = match[1];
+  // text() joins adjacent nodes, turning "Kaabachi<br>Runs" into "KaabachiRuns".
+  // Preserve rendered line boundaries and include text directly inside .post-body.
+  const body = post.find('.post-body').clone();
+  body.find('script, style').remove();
+  body.find('br').replaceWith('\n');
+  body.find('div, p, section, article, blockquote, li, ul, ol, h1, h2, h3, h4, h5, h6, table, tr').each((_, el) => {
+    $(el).prepend('\n').append('\n');
   });
-  if (guest) return guest;
+  for (const line of body.text().split(/[\r\n]+/)) {
+    const match = line.trim().match(/^Reviewed by\s*:?\s+([\p{L}][\p{L}'’.-]*(?:\s+[\p{L}][\p{L}'’.-]*){1,3})\s*\.?$/u);
+    if (match) return match[1].replace(/\s+/g, ' ');
+  }
   // An unparseable guest credit must not be replaced by the posting account.
   if (/\breviewed\s+by\b/i.test(post.find('.post-body').text())) return null;
   const author = post.find('.post-footer .post-author');
