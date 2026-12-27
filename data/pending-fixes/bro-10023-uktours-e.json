@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10023-uktours-e",
   "planId": "c1b84a96-dd97-4b28-ae70-a9faa25af14a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T00:27:46.745Z",
   "submitter": {
     "name": null,
@@ -845,5 +845,109 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T04:15:56.457Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added of-mice-and-men-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added titanic-the-musical-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added annie-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-way-old-friends-do-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added unexpected-twist-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added charlie-and-the-chocolate-factory-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-beekeeper-of-aleppo-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added around-the-world-in-80-days-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-bodyguard-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added steel-magnolias-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-shawshank-redemption-uk-tour-regional-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-ocean-at-the-end-of-the-lane-uk-tour-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-commitments-uk-tour-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added noughts-and-crosses-uk-tour-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-color-purple-uk-tour-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added demon-dentist-uk-tour-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-mirror-crackd-uk-tour-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fishermans-friends-the-musical-uk-tour-regional-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bugsy-malone-uk-tour-regional-2022"
+    }
+  ],
+  "executedIn": "ci"
 }
