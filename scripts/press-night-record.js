@@ -29,7 +29,8 @@
  *                        counts as passed on its own in the morning email.
  *   --list-due           print the shows (--shows=a,b) whose probe should start now, one per line
  *   --check              verdict against the plan's gates from the committed record only
- *                        (public JSON, no private fields). Exit 0 PASS, 1 FAIL or UNKNOWN.
+ *                        (public JSON, no private fields). Exit 0 PASS, EMBARGO-LATER or
+ *                        terminal UNMEASURABLE (expired census-only gap); 1 FAIL or UNKNOWN.
  *
  * Common: --show=ID --night=YYYY-MM-DD [--dir=data/audit/press-night] [--json]
  * Probe:  [--embargo-at=ISO] [--interval-min=5] [--until-offset-hours=6] [--base=URL]
@@ -92,6 +93,7 @@ function printVerdict(result, asJson, rec) {
   if (asJson) { console.log(JSON.stringify(result, null, 2)); return; }
   const where = rec ? `${rec.showId} ${rec.night}` : 'no record';
   console.log(`[press-night] ${where}: ${result.verdict}`);
+  if (result.reason) console.log(`  ${result.reason}`);
   for (const g of result.gates) {
     console.log(`  ${g.status.toUpperCase().padEnd(7)} ${g.name}: ${g.detail}${g.required ? '' : ' (not required)'}`);
   }
@@ -290,9 +292,9 @@ async function main() {
     if (arg('first-live-within')) gates.firstLiveWithinMin = Number(arg('first-live-within'));
     if (arg('coverage2h')) gates.coverage2h = Number(arg('coverage2h'));
     if (Object.values(gates).some((v) => !Number.isFinite(v))) { console.error('[press-night] --first-live-within and --coverage2h must be numbers'); return 2; }
-    const result = lib.evaluateCheck(rec, { ...gates, show: loadShow(showId), night });
+    const result = lib.checkDisposition(rec, { ...gates, show: loadShow(showId), night });
     printVerdict(result, has('json'), rec);
-    return (result.verdict === 'PASS' || result.verdict === 'EMBARGO-LATER') ? 0 : 1;
+    return result.exitCode;
   }
 
   if (has('probe')) {

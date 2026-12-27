@@ -800,8 +800,8 @@ function sameNightCheck(rec, g) {
   if (missB.size) parts.push(`late-night reviews not live within ${g.lateLiveWithinMin} min: ${list(missB)}`);
   if (parts.length) return { status: 'fail', detail: parts.join(' | '), items };
   if (staleSnapshot) return { status: 'unknown', detail: `the review-file snapshot was taken ${hhmm(toMs(fsnap.capturedAt))}, before embargo +${g.sameNightEndH}h plus ${g.lateLiveWithinMin} min, so reviews first seen later that night cannot be checked (the late checkout failed, or the capture ran early)`, items };
-  if (!censusKnown) return { status: 'unknown', detail: 'review files all live in time, but no census at +2h to check the aggregator listings against', items };
   if (unknownB.length) return { status: 'unknown', detail: `late-night review(s) not yet live and the probe did not run ${g.lateLiveWithinMin} min past first seen: ${unknownB.join(', ')}`, items };
+  if (!censusKnown) return { status: 'unknown', reason: 'no-census', detail: 'review files all live in time, but no census at +2h to check the aggregator listings against', items };
   const excl = ref2.excluded && ref2.excluded.length ? `; excluded from the census: ${ref2.excluded.map((x) => `${x.outletId} (${x.reason})`).join(', ')}` : '';
   return { status: 'pass', detail: `every listed outlet and every includable review file first seen by +${g.sameNightEndH}h was live on time${excl}`, items };
 }
@@ -852,8 +852,8 @@ function referenceFrom({ census, verdict, liveCount, fetchedAt }) {
   };
 }
 
-function gate(name, status, detail, required = true) {
-  return { name, status, detail, required };
+function gate(name, status, detail, required = true, reason = null) {
+  return { name, status, detail, required, ...(reason ? { reason } : {}) };
 }
 
 /**
@@ -893,6 +893,31 @@ function evaluateCheck(rec, opts = {}) {
   // instant when the ledger leaves no earlier review unaccounted for (latePublishProven); otherwise the assumed clock stays.
   const useObserved = rel.lateMin < 0 || latePublishProven(rec, rel);
   return { ...(useObserved ? observed : result), release: { ...rel, verdictUses: useObserved ? 'observed' : 'assumed', observed } };
+}
+
+/**
+ * BRO-10002: card/check completion is distinct from a measured PASS. Once the probe
+ * window has elapsed, census-only UNKNOWN gates are terminal UNMEASURABLE. Keep
+ * evaluateCheck and every gate honest for measurement/digest callers.
+ */
+function checkDisposition(rec, opts = {}) {
+  const result = evaluateCheck(rec, opts);
+  const exitCode = ['PASS', 'EMBARGO-LATER'].includes(result.verdict) ? 0 : 1;
+  const unchanged = { ...result, exitCode };
+  if (result.verdict !== 'UNKNOWN' || !rec || rec.probe?.incompleteReason) return unchanged;
+  const gaps = result.gates.filter(g => g.required && g.status !== 'pass');
+  if (!gaps.length || !gaps.every(g => g.status === 'unknown' && g.reason === 'no-census')) return unchanged;
+  // A census captured later can still rebuild +2h coverage; it is not irrecoverable.
+  if (Object.values(rec.reference || {}).some(r => r && (r.count > 0 || r.coverage != null))) return unchanged;
+  const effective = recordedEmbargoRecord(rec, opts.show);
+  const embargo = toMs(result.release?.verdictUses === 'observed' ? result.release.observedAt : effective.embargoAt);
+  const nowMs = opts.nowMs === undefined ? Date.now() : opts.nowMs;
+  const g = { ...DEFAULT_GATES, ...opts };
+  const windowH = Math.max(...OFFSET_HOURS, g.sameNightEndH + g.lateLiveWithinMin / 60);
+  const endMs = embargo == null ? null : Math.max(embargo + windowH * HOUR, toMs(rec.probe?.endedAt) || 0);
+  if (!Number.isFinite(endMs) || !Number.isFinite(nowMs) || nowMs <= endMs) return unchanged;
+  return { ...result, verdict: 'UNMEASURABLE', exitCode: 0,
+    reason: 'Terminal: the probe window has elapsed and the only required gaps are missing census evidence. Coverage remains UNKNOWN, not PASS.' };
 }
 
 // BRO-9662: a lane discovery proves an outlet published the night's review only if it is not (a) found more than
@@ -988,11 +1013,12 @@ function gradeNight(rec, g) {
   // coverage-2h
   const ref2 = rec.reference && rec.reference['2h'];
   if (!ref2) {
-    gates.push(gate('coverage-2h', 'unknown', 'no census captured at embargo +2h'));
+    gates.push(gate('coverage-2h', 'unknown', 'no census captured at embargo +2h', true, 'no-census'));
   } else if ((ref2.asOf || ref2.fetchedAt) && embMs != null && Math.abs(toMs(ref2.asOf || ref2.fetchedAt) - (embMs + 2 * HOUR)) > 30 * MIN) {
     gates.push(gate('coverage-2h', 'unknown', `census coverage is as of ${ref2.asOf || ref2.fetchedAt}, not near embargo +2h`));
   } else if (ref2.status === 'no-census-yet' || ref2.coverage == null) {
-    gates.push(gate('coverage-2h', 'unknown', `no census (${ref2.status || 'missing'}), cannot judge coverage`));
+    gates.push(gate('coverage-2h', 'unknown', `no census (${ref2.status || 'missing'}), cannot judge coverage`, true,
+      ref2.status === 'no-census-yet' ? 'no-census' : null));
   } else {
     gates.push(gate('coverage-2h', ref2.coverage >= g.coverage2h ? 'pass' : 'fail',
       `${ref2.covered}/${ref2.count} census outlets live at +2h = ${ref2.coverage} (bar ${g.coverage2h}; census ${(ref2.source || []).join('+') || '?'}${ref2.method === 'timeline' ? `, fetched ${ref2.fetchedAt}, judged on the live timeline` : ''}${ref2.derivedFrom ? `, re-derived from ${ref2.derivedFrom}` : ''})${ref2.missing.length ? `; missing: ${ref2.missing.join(', ')}` : ''}${ref2.discoveredAfter && ref2.discoveredAfter.length ? `; first found by the lane after +2h: ${ref2.discoveredAfter.join(', ')}` : ''}`));
@@ -1000,7 +1026,7 @@ function gradeNight(rec, g) {
 
   // same-night-completeness (BRO-6070)
   const sn = sameNightCheck(rec, g);
-  gates.push(gate('same-night-completeness', sn.status, sn.detail));
+  gates.push(gate('same-night-completeness', sn.status, sn.detail, true, sn.reason));
 
   // stability
   if (okSamples === 0) {
@@ -1282,7 +1308,7 @@ module.exports = {
   SCHEMA_VERSION, OFFSET_HOURS, DEFAULT_GATES, EMBARGO_HOUR_LOCAL, PROBE_LEAD_MIN, LATE_RELEASE_MIN,
   defaultEmbargoAt, pressNightDate, marketEmbargoAt, embargoInfo, embargoAssumed, embargoOverrideProblem, embargoOverrideReachWarning, classifyEmbargo,
   observedRelease, releaseSourceLabel, observedRecord, recordedEmbargoRecord, observedCoverage2h, probeDue, probeEmbargo, recordPath, emptyRecord, reviewKey, applySample, firstOutletPublish,
-  runProbe, referenceFrom, evaluateCheck, isNightReview, firstNightLive, laneShadowFrom, mergeLaneShadow, stampLanePublishInstants, latePublishProven, coverageAt,
+  runProbe, referenceFrom, evaluateCheck, checkDisposition, isNightReview, firstNightLive, laneShadowFrom, mergeLaneShadow, stampLanePublishInstants, latePublishProven, coverageAt,
   filterCensus, sameNightCheck, outletLiveMs,
   publishPath, stampPublishedBy, addManualAction, nightManualActions,
 };
