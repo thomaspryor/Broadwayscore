@@ -1,7 +1,7 @@
 // BRO-10023: a UK tour's page never says it is playing at the house it opened in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { generateItemListSchema, generateShowSchema, getShowFAQs } from '../../src/lib/seo';
 import { getRegionalLabel, getUkTourOpeningHouse } from '../../src/lib/market-utils';
 import type { ComputedShow } from '../../src/lib/engine';
@@ -72,12 +72,29 @@ test('every place the show page words a regional show asks whether it is a tour 
   }
 });
 
-// 2026-12-27: Mean Girls' tour page listed the tour as "Regional · 2026" under Other Productions, because the
-// label was asked for without the venue, and only the venue says a regional show is a tour.
-test('lists that can hold a tour pass the venue when they ask for a market label', () => {
-  for (const f of ['src/components/show-page/ShowPageBelowFold.tsx', 'src/app/guides/[slug]/page.tsx', 'src/components/show-cards/MiniShowCard.tsx', 'src/components/show-cards/ShowListCard.tsx', 'src/components/RelatedShows.tsx', 'src/components/FeaturedRowServer.tsx']) {
-    const calls = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').match(/getMarketLabel\([^)]*\)/g) || [];
-    assert.ok(calls.length, f);
-    for (const c of calls) assert.match(c, /,\s*\w+\.venue\)/, `${f}: ${c}`);
+// 2026-12-27: Hamilton's page listed its UK tour as "Regional · 2023–25" under Other Productions, because the
+// label was asked for without the venue, and only the venue says a regional show is a tour. Every caller in src
+// passes it, except these, which only ever list Broadway or London shows.
+const NO_REGIONAL_SHOWS = new Set([
+  ...['rush', 'lotteries', 'standing-room', 'best-value'].flatMap(p => [`src/app/${p}/page.tsx`, `src/app/west-end/${p}/page.tsx`]),
+  'src/app/nvp/NVPClient.tsx',
+  'src/components/show-page/WhereItRanks.tsx',
+]);
+test('every list that can hold a tour passes the venue when it asks for a market label', () => {
+  const root = new URL('../../', import.meta.url);
+  let checked = 0;
+  for (const rel of readdirSync(new URL('src/', root), { recursive: true }) as string[]) {
+    const f = `src/${rel}`;
+    if (!/\.tsx$/.test(f) || NO_REGIONAL_SHOWS.has(f)) continue;
+    const body = readFileSync(new URL(f.split('/').map(encodeURIComponent).join('/'), root), 'utf8');
+    for (const m of body.matchAll(/getMarketLabel\(([^)]*)\)/g)) {
+      checked++;
+      // The import list asks without a venue only for the four fixed markets, in its own switch case.
+      if (f.endsWith('ImportShows.tsx') && m[1] === 's.category') continue;
+      assert.match(m[1], /,\s*\w+\.venue$/, `${f}: ${m[0]}`);
+    }
   }
+  assert.ok(checked >= 7, `only ${checked} calls found`);
+  const imp = readFileSync(new URL('src/app/my-shows/ImportShows.tsx', root), 'utf8');
+  assert.match(imp, /case 'regional':\s*case 'tour':\s*return s\.city \|\| getMarketLabel\(s\.category, s\.venue\)/);
 });
