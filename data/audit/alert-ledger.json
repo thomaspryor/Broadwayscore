@@ -55830,7 +55830,7 @@
       "resolveReason": "live-data test green"
     },
     "limbo-refetch-stuck": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "7 review file(s) routed to refetch 14+ days ago still have no scorable text",
       "firstSeen": "2026-12-05T13:51:09.305Z",
@@ -55841,7 +55841,9 @@
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": "BRO-9452",
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-12-27T11:48:45.177Z",
+      "resolveReason": "no stuck refetch-routed limbo files"
     },
     "feedback-outcomes:2026-12-05T14:33:37.761522+00:00": {
       "status": "resolved",
@@ -65399,13 +65401,13 @@
       "title": "_pending open stubs rose week over week: 2015-24 12->57",
       "firstSeen": "2026-12-25T03:06:56.005Z",
       "incidentOpenedAt": "2026-12-25T03:06:56.005Z",
-      "lastSeen": "2026-12-27T08:22:21.936Z",
+      "lastSeen": "2026-12-27T11:48:41.792Z",
       "lastNotifiedAt": "2026-12-25T03:06:56.005Z",
       "lastSurfacedAt": null,
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": "BRO-9893",
-      "silentRefires": 11
+      "silentRefires": 12
     },
     "land:land/bro-9748-timeout-bare": {
       "status": "resolved",
