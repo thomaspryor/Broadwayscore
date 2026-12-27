@@ -20,6 +20,7 @@ const path = require('path');
 const { safeWriteReview, invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { isWithinPriorRun, isWithinTourLeg, isPreRunForUkClear, namesNonLondonCity } = require('./lib/wrong-production-autoclear');
 const { evaluateDateGuard, evaluateDatelessRevivalGuard, evaluateShowScorePreviousProduction, evaluateLlmYearMisdate, guardPublishDate, earliestShowDate, guardNoteDate, textDateline, DAYS_AFTER_CLOSE } = require('./lib/date-guard');
+const { ADDRESS_YEAR_REASON } = require('./lib/other-production-signal');
 const { evaluateSiteLaunchGuard } = require('./lib/site-launch-guard');
 const { detectPriorRunRepublish } = require('./lib/prior-run-republish-guard');
 const { evaluateCurrentRunCorroboration, shouldHoldDateGuardFlag } = require('./lib/wrong-production-corroboration');
@@ -28,7 +29,7 @@ const { isAwaitingUrlCorrectionRefetch } = require('./lib/stale-flag-after-url-c
 const { evaluateDatePlausibility } = require('./lib/date-plausibility');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { isLondonMarket } = require('./lib/venue-classification');
-const { evaluateAddressYearGuard, findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
+const { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
 
 /** Every review with its show, for the site import dates and the byline counts (BRO-10036). Keeps only the fields they read. */
 function corpusRows(showDirs, showMap) {
@@ -208,6 +209,15 @@ function run() {
         }
       }
 
+      if (data.wrongProduction && data.wrongProductionReason === ADDRESS_YEAR_REASON && !evaluateAddressYearGuard({ review: data, show, piles: importDatePiles }).flag) {
+        releaseAddressYear(data);
+        console.log(`  ADDRESS-YEAR ${showDir}/${file}: a real date or a declared earlier run now explains it, flag lifted`);
+        if (!DRY_RUN) {
+          const r = safeWriteReview(filePath, data, { force: true });
+          if (r.lockedSkipped) lockedSkipCount++;
+        }
+      }
+
       // Skip already-flagged
       if (data.wrongProduction || data.wrongShow || data.wrongProductionManualClear || data.allowEarlyDate || laneBypasses(data, 'wrongProduction')) { // BRO-4807: lane reviews are never flagged
         skipped++;
@@ -290,7 +300,7 @@ function run() {
             // lane-guarded: the per-file loop skips lane reviews via laneBypasses before any guard runs
             data.wrongProduction = true;
             invalidateWrongProductionAutoClear(data);
-            data.wrongProductionReason = 'address-year-before-run';
+            data.wrongProductionReason = ADDRESS_YEAR_REASON;
             data.wrongProductionNote = `Address year guard: the address ends in ${old.year}, this production began in ${old.began}, and no real date says otherwise`;
             const r = safeWriteReview(filePath, data);
             if (r.lockedSkipped) lockedSkipCount++;
@@ -495,7 +505,7 @@ function run() {
     for (const [showId, { title, items }] of sorted.slice(0, 30)) {
       console.log(`\n  ${title} (${showId}): ${items.length} reviews`);
       items.slice(0, 5).forEach(d => {
-        const tag = d.issue === 'before_preview' ? 'EARLY' : d.issue === 'dateless_revival' ? 'DATELESS' : d.issue === 'prior_run_republish' ? 'PRIOR-RUN' : d.issue === 'site_postdates_production' ? 'SITE-LAUNCH' : d.issue === 'show_score_previous_production' ? 'SS-PREV' : 'LATE';
+        const tag = d.issue === 'before_preview' ? 'EARLY' : d.issue === 'dateless_revival' ? 'DATELESS' : d.issue === 'prior_run_republish' ? 'PRIOR-RUN' : d.issue === 'site_postdates_production' ? 'SITE-LAUNCH' : d.issue === 'show_score_previous_production' ? 'SS-PREV' : d.issue === 'address_year_before_run' ? 'ADDRESS-YEAR' : 'LATE';
         console.log(`    ${tag} ${d.diffDays}d  ${d.outlet.padEnd(25)} ${d.date}`);
       });
       if (items.length > 5) console.log(`    ... and ${items.length - 5} more`);

@@ -361,6 +361,8 @@ test('an import date inside a run does not shelter a review whose address ends i
   assert.equal(G(old({ url: 'https://variety.com/reviews/aladdin-2012' })).flag, false, 'tryout two years earlier');
   assert.equal(G(old({ url: 'https://variety.com/2004/reviews/aladdin' })).flag, false, 'only a closing year');
   assert.equal(G({ ...old(), show: { ...now, priorRuns: [{ openingDate: '2004-12-01' }] } }).flag, false, 'declared earlier run');
+  assert.equal(G(old({ url: 'https://variety.com/2014/04/02/what-war-looked-like-in-2004/' })).flag, false, 'a year of this run in the address');
+  assert.equal(G(old({ url: 'https://variety.com/what-feminism-looked-like-in-1928/' })).flag, false, 'the year the story is set');
   assert.equal(G({ ...old(), show: { ...now, title: 'Summer, 2004' } }).flag, false, 'year in the title');
 
   const dir = require('../../scripts/lib/tmpdir-for-tests.js').makeTmpDir(t, 'address-year-');
@@ -379,4 +381,10 @@ test('an import date inside a run does not shelter a review whose address ends i
   assert.equal(JSON.parse(first).wrongProductionReason, 'address-year-before-run');
   assert.equal(run(), first, 'stays hidden on the next run');
   assert.ok(!JSON.parse(readFileSync(at('thurgood-2008'), 'utf8')).wrongProduction);
+
+  const { recoverCandidate } = require('../../scripts/lib/verify-recover-candidate.js');
+  assert.equal(recoverCandidate({ ...JSON.parse(first), fullText: 'x'.repeat(500) }), null, 'a model reading the text cannot undo it');
+  assert.ok(recoverCandidate({ ...JSON.parse(first), wrongProductionReason: 'other', fullText: 'x'.repeat(500) }));
+  writeFileSync(at('aladdin-2014x'), JSON.stringify({ ...JSON.parse(first), publishDate: '2014-04-03' }));
+  assert.ok(!JSON.parse(run()).wrongProduction, 'a real date lifts it');
 });

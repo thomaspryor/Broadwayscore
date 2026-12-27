@@ -15,7 +15,7 @@
  * Pure: no fs, no process. The caller supplies the corpus rows and the shows.
  */
 const { parseDate } = require('./date-utils');
-const { showTitleYears } = require('./show-title-years');
+const { showTitleYears, urlYearsExcludingTitle } = require('./show-title-years');
 const { IMPORT_CLEAR, STRANDED_CLEAR } = require('./run-tied-clear');
 
 const DAY = 86400000;
@@ -430,6 +430,9 @@ function sameTitleIndex(shows) {
  * The other direction: an import date that happens to land inside a run makes an old review look current. Some sites
  * end the address with the production's year (/reviews/aladdin-the-old-vic-2004). When nothing trustworthy dates the
  * review and that year is 3+ years before this production began, it is an earlier production's review.
+ * Deliberate, narrow exception to "never take metadata from an address": the year only hides, is never stored, and
+ * gives way to a real date, to any year of this run in the same address, and to years before review sites existed
+ * (.../what-feminism-looked-like-in-1928 is the story's year).
  */
 function evaluateAddressYearGuard({ review, show, piles }) {
   const none = { flag: false };
@@ -439,8 +442,18 @@ function evaluateAddressYearGuard({ review, show, piles }) {
   let m;
   try { m = /-((?:19|20)\d\d)(?:\.html?)?\/?$/.exec(new URL(review.url).pathname); } catch { return none; }
   const year = m && +m[1], began = +start.slice(0, 4);
-  if (!year || showTitleYears(show).has(year) || began - year < 3) return none;
+  if (!year || year < 1995 || showTitleYears(show).has(year) || !(began - year >= 3)) return none;
+  if (urlYearsExcludingTitle(review.url, show).some((y) => y >= began - 2)) return none;
   return { flag: true, year, began };
 }
 
-module.exports = { evaluateAddressYearGuard, findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };
+/** The flag above lifts itself once its basis is gone: a real date arrived, or the show now declares the earlier run. */
+function releaseAddressYear(review) {
+  const note = review.wrongProductionNote;
+  require('./wrong-production-autoclear').restoreParkedFullText(review);
+  require('./wrong-production-clear').clearWrongProductionFlags(review, { source: 'import-date-piles', reason: 'address-year basis is gone', noOverrideStamp: true });
+  review.wrongProductionAutoCleared = `address year no longer outranks this review's date or runs (was: ${note})`;
+  review.wrongProductionAutoClearedAt = new Date().toISOString().slice(0, 10);
+}
+
+module.exports = { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };
