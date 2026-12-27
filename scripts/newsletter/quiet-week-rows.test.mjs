@@ -70,3 +70,26 @@ test('one well-reviewed opening, or no well-reviewed closing, keeps the normal r
   assert.equal(quietThinWeek(none, showStatsOf(none)), null);
   assert.match(writerPrompt(buildPool(well)), /Its main story is THIS WEEK'S OPENINGS/);
 });
+
+test('a well-reviewed recent opening can lead a quiet week, and never forces the thin one to', () => {
+  const f = { ...facts, lines: [...facts.lines, 'Opening: Old, Off-Broadway, play at The Public, opened recently, on Friday, Dec 11. Critic Score 77/100 from 30 critics.'], titles: [...facts.titles, { id: 'o', slug: 'o', title: 'Old' }] };
+  const pool = buildPool(f);
+  assert.deepEqual(pool.quiet.leads, ['SIX', 'Old']);
+  assert.deepEqual(checkCandidate(lead, pool), []);
+});
+
+test('three thin openings stay a roundup: the week leads, not a closing', () => {
+  const extra = ['A One', 'B Two'];
+  const f = { ...facts, leadTitles: ['Tim and Scrooge', ...extra], titles: [...facts.titles, ...extra.map(t => ({ id: t, slug: t, title: t }))],
+    lines: [...facts.lines, ...extra.map(t => `Opening: ${t}, Off-Broadway, play at The Public, opened this week, on Tuesday, Dec 22. Critic Score 65/100 from 6 critics.`)] };
+  const pool = buildPool(f);
+  assert.equal(pool.quiet, null);
+  assert.equal(pool.weekOpenings.length, 3);
+});
+
+test('closing and recent-opening rows are wired to the shared-title venue', () => {
+  const src = fs.readFileSync(new URL('./generate.mjs', import.meta.url), 'utf8');
+  const body = (from, to) => src.slice(src.indexOf(from), src.indexOf(to));
+  assert.match(body('function closingSection', 'function recentOpeningRows'), /sameTitleVenue\(s\)/);
+  assert.match(body('function recentOpeningRows', 'function catchupOpeningsSection'), /sameTitleVenue\(s\)/);
+});

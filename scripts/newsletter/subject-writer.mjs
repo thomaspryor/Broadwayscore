@@ -302,19 +302,22 @@ export function pickLead(openings, stats, { main = [], closed = [] } = {}) {
  * is never singled out (owner, 2026-11-23). 2026-12-27: the subjects were "Tim and
  * Scrooge earns 70/100" (5 critics, closing on the send day) and "Cinderella posts
  * a decent 75/100 from 8 critics" with SIX, & Juliet, Lear and Avenue Q closing.
- * Null in every other week.
+ * A recent opening of this edition's market that critics have covered well may
+ * lead too. Null in every other week, including one of ROUNDUP_MIN+ openings:
+ * its subject covers the week, not a show.
  * @returns {null | {leads: string[], thin: string[]}}
  */
 export function quietThinWeek(facts, stats) {
-  if ((facts.leadTitles || []).some(t => stats.has(t) && stats.get(t).count >= WELL_REVIEWED_MIN)) return null;
+  const opened = [...new Set(facts.leadTitles || [])].filter(t => stats.has(t));
+  if (opened.length >= ROUNDUP_MIN || opened.some(t => stats.get(t).count >= WELL_REVIEWED_MIN)) return null;
   const inLine = (kind, t) => (facts.lines || []).some(l => l.startsWith(`${kind}: ${t}, `));
   // A recent opening of this edition's own market that critics have covered well can still lead.
   const own = facts.edition === 'west-end' ? '(?:Off )?West End' : '(?:Off-)?Broadway';
   const ownOpening = (t) => (facts.lines || []).some(l => l.startsWith(`Opening: ${t}, `)
     && new RegExp(`^${own}(?! \\(secondary)`).test(l.slice(`Opening: ${t}, `.length)));
   const titles = [...stats.keys()];
-  if (titles.some(t => ownOpening(t) && stats.get(t).count >= WELL_REVIEWED_MIN)) return null;
-  const leads = titles.filter(t => inLine('Closing soon', t) && stats.get(t).count >= WELL_REVIEWED_MIN)
+  const over = (t) => (facts.lines || []).includes(closedFactLine(t));
+  const leads = titles.filter(t => (inLine('Closing soon', t) || ownOpening(t)) && !over(t) && stats.get(t).count >= WELL_REVIEWED_MIN)
     .sort((a, b) => stats.get(b).count - stats.get(a).count);
   if (!leads.length) return null;
   return { leads, thin: titles.filter(t => stats.get(t).count < WELL_REVIEWED_MIN) };
@@ -434,7 +437,7 @@ export function roundupProblems({ subject, preheader, lede }, pool) {
       const named = [...new Set(titleHits(text, ft).map(h => h.title))];
       const bad = named.filter(t => qThin.includes(t));
       if (bad.length) p.push(`${what} names ${bad.join(', ')}, which too few critics have reviewed to single out`);
-      if (!named.some(t => qLeads.includes(t))) p.push(`${what} must name one of the well-reviewed shows about to close (${qLeads.join(', ')}); no opening this week has enough reviews to lead`);
+      if (!named.some(t => qLeads.includes(t))) p.push(`${what} must name one of the well-reviewed shows (${qLeads.join(', ')}); no opening this week has enough reviews to lead`);
     }
   }
   return p;
@@ -448,7 +451,7 @@ export function buildPool(facts) {
   const closedFull = (facts.titles || []).filter(isClosed).map(t => t.title);
   const quiet = quietThinWeek(facts, showStats);
   if (quiet) {
-    facts = { ...facts, leadTitles: [], topLeadTitles: [], lateLeadTitles: [], lines: facts.lines.filter(l => !l.startsWith('Editorial: ')) };
+    facts = { ...facts, leadTitles: [], topLeadTitles: [], lateLeadTitles: [], lines: facts.lines.filter(l => !/^(?:Editorial|Week size): /.test(l)) };
   }
   const weekOpenings = [...new Set(facts.leadTitles || [])].filter(t => showStats.has(t));
   const mainOpenings = [...new Set(facts.topLeadTitles || [])].filter(t => weekOpenings.includes(t));
@@ -468,7 +471,7 @@ export function buildPool(facts) {
     if (thinTitles.length) derived.push(`Too few critics so far to single out: ${thinTitles.join('; ')}. Never name them in the subject or the first sentence.`);
   }
   if (quiet) {
-    derived.push(`Quiet week: no opening has ${WELL_REVIEWED_MIN} critics yet, so none may lead. The story is the well-reviewed shows about to close: ${quiet.leads.join('; ')}. Name one or two of them in the subject and start the opening paragraph with one, with its score and the day it closes.`);
+    derived.push(`Quiet week: no opening has ${WELL_REVIEWED_MIN} critics yet, so none may lead. The story is the well-reviewed shows readers can still catch: ${quiet.leads.join('; ')}. Name one or two of them in the subject and start the opening paragraph with one, with its score and, when the facts give it, the day it closes. Do not state how many shows opened.`);
     if (quiet.thin.length) derived.push(`Too few critics so far to single out: ${quiet.thin.join('; ')}. Never name them in the subject or the first sentence.`);
   }
   if (showStats.size) {
@@ -818,7 +821,7 @@ export function writerPrompt(pool, { recent = [], recentLedes = [], feedback = n
   const brand = pool.edition === 'west-end' ? 'West End Scorecard (London theatre)' : 'Broadway Scorecard (New York theatre)';
   return `You write the subject line, inbox preview text and opening paragraph for this week's ${brand} email newsletter. Subscribers are theatregoers deciding what to see. Never say today, tonight, tomorrow or this weekend: the send day can move, so name the weekday the facts give.
 
-${pool.quiet ? 'This is a quiet week: no opening has enough reviews to lead, so the main story is the well-reviewed shows about to close (the Quiet week line in the facts). Where a rule below says to lead with an opening, lead with one of those closings instead. For the rest of the email:' : "This is the weekly opening-night roundup. Its main story is THIS WEEK'S OPENINGS and how critics received them."}${pool.leadTitles && pool.leadTitles.length ? ` Every subject line must be about this week's openings (lines starting "Opening:" that say "opened this week" or "counts as one of this week's openings" in the ${pool.edition === 'west-end' ? 'West End or Off West End' : 'Broadway or Off-Broadway'}), and the opening paragraph must start with them.` : ''} ${pool.edition === 'west-end' ? 'A West End opening outranks an Off West End one; ' : 'In New York, Broadway and Off-Broadway openings count equally here (each Broadway opening already had its own email); '}a widely reviewed show outranks a thinly reviewed one. Closings, the rave and pan, box office and what's coming next are supporting news: use them in the preview text or later in the paragraph, never as the lead${pool.leadTitles && pool.leadTitles.length ? '' : ' unless the week had no openings'}.
+${pool.quiet ? 'This is a quiet week: no opening has enough reviews to lead, so the main story is the well-reviewed shows on the Quiet week line in the facts. Where a rule below says to lead with an opening, lead with one of those instead. For the rest of the email:' : "This is the weekly opening-night roundup. Its main story is THIS WEEK'S OPENINGS and how critics received them."}${pool.leadTitles && pool.leadTitles.length ? ` Every subject line must be about this week's openings (lines starting "Opening:" that say "opened this week" or "counts as one of this week's openings" in the ${pool.edition === 'west-end' ? 'West End or Off West End' : 'Broadway or Off-Broadway'}), and the opening paragraph must start with them.` : ''} ${pool.edition === 'west-end' ? 'A West End opening outranks an Off West End one; ' : 'In New York, Broadway and Off-Broadway openings count equally here (each Broadway opening already had its own email); '}a widely reviewed show outranks a thinly reviewed one. Closings, the rave and pan, box office and what's coming next are supporting news: use them in the preview text or later in the paragraph, never as the lead${pool.quiet ? ', except the closings the Quiet week line names, which lead this week' : pool.leadTitles && pool.leadTitles.length ? '' : ' unless the week had no openings'}.
 
 ${(pool.weekOpenings || []).length >= ROUNDUP_MIN ? `${pool.weekOpenings.length} shows opened this week, so every subject covers the WEEK (owner, 2026-11-22: a roundup subject about one show reads oddly): say how many opened ("Seven London openings") or name at least two of them. When a subject or opening paragraph names a show first, it is the Lead opening from the facts; never lead with a show the facts say has too few critics to single out.
 
