@@ -2,42 +2,63 @@
 // BRO-9879: a London run that many diary readers logged must have a show page.
 // The Bridge's Guys and Dolls (2023) had none because the West End listings skip
 // some houses, and nothing compared the diary catalogue with shows.json.
+const { normalizeTitle } = require('./title-match');
+const { findCanonical } = require('./venue-aliases');
+const { canonicalVenue, sameVenueOrRoom } = require('./show-duplicate-detection');
 const DAY = 864e5;
 const time = d => (d ? Date.parse(d) : NaN);
+const firstTime = (...dates) => dates.map(time).find(t => !Number.isNaN(t)) ?? NaN;
 
-function titleKey(title) {
-  return String(title || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/&/g, 'and').replace(/\b(the|a|musical)\b/g, '').replace(/[^a-z0-9]/g, '');
+const key = t => normalizeTitle(String(t || '')).replace(/\b(the|a|musical)\b/g, '').replace(/[^a-z0-9]/g, '');
+const head = t => key(String(t || '').split(/[:!(—]| - /)[0]);
+const sameTitle = (a, b) => key(a) !== '' && key(a) === key(b);
+
+// Diary titles carry extra words ("Stephen Sondheim's Old Friends", "Get Up, Stand Up! The Bob
+// Marley Musical"). A partial match is weak evidence ("The Story" is inside "The Classic Story
+// on Stage"), so it only counts together with the same venue.
+function similarTitle(a, b) {
+  const [short, long] = [key(a), key(b)].sort((x, y) => x.length - y.length);
+  return (short.length >= 5 && long.includes(short)) || (head(a).length >= 3 && head(a) === head(b));
 }
 
-// Diary titles carry extra words ("Cinderella (Andrew Lloyd Webber)", "Stephen Sondheim's
-// Old Friends"), so one title inside the other counts, as does the part before a subtitle.
-function sameTitle(a, b) {
-  const [x, y] = [titleKey(a), titleKey(b)];
+const GENERIC_VENUE_WORDS = new Set(['the', 'theatre', 'theater', 'royal', 'london', 'centre', 'center', 'hall', 'stage', 'studio', 'house', 'and', 'at', 'of', 'new', 'playhouse', 's']);
+const venueWords = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '')
+  .split(/[^a-z0-9]+/).filter(w => w && !GENERIC_VENUE_WORDS.has(w));
+function sameVenue(a, b) {
+  const [x, y] = [findCanonical(a), findCanonical(b)];
   if (!x || !y) return false;
-  if (x === y) return true;
-  const [short, long] = x.length < y.length ? [x, y] : [y, x];
-  if (short.length >= 5 && long.includes(short)) return true;
-  const head = t => titleKey(String(t).split(/[:!(—]/)[0]);
-  return head(a).length >= 5 && head(a) === head(b);
+  if (sameVenueOrRoom(canonicalVenue({ venue: x }), canonicalVenue({ venue: y }))) return true;
+  const ys = new Set(venueWords(y));
+  return venueWords(x).some(w => ys.has(w));
 }
 
 // The diary date can be first preview or opening night, and either source can be off by
-// weeks, so allow a margin. A page with no dates at all counts: it is a data gap, not a missing page.
+// some weeks, so allow a margin.
 function runCovers(show, openedAt) {
-  const start = time(show.previewsStartDate || show.openingDate || show.closingDate);
-  const end = time(show.closingDate);
+  const start = firstTime(show.previewsStartDate, show.openingDate, show.closingDate);
   const o = time(openedAt);
-  if (Number.isNaN(start)) return true;
-  return o >= start - 200 * DAY && (Number.isNaN(end) || o <= end + 60 * DAY);
+  if (Number.isNaN(start) || Number.isNaN(o)) return false;
+  let end = time(show.closingDate);
+  // A closed run with no closing date must not cover every later revival.
+  if (Number.isNaN(end)) end = show.status === 'closed' ? start + 365 * DAY : Infinity;
+  return o >= start - 60 * DAY && o <= end + 30 * DAY;
+}
+
+function covers(show, run) {
+  const exact = sameTitle(show.title, run.title);
+  if (!exact && !similarTitle(show.title, run.title)) return false;
+  const undated = Number.isNaN(firstTime(show.previewsStartDate, show.openingDate, show.closingDate));
+  if (exact && !undated) return runCovers(show, run.openingDate);
+  return sameVenue(show.venue, run.venue) && (undated || runCovers(show, run.openingDate));
 }
 
 function popularLondonRunsWithoutPage(diaryShows, shows, { minRatings = 200, since = '2017-06', allow = {} } = {}) {
   const london = shows.filter(s => /west-end/.test(s.category || ''));
   return diaryShows
-    .filter(d => d.city === 'London' && (d.audienceRatingsCount || 0) >= minRatings && d.openingDate >= since)
-    .filter(d => !(d.id in allow))
-    .filter(d => !london.some(s => sameTitle(s.title, d.title) && runCovers(s, d.openingDate)));
+    .filter(d => d.city === 'London' && (d.audienceRatingsCount || 0) >= minRatings)
+    .filter(d => !d.openingDate || d.openingDate >= since)
+    .filter(d => !Object.hasOwn(allow, d.id))
+    .filter(d => !london.some(s => covers(s, d)));
 }
 
-module.exports = { popularLondonRunsWithoutPage, sameTitle, runCovers };
+module.exports = { popularLondonRunsWithoutPage, sameTitle, similarTitle, sameVenue, runCovers, covers };
