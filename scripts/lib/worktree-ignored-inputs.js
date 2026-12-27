@@ -24,6 +24,9 @@
  *     reported back by name so the GC log records what was discarded. A copy a
  *     session edited later (e.g. append-season-payback-history.ts) keeps it,
  *   - a regular file byte-identical to the same path in the main checkout,
+ *   - an .env / .env.local whose every line is still in the main checkout's
+ *     copy (BRO-9646: main had gained lines since, so 13 merged app worktrees
+ *     were kept from Aug to Dec over settings that existed in main),
  *   - a directory whose whole tree is only directories and symlinks, and a
  *     top-level data/*.json whose exact bytes are committed on origin/main of
  *     the core-data clone (BRO-9627; both probed only for entries nothing
@@ -37,7 +40,7 @@
  *     No semantic matching (URLs, "empty stub"): a stub can carry ratings or
  *     protected-field edits that its upstream twin lacks.
  * Anything else (data/finances/, a non-empty data/review-texts/ copy that may
- * hold unpushed review edits, a differing .env, a nested repo) keeps the
+ * hold unpushed review edits, an .env line main lacks, a nested repo) keeps the
  * worktree.
  *
  * Built from a census of every ignored entry in all 92 worktrees on the Mac
@@ -139,8 +142,8 @@ const PREBUILD_OUTPUTS = {
 /**
  * Pure verdict for one entry.
  * @param {string} entry path as printed by `git ls-files --others --ignored --directory`
- * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, untouchedSinceSetup?:boolean, holdsNoFiles?:boolean, committedUpstream?:boolean, heldElsewhere?:boolean}} facts
- * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|'holds-no-files'|'committed-upstream'|'held-elsewhere'|null} null = must keep
+ * @param {{isSymlink?:boolean, isEmptyDir?:boolean, identicalToMain?:boolean, envLinesInMain?:boolean, untouchedSinceSetup?:boolean, holdsNoFiles?:boolean, committedUpstream?:boolean, heldElsewhere?:boolean}} facts
+ * @returns {'symlink'|'empty-dir'|'disposable'|'prebuild-output'|'setup-copy'|'identical-to-main'|'env-lines-in-main'|'holds-no-files'|'committed-upstream'|'held-elsewhere'|null} null = must keep
  */
 function classifyIgnoredEntry(entry, facts = {}) {
   const e = String(entry || '');
@@ -152,11 +155,14 @@ function classifyIgnoredEntry(entry, facts = {}) {
   const m = /^data\/([^/]+)$/.exec(e);
   if (m && SETUP_COPIED_DATA_FILES.has(m[1]) && (facts.identicalToMain || facts.untouchedSinceSetup)) return 'setup-copy';
   if (facts.identicalToMain) return 'identical-to-main';
+  if (facts.envLinesInMain && ENV_FILE_RE.test(e)) return 'env-lines-in-main';
   if (facts.holdsNoFiles) return 'holds-no-files';
   if (facts.committedUpstream && CORE_DATA_FILE_RE.test(e)) return 'committed-upstream';
   if (facts.heldElsewhere) return 'held-elsewhere';
   return null;
 }
+
+const ENV_FILE_RE = /^\.env(?:\.local)?$/;
 
 // Top-level core data only: never data/finances/, data/review-texts/ etc.
 const CORE_DATA_FILE_RE = /^data\/[^/]+\.json$/;
@@ -197,6 +203,15 @@ function sameBytes(a, b) {
   } catch { return false; }
 }
 
+/** I/O: true iff every line of env file `a` (comments too) is verbatim in `b`. Values are never logged. */
+function linesHeldIn(a, b) {
+  try {
+    const lines = (f) => fs.readFileSync(f, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean);
+    const held = new Set(lines(b));
+    return lines(a).every((l) => held.has(l));
+  } catch { return false; }
+}
+
 /** I/O: gather facts for each ignored entry of worktree `wt`. */
 function gatherIgnoredInputs(wt, mainCheckout) {
   let setupDoneMs = null;
@@ -219,6 +234,7 @@ function gatherIgnoredInputs(wt, mainCheckout) {
       try { facts.isEmptyDir = fs.readdirSync(abs).length === 0; } catch { facts.isEmptyDir = false; }
     } else if (st.isFile() && mainCheckout) {
       facts.identicalToMain = sameBytes(abs, path.join(mainCheckout, entry));
+      if (!facts.identicalToMain && ENV_FILE_RE.test(entry)) facts.envLinesInMain = linesHeldIn(abs, path.join(mainCheckout, entry));
     }
     if (st.isFile() && setupDoneMs !== null) {
       facts.untouchedSinceSetup = st.mtimeMs <= setupDoneMs + SETUP_SLACK_MS && st.mtimeMs >= setupDoneMs - SETUP_RUN_WINDOW_MS;

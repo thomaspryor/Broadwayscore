@@ -376,6 +376,27 @@ test('gatherIgnoredInputs: a setup copy much older than the newest setup link is
   assert.equal(facts['data/commercial.json'].untouchedSinceSetup, false);
 });
 
+test('gatherIgnoredInputs (BRO-9646): an old .env copy is disposable only while main still has its every line', (t) => {
+  const { gatherIgnoredInputs, decideIgnoredInputs } = require('../lib/worktree-ignored-inputs.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-env-lines-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  const [main, wt] = ['main', 'wt'].map((n) => { fs.mkdirSync(path.join(dir, n)); return path.join(dir, n); });
+  execFileSync('git', ['-C', wt, 'init', '-q']);
+  fs.writeFileSync(path.join(wt, '.gitignore'), '.env.local\nnotes.local\n');
+  const verdict = (copy, inMain, name = '.env.local') => {
+    fs.writeFileSync(path.join(wt, name), copy);
+    if (inMain === null) fs.rmSync(path.join(main, name), { force: true }); else fs.writeFileSync(path.join(main, name), inMain);
+    return decideIgnoredInputs(gatherIgnoredInputs(wt, main)).safe;
+  };
+  assert.equal(verdict('A=1\nB=2\n', 'A=1\nC=3\nB=2\n'), true, 'main only gained a line');
+  assert.equal(verdict('A=1\nB=9\n', 'A=1\nB=2\n'), false, 'a changed value');
+  assert.equal(verdict('A=1\nX=1\n', 'A=1\n'), false, 'a setting main lacks');
+  assert.equal(verdict('A=1\n# keep me\n', 'A=1\n'), false, 'a comment main lacks');
+  assert.equal(verdict('A=1\n', null), false, 'main has no such file');
+  assert.equal(verdict('A=1\n', 'A=1\n'), true, 'identical');
+  assert.equal(verdict('A=1\n', 'A=1\nB=2\n', 'notes.local'), false, 'only .env files get this rule');
+});
+
 test('ignored-input classifier: disposable vs keep', () => {
   for (const e of ['.cache/', 'data/audit/outlet-census/.cache/', 'scripts/x/__pycache__/', 'tsconfig.tsbuildinfo',
     'next-env.d.ts', 'expo-env.d.ts', '.expo/', 'dist/', 'ios/', 'node_modules/', '.claude/visual-qa/',
