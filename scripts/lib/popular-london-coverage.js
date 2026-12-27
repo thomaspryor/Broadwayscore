@@ -45,30 +45,29 @@ function runCovers(show, openedAt) {
   return o >= start - 60 * DAY && o <= end + 30 * DAY;
 }
 
+// The venue must match even for the same title: Macbeth at Dock X opened the day Macbeth at the
+// Donmar closed. A run that moved house or stopped here on tour is listed in COVERED_ELSEWHERE.
 function covers(show, run) {
-  const exact = sameTitle(show.title, run.title);
-  if (!exact && !similarTitle(show.title, run.title)) return false;
+  if (!sameTitle(show.title, run.title) && !similarTitle(show.title, run.title)) return false;
   const undated = Number.isNaN(time(run.openingDate))
     || Number.isNaN(firstTime(show.previewsStartDate, show.openingDate, show.closingDate));
-  if (exact && !undated) return runCovers(show, run.openingDate);
   return sameVenue(show.venue, run.venue) && (undated || runCovers(show, run.openingDate));
 }
 
 // Fan events and solo concerts are logged in diaries but are not shows with a run.
-const EVENT_TITLE = /\b(in concert|west end live|musical con|live (at|in)\b|live 20\d\d)/i;
+const EVENT_TITLE = /\b(in concert|west end live|musical con\b|live (at|in)\b|live 20\d\d)/i;
 
 // A page also covers the earlier runs it declares (The Producers: Menier, then Garrick).
 const pageRuns = s => [s, ...(s.priorRuns || []).map(p => ({ ...p, title: s.title, status: 'closed' }))];
 
-// A UK tour page covers the tour's London stop, so it counts when title and dates fit.
-const coversLondon = s => /west-end/.test(s.category || '') || /-uk-tour-/.test(s.id || '');
-
-function popularLondonRunsWithoutPage(diaryShows, shows, { minRatings = 200, since = '2017-06', allow = {} } = {}) {
-  const london = shows.filter(coversLondon).flatMap(pageRuns);
+function popularLondonRunsWithoutPage(diaryShows, shows, { minRatings = 200, since = '2017-06', allow = {}, coveredElsewhere = {} } = {}) {
+  const pages = new Set(shows.map(s => s.id));
+  const london = shows.filter(s => /west-end/.test(s.category || '')).flatMap(pageRuns);
   return diaryShows
     .filter(d => d.city === 'London' && (d.audienceRatingsCount || 0) >= minRatings)
     .filter(d => !d.openingDate || d.openingDate >= since)
     .filter(d => !Object.hasOwn(allow, d.id) && !EVENT_TITLE.test(d.title || ''))
+    .filter(d => !(Object.hasOwn(coveredElsewhere, d.id) && pages.has(coveredElsewhere[d.id])))
     .filter(d => !london.some(s => covers(s, d)));
 }
 

@@ -1,6 +1,6 @@
 // LIVE-DATA-LANE: reads the real shows.json and diary-shows.json; runs in check-corpus-drift.yml, not the blocking batch.
 // BRO-9879 class guard: a London run with 100+ diary ratings must have a show page.
-// Fix a failure by adding the show (add-show fix plan), or allowlist it with a reason.
+// Fix a failure by adding the show (add-show fix plan), listing the page that covers it, or allowlisting it with a reason.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -25,6 +25,16 @@ const ALLOWLIST = {
   'the-nutcracker-west-end-2021': 'ballet',
 };
 
+// Diary run at one venue -> the page that covers it under another venue.
+const COVERED_ELSEWHERE = {
+  'les-miserables-west-end-2019': 'les-miserables-west-end-2021', // staged concert while the Sondheim was rebuilt
+  'six-west-end-2019': 'six-the-musical-west-end-2021', // moved house
+  'six-west-end-2020': 'six-the-musical-west-end-2021', // moved house
+  'a-little-life-savoy-theatre-west-end-2023': 'a-little-life-west-end-2023', // moved house
+  '222-a-ghost-story-apollo-theatre-west-end-2023': '2-22-a-ghost-story-west-end-2023', // moved house
+  '42nd-street-west-end-2023': '42nd-street-uk-tour-regional-2023', // tour stop
+};
+
 // Skips only on a machine without the private data. In CI a missing file must fail, not look healthy.
 const noData = !process.env.CI && (!fs.existsSync(data('shows.json')) || !fs.existsSync(data('diary-shows.json')));
 
@@ -33,7 +43,7 @@ test('every much-logged London run since 2017 has a show page', { skip: noData }
   const diary = read('diary-shows.json');
   const popular = diary.filter(d => d.city === 'London' && d.audienceRatingsCount >= 100);
   assert.ok(popular.length >= 250, `only ${popular.length} popular London runs in the diary catalogue; the city or ratings field broke`);
-  const missing = popularLondonRunsWithoutPage(diary, read('shows.json'), { minRatings: 100, allow: ALLOWLIST })
+  const missing = popularLondonRunsWithoutPage(diary, read('shows.json'), { minRatings: 100, allow: ALLOWLIST, coveredElsewhere: COVERED_ELSEWHERE })
     .map(d => `${d.title} (${d.venue}, ${d.openingDate}, ${d.audienceRatingsCount} ratings)`);
   assert.deepEqual(missing, []);
 });

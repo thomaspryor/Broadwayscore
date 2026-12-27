@@ -40,29 +40,34 @@ test('a partly matching title counts only at the same venue', () => {
 test('an undated page covers a run only at the same venue', () => {
   assert.ok(missing(gd, [page('Guys and Dolls', 'Savoy Theatre')]));
   assert.ok(!missing(gd, [page('Guys and Dolls', 'Bridge Theatre')]));
-  assert.ok(!missing(gd, [page('Guys and Dolls', 'Savoy Theatre', 'TBA', undefined, { openingDate: '2023-03-14' })]));
+  assert.ok(!missing(gd, [page('Guys and Dolls', 'Bridge Theatre', 'TBA', undefined, { openingDate: '2023-03-14' })]));
 });
 test('a closed page with no closing date does not cover a later revival', () => {
-  assert.ok(missing(gd, [page('Guys and Dolls', 'Savoy Theatre', '2018-01-01')]));
-  assert.ok(!missing(gd, [page('Guys and Dolls', 'Savoy Theatre', '2018-01-01', undefined, { status: 'open' })]));
+  assert.ok(missing(gd, [page('Guys and Dolls', 'Bridge Theatre', '2018-01-01')]));
+  assert.ok(!missing(gd, [page('Guys and Dolls', 'Bridge Theatre', '2018-01-01', undefined, { status: 'open' })]));
 });
 test('the date margin is weeks, not a season', () => {
   assert.ok(!missing(gd, [page('Guys and Dolls', 'Bridge Theatre', '2023-05-01', '2023-09-01')]));
   assert.ok(missing(gd, [page('Guys and Dolls', 'Bridge Theatre', '2023-07-01', '2023-09-01')]));
 });
-test('a page covers an earlier run it declares, and a UK tour page covers its London stop (BRO-10052)', () => {
+test('a page covers an earlier run it declares (BRO-10052)', () => {
   const menier = run('The Producers', 'Menier Chocolate Factory', '2024-12-09');
   const garrick = page('The Producers', 'Garrick Theatre', '2025-08-30', '2026-09-19');
   assert.ok(missing(menier, [garrick]));
   assert.ok(!missing(menier, [{ ...garrick, priorRuns: [{ venue: 'Menier Chocolate Factory', openingDate: '2024-12-09', closingDate: '2025-03-01' }] }]));
-  const street = run('42nd Street', "Sadler's Wells Theatre", '2023-06-07');
-  const tour = page('42nd Street', 'Curve, Leicester (UK Tour)', '2023-05-23', '2024-05-04', { category: 'regional' });
-  assert.ok(!missing(street, [{ ...tour, id: '42nd-street-uk-tour-regional-2023' }]));
-  assert.ok(missing(street, [{ ...tour, id: '42nd-street-regional-2023' }]));
+});
+test('the same title at another venue does not cover a run, unless listed as the same production (BRO-10052)', () => {
+  const dockX = run('Macbeth', 'Dock X', '2024-02-10');
+  const donmar = page('Macbeth', 'Donmar Warehouse', '2023-12-08', '2024-02-10', { id: 'macbeth-off-west-end-2023' });
+  assert.ok(missing(dockX, [donmar]));
+  const coveredElsewhere = { r: donmar.id };
+  assert.ok(!missing(dockX, [donmar], { coveredElsewhere }));
+  assert.ok(missing(dockX, [], { coveredElsewhere }), 'the listed page must still exist');
 });
 test('fan events and solo concerts are not shows; a show with "live" in its title is (BRO-10052)', () => {
   for (const t of ['West End Live', 'Musical Con', 'Aaron Tveit in Concert', 'Jamie Muscato Live 2026', 'Jeremy Jordan - Live at The Royal Albert Hall'])
     assert.ok(!missing(run(t, 'London Palladium', '2025-04-19'), []), t);
   assert.ok(missing(run('Private Lives', 'Ambassadors Theatre', '2023-09-07'), []));
+  assert.ok(missing(run('A Musical Confession', 'Ambassadors Theatre', '2023-09-07'), []));
   assert.ok(missing(run('Long Live the King', 'Ambassadors Theatre', '2023-09-07'), []));
 });
