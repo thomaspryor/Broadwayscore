@@ -7,6 +7,9 @@
  * full-date review (source 'first-review-date', still unconfirmed so Playbill/theatremonkey
  * can overwrite). Gaps wider than 14 days are listed, never applied.
  *
+ * BRO-7895: applyMoves() (the daily job) also corrects any other show in any market whose
+ * machine-written opening date sits after its review cluster (lib/opening-date-autocorrect.js).
+ *
  *   node scripts/reconcile-uk-regional-opening-dates.js                 # report
  *   node scripts/reconcile-uk-regional-opening-dates.js --plan=bro-6725 # also write data/pending-fixes plan(s)
  */
@@ -19,10 +22,29 @@ const root = path.join(__dirname, '..');
 const { reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates } = require('./lib/uk-regional-opening-date');
 const { isUkRegionalVenue } = require('./lib/market-label');
 const { isLocalOnlyShow } = require('./lib/local-market');
+const { planOpeningDateMove } = require('./lib/opening-date-autocorrect');
+const { loadAcks } = require('./lib/opening-date-contradiction');
 
-function plan(shows, reviews) {
+function groupByShow(reviews) {
   const by = {};
   for (const r of reviews) (by[r.showId] = by[r.showId] || []).push(r);
+  return by;
+}
+
+// BRO-7895: shows the regional rules above did not move, judged by the health check's own predicate.
+function planClusterMoves(shows, reviews, handled, opts) {
+  const by = groupByShow(reviews);
+  const moves = [];
+  for (const s of shows) {
+    if (handled.has(s.id) || !by[s.id]) continue;
+    const m = planOpeningDateMove(s, by[s.id], opts);
+    if (m) moves.push({ show: s, ...m });
+  }
+  return moves;
+}
+
+function plan(shows, reviews) {
+  const by = groupByShow(reviews);
   const moves = []; const manual = [];
   for (const s of shows) {
     const options = regionalReconcileOptions(s, isUkRegionalVenue(s.venue), isLocalOnlyShow(s));
@@ -47,6 +69,8 @@ if (require.main === module) {
   const { moves, manual } = plan(shows, require(path.join(root, 'data/reviews.json')).reviews);
   console.log(`move: ${moves.length}, manual: ${manual.length}`);
   for (const m of manual) console.log(`  manual ${m.show.id}: ${m.reason}`);
+  const cluster = planClusterMoves(shows, require(path.join(root, 'data/reviews.json')).reviews, new Set(moves.map((m) => m.show.id)), { acks: loadAcks() });
+  for (const m of cluster) console.log(`  daily job will move ${m.show.id}: ${m.show.openingDate} (${m.show.openingDateSource || 'no source'}) to ${m.openingDate}`);
   const arg = process.argv.find((a) => a.startsWith('--plan='));
   if (arg && moves.length) {
     const actions = [];
@@ -64,14 +88,16 @@ if (require.main === module) {
 }
 // CI path (BRO-6725): the daily status job applies the same moves to shows that were
 // seeded after the one-off plans, so a review-seeded date never stays after a review.
-function applyMoves(shows, reviews) {
+function applyMoves(shows, reviews, opts = {}) {
   const { moves } = plan(shows, reviews);
+  moves.push(...planClusterMoves(shows, reviews, new Set(moves.map((m) => m.show.id)), { acks: loadAcks(), ...opts }));
   const { newDuplicateFindings } = require('./lib/shows-duplicate-rule');
   const before = shows.map((x) => ({ ...x }));
   for (const m of moves) {
     m.prev = { openingDate: m.show.openingDate, openingDateSource: m.show.openingDateSource };
     m.show.openingDate = m.openingDate;
     m.show.openingDateSource = m.openingDateSource;
+    if (m.clearPreviews) { m.prev.previewsStartDate = m.show.previewsStartDate; m.show.previewsStartDate = null; }
   }
   // A date move can bring two rows of one run inside the duplicate rule's window and the
   // shows write guard would then refuse the whole save. Leave those shows alone; they stay
@@ -84,4 +110,9 @@ function applyMoves(shows, reviews) {
   }
   return kept;
 }
-module.exports = { plan, applyMoves };
+
+/** What the next daily run would move, without touching the caller's rows (health check, audit CLI). */
+function previewMoves(shows, reviews, opts = {}) {
+  return applyMoves(shows.map((s) => ({ ...s })), reviews, opts);
+}
+module.exports = { plan, applyMoves, previewMoves };

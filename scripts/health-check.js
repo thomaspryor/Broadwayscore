@@ -1381,15 +1381,27 @@ function checkQuality() {
       const showsData = readJSON(path.join(DATA_DIR, 'shows.json'));
       const shows = Array.isArray(showsData) ? showsData : (showsData?.shows || []);
       const acks = loadAcks();
-      const { flagged, acked } = scanOpeningDateContradictions(shows, rtDir, acks);
+      const { flagged: contradictions, acked } = scanOpeningDateContradictions(shows, rtDir, acks);
+      // BRO-7895: this runs hours before update-show-status.yml, so a show promoted overnight
+      // was carded before its automatic fix ran. Ask that job's own code what it will move next.
+      let flagged = contradictions;
+      let pendingNote = '';
+      if (contradictions.length > 0) {
+        const { previewMoves } = require('./reconcile-uk-regional-opening-dates');
+        const { splitPendingFixes } = require('./lib/opening-date-autocorrect');
+        const reviews = readJSON(path.join(DATA_DIR, 'reviews.json'))?.reviews || [];
+        const split = splitPendingFixes(contradictions, previewMoves(shows, reviews, { acks }));
+        flagged = split.needsPerson;
+        if (split.pending.length) pendingNote = `; ${split.pending.length} more will be corrected by today's show status job: ${split.pending.slice(0, 3).map((f) => f.id).join(', ')}`;
+      }
       // BRO-8955: too-EARLY mirror, advisory only (rule 19): named in the message, never the status yet.
       const early = scanOpeningDateTooEarly(shows, rtDir, acks).flagged;
       const earlyNote = early.length ? `; advisory, ${early.length} stored date(s) look too early: ${early.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.firstReview})`).join('; ')}` : '';
       if (flagged.length > 0) {
         const sample = flagged.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, reviews ${f.pressNight})`).join('; ');
-        return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
+        return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${pendingNote}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
       }
-      return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${earlyNote}` };
+      return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${pendingNote}${earlyNote}` };
     }),
 
     runCheck('Quality: star-vs-score mismatch', () => {

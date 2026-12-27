@@ -1,0 +1,124 @@
+'use strict';
+/**
+ * opening-date-autocorrect.js (BRO-7895): the automatic fix for what
+ * opening-date-contradiction.js detects.
+ *
+ * Why: the detector looks at every show, but the daily corrector
+ * (reconcile-uk-regional-opening-dates.js) only touched review-seeded regional
+ * rows. Any other machine-written date that sat after its press cluster became
+ * a card a person had to clear (da-vincis-laundry-off-west-end-2025: a
+ * WhatsOnStage listing said 2025-10-15, all ten outlets reviewed 10-08..10).
+ *
+ * This asks the detector's own predicate, so the two cannot drift, then demands
+ * more before writing than the detector does before warning:
+ *  - a listing or review-derived source label (MOVABLE below), never a date a
+ *    person pinned or acked, or one from a press-night source;
+ *  - at least 70% of outlets early (Silver Manhattan OB: 3 of 5 reviewed in
+ *    previews, and its stored opening was right);
+ *  - one dominant 3-day multi-outlet cluster, the same probe the West End
+ *    reverse inference uses.
+ * The new date is stamped with that inference's unconfirmed source, so
+ * Theatremonkey/Playbill can still overwrite it. Anything short of this stays a
+ * health-check row for a person.
+ */
+const { findOpeningDateContradiction, countsAsRunReview, isAcked, reviewDay, WINDOW_DAYS } = require('./opening-date-contradiction');
+const { findDominantCluster, REVERSE_SOURCE } = require('./infer-press-night-from-reviews');
+const { isUnconfirmedDateSource } = require('./date-source-confidence');
+const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+
+const DAY_MS = 86400000;
+const MIN_EARLY_SHARE = 0.7;
+const MIN_CLUSTER_OUTLETS = 4;
+const MIN_CLUSTER_SHARE = 0.6;
+
+// Machine-written labels that are not on the unconfirmed list but are still only
+// a listing's word or an earlier inference from reviews.
+const MOVABLE_LISTING_SOURCES = new Set([
+  'whatsonstage', 'official-london-theatre', 'theatre-record', 'theatricalia', 'broadwayworld',
+  'broadwayworld-regional-listing', 'theatre-season-page', 'venue-listing', 'venue-page',
+  'aggregator-roundup', 'bww-review-text', 'bww-review-text:first-performance',
+  'orphan-review-dates-estimate', 'orphan-cluster-bro-7929',
+  'inferred-from-reviews', 'inferred-from-reviews-mode', 'review-derived-press-night',
+  'census-earliest-review-date', 'earliest-review-date', 'earliest-published-review-date', 'audit-review-evidence',
+]);
+// lib/city-season.js quotes the producer's run listing: 'production page "...March 19 - April 3..."'.
+const MOVABLE_PREFIXES = ['production page "'];
+// Dates a press-night source, an official page or a person stands behind. A
+// contradiction there needs a person: the source's own job would write it back.
+// Nothing reads this list to decide a move (unlisted labels never move); it makes
+// every label the scripts write an explicit choice, which the test enforces.
+const PERSON_ONLY_SOURCES = new Set([
+  'ibdb', 'playbill', 'playbill-article', 'playbill-production-page',
+  'playbill-production-page:announced-past-run', 'theatremonkey', 'official-site',
+  'rbo.org.uk', 'hand-verified', 'human-correction', 'tourstoyou-first-engagement',
+  'tourstoyou+wikipedia', 'tourstoyou+bww-roundup',
+]);
+
+function isMovableSource(show) {
+  if (!show) return false;
+  // Unconfirmed first: 'ibdb' is a person-only source except off-Broadway.
+  const src = show.openingDateSource;
+  return isUnconfirmedDateSource(show) || MOVABLE_LISTING_SOURCES.has(src)
+    || (typeof src === 'string' && MOVABLE_PREFIXES.some((p) => src.startsWith(p)));
+}
+
+/**
+ * @param {object} show shows.json row
+ * @param {object[]} reviews this show's reviews.json rows (or parsed review files)
+ * @param {{now?: number|string, acks?: object[]}} [opts]
+ * @returns {null|{openingDate, openingDateSource, clearPreviews: boolean, gapDays, outlets}}
+ */
+function planOpeningDateMove(show, reviews, { now, acks = [] } = {}) {
+  if (!isMovableSource(show) || show.humanCorrectedOpeningDate) return null;
+  // Files held back by the anticipatory gate are only evidence for a person: on
+  // a-christmas-carol-west-end-2026 every one belonged to another production.
+  const clean = (reviews || []).filter((r) => r && !r.wrongProduction && countsAsRunReview(r));
+  const finding = findOpeningDateContradiction(show, clean, { now });
+  if (!finding || isAcked(finding, acks)) return null;
+  if (finding.earlyOutlets / finding.outlets < MIN_EARLY_SHARE) return null;
+
+  const openMs = Date.parse(finding.openingDate);
+  const collapsed = Boolean(show.previewsStartDate) && show.previewsStartDate >= finding.openingDate;
+  const entries = clean
+    .map((r) => ({ date: reviewDay(r.publishDate || r.date), outlet: r.outletId || r.outlet }))
+    .filter((e) => e.date && e.outlet && Date.parse(e.date) < openMs && openMs - Date.parse(e.date) <= WINDOW_DAYS * DAY_MS)
+    .filter((e) => collapsed || !show.previewsStartDate || e.date >= show.previewsStartDate)
+    .filter((e) => !isWithinPriorRun(e.date, show.priorRuns) && !isWithinTourLeg(e.date, show.tourLegs))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const cluster = findDominantCluster(entries);
+  if (!cluster || cluster.clusterSize < MIN_CLUSTER_OUTLETS) return null;
+  if (cluster.clusterSize / finding.outlets < MIN_CLUSTER_SHARE) return null;
+  return {
+    openingDate: cluster.anchorIso,
+    openingDateSource: REVERSE_SOURCE,
+    clearPreviews: collapsed,
+    gapDays: Math.round((openMs - cluster.anchorMs) / DAY_MS),
+    outlets: finding.outlets,
+  };
+}
+
+/**
+ * Splits health-check findings into the ones the daily job will fix on its next
+ * run and the ones that need a person. The health check runs hours before that
+ * job, so a show promoted overnight was carded before its automatic fix ran
+ * (merrily-we-roll-along-regional-2026, BRO-6823). `moves` must come from the
+ * job's own applyMoves(); a finding whose move would not clear it stays needed.
+ * @param {object[]} findings scanOpeningDateContradictions().flagged
+ * @param {Array<{show:{id:string}, openingDate:string}>} moves
+ */
+function splitPendingFixes(findings, moves) {
+  const byId = new Map((moves || []).map((m) => [m.show.id, m]));
+  const pending = [];
+  const needsPerson = [];
+  for (const f of findings || []) {
+    const m = byId.get(f.id);
+    const clears = m && Date.parse(m.openingDate) - Date.parse(f.pressNight) <= 2 * DAY_MS;
+    (clears ? pending : needsPerson).push(f);
+  }
+  return { pending, needsPerson };
+}
+
+module.exports = {
+  planOpeningDateMove, splitPendingFixes, isMovableSource,
+  MOVABLE_LISTING_SOURCES, PERSON_ONLY_SOURCES, MIN_EARLY_SHARE, MIN_CLUSTER_OUTLETS, MIN_CLUSTER_SHARE,
+};

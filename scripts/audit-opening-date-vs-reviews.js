@@ -27,7 +27,7 @@
  * Usage:
  *   node scripts/audit-opening-date-vs-reviews.js            # report, exit 0
  *   node scripts/audit-opening-date-vs-reviews.js --json
- *   node scripts/audit-opening-date-vs-reviews.js --strict   # exit 1 when any unacked
+ *   node scripts/audit-opening-date-vs-reviews.js --strict   # exit 1 when any unacked and not auto-fix pending
  *   node scripts/audit-opening-date-vs-reviews.js --ack=<show-id> --ack-note="<why>"
  */
 
@@ -46,9 +46,12 @@ const {
   scanOpeningDateContradictions,
   scanOpeningDateTooEarly,
 } = require('./lib/opening-date-contradiction');
+const { splitPendingFixes } = require('./lib/opening-date-autocorrect');
+const { previewMoves } = require('./reconcile-uk-regional-opening-dates');
 
 const ROOT = path.join(__dirname, '..');
 const SHOWS_PATH = path.join(ROOT, 'data', 'shows.json');
+const REVIEWS_PATH = path.join(ROOT, 'data', 'reviews.json');
 const REVIEW_TEXTS = path.join(ROOT, 'data', 'review-texts');
 
 const USAGE = `audit-opening-date-vs-reviews.js: shows whose stored openingDate is later than their review cluster (BRO-5156).
@@ -95,16 +98,25 @@ function main() {
     return;
   }
 
-  const { flagged, acked } = scanOpeningDateContradictions(shows, REVIEW_TEXTS, acks);
+  const scan = scanOpeningDateContradictions(shows, REVIEW_TEXTS, acks);
+  const { acked } = scan;
+  // BRO-7895: same split as the health check. pending = the daily show status job moves it next run.
+  let split = { pending: [], needsPerson: scan.flagged };
+  if (scan.flagged.length && fs.existsSync(REVIEWS_PATH)) {
+    const reviews = JSON.parse(fs.readFileSync(REVIEWS_PATH, 'utf8')).reviews || [];
+    split = splitPendingFixes(scan.flagged, previewMoves(shows, reviews, { acks }));
+  }
+  const { pending, needsPerson: flagged } = split;
   // BRO-8955: the too-EARLY mirror. Advisory: listed, never counted by --strict.
   const tooEarly = scanOpeningDateTooEarly(shows, REVIEW_TEXTS, acks);
   if (argv.includes('--json')) {
-    console.log(JSON.stringify({ flagged, acked, tooEarly }, null, 2));
+    console.log(JSON.stringify({ flagged, pending, acked, tooEarly }, null, 2));
   } else {
     for (const f of flagged) {
       console.log(`${f.id}: stored ${f.openingDate} (${f.openingDateSource || 'no source'}), press night ${f.pressNight}, ${f.earlyOutlets}/${f.outlets} outlets early`);
     }
-    console.log(`${flagged.length} flagged, ${acked.length} acked`);
+    for (const f of pending) console.log(`AUTO-FIX PENDING ${f.id}: stored ${f.openingDate} (${f.openingDateSource || 'no source'}), press night ${f.pressNight}; the daily show status job corrects it`);
+    console.log(`${flagged.length} flagged, ${acked.length} acked, ${pending.length} auto-fix pending`);
     for (const f of tooEarly.flagged) {
       console.log(`TOO EARLY (advisory) ${f.id}: stored ${f.openingDate} (${f.reason}, ${f.openingDateSource || 'no source'}), first review ${f.firstReview} (+${f.gapDays}d), ${f.outlets} outlets`);
     }

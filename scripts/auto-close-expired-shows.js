@@ -33,7 +33,8 @@ const closedList = closeExpiredShows(data.shows, { apply: !dryRun });
 const closed = closedList.length;
 
 // BRO-6725: move review-seeded UK regional opening dates to the earliest review, so new
-// Guardian/census-seeded shows self-correct once their other reviews arrive.
+// Guardian/census-seeded shows self-correct once their other reviews arrive. BRO-7895: also any
+// other machine-written date in any market that sits after its review cluster.
 let movedDates = [];
 try {
   const reviewsPath = path.join(__dirname, '..', 'data', 'reviews.json');
@@ -47,7 +48,7 @@ if (closed === 0 && movedDates.length === 0) {
   console.log('No expired shows to close.');
   process.exit(0);
 }
-if (movedDates.length) console.log(`${dryRun ? '[DRY RUN] Would move' : 'Moved'} ${movedDates.length} review-seeded opening date(s) to the earliest review`);
+if (movedDates.length) console.log(`${dryRun ? '[DRY RUN] Would move' : 'Moved'} ${movedDates.length} opening date(s) back to their reviews: ${movedDates.slice(0, 20).map((m) => `${m.show.id} ${m.prev.openingDate} to ${m.openingDate}`).join('; ')}`);
 if (closed === 0) { if (!dryRun) saveShows(data); process.exit(0); }
 
 if (dryRun) {
