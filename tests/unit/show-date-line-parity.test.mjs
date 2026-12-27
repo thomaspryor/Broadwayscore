@@ -13,6 +13,7 @@ import {
   formatShowDate,
   getShowDateLineSegments,
   formatDateLineString,
+  formatOpeningNight,
   getHeroDurationSuffix,
   getReviewAgeNote,
   getReviewAgeYear,
@@ -237,4 +238,11 @@ test('list cards use the shared review-age rule, not openingDate (Mousetrap card
   assert.match(engine, /const reviewAgeYear = getReviewAgeYear\(\{ status: normalizedStatus \}, criticScore\?\.reviews(?:\)|, )/);  // optional 3rd arg: injected build clock (BRO-8056)
   assert.match(engine, /reviewYearNote = reviewAgeYear === null \? null : `Most reviews from \$\{reviewAgeYear\}`/);
   assert.doesNotMatch(engine, /openYear/, 'engine.ts must not count review age from openingDate');
+});
+
+test("an opening that is only the first review's date shows the month, never a day (BRO-10089)", () => {
+  const show = { status: 'closed', openingDate: '2023-10-13', openingDateIsEstimate: true, closingDate: '2023-11-12' };
+  assert.match(formatDateLineString(getShowDateLineSegments(show)), /^Opened Oct 2023 · Closed Nov 12, 2023/);
+  assert.equal(formatOpeningNight({ openingDate: '2023-10-13' }), 'Oct 13, 2023');
+  assert.match(formatDateLineString(getShowDateLineSegments({ ...show, openingDateIsEstimate: undefined })), /^Opened Oct 13, 2023/);
 });
