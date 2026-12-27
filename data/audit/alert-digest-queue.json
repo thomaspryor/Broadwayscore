@@ -333,5 +333,59 @@
       }
     ],
     "queuedAt": "2026-12-27T10:14:42.361Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\" [testCodeFailure]",
+    "title": "Test red on main: NO MATCH: \"Reviews of Mamma Mia! The Party\" [testCodeFailure]",
+    "description": "tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\" [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10056-decision-list. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52093405347",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/wet-title-extraction.test.mjs::NO MATCH: \"Reviews of Mamma Mia! The Party\" [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52093405347"
+      }
+    ],
+    "queuedAt": "2026-12-27T10:39:06.714Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/wet-title-extraction.test.mjs::WET title → show match (full pipeline)",
+    "title": "Test red on main: WET title → show match (full pipeline)",
+    "description": "tests/unit/wet-title-extraction.test.mjs::WET title → show match (full pipeline) fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10056-decision-list. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52093405347",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/wet-title-extraction.test.mjs::WET title → show match (full pipeline)"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52093405347"
+      }
+    ],
+    "queuedAt": "2026-12-27T10:39:06.761Z"
   }
 ]
