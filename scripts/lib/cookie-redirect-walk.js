@@ -18,6 +18,7 @@
 const cookieLoader = require('./cookie-loader');
 
 const MAX_HOPS = 12;
+const HOP_TIMEOUT_MS = 20000; // the caller's own signal still caps the whole walk
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
 const _jars = new Map();
 
@@ -71,7 +72,9 @@ async function fetchWalkingRedirects(url, { headers, signal }) {
     if (seen.has(state)) throw new Error(`redirect loop with nothing new: ${trail.join(' > ')}`);
     seen.add(state);
     const resp = await fetch(current, {
-      headers: cookie ? { ...headers, Cookie: cookie } : headers, redirect: 'manual', signal,
+      headers: cookie ? { ...headers, Cookie: cookie } : headers,
+      redirect: 'manual',
+      signal: AbortSignal.any([AbortSignal.timeout(HOP_TIMEOUT_MS), ...(signal ? [signal] : [])]),
     });
     const set = resp.headers.getSetCookie();
     // ignoreError: a cookie its host may not set is dropped, as in a browser.
