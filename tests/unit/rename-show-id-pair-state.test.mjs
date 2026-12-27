@@ -17,3 +17,11 @@ test('year correction requires the same base and the opening year', () => {
     [{ ...pair, newId: pair.oldId }, row],
   ]) assert.ok(pairState(p, [r]).problem);
 });
+
+test('BRO-9689: a run-window month range may be dropped from an id, only with the matching source title', () => {
+  const pair = { oldId: 'degenerates-dec-jan-off-broadway-2026', newId: 'degenerates-return-off-broadway-2026', expectTitle: 'Degenerates' };
+  const row = { id: pair.oldId, title: 'Degenerates', category: 'off-broadway', titleNormalizedFrom: 'Degenerates (Dec-Jan)' };
+  assert.equal(pairState(pair, [row]).state, 'pending');
+  assert.match(pairState(pair, [{ ...row, titleNormalizedFrom: undefined }]).problem, /nothing to fix/);
+  assert.match(pairState({ ...pair, newId: 'degenerates-jan-feb-off-broadway-2026' }, [row]).problem, /nothing to fix/);
+});
