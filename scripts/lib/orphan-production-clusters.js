@@ -224,7 +224,7 @@ const VERDICT_SLACK_DAYS = 60;
 
 /** A note or address naming a tour, a fringe or Edinburgh: not a run that gets its own page here. */
 function isTourOrFringeNote(j) {
-  return /Edinburgh|fringe|tour/i.test((j.wrongProductionReason || j.wrongProductionNote || '') + (j.url || ''));
+  return /edinburgh|fringe|\btour(?:s|ing)?\b/i.test([j.wrongProductionReason, j.wrongProductionNote, j.url].filter(Boolean).join(' '));
 }
 
 /** Reviews of an earlier run that no page covers, any year. Same dedupe rules as findOrphans. */

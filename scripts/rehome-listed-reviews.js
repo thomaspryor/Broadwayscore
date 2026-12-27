@@ -25,6 +25,7 @@ function plan(spec, shows, dir) {
   const byId = new Map(shows.map((s) => [s.id, s]));
   const moves = [];
   const skipped = [];
+  const sources = new Set();
   for (const [targetId, files] of Object.entries(spec)) {
     const target = byId.get(targetId);
     const tdir = path.join(dir, targetId);
@@ -33,6 +34,8 @@ function plan(spec, shows, dir) {
     const urls = new Set(existing.map((f) => readJson(path.join(tdir, f))).filter((j) => j && j.url).map((j) => urlKey(j.url)));
     for (const rel of files) {
       if (!NAME_RE.test(rel)) throw new Error(`bad file name in spec: ${rel}`);
+      if (sources.has(rel)) throw new Error(`listed twice in spec: ${rel}`);
+      sources.add(rel);
       const [host, file] = rel.split('/');
       const from = path.join(dir, host, file);
       const to = path.join(tdir, file);
@@ -52,9 +55,32 @@ function plan(spec, shows, dir) {
   return { moves, skipped };
 }
 
+/** All or nothing: every new copy is written before any old one is removed, and a failure puts the old state back. */
+function applyMoves(moves) {
+  const written = [];
+  const removed = [];
+  try {
+    for (const m of moves) {
+      fs.mkdirSync(path.dirname(m.to), { recursive: true });
+      written.push(m.to);
+      fs.writeFileSync(m.to, `${JSON.stringify(m.data, null, 2)}\n`);
+    }
+    for (const m of moves) {
+      const before = fs.readFileSync(m.from);
+      fs.unlinkSync(m.from);
+      removed.push([m.from, before]);
+    }
+  } catch (e) {
+    for (const [p, before] of removed) fs.writeFileSync(p, before);
+    for (const p of written) fs.rmSync(p, { force: true });
+    throw e;
+  }
+}
+
 function main(argv) {
   const specPath = argv.find((a) => !a.startsWith('--'));
-  if (!specPath || argv.includes('--help')) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); return specPath ? 0 : 2; }
+  const help = argv.includes('--help');
+  if (!specPath || help) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); return help ? 0 : 2; }
   const spec = JSON.parse(fs.readFileSync(path.resolve(ROOT, specPath), 'utf8'));
   const raw = JSON.parse(fs.readFileSync(process.env.SHOWS_FILE || path.join(ROOT, 'data', 'shows.json'), 'utf8'));
   const { moves, skipped } = plan(spec, raw.shows || raw, resolveReviewTextsDir());
@@ -67,14 +93,10 @@ function main(argv) {
   const expect = Number((argv.find((a) => a.startsWith('--expect=')) || '').slice(9) || NaN);
   const done = skipped.filter((s) => s.why === 'done-earlier').length;
   if (moves.length + done !== expect) { console.error(`refused: --expect=${expect} but ${moves.length} to move + ${done} moved earlier; nothing written`); return 1; }
-  for (const m of moves) {
-    fs.mkdirSync(path.dirname(m.to), { recursive: true });
-    fs.writeFileSync(m.to, `${JSON.stringify(m.data, null, 2)}\n`);
-    fs.unlinkSync(m.from);
-  }
+  applyMoves(moves);
   console.log(`moved ${moves.length}`);
   return 0;
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { plan };
+module.exports = { plan, applyMoves };
