@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10052-2",
   "planId": "28e44cab-974a-4725-83f6-b77d3a79b740",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T07:52:38.369Z",
   "submitter": {
     "name": null,
@@ -512,5 +512,99 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T10:03:29.794Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added four-play-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cry-baby-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added our-town-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added backstroke-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added romans-a-novel-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added operation-mincemeat-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added untitled-fck-mss-sgon-play-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ushers-the-front-of-house-musical-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-mad-ones-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rhinoceros-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added stalled-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added christmas-day-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added metamorphosis-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added otherland-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pop-off-michelangelo-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-ferryman-gielgud-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-caucasian-chalk-circle-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added frank-and-percy-off-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
