@@ -41827,13 +41827,13 @@
       "firstSeen": "2026-11-10T15:36:09.437Z",
       "incidentOpenedAt": "2026-12-27T13:14:31.640Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T14:51:19.828Z",
+      "lastSeen": "2026-12-27T15:13:35.410Z",
       "lastNotifiedAt": "2026-12-27T13:14:31.640Z",
       "lastSurfacedAt": "2026-12-27T13:14:31.640Z",
       "notifyCount": 7,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 4
+      "silentRefires": 5
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
       "status": "resolved",
@@ -41903,7 +41903,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:validate-review-text-files": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Validate review-text files",
       "firstSeen": "2026-11-10T15:36:09.546Z",
@@ -41915,7 +41915,9 @@
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 17
+      "silentRefires": 17,
+      "resolvedAt": "2026-12-27T15:13:35.355Z",
+      "resolveReason": "step passed"
     },
     "land:land/bro-7291": {
       "status": "resolved",
