@@ -12,7 +12,7 @@ test('three merged reviews out of thousands is not a loss (2026-12-23: 57901 vs 
   assert.deepEqual(reviewLosses(shows('a', 'b', 'c'), rows({ a: 2999, b: 39, c: 11 }), base(before)), { shows: [], total: null });
 });
 
-test('a show that lost most of its reviews is caught on a day the total rose (pride-bridge, 25 to 6)', () => {
+test('a show that lost most of its reviews is caught on a day the total rose', () => {
   const r = reviewLosses(shows('pride', 'other'), rows({ pride: 6, other: 400 }), base({ pride: 25, other: 100 }));
   assert.deepEqual(r, { shows: [{ id: 'pride', was: 25, now: 6 }], total: null });
 });
@@ -69,8 +69,41 @@ test('the run that really lost reviews is the one named, not the one whose revie
   assert.deepEqual(flagged(totoro, [...filed('t25', 0, 10, 'a'), ...filed('t23', 0, 3, 'b'), ...filed('t22', 3, 25, 'b')], was), ['t25']);
 });
 
-test('reviews dropped here that the other run already carried are lost, and so are reviews on another title', () => {
-  assert.deepEqual(flagged(totoro, filed('t22', 0, 25), [...filed('t25', 0, 25), ...filed('t22', 0, 25)]), ['t25']);
+test('removing the wrong copy of a review the other run already shows is not a loss (BRO-9844)', () => {
+  // Real titles, links and counts from BRO-9844's replay: [page, other run, reviews before, after, of those gone
+  // how many the other run shows]. Pride also lost two with no address and gained three of its own that day.
+  const life = "It's a Wonderful Life: A Live Radio Play";
+  const pride = { ...run('pride-bridge-theatre-off-west-end-2026', 'Pride - Bridge Theatre'), priorRuns: [{ id: 'pride-west-end-2026' }] };
+  const cases = [
+    [run('medea-off-broadway-2026', 'Medea'), run('medea-off-broadway-2022', 'Medea'), 11, 3, 8],
+    [run('tosca-off-broadway-2026', 'Tosca'), run('tosca-off-broadway-2017', 'Tosca'), 8, 0, 6],
+    [run('samson-et-dalila-off-broadway-2026', 'Samson et Dalila'), run('samson-et-dalila-off-broadway-2018', 'Samson et Dalila'), 7, 0, 7],
+    [run('otello-off-broadway-2027', 'Otello'), run('otello-off-broadway-2015', 'Otello'), 4, 0, 4],
+    [pride, run('pride-west-end-2026', 'Pride'), 25, 6, 19],
+    [run('its-a-wonderful-life-a-live-radio-play-regional-2026', life), run('its-a-wonderful-life-a-live-radio-play-2026', life), 10, 0, 10],
+  ];
+  for (const [page, other, was, now, shared] of cases) {
+    const both = filed(other.id, now, now + shared);
+    assert.deepEqual(flagged([page, other], [...filed(page.id, 0, now), ...both], [...filed(page.id, 0, was), ...both]), [], page.id);
+  }
+});
+
+test('runs with different titles are matched by any link either record declares, and only then', () => {
+  const at = (a, b) => flagged([{ ...run('a', 'Pride - Bridge'), ...a }, { ...run('b', 'Pride'), ...b }], filed('b', 0, 25), [...filed('a', 0, 25), ...filed('b', 0, 25)]);
+  for (const [a, b] of [[{ priorRuns: [{ id: 'b' }] }, {}], [{ transferOf: 'b' }, {}], [{}, { transferredTo: 'a' }]]) assert.deepEqual(at(a, b), []);
+  assert.deepEqual(at({ priorRuns: [{ venue: 'no id' }] }, {}), ['a']);
+});
+
+test('reviews that left and show on no other run are lost, even when the other run shares a few', () => {
+  const both = filed('t22', 0, 5);
+  assert.deepEqual(flagged(totoro, both, [...filed('t25', 0, 25), ...both]), ['t25']);
+});
+
+test('shared reviews wiped from every run are lost on every run', () => {
+  assert.deepEqual(flagged(totoro, [], [...filed('t25', 0, 25), ...filed('t22', 0, 25)]).sort(), ['t22', 't25']);
+});
+
+test('reviews that turn up under another title are lost', () => {
   assert.deepEqual(flagged([run('a', 'Hamlet'), run('b', 'Macbeth')], filed('b', 0, 25), filed('a', 0, 25)), ['a']);
 });
 
