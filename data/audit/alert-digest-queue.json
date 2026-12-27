@@ -818,20 +818,6 @@
     "queuedAt": "2026-12-27T17:42:21.584Z"
   },
   {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-27.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-27T18:11:00.191Z"
-  },
-  {
     "conditionKey": "land:land/bro-10085-missing-scored-reviews",
     "title": "Landing blocked: unit-tests-node red on land/bro-10085-missing-scored-reviews",
     "description": "land.yml did not land land/bro-10085-missing-scored-reviews: the unit-tests-node gate went red at dec9de53b2. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52145036160",
@@ -1218,6 +1204,34 @@
       }
     ],
     "queuedAt": "2026-12-27T20:39:58.684Z"
+  },
+  {
+    "conditionKey": "corpus-drift:parked-review-text",
+    "title": "Corpus drift: reviews cleared or moved to their own run whose text is still set aside, so they cannot be scored",
+    "description": "check-corpus-drift.js audit \"parked-review-text\" (node scripts/restore-released-quarantined-body.js --scan --empty --max=1) has been drifting. Latest output:\n\n  peter-pan-west-end-2023/standard--bruce-dessau.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  peter-pan-west-end-2023/telegraph--marianka-swain.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  peter-pan-west-end-2023/whatsonstage--tom-millward.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  significant-other-off-broadway-2015/theater-pizzazz--brian-scott-lipton.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  sticks-and-bones-off-broadway-2014/theatermania--zachary-stewart.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  sticks-and-bones-off-broadway-2014/wsj--charles-isherwood.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-car-man-off-west-end-2015/a-younger-theatre--rebekah-ellerby.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-car-man-off-west-end-2015/standard--lyndsey-winship.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-car-man-off-west-end-2022/attitude--alastair-james.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-car-man-off-west-end-2022/express-uk--stefan-kyriazis.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-car-man-off-west-end-2022/independent--zoe-anderson.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-car-man-off-west-end-2022/the-jewish-chronicle--joy-sable.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-dead-1904-off-broadway-2016/amny--matt-windman.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-dead-1904-off-broadway-2016/hollywood-reporter--frank-scheck.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-dead-1904-off-broadway-2016/talkinbroadway--matthew-murray.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-dead-1904-off-broadway-2016/theatermania--zachary-stewart.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-dead-1904-off-broadway-2016/village-voice--tara-isabella-burton.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-effect-off-broadway-2016/amny--matt-windman.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-effect-off-broadway-2016/huffpost--fern-siegel.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-effect-off-broadway-2016/nydailynews--joe-dziemianowicz.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-effect-off-broadway-2016/theater-scene--victor-gluck.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-effect-off-broadway-2016/theatermania--zachary-stewart.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-effect-off-broadway-2016/theatre-reviews-limited--david-roberts.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-effect-off-broadway-2016/timeout--david-cote.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-father-and-the-assassin-west-end-2023/london-box-office--stuart-king.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-fear-of-13-off-west-end-2024/independent--alice-saville.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-humans-off-broadway-2015/nytg--tulis-mccall.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2013/exeunt-magazine--patrick-maley.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2013/huffpost--michael-giltz.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2013/huffpost--wilborn-hampton.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2013/irish-central--cahir-odoherty.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2013/nydailynews--joe-dziemianowicz.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2013/timeout--helen-shaw.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2015/blogcritics--carole-di-tosti.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2015/blogcritics--jon-sobel.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2015/stagebuddy--tyler-plosia.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-weir-off-broadway-2015/theater-pizzazz--marilyn-lester.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  the-winters-tale-off-west-end-2023/broadwayworld--debbie-gilpin.json: moved to its own run, text still set aside (run --moved --apply --max=123)\n  whos-afraid-of-virginia-woolf-regional-2022/broadwayworld--harker-jones.json: moved to its own run, text still set aside (run --moved --apply --max=123)\nFix: read the quarantined text; if it is this review, approved-fix run-script restore-released-quarantined-body.js --file=<show>/<file> --apply",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-27T20:57:48.644Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 28 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +22 more). Checked 2026-12-27.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-27T20:57:48.862Z"
   },
   {
     "conditionKey": "land-preexisting:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json [testCodeFailure]",
