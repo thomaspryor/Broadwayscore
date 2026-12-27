@@ -65700,13 +65700,13 @@
       "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
       "firstSeen": "2026-12-25T18:56:41.383Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
-      "lastSeen": "2026-12-27T09:55:12.840Z",
+      "lastSeen": "2026-12-27T10:08:08.216Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.282Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.282Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor": {
       "status": "open",
@@ -65714,13 +65714,13 @@
       "title": "Test red on main: Mezzanine override collision auditor",
       "firstSeen": "2026-12-25T18:56:41.411Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
-      "lastSeen": "2026-12-27T09:55:12.870Z",
+      "lastSeen": "2026-12-27T10:08:08.246Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.310Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.310Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "live-data-test:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title": {
       "status": "open",
@@ -65967,13 +65967,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T09:55:12.898Z",
+      "lastSeen": "2026-12-27T10:08:08.128Z",
       "lastNotifiedAt": "2026-12-26T14:15:14.993Z",
       "lastSurfacedAt": "2026-12-26T14:15:14.993Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 66
+      "silentRefires": 67
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65981,13 +65981,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T09:55:12.937Z",
+      "lastSeen": "2026-12-27T10:08:08.157Z",
       "lastNotifiedAt": "2026-12-26T14:15:15.037Z",
       "lastSurfacedAt": "2026-12-26T14:15:15.037Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 66
+      "silentRefires": 67
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66212,13 +66212,13 @@
       "title": "Test red on main: at least 300 UK regional productions with a city, each scoreable or listed below-bar [testCodeFailure]",
       "firstSeen": "2026-12-27T03:19:58.409Z",
       "incidentOpenedAt": "2026-12-27T03:19:58.409Z",
-      "lastSeen": "2026-12-27T09:55:12.808Z",
+      "lastSeen": "2026-12-27T10:08:08.189Z",
       "lastNotifiedAt": "2026-12-27T03:19:58.409Z",
       "lastSurfacedAt": "2026-12-27T03:19:58.409Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 26
+      "silentRefires": 27
     },
     "live-data-test:scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scoreable or listed below-bar": {
       "status": "open",
@@ -66256,13 +66256,13 @@
       "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
       "firstSeen": "2026-12-27T04:11:55.252Z",
       "incidentOpenedAt": "2026-12-27T04:11:55.252Z",
-      "lastSeen": "2026-12-27T09:55:12.743Z",
+      "lastSeen": "2026-12-27T10:08:08.094Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.252Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.252Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 23
+      "silentRefires": 24
     },
     "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)": {
       "status": "open",
@@ -66328,13 +66328,13 @@
       "title": "Test red on main: London opera show pages read as Opera in the nav, not West End [testCodeFailure]",
       "firstSeen": "2026-12-27T08:07:49.291Z",
       "incidentOpenedAt": "2026-12-27T08:07:49.291Z",
-      "lastSeen": "2026-12-27T09:55:12.779Z",
+      "lastSeen": "2026-12-27T10:08:08.271Z",
       "lastNotifiedAt": "2026-12-27T08:07:49.291Z",
       "lastSurfacedAt": "2026-12-27T08:07:49.291Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "land:land/bro-10056-no-card-asks": {
       "status": "resolved",
