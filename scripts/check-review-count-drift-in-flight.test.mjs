@@ -95,3 +95,11 @@ test('a new arrival does not excuse an older hidden review of the same show', ()
   assert.equal(r.status, 2, r.stderr);
   assert.deepEqual(r.audit.newOffenders[0].newFiles, ['nytimes--ben-brantley.json']);
 });
+
+test('strict run: a missing or future save time still fails', () => {
+  for (const extra of [{}, { firstSeenAt: ago(-72) }, { firstSeenAt: 'not a date' }]) {
+    const r = runStrict([['nytimes--ben-brantley.json', { ...REVIEW, ...extra }]]);
+    assert.equal(r.status, 2, JSON.stringify(extra));
+    assert.equal(r.audit.summary.awaitingFirstRebuild, 0);
+  }
+});
