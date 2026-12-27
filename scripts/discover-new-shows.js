@@ -3236,6 +3236,7 @@ async function discoverShows() {
       // see mintCandidateId. A dated row carries no flag at all.
       ...(idYearProvisional ? { idYearProvisional: true } : {}),
       ...(returnOf ? { priorRuns: [returnOf] } : {}),
+      ...(earlierRuns.length ? { returnListing: true } : {}),
     });
   }
 
@@ -3700,7 +3701,8 @@ async function discoverShows() {
         ...(show.titleFromUrl ? { titleFromUrl: true } : {}),
         ...(show.unconfirmedStartDate ? { unconfirmedStartDate: show.unconfirmedStartDate } : {}),
         // A return keeps its listing id, so the next run matches it and not the earlier run on that id.
-        ...(show.priorRuns ? { priorRuns: show.priorRuns, ...(show.todaytixId ? { todaytixId: show.todaytixId } : {}) } : {}),
+        ...(show.priorRuns ? { priorRuns: show.priorRuns } : {}),
+        ...(show.returnListing ? { todaytixId: show.todaytixId } : {}),
       };
       // BRO-4856: provenance, only when the gate kept the producer copy.
       if (showEntry.synopsis) showEntry.synopsisSource = 'discovery';

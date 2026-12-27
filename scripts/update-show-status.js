@@ -25,6 +25,7 @@ const { writeClosingDate, canWriteClosingDate } = require('./lib/closing-date-gu
 const { isTodayTixBookingHorizon } = require('./lib/closing-date-evidence');
 const { hasBookableEvidence, buildBlockedReopenRecord, formatBlockedReopensSummary } = require('./lib/todaytix-reopen-guard');
 const { isSeparateReturnRun, latestRow, listingStartOf, postponedDates } = require('./lib/separate-return-run');
+const { titleKeyLoose } = require('./lib/theatermania-ob');
 const { countByShow, isStuckInPreviews, reviewsPredateRun, openingDateStillAhead, openSignalFromReviews, openSignalFromDiscovery, openingDateCorrectionFromCluster, openingDateCorrectionFromRoundup, chooseOpeningDateBackfill, estimatePressNight, dayOutletsFromDiscoveredReviews, openingDateFixForOpenShow, REVIEW_DERIVED_SOURCES } = require('./lib/opening-signal');
 const { previewsFallbackOpening, PREVIEWS_FALLBACK_GRACE_DAYS } = require('./lib/opening-date-fallback');
 const { openingDateSourceHint } = require('./lib/opening-date-sources');
@@ -170,6 +171,8 @@ function applyPostponement(shows, ttShow, loc, updates) {
   const today = new Date().toISOString().slice(0, 10);
   for (const show of shows) {
     if (!show.todaytixId || String(show.todaytixId) !== String(ttShow.id) || !loc.categories.has(showCategory(show))) continue;
+    // TodayTix recycles ids: another title on ours says nothing about our dates.
+    if (titleKeyLoose(show.title) !== titleKeyLoose(ttShow.displayName || ttShow.name)) continue;
     const next = postponedDates(show, ttShow, today);
     if (!next || !canWriteClosingDate(show)) continue;
     const from = { previewsStartDate: show.previewsStartDate || 'none', closingDate: show.closingDate };
@@ -269,16 +272,14 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
 
       const feedEndDates = ttShows.map(t => (t.endDate === 'null' ? null : t.endDate || null)).filter(Boolean).map(d => String(d).slice(0, 10));
       for (const ttShow of ttShows) {
-        if (hasBookableEvidence(ttShow)) {
-          seenTtIds.set(String(ttShow.id), ttShow);
-          applyPostponement(data.shows, ttShow, loc, updates);
-        }
+        if (hasBookableEvidence(ttShow)) seenTtIds.set(String(ttShow.id), ttShow);
         const ttEndDate = ttShow.endDate === 'null' ? null : ttShow.endDate || null;
         // BRO-7251: a far-out date shared by several shows is the on-sale window,
         // not an announced closing. Skip it for the extension/discovered writes
         // below only (the reopen path keeps the raw date).
         const ttDateIsHorizon = !!ttEndDate && isTodayTixBookingHorizon(String(ttEndDate).slice(0, 10), feedEndDates, new Date().toISOString().slice(0, 10));
         const normTtTitle = (ttShow.displayName || ttShow.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (hasBookableEvidence(ttShow)) applyPostponement(data.shows, ttDateIsHorizon ? { ...ttShow, endDate: null } : ttShow, loc, updates);
 
         // Try to match within each category this location covers
         // Id first across every category, then title: a title hit in the first

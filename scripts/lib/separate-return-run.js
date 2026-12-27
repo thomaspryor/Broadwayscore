@@ -42,10 +42,10 @@ const venueName = (v) => (v && typeof v === 'object' ? v.name : v) || null;
  * The gap must exceed RUN_BLOCK_GAP_DAYS, unless the listing names another theatre: any start after the
  * closing is then a new run (The Very Hungry Caterpillar Show left Manhattan Movement & Arts Center on
  * 14 June 2026 and opened at DR2 thirteen days later on the same id, and had no page for six months).
- * False when either date is unknown.
+ * False when either date is unknown, or when our run has not begun: a later start is then a postponement.
  */
 function isSeparateReturnRun(row, listing) {
-  if (!row || REPERTORY_HOUSE.test(String(row.venue || ''))) return false;
+  if (!row || row.status === 'upcoming' || REPERTORY_HOUSE.test(String(row.venue || ''))) return false;
   const gapDays = (dayMs(listingStartOf(listing)) - dayMs(row.closingDate)) / 864e5;
   if (gapDays > RUN_BLOCK_GAP_DAYS) return true;
   const venue = venueName(listing && listing.venue);

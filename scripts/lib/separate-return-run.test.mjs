@@ -113,7 +113,9 @@ test('a run put back past its old closing before it began moves to the new dates
   assert.deepEqual([row.status, row.previewsStartDate, row.openingDate, row.closingDate], ['upcoming', day(100), null, day(150)]);
   assert.equal(row.closingExtensions, undefined);
   // Later weeks of the same run, and a hand-set date, stay.
-  for (const [r, tt] of [[soon(), listing(day(20), day(40))], [{ ...soon(), humanCorrectedOpeningDate: true }, listing(day(100), day(150))]]) {
+  assert.equal(isSeparateReturnRun(soon(), listing(day(100), day(150))), false);
+  const recycled = { ...listing(day(100), day(150)), displayName: 'Something Else' };
+  for (const [r, tt] of [[soon(), recycled], [soon(), listing(day(20), day(40))], [{ ...soon(), humanCorrectedOpeningDate: true }, listing(day(100), day(150))]]) {
     await refresh([r], tt);
     assert.equal(r.previewsStartDate, day(5));
   }
