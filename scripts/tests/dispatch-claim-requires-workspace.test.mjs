@@ -73,7 +73,9 @@ const HOOK_PATH = path.join(REAL_HOME, '.claude', 'hooks', 'exit-status-gate.sh'
 // DISPATCH_WATCHDOG_DISABLED: these fixtures isolate Gate P. Gate O (owned
 // dispatches, 2026-09-16) also fires on a DISPATCHED:+CLOSE ME ending and made
 // the pass-case fixtures exit 2 for the wrong gate (BRO-4134).
-const HOOK_ENV = { ...process.env, HOME: REAL_HOME, DISPATCH_WATCHDOG_DISABLED: '1' };
+// ESG_LIVE_SHELLS: run from a cmux tab that has another background shell alive,
+// Gate L would count it and block every CLOSE ME fixture (BRO-3235).
+const HOOK_ENV = { ...process.env, HOME: REAL_HOME, DISPATCH_WATCHDOG_DISABLED: '1', ESG_LIVE_SHELLS: '0' };
 const HOOK_PRESENT = existsSync(HOOK_PATH);
 const skipIfNoHook = HOOK_PRESENT
   ? false

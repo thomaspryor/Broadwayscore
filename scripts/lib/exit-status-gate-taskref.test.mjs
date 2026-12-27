@@ -31,7 +31,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
-import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import os from 'node:os';
@@ -78,6 +80,8 @@ function hookEnv(sbx) {
     // No cmux binary: Gate P degrades to skip, Gate W adds no title hints.
     CMUX_BIN: path.join(sbx.dir, 'no-cmux'),
     DISPATCH_WATCHDOG_DISABLED: '',
+    // Gate L counts the invoking tab's other live background shells (BRO-3235).
+    ESG_LIVE_SHELLS: '0',
   };
   // Seams the hook honors when merely SET (even to ''), so they must be absent,
   // not blanked: ESG_LIVE_TITLES='' means "cmux reachable, zero workspaces" and
@@ -229,5 +233,31 @@ test('BRO-3949: ambient hook seam env (live titles, worktree status, tasks dir) 
       if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k];
     }
     rmSync(dirty, { recursive: true, force: true });
+  }
+});
+
+// BRO-3235 class guard: a test that spawns the real gate with this process's env
+// must pin ESG_LIVE_SHELLS, or it fails only when run from a cmux tab that has
+// another background shell alive (Gate L counts it). The hook suites under
+// ~/.claude have their own guard, tests/hermetic-gate-env/run.sh.
+function spawnsGateUnpinned(source) {
+  const code = source.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
+  return /['"/]exit-status-gate\.sh['"`]/.test(code)
+    && /\bspawn\w*\(\s*'bash'/.test(code)
+    && /\.\.\.process\.env/.test(code)
+    && !/ESG_LIVE_SHELLS/.test(code);
+}
+
+test('every repo test that spawns exit-status-gate.sh pins ESG_LIVE_SHELLS', () => {
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const files = execFileSync('git', ['ls-files', 'scripts/*.test.mjs', 'tests/*.test.mjs'],
+    { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const sources = files.filter((f) => existsSync(path.join(root, f)))
+    .map((f) => [f, readFileSync(path.join(root, f), 'utf8')]);
+  assert.deepEqual(sources.filter(([, s]) => spawnsGateUnpinned(s)).map(([f]) => f), []);
+  // The scan must recognise the two known spawners once their pin is removed.
+  const unpinned = sources.filter(([, s]) => spawnsGateUnpinned(s.replaceAll('ESG_LIVE_SHELLS', 'X'))).map(([f]) => f);
+  for (const f of ['scripts/lib/exit-status-gate-taskref.test.mjs', 'scripts/tests/dispatch-claim-requires-workspace.test.mjs']) {
+    assert.ok(unpinned.includes(f), `scan no longer recognises ${f}`);
   }
 });
