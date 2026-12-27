@@ -1,0 +1,316 @@
+{
+ "card": "BRO-9489",
+ "date": "2026-12-17",
+ "method": "classifyTextGap over the full corpus before vs after the change (scanCorpus, nowMs 2026-12-16); every newly parked row read by hand (head + last ~260 chars, full text where doubtful); final guards after ship-check",
+ "summary": {
+  "newlyParked": 59,
+  "wholeReview": 57,
+  "doubtful": 2,
+  "bar": ">=14/15 (93%)"
+ },
+ "notCovered": {
+  "rows 5, 26": "whole short blog reviews with a prose-only ending; a prose-only rule parked Newsday/AP ledes, cookie banners and a fabricated body in the read (29 candidates), so not shipped",
+  "rows 19, 25": "URL_WRONG_PAGE whole reviews ending in a cast list / author sidebar: no clean end, left open",
+  "3 URL_WRONG_PAGE marker hits": "whole reviews that never spell the show title; held back by the show-named guard by design",
+  "row 6 and 2 other marker hits": "GARBAGE_PAGE/URL_WRONG_PAGE rows whose text never names the show in its opening or in both halves (The Stage keeps the title in the headline): held back by the namesOwnShow wrong-page guard added at ship-check"
+ },
+ "rows": [
+  {
+   "reviewKey": "300-paintings-off-broadway-2024/culturesauce--thom-geier.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "a-day-in-the-death-of-joe-egg-west-end-2019/islingtontribune--catherine-usher.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "and-juliet-tour-2024/boca-magazine--aurora-dominguez.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "as-you-like-it-regional-2025/chicagostageandscreen--angela-allyn.json",
+   "transition": "URL_WRONG_PAGE/null -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "beautiful-the-carole-king-musical-west-end-2015/thestage--mark-shenton.json",
+   "transition": "GARBAGE_PAGE/garbage_content -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "blackout-songs-off-broadway-2026/culturesauce--thom-geier.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "blue-man-group-a-new-holiday-surprise-2026/culturesauce--thom-geier.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "blues-for-an-alabama-sky-west-end-2022/express-uk--neil-norman.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "bug-2026/new-york-notebook--sandy-macdonald.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "cats-off-west-end-2026/north-west-end--michelle-knight.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:running_time",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "cinderella-buttons-undone-off-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "cinderella-lyric-hammersmith-off-west-end-2026/the-recs--the-recs-rjc.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "deaf-republic-west-end-2025/sunday-express--neil-norman.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "degenerates-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "desire-under-the-elms-off-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "GARBAGE_PAGE/garbage_content -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "dog-mom-off-west-end-2026/notesfromrowh--helena6.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:tickets",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "dogstar-off-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "GARBAGE_PAGE/garbage_content -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "fourteen-again-off-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "grandmas-jukebox-regional-2022/splash-magazines--larita-s-smith.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "doubtful",
+   "note": "marker sits in a related-post sidebar tail; body likely whole but unproven"
+  },
+  {
+   "reviewKey": "hadestown-off-broadway-2016/timeout--jenna-scherer.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:running_time",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "hadestown-west-end-2018/financialtimes--unknown.json",
+   "transition": "URL_WRONG_PAGE/null -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "hitt-records-regional-2025/chicagostageandscreen--karyn-ashby.json",
+   "transition": "URL_WRONG_PAGE/null -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "irishtown-off-broadway-2025/front-row-center--david-walters.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "irishtown-off-broadway-2025/theater-life--paulanne-simmons.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:running_time",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "its-a-wonderful-life-off-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "jagged-little-pill-tour-2022/media-mikes--special.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "jumpers-off-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "GARBAGE_PAGE/garbage_content -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "kimberly-akimbo-off-west-end-2026/londonlivinglarge--london-living-large.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "kimberly-akimbo-tour-2024/the-pitch--cory-swieczkowski.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "kiss-me-kate-2019/front-row-center--tulis-mccall.json",
+   "transition": "URL_WRONG_PAGE/null -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "lady-day-at-emersons-bar-and-grill-west-end-2017/camdennewjournal--unknown.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "loki-the-end-of-the-world-tour-regional-2026/chicagostageandscreen--angela-allyn.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "long-days-journey-into-night-2016/timeout--adam-feldman.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:running_time",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "memphis-2009/nydailynews--joe-dziemianowicz.json",
+   "transition": "GARBAGE_PAGE/garbage_content -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "midnight-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "miss-bennet-christmas-at-pemberley-off-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "murdoch-the-final-interview-off-broadway-2025/theater-life--paulanne-simmons.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:running_time",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "nine-night-off-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "GARBAGE_PAGE/garbage_content -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "once-regional-2023/chicagostageandscreen--rosie-roche.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "peer-gynt-off-broadway-2016/nytg--patricia-contino.json",
+   "transition": "URL_WRONG_PAGE/null -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "picnic-at-hanging-rock-off-broadway-2025/new-york-notebook--sandy-macdonald.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "doubtful",
+   "note": "may be cut: names two standout performers, describes one, then the Details line"
+  },
+  {
+   "reviewKey": "sherlock-holmes-off-west-end-2026/north-west-end--michelle-knight.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:running_time",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "speculations-off-west-end-2026/londonlivinglarge--london-living-large.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "starstruck-regional-2026/times-square-chronicles--claudia-perry.json",
+   "transition": "URL_WRONG_PAGE/null -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "straight-off-broadway-2016/motherhood-later--robin-gorman-newman.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:tickets",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-afronauts-west-end-2026/londonlivinglarge--unknown.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-big-gay-jamboree-off-broadway-2024/culturesauce--thom-geier.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-crucible-west-end-2022/express-uk--neil-norman.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-hope-theory-off-broadway-2026/theater-scene--fern-siegel.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:running_time",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-last-match-off-broadway-2017/nyt-theater--jonathan-mandell.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-lehman-trilogy-west-end-2018/camdennewjournal--unknown.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-portuguese-kid-off-broadway-2017/nyt-theater--jonathan-mandell.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-threepenny-opera-regional-2023/chicagostageandscreen--angela-allyn.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "the-weir-off-broadway-2025/culturesauce--thom-geier.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "time-stands-still-2010/ew--melissa-rose-bernardo.json",
+   "transition": "GARBAGE_PAGE/garbage_content -> FALSE_TRUNCATION_SUSPECT/end_marker:tickets",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "traitorz-the-unauthorized-musical-parody-off-broadway-2026/the-recs--randall-david-cook.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:stars",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "violence-and-son-west-end-2015/times-uk--dominic-maxwell.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  },
+  {
+   "reviewKey": "witness-for-the-prosecution-off-west-end-2022/standard--henry-hitchings.json",
+   "transition": "TRUNCATED_OTHER/truncated -> FALSE_TRUNCATION_SUSPECT/end_marker:run_dates",
+   "verdict": "whole_review"
+  }
+ ]
+}

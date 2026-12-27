@@ -1,0 +1,153 @@
+{
+  "issueNumber": "bro-9652",
+  "planId": "9c52d43c-a28f-4a65-8bd4-b3e9c8c87e5f",
+  "status": "applied",
+  "createdAt": "2026-12-21T01:05:33.578Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add Moby Dick (BAM, 2026) and High Spirits (Encores!, 2026) from the W51 catalogue-gap list",
+    "steps": [
+      "Add the 2026 BAM run of Robert Wilson's Moby Dick (closed Off-Broadway)",
+      "Add the 2026 Encores! run of High Spirits at New York City Center"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "Add the 2026 BAM run of Robert Wilson's Moby Dick (closed Off-Broadway)",
+        "show": {
+          "id": "moby-dick-off-broadway-2026",
+          "title": "Moby Dick",
+          "slug": "moby-dick-off-broadway-2026",
+          "venue": "BAM Howard Gilman Opera House",
+          "openingDate": "2026-04-29",
+          "closingDate": "2026-05-03",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "synopsis": "Robert Wilson's final realized production adapts Herman Melville's novel for the stage, performed in German and English with music by Anna Calvi, in a Düsseldorfer Schauspielhaus staging presented at BAM.",
+          "openingDateSource": "bam",
+          "discoverySource": "manual-user-request",
+          "runtime": "1h 40m",
+          "intermissions": 0,
+          "creativeTeam": [
+            {
+              "name": "Robert Wilson",
+              "role": "Director"
+            },
+            {
+              "name": "Anna Calvi",
+              "role": "Composer"
+            },
+            {
+              "name": "Robert Koall",
+              "role": "Writer"
+            }
+          ],
+          "cast": [
+            {
+              "name": "Rosa Enskat"
+            },
+            {
+              "name": "Christopher Nell"
+            },
+            {
+              "name": "Jürgen Sarkiss"
+            }
+          ],
+          "ibdbRevivalChecked": true,
+          "evidenceUrls": [
+            "https://www.bam.org/events/stage/2026/ws26/moby-dick/",
+            "https://exeuntnyc.com/reviews/review-moby-dick-at-bam/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "Add the 2026 Encores! run of High Spirits at New York City Center",
+        "show": {
+          "id": "high-spirits-off-broadway-2026",
+          "title": "High Spirits",
+          "slug": "high-spirits-off-broadway-2026",
+          "venue": "New York City Center",
+          "openingDate": "2026-02-04",
+          "closingDate": "2026-02-15",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [
+            "historical"
+          ],
+          "synopsis": "Encores! presents the Hugh Martin and Timothy Gray musical based on Noel Coward's Blithe Spirit, in which a novelist's séance summons the ghost of his first wife, directed by Jessica Stone.",
+          "openingDateSource": "tdf",
+          "discoverySource": "manual-user-request",
+          "creativeTeam": [
+            {
+              "name": "Jessica Stone",
+              "role": "Director"
+            },
+            {
+              "name": "Mary-Mitchell Campbell",
+              "role": "Music Director"
+            },
+            {
+              "name": "Ellenore Scott",
+              "role": "Choreographer"
+            },
+            {
+              "name": "David Zinn",
+              "role": "Scenic Designer"
+            }
+          ],
+          "cast": [
+            {
+              "name": "Phillipa Soo",
+              "role": "Ruth"
+            },
+            {
+              "name": "Steven Pasquale",
+              "role": "Charles"
+            },
+            {
+              "name": "Katrina Lenk",
+              "role": "Elvira"
+            },
+            {
+              "name": "Andrea Martin",
+              "role": "Madame Arcati"
+            }
+          ],
+          "ibdbRevivalChecked": true,
+          "evidenceUrls": [
+            "https://www.tdf.org/shows/22658/encores-high-spirits/",
+            "https://playbill.com/article/phillipa-soo-and-steven-pasquale-will-lead-high-spirits-at-encores"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T01:45:52.044Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added moby-dick-off-broadway-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added high-spirits-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

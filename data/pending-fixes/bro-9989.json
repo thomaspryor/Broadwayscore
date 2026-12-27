@@ -1,0 +1,358 @@
+{
+  "issueNumber": "bro-9989",
+  "planId": "32c2092f-73d9-4eb2-a64b-5143fd4c9162",
+  "status": "applied",
+  "createdAt": "2026-12-26T16:50:20.402Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct reviewer names on Boston Globe and A Younger Theatre reviews, each read from its live page",
+    "steps": [
+      "BRO-9989: the live page credits Marc Hirsh",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Alyssa Vaughn",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Terry Byrne",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Christopher Wallenberg",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Don Aucoin",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Don Aucoin",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Christopher Wallenberg",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Chris Vognar",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Mark Feeney",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Don Aucoin",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Don Aucoin",
+      "BRO-9989: file name follows the corrected critic",
+      "BRO-9989: the live page credits Don Aucoin",
+      "BRO-9989: file name follows the corrected critic"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "art-2025/boston-globe--don-aucoin.json",
+        "field": "criticName",
+        "oldValue": "Don Aucoin",
+        "newValue": "Marc Hirsh",
+        "description": "BRO-9989: the live page credits Marc Hirsh"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "art-2025/boston-globe--don-aucoin.json",
+        "destPath": "art-2025/boston-globe--marc-hirsh.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beauty-and-the-beast-tour-2025/boston-globe--min-jin-lee.json",
+        "field": "criticName",
+        "oldValue": "Min Jin Lee",
+        "newValue": "Alyssa Vaughn",
+        "description": "BRO-9989: the live page credits Alyssa Vaughn"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "beauty-and-the-beast-tour-2025/boston-globe--min-jin-lee.json",
+        "destPath": "beauty-and-the-beast-tour-2025/boston-globe--alyssa-vaughn.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dirty-dancing-tour-2026/boston-globe--garrett-m-graff.json",
+        "field": "criticName",
+        "oldValue": "Garrett M. Graff",
+        "newValue": "Terry Byrne",
+        "description": "BRO-9989: the live page credits Terry Byrne"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "dirty-dancing-tour-2026/boston-globe--garrett-m-graff.json",
+        "destPath": "dirty-dancing-tour-2026/boston-globe--terry-byrne.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "funny-girl-tour-2023/boston-globe--joanne-chang.json",
+        "field": "criticName",
+        "oldValue": "Joanne Chang",
+        "newValue": "Christopher Wallenberg",
+        "description": "BRO-9989: the live page credits Christopher Wallenberg"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "funny-girl-tour-2023/boston-globe--joanne-chang.json",
+        "destPath": "funny-girl-tour-2023/boston-globe--christopher-wallenberg.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamilton-tour-2024/boston-globe--garrett-m-graff.json",
+        "field": "criticName",
+        "oldValue": "Garrett M. Graff",
+        "newValue": "Don Aucoin",
+        "description": "BRO-9989: the live page credits Don Aucoin"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "hamilton-tour-2024/boston-globe--garrett-m-graff.json",
+        "destPath": "hamilton-tour-2024/boston-globe--don-aucoin.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "jagged-little-pill-tour-2022/boston-globe--marlon-james.json",
+        "field": "criticName",
+        "oldValue": "Marlon James",
+        "newValue": "Don Aucoin",
+        "description": "BRO-9989: the live page credits Don Aucoin"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "jagged-little-pill-tour-2022/boston-globe--marlon-james.json",
+        "destPath": "jagged-little-pill-tour-2022/boston-globe--don-aucoin.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mexodus-regional-2026/boston-globe--brian-quijada.json",
+        "field": "criticName",
+        "oldValue": "Brian Quijada",
+        "newValue": "Christopher Wallenberg",
+        "description": "BRO-9989: the live page credits Christopher Wallenberg"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "mexodus-regional-2026/boston-globe--brian-quijada.json",
+        "destPath": "mexodus-regional-2026/boston-globe--christopher-wallenberg.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oh-mary-tour-2026/boston-globe--min-jin-lee.json",
+        "field": "criticName",
+        "oldValue": "Min Jin Lee",
+        "newValue": "Chris Vognar",
+        "description": "BRO-9989: the live page credits Chris Vognar"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "oh-mary-tour-2026/boston-globe--min-jin-lee.json",
+        "destPath": "oh-mary-tour-2026/boston-globe--chris-vognar.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "oh-mary-2024/boston-globe--don-aucoin.json",
+        "field": "criticName",
+        "oldValue": "Don Aucoin",
+        "newValue": "Mark Feeney",
+        "description": "BRO-9989: the live page credits Mark Feeney"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "oh-mary-2024/boston-globe--don-aucoin.json",
+        "destPath": "oh-mary-2024/boston-globe--mark-feeney.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "some-like-it-hot-tour-2024/boston-globe--garrett-m-graff.json",
+        "field": "criticName",
+        "oldValue": "Garrett M. Graff",
+        "newValue": "Don Aucoin",
+        "description": "BRO-9989: the live page credits Don Aucoin"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "some-like-it-hot-tour-2024/boston-globe--garrett-m-graff.json",
+        "destPath": "some-like-it-hot-tour-2024/boston-globe--don-aucoin.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "stereophonic-tour-2025/boston-globe--min-jin-lee.json",
+        "field": "criticName",
+        "oldValue": "Min Jin Lee",
+        "newValue": "Don Aucoin",
+        "description": "BRO-9989: the live page credits Don Aucoin"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "stereophonic-tour-2025/boston-globe--min-jin-lee.json",
+        "destPath": "stereophonic-tour-2025/boston-globe--don-aucoin.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-beauty-queen-of-leenane-regional-2026/boston-globe--garrett-m-graff.json",
+        "field": "criticName",
+        "oldValue": "Garrett M. Graff",
+        "newValue": "Don Aucoin",
+        "description": "BRO-9989: the live page credits Don Aucoin"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-beauty-queen-of-leenane-regional-2026/boston-globe--garrett-m-graff.json",
+        "destPath": "the-beauty-queen-of-leenane-regional-2026/boston-globe--don-aucoin.json",
+        "description": "BRO-9989: file name follows the corrected critic"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T19:15:05.018Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "art-2025/boston-globe--don-aucoin.json criticName: \"Don Aucoin\" -> \"Marc Hirsh\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved art-2025/boston-globe--don-aucoin.json → art-2025/boston-globe--marc-hirsh.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "beauty-and-the-beast-tour-2025/boston-globe--min-jin-lee.json criticName: \"Min Jin Lee\" -> \"Alyssa Vaughn\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved beauty-and-the-beast-tour-2025/boston-globe--min-jin-lee.json → beauty-and-the-beast-tour-2025/boston-globe--alyssa-vaughn.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dirty-dancing-tour-2026/boston-globe--garrett-m-graff.json criticName: \"Garrett M. Graff\" -> \"Terry Byrne\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved dirty-dancing-tour-2026/boston-globe--garrett-m-graff.json → dirty-dancing-tour-2026/boston-globe--terry-byrne.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "funny-girl-tour-2023/boston-globe--joanne-chang.json criticName: \"Joanne Chang\" -> \"Christopher Wallenberg\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved funny-girl-tour-2023/boston-globe--joanne-chang.json → funny-girl-tour-2023/boston-globe--christopher-wallenberg.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamilton-tour-2024/boston-globe--garrett-m-graff.json criticName: \"Garrett M. Graff\" -> \"Don Aucoin\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved hamilton-tour-2024/boston-globe--garrett-m-graff.json → hamilton-tour-2024/boston-globe--don-aucoin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jagged-little-pill-tour-2022/boston-globe--marlon-james.json criticName: \"Marlon James\" -> \"Don Aucoin\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved jagged-little-pill-tour-2022/boston-globe--marlon-james.json → jagged-little-pill-tour-2022/boston-globe--don-aucoin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mexodus-regional-2026/boston-globe--brian-quijada.json criticName: \"Brian Quijada\" -> \"Christopher Wallenberg\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved mexodus-regional-2026/boston-globe--brian-quijada.json → mexodus-regional-2026/boston-globe--christopher-wallenberg.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oh-mary-tour-2026/boston-globe--min-jin-lee.json criticName: \"Min Jin Lee\" -> \"Chris Vognar\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved oh-mary-tour-2026/boston-globe--min-jin-lee.json → oh-mary-tour-2026/boston-globe--chris-vognar.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "oh-mary-2024/boston-globe--don-aucoin.json criticName: \"Don Aucoin\" -> \"Mark Feeney\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved oh-mary-2024/boston-globe--don-aucoin.json → oh-mary-2024/boston-globe--mark-feeney.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "some-like-it-hot-tour-2024/boston-globe--garrett-m-graff.json criticName: \"Garrett M. Graff\" -> \"Don Aucoin\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved some-like-it-hot-tour-2024/boston-globe--garrett-m-graff.json → some-like-it-hot-tour-2024/boston-globe--don-aucoin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "stereophonic-tour-2025/boston-globe--min-jin-lee.json criticName: \"Min Jin Lee\" -> \"Don Aucoin\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved stereophonic-tour-2025/boston-globe--min-jin-lee.json → stereophonic-tour-2025/boston-globe--don-aucoin.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-beauty-queen-of-leenane-regional-2026/boston-globe--garrett-m-graff.json criticName: \"Garrett M. Graff\" -> \"Don Aucoin\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-beauty-queen-of-leenane-regional-2026/boston-globe--garrett-m-graff.json → the-beauty-queen-of-leenane-regional-2026/boston-globe--don-aucoin.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

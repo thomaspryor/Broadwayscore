@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-27T00:36:25.793Z",
+  "lookbackDays": 3,
+  "shows": [],
+  "upcoming": [
+    {
+      "id": "la-fanciulla-del-west-off-broadway-2026",
+      "title": "La Fanciulla del West",
+      "market": "broadway",
+      "category": "off-broadway",
+      "type": "opera",
+      "openingDate": "2026-12-31",
+      "status": "upcoming",
+      "slug": "la-fanciulla-del-west-off-broadway",
+      "thumbnail": "/images/shows/la-fanciulla-del-west-off-broadway-2026/thumbnail.jpg",
+      "daysUntil": 4,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 3,
+        "total": 7
+      },
+      "preflight": false
+    }
+  ],
+  "infrastructure": {
+    "orchestratorCron": {
+      "pass": false,
+      "detail": "No orchestrator runs found"
+    },
+    "scrapingBee": {
+      "pass": true,
+      "detail": "ScrapingBee intentionally off (SCRAPINGBEE_DISABLED=1)"
+    },
+    "brightData": {
+      "pass": null,
+      "detail": "BRIGHTDATA_TOKEN not set — check in CI"
+    }
+  }
+}

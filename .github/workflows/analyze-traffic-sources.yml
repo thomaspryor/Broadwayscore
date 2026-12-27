@@ -1,0 +1,521 @@
+name: Analyze Traffic Sources
+
+# Weekly traffic-source comparison across GA4 and PostHog with spike detection
+# (BRO-3419). PostHog/GA4 credentials exist only as repo secrets, so this runs
+# in CI (weekly, or dispatched on demand) rather than from a local shell. The
+# public summary shows status only. The private core-data checkout carries
+# the current email inputs across jobs. Full history and dashboard changes
+# still require a successful refresh. No raw export leaves the runner.
+# Scheduled after posthog-monday.yml (08:00)
+# so the two Monday analytics runs don't contend for PostHog query capacity.
+#
+# BRO-9305 (owner, 2026-12-14): this is the ONE Monday email. The weekly growth
+# brief (BRO-8688) repeated its accounts and social sections word for word, so
+# it was retired and its unique parts moved here: Google search, ticket
+# commission and holiday notes (build-weekly-extras.js) and the competitor
+# watch (BRO-9031, its own advisory job). The email is its own job so a slow
+# competitor check never delays the PostHog queries or the history save.
+on:
+  schedule:
+    - cron: '30 9 * * 1'  # Monday 09:30 UTC
+    # Backup: GitHub drops scheduled fires (2026-12-07, BRO-8712). The gate job
+    # skips this one when a scheduled run already succeeded in the last 5 days.
+    - cron: '30 13 * * 1'
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: 'true = "[Preview]" in the subject and the competitor baseline stays put (for checking a change)'
+        required: false
+        default: 'false'
+      days:
+        description: 'Lookback window in days (bucketed into ISO weeks)'
+        required: false
+        default: '91'
+      send_email:
+        description: 'Email the summary to the owner (set false to verify a change without a send)'
+        required: false
+        default: 'true'
+      social_preview:
+        description: 'true = also send the social channels email with "[Preview]" in the subject (saves no history), even while it is switched off by SOCIAL_CHANNELS_EMAIL_DISABLED'
+        required: false
+        default: 'false'
+
+concurrency:
+  group: analyze-traffic-sources
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.g.outputs.skip }}
+    steps:
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The 13:30 backup cron runs only when no scheduled run this week is still going or
+          # already sent the email. A readable fallback may be accepted before a
+          # later step fails the job. Check the actual send in every attempt.
+          # Also recognize older successful email jobs (BRO-9305).
+          # A failed lookup leaves skip=false: a possible second email beats none.
+          skip=false
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            repo="${{ github.repository }}"
+            since=$(date -u -d '5 days ago' +%Y-%m-%dT%H:%M:%SZ)
+            ids=$(gh api "repos/$repo/actions/workflows/analyze-traffic-sources.yml/runs?event=schedule&created=>=${since}&per_page=10" \
+              --jq ".workflow_runs[] | select(.id != ${{ github.run_id }}) | \"\(.id) \(.status)\"" || true)
+            while read -r id status; do
+              [ -z "$id" ] && continue
+              if [ "$status" != "completed" ]; then skip=true; break; fi
+              sent=$(gh api "repos/$repo/actions/runs/$id/jobs?filter=all&per_page=100" --jq '[.jobs[] | select(.name == "email" and (.conclusion == "success" or any(.steps[]?; .name == "Email the report to the owner" and .conclusion == "success")))] | length' || echo 0)
+              if [ "${sent:-0}" -gt 0 ]; then skip=true; break; fi
+            done <<< "$ids"
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+          echo "skip=$skip"
+
+  # BRO-9031 / BRO-9305: the weekly competitor watch, moved from the retired growth brief.
+  # Its own job so it can never delay or fail the email. Its report reaches the email as a
+  # short-lived artifact; its snapshots become next week's baseline only after the email went out.
+  competitors:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    permissions:
+      contents: write # the LLM + scraper spend ledger commit
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 300 # push-with-retry.sh needs a shallow boundary that stays an ancestor of main (BRO-2388)
+      - uses: ./.github/actions/setup-node
+      - name: Checkout core data (show titles filter daily churn)
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      - name: Fetch last week's competitor snapshots
+        id: prev
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # Same lookup as land.yml, limited to main: artifacts are not branch-scoped, and only the email job of a
+        # main run that really sent the owner's email uploads this name, so the newest one is last week's baseline.
+        run: |
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=competitor-watch-snapshots&per_page=20" \
+            --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_branch == "main")] | sort_by(.created_at) | reverse | .[0].id // empty') || ID=""
+          mkdir -p "$RUNNER_TEMP/cw-prev"
+          if [ -n "$ID" ] && gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > "$RUNNER_TEMP/cw-prev.zip" \
+             && unzip -oq "$RUNNER_TEMP/cw-prev.zip" -d "$RUNNER_TEMP/cw-prev/snapshots" \
+             && ls "$RUNNER_TEMP/cw-prev/snapshots"/*.json >/dev/null 2>&1; then
+            echo "baseline=$RUNNER_TEMP/cw-prev" >> "$GITHUB_OUTPUT"
+            echo "restored snapshots from artifact $ID"
+          else
+            echo "baseline=wayback:$(date -u -d '7 days ago' +%Y%m%d)" >> "$GITHUB_OUTPUT"
+            echo "no usable snapshot artifact; comparing with the Wayback copy from 7 days ago"
+          fi
+      - name: Run the competitor watch
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          SCRAPINGBEE_API_KEY: ${{ vars.SCRAPINGBEE_DISABLED != '1' && secrets.SCRAPINGBEE_API_KEY || '' }}
+          SCRAPINGBEE_DISABLED: ${{ vars.SCRAPINGBEE_DISABLED }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          BROWSERBASE_API_KEY: ${{ secrets.BROWSERBASE_API_KEY }}
+          BROWSERBASE_PROJECT_ID: ${{ secrets.BROWSERBASE_PROJECT_ID }}
+          BROWSERBASE_KILL_SWITCH: ${{ vars.BROWSERBASE_KILL_SWITCH }}
+        run: node scripts/competitor-watch.js --baseline="${{ steps.prev.outputs.baseline }}" --out="$RUNNER_TEMP/cw" --time-budget-min=11
+      # Parked for the email job, which promotes them to next week's baseline only after the owner's email went out.
+      - name: Park this week's snapshots
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: competitor-snapshots-pending-${{ github.run_id }}
+          path: ${{ runner.temp }}/cw/snapshots/*.json
+          retention-days: 2
+          if-no-files-found: warn
+          overwrite: true
+      - name: Hand the report to the email
+        if: always()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: competitor-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/cw/report.json
+          retention-days: 1
+          if-no-files-found: warn
+          overwrite: true
+      - name: Commit LLM + scraper spend ledger
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: analyze-traffic-competitors
+
+
+  analyze:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    # A healthy run finishes the queries in ~6s (GHA 35020178309), but a PostHog
+    # 504 takes ~5 min to come back (35021340158) and the script retries once.
+    # The history refresh (BRO-4136) adds ~4 queries a week (~11 on the first
+    # backfill) under its own 12-minute budget, hence 30.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The ledger push below needs a shallow boundary that stays an ancestor of main (BRO-2388).
+          fetch-depth: 300
+      - uses: ./.github/actions/setup-node
+      # shows.json gives the summary real show titles and open/closed status
+      # ("Electra / Persona (West End) page", "the show closed, so expected").
+      # Optional: without it the summary falls back to names built from slugs.
+      # The same clone carries analytics/traffic-history.json (the visit
+      # history the tiles and dashboard read), refreshed and pushed back below.
+      - name: Checkout core data (show titles for the summary)
+        continue-on-error: true
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - name: Query GA4 + PostHog and build the report
+        env:
+          DAYS: ${{ inputs.days }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+        run: |
+          umask 077
+          node scripts/analyze-traffic-sources.js --days="$DAYS" --out=traffic-analysis --history=/tmp/core-data-checkout/analytics/traffic-history.json >/dev/null 2>&1 || {
+            status=$?
+            echo "::error::Traffic queries incomplete. Check the analytics providers."
+            exit "$status"
+          }
+
+      - name: Record traffic status only
+        if: always()
+        run: |
+          if [ -f traffic-analysis/traffic-sources-report.md ]; then
+            echo "Traffic report prepared for the owner." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No report produced — see the query step log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Social section of the email (BRO-6377): Buffer post metrics + PostHog
+      # visits from the posts. always(): the email step runs even when the
+      # query step failed, and the social numbers don't depend on it. The
+      # script never exits non-zero; on any error it writes {error} and the
+      # email says the numbers are unavailable.
+      - name: Build the social report
+        if: always()
+        continue-on-error: true
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+        run: |
+          umask 077
+          node scripts/build-social-report.js --out=traffic-analysis/social-report.json >/dev/null 2>&1 || {
+            echo "::warning::Social data unavailable."
+            exit 1
+          }
+
+      # Weekly social channels email to the owner (BRO-9741), separate from the
+      # traffic email. On (owner said yes 2026-12-22); kill switch: repo variable
+      # SOCIAL_CHANNELS_EMAIL_DISABLED=true. A preview=true dispatch also sends a
+      # "[Preview]" social copy; social_preview sends a "[Preview]" copy and saves nothing. The script
+      # keeps one snapshot per week in the private repo's analytics/ (written
+      # only after a real send, stamped emailedAt), so the 13:30 backup cron or
+      # a check-cron-health redispatch neither re-measures nor re-sends the week
+      # (plus a Resend Idempotency-Key). Non-fatal: never turns the run red.
+      - name: Social channels email (owner only)
+        if: always() && ((vars.SOCIAL_CHANNELS_EMAIL_DISABLED != 'true' && inputs.send_email != 'false') || inputs.social_preview == 'true')
+        continue-on-error: true
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          PREVIEW: ${{ (inputs.social_preview == 'true' || inputs.preview == 'true') && 'true' || '' }}
+        shell: bash
+        run: |
+          args=(--out=traffic-analysis/social-channels.json)
+          if [ -n "$PREVIEW" ]; then
+            # Reads the stored weeks so the preview matches the real email; saves nothing.
+            args+=("--subject-prefix=[Preview] " --no-save-history --history=/tmp/core-data-checkout/analytics/social-history.json)
+          elif [ -d /tmp/core-data-checkout/.git ]; then
+            args+=(--history=/tmp/core-data-checkout/analytics/social-history.json)
+          else
+            # No place to record the send: a re-run would send it again, so skip this week.
+            echo "::warning::core-data clone missing; social channels email skipped this week (nowhere to record the send)"
+            exit 0
+          fi
+          umask 077
+          node scripts/email-social-report.js "${args[@]}" >/dev/null 2>&1 || {
+            status=$?
+            echo "::warning::Social email step failed."
+            exit "$status"
+          }
+
+      # The follower read goes through fetchPage (free direct tier only), so the
+      # job stages the scraper-spend ledger like every fetchPage caller.
+      - name: Commit LLM + scraper spend ledger
+        if: always()
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: analyze-traffic-sources
+
+      # Only the required files for this run are passed through the private checkout.
+      # An unavailable private save cannot prevent the owner email.
+      - name: Prepare the private traffic handoff
+        id: packet
+        if: always() && inputs.send_email != 'false'
+        continue-on-error: true
+        run: |
+          node scripts/lib/traffic-mail-transfer.js pack >/dev/null 2>&1 || {
+            echo "::warning::The email job will regenerate the traffic report."
+            exit 1
+          }
+
+      # The script writes traffic-history.json ONLY when every history query
+      # succeeded, so a failed Monday never overwrites good history. The
+      # dashboard route (/api/admin/traffic-stats) reads the pushed payload at
+      # request time; no deploy is involved.
+      # hygiene-push-ok: pushes to the external private-repo checkout in /tmp —
+      # push-with-retry.sh targets the main workspace checkout and can't be reused here.
+      # BRO-4958: non-fatal. This workflow is in check-cron-health.yml
+      # CRITICAL_CRONS, which keys on the last SUCCESSFUL run and redispatches a
+      # stale one; a red run here would re-send an email that already went out.
+      # A missed save self-heals: the next run re-queries the last 6 weeks.
+      - name: Save visit history + dashboard data (private repo)
+        if: always()
+        env:
+          PACKED: ${{ steps.packet.outcome }}
+        continue-on-error: true
+        run: |
+          # BRO-6029: git_net caps each fetch/pull/push so a hung transfer fails that attempt instead of waiting for the job timeout.
+          . "${GITHUB_WORKSPACE}/scripts/lib/git-net-timeout.sh" 2>/dev/null || git_net() { shift; git "$@"; }
+          # traffic-dashboard.json is optional: the script skips it when a
+          # page/referrer/country query failed, keeping last week's lists.
+          # analytics/social-history.json (BRO-9741) is written into the clone by
+          # the social channels step; save it even on a week with no traffic history.
+          social_changed=""
+          if [ -d /tmp/core-data-checkout/.git ] && [ -n "$(git -C /tmp/core-data-checkout status --porcelain -- analytics/social-history.json)" ]; then social_changed=1; fi
+          if [ ! -f traffic-analysis/traffic-history.json ] && [ -z "$social_changed" ] && [ "$PACKED" != success ]; then
+            echo "No refreshed history this run (see the query step) — private repo left as is."
+            exit 0
+          fi
+          if [ ! -d /tmp/core-data-checkout/.git ]; then
+            echo "::error::history refreshed but the core-data clone is missing — cannot save it"
+            exit 1
+          fi
+          mkdir -p /tmp/core-data-checkout/analytics
+          if [ -f traffic-analysis/traffic-history.json ]; then cp traffic-analysis/traffic-history.json /tmp/core-data-checkout/analytics/; fi
+          if [ -f traffic-analysis/traffic-dashboard.json ]; then cp traffic-analysis/traffic-dashboard.json /tmp/core-data-checkout/analytics/; fi
+          cd /tmp/core-data-checkout
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add data/audit/gemini-usage-ledger.jsonl 2>/dev/null || true # LLM spend meter rows (BRO-5043)
+          git add analytics/
+          if git diff --staged --quiet; then
+            echo "History unchanged."
+            exit 0
+          fi
+          git commit -m "analytics: traffic history + dashboard ($(date -u +%Y-%m-%d))"
+          for i in 1 2 3 4 5; do
+            if git_net 180 push origin HEAD:main; then exit 0; fi
+            if [ "$i" = "5" ]; then echo "::error::push failed after 5 attempts"; exit 1; fi
+            sleep $((i * 3 + RANDOM % 5))
+            # Only analytics/ is ours; other writers touch root-level files, so
+            # the rebase is conflict-free. -X theirs keeps OUR analytics on the
+            # impossible overlap (same policy as push-with-retry.sh; the only
+            # other analytics/ writer is this workflow, serialized by its
+            # concurrency group). A rebase that still stops must not fall
+            # through to a no-op "successful" push of the remote tip.
+            if ! git_net 300 -c "merge.ours.driver=bash '$GITHUB_WORKSPACE/scripts/lib/merge-keep-run.sh' B %O %A %B %P" pull --rebase -X theirs origin main; then
+              git rebase --abort 2>/dev/null || true
+              git reset --hard "@{u}" 2>/dev/null || true
+              echo "::error::rebase onto the new private main failed; history not saved this run"
+              exit 1
+            fi
+          done
+
+      - name: Remove the temporary traffic files
+        if: always()
+        run: |
+          rm -f -- traffic-analysis/{traffic-sources-report.md,traffic-sources-summary.md,traffic-metrics.json,traffic-sources-raw.json}
+          rm -f -- traffic-analysis/{traffic-history.json,traffic-dashboard.json,social-channels.json,social-report.json,weekly-extras.json}
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Analyze Traffic Sources Failed'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+
+  # BRO-9305: the one Monday email, after the numbers (analyze) and the competitor watch.
+  # always(): a failed or skipped competitor job, or an incomplete report, must never stop
+  # the send (the email says what is missing).
+  email:
+    needs: [gate, analyze, competitors]
+    if: always() && needs.gate.result == 'success' && needs.gate.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    # Normal delivery still uses the saved figures. Allow time for one
+    # read-only rebuild if the private handoff was unavailable.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+      - uses: ./.github/actions/setup-node
+      # Accounts section reads analytics/account-dashboard.json from the private repo.
+      - name: Checkout core data (accounts numbers)
+        continue-on-error: true
+        uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+      - name: Get the private traffic report
+        id: read_packet
+        if: inputs.send_email != 'false'
+        continue-on-error: true
+        run: |
+          node scripts/lib/traffic-mail-transfer.js unpack >/dev/null 2>&1 || {
+            echo "::warning::Current report missing. Rebuilding for the owner."
+            exit 1
+          }
+
+      # Query again only on a miss. No write to history or social send here.
+      - name: Rebuild the traffic report if needed
+        id: rebuilt
+        if: inputs.send_email != 'false' && steps.read_packet.outcome != 'success'
+        continue-on-error: true
+        env:
+          DAYS: ${{ inputs.days }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA_SERVICE_ACCOUNT_KEY: ${{ secrets.GA_SERVICE_ACCOUNT_KEY }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          umask 077
+          status=0
+          timeout -k 30s 20m node scripts/analyze-traffic-sources.js --days="$DAYS" --out=traffic-analysis --history=/tmp/core-data-checkout/analytics/traffic-history.json >/dev/null 2>&1 || status=$?
+          timeout -k 10s 2m node scripts/build-social-report.js --out=traffic-analysis/social-report.json >/dev/null 2>&1 || echo "::warning::Social data unavailable."
+          if [ "$status" != 0 ]; then echo "::warning::Traffic recovery incomplete."; exit "$status"; fi
+
+      - name: Get the competitor report
+        continue-on-error: true
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: competitor-report-${{ github.run_id }}
+          path: traffic-analysis/competitor
+      # Never exits non-zero: a source that fails is named in the email.
+      - name: Build the search, ticket-sales and calendar notes
+        env:
+          GOOGLE_INDEXING_KEY: ${{ secrets.GOOGLE_INDEXING_KEY }}
+          IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
+          IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
+          PARTNERIZE_APP_KEY: ${{ secrets.PARTNERIZE_APP_KEY }}
+          PARTNERIZE_API_KEY: ${{ secrets.PARTNERIZE_API_KEY }}
+          PARTNERIZE_PUBLISHER_ID: ${{ secrets.PARTNERIZE_PUBLISHER_ID }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+          # BRO-9736: Google Trends demand (one ScrapingDog call a week) and the iPhone app's
+          # App Store downloads (read-only: the app repo's app-downloads artifact).
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
+          APP_REPO_TOKEN: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+        # The rendered summary includes commission figures. Keep the file for
+        # the owner email, without printing its contents or provider responses.
+        run: |
+          node scripts/build-weekly-extras.js --out=traffic-analysis/weekly-extras.json >/dev/null 2>&1 || {
+            echo "::error::Could not prepare the owner email supplements."
+            exit 1
+          }
+
+      # The owner reads email, not GitHub. Transactional to OWNER_EMAIL only; never a broadcast.
+      # Scheduled runs have no inputs (empty != 'false' -> send); a manual run can pass
+      # send_email=false to check a change without a send. The script exits 1 when Resend
+      # did not accept the email, so this step's success means it really went out.
+      - name: Email the report to the owner
+        id: email
+        if: always() && inputs.send_email != 'false'
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          PREFIX: ${{ inputs.preview == 'true' && '[Preview]' || '' }}
+        shell: bash
+        run: |
+          d=traffic-analysis
+          args=(--report=$d/traffic-sources-report.md --summary=$d/traffic-sources-summary.md --metrics=$d/traffic-metrics.json)
+          args+=(--dashboard-url=https://broadwayscorecard.com/admin/traffic --accounts=/tmp/core-data-checkout/analytics/account-dashboard.json)
+          args+=(--social=$d/social-report.json --extras=$d/weekly-extras.json --competitors=$d/competitor/report.json)
+          args+=(--run-url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")
+          [ -n "$PREFIX" ] && args+=("--subject-prefix=$PREFIX")
+          # The sender can print the subject, recipient and provider response.
+          node scripts/email-traffic-report.js "${args[@]}" >/dev/null 2>&1 || {
+            status=$?
+            echo "::error::Traffic email acceptance unconfirmed. Check the provider before resending."
+            exit "$status"
+          }
+          echo "Traffic email step completed."
+
+      # Send any readable partial report first, then block a baseline change.
+      - name: Flag an incomplete fallback
+        if: steps.rebuilt.outcome == 'failure'
+        run: |
+          echo "::error::The regenerated report may be incomplete."
+          exit 1
+
+      # The competitor baseline moves only when the owner's email really went out with a readable
+      # competitor section AND the numbers run was green. A red analyze job gets a redispatch from
+      # check-cron-health (it keys on the last green run); promoting here would make that second
+      # email compare against this week's snapshots and lose the week's changes.
+      - name: Decide whether the competitor baseline moves
+        id: promote
+        if: success() && steps.email.outcome == 'success' && needs.analyze.result == 'success' && inputs.preview != 'true'
+        run: |
+          if [ -f traffic-analysis/competitor/report.json ] \
+             && jq -e '(.analysis.failed // false) | not' traffic-analysis/competitor/report.json >/dev/null; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "competitor baseline stays where it was (no usable competitor report)"
+          fi
+      - name: Get this week's competitor snapshots
+        if: steps.promote.outputs.go == 'true'
+        id: pending
+        continue-on-error: true
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: competitor-snapshots-pending-${{ github.run_id }}
+          path: traffic-analysis/competitor-snapshots
+      - name: Keep them as next week's competitor baseline
+        if: steps.promote.outputs.go == 'true' && steps.pending.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: competitor-watch-snapshots
+          path: traffic-analysis/competitor-snapshots/*.json
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Remove the temporary traffic files
+        if: always()
+        run: |
+          rm -f -- traffic-analysis/{traffic-sources-report.md,traffic-sources-summary.md,traffic-metrics.json,traffic-sources-raw.json}
+          rm -f -- traffic-analysis/{traffic-history.json,traffic-dashboard.json,social-channels.json,social-report.json,weekly-extras.json}
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Weekly Traffic Email Failed'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}

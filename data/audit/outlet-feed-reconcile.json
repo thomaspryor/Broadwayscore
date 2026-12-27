@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-27T00:13:49.830Z",
+  "advisory": true,
+  "windowDays": 7,
+  "shows": [
+    {
+      "id": "tim-and-scrooge-off-broadway-2026",
+      "title": "Tim and Scrooge",
+      "openingDate": "2026-12-21"
+    },
+    {
+      "id": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+      "title": "The Nutcracker And The Mouse King",
+      "openingDate": "2026-12-23"
+    }
+  ],
+  "skipped": [],
+  "feedsChecked": 116,
+  "feedsFailed": [
+    {
+      "outletId": "theater-life",
+      "error": "Timeout fetching https://theaterlife.com/feed"
+    },
+    {
+      "outletId": "cote-notices",
+      "error": "HTTP 403 for https://davidcote1.substack.com/feed"
+    },
+    {
+      "outletId": "bachtrack",
+      "error": "HTTP 403 for https://bachtrack.com/rss.xml"
+    },
+    {
+      "outletId": "theartsdispatch",
+      "error": "HTTP 403 for https://theartsdispatch.substack.com/feed"
+    },
+    {
+      "outletId": "rolandcat",
+      "error": "HTTP 403 for https://rolandcat.substack.com/feed"
+    },
+    {
+      "outletId": "matineemouse",
+      "error": "HTTP 403 for https://matineemouse.substack.com/feed"
+    },
+    {
+      "outletId": "onin",
+      "error": "HTTP 403 for https://onin.london/feed/"
+    }
+  ],
+  "itemsScanned": 1236,
+  "matchedGaps": 0,
+  "possibleGaps": 0,
+  "gaps": []
+}

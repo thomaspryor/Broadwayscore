@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-21T17:36:44.351Z",
+  "regressions": [
+    {
+      "showId": "hells-kitchen-2024",
+      "oldCount": 30,
+      "newCount": 27,
+      "dropped": 3,
+      "scoredOnDisk": 31,
+      "flaggedScored": 23,
+      "inlineGuardExcluded": 1,
+      "reason": "scored files exist but being dropped"
+    }
+  ]
+}

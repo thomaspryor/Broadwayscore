@@ -1,0 +1,563 @@
+{
+ "generatedAt": "2026-12-17",
+ "seed": 20261217,
+ "method": "sort by showId+file, mulberry32 seeded Fisher-Yates, take 30; verdict from live fetch, Wayback availability, stored text vs page, web search",
+ "verdicts": [
+  "REAL_RECOVERABLE",
+  "REAL_NO_SIGNAL",
+  "PHANTOM",
+  "WRONG_PRODUCTION",
+  "NOT_A_REVIEW_FILE"
+ ],
+ "census": {
+  "noTextOrScoreSignal": 543,
+  "unverifiableWebSearchRow": 846,
+  "noTextOrScoreSignal_underscoreFiles": 42
+ },
+ "groups": {
+  "noTextOrScoreSignal": [
+   {
+    "showId": "crown-of-blood-crucible-regional-2026",
+    "file": "_blocklist.json",
+    "url": null,
+    "verdict": "NOT_A_REVIEW_FILE",
+    "confidence": "high",
+    "evidence": "_blocklist.json is an operator url blocklist, not a review file",
+    "evidenceUrl": null
+   },
+   {
+    "showId": "mean-girls-2018",
+    "file": "off-script-with-dan-dwyer--dan-dwyer.json",
+    "url": "https://dandwyeroffscript.tumblr.com/post/172897497451/mean-girls",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "show-score-listed tumblr post; url now 404, no archive",
+    "evidenceUrl": "https://dandwyeroffscript.tumblr.com/post/172897497451/mean-girls"
+   },
+   {
+    "showId": "million-dollar-quartet-2010",
+    "file": "bloomberg--unknown.json",
+    "url": "https://www.bloomberg.com/news/articles/2010-04-12/elvis-jerry-lee-rattle-eardrums-in-million-dollar-quartet-john-simon",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "low",
+    "evidence": "Bloomberg review url (403 to bots); stored text was bot-wall boilerplate; needs browser/archive fetch",
+    "evidenceUrl": "https://www.bloomberg.com/news/articles/2010-04-12/elvis-jerry-lee-rattle-eardrums-in-million-dollar-quartet-john-simon"
+   },
+   {
+    "showId": "the-kid-stays-in-the-picture-west-end-2017",
+    "file": "london-theatre--unknown.json",
+    "url": "https://www.londontheatre.co.uk/reviews/review-of-the-kid-stays-in-the-picture-at-the-royal-court-theatre",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "med",
+    "evidence": "live londontheatre.co.uk review of this show; body is JS-rendered so static scrape got 0 words",
+    "evidenceUrl": "http://web.archive.org/web/20260515040714/https://www.londontheatre.co.uk/reviews/review-of-the-kid-stays-in-the-picture-at-the-royal-court-theatre"
+   },
+   {
+    "showId": "the-rise-and-fall-of-little-voice-regional-2023",
+    "file": "windycitytimes--brian-kirst.json",
+    "url": "https://www.windycitytimes.com/m/APPredirect.php?AID=75562",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "combined multi-show Windy City Times piece; url 404",
+    "evidenceUrl": "https://www.windycitytimes.com/m/APPredirect.php?AID=75562"
+   },
+   {
+    "showId": "the-urmetazoan-off-west-end-2026",
+    "file": "_blocklist.json",
+    "url": null,
+    "verdict": "NOT_A_REVIEW_FILE",
+    "confidence": "high",
+    "evidence": "_blocklist.json",
+    "evidenceUrl": null
+   },
+   {
+    "showId": "wolves-regional-2023",
+    "file": "chicago-reader--dan-jakes.json",
+    "url": "https://chicagoreader.com/arts-culture/theater-review/lycan-it-rough/",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "high",
+    "evidence": "live Chicago Reader review by Dan Jakes (Redtwist Wolves, 2023); full body in static HTML; textUnrecoverable NOT_FINDABLE stamp is wrong (title is a pun, url_names_other_show false positive)",
+    "evidenceUrl": "http://web.archive.org/web/20231018005046/https://chicagoreader.com/arts-culture/theater-review/lycan-it-rough/"
+   },
+   {
+    "showId": "after-midnight-2013",
+    "file": "sfgate--lily-janiak.json",
+    "url": "https://www.sfgate.com/entertainment/article/Review-After-Midnight-celebrates-thrilling-jazz-8231038.php",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "low",
+    "evidence": "live SFGate review of Broadway After Midnight (Nov 2013); body not in static HTML",
+    "evidenceUrl": "https://www.sfgate.com/entertainment/article/Review-After-Midnight-celebrates-thrilling-jazz-8231038.php"
+   },
+   {
+    "showId": "end-west-end-2025",
+    "file": "indiependent--gemma-mcdonald.json",
+    "url": "https://www.indiependent.co.uk/walter-white-to-the-west-end-in-all-my-sons-revival/",
+    "verdict": "PHANTOM",
+    "confidence": "high",
+    "evidence": "news item about Walter White casting, not a review",
+    "evidenceUrl": "http://web.archive.org/web/20251214072011/https://www.indiependent.co.uk/walter-white-to-the-west-end-in-all-my-sons-revival/"
+   },
+   {
+    "showId": "midnight-at-the-never-get-off-west-end-2026",
+    "file": "_blocklist.json",
+    "url": null,
+    "verdict": "NOT_A_REVIEW_FILE",
+    "confidence": "high",
+    "evidence": "_blocklist.json",
+    "evidenceUrl": null
+   },
+   {
+    "showId": "high-society-off-west-end-2026",
+    "file": "theatrecat--libby-purves-and-friends.json",
+    "url": "https://theatrecat.com/2026/06/04/high-society-barbican-ec2/",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "high",
+    "evidence": "live Theatrecat review of Barbican High Society; 595-word body sits in wrongFullText because only the headline names the show",
+    "evidenceUrl": "http://web.archive.org/web/20260619090059/https://theatrecat.com/2026/06/04/high-society-barbican-ec2/"
+   },
+   {
+    "showId": "other-desert-cities-west-end-2014",
+    "file": "times-uk--dominic-maxwell.json",
+    "url": "https://www.thetimes.com/comment/register/article/other-desert-cities-at-the-old-vic-se1-bnwsqprqhcv",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "med",
+    "evidence": "real Times review, paywalled, no text or stars obtainable",
+    "evidenceUrl": "http://web.archive.org/web/20260204120541/https://www.thetimes.com/comment/register/article/other-desert-cities-at-the-old-vic-se1-bnwsqprqhcv"
+   },
+   {
+    "showId": "romeo-and-juliet-2013",
+    "file": "guardian--unknown.json",
+    "url": "https://www.theguardian.com/broadways-romeo-juliet-review-orlando-bloom",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "no Guardian review of Broadway R&J found; slug is not a Guardian url shape",
+    "evidenceUrl": "https://www.theguardian.com/broadways-romeo-juliet-review-orlando-bloom"
+   },
+   {
+    "showId": "the-big-knife-2013",
+    "file": "vulture--unknown.json",
+    "url": "https://www.vulture.com/2013/04/theater-review-the-big-knife",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "url 404; no Vulture review of The Big Knife 2013 found by search",
+    "evidenceUrl": "https://www.vulture.com/2013/04/theater-review-the-big-knife"
+   },
+   {
+    "showId": "rocky-2014",
+    "file": "nyt-theater--jonathan-mandell.json",
+    "url": "https://newyorktheater.me/2014/03/13/rocky-review-the-italian-stallion-on-broadway/rocky-11-terence-archie-and-andy-karl/",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "high",
+    "evidence": "stored url is an image-attachment page; parent newyorktheater.me/2014/03/13/rocky-review-the-italian-stallion-on-broadway/ is the full review",
+    "evidenceUrl": "http://web.archive.org/web/20140325002918/http://newyorktheater.me:80/2014/03/13/rocky-review-the-italian-stallion-on-broadway/rocky-11-terence-archie-and-andy-karl/"
+   },
+   {
+    "showId": "the-rocky-horror-show-2026",
+    "file": "sfgate--lily-janiak.json",
+    "url": "https://www.sfgate.com/things-to-do/?_evDiscoveryPath=/event%2F3842735-the-rocky-horror-show-the-live-musical",
+    "verdict": "PHANTOM",
+    "confidence": "high",
+    "evidence": "SFGate events listing page",
+    "evidenceUrl": "https://www.sfgate.com/things-to-do/?_evDiscoveryPath=/event%2F3842735-the-rocky-horror-show-the-live-musical"
+   },
+   {
+    "showId": "war-paint-2017",
+    "file": "people--dave-quinn.json",
+    "url": "https://people.com/tv/nicki-minaj-mariah-carey-inside-their-feud/",
+    "verdict": "PHANTOM",
+    "confidence": "high",
+    "evidence": "People article about Minaj/Carey, unrelated",
+    "evidenceUrl": "http://web.archive.org/web/20240915223442/https://people.com/tv/nicki-minaj-mariah-carey-inside-their-feud/"
+   },
+   {
+    "showId": "jerusalem-2011",
+    "file": "village-voice--unknown.json",
+    "url": "https://www.villagevoice.com/jerusalem-brings-blood-and-guts-to-broadway-my-review/",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "Village Voice page live but body not served; unverified",
+    "evidenceUrl": "https://www.villagevoice.com/jerusalem-brings-blood-and-guts-to-broadway-my-review/"
+   },
+   {
+    "showId": "once-upon-a-mattress-regional-2022",
+    "file": "chicago-reader--marissa-oberlander.json",
+    "url": "https://chicagoreader.com/arts-culture/theater-review/royal-fun/",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "high",
+    "evidence": "live Chicago Reader review by Marissa Oberlander of Theo Ubique Once Upon a Mattress (2022); full body; guard flagged mismatch because headline is a pun",
+    "evidenceUrl": "http://web.archive.org/web/20230823170931/https://chicagoreader.com/arts-culture/theater-review/royal-fun/"
+   },
+   {
+    "showId": "promises-promises-2010",
+    "file": "gothamist--unknown.json",
+    "url": "https://gothamist.com/news/british-pm-promises-review-of-lockerbie-bomber-release",
+    "verdict": "PHANTOM",
+    "confidence": "high",
+    "evidence": "Gothamist Lockerbie news, unrelated",
+    "evidenceUrl": "http://web.archive.org/web/20220524184124/https://gothamist.com/news/british-pm-promises-review-of-lockerbie-bomber-release"
+   },
+   {
+    "showId": "magicbird-2012",
+    "file": "backstage--suzy-evans.json",
+    "url": "http://www.backstage.com/bso/reviews-ny-theatre-broadway/ny-review-magic-bird-1006728352.story",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "med",
+    "evidence": "real review (BWW roundup) but only a 139-word archive.org fragment; cloudflare blocks live",
+    "evidenceUrl": "http://web.archive.org/web/20120626211358/http://www.backstage.com:80/bso/reviews-ny-theatre-broadway/ny-review-magic-bird-1006728352.story"
+   },
+   {
+    "showId": "windfall-regional-2026",
+    "file": "curtaincallchicago--paul-lisnek.json",
+    "url": "https://paullisnek.com/ccc-windfall-4-22-26",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "paullisnek.com url 404",
+    "evidenceUrl": "https://paullisnek.com/ccc-windfall-4-22-26"
+   },
+   {
+    "showId": "gatz-west-end-2012",
+    "file": "telegraph--dominic-cavendish.json",
+    "url": "https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9330203/Gatz-Noel-Coward-Theatre-review.html",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "low",
+    "evidence": "real Telegraph Cavendish review, paywalled, Wayback snapshot exists",
+    "evidenceUrl": "http://web.archive.org/web/20240514012419/https://www.telegraph.co.uk/culture/theatre/theatre-reviews/9330203/Gatz-Noel-Coward-Theatre-review.html"
+   },
+   {
+    "showId": "9-to-5-the-musical-west-end-2019",
+    "file": "amomentwithfranca--unknown.json",
+    "url": "https://www.amomentwithfranca.com/everybodys-talking-about-jamie-a-must-see-musical",
+    "verdict": "WRONG_PRODUCTION",
+    "confidence": "high",
+    "evidence": "page is a review of Everybody's Talking About Jamie, not 9 to 5",
+    "evidenceUrl": "http://web.archive.org/web/20260714012217/https://www.amomentwithfranca.com/everybodys-talking-about-jamie-a-must-see-musical"
+   },
+   {
+    "showId": "feeling-afraid-as-if-something-terrible-is-going-to-happen-off-west-end-2026",
+    "file": "british-theatre--unknown.json",
+    "url": "https://www.britishtheatreguide.info/feeling-afraid-the-other-palac-26243",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "url 404; review may exist elsewhere on BTG",
+    "evidenceUrl": "https://www.britishtheatreguide.info/feeling-afraid-the-other-palac-26243"
+   },
+   {
+    "showId": "the-visit-regional-2026",
+    "file": "la-drama-critics-circle--unknown.json",
+    "url": "https://ladramacritics.com/the-visit-pasadena-playhouse",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "site fetch failed from this machine; unverified",
+    "evidenceUrl": "https://ladramacritics.com/the-visit-pasadena-playhouse"
+   },
+   {
+    "showId": "superior-donuts-2009",
+    "file": "guardian--unknown.json",
+    "url": "https://www.theguardian.com/stage/feb/superior-donuts-review",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "guardian url shape invented; 404",
+    "evidenceUrl": "https://www.theguardian.com/stage/feb/superior-donuts-review"
+   },
+   {
+    "showId": "funny-girl-tour-2023",
+    "file": "nytimes--unknown.json",
+    "url": "https://www.nytimes.com/2023/09/03/theater/lea-michele-funny-girl",
+    "verdict": "WRONG_PRODUCTION",
+    "confidence": "low",
+    "evidence": "NYT review is of the Broadway Lea Michele run, row is the national tour",
+    "evidenceUrl": "https://www.nytimes.com/2023/09/03/theater/lea-michele-funny-girl"
+   },
+   {
+    "showId": "the-cherry-orchard-1997",
+    "file": "vulture--helen-shaw.json",
+    "url": "https://www.vulture.com/theater-review-wilma-theaters-the-cherry-orchard",
+    "verdict": "PHANTOM",
+    "confidence": "high",
+    "evidence": "Wilma Cherry Orchard is a 2017 Philly staging; url 404",
+    "evidenceUrl": "https://www.vulture.com/theater-review-wilma-theaters-the-cherry-orchard"
+   },
+   {
+    "showId": "other-bodies-off-broadway-2026",
+    "file": "talkinbroadway--unknown.json",
+    "url": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656173",
+    "verdict": "PHANTOM",
+    "confidence": "low",
+    "evidence": "search finds no Talkin' Broadway review of Other Bodies; id looks wrong",
+    "evidenceUrl": "https://www.talkinbroadway.com/allthatchat_new/d.php?id=2656173"
+   }
+  ],
+  "unverifiableWebSearchRow": [
+   {
+    "showId": "a-streetcar-named-desire-2012",
+    "file": "stageandcinema--jonas-schwartz.json",
+    "url": "https://stageandcinema.com/2012/04/24/streetcar-named-desire-broadway/",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "url resolves to site homepage; excerpts invented (BRO-5081)",
+    "evidenceUrl": "https://stageandcinema.com/2012/04/24/streetcar-named-desire-broadway/"
+   },
+   {
+    "showId": "once-on-this-island-2017",
+    "file": "vulture--jesse-green.json",
+    "url": "https://www.vulture.com/2017/12/theater-the-performances-that-carry-once-on-this-island.html",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "high",
+    "evidence": "live Vulture review of the 2017 revival, byline is Sara Holdren not Jesse Green; full text in static HTML",
+    "evidenceUrl": "http://web.archive.org/web/20251204234758/https://www.vulture.com/2017/12/theater-the-performances-that-carry-once-on-this-island.html"
+   },
+   {
+    "showId": "young-frankenstein-2007",
+    "file": "newyorker--john-lahr.json",
+    "url": "https://www.newyorker.com/magazine/2007/12/03/young-frankenstein",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "newyorker.com url returns 404; search finds no Lahr piece",
+    "evidenceUrl": "https://www.newyorker.com/magazine/2007/12/03/young-frankenstein"
+   },
+   {
+    "showId": "mrs-warrens-profession-2010",
+    "file": "variety--marilyn-stasio.json",
+    "url": "https://variety.com/2010/legit/reviews/mrs-warren-s-profession-1117943785/",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "high",
+    "evidence": "live Variety review (Marilyn Stasio, Roundabout 2010, Cherry Jones); haiku verifier false-positive wrongProduction on a 1893/1894 date nit",
+    "evidenceUrl": "http://web.archive.org/web/20130617223115/http://variety.com/2010/legit/reviews/mrs-warren-s-profession-1117943785/"
+   },
+   {
+    "showId": "harvey-2012",
+    "file": "theatermania--david-finkle.json",
+    "url": "https://www.theatermania.com/new-york-city-theater/reviews/harvey_58726.html",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "theatermania url returns Nothing Found; excerpts invented",
+    "evidenceUrl": "https://www.theatermania.com/new-york-city-theater/reviews/harvey_58726.html"
+   },
+   {
+    "showId": "irving-berlins-white-christmas-2009",
+    "file": "theatermania--david-finkle.json",
+    "url": "https://www.theatermania.com/new-york-city-theater/reviews/irving-berlins-white-christmas_21846.html",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "theatermania url returns Nothing Found",
+    "evidenceUrl": "https://www.theatermania.com/new-york-city-theater/reviews/irving-berlins-white-christmas_21846.html"
+   },
+   {
+    "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
+    "file": "newyorker--naomi-fry.json",
+    "url": "https://www.newyorker.com/magazine/2022/05/09/for-colored-girls-brings-ntozake-shanges-choreopoem-back-to-broadway",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "newyorker.com url returns 404; no such piece found",
+    "evidenceUrl": "https://www.newyorker.com/magazine/2022/05/09/for-colored-girls-brings-ntozake-shanges-choreopoem-back-to-broadway"
+   },
+   {
+    "showId": "a-christmas-carol-2019",
+    "file": "vulture--jesse-green.json",
+    "url": null,
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "no url; Christmas Carol 2019 was reviewed by NYT, not Vulture",
+    "evidenceUrl": null
+   },
+   {
+    "showId": "all-my-sons-2019",
+    "file": "hollywood-reporter--david-rooney.json",
+    "url": "https://www.hollywoodreporter.com/lifestyle/arts/all-my-sons-london-theater-1204390/",
+    "verdict": "WRONG_PRODUCTION",
+    "confidence": "high",
+    "evidence": "THR review of the London Old Vic All My Sons",
+    "evidenceUrl": "http://web.archive.org/web/20251122175430/https://www.hollywoodreporter.com/lifestyle/arts/all-my-sons-london-theater-1204390/"
+   },
+   {
+    "showId": "newsies-the-musical-2012",
+    "file": "wsj--terry-teachout.json",
+    "url": "https://www.wsj.com/articles/SB10001424052702304459804577281372846072462",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "WSJ legacy url shape, paywalled 401; unverified",
+    "evidenceUrl": "https://www.wsj.com/articles/SB10001424052702304459804577281372846072462"
+   },
+   {
+    "showId": "the-great-gatsby-2024",
+    "file": "wsj--charles-isherwood.json",
+    "url": "https://www.wsj.com/arts-culture/theater/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada-4c8b8c8a",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "wsj slug looks invented; 401",
+    "evidenceUrl": "https://www.wsj.com/arts-culture/theater/the-great-gatsby-broadway-review-jeremy-jordan-eva-noblezada-4c8b8c8a"
+   },
+   {
+    "showId": "dividing-the-estate-2008",
+    "file": "talkinbroadway--matthew-murray.json",
+    "url": "https://www.talkinbroadway.com/world/DividingtheEstate.html",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "talkinbroadway cloudflare 403; stored text is site chrome",
+    "evidenceUrl": "https://www.talkinbroadway.com/world/DividingtheEstate.html"
+   },
+   {
+    "showId": "the-boys-in-the-band-2018",
+    "file": "deadline--pete-hammond.json",
+    "url": "https://deadline.com/video/the-boys-in-the-band-review-jim-parsons-netflix/",
+    "verdict": "WRONG_PRODUCTION",
+    "confidence": "high",
+    "evidence": "page is the 2020 Netflix film review",
+    "evidenceUrl": "http://web.archive.org/web/20230604163218/https://deadline.com/video/the-boys-in-the-band-review-jim-parsons-netflix/"
+   },
+   {
+    "showId": "the-peewee-herman-show-2010",
+    "file": "nytimes--ben-brantley.json",
+    "url": "https://www.nytimes.com/2010/11/12/theater/reviews/12pee.html",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "low",
+    "evidence": "NYT url shape is genuine, paywalled; needs subscriber fetch",
+    "evidenceUrl": "https://www.nytimes.com/2010/11/12/theater/reviews/12pee.html"
+   },
+   {
+    "showId": "mike-birbiglia-the-old-man-and-the-pool-2022",
+    "file": "variety--jesse-green.json",
+    "url": "https://variety.com/2022/legit/reviews/mike-birbiglia-the-old-man-and-the-pool-review-1235424070/",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "variety url resolves to homepage",
+    "evidenceUrl": "https://variety.com/2022/legit/reviews/mike-birbiglia-the-old-man-and-the-pool-review-1235424070/"
+   },
+   {
+    "showId": "breakfast-at-tiffanys-2013",
+    "file": "observer--rex-reed.json",
+    "url": "https://observer.com/2013/03/breakfast-at-tiffanys-on-broadway-emilia-clarke-cant-save-this-doomed-adaptation/",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "observer.com url returns 404; excerpts invented",
+    "evidenceUrl": "https://observer.com/2013/03/breakfast-at-tiffanys-on-broadway-emilia-clarke-cant-save-this-doomed-adaptation/"
+   },
+   {
+    "showId": "miss-saigon-2017",
+    "file": "observer--rex-reed.json",
+    "url": "https://observer.com/2017/03/miss-saigon-broadway-revival-review/",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "observer.com url returns 404; excerpts invented",
+    "evidenceUrl": "https://observer.com/2017/03/miss-saigon-broadway-revival-review/"
+   },
+   {
+    "showId": "the-lifespan-of-a-fact-2018",
+    "file": "newyorker--hilton-als.json",
+    "url": "https://www.newyorker.com/magazine/2018/11/05/the-lifespan-of-a-fact-offers-a-clinic-in-dramatic-writing",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "newyorker.com url returns 404; no such piece found",
+    "evidenceUrl": "https://www.newyorker.com/magazine/2018/11/05/the-lifespan-of-a-fact-offers-a-clinic-in-dramatic-writing"
+   },
+   {
+    "showId": "is-he-dead-2007",
+    "file": "washpost--peter-marks.json",
+    "url": "https://www.washingtonpost.com/wp-dyn/content/article/2007/12/09/AR2007120901510.html",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "washingtonpost.com url returns 404; excerpts invented",
+    "evidenceUrl": "https://www.washingtonpost.com/wp-dyn/content/article/2007/12/09/AR2007120901510.html"
+   },
+   {
+    "showId": "oklahoma-2019",
+    "file": "ew--kristen-baldwin.json",
+    "url": "https://ew.com/theater/theater-reviews/oklahoma-sexy-revival-loses-provocative-edge-on-tour-review/?srsltid=AfmBOoom7VZ_54EvlPd--5i__K84I0APjrqTUE9ABmgA-BqlBOpp03zm",
+    "verdict": "WRONG_PRODUCTION",
+    "confidence": "high",
+    "evidence": "EW review of the Ahmanson LA tour stop",
+    "evidenceUrl": "https://ew.com/theater/theater-reviews/oklahoma-sexy-revival-loses-provocative-edge-on-tour-review/?srsltid=AfmBOoom7VZ_54EvlPd--5i__K84I0APjrqTUE9ABmgA-BqlBOpp03zm"
+   },
+   {
+    "showId": "hand-to-god-2015",
+    "file": "talkinbroadway--matthew-murray.json",
+    "url": "http://www.talkinbroadway.com/world/HandtoGod.html",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "talkinbroadway cloudflare 403",
+    "evidenceUrl": "http://www.talkinbroadway.com/world/HandtoGod.html"
+   },
+   {
+    "showId": "take-me-out-2022",
+    "file": "newyorker--naomi-fry.json",
+    "url": "https://www.newyorker.com/magazine/2022/05/09/take-me-out-brings-baseball-and-broadway-together",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "newyorker.com url returns 404; flagged wrong production",
+    "evidenceUrl": "https://www.newyorker.com/magazine/2022/05/09/take-me-out-brings-baseball-and-broadway-together"
+   },
+   {
+    "showId": "sea-wall-a-life-2019",
+    "file": "vulture--jesse-green.json",
+    "url": "https://www.vulture.com/2019/02/theater-review-the-tasteful-goodness-of-sea-wall-and-a-life.html",
+    "verdict": "WRONG_PRODUCTION",
+    "confidence": "med",
+    "evidence": "Vulture Feb 2019 review covers the Public Theater run, not the Broadway one; byline is Sara Holdren",
+    "evidenceUrl": "http://web.archive.org/web/20221225233014/https://www.vulture.com/2019/02/theater-review-the-tasteful-goodness-of-sea-wall-and-a-life.html"
+   },
+   {
+    "showId": "the-philanthropist-2009",
+    "file": "nytimes--ben-brantley.json",
+    "url": "https://www.nytimes.com/2009/05/08/theater/reviews/08philanthropist.html",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "low",
+    "evidence": "NYT url shape genuine, paywalled; needs subscriber fetch",
+    "evidenceUrl": "https://www.nytimes.com/2009/05/08/theater/reviews/08philanthropist.html"
+   },
+   {
+    "showId": "death-of-a-salesman-2022",
+    "file": "guardian--adrian-horton.json",
+    "url": "https://www.theguardian.com/stage/2018/oct/17/death-of-a-salesman-review-don-warrington-royal-exchange-manchester",
+    "verdict": "WRONG_PRODUCTION",
+    "confidence": "high",
+    "evidence": "Guardian review of 2018 Royal Exchange Manchester",
+    "evidenceUrl": "https://www.theguardian.com/stage/2018/oct/17/death-of-a-salesman-review-don-warrington-royal-exchange-manchester"
+   },
+   {
+    "showId": "the-39-steps-2008",
+    "file": "variety--charles-isherwood.json",
+    "url": "https://variety.com/2008/legit/reviews/the-39-steps-1200472318/",
+    "verdict": "PHANTOM",
+    "confidence": "high",
+    "evidence": "url serves a King Lear review, not The 39 Steps",
+    "evidenceUrl": "https://variety.com/2008/legit/reviews/the-39-steps-1200472318/"
+   },
+   {
+    "showId": "grey-house-2023",
+    "file": "wsj--charles-isherwood.json",
+    "url": "https://www.wsj.com/articles/grey-house-review-a-horror-play-that-delivers-genuine-scares-on-broadway-11685025600",
+    "verdict": "REAL_NO_SIGNAL",
+    "confidence": "low",
+    "evidence": "wsj url shape plausible, paywalled 401",
+    "evidenceUrl": "https://www.wsj.com/articles/grey-house-review-a-horror-play-that-delivers-genuine-scares-on-broadway-11685025600"
+   },
+   {
+    "showId": "waiting-for-godot-2009",
+    "file": "nytimes--charles-isherwood.json",
+    "url": "https://www.nytimes.com/2009/05/01/theater/reviews/01godo.html",
+    "verdict": "REAL_RECOVERABLE",
+    "confidence": "low",
+    "evidence": "2009 NYT review exists at url; stored text is a 2025 production scrape",
+    "evidenceUrl": "http://web.archive.org/web/20251101124202/https://www.nytimes.com/2009/05/01/theater/reviews/01godo.html"
+   },
+   {
+    "showId": "birthday-candles-2022",
+    "file": "hollywood-reporter--angie-han.json",
+    "url": "https://www.hollywoodreporter.com/lifestyle/arts/birthday-candles-theater-review-1235126274/",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "hollywoodreporter.com url returns 404",
+    "evidenceUrl": "https://www.hollywoodreporter.com/lifestyle/arts/birthday-candles-theater-review-1235126274/"
+   },
+   {
+    "showId": "the-elephant-man-2014",
+    "file": "newyorker--hilton-als.json",
+    "url": "https://www.newyorker.com/magazine/2014/12/22/seeing-thing",
+    "verdict": "PHANTOM",
+    "confidence": "med",
+    "evidence": "newyorker.com url returns 404; no such piece found",
+    "evidenceUrl": "https://www.newyorker.com/magazine/2014/12/22/seeing-thing"
+   }
+  ]
+ }
+}

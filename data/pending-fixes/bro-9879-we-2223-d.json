@@ -1,0 +1,89 @@
+{
+  "issueNumber": "bro-9879-we-2223-d",
+  "planId": "71966540-72e7-4ca0-9f83-46d3e44cf0d7",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:42.292Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 2 closed West End production(s) for 2022-2023 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append next-to-normal-off-west-end-2023 (Donmar Warehouse, 2023-08-14 to 2023-10-07)",
+      "Append a-mirror-off-west-end-2023 (Almeida Theatre, 2023-08-15 to 2023-09-23)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "next-to-normal-off-west-end-2023",
+          "title": "Next to Normal",
+          "slug": "next-to-normal-off-west-end-2023",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2023-08-14",
+          "openingDate": null,
+          "closingDate": "2023-10-07",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:42.150Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/next-to-normal_283486/",
+            "https://www.whatsonstage.com/news/next-to-normal-review-astonishing-uk-premiere-of-pulitzer-winning-musical_1519950/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-mirror-off-west-end-2023",
+          "title": "A Mirror",
+          "slug": "a-mirror-off-west-end-2023",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2023-08-15",
+          "openingDate": "2023-08-23",
+          "closingDate": "2023-09-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:42.200Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-mirror_1128167119/",
+            "https://www.whatsonstage.com/news/a-mirror-at-the-almeida-theatre-review_1520157/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T04:38:01.368Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added next-to-normal-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-mirror-off-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
+}
