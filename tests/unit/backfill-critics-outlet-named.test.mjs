@@ -11,6 +11,13 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+const { useShowsFixture } = require('../../scripts/lib/shows-json-fixture.js');
+process.on('exit', useShowsFixture([{ id: 'a-show-west-end-2019', title: 'A Show' }]));
+const registryDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-10093-reg-'));
+process.env.BSC_CRITIC_REGISTRY_PATH = path.join(registryDir, 'critic-registry.json');
+fs.writeFileSync(process.env.BSC_CRITIC_REGISTRY_PATH, JSON.stringify({ critics: {} }));
+process.on('exit', () => fs.rmSync(registryDir, { recursive: true, force: true }));
+require('../../scripts/lib/critic-display-name.js')._useCriticRegistry({ critics: {} });
 const { scanReviewFiles, runCriticPool } = require('../../scripts/backfill-unknown-critics');
 const { applyPageByline } = require('../../scripts/lib/review-file-writer');
 
