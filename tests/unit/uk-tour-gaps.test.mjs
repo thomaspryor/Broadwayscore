@@ -125,7 +125,12 @@ test('a week the finder could not see files a card instead of passing as "nothin
   const shows = join(dir, 'shows.json');
   writeFileSync(shows, JSON.stringify([{ id: 'x', title: 'X' }]));
   const cards = [];
-  const args = [`--reports-dir=${dir}`, `--shows=${shows}`, '--now=2026-12-27T00:00:00Z'];
+  const dispositions = join(dir, 'dispositions.json');
+  writeFileSync(dispositions, '{"titles":{}}');
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  delete process.env.GITHUB_STEP_SUMMARY; // the real job summary must not show this made-up week
+  t.after(() => { if (summary) process.env.GITHUB_STEP_SUMMARY = summary; });
+  const args = [`--reports-dir=${dir}`, `--shows=${shows}`, `--dispositions=${dispositions}`, '--now=2026-12-27T00:00:00Z'];
   assert.equal(main([...args, '--card'], (c) => { cards.push(c); return { action: 'created' }; }), 1);
   assert.equal(cards.length, 1);
   assert.match(cards[0].title, /could not read its listings/);
