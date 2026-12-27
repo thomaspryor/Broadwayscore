@@ -28,7 +28,7 @@ const { isAwaitingUrlCorrectionRefetch } = require('./lib/stale-flag-after-url-c
 const { evaluateDatePlausibility } = require('./lib/date-plausibility');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { isLondonMarket } = require('./lib/venue-classification');
-const { findImportDatePiles, decideImportDated, decideDefaultedDate, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
+const { findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
 
 /** Every review with its show, for the site import dates and the byline counts (BRO-10036). Keeps only the fields they read. */
 function corpusRows(showDirs, showMap) {
@@ -168,12 +168,13 @@ function run() {
         const rivals = sameTitle(show);
         let imported = decideImportDated({ review: data, show, piles: importDatePiles, sameTitle: rivals });
         if (imported.action === 'none') imported = decideDefaultedDate({ review: data, show, sameTitle: rivals });
+        if (imported.action === 'none') imported = decideEarlyDated({ review: data, show, sameTitle: rivals });
         const siblings = imported.action !== 'release' ? [] : fs.readdirSync(path.dirname(filePath)).sort().filter((f) => f.endsWith('.json') && f !== file)
           .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), f), 'utf8')); } catch { return {}; } });
-        if (data.wrongProduction && alreadyShown(data, siblings)) imported = { action: 'keep', why: 'already-shown' };
+        if (data.wrongProduction && alreadyShown(data, siblings, imported)) imported = { action: 'keep', why: 'already-shown' };
         if (imported.action === 'release') {
-          const { wasFlagged } = applyImportDateRelease(data, imported.why);
-          const repaired = repairReleased(data, { counts, siblings });
+          const { wasFlagged } = applyImportDateRelease(data, imported.why, imported);
+          const repaired = repairReleased(data, { counts, siblings, early: imported.early });
           importDateReleased++;
           if (wasFlagged) importDateUnflagged++;
           console.log(`  IMPORT-DATE ${showDir}/${file}: ${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date, review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);

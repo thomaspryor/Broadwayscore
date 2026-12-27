@@ -192,6 +192,42 @@ function otherVerdict(review, show, day, basis) {
 }
 
 const DEFAULTED_NOTE = /^Pre-opening guard: review dated (\d{4})-07-01 is \d+\+ days before show/;
+const EARLY_NOTE = /^(Review published \d+ days before show opened|Auto-flagged: (published|URL date \S+ is) \d+ days before show|Pre-opening guard: review dated \S+ is \d+\+ days before show|Date guard: (review|publishDate) .+ is \d+d before )/;
+const EARLY_DAYS = 30; // a date nearer the first performance than this can be a real early look
+const EARLY_MIN_WORDS = 250;
+
+/**
+ * The mirror image: the stored date is long BEFORE the run while the url prints a month inside it. The date came from
+ * the body ("November 15, 2014, to be exact, I saw...") or from an older record of the title at this outlet.
+ * Stricter than the others because the old record's text may have come along too: the page must call itself a review,
+ * and the full text on file must name this run's people or house.
+ */
+function decideEarlyDated({ review, show, sameTitle }) {
+  if (!review || !show || review.wrongProduction !== true || !EARLY_NOTE.test(String(review.wrongProductionNote || ''))) return { action: 'none' };
+  const start = showStart(show);
+  const ym = urlYearMonth(review.url, show);
+  // The note's date can be older than the stored one: a flag read off a url that has since been corrected.
+  const day = [dayOf(review.publishDate), (String(review.wrongProductionNote).match(/\d{4}-\d{2}-\d{2}/) || [])[0]].filter(Boolean).sort()[0];
+  if (!start || !ym || !day || !/review/i.test(review.url) || /roundup|interview|preview/i.test(review.url)) return { action: 'none' };
+  const urlMonth = `${ym.year}-${String(ym.month).padStart(2, '0')}`;
+  if (urlMonth < start.slice(0, 7) || urlMonth > String(show.closingDate || '9999').slice(0, 7)) return { action: 'none' };
+  if (Date.parse(day) > Date.parse(start) - EARLY_DAYS * DAY) return { action: 'none' };
+  // The date guard's own window, by the day: outside it a release would only be flagged again.
+  const inWindow = (d) => Date.parse(d) >= Date.parse(start) - 14 * DAY && !(Date.parse(d) > Date.parse(show.closingDate) + 7 * DAY);
+  const urlDay = String(review.url).match(/((?:19|20)\d\d)[/-](\d\d)[/-]([0-3]\d)(?!\d)/);
+  if (urlDay && !inWindow(urlDay.slice(1).join('-'))) return { action: 'none' };
+  const keep = (why) => ({ action: 'keep', why });
+  const standing = otherVerdict(review, show, day, EARLY_NOTE);
+  if (standing) return keep(standing);
+  const text = review.fullText || review.wrongFullText || '';
+  if (typeof text !== 'string' || text.split(/\s+/).length < EARLY_MIN_WORDS) return keep('early-date-no-text');
+  // Judge the text alone: the url already agrees, and an excerpt may belong to the older article.
+  const ev = runEvidence({ review: { fullText: text, importPublishDate: `${urlMonth}-28` }, show, sameTitle, writtenBy: `${urlMonth}-28` });
+  // A house name alone is too weak here: a review of the older staging can mention where the new one is.
+  if (!ev.ok || !/^names?$/.test(ev.why)) return keep(ev.ok ? 'no-evidence' : ev.why);
+  const stored = dayOf(review.publishDate);
+  return { action: 'release', early: true, keepDate: !!stored && inWindow(stored), why: `url month and ${ev.why}` };
+}
 
 /**
  * The same fault with a made-up date. An older rebuild guard read the year in a url and filled in July 1, so a
@@ -229,7 +265,9 @@ function decideImportDated({ review, show, piles, sameTitle }) {
   const { DAYS_AFTER_CLOSE } = require('./date-guard');
   if (!show.closingDate || Date.parse(day) <= Date.parse(show.closingDate) + DAYS_AFTER_CLOSE * DAY) return { action: 'none' };
   const keep = (why) => ({ action: 'keep', why });
-  const standing = otherVerdict(review, show, day, DATED_NOTE);
+  // Two bad dates on one record: the made-up July 1 of this run's own year behind the flag, the import date stored since.
+  const defaulted = String(review.wrongProductionNote || '').match(DEFAULTED_NOTE);
+  const standing = otherVerdict(review, show, day, defaulted && defaulted[1] === String(showStart(show)).slice(0, 4) ? DEFAULTED_NOTE : DATED_NOTE);
   if (standing) return keep(standing);
   const ev = runEvidence({ review, show, sameTitle });
   // Outside a pile only the url date itself is evidence; a name in the text does not make a real date wrong.
@@ -238,9 +276,9 @@ function decideImportDated({ review, show, piles, sameTitle }) {
 }
 
 /** Apply a release in place: park the import date, drop the flag that rested on it, restore a parked body. */
-function applyImportDateRelease(review, why) {
+function applyImportDateRelease(review, why, { keepDate = false } = {}) {
   const wasFlagged = review.wrongProduction === true;
-  const day = review.publishDate;
+  const day = keepDate ? null : review.publishDate; // keepDate: the stored date is right, only the flag was wrong
   if (wasFlagged) {
     const cv = review.contentVerification;
     if (cv && cv.wrongProduction === true) review.importCvReasoning = cv.reasoning; // the clear below overwrites it
@@ -296,10 +334,12 @@ function isForeignByline(review, counts) {
 const sameArticle = (u) => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '');
 
 /** The site already shows this critic's review for this outlet: a hidden copy adds nothing and could push it out. */
-function alreadyShown(review, siblings) {
+function alreadyShown(review, siblings, { early = false } = {}) {
   const critic = fold(review.criticName);
-  return !!critic && critic !== 'unknown' && siblings.some((s) => s.outletId === review.outletId && fold(s.criticName) === critic
-    && s.assignedScore != null && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && !s.wrongAttribution
+  const visible = (s) => s.outletId === review.outletId && s.assignedScore != null && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && !s.wrongAttribution;
+  // A record dated from the title's older production kept that production's critic, so match the page as well.
+  if (early && review.url && siblings.some((s) => visible(s) && sameArticle(s.url) === sameArticle(review.url))) return true;
+  return !!critic && critic !== 'unknown' && siblings.some((s) => visible(s) && fold(s.criticName) === critic
     && !s.importPublishDate && !/^import, update or defaulted date/.test(s.wrongProductionAutoCleared || ''));
 }
 
@@ -308,11 +348,14 @@ function alreadyShown(review, siblings) {
  * @param {object[]} siblings - the show's other records
  * @returns {string[]} what was fixed
  */
-function repairReleased(review, { counts, siblings = [] }) {
+function repairReleased(review, { counts, siblings = [], early = false }) {
   const done = [];
-  if (isForeignByline(review, counts)) {
+  // The older production's record supplied the critic too (Charles Isherwood on a 2026 Times review).
+  const staleCritic = early && (review.source === 'web-search' || Object.hasOwn(RUN_SPECIFIC_SOURCES, review.source || ''))
+    && !['', 'unknown'].includes(fold(review.criticName)) && !` ${fold(review.fullText)} `.includes(` ${fold(review.criticName)} `);
+  if (isForeignByline(review, counts) || staleCritic) {
     const twin = siblings.find((s) => s.outletId === review.outletId && s.criticName && !/^unknown$/i.test(s.criticName)
-      && review.url && sameArticle(s.url) === sameArticle(review.url) && !isForeignByline(s, counts));
+      && review.url && sameArticle(s.url) === sameArticle(review.url) && !isForeignByline(s, counts) && !(early && s.wrongProduction));
     review.importedCriticName = review.criticName;
     review.criticName = twin ? twin.criticName : 'Unknown';
     done.push('byline');
@@ -342,4 +385,4 @@ function sameTitleIndex(shows) {
   return (show) => (by.get(baseTitle(show.title)) || []).filter((s) => s.id !== show.id);
 }
 
-module.exports = { findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };
+module.exports = { findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };

@@ -2,9 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
@@ -171,6 +170,53 @@ test('a hidden copy stays hidden when the same critic\'s review is already on th
   assert.equal(L.alreadyShown({ ...r, criticName: 'Unknown' }, [{ ...shown, criticName: 'Unknown' }]), false);
 });
 
+// The mirror case: the date came from the body or from an older production, the url and the text are this run's.
+const leiter = { ...show('men-2018', 'Straight White Men', '2018-07-23', '2018-09-09'), cast: [{ name: 'Armie Hammer' }, { name: 'Josh Charles' }] };
+const earlyReview = (over = {}) => ({ outletId: 'blog', criticName: 'Samuel L. Leiter', publishDate: '2014-11-15', url: 'http://x.com/2018/08/review-straight-white-men.html', wrongProduction: true,
+  wrongProductionNote: 'Date guard: review 2014-11-15 is 1302d before 2018-06-30 (preview/open) — likely different production', fullText: 'Armie Hammer and Josh Charles play brothers in this staging. '.repeat(40), ...over });
+const early = (over) => L.decideEarlyDated({ review: earlyReview(over), show: leiter, sameTitle: [] });
+
+test('a date years before the run gives way to a url month inside it when the text names this run', () => {
+  assert.equal(early().action, 'release');
+  assert.equal(early({ fullText: 'Another cast entirely plays the brothers in this staging. '.repeat(40) }).action, 'keep');
+  assert.equal(early({ fullText: '', dtliExcerpt: 'Armie Hammer and Josh Charles' }).action, 'keep');
+  assert.equal(early({ url: 'http://x.com/2014/11/review-straight-white-men.html' }).action, 'none');
+  assert.equal(early({ url: 'https://nystagereview.com/2018/08/season-preview.html' }).action, 'none');
+  assert.equal(early({ url: 'http://x.com/2018/08/armie-hammer-interview-review.html' }).action, 'none');
+  assert.equal(early({ publishDate: '2018-07-10', wrongProductionNote: 'Review published 13 days before show opened — likely' }).action, 'none');
+  assert.equal(early({ url: 'http://x.com/2018/07/01/review-men.html' }).action, 'none');
+  assert.equal(early({ contentVerification: { wrongProduction: true, reasoning: 'Reviews the 2014 staging, not this one.' } }).action, 'keep');
+  assert.equal(early({ fullText: 'An older staging, long before the Booth took the play. '.repeat(40) }).action, 'keep');
+  assert.equal(early({ wrongProductionReason: 'anticipatory_pre_opening_post' }).action, 'keep');
+});
+
+test('a correct stored date survives when only an old url was behind the flag', () => {
+  const r = earlyReview({ publishDate: '2018-08-01', wrongProductionNote: 'Auto-flagged: URL date 2014-11-15 is 1302 days before show earliest date 2018-06-30.' });
+  const d = L.decideEarlyDated({ review: r, show: leiter, sameTitle: [] });
+  assert.equal(d.keepDate, true);
+  L.applyImportDateRelease(r, d.why, d);
+  assert.equal(r.publishDate, '2018-08-01');
+  assert.equal(r.wrongProduction, undefined);
+  const late = L.decideEarlyDated({ review: { ...r, wrongProduction: true, publishDate: '2021-01-01', wrongProductionNote: 'Auto-flagged: URL date 2014-11-15 is 1302 days before show earliest date 2018-06-30.' }, show: leiter, sameTitle: [] });
+  assert.equal(late.keepDate, false);
+});
+
+test('a made-up July 1 of another year is not lifted by an import date stored since', () => {
+  const at = (y) => decide('thurgood-2008', review({ wrongProduction: true, wrongProductionNote: `Pre-opening guard: review dated ${y}-07-01 is 90+ days before show starts 2008-04-12`, fullText: 'Laurence Fishburne at the Booth Theatre' })).action;
+  assert.equal(at(2008), 'release');
+  assert.equal(at(2006), 'keep');
+});
+
+test('the older production\'s critic does not come along, and the same page is not shown twice', () => {
+  const r = earlyReview({ source: 'dtli', criticName: 'Ben Brantley' });
+  L.repairReleased(r, { counts: new Map(), early: true });
+  assert.equal(r.criticName, 'Unknown');
+  assert.equal(r.importedCriticName, 'Ben Brantley');
+  const twin = { outletId: 'blog', criticName: 'Jesse Green', url: 'https://www.x.com/2018/08/review-straight-white-men.html', assignedScore: 80 };
+  assert.equal(L.alreadyShown(earlyReview(), [twin], { early: true }), true);
+  assert.equal(L.alreadyShown(earlyReview(), [twin]), false);
+});
+
 test('a corrected date is judged on its own, not on the one parked before it', () => {
   const r = review({ importPublishDate: DAY, publishDate: '2015-02-03' });
   assert.equal(L.isImportDated(r, piles), false);
@@ -188,8 +234,8 @@ test('url dates: slash, dash, compact and US forms; article ids are ignored', ()
   assert.equal(L.urlYearMonth('http://web.archive.org/web/20100417211256/http://a.com/x'), null);
 });
 
-test('end to end: the date flagger lifts the flags and a second run changes nothing', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'import-date-'));
+test('end to end: the date flagger lifts the flags and a second run changes nothing', (t) => {
+  const dir = require('../../scripts/lib/tmpdir-for-tests.js').makeTmpDir(t, 'import-date-');
   const texts = join(dir, 'review-texts');
   const names = { 'thurgood-2008': 'Laurence Fishburne', 'november-2008': 'Nathan Lane', 'xanadu-2007': 'Kerry Butler' };
   for (const [id, name] of Object.entries(names)) {
