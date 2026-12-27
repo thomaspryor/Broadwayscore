@@ -138,8 +138,10 @@ function planBrokenJson({ paths, blobs, renames, read = readBlob }) {
     const workflow = parseObject(read(oursOid));
     if (!base || !workflow) continue;
     // git pairs look-alikes: only the same article may lend its edits, and a
-    // changed URL would dodge the ownership check that ran before this.
-    if ([base, workflow].some((d) => (d.url || upstream.url) && (!d.url || !upstream.url || urlCanonicallyChanged(d.url, upstream.url)))) continue;
+    // changed URL would dodge the ownership check that ran before this. Locked
+    // records were protected before the push loop, so never re-merge one here.
+    if ([base, workflow].some((d) => !d.url || !upstream.url || urlCanonicallyChanged(d.url, upstream.url))) continue;
+    if (upstream._locked || workflow._locked) continue;
     const { merged } = mergeReviewJson(base, upstream, workflow, { tie: 'upstream' });
     carryNewerScoring(merged, upstream); // BRO-4770: the newest score wins whoever won the text
     carryNewerScoring(merged, workflow);
