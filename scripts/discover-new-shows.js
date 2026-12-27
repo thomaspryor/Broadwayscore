@@ -45,6 +45,7 @@ const { writeClosingDate } = require('./lib/closing-date-guard');
 const { applyTmFill } = require('./lib/tm-ob-fill');
 const { slugify, checkForDuplicate, findSameTitleTwinIfNoOpeningDate } = require('./lib/deduplication');
 const { rowForTodayTixListing, priorRunLink, returnRunId } = require('./lib/separate-return-run');
+const { ticketIdentityKeys } = require('./lib/show-duplicate-detection');
 const { hasBookableEvidence } = require('./lib/todaytix-reopen-guard');
 const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit, unreadableCandidateDates, planBreakerRelease, releasedByBreakerLast24h } = require('./lib/discovery-reconcile');
 const { validateChangeStability } = require('./lib/change-stability-guard');
@@ -2815,10 +2816,13 @@ async function discoverShows() {
 
   // Build todaytixId index for fast dedup
   const existingTodaytixIds = new Map();
+  const todaytixKey = (id) => `todaytix:${id}`;
+  // A row added by a plan carries only the listing's URL until enrichment sets the id.
   for (const s of data.shows) {
-    if (!s.todaytixId) continue;
-    if (!existingTodaytixIds.has(s.todaytixId)) existingTodaytixIds.set(s.todaytixId, []);
-    existingTodaytixIds.get(s.todaytixId).push(s);
+    for (const key of s.todaytixId ? [todaytixKey(s.todaytixId)] : ticketIdentityKeys(s)) {
+      if (!existingTodaytixIds.has(key)) existingTodaytixIds.set(key, []);
+      existingTodaytixIds.get(key).push(s);
+    }
   }
 
   // Records candidate patches keyed by existing show id (BRO-2072) instead of
@@ -3048,7 +3052,7 @@ async function discoverShows() {
 
     // Step 0: TodayTix ID dedup — most reliable, catches name mismatches
     // (null when our rows on the id all ended well before this listing starts: a return run, added below).
-    const existing = show.todaytixId ? rowForTodayTixListing(existingTodaytixIds.get(show.todaytixId), show) : null;
+    const existing = show.todaytixId ? rowForTodayTixListing(existingTodaytixIds.get(todaytixKey(show.todaytixId)), show) : null;
     if (existing) {
       reconcileMatchedShow(existing, show, null);
       skippedDuplicates.push({
@@ -3155,7 +3159,7 @@ async function discoverShows() {
     // here mutates `show`, so (a same-year return aside) this is byte-for-byte the id the retired-id
     // check just cleared.
     // Step 0 let this through, so our rows on its TodayTix id are earlier runs (a recycled id has another title).
-    const earlierRuns = show.todaytixId ? existingTodaytixIds.get(show.todaytixId) || [] : [];
+    const earlierRuns = show.todaytixId ? existingTodaytixIds.get(todaytixKey(show.todaytixId)) || [] : [];
     const returnOf = priorRunLink(earlierRuns.filter((r) => titleKeyLoose(r.title) === titleKeyLoose(show.title)));
     // A return in the same year as the first run mints the first run's id, and would be dropped below.
     if (earlierRuns.some((r) => r.id === minted.showId)) {
@@ -3163,7 +3167,7 @@ async function discoverShows() {
       const retired = matchesRetired({ id: minted.showId }, retiredEntries); // the check above saw the first run's id
       if (retired) {
         console.log(`  retired-skip: ${minted.showId} ("${show.title}") matched retired ${retired.id}`);
-        retiredSkipped.push({ title: show.title, venue: candidateVenue, candidateId: minted.showId, retiredId: retired.id, matchedBy: retired.matchedBy });
+        retiredSkipped.push({ title: show.title, venue: sanitizeVenueForWrite(show.venue), candidateId: minted.showId, retiredId: retired.id, matchedBy: retired.matchedBy });
         continue;
       }
     }

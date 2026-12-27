@@ -138,7 +138,7 @@ test('discover-new-shows.js is wired: the candidate loop calls matchesRetired on
 
   const loopStart = src.indexOf('for (const show of discoveredShows) {');
   assert.ok(loopStart > 0, 'candidate loop must exist');
-  const todaytixDedup = src.indexOf('rowForTodayTixListing(existingTodaytixIds.get(show.todaytixId), show)', loopStart);
+  const todaytixDedup = src.indexOf('rowForTodayTixListing(existingTodaytixIds.get(todaytixKey(show.todaytixId)), show)', loopStart);
   const retiredCall = src.indexOf('matchesRetired({ id: minted.showId, title: show.title, venue: sanitizeVenueForWrite(show.venue) }, retiredEntries)', loopStart);
   const mintCall = src.indexOf('const minted = mintCandidateId(show);', loopStart);
   assert.ok(mintCall > loopStart && mintCall < retiredCall, 'the id must be minted before the retired check');
