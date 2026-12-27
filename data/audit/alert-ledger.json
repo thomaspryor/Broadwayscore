@@ -10008,13 +10008,13 @@
     "priority-queue:overdue": {
       "status": "open",
       "disposition": "digest",
-      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 16 P1 older than 7d",
+      "title": "Overdue P0/P1 queue: 3 P0 older than 24h, 17 P1 older than 7d",
       "firstSeen": "2026-10-02T13:15:40.706Z",
       "incidentOpenedAt": "2026-10-02T13:15:40.706Z",
-      "lastSeen": "2026-12-26T08:48:42.757Z",
-      "lastNotifiedAt": "2026-12-26T08:48:42.757Z",
+      "lastSeen": "2026-12-27T08:57:00.673Z",
+      "lastNotifiedAt": "2026-12-27T08:57:00.673Z",
       "lastSurfacedAt": "2026-12-25T09:11:23.142Z",
-      "notifyCount": 82,
+      "notifyCount": 83,
       "cardId": null,
       "linearIdentifier": "BRO-5613"
     },
@@ -29539,13 +29539,13 @@
       "title": "LLM scoring repeated work detected",
       "firstSeen": "2026-10-28T01:59:32.020Z",
       "incidentOpenedAt": "2026-12-27T01:18:36.282Z",
-      "lastSeen": "2026-12-27T08:55:16.818Z",
+      "lastSeen": "2026-12-27T08:59:32.964Z",
       "lastNotifiedAt": "2026-12-27T01:18:36.282Z",
       "lastSurfacedAt": "2026-12-27T01:18:36.282Z",
       "notifyCount": 9,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 23
+      "silentRefires": 24
     },
     "opening-night-placeholder-synopsis-medea-off-broadway-2026": {
       "status": "resolved",
@@ -40510,13 +40510,13 @@
     "syndicated-critic-pairs:unexplained": {
       "status": "open",
       "disposition": "auto",
-      "title": "Same-critic outlet pairs: 38 show/critic pairs counted at two outlets",
+      "title": "Same-critic outlet pairs: 39 show/critic pairs counted at two outlets",
       "firstSeen": "2026-11-09T09:57:37.244Z",
       "incidentOpenedAt": "2026-12-11T04:42:11.163Z",
-      "lastSeen": "2026-12-26T08:49:03.083Z",
-      "lastNotifiedAt": "2026-12-26T08:49:03.083Z",
+      "lastSeen": "2026-12-27T08:57:15.956Z",
+      "lastNotifiedAt": "2026-12-27T08:57:15.956Z",
       "lastSurfacedAt": null,
-      "notifyCount": 44,
+      "notifyCount": 45,
       "cardId": null,
       "linearIdentifier": "BRO-9183"
     },
@@ -40537,22 +40537,19 @@
       "resolveReason": "every multi-critic defaultCritic outlet is marked multiAuthor"
     },
     "approved-fix-drift:unexplained": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "auto",
-      "title": "Approved-fix drift: 1 approved exclusion verdict silently undone",
+      "title": "Approved-fix drift: 2 approved exclusion verdicts silently undone",
       "firstSeen": "2026-11-09T09:58:29.714Z",
-      "incidentOpenedAt": "2026-12-07T11:41:36.350Z",
-      "lastSeen": "2026-12-09T15:11:43.613Z",
-      "lastNotifiedAt": "2026-12-09T14:26:31.786Z",
+      "incidentOpenedAt": "2026-12-27T08:58:19.698Z",
+      "lastSeen": "2026-12-27T08:58:19.698Z",
+      "lastNotifiedAt": "2026-12-27T08:58:19.698Z",
       "lastSurfacedAt": null,
-      "notifyCount": 11,
+      "notifyCount": 12,
       "cardId": null,
-      "linearIdentifier": "BRO-8888",
+      "linearIdentifier": "BRO-10069",
       "notifyCountAtRelease": 8,
-      "sweptTracker": "BRO-8485",
-      "silentRefires": 1,
-      "resolvedAt": "2026-12-09T16:06:48.288Z",
-      "resolveReason": "no unexplained approved-fix drift"
+      "sweptTracker": "BRO-8485"
     },
     "express-retry-still-thin:violets-magic-glasses-off-broadway-2026": {
       "status": "resolved",
@@ -61023,7 +61020,7 @@
       "resolveReason": "job-green"
     },
     "land-preexisting:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay wi#03b4845152": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: regression guard: current mobile-shows.json + reviews.json stay within threshold [testCodeFailure]",
       "firstSeen": "2026-12-14T23:48:08.212Z",
@@ -61034,7 +61031,9 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-27T08:58:21.273Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9347-email-link-redact": {
       "status": "resolved",
@@ -65623,7 +65622,7 @@
       "resolvedAt": "2026-12-25T11:44:26.394Z"
     },
     "land-preexisting:scripts/social-autopost.test.mjs::london matcher on the real data: Benjamin Button matches, the know#305403188a": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: london matcher on the real data: Benjamin Button matches, the known false-positive traps do not [testCodeFailure]",
       "firstSeen": "2026-12-25T13:14:00.675Z",
@@ -65634,7 +65633,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 63
+      "silentRefires": 63,
+      "resolvedAt": "2026-12-27T08:58:31.639Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "land:land/bro-9875-model-ids": {
       "status": "resolved",
@@ -65915,7 +65916,7 @@
       "linearIdentifier": null
     },
     "land-preexisting:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json [testCodeFailure]": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Test red on main: no truncated critic name is left unmapped in reviews.json [testCodeFailure]",
       "firstSeen": "2026-12-26T12:52:33.097Z",
@@ -65926,7 +65927,9 @@
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 20
+      "silentRefires": 20,
+      "resolvedAt": "2026-12-27T08:58:32.328Z",
+      "resolveReason": "test file passes on main (BRO-9069)"
     },
     "live-data-test:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json": {
       "status": "resolved",
