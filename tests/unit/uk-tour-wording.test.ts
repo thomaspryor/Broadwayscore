@@ -71,3 +71,13 @@ test('every place the show page words a regional show asks whether it is a tour 
     assert.match(src(f), /<CategoryBadge category=\{(show\.)?category\}[^>]*ukTour=\{isUkTour\(show\)\}/, f);
   }
 });
+
+// 2026-12-27: Mean Girls' tour page listed the tour as "Regional · 2026" under Other Productions, because the
+// label was asked for without the venue, and only the venue says a regional show is a tour.
+test('lists that can hold a tour pass the venue when they ask for a market label', () => {
+  for (const f of ['src/components/show-page/ShowPageBelowFold.tsx', 'src/app/guides/[slug]/page.tsx', 'src/components/show-cards/MiniShowCard.tsx', 'src/components/show-cards/ShowListCard.tsx', 'src/components/RelatedShows.tsx', 'src/components/FeaturedRowServer.tsx']) {
+    const calls = readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').match(/getMarketLabel\([^)]*\)/g) || [];
+    assert.ok(calls.length, f);
+    for (const c of calls) assert.match(c, /,\s*\w+\.venue\)/, `${f}: ${c}`);
+  }
+});

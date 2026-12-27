@@ -287,7 +287,7 @@ export default function ShowPageBelowFold({
                   ? `${openYear}–${String(closeYear).slice(-2)}`
                   : String(openYear)
                 : null;
-              const market = getMarketLabel(prod.category ?? 'broadway');
+              const market = getMarketLabel(prod.category ?? 'broadway', prod.venue);
               const subtitle = [market, yearRange].filter(Boolean).join(' · ');
               const subtitleColor = prod.status === 'open' || prod.status === 'previews' ? 'text-emerald-400' : 'text-gray-400';
               return (
