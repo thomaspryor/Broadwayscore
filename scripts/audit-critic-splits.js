@@ -254,7 +254,7 @@ if (require.main === module) {
   }
   console.log(`\n${pairs.filter(p => p.verdict === 'merge').length} merge, ${pairs.filter(p => p.verdict === 'review').length} review`);
   if (argv.includes('--strict')) {
-    const { failing: fresh } = triageSplitPairs(pairs, loadBaseline(), loadVotes());
+    const { failing: fresh } = triageSplitPairs(pairs, loadBaseline(), loadVotes(), { lastRunAt: loadLastRunAt() });
     if (fresh.length) {
       console.error(`\n${fresh.length} NEW split pair(s) the self-heal and model vote did not handle:`);
       fresh.forEach(p => console.error(`  ${p.variant.slug} -> ${p.canonical.slug}`));
@@ -273,9 +273,14 @@ function loadVotes() {
   return readJson(VOTES, { pairs: {} }).pairs || {};
 }
 
+/** When the settler last ran (ISO), or null before its first stamped run. */
+function loadLastRunAt() {
+  return readJson(VOTES, {}).lastRunAt || null;
+}
+
 /** The confirmed-different-people allowlist as a Set of "slugA|slugB". */
 function loadDistinct() {
   return new Set((readJson(DISTINCT, { pairs: [] }).pairs) || []);
 }
 
-module.exports = { jointParts, rawJointParts, isJointOf, isPersonShaped, buildPages, findSplitPairs, applyMerges, recordMergeAliases, loadDistinct, loadBaseline, loadVotes, newSplitPairs, triageSplitPairs };
+module.exports = { jointParts, rawJointParts, isJointOf, isPersonShaped, buildPages, findSplitPairs, applyMerges, recordMergeAliases, loadDistinct, loadBaseline, loadVotes, loadLastRunAt, newSplitPairs, triageSplitPairs };

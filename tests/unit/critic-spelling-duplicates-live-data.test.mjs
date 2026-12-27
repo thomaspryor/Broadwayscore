@@ -183,9 +183,9 @@ test('reviews.json: no NEW critic page split by a byline spelling variant', (t) 
     t.skip('no data/reviews.json (run ./scripts/setup-local-data.sh)');
     return;
   }
-  const { buildPages, findSplitPairs, loadDistinct, loadBaseline, loadVotes, triageSplitPairs } = require('../../scripts/audit-critic-splits.js');
+  const { buildPages, findSplitPairs, loadDistinct, loadBaseline, loadVotes, loadLastRunAt, triageSplitPairs } = require('../../scripts/audit-critic-splits.js');
   const reviews = JSON.parse(fs.readFileSync(reviewsPath, 'utf8')).reviews || [];
-  const { failing, voted, pending } = triageSplitPairs(findSplitPairs(buildPages(reviews), { distinct: loadDistinct() }), loadBaseline(), loadVotes());
+  const { failing, voted, pending } = triageSplitPairs(findSplitPairs(buildPages(reviews), { distinct: loadDistinct() }), loadBaseline(), loadVotes(), { lastRunAt: loadLastRunAt() });
   for (const [label, list] of [['voted, both pages kept for now', voted], ['waiting for the daily model vote', pending]]) {
     for (const p of list) t.diagnostic(`${label}: ${p.variant.name} -> ${p.canonical.name}`);
   }

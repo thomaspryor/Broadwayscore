@@ -108,11 +108,13 @@ export function undiscardedPreDeployPushes(workflows) {
       const code = (Array.isArray(job?.steps) ? job.steps : [])
         .map((s) => (/commit-scraper-spend-ledger/.test(s?.uses || '') ? 'bash scripts/lib/push-with-retry.sh' : String(s?.run || '')))
         .join('\n').split('\n').filter((l) => !/^\s*#/.test(l));
-      const check = code.findIndex((l) => /node scripts\/pre-deploy-check\.js/.test(l));
-      if (check < 0) continue;
-      const push = code.findIndex((l, i) => i > check && PUSH_RE.test(l));
-      if (push < 0) continue;
-      if (!code.slice(check, push).some((l) => /git checkout -- (?:\.(?=\s|$)|.*\bvercel\.json)/.test(l))) out.push(`${file} ${jobName}`);
+      // every check run, not just the first: a later check followed by a push dirties the tree again
+      let dirty = false;
+      for (const l of code) {
+        if (/node scripts\/pre-deploy-check\.js/.test(l)) dirty = true;
+        else if (/git checkout -- (?:\.(?=\s|$)|.*\bvercel\.json)/.test(l)) dirty = false;
+        else if (dirty && PUSH_RE.test(l)) { out.push(`${file} ${jobName}`); break; }
+      }
     }
   }
   return out;
@@ -126,6 +128,8 @@ test('class guard: no job pushes after pre-deploy-check.js without discarding ve
   const wf = (between) => `jobs:\n  j:\n    steps:\n      - run: |\n          node scripts/pre-deploy-check.js\n${between}          bash scripts/lib/push-with-retry.sh\n`;
   assert.deepEqual(undiscardedPreDeployPushes({ 'a.yml': wf('') }), ['a.yml j']);
   assert.deepEqual(undiscardedPreDeployPushes({ 'a.yml': wf('          git checkout -- vercel.json\n') }), []);
+  const twice = wf('          git checkout -- vercel.json\n') + '          node scripts/pre-deploy-check.js\n          bash scripts/lib/push-with-retry.sh\n';
+  assert.deepEqual(undiscardedPreDeployPushes({ 'a.yml': twice }), ['a.yml j']);
 });
 
 test('test.yml: data-validation discards the validate-data.js side outputs before its digest-ledger push', () => {

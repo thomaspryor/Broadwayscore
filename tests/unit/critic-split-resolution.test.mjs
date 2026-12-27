@@ -145,6 +145,12 @@ test('BRO-9034: a new review pair waits for the daily vote instead of failing th
   assert.deepEqual(run([m, p]).failing, [m]);
   assert.deepEqual(run([m], { [m.key]: { attempts: 1, result: 'retry' } }).failing, [m]);
   assert.deepEqual(run([m], {}, new Set([m.key])).failing, []);
+  // a settler that stopped stamping fails waiting pairs, however few
+  const now = Date.parse('2026-12-27T00:00:00Z');
+  const at = (lastRunAt) => triageSplitPairs([p], new Set(), {}, { lastRunAt, now }).failing;
+  assert.deepEqual(at('2026-12-20T00:00:00Z'), [p]);
+  assert.deepEqual(at('2026-12-26T00:00:00Z'), []);
+  assert.deepEqual(at(null), []);
   // a pile-up means the vote stopped running: every unvoted pair fails, voted ones do not
   const many = Array.from({ length: MAX_PENDING_REVIEW + 1 }, (_, i) => mk('n' + String.fromCharCode(97 + i)));
   assert.deepEqual(run(many.slice(1)).failing, []);
