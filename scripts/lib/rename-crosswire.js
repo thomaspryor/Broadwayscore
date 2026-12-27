@@ -42,13 +42,15 @@
  *   node rename-crosswire.js repair --broken-json --ours O --remote R
  *        rewrites only *.json paths left with conflict markers by the rename
  *        collision above (both sides hold the same valid copy, and the remote
- *        renamed another review onto it). Anything else is left alone, so the
+ *        renamed the same article onto it, by URL). Anything else is left alone, so the
  *        caller's own JSON check must still run.
  * Fail-open: any git error prints a warning and exits 0 with REPAIRED=0.
  */
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const { mergeReviewJson } = require('./review-json-three-way-merge');
+const { carryNewerScoring } = require('./scoring-recency');
+const { urlCanonicallyChanged } = require('./url-change-invariant');
 
 /** Which side's version a path must end with: 'remote', 'ours' or null (both touched). */
 function expectedSource(path, oursTouched, remoteTouched) {
@@ -135,7 +137,12 @@ function planBrokenJson({ paths, blobs, renames, read = readBlob }) {
     const base = baseOid ? parseObject(read(baseOid)) : null;
     const workflow = parseObject(read(oursOid));
     if (!base || !workflow) continue;
+    // git pairs look-alikes: only the same article may lend its edits, and a
+    // changed URL would dodge the ownership check that ran before this.
+    if ([base, workflow].some((d) => (d.url || upstream.url) && (!d.url || !upstream.url || urlCanonicallyChanged(d.url, upstream.url)))) continue;
     const { merged } = mergeReviewJson(base, upstream, workflow, { tie: 'upstream' });
+    carryNewerScoring(merged, upstream); // BRO-4770: the newest score wins whoever won the text
+    carryNewerScoring(merged, workflow);
     out.push({ path, from, content: JSON.stringify(merged, null, 2) + '\n', carried: true });
   }
   return out;

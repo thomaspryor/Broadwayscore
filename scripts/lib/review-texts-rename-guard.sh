@@ -17,6 +17,12 @@ repair_review_texts_renames() {
     return 1
   fi
   # BRO-10081: a rename onto a path both sides already hold leaves conflict
-  # markers without an unmerged entry.
-  node "$helper" repair --broken-json --ours "$before" --remote "$remote"
+  # markers without an unmerged entry. A crash here (partial repair) must not
+  # be committed; a file it cannot explain is caught by the check before push.
+  out=$(node "$helper" repair --broken-json --ours "$before" --remote "$remote") || return 1
+  printf '%s\n' "$out"
+  if [[ "$out" == *'::warning::'* ]]; then
+    echo '::error::Could not rebuild renamed reviews after pull; refusing to sync'
+    return 1
+  fi
 }
