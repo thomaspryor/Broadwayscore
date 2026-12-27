@@ -860,6 +860,21 @@
     "queuedAt": "2026-12-27T03:19:58.410Z"
   },
   {
+    "conditionKey": "live-data-test:scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scoreable or listed below-bar",
+    "title": "Live-data test failing: at least 300 UK regional productions with a city, each scoreable or listed below-bar (scripts/uk-regional-coverage.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"at least 300 UK regional productions with a city, each scoreable or listed below-bar\" in scripts/uk-regional-coverage.test.mjs is red against the live corpus.\n\nUK regional rows missing a city\n+ actual - expected\n\n+ {\n+   reviews: 0,\n+   scoreable: 0,\n+   shows: 1\n+ }\n- undefined\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scoreable or listed below-bar",
+    "fields": [],
+    "queuedAt": "2026-12-27T03:49:32.577Z"
+  },
+  {
     "conditionKey": "land:land/bro-10035-earlier-runs",
     "title": "Landing blocked: unit-tests-node red on land/bro-10035-earlier-runs",
     "description": "land.yml did not land land/bro-10035-earlier-runs: the unit-tests-node gate went red at 25748450f1. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52050740281",
