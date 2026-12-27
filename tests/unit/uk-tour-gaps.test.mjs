@@ -133,10 +133,12 @@ test('a week the finder could not see files a card instead of passing as "nothin
   const cards = [];
   const dispositions = join(dir, 'dispositions.json');
   writeFileSync(dispositions, '{"titles":{}}');
+  const reviews = join(dir, 'reviews.json');
+  writeFileSync(reviews, '[{"showId":"x"}]');
   const summary = process.env.GITHUB_STEP_SUMMARY;
   delete process.env.GITHUB_STEP_SUMMARY; // the real job summary must not show this made-up week
   t.after(() => { if (summary) process.env.GITHUB_STEP_SUMMARY = summary; });
-  const args = [`--reports-dir=${dir}`, `--shows=${shows}`, `--dispositions=${dispositions}`, '--now=2026-12-27T00:00:00Z'];
+  const args = [`--reports-dir=${dir}`, `--shows=${shows}`, `--dispositions=${dispositions}`, `--reviews=${reviews}`, '--now=2026-12-27T00:00:00Z'];
   assert.equal(main([...args, '--card'], (c) => { cards.push(c); return { action: 'created' }; }), 1);
   assert.equal(cards.length, 1);
   assert.match(cards[0].title, /could not read its listings/);
@@ -157,6 +159,8 @@ test('a tour-stop review counted on the London page is listed for a move; London
   const rows = [
     { o: 'thereviewshub', d: '2026-05-14', h: 'Mamma Mia! – Birmingham Hippodrome', u: 'https://www.thereviewshub.com/mamma-mia-birmingham/' },
     { o: 'thereviewshub', d: '2026-05-20', h: 'Mamma Mia! – Novello Theatre, London', u: 'https://www.thereviewshub.com/mamma-mia-novello/' },
+    { o: 'thereviewshub', d: '2026-05-21', h: 'Mamma Mia! – Novello Theatre', u: 'https://www.thereviewshub.com/mamma-mia-novello-2/' },
+    { o: 'thereviewshub', d: '2026-05-22', h: 'Mamma Mia! – Novello Theatre, Manchester', u: 'https://www.thereviewshub.com/mamma-mia-manchester/' },
   ];
   const found = tourReviewsOnLondonPages([
     rev('car-man-london', '2026-07-22', 'https://a.example/sheffield'), // before the London run
@@ -165,11 +169,14 @@ test('a tour-stop review counted on the London page is listed for a move; London
     rev('car-man-tour', '2026-06-24', 'https://a.example/salford'), // already right
     rev('mamma-london', '2026-05-14', 'https://thereviewshub.com/mamma-mia-birmingham'), // open run: only the house tells
     rev('mamma-london', '2026-05-20', 'https://www.thereviewshub.com/mamma-mia-novello/'),
+    rev('mamma-london', '2026-05-21', 'https://www.thereviewshub.com/mamma-mia-novello-2/'),
+    rev('mamma-london', '2026-05-22', 'https://www.thereviewshub.com/mamma-mia-manchester/'), // a namesake house
     rev('mamma-london', null, 'https://a.example/undated'),
   ], CAR_MAN, rows);
   assert.deepEqual(found.map((f) => [f.url, f.to]), [
     ['https://a.example/sheffield', 'car-man-tour'],
     ['https://thereviewshub.com/mamma-mia-birmingham', 'mamma-tour'],
+    ['https://www.thereviewshub.com/mamma-mia-manchester/', 'mamma-tour'],
   ]);
 });
 

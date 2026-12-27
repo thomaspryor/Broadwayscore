@@ -140,6 +140,7 @@ function missingTours(rows, shows, opts = {}) {
   return findTours(rows, opts).map((t) => ({ ...t, ...catalogueMatch(t, shows) })).filter((t) => !t.tourRow && !t.origin);
 }
 
+const tidyHouse = (v) => norm(v).replace(/^the /, '');
 const urlKey = (u) => String(u || '').replace(/^https?:\/\/(?:www\.)?/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
 
 /**
@@ -172,7 +173,8 @@ function tourReviewsOnLondonPages(reviews, shows, rows = []) {
     const to = day(hit.show.closingDate);
     const outsideRun = (from !== null && at < from - 2 * DAY) || (to !== null && at > to + 30 * DAY);
     const house = houseOf.get(urlKey(r.url));
-    const onTheRoad = !!house && !isLondonOnly(house) && !playedAt({ houses: [house] }, hit.show.venue);
+    // Whole name only: "Palace Theatre, Manchester" is not the Palace Theatre in London.
+    const onTheRoad = !!house && !isLondonOnly(house) && tidyHouse(house) !== tidyHouse(hit.show.venue);
     if (outsideRun || onTheRoad) out.push({ url: r.url, date: String(r.publishDate).slice(0, 10), from: hit.show.id, to: tours.map((t) => t.id).join(' or ') });
   }
   return out;
