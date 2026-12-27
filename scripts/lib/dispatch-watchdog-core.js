@@ -1121,6 +1121,7 @@ function planSweep(entries, tasks, opts) {
       taskId: id, subject: task.subject,
       deaths: cap.reason === 'infra' ? cap.infra.length : cap.substantive.length,
       reason: cap.reason,
+      priority: taskPriority(task), // BRO-10086: a P0 retry goes ahead of the Mac lane
     };
     if (cap.blocked) toPark.push(item);
     else retryable.push(item);

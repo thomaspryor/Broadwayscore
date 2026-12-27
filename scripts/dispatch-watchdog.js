@@ -55,6 +55,8 @@ const flowHealth = require('./lib/dispatch-flow-health.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { launchVerifiedTab } = require('./lib/watchdog-tab-launch');
 const staleCode = require('./lib/watchdog-stale-code.js');
+const macLaneFirst = require('./lib/mac-lane-first.js');
+const { isTestRun } = require('./lib/test-run-guard');
 
 // Hardcoded canonical repo (same rationale as dispatch-ledger.js: this tool
 // is routinely run from worktrees, and the ledger/dispatcher must be the one
@@ -573,7 +575,20 @@ function runBscNext(taskId, { onTick } = {}) {
   });
 }
 
-async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
+// BRO-10086: a free slot goes to a MAC-ONLY card before toDispatch (lib/mac-lane-first.js). true = the lane took it.
+const macLaneState = {};
+function macLaneTookSlot(plan, onTick) {
+  const jobLimit = require('./lib/mac-job-limit.js');
+  const drain = require('./linear-drain-parked.js');
+  return macLaneFirst.offerSlotToMacLane(plan, {
+    state: macLaneState, onTick,
+    limit: () => jobLimit.macJobLimit(), freeSlots: () => jobLimit.freeJobSlots(),
+    readLaneLedger: () => drain.readLedger(),
+    runLane: () => drain.main(['--mac-lane'], { log: m => console.error(m) }),
+  });
+}
+
+async function executeSweep(plan, { dryRun = false, heartbeat = true, laneTookSlot = macLaneTookSlot } = {}) {
   const results = { dispatched: [], failed: [], parked: [] };
   const hb = extra => { if (heartbeat && !dryRun) writeHeartbeat({ mode: 'sweep', ...summarize(plan), ...extra }); };
   hb({});
@@ -690,7 +705,8 @@ async function executeSweep(plan, { dryRun = false, heartbeat = true } = {}) {
     results.parked.push(item.taskId);
   }
 
-  for (const item of plan.toDispatch) {
+  const laneTook = await laneTookSlot(plan, () => hb({ busy: 'offering the slot to a Mac-only card' }));
+  for (const item of laneTook ? [] : plan.toDispatch) {
     // Claim BEFORE the spawn: the day budget must survive a crash mid-dispatch
     // (plan-review: a durable claimed attempt precedes every dispatch).
     dispatchLedger.appendEntry({ event: core.WATCHDOG_EVENTS.REDISPATCH, taskId: item.taskId, subject: item.subject, kind: item.deaths ? 'retry' : 'p01-backlog' });
@@ -1292,9 +1308,13 @@ function hlog(msg, stream = 'log') {
 // second counter, with excludeFuture:true — a future-dated row must never
 // read as "claimed recently" here or a real stall never pages. Pacing keeps
 // the opposite (over-count => spend less) default; see that function's note.
-function claimsInClaimWindow(now, entries) {
+// BRO-10086: a MAC-ONLY card the sweep started (its row is in the drain's ledger) is new work too; without it,
+// six hours of Mac-only cards would page "dispatch flow DEAD".
+function claimsInClaimWindow(now, entries, laneEntries = isTestRun() ? [] : require('./linear-drain-parked.js').readLedger()) {
   if (!entries) return -1;
-  return core.watchdogClaimsInWindow(entries, now, flowHealth.CLAIM_WINDOW_MS, { excludeFuture: true }).length;
+  const lastLane = macLaneFirst.lastLaneStartMs(laneEntries, now);
+  return core.watchdogClaimsInWindow(entries, now, flowHealth.CLAIM_WINDOW_MS, { excludeFuture: true }).length
+    + (lastLane !== null && now - lastLane < flowHealth.CLAIM_WINDOW_MS ? 1 : 0);
 }
 
 // async since 2026-09-21: the flow check must `await refreshLinearTasks()`
@@ -1542,6 +1562,7 @@ module.exports = {
   verifySecFromEnv, // BRO-5905
   main, ensureTab, memoryCapPass, checkMemoryCapLiveness, MEMORY_CAP_STALE_MS, MEMORY_CAP_AGENT_HEARTBEAT, writeMemoryCapAgentHeartbeat, findWatchdogTab, recentRecheckFailures, HEARTBEAT_PATH, TAB_STATE_PATH,
   deliverDispatcherWakes, // BRO-8079
+  executeSweep, claimsInClaimWindow, // BRO-10086
   pageIfKillSwitchStale,
   // BRO-2412: exported so the heartbeat-fresh-but-no-dispatch path is tested
   // through the REAL health(), not a copy of its wiring.
