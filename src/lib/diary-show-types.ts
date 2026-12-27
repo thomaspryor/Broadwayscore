@@ -17,17 +17,18 @@ export interface DiaryShowDetail {
 }
 
 const MARKET_LABELS: Record<string, string> = {
-  'off-broadway': 'Off-Broadway',
-  'west-end': 'West End',
   'us-regional': 'Regional (US)',
   'uk-regional': 'Regional (UK)',
   international: 'International',
   other: 'Other',
 };
 
+/** Categories the main site names itself; the rest above exist only in diaries. */
+const OUR_MARKETS = new Set(['broadway', 'off-broadway', 'west-end', 'off-west-end', 'regional', 'tour']);
+
 /** `venue` tells a UK tour from a US tryout: both are stored as `regional`. */
 export function marketLabel(category: string | null, venue?: string | null): string {
   if (!category) return 'Regional';
-  if (category === 'regional' || category === 'tour' || category === 'off-west-end') return getMarketLabel(category, venue ?? undefined);
-  return MARKET_LABELS[category] || 'Regional';
+  if (MARKET_LABELS[category]) return MARKET_LABELS[category];
+  return OUR_MARKETS.has(category) ? getMarketLabel(category, venue ?? undefined) : 'Regional';
 }

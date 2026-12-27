@@ -97,14 +97,18 @@ test('every list that can hold a tour passes the venue when it asks for a market
   }
   assert.ok(checked >= 7, `only ${checked} calls found`);
   const imp = readFileSync(new URL('src/app/my-shows/ImportShows.tsx', root), 'utf8');
-  assert.match(imp, /case 'regional':\s*case 'tour':\s*return s\.city \|\| getMarketLabel\(s\.category, s\.venue\)/);
+  assert.match(imp, /s\.city \|\| diaryMarketLabel\(s\.category \?\? null, s\.venue\)/);
 });
 
-test('a show known only from diaries names its tour, from the category and the venue', () => {
+test('a show known only from diaries gets its real market, from the category and the venue', () => {
   assert.equal(diaryMarketLabel('tour', 'North American Tour'), 'Tour');
   assert.equal(diaryMarketLabel('regional', 'Theatre Royal, Windsor (UK Tour)'), 'UK Tour');
   assert.equal(diaryMarketLabel('regional', 'Arena Stage, Washington, DC'), 'Regional');
   assert.equal(diaryMarketLabel('off-west-end', 'Arcola Theatre'), 'Off-West End');
+  // Cats (1982, Winter Garden) and 1,068 other Broadway shows read "Regional" here.
+  assert.equal(diaryMarketLabel('broadway', 'Winter Garden Theatre'), 'Broadway');
+  assert.equal(diaryMarketLabel('off-broadway'), 'Off-Broadway');
+  assert.equal(diaryMarketLabel('west-end'), 'West End');
   assert.equal(diaryMarketLabel('uk-regional', 'Lyceum Theatre'), 'Regional (UK)');
   assert.equal(diaryMarketLabel(null), 'Regional');
   const client = readFileSync(new URL('../../src/app/diary-show/[id]/DiaryShowClient.tsx', import.meta.url), 'utf8');
