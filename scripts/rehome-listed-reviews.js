@@ -14,12 +14,44 @@ const fs = require('fs');
 const path = require('path');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const { urlKey } = require('./lib/orphan-production-clusters');
-const { listedRehomeProblem, rehomedReview } = require('./lib/listed-rehome');
+const { computeFingerprint } = require('./lib/fingerprint-memo');
+const { listedRehomeProblem, rehomedReview, setAsideBorrowedBody } = require('./lib/listed-rehome');
 
 const ROOT = path.join(__dirname, '..');
 const NAME_RE = /^[a-z0-9][a-z0-9-]*\/[^/\\]+\.json$/;
 
 function readJson(p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } }
+
+// Cheap key to find candidates; the rebuild's own fingerprint (slow) then decides.
+const bodyKey = (t) => (typeof t === 'string' && t.length > 200 ? t.slice(0, 400).toLowerCase().replace(/\s+/g, ' ') : null);
+
+/** Set aside the body of every moved review whose text already counts for a different review elsewhere. */
+function dropBorrowedBodies(moves, dir) {
+  const want = new Map();
+  for (const m of moves) {
+    const k = bodyKey(m.data.fullText);
+    if (k) (want.get(k) || want.set(k, []).get(k)).push(m);
+  }
+  const moving = new Set(moves.map((m) => m.from));
+  const borrowed = [];
+  for (const show of fs.readdirSync(dir)) {
+    const sdir = path.join(dir, show);
+    if (!fs.statSync(sdir).isDirectory()) continue;
+    for (const f of fs.readdirSync(sdir)) {
+      const file = path.join(sdir, f);
+      if (!f.endsWith('.json') || moving.has(file)) continue;
+      const j = readJson(file);
+      if (!j || j.wrongProduction || j.wrongShow || j.duplicateOf) continue;
+      for (const m of want.get(bodyKey(j.fullText)) || []) {
+        if (!m.data.fullText) continue;
+        if (j.url && m.data.url && urlKey(j.url) === urlKey(m.data.url)) continue; // one article about both shows
+        if (computeFingerprint(j.fullText) !== computeFingerprint(m.data.fullText)) continue;
+        if (setAsideBorrowedBody(m.data, `${show}/${f}`)) borrowed.push({ rel: `${m.host}/${path.basename(m.from)}`, twin: `${show}/${f}` });
+      }
+    }
+  }
+  return borrowed;
+}
 
 function plan(spec, shows, dir) {
   const byId = new Map(shows.map((s) => [s.id, s]));
@@ -52,7 +84,7 @@ function plan(spec, shows, dir) {
       moves.push({ from, to, host, target, wasLive: !j.wrongProduction, data: rehomedReview(j, target, host) });
     }
   }
-  return { moves, skipped };
+  return { moves, skipped, borrowed: moves.length ? dropBorrowedBodies(moves, dir) : [] };
 }
 
 /** All or nothing: every new copy is written before any old one is removed, and a failure puts the old state back. */
@@ -83,11 +115,12 @@ function main(argv) {
   if (!specPath || help) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); return help ? 0 : 2; }
   const spec = JSON.parse(fs.readFileSync(path.resolve(ROOT, specPath), 'utf8'));
   const raw = JSON.parse(fs.readFileSync(process.env.SHOWS_FILE || path.join(ROOT, 'data', 'shows.json'), 'utf8'));
-  const { moves, skipped } = plan(spec, raw.shows || raw, resolveReviewTextsDir());
+  const { moves, skipped, borrowed } = plan(spec, raw.shows || raw, resolveReviewTextsDir());
   const per = {};
   for (const m of moves) per[m.target.id] = (per[m.target.id] || 0) + 1;
   for (const [id, n] of Object.entries(per)) console.log(`${id}: ${n}`);
   for (const s of skipped) console.log(`skip ${s.why}: ${s.rel} -> ${s.targetId}`);
+  for (const b of borrowed) console.log(`text set aside: ${b.rel} held the text of ${b.twin}`);
   console.log(`to move: ${moves.length} (${moves.filter((m) => m.wasLive).length} were counting on the wrong page), skipped: ${skipped.length}`);
   if (!argv.includes('--apply')) return 0;
   const expect = Number((argv.find((a) => a.startsWith('--expect=')) || '').slice(9) || NaN);

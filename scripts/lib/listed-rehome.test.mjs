@@ -91,3 +91,19 @@ test('a stored date from outside the run is dropped when the URL places the revi
   assert.equal(d.publishDateRejected, '2012-12-13');
   assert.equal(rehomedReview(rv(), target, 'act-2016').publishDate, '2013-10-10');
 });
+
+test('a moved review never brings along the text of a review that counts elsewhere', () => {
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rehome-')), 'review-texts');
+  fs.mkdirSync(path.join(dir, 'act-2016'), { recursive: true });
+  const text = (w) => `${w} `.repeat(120);
+  const put = (f, o) => fs.writeFileSync(path.join(dir, 'act-2016', f), JSON.stringify(rv(o)));
+  put('njcom--kelly.json', { url: 'https://nj.com/2016', wrongProduction: false, publishDate: '2016-06-06', fullText: text('borrowed') });
+  put('towleroad--kumar.json', { url: 'https://t.com/2013', fullText: text('borrowed'), llmScore: { score: 81 }, assignedScore: 82, showScoreExcerpt: 'kept' });
+  put('nytimes--a.json', { url: 'https://nyt.com/2013', fullText: text('own'), llmScore: { score: 70 } });
+  const { moves, borrowed } = plan({ 'act-2013': ['act-2016/towleroad--kumar.json', 'act-2016/nytimes--a.json'] }, [target], dir);
+  assert.deepEqual(borrowed, [{ rel: 'act-2016/towleroad--kumar.json', twin: 'act-2016/njcom--kelly.json' }]);
+  const [a, b] = moves.map((m) => m.data);
+  assert.deepEqual([a.fullText, a.llmScore, a.assignedScore, a.showScoreExcerpt, a.needsRefetch], [null, undefined, undefined, 'kept', true]);
+  assert.equal(b.llmScore.score, 70);
+  assert.equal(b.fullText, text('own'));
+});

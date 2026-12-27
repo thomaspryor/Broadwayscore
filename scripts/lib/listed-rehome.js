@@ -6,6 +6,7 @@
  * matched each file to a dated run, so the list decides and these checks only refuse what must never move.
  */
 const { clearWrongProductionFlags, clearHeldReason } = require('./wrong-production-clear');
+const { quarantineBody } = require('./quarantine-body');
 const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-clusters');
 
 const BEFORE_DAYS = 14; // previews are reviewed, and a month-only date reads as the 15th
@@ -52,4 +53,20 @@ function rehomedReview(j, target, fromId, now = new Date()) {
   return d;
 }
 
-module.exports = { listedRehomeProblem, rehomedReview, BEFORE_DAYS, AFTER_DAYS };
+/**
+ * A held review can carry another review's body (a bad re-fetch nobody fixed while it was hidden). Once it counts, the
+ * rebuild keeps one copy per text and drops the other, so An Act of God 2016 lost its NJ.com review to a moved 2015
+ * file. The moved copy sets the borrowed body aside, with every score and verdict read from it, and is fetched again.
+ */
+const BODY_FIELDS = ['llmScore', 'llmMetadata', 'ensembleData', 'assignedScore', 'llmPullQuote', 'llmPullQuoteVerdictBand', 'contentVerification',
+  'contentVerificationPrev', 'textWordCount', 'textStatus', 'textQuality', 'textFetchedAt', 'contentTier', 'contentTierReason', 'tierReason', 'isFullReview'];
+function setAsideBorrowedBody(d, twin) {
+  if (!quarantineBody(d)) return false;
+  for (const f of BODY_FIELDS) delete d[f];
+  d.wordCount = 0;
+  d.contentMismatchNote = `BRO-10035: the body was the text of ${twin}`;
+  d.needsRefetch = true;
+  return true;
+}
+
+module.exports = { setAsideBorrowedBody, listedRehomeProblem, rehomedReview, BEFORE_DAYS, AFTER_DAYS };
