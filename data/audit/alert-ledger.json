@@ -65698,13 +65698,13 @@
       "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
       "firstSeen": "2026-12-25T18:56:41.383Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
-      "lastSeen": "2026-12-27T10:48:46.332Z",
+      "lastSeen": "2026-12-27T10:54:51.719Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.282Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.282Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 29
+      "silentRefires": 30
     },
     "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor": {
       "status": "open",
@@ -65712,13 +65712,13 @@
       "title": "Test red on main: Mezzanine override collision auditor",
       "firstSeen": "2026-12-25T18:56:41.411Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
-      "lastSeen": "2026-12-27T10:48:46.364Z",
+      "lastSeen": "2026-12-27T10:54:51.742Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.310Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.310Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 29
+      "silentRefires": 30
     },
     "live-data-test:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title": {
       "status": "open",
@@ -65965,13 +65965,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T10:48:46.113Z",
+      "lastSeen": "2026-12-27T10:54:51.764Z",
       "lastNotifiedAt": "2026-12-26T14:15:14.993Z",
       "lastSurfacedAt": "2026-12-26T14:15:14.993Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 71
+      "silentRefires": 72
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65979,13 +65979,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T10:48:46.153Z",
+      "lastSeen": "2026-12-27T10:54:51.788Z",
       "lastNotifiedAt": "2026-12-26T14:15:15.037Z",
       "lastSurfacedAt": "2026-12-26T14:15:15.037Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 71
+      "silentRefires": 72
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66210,13 +66210,13 @@
       "title": "Test red on main: at least 300 UK regional productions with a city, each scoreable or listed below-bar [testCodeFailure]",
       "firstSeen": "2026-12-27T03:19:58.409Z",
       "incidentOpenedAt": "2026-12-27T03:19:58.409Z",
-      "lastSeen": "2026-12-27T10:48:46.264Z",
+      "lastSeen": "2026-12-27T10:54:51.668Z",
       "lastNotifiedAt": "2026-12-27T03:19:58.409Z",
       "lastSurfacedAt": "2026-12-27T03:19:58.409Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 31
+      "silentRefires": 32
     },
     "live-data-test:scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scoreable or listed below-bar": {
       "status": "open",
@@ -66254,13 +66254,13 @@
       "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
       "firstSeen": "2026-12-27T04:11:55.252Z",
       "incidentOpenedAt": "2026-12-27T04:11:55.252Z",
-      "lastSeen": "2026-12-27T10:48:46.301Z",
+      "lastSeen": "2026-12-27T10:54:51.693Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.252Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.252Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 28
+      "silentRefires": 29
     },
     "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)": {
       "status": "open",
@@ -66327,13 +66327,13 @@
       "title": "Test red on main: London opera show pages read as Opera in the nav, not West End [testCodeFailure]",
       "firstSeen": "2026-12-27T08:07:49.291Z",
       "incidentOpenedAt": "2026-12-27T08:07:49.291Z",
-      "lastSeen": "2026-12-27T10:48:46.400Z",
+      "lastSeen": "2026-12-27T10:54:51.639Z",
       "lastNotifiedAt": "2026-12-27T08:07:49.291Z",
       "lastSurfacedAt": "2026-12-27T08:07:49.291Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "land:land/bro-10056-no-card-asks": {
       "status": "resolved",
@@ -66411,13 +66411,13 @@
       "title": "Test red on main: NO MATCH: \"Reviews of Mamma Mia! The Party\" [testCodeFailure]",
       "firstSeen": "2026-12-27T10:39:06.713Z",
       "incidentOpenedAt": "2026-12-27T10:39:06.713Z",
-      "lastSeen": "2026-12-27T10:48:46.190Z",
+      "lastSeen": "2026-12-27T10:54:51.810Z",
       "lastNotifiedAt": "2026-12-27T10:39:06.713Z",
       "lastSurfacedAt": "2026-12-27T10:39:06.713Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land-preexisting:tests/unit/wet-title-extraction.test.mjs::WET title → show match (full pipeline)": {
       "status": "open",
@@ -66425,13 +66425,13 @@
       "title": "Test red on main: WET title → show match (full pipeline)",
       "firstSeen": "2026-12-27T10:39:06.760Z",
       "incidentOpenedAt": "2026-12-27T10:39:06.760Z",
-      "lastSeen": "2026-12-27T10:48:46.230Z",
+      "lastSeen": "2026-12-27T10:54:51.832Z",
       "lastNotifiedAt": "2026-12-27T10:39:06.760Z",
       "lastSurfacedAt": "2026-12-27T10:39:06.760Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     }
   }
 }
