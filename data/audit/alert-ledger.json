@@ -25036,14 +25036,15 @@
       "firstSeen": "2026-10-22T20:59:52.372Z",
       "incidentOpenedAt": "2026-12-27T18:31:48.131Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T18:31:48.131Z",
+      "lastSeen": "2026-12-27T21:14:04.832Z",
       "lastNotifiedAt": "2026-12-27T18:31:48.131Z",
       "lastSurfacedAt": "2026-12-27T18:31:48.131Z",
       "notifyCount": 14,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 13,
-      "sweptTracker": "BRO-6993"
+      "sweptTracker": "BRO-6993",
+      "silentRefires": 1
     },
     "land:land/bro-5969-index-bloat-v3": {
       "status": "resolved",
@@ -38228,7 +38229,7 @@
       "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)",
       "firstSeen": "2026-11-06T04:56:22.650Z",
@@ -38240,7 +38241,9 @@
       "notifyCount": 34,
       "cardId": null,
       "linearIdentifier": "BRO-9034",
-      "silentRefires": 9
+      "silentRefires": 9,
+      "resolvedAt": "2026-12-27T21:14:04.930Z",
+      "resolveReason": "live-data test green"
     },
     "live-data-test:tests/unit/drain-unknown-outlets-live-data.test.mjs::tests/unit/drain-unknown-outlets-live-data.test.mjs": {
       "status": "resolved",
@@ -39396,13 +39399,13 @@
       "firstSeen": "2026-11-08T06:47:11.105Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.067Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T18:31:48.038Z",
+      "lastSeen": "2026-12-27T21:14:04.755Z",
       "lastNotifiedAt": "2026-12-27T12:41:55.067Z",
       "lastSurfacedAt": "2026-12-27T12:41:55.067Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "live-data-test:tests/unit/validate-data-push-refusal-sentinel.test.mjs::tests/unit/validate-data-push-refusal-sentinel.test.mjs": {
       "status": "resolved",
@@ -39500,22 +39503,20 @@
       "resolvedAt": "2026-11-08T10:15:43.140Z"
     },
     "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
       "firstSeen": "2026-11-08T11:49:18.462Z",
-      "incidentOpenedAt": "2026-12-27T16:36:49.411Z",
+      "incidentOpenedAt": "2026-12-27T21:14:04.659Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T16:36:49.411Z",
-      "lastNotifiedAt": "2026-12-27T16:36:49.411Z",
-      "lastSurfacedAt": "2026-12-27T16:36:49.411Z",
-      "notifyCount": 26,
+      "lastSeen": "2026-12-27T21:14:04.659Z",
+      "lastNotifiedAt": "2026-12-27T21:14:04.659Z",
+      "lastSurfacedAt": "2026-12-27T21:14:04.659Z",
+      "notifyCount": 27,
       "cardId": null,
       "linearIdentifier": null,
       "notifyCountAtRelease": 15,
-      "sweptTracker": "BRO-8639",
-      "resolvedAt": "2026-12-27T17:14:42.464Z",
-      "resolveReason": "live-data test green"
+      "sweptTracker": "BRO-8639"
     },
     "live-data-test:tests/unit/morning-digest-quiet.test.mjs::plain wording: no visitor-facing health check shows its raw name (BRO-7047)": {
       "status": "resolved",
@@ -51730,23 +51731,20 @@
       "silentRefires": 3
     },
     "live-data-test:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Live-data test failing: real data loads and gives the expected answers for the four JS outlets (tests/unit/site-search-market-history-live.test.mjs)",
       "firstSeen": "2026-11-25T22:02:00.291Z",
-      "incidentOpenedAt": "2026-11-25T22:02:00.291Z",
+      "incidentOpenedAt": "2026-12-27T21:14:04.883Z",
       "deferredAuto": true,
-      "lastSeen": "2026-11-30T01:25:29.909Z",
-      "lastNotifiedAt": "2026-11-29T13:58:45.229Z",
-      "lastSurfacedAt": "2026-11-28T13:33:44.106Z",
-      "notifyCount": 5,
+      "lastSeen": "2026-12-27T21:14:04.883Z",
+      "lastNotifiedAt": "2026-12-27T21:14:04.883Z",
+      "lastSurfacedAt": "2026-12-27T21:14:04.883Z",
+      "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 5,
-      "resolvedAt": "2026-11-30T05:45:57.296Z",
-      "resolveReason": "live-data test green",
-      "sweptTracker": "BRO-8437",
-      "notifyCountAtRelease": 5
+      "notifyCountAtRelease": 5,
+      "sweptTracker": "BRO-8437"
     },
     "land:land/bro-8116-session-spend": {
       "status": "resolved",
@@ -56335,13 +56333,13 @@
       "firstSeen": "2026-12-07T00:00:27.669Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.193Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T18:31:48.100Z",
+      "lastSeen": "2026-12-27T21:14:04.799Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.193Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.193Z",
       "notifyCount": 10,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "land:land/bro-8849-void": {
       "status": "resolved",
@@ -65958,13 +65956,13 @@
       "firstSeen": "2026-12-26T14:11:24.997Z",
       "incidentOpenedAt": "2026-12-27T04:39:51.714Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T18:31:48.220Z",
+      "lastSeen": "2026-12-27T21:14:04.907Z",
       "lastNotifiedAt": "2026-12-27T04:39:51.714Z",
       "lastSurfacedAt": "2026-12-27T04:39:51.714Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 12
+      "silentRefires": 13
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e": {
       "status": "open",
@@ -66311,13 +66309,13 @@
       "firstSeen": "2026-12-27T06:10:04.384Z",
       "incidentOpenedAt": "2026-12-27T06:10:04.384Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T18:31:48.070Z",
+      "lastSeen": "2026-12-27T21:14:04.775Z",
       "lastNotifiedAt": "2026-12-27T06:10:04.384Z",
       "lastSurfacedAt": "2026-12-27T06:10:04.384Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 10
+      "silentRefires": 11
     },
     "land:land/bro-10054-repeat-failure-repair": {
       "status": "resolved",
@@ -66486,13 +66484,13 @@
       "firstSeen": "2026-12-27T12:41:52.190Z",
       "incidentOpenedAt": "2026-12-27T12:41:52.190Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T18:31:48.001Z",
+      "lastSeen": "2026-12-27T21:14:04.732Z",
       "lastNotifiedAt": "2026-12-27T12:41:52.190Z",
       "lastSurfacedAt": "2026-12-27T12:41:52.190Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "live-data-test:tests/unit/multi-show-column-scores.test.mjs::audit: every scored, included Finkle column the divider splits was scored on its section": {
       "status": "open",
@@ -66501,13 +66499,13 @@
       "firstSeen": "2026-12-27T12:41:55.335Z",
       "incidentOpenedAt": "2026-12-27T12:41:55.335Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T18:31:48.193Z",
+      "lastSeen": "2026-12-27T21:14:04.859Z",
       "lastNotifiedAt": "2026-12-27T12:41:55.335Z",
       "lastSurfacedAt": "2026-12-27T12:41:55.335Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 6
+      "silentRefires": 7
     },
     "land:land/bro-10081-rename-collision": {
       "status": "resolved",
@@ -66626,6 +66624,34 @@
       "lastSeen": "2026-12-27T20:57:48.643Z",
       "lastNotifiedAt": "2026-12-27T20:57:48.643Z",
       "lastSurfacedAt": "2026-12-27T20:57:48.643Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2)": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2) (scripts/lib/gap-nightly-health.test.mjs)",
+      "firstSeen": "2026-12-27T21:14:04.686Z",
+      "incidentOpenedAt": "2026-12-27T21:14:04.686Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-27T21:14:04.686Z",
+      "lastNotifiedAt": "2026-12-27T21:14:04.686Z",
+      "lastSurfacedAt": "2026-12-27T21:14:04.686Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "live-data-test:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Live-data test failing: reviews.json: no new included review stores an aggregator-page url (scripts/lib/non-review-url-patterns.test.mjs)",
+      "firstSeen": "2026-12-27T21:14:04.712Z",
+      "incidentOpenedAt": "2026-12-27T21:14:04.712Z",
+      "deferredAuto": true,
+      "lastSeen": "2026-12-27T21:14:04.712Z",
+      "lastNotifiedAt": "2026-12-27T21:14:04.712Z",
+      "lastSurfacedAt": "2026-12-27T21:14:04.712Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null

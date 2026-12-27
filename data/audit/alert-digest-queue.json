@@ -765,21 +765,6 @@
     "queuedAt": "2026-12-27T15:12:20.901Z"
   },
   {
-    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
-    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
-    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"slavas-snowshow-2019/timeout--naveen-kumar.json\",\n\"criticName\": \"Naveen Kumar\",\n\"defaultCriticOf\": [\n\"towleroad\"\n],\n\"source\": \"show-score-playwright\",\n\"url\": \"https://www.timeout.com/newyork/theater/slavas-snowshow-broadway-review-2019\"\n}\n]\n\n1 !== 0\n",
-    "severity": "error",
-    "url": null,
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
-    "fields": [],
-    "queuedAt": "2026-12-27T16:36:49.412Z"
-  },
-  {
     "conditionKey": "cron-health-failed:NYT Critics Picks",
     "title": "Cron's latest run failed (not yet stale): NYT Critics Picks",
     "description": "NYT Critics Picks: Latest run failed (last success 30h ago). Not stale yet; fix it before it is.",
@@ -1259,5 +1244,65 @@
       }
     ],
     "queuedAt": "2026-12-27T20:58:53.993Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "title": "Live-data test failing: no unreviewed cross-outlet attribution suspects remain (scripts/audit-cross-outlet-attributions.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no unreviewed cross-outlet attribution suspects remain\" in scripts/audit-cross-outlet-attributions.test.mjs is red against the live corpus.\n\nunreviewed cross-outlet suspects remain (first 5): [\n{\n\"file\": \"bandstand-2017/artsfuse--iris-fanger.json\",\n\"criticName\": \"Iris Fanger\",\n\"defaultCriticOf\": [\n\"edge-boston\"\n],\n\"source\": \"show-score-playwright\",\n\"url\": \"http://artsfuse.org/158886/theater-review-new-york-stage-round-up-indecent-sweat-and-bandstand/\"\n},\n{\n\"file\": \"the-lion-king-1997/jasonraize--frank-scheck.json\",\n\"criticName\": \"Frank Scheck\",\n\"defaultCriticOf\": [\n\"scheckontheater\",\n\"reuters\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_spt112197.html\"\n},\n{\n\"file\": \"the-lion-king-1997/jasonraize--michael-sommers.json\",\n\"criticName\": \"Michael Sommers\",\n\"defaultCriticOf\": [\n\"the-kalamazoo-gazette\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://www.jasonraize.net/pr_tlk_njsl111497.html\"\n},\n{\n\"file\": \"these-paper-bullets-off-broadway-2015/nytg--diandra-rivera.json\",\n\"criticName\": \"Diandra Rivera\",\n\"defaultCriticOf\": [\n\"diandra-reviews-it-all\"\n],\n\"source\": \"show-score\",\n\"url\": \"http://nytheatreguide.com/2015/12/off-broadway-review-these-paper-bullets-at-linda-gross-theater/\"\n}\n]\n\n4 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/audit-cross-outlet-attributions.test.mjs::no unreviewed cross-outlet attribution suspects remain",
+    "fields": [],
+    "queuedAt": "2026-12-27T21:14:04.660Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2)",
+    "title": "Live-data test failing: stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2) (scripts/lib/gap-nightly-health.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2)\" in scripts/lib/gap-nightly-health.test.mjs is red against the live corpus.\n\npending pushes older than 24h existed on 12-03",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/gap-nightly-health.test.mjs::stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2)",
+    "fields": [],
+    "queuedAt": "2026-12-27T21:14:04.686Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
+    "title": "Live-data test failing: reviews.json: no new included review stores an aggregator-page url (scripts/lib/non-review-url-patterns.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: no new included review stores an aggregator-page url\" in scripts/lib/non-review-url-patterns.test.mjs is red against the live corpus.\n\naggregator-page urls on live reviews: bloody-bloody-andrew-jackson-2010/ap https://www.google.com/hostednews/ap/article/ALeqM5jCtp6SXMw6ApM2Es3QF-OfMbtJBwD9IR4UN80?docId=D9IR4UN80\n\n1 !== 0\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/non-review-url-patterns.test.mjs::reviews.json: no new included review stores an aggregator-page url",
+    "fields": [],
+    "queuedAt": "2026-12-27T21:14:04.712Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets",
+    "title": "Live-data test failing: real data loads and gives the expected answers for the four JS outlets (tests/unit/site-search-market-history-live.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"real data loads and gives the expected answers for the four JS outlets\" in tests/unit/site-search-market-history-live.test.mjs is red against the live corpus.\n\nExpected values to be strictly equal:\n+ actual - expected\n\n+ 'covered'\n- 'never-covered'\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets",
+    "fields": [],
+    "queuedAt": "2026-12-27T21:14:04.883Z"
   }
 ]
