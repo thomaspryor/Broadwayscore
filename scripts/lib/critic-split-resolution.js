@@ -39,10 +39,16 @@ const MAX_PENDING_REVIEW = 5;
  */
 function triageSplitPairs(pairs, baseline, votes, { maxPending = MAX_PENDING_REVIEW } = {}) {
   const fresh = newSplitPairs(pairs, baseline);
-  const isVoted = (p) => p.verdict === 'review' && ((votes || {})[p.key] || {}).attempts > 0;
+  // Only results that mean "keep both pages" count. A recorded 'merged' or 'distinct' on a pair that still splits
+  // pages means the alias or distinct entry did not take, and nothing re-asks it, so it must keep failing.
+  const isVoted = (p) => {
+    const v = (votes || {})[p.key] || {};
+    return p.verdict === 'review' && v.attempts > 0 && ['retry', 'unsettled', 'blocked'].includes(v.result);
+  };
   const voted = fresh.filter(isVoted);
-  const pending = fresh.filter(p => p.verdict === 'review' && !isVoted(p));
-  const failing = fresh.filter(p => p.verdict !== 'review' || (pending.length > maxPending && !isVoted(p)));
+  const lost = (p) => ['merged', 'distinct'].includes(((votes || {})[p.key] || {}).result);
+  const pending = fresh.filter(p => p.verdict === 'review' && !isVoted(p) && !lost(p));
+  const failing = fresh.filter(p => p.verdict !== 'review' || lost(p) || (pending.length > maxPending && !isVoted(p)));
   return { failing, voted, pending };
 }
 

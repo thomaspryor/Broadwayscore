@@ -134,6 +134,10 @@ test('BRO-9034: a new review pair waits for the daily vote instead of failing th
   for (const result of ['retry', 'unsettled', 'blocked']) {
     assert.deepEqual(run([p], { [p.key]: { attempts: 1, result } }), { failing: [], voted: [p], pending: [] }, result);
   }
+  // a recorded merge/distinct that still splits pages did not take effect: keep failing
+  for (const result of ['merged', 'distinct']) {
+    assert.deepEqual(run([p], { [p.key]: { attempts: 1, result } }), { failing: [p], voted: [], pending: [] }, result);
+  }
   // an uncounted check (model outage) is not a vote
   assert.deepEqual(run([p], { [p.key]: { attempts: 0, waiting: true } }).pending, [p]);
   // a merge pair always fails: the self-heal should have written its alias, whatever the vote file says
