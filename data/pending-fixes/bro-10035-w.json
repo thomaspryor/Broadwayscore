@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-w",
   "planId": "4e4d347d-8069-4181-97f3-c3401b307a8d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T21:17:57.426Z",
   "submitter": {
     "name": null,
@@ -51,5 +51,19 @@
         "args": "data/orphan-production-specs/bro-10035-16.json --apply --expect=4"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T21:51:03.716Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-resistible-rise-of-arturo-ui-off-broadway-2018 (priorRuns link on the-resistible-rise-of-arturo-ui-off-west-end-2017)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
