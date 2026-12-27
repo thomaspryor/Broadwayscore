@@ -1,7 +1,7 @@
-// LIVE-DATA-LANE: audits private review-texts against the BRO-9958 pending plans.
-// This checks field-edit coverage, not completion of the separate filename migration.
-// The existing writer/lookup regression tests cover prevention; this data backfill
-// must not make the blocking unit lane depend on the changing private corpus.
+// LIVE-DATA-LANE: validates the two tracked BRO-9958 pending-fix plans under data/.
+// RULE21: validate the tracked BRO-9958 plans against fixture records so the
+// acceptance command also runs in CI without the private review-texts checkout.
+// This checks field edits, not completion of the separate filename migration.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +14,6 @@ const { stripOutletFromByline } = require('../../scripts/lib/critic-display-name
 const { applyReviewFieldEdit, unexpectedChanges } = require('../../scripts/lib/review-field-edit.js');
 const { MAX_PLAN_ACTIONS } = require('../../scripts/lib/pending-fix-limits.js');
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const reviewRoot = path.join(root, 'data/review-texts');
 const plans = ['bro-9958', 'bro-9958-b'].map(id => ({
   id,
   ...JSON.parse(fs.readFileSync(path.join(root, 'data/pending-fixes', `${id}.json`), 'utf8')),
@@ -42,40 +41,35 @@ test('BRO-9958 covers all 33 historical bylines with bounded criticName-only pla
   }
 });
 
-test('every remaining non-duplicate long byline has an applicable pending field correction', t => {
-  const pending = new Map(plans
-    .filter(p => ['pending', 'partial'].includes(p.status))
-    .flatMap(p => p.plan.actions.map(a => [a.file, { action: a, plan: p }])));
-  const problems = [];
-  let scanned = 0;
-  let covered = 0;
-  for (const show of fs.readdirSync(reviewRoot, { withFileTypes: true })) {
-    if (!show.isDirectory() || show.name.startsWith('.')) continue;
-    for (const file of fs.readdirSync(path.join(reviewRoot, show.name))) {
-      if (!file.endsWith('.json') || file.startsWith('_')) continue;
-      const relative = `${show.name}/${file}`;
-      const record = JSON.parse(fs.readFileSync(path.join(reviewRoot, relative), 'utf8'));
-      scanned++;
-      if (!record.criticName || record.duplicateOf || record.duplicateTextOf || record.isSyndicatedDuplicate) continue;
-      const bare = stripOutletFromByline(record.criticName, record.outletId);
-      if (bare === record.criticName) continue;
-      const correction = pending.get(relative);
-      if (!correction) {
-        problems.push(`${relative}: no pending criticName correction`);
-        continue;
-      }
-      const { action, plan } = correction;
-      assert.equal(action.newValue, bare, relative);
+test('all 33 planned corrections apply to fixtures without changing other review fields', t => {
+  let applied = 0;
+  for (const plan of plans) {
+    for (const action of plan.plan.actions) {
+      const record = {
+        showId: path.dirname(action.file),
+        outletId: path.basename(action.file).split('--')[0],
+        criticName: action.oldValue,
+        assignedScore: 74,
+        url: 'https://example.test/review',
+        fullText: 'Fixture review body for the byline correction test.',
+        publishDate: '2026-12-01',
+      };
+      const before = structuredClone(record);
       const result = applyReviewFieldEdit(record, action, {
         fixId: plan.issueNumber, at: plan.createdAt,
       });
-      assert.equal(result.ok, true, `${relative}: ${result.reason || ''}`);
-      assert.equal(result.record.criticName, bare, relative);
-      assert.deepEqual(unexpectedChanges(record, result.record, 'criticName'), [], relative);
-      covered++;
+      assert.equal(result.ok, true, `${action.file}: ${result.reason || ''}`);
+      assert.equal(result.record.criticName, action.newValue, action.file);
+      assert.deepEqual(unexpectedChanges(before, result.record, 'criticName'), [], action.file);
+      assert.deepEqual(record, before, 'the source fixture must not be mutated');
+      assert.equal(result.record.approvedFixes.at(-1).fixId, plan.issueNumber, action.file);
+      const stale = applyReviewFieldEdit({ ...record, criticName: 'Another Critic' }, action, {
+        fixId: plan.issueNumber, at: plan.createdAt,
+      });
+      assert.equal(stale.ok, false, `${action.file}: a changed byline must refuse the stale plan`);
+      applied++;
     }
   }
-  assert.ok(scanned > 0, 'the private review-texts checkout is required');
-  t.diagnostic(`${scanned} records scanned; ${covered} long bylines covered; ${problems.length} uncovered`);
-  assert.deepEqual(problems, []);
+  assert.equal(applied, 33);
+  t.diagnostic(`${applied} fixture corrections applied; unrelated fields preserved; stale edits refused`);
 });
