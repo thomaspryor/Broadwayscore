@@ -618,7 +618,7 @@ jobs:
         # BRO-8154: on 2026-11-23 api/admin/ingest-review/detect traced 341 MB and
         # every prod deploy failed for ~7h, found only after the ~1.3 GB upload.
         # Sums each .next/server/**/*.nft.json (node_modules included) and fails
-        # above the script's 180 MB limit, naming the 5 biggest files (Next's shared
+        # above the script's limit (240 MB), naming the 5 biggest files (Next's shared
         # runtime trace is added to each function).
         # Armed (BRO-8159): only exit 1 (over the limit) fails the deploy. Exit 2
         # means the measurement itself broke; the script prints a ::warning and the
@@ -626,7 +626,7 @@ jobs:
         # gate-arm-ok: 8 successful main deploy runs (45716455962, 45716160898,
         # 45715948251, 45715699164, 45715537328, 45707730331, 45706895166,
         # 45706596004) all reported largest app/page 144.3 MB traced and
-        # api/admin/ingest-review 148.8 MB packaged against the 180 MB limit.
+        # api/admin/ingest-review 148.8 MB packaged (limit then 180 MB, 240 since BRO-10054).
         run: node scripts/lib/check-function-trace-size.js .next || [ $? -eq 2 ]
 
       - name: Guard — PACKAGED function size under Vercel's 250 MB limit
