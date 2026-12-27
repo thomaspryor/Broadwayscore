@@ -22,6 +22,7 @@
 const { approvedFixStillBound } = require('./approved-fix-flag');
 const { normalizeCriticForCoverage } = require('./multi-critic-serp');
 const { textHash } = require('./junk-page-settlement');
+const { hostMatchesOutletDomain } = require('./outlet-domain-validation');
 
 /**
  * True when a review-text record has already been triaged out and must not be
@@ -116,6 +117,14 @@ function makeOutletCanonicalizer(registryDoc) {
 // outlets), or a trailing "--NAME OutletName, address" signature block
 // (confirmed pattern: lighting-sound-america). Restrict the match to those.
 const LEADING_BYLINE_CHARS = 400;
+/** `prefix` then the critic's name, tolerant of spacing drift; null when there is no name. */
+function byNamePattern(criticName, prefix) {
+  const nameTokens = String(criticName || '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((tok) => tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return nameTokens.length ? new RegExp(`${prefix}${nameTokens.join('[\\s.]+')}\\b`, 'i') : null;
+}
 function bylineConfirmedInFullText(criticName, fullText) {
   const normCritic = normalizeCriticForCoverage(criticName);
   if (!normCritic || !fullText) return false;
@@ -127,13 +136,8 @@ function bylineConfirmedInFullText(criticName, fullText) {
   // NAME, anywhere in the raw text. Built from the individual name tokens so
   // punctuation/whitespace drift in scraped text (double spaces, curly
   // apostrophes) doesn't break the match the way a literal-string search would.
-  const nameTokens = String(criticName)
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  if (!nameTokens.length) return false;
-  const namePattern = nameTokens.join('[\\s.]+');
-  const signatureRe = new RegExp(`(?:\\bby\\s+|--\\s*|[\\u2013\\u2014]\\s*)${namePattern}\\b`, 'i');
+  const signatureRe = byNamePattern(criticName, '(?:\\bby\\s+|--\\s*|[\\u2013\\u2014]\\s*)');
+  if (!signatureRe) return false;
   return signatureRe.test(text);
 }
 
@@ -145,17 +149,23 @@ function bylineConfirmedInFullText(criticName, fullText) {
  * url, so its byline is still proof of who wrote it for that outlet. Without
  * this, every settled row lost its proof and came back as a suspect
  * (bandstand-2017 artsfuse--iris-fanger, "By Iris Fanger" on the page).
- * Not used when the url was swapped (junkUrl) or when wrongFullText is not the
- * page that was set aside: that text came from somewhere else.
+ *
+ * Stricter than bylineConfirmedInFullText, because some set-aside pages really
+ * are junk (a homepage teaser list can print "by NAME" for anyone): the page
+ * must sit on this outlet's own registered domain, and the "By NAME" line must
+ * be at the top. Not used when the url was swapped (junkUrl) or when
+ * wrongFullText is not the page that was set aside.
  *
  * @param {object} d parsed review-text JSON
+ * @param {object} registryDoc parsed outlet-registry.json
  * @returns {boolean}
  */
-function setAsidePageConfirmsByline(d) {
+function setAsidePageConfirmsByline(d, registryDoc) {
   const aside = d && d.junkPageSetAside;
   if (!aside || !aside.textHash || !d.url || d.junkUrl || typeof d.wrongFullText !== 'string') return false;
   if (textHash(d.wrongFullText) !== aside.textHash) return false;
-  return bylineConfirmedInFullText(d.criticName, d.wrongFullText);
+  if (hostMatchesOutletDomain(d.url, d.outletId, registryDoc) !== true) return false;
+  return byNamePattern(d.criticName, '\\bby\\s+')?.test(d.wrongFullText.slice(0, LEADING_BYLINE_CHARS)) === true;
 }
 
 module.exports = {

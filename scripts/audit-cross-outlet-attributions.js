@@ -26,7 +26,7 @@
  * Files annotated with `crossOutletVerified: true` (set after a human/agent
  * checked the page byline) are skipped — that is how triaged legit rows are
  * cleared. A page the junk-page settler set aside still counts as the byline's
- * evidence when it carries that critic's byline (setAsidePageConfirmsByline). Files annotated with `wrongAttribution: true` (unverifiable —
+ * evidence when it is on the outlet's own site and opens with that byline (setAsidePageConfirmsByline). Files annotated with `wrongAttribution: true` (unverifiable —
  * broken/missing source URL, byline points to neither the stored critic nor
  * any confirmed replacement) are also skipped — review-guards.js and
  * rebuild-all-reviews.js already exclude wrongAttribution:true from scoring.
@@ -265,7 +265,7 @@ if (PLAYBILL_BLEED) {
       const src = String(d.source || '');
       if (!AGG.some((a) => src.includes(a))) continue;
       if (d.fullText) continue;
-      if (setAsidePageConfirmsByline(d)) continue;
+      if (setAsidePageConfirmsByline(d, registryDoc)) continue;
       suspects.push({
         file: `${showId}/${file}`,
         criticName,
