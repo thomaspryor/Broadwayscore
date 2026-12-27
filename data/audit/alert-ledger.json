@@ -3731,13 +3731,13 @@
       "title": "Corpus drift: critic-outlet affinity anomalies vs data/critic-registry.json (baseline-diff)",
       "firstSeen": "2026-09-16T06:16:49.523Z",
       "incidentOpenedAt": "2026-10-08T11:25:20.258Z",
-      "lastSeen": "2026-12-27T09:49:39.637Z",
+      "lastSeen": "2026-12-27T10:30:51.397Z",
       "lastNotifiedAt": "2026-12-26T16:12:06.939Z",
       "lastSurfacedAt": "2026-12-23T14:19:26.924Z",
       "notifyCount": 90,
       "cardId": null,
       "linearIdentifier": "BRO-4515",
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "corpus-drift:duplicate-of-cleared-contradiction": {
       "status": "resolved",
@@ -4512,13 +4512,13 @@
       "title": "Corpus drift: cached aggregator HTML whose <title> mismatches its filename showId (baseline-diff)",
       "firstSeen": "2026-09-20T21:49:42.154Z",
       "incidentOpenedAt": "2026-12-26T11:47:17.649Z",
-      "lastSeen": "2026-12-27T09:49:39.577Z",
+      "lastSeen": "2026-12-27T10:30:51.356Z",
       "lastNotifiedAt": "2026-12-26T11:47:17.649Z",
       "lastSurfacedAt": "2026-12-21T12:08:43.399Z",
       "notifyCount": 85,
       "cardId": null,
       "linearIdentifier": "BRO-4795",
-      "silentRefires": 24
+      "silentRefires": 25
     },
     "test-yml:red:Data Validation:4d6399a6": {
       "status": "resolved",
@@ -4929,13 +4929,13 @@
       "title": "Corpus drift: exclusion flag contradicted by its own content-verification pass (baseline-diff)",
       "firstSeen": "2026-09-21T09:41:19.072Z",
       "incidentOpenedAt": "2026-11-19T02:42:46.252Z",
-      "lastSeen": "2026-12-27T09:49:39.517Z",
+      "lastSeen": "2026-12-27T10:30:51.313Z",
       "lastNotifiedAt": "2026-12-26T16:12:06.574Z",
       "lastSurfacedAt": "2026-12-25T16:06:13.832Z",
       "notifyCount": 62,
       "cardId": null,
       "linearIdentifier": "BRO-5563",
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "test-yml:red:E2E Tests:c58b7c79": {
       "status": "resolved",
@@ -6696,13 +6696,13 @@
       "title": "Corpus drift: same-title-sibling review misrouted to the wrong production (baseline-diff)",
       "firstSeen": "2026-09-28T19:21:55.577Z",
       "incidentOpenedAt": "2026-12-24T16:03:07.963Z",
-      "lastSeen": "2026-12-27T09:49:39.119Z",
+      "lastSeen": "2026-12-27T10:30:51.161Z",
       "lastNotifiedAt": "2026-12-26T16:12:06.037Z",
       "lastSurfacedAt": "2026-12-24T03:56:05.984Z",
       "notifyCount": 76,
       "cardId": null,
       "linearIdentifier": "BRO-9345",
-      "silentRefires": 19
+      "silentRefires": 20
     },
     "test-yml:red:Unit Tests:ee08ae2a": {
       "status": "resolved",
@@ -6761,12 +6761,13 @@
       "title": "Corpus drift: duplicate SHOW entries in shows.json (baseline-diff)",
       "firstSeen": "2026-09-28T19:48:00.401Z",
       "incidentOpenedAt": "2026-12-27T09:49:39.250Z",
-      "lastSeen": "2026-12-27T09:49:39.250Z",
+      "lastSeen": "2026-12-27T10:30:51.268Z",
       "lastNotifiedAt": "2026-12-27T09:49:39.250Z",
       "lastSurfacedAt": "2026-12-20T14:55:02.956Z",
       "notifyCount": 65,
       "cardId": null,
-      "linearIdentifier": "BRO-9672"
+      "linearIdentifier": "BRO-9672",
+      "silentRefires": 1
     },
     "land:land/bro-4236-prompt-blocker": {
       "status": "resolved",
@@ -44404,27 +44405,26 @@
       "title": "Wrong production: 1 scored review names only a sibling production's cast",
       "firstSeen": "2026-11-15T22:03:42.171Z",
       "incidentOpenedAt": "2026-12-24T14:42:08.723Z",
-      "lastSeen": "2026-12-27T09:49:54.345Z",
+      "lastSeen": "2026-12-27T10:31:03.337Z",
       "lastNotifiedAt": "2026-12-27T05:02:27.832Z",
       "lastSurfacedAt": null,
       "notifyCount": 17,
       "cardId": null,
       "linearIdentifier": "BRO-9873",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "utc-shifted-publish-dates:found": {
       "status": "open",
       "disposition": "auto",
-      "title": "1 review publishDate is one day late (UTC truncation)",
+      "title": "2 review publishDates are one day late (UTC truncation)",
       "firstSeen": "2026-11-15T22:03:46.531Z",
       "incidentOpenedAt": "2026-12-25T17:38:26.203Z",
-      "lastSeen": "2026-12-27T09:50:00.020Z",
-      "lastNotifiedAt": "2026-12-26T13:56:08.087Z",
+      "lastSeen": "2026-12-27T10:31:08.005Z",
+      "lastNotifiedAt": "2026-12-27T10:31:08.005Z",
       "lastSurfacedAt": null,
-      "notifyCount": 29,
+      "notifyCount": 30,
       "cardId": null,
-      "linearIdentifier": "BRO-9922",
-      "silentRefires": 22
+      "linearIdentifier": "BRO-9922"
     },
     "uk-show-score-audience:on-us-shows": {
       "status": "resolved",
@@ -51626,7 +51626,7 @@
       "linearIdentifier": null
     },
     "corpus-drift:orphan-production-clusters": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff)",
       "firstSeen": "2026-11-25T16:51:13.630Z",
@@ -51637,7 +51637,8 @@
       "notifyCount": 22,
       "cardId": null,
       "linearIdentifier": "BRO-9615",
-      "silentRefires": 19
+      "silentRefires": 19,
+      "resolvedAt": "2026-12-27T10:30:51.209Z"
     },
     "opening-night-cv-wrongproduction-unhandled-a-christmas-carol-west-end-2026": {
       "status": "resolved",
@@ -66285,13 +66286,13 @@
       "title": "Corpus drift: held reviews of an earlier or London run that has no page (any year, no baseline)",
       "firstSeen": "2026-12-27T05:45:45.284Z",
       "incidentOpenedAt": "2026-12-27T05:45:45.284Z",
-      "lastSeen": "2026-12-27T09:49:39.216Z",
+      "lastSeen": "2026-12-27T10:30:51.241Z",
       "lastNotifiedAt": "2026-12-27T05:45:45.284Z",
       "lastSurfacedAt": "2026-12-27T05:45:45.284Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/audit-stale-baseline-detection.test.mjs::audit-duplicate-shows.js: baseline holds no stale entries": {
       "status": "open",
