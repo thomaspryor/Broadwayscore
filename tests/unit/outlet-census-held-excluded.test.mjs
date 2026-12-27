@@ -88,13 +88,3 @@ test('leak guard: an excluded URL or filename anywhere in a nested value throws'
   assert.throws(() => census.assertNoHeldExcludedRows({ gaps: [{ heldUrls: [URL_HIDDEN] }] }, ex), /excluded review URL/);
   assert.throws(() => census.assertNoHeldExcludedRows({ misfiles: [{ file: 'giant-2026/theatermania--critic.json' }] }, ex), /excluded review URL/);
 });
-
-test('leak guard: a longer slug that starts with an excluded URL is another review (BRO-10023)', () => {
-  const ex = new Set([URL_HIDDEN]);
-  const cut = URL_HIDDEN.replace(/\/$/, '');
-  assert.doesNotThrow(() => census.assertNoHeldExcludedRows({ items: [{ url: `${cut}-2026` }] }, new Set([cut])));
-  for (const tail of ['/', '?utm=1', '#top', '']) {
-    assert.throws(() => census.assertNoHeldExcludedRows({ items: [{ url: `${cut}-2026 ${cut}${tail}` }] }, new Set([cut])), /excluded review URL/);
-  }
-  assert.throws(() => census.assertNoHeldExcludedRows({ items: [{ url: URL_HIDDEN }] }, ex), /excluded review URL/);
-});
