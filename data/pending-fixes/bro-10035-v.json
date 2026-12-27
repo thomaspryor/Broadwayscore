@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-v",
   "planId": "0b206187-8cbe-40a9-a337-5f976110feff",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T19:29:42.195Z",
   "submitter": {
     "name": null,
@@ -56,5 +56,39 @@
         "args": "--file=rock-n-roll-off-west-end-2023/west-end-best-friend--erifyli-gigante.json --apply"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T21:03:21.247Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
