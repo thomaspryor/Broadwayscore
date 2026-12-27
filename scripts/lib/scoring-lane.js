@@ -94,7 +94,19 @@ function takeWithLongestWaiting(sorted, limit, { waitingSince, isUrgent = () => 
   return [...kept, ...waiting.slice(0, limit - kept.length)];
 }
 
-module.exports = { urgentScoringShowIds, isPlainBacklogDispatch, isUrgentShowId, takeWithLongestWaiting };
+/**
+ * When a review joined the scoring queue. A re-homed review (reroutedAt) joined when it moved: on 2026-12-27 an import
+ * of about 1,100 re-homed files with no firstSeenAt counted as waiting for ever and took all the oldest-first slots.
+ */
+function waitingSinceMs(d) {
+  for (const v of [d.reroutedAt, d.firstSeenAt, d.textFetchedAt, d.addedAt]) {
+    const t = Date.parse(v || '');
+    if (Number.isFinite(t)) return t;
+  }
+  return NaN;
+}
+
+module.exports = { urgentScoringShowIds, isPlainBacklogDispatch, isUrgentShowId, takeWithLongestWaiting, waitingSinceMs };
 
 // CLI for the workflow: prints "true"/"false" from the env the step sets.
 if (require.main === module) {

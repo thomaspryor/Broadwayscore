@@ -105,7 +105,7 @@ import { isScoreable } from './is-scoreable';
 const { detectPreOpeningInterviewFeature } = require('../lib/preopening-interview-signal');
 const { emitStage } = require('../lib/stage-latency');
 const { decideBatchDrain, decideDrainFollowUp, mayStartNewBatch, routeNewReview, SYNC_FALLBACK_MAX_REVIEWS } = require('../lib/batch-drain-decision');
-const { urgentScoringShowIds, takeWithLongestWaiting } = require('../lib/scoring-lane');
+const { urgentScoringShowIds, takeWithLongestWaiting, waitingSinceMs } = require('../lib/scoring-lane');
 const { loadReviewEvidence } = require('../lib/review-evidence');
 const { clearFailureFlags } = require('../lib/clear-failure-flags');
 const { writeFileIfChanged } = require('../lib/write-if-changed');
@@ -1422,7 +1422,7 @@ async function main(): Promise<void> {
   // Apply limit
   // A quarter of the slots go to the reviews that have waited longest (BRO-10085): newest-first alone starves old shows.
   const finalFiles: typeof shardedFiles = takeWithLongestWaiting(shardedFiles, options.limit, {
-    waitingSince: (f: any) => Date.parse(f.data.firstSeenAt || f.data.textFetchedAt || ''),
+    waitingSince: (f: any) => waitingSinceMs(f.data),
     isUrgent: (f: any) => urgentShowIds.has(f.data.showId),
   });
 
