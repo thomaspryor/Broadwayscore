@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9958",
   "planId": "beb3999d-00d9-4013-b7dc-0a72db5087ff",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:25:49.546Z",
   "submitter": {
     "name": null,
@@ -239,5 +239,134 @@
         "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T05:17:03.570Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "13-going-on-30-toronto-regional-2026/toronto-star--kaitlyn-mcgrath-the-canadian-press.json criticName: \"Kaitlyn McGrath The Canadian Press\" -> \"Kaitlyn McGrath\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "a-beautiful-noise-the-neil-diamond-musical-tour-2024/thesuburban--alexandra-cohen-the-suburban.json criticName: \"Alexandra Cohen The Suburban\" -> \"Alexandra Cohen\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "absolutely-science-fiction-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json criticName: \"Jean Schiffman, Bay City News\" -> \"Jean Schiffman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "and-juliet-tour-2024/thesuburban--mike-cohen-the-suburban.json criticName: \"Mike Cohen The Suburban\" -> \"Mike Cohen\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "book-of-mormon-tour-2022/localnewsmatters--leslie-katz-bay-city-news.json criticName: \"Leslie Katz, Bay City News\" -> \"Leslie Katz\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dr-seuss-how-the-grinch-stole-christmas-2007/sfgate--chad-jones-special-to-the-chronicle.json criticName: \"Chad Jones, Special to The Chronicle\" -> \"Chad Jones\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "dracula-a-feminist-revenge-fantasy-really-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json criticName: \"Jean Schiffman, Bay City News\" -> \"Jean Schiffman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "frozen-west-end-2021/metro-uk--claire-allfree-for-metro.json criticName: \"Claire Allfree for Metro\" -> \"Claire Allfree\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hells-kitchen-tour-2025/localnewsmatters--leslie-katz-bay-city-news.json criticName: \"Leslie Katz, Bay City News\" -> \"Leslie Katz\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "iphigenia-in-splott-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json criticName: \"Jean Schiffman, Bay City News\" -> \"Jean Schiffman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/post-and-courier--vincent-harris-special-to-the-post-and-courier.json criticName: \"Vincent Harris Special to The Post and Courier\" -> \"Vincent Harris\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "les-miserables-tour-2022/the-herald-bulletin--scott-l-miley-for-cnhi-news-indiana.json criticName: \"Scott L. Miley For CNHI News Indiana\" -> \"Scott L. Miley\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mamma-mia-tour-2026/thesuburban--mike-cohen-the-suburban.json criticName: \"Mike Cohen The Suburban\" -> \"Mike Cohen\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "moulin-rouge-tour-2022/localnewsmatters--leslie-katz-bay-city-news.json criticName: \"Leslie Katz, Bay City News\" -> \"Leslie Katz\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "north-by-northwest-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json criticName: \"Jean Schiffman, Bay City News\" -> \"Jean Schiffman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "parade-tour-2025/localnewsmatters--leslie-katz-bay-city-news.json criticName: \"Leslie Katz, Bay City News\" -> \"Leslie Katz\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paranormal-activity-sf-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json criticName: \"Jean Schiffman, Bay City News\" -> \"Jean Schiffman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "prima-facie-west-end-2022/metro-uk--claire-allfree-for-metro.json criticName: \"Claire Allfree for Metro\" -> \"Claire Allfree\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "some-like-it-hot-tour-2024/localnewsmatters--leslie-katz-bay-city-news.json criticName: \"Leslie Katz, Bay City News\" -> \"Leslie Katz\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "spamalot-tour-2025/the-daily--anikka-stanley-the-daily.json criticName: \"Anikka Stanley The Daily\" -> \"Anikka Stanley\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "suffs-2024/timesofsandiego--drew-sitton-times-of-san-diego.json criticName: \"Drew Sitton • Times of San Diego\" -> \"Drew Sitton\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "suffs-tour-2025/localnewsmatters--leslie-katz-bay-city-news.json criticName: \"Leslie Katz, Bay City News\" -> \"Leslie Katz\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-cook-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json criticName: \"Jean Schiffman, Bay City News\" -> \"Jean Schiffman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-king-tour-2021/chronicle-telegram--howard-gollop-the-chronicle-telegram.json criticName: \"Howard Gollop The Chronicle-Telegram\" -> \"Howard Gollop\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lion-king-tour-2021/the-herald-bulletin--scott-l-miley-for-the-herald-bulletin.json criticName: \"Scott L. Miley For The Herald Bulletin\" -> \"Scott L. Miley\""
+    }
+  ],
+  "executedIn": "ci"
 }
