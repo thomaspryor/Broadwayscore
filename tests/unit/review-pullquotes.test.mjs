@@ -514,3 +514,13 @@ test('extractExcerptFromFullText never cuts a quote at an initial or a title', (
   const start = pick('The new T.S. Tester musical is a brilliant &amp; compelling evening, ultimately the best of the superb season.');
   assert.ok(/^(?!Tester)/.test(start) && /T\.S\. Tester musical/.test(start), start);
 });
+
+test('every quote source is repaired, not only the body extractor (BRO-10025)', () => {
+  const { selectBestExcerpt } = require('../../scripts/rebuild-all-reviews.js');
+  const whole = 'This is a brilliant and compelling evening from the superb author J.K. Tester and a fine cast.';
+  const out = selectBestExcerpt({
+    showId: 'test-show', fullText: `The lights go down at eight. ${whole} ${'People sit in rows most nights. '.repeat(30)}`,
+    showScoreExcerpt: 'This is a brilliant and compelling evening from the superb author J.K.',
+  }, 'Test Show');
+  assert.equal(out, whole);
+});

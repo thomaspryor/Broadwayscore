@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const guards = require('./pull-quote-guards.js');
 const { repairAbbreviationCut } = require('./pull-quote-guards.js');
 
 test('a quote ending at an abbreviation is finished from the source', () => {
@@ -68,4 +69,24 @@ test('normal prose opening with "By" is kept; a stray closing quote is not pulle
   const tail = 'Tester is home and the plain grey box is open once again.';
   assert.equal(repairAbbreviationCut(tail, `Intro. By the end of it, Dr. ${tail}`), `By the end of it, Dr. ${tail}`);
   assert.equal(repairAbbreviationCut(tail, `Intro. even worse” said Dr. ${tail}`), null);
+});
+
+test('an ambiguous ending followed by a lowercase word is a cut, not an ending', () => {
+  const good = 'The staging is a marvel from first to last, and the cast is superb.';
+  const q = `${good} Over the desk hangs a plain U.S.`;
+  assert.equal(repairAbbreviationCut(q, `${q} flag ${'and so on '.repeat(40)}now.`), good);
+});
+
+test('a letter that is itself the last word is a real ending', () => {
+  for (const quote of [
+    'This is loud old-fashioned light entertainment with a capital E.',
+    'What I needed right now was a large and very strong dose of F-U-N.',
+    'The whole town came out again for the one and only Miss M.',
+  ]) assert.equal(repairAbbreviationCut(quote, `Before. ${quote} Tester sat down.`), quote);
+});
+
+test('the snap to source sentences does not stop at joined initials', () => {
+  const src = `The room is grey. The test is a plain and tidy evening for the whole family, staged by the busy director T.J. Tester and a small crew. ${'It is long. '.repeat(60)}`;
+  const out = guards.snapToSourceSpan('The test is a plain and tidy evening for the family, staged by the busy director.', src);
+  assert.ok(!/T\.J\.$/.test(out || ''), out);
 });

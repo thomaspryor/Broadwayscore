@@ -958,6 +958,18 @@ function selectBestExcerpt(data, showTitle) {
 
     excerpt = trimToCompleteSentence(stripLeadingParenAside(stripCaptionChrome(excerpt)));
     if (!excerpt) return null; // a caption-only candidate has nothing left to quote
+    // BRO-10025: every source, not only the body extractor. The 350-character trim and some stored excerpts also stop
+    // at "...as author J.K."; finish the sentence from the first text that shows it going on, or let a complete candidate win.
+    for (const src of contiguitySource ? [contiguitySource, ...sourceTexts] : sourceTexts) {
+      const repaired = repairAbbreviationCut(excerpt, src);
+      if (repaired === excerpt) continue;
+      if (!repaired) {
+        if (rank < RAW_SOURCE_RANK) deferred.push({ rank, excerpt: hardCutExcerpt(excerpt), reason: 'source-truncated', source });
+        return null;
+      }
+      excerpt = repaired;
+      break;
+    }
     if (PAREN_ASIDE_START_RE.test(excerpt)) {
       deferred.push({ rank, excerpt: hardCutExcerpt(excerpt), reason: 'parenthetical-aside', source });
       return null;
