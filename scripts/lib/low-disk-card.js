@@ -18,6 +18,9 @@
  * (mac-storage-budget.py: build + leases + highest floor), so free space can sit
  * above --floor-gb while every app test is refused. It files its own urgent card.
  *
+ * Either card names the swap size and the biggest process when swap is what fills
+ * the disk (BRO-9661): the cleanup scripts cannot free that.
+ *
  * CLI: low-disk-card.js --repo=<main checkout> --state=<file> [--floor-gb=N] [--dry-run]
  * (default floor: readyThresholdGiB() in mac-storage-budget.js, the app-test bar beside two web workers)
  */
@@ -26,7 +29,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
-const { currentSwapHog } = require('./swap-pressure.js');
+const { currentSwapUsage, currentTopProcess, swapDiskNote } = require('./swap-pressure.js');
 const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
 const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats, recordHeartbeat } = require('./app-heartbeat.js');
 
@@ -105,21 +108,10 @@ function fileWhenUnsaved({ low, state, nowMs }) {
   return Boolean(low) && !filedRecently(state, nowMs);
 }
 
-/** Pure (BRO-9646): the cause line when one process's swap is what fills the disk. */
-function hogNote(hog) {
-  if (!hog) return [];
-  return [
-    `LIKELY CAUSE: swap files hold ${hog.swapGb} GB of this disk and ${hog.command} alone uses ${hog.memGb} GB of memory. ${hog.system
-      ? 'It is a system process, so only a restart of the Mac frees that: ask the owner with a DECISION NEEDED first. Do not search worktrees for this space.'
-      : 'It is a user process: find what started it and stop the leak there. macOS then releases swap by itself.'}`,
-    '',
-  ];
-}
-
-function cardArgs({ free, floorGb, hog }) {
+function cardArgs({ free, floorGb, swapNote = '' }) {
   const notes = [
-    ...hogNote(hog),
     `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, and was still short at least 45 minutes after the cleanup first found it low. App simulator builds are refused when free space is short (they need ${APP_BUILD_GB + APP_FLOOR_GIB} GiB alone, or about ${appTestNeedGb()} with two web workers running).`,
+    ...(swapNote ? ['', swapNote] : []),
     '',
     'Find what grew and fix the cause:',
     '1. `bash scripts/gc-merged-worktrees.sh --dry-run` lists every worktree it keeps and why.',
@@ -137,11 +129,11 @@ function cardArgs({ free, floorGb, hog }) {
     '--condition-key', 'mac-low-disk', '--source', 'gc-merged-worktrees', '--notes', notes];
 }
 
-function blockedCardArgs({ free, since, hog }) {
+function blockedCardArgs({ free, since, swapNote = '' }) {
   const need = appTestNeedGb();
   const notes = [
-    ...hogNote(hog),
     `The app heartbeat step "${READY_STEP}" has been skipped in every finished run since ${since}, so app simulator tests do not start on the Mac Studio. The usual cause is free disk, but that step also fails for an unsafe runner checkout: read the log first. The Mac has ${free.toFixed(1)} GiB free; with two web workers running a test needs about ${need} GiB (${APP_BUILD_GB} build + 2 x ${WORKER_LEASE_GB} worker leases + ${DEFAULT_DISPATCH_DISK_FLOOR_GB} reserve).`,
+    ...(swapNote ? ['', swapNote] : []),
     '',
     '1. The newest skipped run logs what it needed and who held it: `gh run list -R ' + APP_REPO + ' -w mac-runner-heartbeat.yml`, then `gh run view <id> -R ' + APP_REPO + ' --log`.',
     '2. If free space is the problem: `bash scripts/gc-merged-worktrees.sh --dry-run` and `node scripts/lib/reap-stale-tmp.js --dry-run` list what is kept and why. Free space only through those scripts.',
@@ -164,7 +156,7 @@ function fileCard(repo, args) {
   return id ? id[0] : '(no id in output)';
 }
 
-function main(argv) {
+function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measure = freeGb, swap = currentSwapUsage, top = currentTopProcess } = {}) {
   const get = (n) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : ''; };
   const repo = get('repo');
   const stateFile = get('state');
@@ -172,7 +164,7 @@ function main(argv) {
   if (!repo || !stateFile || !(floorGb > 0)) { console.error('usage: low-disk-card.js --repo=<path> --state=<file> [--floor-gb=N, default readyThresholdGiB()] [--dry-run]'); return 2; }
   let state = null;
   try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* first run */ }
-  const free = freeGb(repo);
+  const free = measure(repo);
   const nowMs = Date.now();
   const appTestLease = readAppTestLease(repo);
   const d = decide({ state, free, floorGb, nowMs, appTestLease });
@@ -190,13 +182,15 @@ function main(argv) {
   let streak = { blocked: false, since: null };
   let beat;
   try {
-    const beats = readHeartbeats();
+    const beats = heartbeats();
     // The card's own VERIFY reads this where GitHub is out of reach (BRO-9661).
     if (!argv.includes('--dry-run')) recordHeartbeat(repo, beats[0]);
     streak = blockedStreak(beats, nowMs);
     beat = streak.blocked ? `app tests blocked since ${streak.since}` : 'app tests not blocked for an hour';
   } catch (err) { beat = `app heartbeat unreadable (${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 120)})`; }
   const fileBlocked = streak.blocked && !filedRecently({ filedAt: d.state.blockedFiledAt }, nowMs);
+  const swapNote = d.low || fileBlocked ? swapDiskNote({ swap: swap(), top: top() }) : '';
+  if (swapNote) console.log(`swap: ${swapNote}`); // in the GC log every low run, not only when a card is filed
   if (argv.includes('--dry-run')) {
     console.log(`low-disk card (dry-run): ${what}; would ${d.file ? '' : 'not '}file`);
     console.log(`app-test card (dry-run): ${beat}; would ${fileBlocked ? '' : 'not '}file`);
@@ -209,7 +203,7 @@ function main(argv) {
   // A failed filing is logged, retried next run, and never stops the general one.
   if (fileBlocked) {
     try {
-      const id = fileCard(repo, blockedCardArgs({ free, since: streak.since, hog: currentSwapHog() }));
+      const id = file(repo, blockedCardArgs({ free, since: streak.since, swapNote }));
       next = { ...next, blockedFiledAt: new Date().toISOString() };
       save(next);
       console.log(`app-test card: ${beat}; filed ${id}`);
@@ -217,7 +211,7 @@ function main(argv) {
     } catch (err) { console.error(`app-test card failed: ${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 300)}`); }
   } else console.log(`app-test card: ${beat}; nothing to file`);
   if (!d.file) { console.log(`low-disk card: ${what}; nothing to file`); return 0; }
-  const id = fileCard(repo, cardArgs({ free, floorGb, hog: currentSwapHog() }));
+  const id = file(repo, cardArgs({ free, floorGb, swapNote }));
   save({ ...next, filedAt: new Date().toISOString() });
   console.log(`low-disk card: ${what}; filed ${id}`);
   return 0;
@@ -230,4 +224,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, MIN_LOW_MS, REFILE_MS };
+module.exports = { main, decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, MIN_LOW_MS, REFILE_MS };

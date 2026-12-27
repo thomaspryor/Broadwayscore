@@ -9,9 +9,10 @@ import os from 'node:os';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
+const { main: cardMain, decide, readAppTestLease, fileWhenUnsaved, cardArgs, blockedCardArgs, appTestNeedGb, REFILE_MS } = require('./low-disk-card.js');
 const { blockedStreak, readyFromJobs, recordHeartbeat, readRecordedHeartbeat, recordPath, FRESH_MS } = require('./app-heartbeat.js');
 const { main: checkMain, checkAppTests } = require('../check-mac-disk-free.js');
+const { swapDiskNote } = require('./swap-pressure.js');
 const { wrapIfSandboxed } = require('./readonly-check-sandbox.js');
 const { checksEnv } = require('./autonomous-checks.js');
 const { hasMacOnlyLine, macLaneVerdict } = require('./mac-only-marker.js');
@@ -242,16 +243,40 @@ test('a live answer beats the record; a Mac that stopped beating is "cannot tell
   assert.equal(ask(down), 1, 'a live run saves what it read');
 });
 
-// BRO-9646: 19 GB of swap from a leaking system daemon looked like a worktree problem.
-test('swap held by a leaking process leads the card and the digest line', () => {
+// BRO-9661: four sessions searched worktrees for space that swap files held.
+test('a run that files either card puts the measured swap and process above the cleanup steps', (t) => {
+  const { main: repo } = tempRepo(t);
+  const stateFile = path.join(repo, '.git', 'state.json');
+  const ago = (min) => new Date(Date.now() - min * MIN).toISOString();
+  const skipped = [5, 35, 65].map((m) => ({ at: ago(m), ready: false }));
+  const file = (heartbeats, swapGiB) => {
+    fs.writeFileSync(stateFile, JSON.stringify({ lowSince: ago(60) }));
+    const filed = [];
+    const code = cardMain([`--repo=${repo}`, `--state=${stateFile}`], {
+      file: (_, args) => { filed.push(args); return 'BRO-1'; },
+      heartbeats: () => heartbeats,
+      free: () => 24,
+      swap: () => ({ totalMB: swapGiB * 1024 }),
+      top: () => ({ pid: 562, uid: 0, gib: 38, name: 'fseventsd' }),
+    });
+    assert.equal(code, 0);
+    assert.equal(filed.length, 1);
+    return { key: filed[0][filed[0].indexOf('--condition-key') + 1], notes: filed[0][filed[0].indexOf('--notes') + 1] };
+  };
+  for (const [heartbeats, key] of [[skipped, 'mac-app-tests-disk-blocked'], [[{ at: ago(5), ready: true }], 'mac-low-disk']]) {
+    const card = file(heartbeats, 21);
+    assert.equal(card.key, key);
+    assert.match(card.notes, /Swap files hold 21\.0 GiB.*fseventsd \(pid 562, uid 0\) at 38\.0 GiB/);
+    assert.ok(card.notes.indexOf('Swap files') < card.notes.indexOf('1. '));
+    assert.ok(evaluateVerifiability(card.notes, []).cmd.startsWith('node scripts/check-mac-disk-free.js'));
+    assert.doesNotMatch(file(heartbeats, 2).notes, /Swap files/);
+  }
+});
+
+// BRO-9646: 19 GB of swap from a leaking system daemon looked like a worktree problem in the digest too.
+test('swap held by a leaking process leads the digest line', () => {
   const { macDiskLine, statusDescription } = require('./mac-disk-digest.js');
   const hog = { swapGb: 19, memGb: 37, command: 'fseventsd', system: true };
-  const notes = (h) => { const a = cardArgs({ free: 19.5, floorGb: 41, hog: h }); return a[a.indexOf('--notes') + 1]; };
-  assert.match(notes(hog), /^LIKELY CAUSE: swap files hold 19 GB.*fseventsd alone uses 37 GB.*restart of the Mac/);
-  assert.match(notes({ ...hog, system: false }), /^LIKELY CAUSE.*user process/);
-  assert.doesNotMatch(notes(null), /LIKELY CAUSE/);
-  assert.match(blockedCardArgs({ free: 19.5, since: 'x', hog }).join('\n'), /LIKELY CAUSE.*fseventsd/);
-  assert.match(evaluateVerifiability(`MAC-ONLY: x\n\n${notes(hog)}`, []).cmd, /check-mac-disk-free\.js/);
   const line = (h) => macDiskLine({ freeGb: 19, floorGb: 41, worktrees: { total: 9, job: 3 }, sizes: [{ label: 'Caches', kb: 8 * 1024 ** 2 }], hog: h });
   assert.match(statusDescription(line(hog)), /Swap 19GB \(fseventsd 37GB\): restart the Mac\. Biggest: Caches/);
   assert.equal(line(null), 'LOW DISK: Mac 19GB free < 41GB floor after GC + cache tiers. Biggest: Caches 8.0GB.');
