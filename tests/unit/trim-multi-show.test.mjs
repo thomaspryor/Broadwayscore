@@ -118,3 +118,11 @@ test('a closing credits box is not the review even when the prose never names th
   const text = `This one drags. ${longProse}\n\nNext to Normal\n\nWritten and directed by C. Director; ${'sets by D. Designer; '.repeat(25)}`;
   assert.equal(trimMultiShowText(text, 'Next to Normal', 'next-to-normal-2009').text, text);
 });
+
+test('a two-show column split by "* * *" keeps the lead paragraph above the photo caption', () => {
+  const own = `Next to Normal is the real thing. ${longProse}\n\nInvented Actor in "Next to Normal." JOAN DOE\n\n${longProse} Next to Normal wins.`;
+  const text = `Invented Other Show is thin. ${longProse}\n\n* * *\n\n${own}`;
+  const result = trimMultiShowText(text, 'Next to Normal', 'next-to-normal-2009');
+  assert.equal(result.method, 'heading');
+  assert.equal(result.text, own);
+});

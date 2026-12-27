@@ -1,5 +1,5 @@
 import { extractVenueBoxSectionForShowId } from './venue-box-sections';
-const { getTitleVariants, trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
+const { countTitleMentions, getTitleVariants, trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
 const { scoreTimeColumnSection } = require('../lib/column-section-extract');
 const fs = require('fs');
 const path = require('path');
@@ -140,13 +140,6 @@ export function trimMultiShowText(
 // show outside its own section is ordinary.
 const SINGLE_REVIEW_MAX_CHARS = 25000;
 
-function countTitleMentions(text: string, titleVariants: string[]): number {
-  const normalize = (s: string) => s.toLowerCase().replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const haystack = normalize(text);
-  return Math.max(0, ...titleVariants.map(normalize).filter(Boolean)
-    .map(v => (haystack.match(new RegExp(`(?<![\\p{L}\\p{N}])${v}(?![\\p{L}\\p{N}])`, 'gu')) || []).length));
-}
-
 /**
  * True when the text a heading cut would throw away is still about the target show (BRO-10055). A photo
  * caption, credits box or subhead naming the show also passes isHeadingLine; cutting there kept only the
@@ -167,7 +160,7 @@ function removedTextIsSameReview(section: string, removed: string, titleVariants
 function isCreditsBox(section: string): boolean {
   if (section.length >= 1000) return false;
   const firstBodyLine = section.split('\n').slice(1).find(l => l.trim()) || '';
-  return /^\s*(?:(?:written|directed|conceived|adapted|music|book|lyrics)\b.{0,60}\bby\b|by\s+[A-Z]|with:)/i.test(firstBodyLine);
+  return /^\s*(?:(?:[Ww]ritten|[Dd]irected|[Cc]onceived|[Aa]dapted|[Mm]usic|[Bb]ook|[Ll]yrics)\b.{0,60}\bby\b|By\s+[A-Z]|W(?:ITH|ith):)/.test(firstBodyLine);
 }
 
 function trimByHeading(
@@ -210,7 +203,13 @@ function trimByHeading(
   }
 
   // Extract from target heading to next heading (or end of text)
-  const startLine = headingIndices[targetHeadingIdx].lineIndex;
+  // A "* * *" rule above the heading starts the section: a photo caption can sit below the lead paragraph
+  // (WSJ God of Carnage / Exit the King column). Not past another heading, which has its own section.
+  let startLine = headingIndices[targetHeadingIdx].lineIndex;
+  const previousHeadingLine = targetHeadingIdx > 0 ? headingIndices[targetHeadingIdx - 1].lineIndex : -1;
+  for (let i = startLine - 1; i > previousHeadingLine; i--) {
+    if (/^\s*(?:\*\s*){3,}$/.test(lines[i])) { startLine = i + 1; break; }
+  }
   const nextHeading = headingIndices[targetHeadingIdx + 1];
   const endLine = nextHeading ? nextHeading.lineIndex : lines.length;
 
