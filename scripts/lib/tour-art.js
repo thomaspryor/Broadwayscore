@@ -272,6 +272,15 @@ function attemptAction({ need, written = [], searched, transient }) {
   return 'backoff';
 }
 
+/**
+ * Did the last search end with nothing usable? 'refused' and 'placeholder' are
+ * a search that found only art we may not show, the same dead end as 'none'
+ * for the page audit (BRO-7118). 'partial' found something.
+ */
+function searchCameUpEmpty(attempt) {
+  return ['none', 'refused', 'placeholder'].includes((attempt || {}).result);
+}
+
 const ownPath = (tour, v) => typeof v === 'string' && v.startsWith(`/images/shows/${tour.id}/`);
 
 /**
@@ -317,6 +326,7 @@ module.exports = {
   rolesNeeded,
   attemptAction,
   retryDue,
+  searchCameUpEmpty,
   RETRY_DAYS,
   landscapeCroppable,
   cropAllowed,

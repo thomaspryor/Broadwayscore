@@ -160,6 +160,26 @@ function mergeTickets(prev, fresh, failedLocations) {
 }
 
 /**
+ * Only rows for a stop the tour still has, on a tour still running (BRO-7118).
+ * mergeTickets keeps a failed location's rows from the last run, but the stop
+ * may have moved, or the tour closed or been retired, since: the page audit
+ * then reports ticket-no-stop, ticket-on-closed-tour or tickets-orphan until
+ * that location answers again.
+ * @param tours the open tours with a schedule, as matchTourTickets takes them
+ */
+function pruneTicketRows(rows, tours, schedules) {
+  const out = {};
+  const open = new Set(tours.map(t => t.id));
+  for (const [id, links] of Object.entries(rows || {})) {
+    if (!open.has(id)) continue;
+    const stops = new Set(((schedules[id] && schedules[id].stops) || []).map(s => `${s.city}|${s.start}`));
+    const kept = links.filter(l => stops.has(`${l.city}|${l.start}`));
+    if (kept.length) out[id] = kept;
+  }
+  return out;
+}
+
+/**
  * TodayTix links for local and regional productions (BRO-8535), from the same
  * listings the tour match reads, so no extra request. A listing is the show's
  * own production when the titles match, the show's metro slug maps to the
@@ -239,4 +259,4 @@ function mergeRegional(prev, fresh, failedLocations) {
   return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
 }
 
-module.exports = { TOUR_LOCATIONS, REGIONAL_CITY_LOCATION, MATCH_DAYS, normTitle, venueWords, matchTourTickets, mergeTickets, matchRegionalTickets, mergeRegional };
+module.exports = { TOUR_LOCATIONS, REGIONAL_CITY_LOCATION, MATCH_DAYS, normTitle, venueWords, matchTourTickets, mergeTickets, pruneTicketRows, matchRegionalTickets, mergeRegional };

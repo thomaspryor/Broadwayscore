@@ -32,6 +32,7 @@ if (require.main === module && hasHelpFlag(process.argv.slice(2))) {
 }
 
 const A = require('./lib/tour-page-audit');
+const { searchCameUpEmpty } = require('./lib/tour-art');
 
 // Error codes from the last --alert run (deploy-lag confirmation, see runAlerts).
 const LAST_CODES_FILE = path.join(__dirname, '..', 'data', 'audit', 'tour-audit-last-codes.json');
@@ -158,7 +159,7 @@ async function auditTourPages({ data, fetchText, imageStatus, base: BASE, today,
 
   // 1. Data checks (no network).
   for (const t of tours) {
-    add(A.checkTourData({ show: t, parent: byId.get(t.tourOf), schedule: schedules[t.id], tickets: tickets[t.id] || [], others: schedules, today, shows, artSearchedNone: (artAttempts[t.id] || {}).result === 'none' || !((schedules[t.id] || {}).stops || []).length }));
+    add(A.checkTourData({ show: t, parent: byId.get(t.tourOf), schedule: schedules[t.id], tickets: tickets[t.id] || [], others: schedules, today, shows, artSearchedNone: searchCameUpEmpty(artAttempts[t.id]) || !((schedules[t.id] || {}).stops || []).length }));
   }
   for (const id of Object.keys(schedules)) {
     const s = byId.get(id);

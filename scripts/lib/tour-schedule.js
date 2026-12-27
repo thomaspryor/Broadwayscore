@@ -698,12 +698,14 @@ function tooFewStops(rows) {
 }
 
 // Schedules saved for ids no longer in shows.json (retired/deleted tours) make
-// the tour page audit report schedule-orphan (BRO-4878). Mutates `tours`,
+// the tour page audit report schedule-orphan (BRO-4878), and one whose show was
+// reclassified (a "tour" that is really a regional run) schedule-non-tour, both
+// forever: nothing else deletes a saved schedule (BRO-7118). Mutates `tours`,
 // returns the dropped ids.
 function pruneOrphanSchedules(tours, shows) {
   // A stub/empty shows list must never wipe every saved schedule.
   if (!shows.some(s => s.category === 'tour')) return [];
-  const live = new Set(shows.map(s => s.id));
+  const live = new Set(shows.filter(s => s.category === 'tour').map(s => s.id));
   const dropped = Object.keys(tours).filter(id => !live.has(id));
   for (const id of dropped) delete tours[id];
   return dropped;
@@ -731,6 +733,65 @@ function trimStopsAfterClose(tours, shows) {
     t.stops = kept;
   }
   return dropped;
+}
+
+/**
+ * The end-of-run rules every saved schedule must meet, whether it was fetched
+ * this run or kept from an earlier one (BRO-7118). The fetch path already cuts
+ * stops to the tour's own run, but a closed tour is never fetched again and a
+ * failed fetch keeps the old stops, so a corrected openingDate or closingDate
+ * never reached them. Same rules as tour-page-audit's stops-after-closing,
+ * stops-before-opening, stop-no-venue and stops-unsorted:
+ *   - no stop that starts after closingDate (trimStopsAfterClose);
+ *   - no stop that ends before openingDate;
+ *   - no stop without a venue (the page would show a city and a blank; it comes
+ *     back on the first fetch that names the house);
+ *   - in date order (a date override can move a stop past its neighbour).
+ * No rule empties a schedule: when it would, the dates themselves are wrong
+ * and the audit must keep saying so. Mutates.
+ * @returns {{dropped: Array<{id, city, start, why}>, sorted: string[]}}
+ */
+function settleSavedStops(tours, shows) {
+  const dropped = trimStopsAfterClose(tours, shows).map(d => ({ ...d, why: 'after closingDate' }));
+  const sorted = [];
+  for (const s of shows) {
+    const t = tours[s.id];
+    if (s.category !== 'tour' || !t || !Array.isArray(t.stops)) continue;
+    const launch = s.openingDate ? String(s.openingDate).slice(0, 10) : '';
+    for (const [why, keep] of [
+      ['before openingDate', x => !launch || String(x.end) >= launch],
+      ['no venue named yet', x => Boolean(String(x.venue || '').trim())],
+    ]) {
+      const kept = t.stops.filter(keep);
+      if (!kept.length || kept.length === t.stops.length) continue;
+      for (const x of t.stops) if (!keep(x)) dropped.push({ id: s.id, city: x.city, start: x.start, why });
+      t.stops = kept;
+    }
+    if (t.stops.some((x, i) => i && x.start < t.stops[i - 1].start)) {
+      t.stops = [...t.stops].sort((a, b) => a.start.localeCompare(b.start));
+      sorted.push(s.id);
+    }
+  }
+  return { dropped, sorted };
+}
+
+/**
+ * The tours one run of fetch-tour-schedules.js reads: every tour that is not
+ * closed; a closed one until it has stops (BRO-4656); and a closed one whose
+ * saved stops came from a page other than its tourScheduleSlug, i.e. the slug
+ * was corrected after they were saved, which the audit reports as
+ * schedule-source-mismatch until they are read again (BRO-7118).
+ */
+function scheduleFetchTargets(shows, saved, only = null) {
+  return shows.filter(s => {
+    if (s.category !== 'tour') return false;
+    if (only) return s.id === only;
+    if (s.status !== 'closed') return true;
+    const entry = saved[s.id];
+    if (!entry || !entry.stops || !entry.stops.length) return true;
+    const from = (String(entry.source || '').match(/\/shows\/([^/]+)\/?$/) || [])[1];
+    return Boolean(from && s.tourScheduleSlug && from !== s.tourScheduleSlug);
+  });
 }
 
 const NO_SEGMENT_PROBLEM = 'no schedule segment matches this tour';
@@ -763,6 +824,8 @@ module.exports = {
   unparsedForTour,
   pruneOrphanSchedules,
   trimStopsAfterClose,
+  settleSavedStops,
+  scheduleFetchTargets,
   MIN_TOUR_STOPS,
   tooFewStops,
   wikiNamesOtherLaunch,
