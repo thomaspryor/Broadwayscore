@@ -76,8 +76,10 @@ function heldExtensionClaim(show, files, { todayStr }) {
   const asOf = storedCloseAsOf({ updatedAt: show.closingDateUpdatedAt, source: show.closingDateSource, todayStr });
   if ((show.humanCorrectedClosingDate === true || isAnnouncedClose(show.closingDateSource)) && asOf && asOf >= claim.publishedAt) return null;
   // A later story says it ends sooner after all. That date is the one to compare: it can still be past ours.
+  // Such stories recall old end dates too, so one past ours is preferred over one that is not.
   const cut = about.filter((f) => f.publishedAt > claim.publishedAt && saysEnding(f.slug))
-    .map((f) => ({ f, date: laterRunEnds(f.text, { after: f.publishedAt, before: claim.claimed, publishedAt: f.publishedAt, london }).sort()[0] }))
+    .map((f) => ({ f, dates: laterRunEnds(f.text, { after: f.publishedAt, before: claim.claimed, publishedAt: f.publishedAt, london }).sort() }))
+    .map(({ f, dates }) => ({ f, date: dates.find((d) => d > stored) || dates[0] }))
     .filter((x) => x.date).sort((a, b) => a.f.publishedAt.localeCompare(b.f.publishedAt)).pop();
   if (!cut) return claim;
   return cut.date > stored && cut.date > todayStr ? { ...claim, claimed: cut.date, source: cut.f.url, publishedAt: cut.f.publishedAt } : null;

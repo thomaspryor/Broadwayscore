@@ -62,6 +62,8 @@ test('false: Downstate extended to Feb 14, then cut back to Jan 10', () => {
   assert.equal(claim({ ...show, humanCorrectedClosingDate: true, closingDateUpdatedAt: '2026-12-16' }, [extended]), null, 'the stored date was set by hand since');
   // Cut back, but to a date still later than ours: ours is wrong either way.
   assert.equal(claim({ ...show, closingDate: '2027-01-03' }, [extended, notice]).claimed, '2027-01-10');
+  const recalls = { ...notice, fullText: `${notice.fullText} It was originally set to close January 3.` };
+  assert.equal(claim({ ...show, closingDate: '2027-01-03' }, [extended, recalls]).claimed, '2027-01-10', 'a recalled old end date is not the new one');
   // The extension came after the notice: the notice no longer wins.
   assert.equal(claim(show, [{ ...extended, publishDate: '2026-12-20' }, notice]).claimed, '2027-02-14');
 });
