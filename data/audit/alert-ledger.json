@@ -61030,19 +61030,17 @@
       "resolveReason": "job-green"
     },
     "land-preexisting:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay wi#03b4845152": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Test red on main: regression guard: current mobile-shows.json + reviews.json stay within threshold [testCodeFailure]",
       "firstSeen": "2026-12-14T23:48:08.212Z",
-      "incidentOpenedAt": "2026-12-14T23:48:08.212Z",
-      "lastSeen": "2026-12-14T23:48:08.212Z",
-      "lastNotifiedAt": "2026-12-14T23:48:08.212Z",
-      "lastSurfacedAt": "2026-12-14T23:48:08.212Z",
-      "notifyCount": 1,
+      "incidentOpenedAt": "2026-12-27T06:55:41.441Z",
+      "lastSeen": "2026-12-27T06:55:41.441Z",
+      "lastNotifiedAt": "2026-12-27T06:55:41.441Z",
+      "lastSurfacedAt": "2026-12-27T06:55:41.441Z",
+      "notifyCount": 2,
       "cardId": null,
-      "linearIdentifier": null,
-      "resolvedAt": "2026-12-17T21:55:53.325Z",
-      "resolveReason": "test file passes on main (BRO-9069)"
+      "linearIdentifier": null
     },
     "land:land/bro-9347-email-link-redact": {
       "status": "resolved",
@@ -65689,13 +65687,13 @@
       "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
       "firstSeen": "2026-12-25T18:56:41.383Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
-      "lastSeen": "2026-12-27T06:33:21.198Z",
+      "lastSeen": "2026-12-27T06:55:41.136Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.282Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.282Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor": {
       "status": "open",
@@ -65703,13 +65701,13 @@
       "title": "Test red on main: Mezzanine override collision auditor",
       "firstSeen": "2026-12-25T18:56:41.411Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
-      "lastSeen": "2026-12-27T06:33:21.224Z",
+      "lastSeen": "2026-12-27T06:55:41.341Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.310Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.310Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 9
+      "silentRefires": 10
     },
     "live-data-test:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title": {
       "status": "open",
@@ -65953,13 +65951,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T06:33:21.253Z",
+      "lastSeen": "2026-12-27T06:55:41.507Z",
       "lastNotifiedAt": "2026-12-26T14:15:14.993Z",
       "lastSurfacedAt": "2026-12-26T14:15:14.993Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 51
+      "silentRefires": 52
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65967,13 +65965,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T06:33:21.277Z",
+      "lastSeen": "2026-12-27T06:55:41.558Z",
       "lastNotifiedAt": "2026-12-26T14:15:15.037Z",
       "lastSurfacedAt": "2026-12-26T14:15:15.037Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 51
+      "silentRefires": 52
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66198,13 +66196,13 @@
       "title": "Test red on main: at least 300 UK regional productions with a city, each scoreable or listed below-bar [testCodeFailure]",
       "firstSeen": "2026-12-27T03:19:58.409Z",
       "incidentOpenedAt": "2026-12-27T03:19:58.409Z",
-      "lastSeen": "2026-12-27T06:33:21.312Z",
+      "lastSeen": "2026-12-27T06:55:41.386Z",
       "lastNotifiedAt": "2026-12-27T03:19:58.409Z",
       "lastSurfacedAt": "2026-12-27T03:19:58.409Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 12
     },
     "live-data-test:scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scoreable or listed below-bar": {
       "status": "open",
@@ -66242,13 +66240,13 @@
       "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
       "firstSeen": "2026-12-27T04:11:55.252Z",
       "incidentOpenedAt": "2026-12-27T04:11:55.252Z",
-      "lastSeen": "2026-12-27T06:33:21.167Z",
+      "lastSeen": "2026-12-27T06:55:41.011Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.252Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.252Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 8
+      "silentRefires": 9
     },
     "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)": {
       "status": "open",
