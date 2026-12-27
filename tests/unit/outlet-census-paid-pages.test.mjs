@@ -15,7 +15,7 @@ const posts = (n, from = 0) => JSON.stringify(Array.from({ length: n }, (_, i) =
 const pageOf = (u) => Number(new URL(u).searchParams.get('offset')) / 100 + 1;
 function deps(status, body, paidBody) {
   const calls = { free: 0, paid: 0 };
-  return { calls, paidPages: true, get: async () => { calls.free++; return { status, body }; },
+  return { calls, paidPages: true, retryMs: 0, get: async () => { calls.free++; return { status, body }; },
     fetchPage: async (u) => { calls.paid++; return { content: paidBody(pageOf(u)) }; } };
 }
 
@@ -42,6 +42,15 @@ test('no paid read when the free one works, or when the source is not approved f
     assert.equal(plain.calls.paid, 0);
     assert.equal(isIncompleteEnumeration(r.notes), true);
   }
+});
+
+test('one bot check part way does not end the walk', async () => {
+  let blocked = 1;
+  const d = deps(403, '', (p) => (p === 2 && blocked-- > 0 ? '<html>Just a moment...</html>' : posts(p < 3 ? 100 : 0, p * 1000)));
+  const r = await enumerateWpJson(src, '2024-12-27', d);
+  assert.equal(r.items.length, 200);
+  assert.equal(d.calls.paid, 4);
+  assert.equal(isIncompleteEnumeration(r.notes), false);
 });
 
 test('a paid read that returns no listing, or passes the cap, is marked incomplete', async () => {

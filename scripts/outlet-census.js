@@ -131,13 +131,18 @@ async function enumerateWpJson(src, since, deps = {}) {
       if (!census.isTransientFetch(status, err)) break;
     }
     if (paidMax && (paid || status === 403 || status === 429 || (status === 200 && !parsePosts(body)))) {
-      if (paid >= paidMax) { notes.push(`page cap: stopped after ${paidMax} paid pages`); break; }
-      paid++;
       // By offset: one past the end is an empty list, where a page number past the end is an HTTP 400 that the paid
       // reader reports like any other failure. So a paid walk ends only on an empty page, never on a short one.
       q.delete('page');
       q.set('offset', String((page - 1) * 100));
-      const viaPaid = await paidPosts(`${src.apiBase}?${q}`, deps.fetchPage);
+      // A bot check now and then beats both readers for one page (page 26 of a real walk), so a page gets three tries.
+      let viaPaid = null;
+      for (let attempt = 0; attempt < 3 && !viaPaid && paid < paidMax; attempt++) {
+        if (attempt) await new Promise((res) => setTimeout(res, (deps.retryMs ?? 8000) * attempt));
+        paid++;
+        viaPaid = await paidPosts(`${src.apiBase}?${q}`, deps.fetchPage);
+      }
+      if (!viaPaid && paid >= paidMax) { notes.push(`page cap: stopped at page ${page} after ${paid} paid reads`); break; }
       if (!viaPaid) { notes.push(`page ${page}: fetch failed (paid reader${status ? `, after HTTP ${status}` : ''})`); break; }
       status = 200; err = null; body = JSON.stringify(viaPaid);
     }
@@ -158,7 +163,7 @@ async function enumerateWpJson(src, since, deps = {}) {
     }
     if (posts.length < 100 && !paid) break;
   }
-  if (paid) console.log(`  ${paid} page(s) read through the paid page reader`);
+  if (paid) console.log(`  ${paid} read(s) through the paid page reader`);
   return { items, notes };
 }
 
