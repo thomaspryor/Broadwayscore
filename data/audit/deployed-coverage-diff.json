@@ -1,17 +1,49 @@
 {
-  "generatedAt": "2026-12-27T06:29:43.997Z",
+  "generatedAt": "2026-12-27T06:51:22.589Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 359,
-  "clean": 346,
-  "defective": 13,
+  "clean": 343,
+  "defective": 16,
   "byType": {
-    "score-drift": 8,
-    "missing-from-prod": 8,
-    "unreachable": 1
+    "score-drift": 10,
+    "missing-from-prod": 9,
+    "unreachable": 3
   },
   "shows": [
+    {
+      "showId": "that-math-show-return-off-broadway-2026",
+      "title": "That Math Show",
+      "openingDate": "2026-12-19",
+      "ok": false,
+      "defects": [
+        {
+          "type": "unreachable",
+          "detail": "HTTP 404"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 0,
+      "deployedCount": null,
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
+    },
+    {
+      "showId": "the-very-hungry-caterpillar-show-off-broadway-2026",
+      "title": "The Very Hungry Caterpillar Show",
+      "openingDate": "2026-06-27",
+      "ok": false,
+      "defects": [
+        {
+          "type": "unreachable",
+          "detail": "HTTP 404"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 0,
+      "deployedCount": null,
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
+    },
     {
       "showId": "mamma-mia-uk-tour-regional-2025",
       "title": "Mamma Mia!",
@@ -24,7 +56,7 @@
         }
       ],
       "missingFromProd": [],
-      "localCount": 0,
+      "localCount": 2,
       "deployedCount": null,
       "firstDefectAt": "2026-12-27T04:53:55.915Z"
     },
@@ -51,7 +83,7 @@
       ],
       "localCount": 4,
       "deployedCount": 0,
-      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
     },
     {
       "showId": "the-other-side-of-murder-uk-tour-regional-2026",
@@ -62,6 +94,10 @@
         {
           "type": "missing-from-prod",
           "detail": "3 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, thereviewshub, whatsonstage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 75.79)"
         }
       ],
       "missingFromProd": [
@@ -71,7 +107,26 @@
       ],
       "localCount": 3,
       "deployedCount": 0,
-      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
+    },
+    {
+      "showId": "burlesque-the-musical-uk-tour-regional-2026",
+      "title": "Burlesque The Musical",
+      "openingDate": "2026-08-14",
+      "ok": false,
+      "defects": [
+        {
+          "type": "missing-from-prod",
+          "detail": "2 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, thereviewshub"
+        }
+      ],
+      "missingFromProd": [
+        "all-that-dazzles-uk",
+        "thereviewshub"
+      ],
+      "localCount": 2,
+      "deployedCount": 0,
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
     },
     {
       "showId": "the-silence-of-the-lambs-uk-tour-regional-2026",
@@ -82,6 +137,10 @@
         {
           "type": "missing-from-prod",
           "detail": "5 scored outlet(s) absent from the deployed payload: broadwayworld, guardian, telegraph, thereviewshub, whatsonstage"
+        },
+        {
+          "type": "score-drift",
+          "detail": "deployed payload has no numeric cs (local 78.75)"
         }
       ],
       "missingFromProd": [
@@ -93,7 +152,7 @@
       ],
       "localCount": 5,
       "deployedCount": 0,
-      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
     },
     {
       "showId": "the-magicians-table-off-west-end-2026",
@@ -111,7 +170,7 @@
       ],
       "localCount": 1,
       "deployedCount": 0,
-      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
     },
     {
       "showId": "annie-uk-tour-regional-2026",
@@ -135,7 +194,7 @@
       ],
       "localCount": 3,
       "deployedCount": 0,
-      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
     },
     {
       "showId": "operation-mincemeat-uk-tour-regional-2026",
@@ -201,7 +260,7 @@
       ],
       "localCount": 1,
       "deployedCount": 0,
-      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
     },
     {
       "showId": "nutcracker-west-end-2026",
@@ -233,7 +292,7 @@
       "missingFromProd": [],
       "localCount": 12,
       "deployedCount": 12,
-      "firstDefectAt": "2026-12-27T06:29:37.256Z"
+      "firstDefectAt": "2026-12-27T06:51:19.980Z"
     },
     {
       "showId": "robin-hood-and-the-merry-mandem-off-west-end-2026",

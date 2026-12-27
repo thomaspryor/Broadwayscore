@@ -1106,8 +1106,8 @@
   },
   {
     "conditionKey": "t1-coverage:new-gaps-24h",
-    "title": "T1 Coverage — new gaps past 24h — escalated after 96 notifications",
-    "description": "Filed BRO-10048 for owner triage after 96 repeats with no tracker.\n\n1 T1/T2 outlet(s) still missing >24h after they became measurable.",
+    "title": "T1 Coverage — new gaps past 24h — already tracked at BRO-10048",
+    "description": "This condition already has an open tracker (BRO-10048); not filing a duplicate. It will go quiet in the digest from here.\n\n1 T1/T2 outlet(s) still missing >24h after they became measurable.",
     "severity": "error",
     "url": null,
     "decision": false,
@@ -1121,6 +1121,6 @@
         "value": "gh workflow run gather-reviews.yml -f shows=\"my-neighbour-totoro-west-end-2025\" -f max_tier=3 -f aggregators_only=false"
       }
     ],
-    "queuedAt": "2026-12-27T06:29:53.118Z"
+    "queuedAt": "2026-12-27T06:51:28.680Z"
   }
 ]

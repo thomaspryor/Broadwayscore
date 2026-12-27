@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T06:27:19.028Z",
+  "generatedAt": "2026-12-27T06:49:40.349Z",
   "windowDays": 1095,
   "targets": 12,
   "auditedThisRun": 12,
@@ -16,7 +16,7 @@
     "humanExcluded": 62,
     "automatedExcluded": 931,
     "automatedExcludedListed": 733,
-    "priorProductionCitations": 10284
+    "priorProductionCitations": 10280
   },
   "results": [
     {
@@ -119592,7 +119592,7 @@
         "liveCount": 8,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -141804,7 +141804,7 @@
         "liveCount": 21,
         "candidateCount": 22
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "dead-outlaw-off-broadway-2024",
@@ -308983,7 +308983,7 @@
         "liveCount": 41,
         "candidateCount": 46
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "lear-pitlochry-festival-regional-2026",
@@ -360993,13 +360993,13 @@
         "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 288,
+        "count": 287,
         "byReason": {
           "non-review-host": 27,
           "not-http-url": 52,
-          "aggregator-internal-nav": 202,
+          "aggregator-internal-nav": 199,
           "aggregator-section-root": 4,
-          "roundup-page": 3
+          "roundup-page": 5
         }
       },
       "dedupedVariants": [],
@@ -361174,7 +361174,7 @@
         "liveCount": 14,
         "candidateCount": 15
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "motherfucker-off-broadway-2026",
@@ -385670,7 +385670,7 @@
         "liveCount": 9,
         "candidateCount": 11
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
@@ -497936,7 +497936,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "that-parenting-musical-off-broadway-2024",
@@ -512505,7 +512505,7 @@
         "liveCount": 23,
         "candidateCount": 24
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "the-choir-of-man-off-west-end-2026",
@@ -526748,44 +526748,6 @@
       },
       "dedupedVariants": [],
       "unextractable": [],
-      "recoveryResults": [
-        {
-          "url": "https://www.broadwayworld.com/westend/article/Review-THE-FEAR-OF-13-Donmar-Warehouse-20241011",
-          "host": "broadwayworld.com",
-          "file": "broadwayworld--unknown.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
-        },
-        {
-          "url": "https://www.londontheatre.co.uk/reviews/the-fear-of-13-review-donmar-warehouse",
-          "host": "londontheatre.co.uk",
-          "file": "london-theatre--matt-wolf.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
-        },
-        {
-          "url": "https://theatreweekly.com/review-the-fear-of-13-at-donmar-warehouse/",
-          "host": "theatreweekly.com",
-          "file": "theatre-weekly--jonathan-marshall.json",
-          "recovered": true,
-          "skipped": false,
-          "provisional": false,
-          "starFallback": false,
-          "reason": null,
-          "recoveryCount": 0,
-          "uncited": true
-        }
-      ],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -526797,7 +526759,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "the-fears-off-broadway-2023",
@@ -536891,7 +536853,7 @@
         "https://newyorktheater.me/2023/03/15/the-harder-they-come-review-suzan-lori-parks-adapts-jimmy-cliffs-reggae-movie/",
         "https://observer.com/2023/03/review-off-broadway-sways-to-reggae-beat-in-the-harder-they-come/"
       ],
-      "dirFiles": 3,
+      "dirFiles": 4,
       "dirClean": 3,
       "inReviewsJson": 3,
       "missing": [
@@ -537079,6 +537041,20 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.thetimes.com/culture/theatre-dance/article/the-harder-they-come-review-a-faithful-revival-with-a-sensational-soundtrack-2mtszj9qn",
+          "host": "thetimes.com",
+          "file": "sunday-times--unknown.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "🍪 Loaded cookie bundles: 19 outlets from COOKIES_BUNDLE_* env vars\n  🍪 Loaded 126 cookies for thetimes.com from bundle\n⚠️  Scrapingdog failed (dynamic=false, domain=thetimes.com): Scrapingdog HTTP 414: <html>\r\n<head><title>414 Request-URI Too Large</title></head>\r\n<body>\r\n<center><h1>414 Request-URI Too Large</h1></center>\r\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\r\n</body>\r\n</html>\r\n\n⚠️  outletId drift detected — operator input \"sunday-times\" resolved to \"sunday-times\" but URL domain maps to canonical \"times-uk\". Using URL-derived canonical.\nArticle extraction returned 0 chars — pattern ma",
+          "recoveryCount": 1,
+          "uncited": true
+        }
+      ],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "no-census-yet",
@@ -537090,7 +537066,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "the-haunting-of-hill-house-uk-tour-regional-2026",
@@ -539235,7 +539211,7 @@
         "liveCount": 25,
         "candidateCount": 26
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "the-hills-of-california-west-end-2024",
@@ -561715,7 +561691,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "the-magicians-table-off-west-end-2026",
@@ -603345,8 +603321,8 @@
         "http://www.theculturemom.com/theveryhungrycaterpillar/",
         "http://www.newsday.com/lifestyle/family/kidsday/the-very-hungry-caterpillar-show-review-puppets-bring-stories-to-life-1.11451267"
       ],
-      "dirFiles": 1,
-      "dirClean": 1,
+      "dirFiles": 5,
+      "dirClean": 5,
       "inReviewsJson": 0,
       "missing": [
         {
@@ -603387,32 +603363,6 @@
           ],
           "priorRun": true,
           "priorRunSource": "show-score-url-year"
-        },
-        {
-          "url": "http://stagebuddy.com/reviews/review-hungry-caterpillar",
-          "host": "stagebuddy.com",
-          "knownOutletId": "stagebuddy",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://t2conline.com/very-hungry-caterpillar-show-is-a-delight/",
-          "host": "t2conline.com",
-          "knownOutletId": "times-square-chronicles",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
         },
         {
           "url": "http://www.huffingtonpost.com/fern-siegel/stage-door-the-very-hungr_b_9184538.html",
@@ -603506,32 +603456,6 @@
           "priorRunSource": "show-score-url-year"
         },
         {
-          "url": "http://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-caterpillar-at-riverside-theatres-parramatta/story-fniv7rak-1227182466944",
-          "host": "dailytelegraph.com.au",
-          "knownOutletId": "daily-telegraph-au",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
-          "url": "http://www.glamadelaide.com.au/main/theatre-review-the-very-hungry-caterpillar-show/",
-          "host": "glamadelaide.com.au",
-          "knownOutletId": "glam-adelaide",
-          "sources": [
-            {
-              "source": "show-score",
-              "sourceUrl": "https://www.show-score.com/off-broadway-shows/the-very-hungry-caterpillar-show"
-            }
-          ],
-          "priorRun": true,
-          "priorRunSource": "show-score-tile-date"
-        },
-        {
           "url": "http://www.theculturemom.com/theveryhungrycaterpillar/",
           "host": "theculturemom.com",
           "knownOutletId": "the-culture-mom",
@@ -603596,20 +603520,6 @@
           "censusGateOn": true
         },
         {
-          "url": "http://stagebuddy.com/reviews/review-hungry-caterpillar",
-          "host": "stagebuddy.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://t2conline.com/very-hungry-caterpillar-show-is-a-delight/",
-          "host": "t2conline.com",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "http://www.huffingtonpost.com/fern-siegel/stage-door-the-very-hungr_b_9184538.html",
           "host": "huffingtonpost.com",
           "priorRun": true,
@@ -603659,20 +603569,6 @@
           "censusGateOn": true
         },
         {
-          "url": "http://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-caterpillar-at-riverside-theatres-parramatta/story-fniv7rak-1227182466944",
-          "host": "dailytelegraph.com.au",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
-          "url": "http://www.glamadelaide.com.au/main/theatre-review-the-very-hungry-caterpillar-show/",
-          "host": "glamadelaide.com.au",
-          "priorRun": true,
-          "reason": "prior-run",
-          "censusGateOn": true
-        },
-        {
           "url": "http://www.theculturemom.com/theveryhungrycaterpillar/",
           "host": "theculturemom.com",
           "priorRun": true,
@@ -603689,6 +603585,44 @@
       ],
       "ingestResults": [],
       "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "http://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-caterpillar-at-riverside-theatres-parramatta/story-fniv7rak-1227182466944?nk=f43a6688df6796b4374f07186684e0ee-1451818916",
+          "host": "dailytelegraph.com.au",
+          "file": "daily-telegraph-au--chris-hook.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "Fetch failed: no usable HTML (252 chars); no archive.org capture",
+          "recoveryCount": 1,
+          "uncited": true
+        },
+        {
+          "url": "http://www.glamadelaide.com.au/main/theatre-review-the-very-hungry-caterpillar-show/",
+          "host": "glamadelaide.com.au",
+          "file": "glam-adelaide--fran-edwards.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "Fetch failed: fetch failed: All scraping methods failed; archive.org index unavailable (fetch failed), capture unknown",
+          "recoveryCount": 1,
+          "uncited": true
+        },
+        {
+          "url": "http://stagebuddy.com/reviews/review-hungry-caterpillar",
+          "host": "stagebuddy.com",
+          "file": "stagebuddy--nathan-lents.json",
+          "recovered": false,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=stagebuddy.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com.\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture",
+          "recoveryCount": 1,
+          "uncited": true
+        }
+      ],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "complete",
@@ -603696,18 +603630,42 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "http://stagebuddy.com/reviews/review-hungry-caterpillar",
+            "outletId": "stagebuddy.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T06:49:40.349Z"
+          },
+          {
+            "url": "http://t2conline.com/very-hungry-caterpillar-show-is-a-delight/",
+            "outletId": "t2conline.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T06:49:40.349Z"
+          },
+          {
             "url": "http://www.au.timeout.com/sydney/kids/events/40844/the-very-hungry-caterpillar-show-sydney-festival-2015",
             "outletId": "au.timeout.com",
             "state": "live",
-            "firstSeenAt": "2026-12-27T06:27:19.028Z"
+            "firstSeenAt": "2026-12-27T06:49:40.349Z"
+          },
+          {
+            "url": "http://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-caterpillar-at-riverside-theatres-parramatta/story-fniv7rak-1227182466944",
+            "outletId": "dailytelegraph.com.au",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T06:49:40.349Z"
+          },
+          {
+            "url": "http://www.glamadelaide.com.au/main/theatre-review-the-very-hungry-caterpillar-show/",
+            "outletId": "glamadelaide.com.au",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T06:49:40.349Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 1,
-        "candidateCount": 1
+        "liveCount": 5,
+        "candidateCount": 5
       },
-      "computedAt": "2026-12-27T06:27:19.028Z"
+      "computedAt": "2026-12-27T06:49:40.349Z"
     },
     {
       "showId": "the-vessel-off-broadway-2026",
@@ -660665,7 +660623,7 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T06:27:19.027Z",
+    "at": "2026-12-27T06:49:40.349Z",
     "reserveEvery": 4,
     "reservedAttempted": [
       "mother-russia-off-west-end-2026",
@@ -660679,7 +660637,7 @@
     "oldestDueRowAtStart": {
       "showId": "dead-outlaw-2025",
       "computedAt": "2026-12-13T05:22:35.072Z",
-      "ageHours": 337
+      "ageHours": 337.3
     },
     "oldestDueRowAfterRun": null
   }
