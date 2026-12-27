@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10025-g",
   "planId": "6fbb7bef-3b99-40c8-a858-2548a46155eb",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T23:46:34.147Z",
   "submitter": {
     "name": null,
@@ -74,5 +74,39 @@
         "description": "shows.json: drunk-christmas-carol-nyc-off-broadway-2026.synopsis"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T01:00:02.130Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for a-view-from-the-bridge-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for elfton-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for measure-for-measure-live-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for alice-formerly-of-wonderland-regional-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for vineland-place-regional-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for drunk-christmas-carol-nyc-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
