@@ -168,6 +168,7 @@ function clearWrongProductionFlags(data, opts = {}) {
     data.wrongShowOverrideAt = new Date().toISOString();
   } else if (noOverrideStamp) {
     // Reroute callers: flags cleared, no blanket exemption granted (see opts doc).
+    clearHostRejection(data);
   } else {
     data.wrongProductionOverride = true;
     data.wrongProductionOverrideReason = `${source}${reason ? `: ${reason}` : ''}`.trim();
@@ -176,6 +177,21 @@ function clearWrongProductionFlags(data, opts = {}) {
   }
 
   return data;
+}
+
+/**
+ * BRO-10035: the scoring ensemble rejects a review as 'wrong_production' for the page it sat on ("this is the Delacorte
+ * run, not the current Broadway one"). Once the file moves to the run it reviews, that verdict is about another page,
+ * and left in place it hides the review there for good: 40 of the reviews moved on 2026-12-27 never came back. The
+ * scorer judges the moved file afresh against its new page. 'wrong_show' and 'not_a_review' are about the text, so they
+ * stand. Mutates and returns true when it cleared something.
+ */
+function clearHostRejection(data) {
+  if (!data || data.rejectionReason !== 'wrong_production') return false;
+  data.rejectionBeforeMove = { reason: data.rejectionReason, at: data.rejectedAt || null, by: data.rejectedBy || null, reasoning: data.rejectionReasoning || null };
+  for (const f of ['rejectionReason', 'rejectedAt', 'rejectedBy', 'rejectionReasoning']) delete data[f];
+  if (/wrong production/i.test(String(data.incompleteDetail || ''))) delete data.incompleteDetail;
+  return true;
 }
 
 /**
@@ -191,4 +207,4 @@ function approvalHolds(data, plan) {
   return { wrongHeld, nonReviewHeld, clearWrong: !!(plan && plan.clearWrong) && !held, clearNonReview: !!(plan && plan.clearNonReview) && !held };
 }
 
-module.exports = { clearWrongProductionFlags, clearHeldReason, approvalHolds };
+module.exports = { clearHostRejection, clearWrongProductionFlags, clearHeldReason, approvalHolds };

@@ -1,0 +1,234 @@
+{
+  "issueNumber": "bro-10035-u",
+  "planId": "0d152cb7-4056-47da-8edd-ebe8e0509b19",
+  "status": "pending",
+  "createdAt": "2026-12-27T19:01:29.315Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: bring back 40 moved reviews still hidden by their old page's verdict, and add Rehab's 2022 run (part 1 of 4)",
+    "steps": [
+      "a-raisin-in-the-sun-off-broadway-2022/front-row-center--tulis-mccall.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "a-raisin-in-the-sun-off-broadway-2022/front-row-center--tulis-mccall.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "a-streetcar-named-desire-off-broadway-2016/ew--joe-mc.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "a-streetcar-named-desire-off-broadway-2016/ew--joe-mc.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "beauty-and-the-beast-off-broadway-2014/broadwayworld--michael-dale.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "beauty-and-the-beast-off-broadway-2014/broadwayworld--michael-dale.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "between-riverside-and-crazy-off-west-end-2024/times-uk--clive-davis.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "between-riverside-and-crazy-off-west-end-2024/times-uk--clive-davis.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "cat-on-a-hot-tin-roof-off-west-end-2024/financialtimes--sarah-hemming.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "cat-on-a-hot-tin-roof-off-west-end-2024/financialtimes--sarah-hemming.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "colin-quinn-the-new-york-story-off-broadway-2015/deadline--greg-evans.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "colin-quinn-the-new-york-story-off-broadway-2015/deadline--greg-evans.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "colin-quinn-the-new-york-story-off-broadway-2015/nydailynews--unknown.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "colin-quinn-the-new-york-story-off-broadway-2015/nydailynews--unknown.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "cymbeline-off-broadway-2015/deadline--jeremy-gerard.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "cymbeline-off-broadway-2015/deadline--jeremy-gerard.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "cymbeline-off-broadway-2015/front-row-center--kathleen-campion.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "cymbeline-off-broadway-2015/front-row-center--kathleen-campion.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "cymbeline-off-broadway-2015/nydailynews--joe-dziemianowicz.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "cymbeline-off-broadway-2015/nydailynews--joe-dziemianowicz.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "cymbeline-off-broadway-2015/nypost--elisabeth-vincentelli.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "cymbeline-off-broadway-2015/nypost--elisabeth-vincentelli.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "cymbeline-off-broadway-2015/usatoday--elysa-gardner.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "cymbeline-off-broadway-2015/usatoday--elysa-gardner.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "a-raisin-in-the-sun-off-broadway-2022/front-row-center--tulis-mccall.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "a-raisin-in-the-sun-off-broadway-2022/front-row-center--tulis-mccall.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-raisin-in-the-sun-off-broadway-2022/front-row-center--tulis-mccall.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-13T20:40:07.557Z",
+        "newValue": null,
+        "description": "a-raisin-in-the-sun-off-broadway-2022/front-row-center--tulis-mccall.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-streetcar-named-desire-off-broadway-2016/ew--joe-mc.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "a-streetcar-named-desire-off-broadway-2016/ew--joe-mc.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-streetcar-named-desire-off-broadway-2016/ew--joe-mc.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-11T04:55:15.526Z",
+        "newValue": null,
+        "description": "a-streetcar-named-desire-off-broadway-2016/ew--joe-mc.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beauty-and-the-beast-off-broadway-2014/broadwayworld--michael-dale.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "beauty-and-the-beast-off-broadway-2014/broadwayworld--michael-dale.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "beauty-and-the-beast-off-broadway-2014/broadwayworld--michael-dale.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-10-08T09:50:31.791Z",
+        "newValue": null,
+        "description": "beauty-and-the-beast-off-broadway-2014/broadwayworld--michael-dale.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "between-riverside-and-crazy-off-west-end-2024/times-uk--clive-davis.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "between-riverside-and-crazy-off-west-end-2024/times-uk--clive-davis.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "between-riverside-and-crazy-off-west-end-2024/times-uk--clive-davis.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-04-19T18:45:19.161Z",
+        "newValue": null,
+        "description": "between-riverside-and-crazy-off-west-end-2024/times-uk--clive-davis.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cat-on-a-hot-tin-roof-off-west-end-2024/financialtimes--sarah-hemming.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "cat-on-a-hot-tin-roof-off-west-end-2024/financialtimes--sarah-hemming.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cat-on-a-hot-tin-roof-off-west-end-2024/financialtimes--sarah-hemming.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-04-19T18:51:33.830Z",
+        "newValue": null,
+        "description": "cat-on-a-hot-tin-roof-off-west-end-2024/financialtimes--sarah-hemming.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "colin-quinn-the-new-york-story-off-broadway-2015/deadline--greg-evans.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "colin-quinn-the-new-york-story-off-broadway-2015/deadline--greg-evans.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "colin-quinn-the-new-york-story-off-broadway-2015/deadline--greg-evans.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-07T22:51:11.936Z",
+        "newValue": null,
+        "description": "colin-quinn-the-new-york-story-off-broadway-2015/deadline--greg-evans.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "colin-quinn-the-new-york-story-off-broadway-2015/nydailynews--unknown.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "colin-quinn-the-new-york-story-off-broadway-2015/nydailynews--unknown.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "colin-quinn-the-new-york-story-off-broadway-2015/nydailynews--unknown.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-08T09:02:38.306Z",
+        "newValue": null,
+        "description": "colin-quinn-the-new-york-story-off-broadway-2015/nydailynews--unknown.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/deadline--jeremy-gerard.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/deadline--jeremy-gerard.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/deadline--jeremy-gerard.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-05T01:29:07.264Z",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/deadline--jeremy-gerard.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/front-row-center--kathleen-campion.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/front-row-center--kathleen-campion.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/front-row-center--kathleen-campion.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-13T23:14:31.174Z",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/front-row-center--kathleen-campion.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/nydailynews--joe-dziemianowicz.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/nydailynews--joe-dziemianowicz.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/nydailynews--joe-dziemianowicz.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-05T01:29:35.707Z",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/nydailynews--joe-dziemianowicz.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/nypost--elisabeth-vincentelli.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/nypost--elisabeth-vincentelli.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/nypost--elisabeth-vincentelli.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-05T01:29:57.708Z",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/nypost--elisabeth-vincentelli.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/usatoday--elysa-gardner.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/usatoday--elysa-gardner.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/usatoday--elysa-gardner.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-14T04:03:33.283Z",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/usatoday--elysa-gardner.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      }
+    ]
+  }
+}

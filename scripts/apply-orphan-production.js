@@ -109,7 +109,7 @@ if (ARGV.includes('--rehome')) {
       for (const f of fs.readdirSync(path.join(dir, host)).filter((x) => x.endsWith('.json'))) {
         const p = path.join(dir, host, f);
         let j; try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { continue; }
-        if (!j.wrongProduction || j.wrongShow || j.duplicateOf) continue;
+        if (!L.heldAsOtherProduction(j) || j.wrongShow || j.duplicateOf) continue;
         const ms = L.reviewDateMs(j);
         if (!ms || ms < lo || ms > hi) continue;
         if (L.isCrossMarketNote(j)) continue; // tour / fringe / cross-market: not this run

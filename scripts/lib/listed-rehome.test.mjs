@@ -47,6 +47,23 @@ test('the moved copy counts on its new page and leaves the input alone', () => {
   assert.equal(j.wrongProduction, true);
 });
 
+test("the ensemble's wrong-production rejection of the old page does not follow the review", () => {
+  const rejected = { rejectionReason: 'wrong_production', rejectedAt: '2026-02-05T01:29:07.264Z', rejectedBy: 'ensemble-scoreability-check', rejectionReasoning: 'openai: not the current Broadway run', incompleteDetail: 'Wrong production' };
+  const { isRejectedByReasonExclusion, isRejectedAtExclusion } = require('./review-guards.js');
+  const j = rv({ ...rejected, wrongProduction: undefined, fullText: 'A real review. '.repeat(60) });
+  assert.equal(isRejectedByReasonExclusion(j), true, 'hidden on the old page');
+  const d = rehomedReview(j, target, 'act-2016');
+  assert.equal(isRejectedByReasonExclusion(d) || isRejectedAtExclusion(d), false, 'counts on the new one');
+  assert.equal(d.rejectionBeforeMove.reason, 'wrong_production');
+  assert.ok(!d.incompleteDetail);
+  // Verdicts about the text itself are not about the page, so they stand.
+  for (const reason of ['wrong_show', 'not_a_review', 'garbage_text']) assert.equal(rehomedReview(rv({ ...rejected, rejectionReason: reason }), target, 'act-2016').rejectionReason, reason);
+  // The plan executor's plain cross-folder move follows the same rule; a flag that stands keeps its rejection.
+  const { clearStaleLocationFlags } = require('./review-file-move.js');
+  assert.deepEqual(clearStaleLocationFlags(j, 'act-2016').cleared, ['rejectionReason']);
+  assert.equal(clearStaleLocationFlags({ ...j, wrongProduction: true, wrongProductionReason: 'llm' }, 'act-2016').next.rejectionReason, 'wrong_production');
+});
+
 test('the script moves only the expected count, and a re-run is safe', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rehome-'));
   const dir = path.join(root, 'review-texts');
