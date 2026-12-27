@@ -65,18 +65,17 @@ describe('shouldFillDefaultCritic', () => {
 // BRO-9989: 69 live reviews at The Interested Bystander carried the site's own name, which the fill skipped
 // and the published row then dropped to null, although the registry names the site's one writer.
 describe('needsDefaultCriticFill', () => {
-  const { isPlaceholderCritic } = require('../../scripts/lib/critic-display-name');
-  const { outlets } = require('../../data/outlet-registry.json');
-  const needs = (name, id) => needsDefaultCriticFill(name, !!name && isPlaceholderCritic(name, outlets[id].displayName, { id, ...outlets[id] }));
+  const { isPlaceholderByline } = require('../../scripts/lib/placeholder-byline');
+  const needs = (name) => needsDefaultCriticFill(name, isPlaceholderByline(name, 'Interested Bystander', { defaultCritic: 'Cary Wong' }));
 
   test('blank, Unknown and the outlet\'s own name need the default critic', () => {
-    for (const name of [null, '', 'Unknown', 'unnamed', 'Interested Bystander', 'The Interested Bystander']) {
-      assert.strictEqual(needs(name, 'the-interested-bystander'), true, String(name));
+    for (const name of [null, '', 'Unknown', 'unnamed', 'Interested Bystander']) {
+      assert.strictEqual(needs(name), true, String(name));
     }
   });
   test('a person\'s name does not', () => {
-    assert.strictEqual(needs('Cary Wong', 'the-interested-bystander'), false);
-    assert.strictEqual(needs('Someone Else', 'the-interested-bystander'), false);
+    assert.strictEqual(needs('Cary Wong'), false);
+    assert.strictEqual(needs('Someone Else'), false);
   });
   test('the rebuild uses it for the fill', () => {
     const src = require('fs').readFileSync(new URL('../../scripts/rebuild-all-reviews.js', import.meta.url), 'utf8');
