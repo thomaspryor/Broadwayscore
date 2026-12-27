@@ -730,6 +730,33 @@
     "queuedAt": "2026-12-27T02:17:07.552Z"
   },
   {
+    "conditionKey": "test-yml:data-validation-red:validate-review-text-files",
+    "title": "Data audit failing: Validate review-text files",
+    "description": "The \"Validate review-text files\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52046108288",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Validate review-text files"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52046108288)"
+      }
+    ],
+    "queuedAt": "2026-12-27T03:35:59.973Z"
+  },
+  {
     "conditionKey": "live-data-test:tests/unit/tour-runtime-coverage.test.mjs::every national tour has a runtime, or is a documented gap",
     "title": "Live-data test failing: every national tour has a runtime, or is a documented gap (tests/unit/tour-runtime-coverage.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every national tour has a runtime, or is a documented gap\" in tests/unit/tour-runtime-coverage.test.mjs is red against the live corpus.\n\ntours with no runtime (the daily Fetch Tour Schedules run fills these from the tour's Tours To You page; list a tour in KNOWN_NO_RUNTIME only when its source publishes none): freestyle-love-supreme-tour-2022\n+ actual - expected\n\n+ [\n+   'freestyle-love-supreme-tour-2022'\n+ ]\n- []\n",
@@ -804,47 +831,6 @@
       }
     ],
     "queuedAt": "2026-12-27T02:48:32.907Z"
-  },
-  {
-    "conditionKey": "corpus-drift:monitor-only",
-    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-27.",
-    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
-    "severity": "info",
-    "url": null,
-    "decision": false,
-    "info": true,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [],
-    "queuedAt": "2026-12-27T03:29:14.295Z"
-  },
-  {
-    "conditionKey": "test-yml:data-validation-red:validate-review-text-files",
-    "title": "Data audit failing: Validate review-text files",
-    "description": "The \"Validate review-text files\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
-    "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52043677849",
-    "decision": false,
-    "info": false,
-    "decisionPrompt": null,
-    "model": null,
-    "tracked": null,
-    "fields": [
-      {
-        "name": "Job",
-        "value": "Data Validation"
-      },
-      {
-        "name": "Step",
-        "value": "Validate review-text files"
-      },
-      {
-        "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52043677849)"
-      }
-    ],
-    "queuedAt": "2026-12-27T03:28:34.746Z"
   },
   {
     "conditionKey": "land-preexisting:scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scorea#3592af8166",
