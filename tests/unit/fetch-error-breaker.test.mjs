@@ -45,5 +45,5 @@ test('the critic-name run skips a failing site before stamping the file, and the
   const loop = src.slice(src.indexOf('async function phaseB'));
   const skip = loop.indexOf('breaker.skipHost(u.url)');
   assert.ok(skip > 0 && skip < loop.indexOf("stampAttempt(u, 'fetch-error')"));
-  assert.match(loop, /i - counts\.siteFailing >= maxTried/);
+  assert.match(loop, /started - counts\.siteFailing >= maxTried/);
 });
