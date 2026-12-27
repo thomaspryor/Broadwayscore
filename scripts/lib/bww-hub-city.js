@@ -47,7 +47,7 @@ const HUB_REGIONS = Object.freeze({
   'new-hampshire': ['NH', 'MA', 'ME', 'VT'], maine: ['ME', 'NH'], connecticut: ['CT', 'NY', 'MA', 'RI'],
   'long-island': ['NY'], brooklyn: ['NY'], hawaii: ['HI'], fargo: ['ND', 'MN'],
   'uk-regional': ['GB'], 'australia-melbourne': ['AU'], 'new-zealand': ['NZ'], philippines: ['PH'], japan: ['JP'],
-  belgium: ['BE'], austria: ['AT'],
+  belgium: ['BE'], austria: ['AT'], singapore: ['SG'], sweden: ['SE'], 'ft-myers-naples': ['FL'],
   // BRO-9375: corpus hubs with no row (Walnut Street Frozen /delaware/, Belfast Little Mermaid /ireland/).
   // 'DE' is Delaware here (US state); the Ireland hub spans Northern Ireland, so it lists GB as well as IE.
   delaware: ['DE', 'PA', 'NJ', 'MD'], ireland: ['IE', 'GB'],
