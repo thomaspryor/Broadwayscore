@@ -1151,6 +1151,37 @@
     "queuedAt": "2026-12-27T06:55:41.453Z"
   },
   {
+    "conditionKey": "land:land/bro-10054-repeat-failure-repair",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10054-repeat-failure-repair",
+    "description": "land.yml did not land land/bro-10054-repeat-failure-repair: the unit-tests-node gate went red at 7f6289ca27. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52077386604",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10054-repeat-failure-repair"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "7f6289ca27d3049ab45846618282a92f8ed7d1e5"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52077386604"
+      }
+    ],
+    "queuedAt": "2026-12-27T08:07:45.727Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not We#5f4a26b7db",
     "title": "Test red on main: London opera show pages read as Opera in the nav, not West End [testCodeFailure]",
     "description": "tests/unit/west-end-opera-section.test.mjs::London opera show pages read as Opera in the nav, not West End [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-10041-apostrophe. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52075792285",
