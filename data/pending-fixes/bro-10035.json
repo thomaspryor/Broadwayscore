@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035",
   "planId": "8e553a40-c523-4236-b8eb-aff51a66ddc7",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:28:45.927Z",
   "submitter": {
     "name": null,
@@ -190,5 +190,39 @@
         "args": "data/orphan-production-specs/bro-10035-0.json --apply --expect=83"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T05:25:36.206Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added slave-play-2019 (priorRuns link on slave-play-2021)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added an-act-of-god-2015 (priorRuns link on an-act-of-god-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-fear-of-13-off-west-end-2024 (priorRuns link on the-fear-of-13-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added marjorie-prime-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pacific-overtures-off-west-end-2023"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
