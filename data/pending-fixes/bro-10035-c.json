@@ -33,7 +33,7 @@
       "BRO-10035: earlier run at Donmar Warehouse, 2014-12-16 to 2015-02-07.",
       "BRO-10035: earlier run at Southwark Playhouse, 2015-05-06 to 2015-05-30.",
       "BRO-10035: earlier run at Sadler's Wells, 2015-07-17 to 2015-08-09.",
-      "BRO-10035: move 130 held reviews onto the 23 runs they review."
+      "BRO-10035: move 119 held reviews onto the 23 runs they review."
     ],
     "riskLevel": "low",
     "actions": [
@@ -770,9 +770,9 @@
       },
       {
         "type": "run-script",
-        "description": "BRO-10035: move 130 held reviews onto the 23 runs they review.",
+        "description": "BRO-10035: move 119 held reviews onto the 23 runs they review.",
         "script": "rehome-listed-reviews.js",
-        "args": "data/orphan-production-specs/bro-10035-2.json --apply --expect=130"
+        "args": "data/orphan-production-specs/bro-10035-2.json --apply --expect=119"
       }
     ]
   }

@@ -11,7 +11,7 @@
     "summary": "BRO-10035: add 1 earlier runs as their own pages and move the reviews already held onto them",
     "steps": [
       "BRO-10035: earlier run at Oxford Playhouse, Oxford, 2026-02-25 to 2026-03-07.",
-      "BRO-10035: move 50 held reviews onto the 8 runs they review."
+      "BRO-10035: move 43 held reviews onto the 7 runs they review."
     ],
     "riskLevel": "low",
     "actions": [
@@ -48,9 +48,9 @@
       },
       {
         "type": "run-script",
-        "description": "BRO-10035: move 50 held reviews onto the 8 runs they review.",
+        "description": "BRO-10035: move 43 held reviews onto the 7 runs they review.",
         "script": "rehome-listed-reviews.js",
-        "args": "data/orphan-production-specs/bro-10035-10.json --apply --expect=50"
+        "args": "data/orphan-production-specs/bro-10035-10.json --apply --expect=43"
       }
     ]
   }

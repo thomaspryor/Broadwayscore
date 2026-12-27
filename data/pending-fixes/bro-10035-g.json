@@ -33,7 +33,7 @@
       "BRO-10035: earlier run at Classic Stage Company, 2015-04-15 to 2015-05-10.",
       "BRO-10035: earlier run at York Theatre Company at Saint Peter's, 2015-05-27 to 2015-06-21.",
       "BRO-10035: earlier run at New York City Center Stage II, 2015-06-03 to 2015-07-18.",
-      "BRO-10035: move 145 held reviews onto the 23 runs they review."
+      "BRO-10035: move 144 held reviews onto the 23 runs they review."
     ],
     "riskLevel": "low",
     "actions": [
@@ -759,9 +759,9 @@
       },
       {
         "type": "run-script",
-        "description": "BRO-10035: move 145 held reviews onto the 23 runs they review.",
+        "description": "BRO-10035: move 144 held reviews onto the 23 runs they review.",
         "script": "rehome-listed-reviews.js",
-        "args": "data/orphan-production-specs/bro-10035-6.json --apply --expect=145"
+        "args": "data/orphan-production-specs/bro-10035-6.json --apply --expect=144"
       }
     ]
   }

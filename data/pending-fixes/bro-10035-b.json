@@ -33,7 +33,7 @@
       "BRO-10035: earlier run at Duke of York's Theatre, 2020-03-10 to 2020-03-16.",
       "BRO-10035: earlier run at Theatre Royal Haymarket, 2020-12-10 to 2020-12-15.",
       "BRO-10035: earlier run at Noël Coward Theatre, 2021-08-11 to 2021-10-16.",
-      "BRO-10035: move 159 held reviews onto the 23 runs they review."
+      "BRO-10035: move 158 held reviews onto the 23 runs they review."
     ],
     "riskLevel": "low",
     "actions": [
@@ -770,9 +770,9 @@
       },
       {
         "type": "run-script",
-        "description": "BRO-10035: move 159 held reviews onto the 23 runs they review.",
+        "description": "BRO-10035: move 158 held reviews onto the 23 runs they review.",
         "script": "rehome-listed-reviews.js",
-        "args": "data/orphan-production-specs/bro-10035-1.json --apply --expect=159"
+        "args": "data/orphan-production-specs/bro-10035-1.json --apply --expect=158"
       }
     ]
   }

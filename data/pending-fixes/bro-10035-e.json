@@ -33,7 +33,7 @@
       "BRO-10035: earlier run at The Coronet Theatre, 2023-03-16 to 2023-03-31.",
       "BRO-10035: earlier run at Union Theatre, 2023-04-04 to 2023-04-22.",
       "BRO-10035: earlier run at New Diorama Theatre, 2023-04-14 to 2023-05-13.",
-      "BRO-10035: move 176 held reviews onto the 23 runs they review."
+      "BRO-10035: move 172 held reviews onto the 23 runs they review."
     ],
     "riskLevel": "low",
     "actions": [
@@ -774,9 +774,9 @@
       },
       {
         "type": "run-script",
-        "description": "BRO-10035: move 173 held reviews onto the 23 runs they review.",
+        "description": "BRO-10035: move 172 held reviews onto the 23 runs they review.",
         "script": "rehome-listed-reviews.js",
-        "args": "data/orphan-production-specs/bro-10035-4.json --apply --expect=173"
+        "args": "data/orphan-production-specs/bro-10035-4.json --apply --expect=172"
       }
     ]
   }

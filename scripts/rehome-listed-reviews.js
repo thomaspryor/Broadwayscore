@@ -29,6 +29,7 @@ const bodyKey = (t) => (typeof t === 'string' && t.length > 200 ? t.slice(0, 100
 function dropBorrowedBodies(moves, dir) {
   const want = new Map();
   for (const m of moves) {
+    if (m.data.allowCrossShowDuplicate || m.data.isCombinedReview) continue; // one article about several shows
     const k = bodyKey(m.data.fullText);
     if (k) (want.get(k) || want.set(k, []).get(k)).push(m);
   }
@@ -42,7 +43,9 @@ function dropBorrowedBodies(moves, dir) {
       if (!f.endsWith('.json') || moving.has(file)) continue;
       const j = readJson(file);
       if (!j || j.wrongProduction || j.wrongShow || j.duplicateOf) continue;
-      for (const m of want.get(bodyKey(j.fullText)) || []) {
+      // On the page the review leaves, compare every body: one copy may carry page furniture the other lacks.
+      const near = j.fullText ? moves.filter((m) => m.host === show && !m.data.allowCrossShowDuplicate && !m.data.isCombinedReview) : [];
+      for (const m of new Set([...(want.get(bodyKey(j.fullText)) || []), ...near])) {
         if (!m.data.fullText) continue;
         if (j.url && m.data.url && urlKey(j.url) === urlKey(m.data.url)) continue; // one article about both shows
         const fp = computeFingerprint(m.data.fullText); // null: too little text left to compare

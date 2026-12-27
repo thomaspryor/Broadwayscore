@@ -59,10 +59,12 @@ function rehomedReview(j, target, fromId, now = new Date()) {
  * file. The moved copy sets the borrowed body aside, with every score and verdict read from it, and is fetched again.
  */
 const BODY_FIELDS = ['llmScore', 'llmMetadata', 'ensembleData', 'assignedScore', 'llmPullQuote', 'llmPullQuoteVerdictBand', 'contentVerification',
-  'contentVerificationPrev', 'textWordCount', 'textStatus', 'textQuality', 'textFetchedAt', 'contentTier', 'contentTierReason', 'tierReason', 'isFullReview'];
+  'contentVerificationPrev', 'textWordCount', 'textStatus', 'textQuality', 'textFetchedAt', 'contentTier', 'contentTierReason', 'tierReason', 'isFullReview',
+  'fetchAttempts', 'fetchTier', 'fetchMethod', 'sourceMethod', 'archivePath']; // attempts too: three failures stop a refetch
 function setAsideBorrowedBody(d, twin) {
   if (!quarantineBody(d)) return false;
   for (const f of BODY_FIELDS) delete d[f];
+  if (/unicode|llm|text|body|numeric|word|emoji|grade|regex/i.test(d.originalScoreSource || '')) for (const f of ['originalScore', 'originalScoreNormalized', 'originalScoreSource', 'scoreSource']) delete d[f];
   d.wordCount = 0;
   d.contentMismatchNote = `BRO-10035: the body was the text of ${twin}`;
   d.needsRefetch = true;

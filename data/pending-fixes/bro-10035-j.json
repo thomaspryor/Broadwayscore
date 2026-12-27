@@ -33,7 +33,7 @@
       "BRO-10035: earlier run at CIBC Theatre, Chicago, IL, 2023-12-06 to 2023-12-24.",
       "BRO-10035: earlier run at Chichester Festival Theatre, Chichester, 2024-07-23 to 2024-09-07.",
       "BRO-10035: earlier run at Arena Stage, Washington, DC, 2025-09-18 to 2025-11-09.",
-      "BRO-10035: move 154 held reviews onto the 23 runs they review."
+      "BRO-10035: move 148 held reviews onto the 23 runs they review."
     ],
     "riskLevel": "low",
     "actions": [
@@ -757,9 +757,9 @@
       },
       {
         "type": "run-script",
-        "description": "BRO-10035: move 150 held reviews onto the 23 runs they review.",
+        "description": "BRO-10035: move 148 held reviews onto the 23 runs they review.",
         "script": "rehome-listed-reviews.js",
-        "args": "data/orphan-production-specs/bro-10035-9.json --apply --expect=150"
+        "args": "data/orphan-production-specs/bro-10035-9.json --apply --expect=148"
       }
     ]
   }
