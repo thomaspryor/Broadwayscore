@@ -21,6 +21,7 @@ const { AUTOMATED_CLOSE_LINE: AUTO_FU } = require('./lib/follow-ups-line.js'); /
 
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { isFlapRefusal } = require('./lib/alert-flap-close.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const bc = require('./lib/board-closer.js');
 
@@ -67,6 +68,7 @@ const CHILD_ENV = { ...process.env }; // snapshot before releaseTracker sets ALE
 function close(identifier, comment) {
   const r = spawnSync('node', [path.join(__dirname, 'linear-brain.js'), 'update', identifier, '--state', 'Done', '--comment', comment + AUTO_FU],
     { cwd: REPO, encoding: 'utf8', timeout: 180000, env: CHILD_ENV });
+  if (r.status === 5 && isFlapRefusal(r.stderr)) return 'held'; // BRO-8774: a wait, not a failure
   if (r.status !== 0) console.error(`close failed for ${identifier}: ${(r.stderr || r.stdout || '').trim().split('\n').pop()}`);
   return r.status === 0;
 }
@@ -150,7 +152,10 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     if (!apply) { console.log(`would close ${c.issue.identifier} (${c.row})`); bump('recovered'); continue; }
     if (attempts >= MAX_PER_RUN) { bump('over-run-cap'); continue; }
     attempts++;
-    if ((deps.close || close)(c.issue.identifier, bc.recoveredComment(c.row))) {
+    const out = (deps.close || close)(c.issue.identifier, bc.recoveredComment(c.row));
+    // A held card must not use up the run's cap for cards behind it.
+    if (out === 'held') { attempts--; bump('alert-came-back'); }
+    else if (out) {
       closed++; bump('closed');
       const released = releaseTracker(c.conditionKey, c.issue.identifier);
       console.log(`closed ${c.issue.identifier} (${c.row})${released ? ' — tracker released' : ''}`);
@@ -179,7 +184,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
       if (!apply) { console.log(`would close ${issue.identifier} (${branch} live at ${d.sha.slice(0, 10)})`); bump('landed:eligible'); continue; }
       if (attempts >= MAX_PER_RUN) { bump('over-run-cap'); continue; }
     attempts++;
-      if ((deps.close || close)(issue.identifier, bc.landedComment(branch, d.sha))) { closed++; console.log(`closed ${issue.identifier} (${branch})`); bump('landed:closed'); }
+      const out = (deps.close || close)(issue.identifier, bc.landedComment(branch, d.sha));
+      if (out === 'held') { attempts--; bump('landed:alert-came-back'); }
+      else if (out) { closed++; console.log(`closed ${issue.identifier} (${branch})`); bump('landed:closed'); }
       else bump('close-failed');
     }
   }

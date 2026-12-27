@@ -1207,10 +1207,15 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
 }
 
 /** BRO-8774: an alert card that came back is not a gate fault: pause it until the window passes. */
-function pauseForFlap(id, refusal, body) {
+async function pauseForFlap(id, refusal, body) {
   const stamp = (String(refusal).match(/RECHECK-AFTER: \d{4}-\d{2}-\d{2}/) || [])[0];
   if (!stamp) return { code: 1 };
-  return moveCard(id, 'Paused', `${body}\n\n${stamp}\nPROVE-NOW-BLOCKED: waiting on the 48h quiet window after the last alert`);
+  // Stamp first: the parser takes the first date in a comment, and ${body} may quote an older one.
+  const note = `${stamp}\nPROVE-NOW-BLOCKED: waiting on the 48h quiet window after the last alert\n\n${body}`;
+  let parked = await moveCard(id, 'Paused', note);
+  if (parked.code !== 0) parked = await moveCard(id, 'Backlog', note);
+  if (parked.code !== 0) log(`${id}: could not pause for the alert quiet window`);
+  return parked;
 }
 
 /** Comments + startedAt of a card, to tell whether its pending landing is partial. */
@@ -1605,6 +1610,11 @@ async function workCard(pick, stats, inFlight) {
       // is unfixed, so a person decides (BRO-4791/5193 bounced to Todo and came back to Codex).
       if (r.code === 5 && /\bno-done-evidence\b/.test(r.out || '')) {
         const rev = await moveCard(id, 'In Review', `## Codex runner: already fixed on main, no code change\n\nThe independent check found nothing left to do, but the card has no check the Done gate can run, so it waits here for a person to close it.\n\n${summary}`);
+        if (rev.code === 0) { stats.inReview.push(id); handedBack = true; disposed = true; return 'done'; }
+      }
+      // A quiet-window refusal that could not be parked is still not "unfixed": a person's queue, not a bounce.
+      if (r.code === 5 && isFlapRefusal(r.out)) {
+        const rev = await moveCard(id, 'In Review', `## Codex runner: already fixed on main, waiting on a quiet window\n\n${summary}`);
         if (rev.code === 0) { stats.inReview.push(id); handedBack = true; disposed = true; return 'done'; }
       }
       if (r.code === 5) { refusedClose = true; refusalOut = r.out || ''; }

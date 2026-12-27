@@ -9,7 +9,8 @@
  * this rule refuses 21 closes and 13 of those 21 did come back.
  *
  * Reads only the filer's own notes, whose timestamp is in the text. Pure.
- * Off switch: ALERT_FLAP_CLOSE_GATE=off (or advisory).
+ * Off switch: ALERT_FLAP_CLOSE_GATE=off (or advisory) in the closer's environment. CI
+ * closers do not forward a repo variable for it: to turn it off everywhere, revert.
  */
 
 const QUIET_HOURS = 48;
@@ -32,7 +33,8 @@ function flapHold(comments, nowMs = Date.now()) {
     if (!m) continue;
     // First line only: the rest of the note is the filer's copy of the alert text.
     if (CAME_BACK_RE.test(text.split('\n')[0])) flapped = true;
-    lastMs = Math.max(lastMs, Date.parse(`${m[1]}:00Z`));
+    const at = Date.parse(`${m[1]}:00Z`);
+    if (Number.isFinite(at)) lastMs = Math.max(lastMs, at);
   }
   const clearAt = lastMs + QUIET_HOURS * HOUR;
   if (!flapped || !(nowMs < clearAt)) return null;
