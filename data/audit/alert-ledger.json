@@ -41817,21 +41817,18 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:run-self-contradictory-clear-drain-acceptance-test-needs-review-texts": {
-      "status": "resolved",
+      "status": "open",
       "disposition": "digest",
       "title": "Data audit failing: Run self-contradictory-clear drain acceptance test (needs review-texts)",
       "firstSeen": "2026-11-10T15:36:09.437Z",
-      "incidentOpenedAt": "2026-12-27T13:14:31.640Z",
+      "incidentOpenedAt": "2026-12-27T18:35:13.277Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T17:04:10.608Z",
-      "lastNotifiedAt": "2026-12-27T13:14:31.640Z",
-      "lastSurfacedAt": "2026-12-27T13:14:31.640Z",
-      "notifyCount": 7,
+      "lastSeen": "2026-12-27T18:35:13.277Z",
+      "lastNotifiedAt": "2026-12-27T18:35:13.277Z",
+      "lastSurfacedAt": "2026-12-27T18:35:13.277Z",
+      "notifyCount": 8,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 8,
-      "resolvedAt": "2026-12-27T17:29:34.687Z",
-      "resolveReason": "step passed"
+      "linearIdentifier": null
     },
     "test-yml:data-validation-red:audit-non-review-content-weather-sports-junk-pages": {
       "status": "resolved",
