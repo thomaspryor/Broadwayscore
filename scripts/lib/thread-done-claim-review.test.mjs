@@ -48,6 +48,8 @@ test('private review text and reader mail never reach the reviewer, input or out
   // An innocent command can still print a private field, a review or reader details.
   assert.doesNotMatch(show('Bash', { command: 'node x.js' }, '{"fullText":"SECRET-REVIEW"}'), /SECRET-REVIEW/);
   assert.doesNotMatch(show('Bash', { command: 'head -c 300 hamilton-2015/nytimes--x.json' }, `{"q":"${quote}"}`), /generous evening/);
+  const wrapped = `In 2015 — ${quote.replace(/ (?=\S+ \S+ \S+ \S+ \S+(?: |$))/, '\n')} for 90 minutes`.replace(/evening that/, 'evening\nthat');
+  assert.doesNotMatch(show('Bash', { command: 'node x.js' }, wrapped), /generous/);
   assert.doesNotMatch(show('mcp__Supabase__execute_sql', { query: 'select name, message from contacts' }, '[{"name":"Jane Reader","message":"please call"}]'), /Jane|please call/);
   assert.doesNotMatch(show('Bash', { command: 'x' }, `${'a'.repeat(235)} jane.doe@example.com ${'b '.repeat(400)}`), /jane\.doe/);
 });

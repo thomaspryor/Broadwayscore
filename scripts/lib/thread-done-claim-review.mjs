@@ -69,7 +69,7 @@ const flat = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 const READER_RE = /mcp__Gmail__|formspree/i;
 const PRIVATE_RE = /review-texts|aggregator-archive|broadway-scorecard-data|fullText|full_text|excerpt|execute_sql|\bfeedback\b|auth\.users|user_profiles/i;
 const CLOSE_LINE_RE = /(?:ROOT-CAUSE|COUSINS|EFFECT|FOLLOW-UPS|Outcome):[^\n]{0,600}/g;
-const PROSE_RE = /(?:[A-Za-z’'“”"(),.;:!?-]+ ){24,}[A-Za-z’'“”"(),.;:!?-]+/g;
+const PROSE_RE = /(?:[\w’'‘“”"(),.;:!?—–-]+ ){24,}[\w’'‘“”"(),.;:!?—–-]+/g;
 const prose = (s) => s.replace(PROSE_RE, '[text omitted]');
 /** The counts in a private result: whole lines that are a number, or a short label and a number. */
 const countsIn = (s) => String(s || '').split('\n').map((l) => l.trim()).filter((l) => /^[\w ./:=%-]{0,60}\d+[\w ./:=%-]{0,30}$/.test(l)).slice(0, 8).join('; ').slice(0, 300);
@@ -97,7 +97,7 @@ function toolLine(e, result) {
     return `${head}${clip(prose(flat(raw)), 600)}${said ? `\n   closing lines: ${flat(said)}` : ''}\n   -> [private data, text omitted] ${countsIn(out)}`;
   }
   if (e.name === 'Read') return head + clip(flat(raw), 400); // the file it looked at is the evidence; its text is not
-  const o = flat(e.name === 'Agent' || e.name === 'Skill' ? out : prose(out));
+  const o = flat(e.name === 'Agent' || e.name === 'Skill' ? out : prose(flat(out)));
   return `${head}${clip(flat(raw), full ? 6000 : 400)}\n   -> ${full ? ends(o, 250, 350) : ends(o, 120, 160)}`;
 }
 
@@ -201,7 +201,7 @@ export function logFile(session, env = process.env) {
   const shared = env.THREAD_DONE_CLAIM_LOG_DIR || SHARED_LOG_DIR;
   for (const dir of [shared, path.join(env.HOME || os.homedir(), '.claude', 'state', 'root-cause-checks')]) {
     try {
-      if (!fs.existsSync(path.dirname(dir)) && dir === shared) continue; // not a project container: do not invent the mount
+      if (!fs.existsSync(path.dirname(dir)) && dir === SHARED_LOG_DIR) continue; // not a project container: do not invent the mount
       fs.mkdirSync(dir, { recursive: true });
       fs.accessSync(dir, fs.constants.W_OK);
       return path.join(dir, name);
@@ -237,7 +237,10 @@ export async function decide({ input, env = process.env, fetchImpl = globalThis.
   const file = logFile(input.session_id || env.CLAUDE_CODE_SESSION_ID, env);
   // A refusal that cannot be counted could repeat for ever, so without a log nothing is refused (or paid for).
   if (!file) return { block: null, outcome: 'error', reason: 'no writable log folder' };
-  if (!fs.existsSync(String(input.transcript_path || ''))) return { block: null, outcome: 'error', reason: 'no transcript' };
+  if (!fs.existsSync(String(input.transcript_path || ''))) {
+    writeRow(file, { outcome: 'error', turn: 'none', reason: 'no transcript' });
+    return { block: null, outcome: 'error', reason: 'no transcript' };
+  }
   const turn = turnId(readTranscript(input.transcript_path));
   const prior = priorState(readRows(file), turn);
   if (prior.blocks >= MAX_BLOCKS) {
