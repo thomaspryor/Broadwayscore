@@ -144,6 +144,21 @@ function strippedFullTextSelection(data, selectedText) {
   return require('./script-residue').stripScriptResidue(full) === selectedText ? selectedText : null;
 }
 
+/**
+ * BRO-9452: a New Yorker "Goings On About Town" capsule. The whole printed review
+ * is often 900-999 chars, so ones a few chars longer scored and these never could.
+ * Needs the 'complete' tier: a cut-off article is isShortPartialReview's case.
+ * @param {Object} data review-text record
+ * @returns {boolean}
+ */
+function isNewYorkerCapsule(data) {
+  if (!data || data.outletId !== 'newyorker' || typeof data.fullText !== 'string') return false;
+  if (data.contentTier !== 'complete' || !/\/goings-on-about-town\//.test(data.url || '')) return false;
+  const len = data.fullText.trim().length;
+  if (len < MIN_SHORT_PARTIAL_CHARS || len >= BODY_GATE_CHARS) return false;
+  return !(data.wrongShow || data.wrongProduction || data.isNonReview || data.isRoundupArticle || data.rejectionReason);
+}
+
 // BRO-5227: shortest stored partial text worth handing to the scorer. Below
 // this the stored text is a page shell (byline block, cookie banner), not
 // a piece of the article.
@@ -252,7 +267,7 @@ function isMultiShowColumnReview(data) {
  * @returns {boolean}
  */
 function isExemptFromBodyLengthGate(data) {
-  return isCapsuleReview(data) || isShortPartialReview(data) || isMultiShowSectionReview(data) || isMultiShowColumnReview(data);
+  return isCapsuleReview(data) || isNewYorkerCapsule(data) || isShortPartialReview(data) || isMultiShowSectionReview(data) || isMultiShowColumnReview(data);
 }
 
 /**

@@ -243,3 +243,22 @@ describe('detectHallucinatedScore', () => {
     assert.equal(result.refused, true);
   });
 });
+
+// BRO-9452: pages stored as one line. A review opening "Categories: Arts & Culture ..." matched
+// the tag-list pattern, so the whole article was one junk line and the body came back empty.
+describe('one-line articles', () => {
+  const prose = 'The touring cast sings with real warmth and the staging never drags. '.repeat(20);
+  it('keeps a whole review stored on one line behind a menu-like opening', () => {
+    for (const open of ['Categories: Arts & Culture ', 'Also on Broadway: ', 'Follow us. ']) {
+      const result = validateScoreableText(open + prose, 'Mystic Pizza');
+      assert.equal(result.ok, true, open);
+      assert.ok(result.body.length > 1000);
+    }
+  });
+  it('still drops a real tag list, short or a few hundred chars long', () => {
+    const tags = 'Categories: ' + 'Arts, Culture, Theater, '.repeat(20);
+    for (const line of ['Categories: Arts, Theater', tags]) {
+      assert.equal(validateScoreableText(line, null).reason, 'nav_chrome_majority');
+    }
+  });
+});

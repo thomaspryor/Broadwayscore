@@ -79,3 +79,17 @@ for (const [label, text, title] of [
     assert.equal(result.text, text);
   });
 }
+
+// BRO-9452: the NYT review of Next to Normal was cut to an 839-char opening and then refused as too short.
+test('a heading section under the scorer\'s 1000-char floor is not used; the full text is', () => {
+  process.env.TS_NODE_PROJECT ||= new URL('../../scripts/tsconfig.json', import.meta.url).pathname;
+  require('ts-node/register');
+  const { trimMultiShowText } = require('../../scripts/llm-scoring/trim-multi-show.ts');
+  const page = (n) => `## Invented Alpha\n${'Alpha is sung with real feeling. '.repeat(n)}\n## Invented Beta\n${prose}${prose}`;
+  const short = trimMultiShowText(page(25), 'Invented Alpha', 'invented-alpha-2009');
+  assert.equal(short.trimFailed, true);
+  assert.equal(short.text, page(25));
+  const long = trimMultiShowText(page(40), 'Invented Alpha', 'invented-alpha-2009');
+  assert.equal(long.method, 'heading');
+  assert.ok(long.trimmedLength >= 1000 && !long.text.includes('Beta'));
+});

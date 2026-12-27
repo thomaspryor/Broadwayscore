@@ -28,9 +28,15 @@ const JUNK_LINE_RE = [
  */
 const { foldDiacritics } = require('./title-match');
 
+// BRO-9452: some pages are stored as ONE line, so a review opening "Categories: Arts ..."
+// or "Also on Broadway: ..." was judged a single junk line and lost whole. No menu
+// label, tag list or breadcrumb runs this long; a line that does is prose.
+const MAX_JUNK_LINE_CHARS = 1000;
+
 function isJunkLine(line) {
   const t = line.trim();
   if (!t) return false;
+  if (t.length >= MAX_JUNK_LINE_CHARS) return false;
   // Very short lines: punctuation, single letters, icon labels
   if (t.length <= 3) return true;
   // Breadcrumb heuristic: words separated by > | » ›, line under 120 chars

@@ -182,8 +182,10 @@ function trimByHeading(
 
   const section = lines.slice(startLine, endLine).join('\n').trim();
 
-  // Validate: must be ≥500 chars and contain target title
-  if (section.length < 500) {
+  // Validate: long enough to score, and contains the target title. The scorer refuses any body under
+  // 1000 chars, so a 500-999 char section lost the whole review: "Diana" is a character in Next to
+  // Normal and also a musical, and the NYT review was cut to its 839-char opening (BRO-9452).
+  if (section.length < 1000) {
     return fail;
   }
 

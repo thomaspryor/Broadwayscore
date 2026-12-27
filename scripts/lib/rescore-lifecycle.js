@@ -142,6 +142,10 @@ function noUsableTextFingerprint(data) {
 /** The exact error ensemble-scorer.ts / openai-scorer.ts return when buildScoringInput yields no text. */
 const NO_USABLE_TEXT_ERROR = 'Review text too short or missing';
 
+/** Move this date when the text gates, or the trim that feeds them, stop rejecting long text they used to reject. */
+const TEXT_GATES_FIXED_AT = Date.parse('2026-12-28T00:00:00Z');
+const TEXT_GATE_ERRORS = new Set(['input_validation_failed:nav_chrome_majority', 'input_validation_failed:body_too_short']);
+
 /**
  * True iff `error` is a deterministic text-gate rejection — i.e. safe to
  * fingerprint against fullText length and permanently skip on repeat.
@@ -227,6 +231,11 @@ function isBlockedFromRescore(data) {
   ) {
     return false;
   }
+  // BRO-9452: the gates were fixed after this verdict. They rejected whole reviews stored on one line,
+  // and long reviews the scorer had wrongly cut to under 1000 chars. One retry: a file that still fails
+  // is stamped with a new date. A stamp with no date (NaN) is not voided.
+  if (TEXT_GATE_ERRORS.has(data.rescoreBlockedReason) && (data.fullText || '').length >= 2000
+      && Date.parse(data.rescoreBlockedAt) < TEXT_GATES_FIXED_AT) return false;
   const currentLength = (data.fullText || '').length;
   if (currentLength !== data.rescoreBlockedTextLength) return false;
   if (data.rescoreBlockedReason === NO_USABLE_TEXT_ERROR && data.rescoreBlockedTextHash !== noUsableTextFingerprint(data)) return false;
