@@ -184,7 +184,10 @@ function run() {
         let imported = decideImportDated({ review: data, show, piles: importDatePiles, sameTitle: rivals });
         if (imported.action === 'none') imported = decideDefaultedDate({ review: data, show, sameTitle: rivals });
         if (imported.action === 'none') imported = decideEarlyDated({ review: data, show, sameTitle: rivals });
-        if (imported.action === 'none') imported = decideStranded({ review: data, show, piles: importDatePiles, sameTitle: rivals, shownElsewhere: shownUrls.elsewhere(data.url, showDir) });
+        if (imported.action === 'none' || imported.why === 'other-flag-basis') {
+          const second = decideStranded({ review: data, show, piles: importDatePiles, sameTitle: rivals, shownElsewhere: shownUrls.elsewhere(data.url, showDir) });
+          if (second.action !== 'none') imported = second;
+        }
         const siblings = imported.action !== 'release' ? [] : fs.readdirSync(path.dirname(filePath)).sort().filter((f) => f.endsWith('.json') && f !== file)
           .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), f), 'utf8')); } catch { return {}; } });
         if (data.wrongProduction && alreadyShown(data, siblings, { early: imported.early || imported.samePage })) imported = { action: 'keep', why: 'already-shown' };

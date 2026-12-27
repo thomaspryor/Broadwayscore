@@ -280,6 +280,7 @@ test('the year guess never hides a copy tied to its run, and hides the other one
 test('a hidden copy stays hidden when the outlet already shows the same words under another name', () => {
   const words = 'Stockard Channing and Martha Plimpton shine in a revival that '.repeat(8);
   assert.equal(L.alreadyShown({ outletId: 'variety', criticName: 'A', fullText: words }, [{ outletId: 'variety', criticName: 'B', assignedScore: 60, fullText: words }]), true);
+  assert.equal(L.alreadyShown({ outletId: 'variety', criticName: 'A', fullText: null, wrongFullText: words }, [{ outletId: 'variety', criticName: 'B', assignedScore: 60, fullText: words }]), true);
 });
 
 test('url dates: slash, dash, compact and US forms; article ids are ignored', () => {
@@ -332,10 +333,13 @@ test('end to end: a page hidden on both shows comes back on one, never while ano
   put('beta-2003', 'https://v.com/both', hidden('alpha-2001', 'both'));
   put('alpha-2001', 'https://v.com/shown', hidden('beta-2003', 'shown'));
   put('beta-2003', 'https://v.com/shown', { criticName: 'shown', assignedScore: 70, bwwExcerpt: 'Ann Alpha and Bob Beta shine.' });
+  // Year-guess flag on a record that still carries the import date: neither fault may shield the other.
+  for (const [id, who] of [['thurgood-2008', 'Laurence Fishburne'], ['november-2008', 'Nathan Lane'], ['xanadu-2007', 'Kerry Butler'], ['pal-joey-2008', 'Stockard Channing with Martha Plimpton']]) put(id, `https://v.com/${id}`, { criticName: 'dated', publishDate: DAY, wrongProduction: true, _wrongProductionReason: 'URL matches other-1990 (year-based)', bwwExcerpt: `${who} is a joy.` });
   const r = spawnSync('node', [join(ROOT, 'scripts/flag-wrong-production-by-date.js'), '--apply'], { env: { ...process.env, REVIEW_TEXTS_DIR: join(dir, 'review-texts'), SHOWS_PATH: join(dir, 'shows.json') }, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const isHidden = (id, c) => JSON.parse(readFileSync(join(dir, 'review-texts', id, `${c}.json`), 'utf8')).wrongProduction === true;
   assert.equal(isHidden('alpha-2001', 'both'), false);
   assert.equal(isHidden('beta-2003', 'both'), true);
   assert.equal(isHidden('alpha-2001', 'shown'), true);
+  assert.equal(isHidden('pal-joey-2008', 'dated'), false);
 });

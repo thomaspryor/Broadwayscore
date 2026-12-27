@@ -377,7 +377,7 @@ function alreadyShown(review, siblings, { early = false } = {}) {
   const critic = fold(review.criticName);
   const visible = (s) => s.outletId === review.outletId && s.assignedScore != null && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && !s.wrongAttribution;
   // A record dated from the title's older production kept that production's critic, so match the page as well.
-  const body = fold(review.fullText).slice(0, 400);
+  const body = fold(review.fullText || review.wrongFullText).slice(0, 400);
   if (body.length >= 200 && siblings.some((s) => visible(s) && fold(s.fullText).slice(0, 400) === body)) return true;
   if (early && review.url && siblings.some((s) => visible(s) && sameArticle(s.url) === sameArticle(review.url))) return true;
   return !!critic && critic !== 'unknown' && siblings.some((s) => visible(s) && fold(s.criticName) === critic
