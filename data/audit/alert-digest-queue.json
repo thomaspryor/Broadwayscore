@@ -745,5 +745,36 @@
       }
     ],
     "queuedAt": "2026-12-27T14:40:21.214Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10081-rename-collision",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10081-rename-collision",
+    "description": "land.yml did not land land/bro-10081-rename-collision: the unit-tests-node gate went red at 03d2a25522. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52124392123",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10081-rename-collision"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "03d2a255221c44665ccda49fa3bc13e4dfff4866"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52124392123"
+      }
+    ],
+    "queuedAt": "2026-12-27T14:55:28.295Z"
   }
 ]
