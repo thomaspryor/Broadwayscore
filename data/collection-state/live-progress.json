@@ -1,104 +1,77 @@
 {
-  "updatedAt": "2026-12-27T17:57:40.352Z",
-  "processed": 1231,
-  "failed": 504,
-  "successRate": "71.0%",
+  "updatedAt": "2026-12-27T18:04:22.097Z",
+  "processed": 49,
+  "failed": 31,
+  "successRate": "61.3%",
   "tierBreakdown": {
-    "playwright": 888,
-    "amp": 2,
-    "browserbase": 16,
+    "playwright": 21,
+    "amp": 1,
+    "browserbase": 8,
     "directCookies": 0,
-    "scrapingdog": 72,
+    "scrapingdog": 7,
     "scrapingbee": 0,
-    "brightdata": 81,
-    "archiveToday": 229,
-    "archive": 21
+    "brightdata": 6,
+    "archiveToday": 5,
+    "archive": 12
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 7,
   "recentActivity": [
     {
-      "t": "2026-12-27T15:13:23.002Z",
+      "t": "2026-12-27T17:43:27.500Z",
       "event": "bb-session",
-      "session": "d2e03dea",
-      "url": "http://www.nytimes.com/2014/03/18/theater/julie-atlas-muz-and-mat-fraser-reinven"
+      "session": "53f07039",
+      "url": "http://theater.nytimes.com/2012/07/09/theater/reviews/alan-cumming-in-macbeth-at"
     },
     {
-      "t": "2026-12-27T15:13:23.346Z",
+      "t": "2026-12-27T17:43:28.180Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-27T15:15:31.753Z",
+      "t": "2026-12-27T17:46:59.600Z",
       "event": "bb-session",
-      "session": "c631c063",
-      "url": "http://www.nytimes.com/2015/07/10/theater/review-in-the-weir-things-go-bump-in-t"
+      "session": "acf99905",
+      "url": "http://www.hollywoodreporter.com/review/ado-nothing-theater-review-712196"
     },
     {
-      "t": "2026-12-27T15:15:32.040Z",
+      "t": "2026-12-27T17:49:08.264Z",
+      "event": "bb-session",
+      "session": "8c29606b",
+      "url": "http://www.nytimes.com/2015/04/15/theater/review-hamlet-as-an-after-party-that-g"
+    },
+    {
+      "t": "2026-12-27T17:49:08.918Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-27T15:16:17.883Z",
+      "t": "2026-12-27T17:49:56.504Z",
       "event": "bb-session",
-      "session": "65b72351",
-      "url": "https://www.nytimes.com/2022/08/30/theater/review-as-you-like-it.html"
+      "session": "69dc994d",
+      "url": "http://theater2.nytimes.com/2009/03/28/theater/reviews/28fini.html"
     },
     {
-      "t": "2026-12-27T15:16:18.185Z",
+      "t": "2026-12-27T17:49:57.169Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-27T15:17:02.856Z",
+      "t": "2026-12-27T17:54:47.497Z",
       "event": "bb-session",
-      "session": "ebd72f4f",
-      "url": "http://www.nytimes.com/2015/06/18/theater/review-a-midsummer-nights-dream-embrac"
-    },
-    {
-      "t": "2026-12-27T15:17:03.118Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T15:18:23.925Z",
-      "event": "bb-session",
-      "session": "61fbb885",
-      "url": "http://theater.nytimes.com/2010/09/22/theater/reviews/22foxes.html?ref=theater&p"
-    },
-    {
-      "t": "2026-12-27T15:18:24.231Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T15:19:07.724Z",
-      "event": "bb-session",
-      "session": "eb264cec",
-      "url": "http://www.hollywoodreporter.com/review/all-new-people-theater-review-214793"
-    },
-    {
-      "t": "2026-12-27T15:27:51.204Z",
-      "event": "bb-session",
-      "session": "75868f3e",
-      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/sticks-bones-theater-"
-    },
-    {
-      "t": "2026-12-27T15:29:17.325Z",
-      "event": "bb-session",
-      "session": "809a006c",
-      "url": "http://theater.nytimes.com/2011/11/22/theater/reviews/blood-and-gifts-at-mitzi-e"
-    },
-    {
-      "t": "2026-12-27T15:29:17.674Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T17:52:55.258Z",
-      "event": "bb-session",
-      "session": "98a83446",
+      "session": "9de2703b",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-27T17:56:51.504Z",
+      "event": "bb-session",
+      "session": "97a5b1d0",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-27T18:01:16.318Z",
+      "event": "bb-session",
+      "session": "a955946e",
+      "url": "https://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-cate"
     }
   ]
 }
