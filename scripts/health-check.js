@@ -1381,7 +1381,9 @@ function checkQuality() {
       const showsData = readJSON(path.join(DATA_DIR, 'shows.json'));
       const shows = Array.isArray(showsData) ? showsData : (showsData?.shows || []);
       const acks = loadAcks();
-      const { flagged, acked } = scanOpeningDateContradictions(shows, rtDir, acks);
+      // BRO-7895: findings under 5 days old wait for the daily reconcile and the Mon/Thu model check; older ones warn.
+      const { flagged, acked, settling } = scanOpeningDateContradictions(shows, rtDir, acks, { splitSettling: true });
+      const settlingNote = settling.length ? `; ${settling.length} new one(s) waiting for the automatic correction: ${settling.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, reviews ${f.pressNight})`).join('; ')}` : '';
       // BRO-8955: too-EARLY mirror, advisory only (rule 19): named in the message, never the status yet.
       const early = scanOpeningDateTooEarly(shows, rtDir, acks).flagged;
       // BRO-10089: 2+ critics at the venue wrote before the stored opening. Advisory; settle-opening-dates.js works through them.
@@ -1390,9 +1392,9 @@ function checkQuality() {
       const earlyNote = beforeNote + (early.length ? `; advisory, ${early.length} stored date(s) look too early: ${early.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.firstReview})`).join('; ')}` : '');
       if (flagged.length > 0) {
         const sample = flagged.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, reviews ${f.pressNight})`).join('; ');
-        return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
+        return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${settlingNote}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
       }
-      return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${earlyNote}` };
+      return { name, status: 'pass', message: `No opening date contradicts its reviews (${acked.length} acked)${settlingNote}${earlyNote}` };
     }),
 
     runCheck('Quality: star-vs-score mismatch', () => {

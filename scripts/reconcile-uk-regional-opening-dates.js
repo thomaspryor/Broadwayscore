@@ -7,6 +7,9 @@
  * full-date review (source 'first-review-date', still unconfirmed so Playbill/theatremonkey
  * can overwrite). Gaps wider than 14 days are listed, never applied.
  *
+ * BRO-7895: also every market and date label, when 80%+ of 5+ outlets reviewed after previews began but before the
+ * stored opening (strongOpeningCorrection in lib/opening-date-contradiction.js).
+ *
  *   node scripts/reconcile-uk-regional-opening-dates.js                 # report
  *   node scripts/reconcile-uk-regional-opening-dates.js --plan=bro-6725 # also write data/pending-fixes plan(s)
  */
@@ -16,18 +19,30 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const root = path.join(__dirname, '..');
-const { reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates } = require('./lib/uk-regional-opening-date');
+const { reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, FIRST_REVIEW_SOURCE } = require('./lib/uk-regional-opening-date');
+const { strongOpeningCorrection, loadAcks } = require('./lib/opening-date-contradiction');
+const { vetoBrokenDateChanges, inheritedDateFromSibling, normTitle } = require('./lib/show-date-integrity');
 const { isUkRegionalVenue } = require('./lib/market-label');
 const { isLocalOnlyShow } = require('./lib/local-market');
 
-function plan(shows, reviews) {
+/** opts.acks: dates a person checked and kept (loadAcks()); both real callers pass them. */
+function plan(shows, reviews, { acks = [], now } = {}) {
   const by = {};
   for (const r of reviews) (by[r.showId] = by[r.showId] || []).push(r);
   const moves = []; const manual = [];
   for (const s of shows) {
     const options = regionalReconcileOptions(s, isUkRegionalVenue(s.venue), isLocalOnlyShow(s));
-    if (!options) continue;
     const rows = by[s.id] || [];
+    // BRO-7895: every other market and label. Reviews that settle it move the date the same day, so no one is asked.
+    const proven = strongOpeningCorrection(s, rows, { acks, now });
+    if (proven) {
+      const veto = vetoBrokenDateChanges(s, [{ field: 'openingDate', old: s.openingDate, new: proven.openingDate }], FIRST_REVIEW_SOURCE);
+      // The date of another run of the same title would fail validate-data (a transfer, a revival).
+      const moved = { ...s, openingDate: proven.openingDate };
+      const clash = inheritedDateFromSibling(moved, shows.filter((x) => x.id !== s.id && normTitle(x.title) === normTitle(s.title)));
+      if (!veto.vetoed.length && !(clash && clash.field === 'openingDate')) { moves.push({ show: s, action: 'move', openingDateSource: FIRST_REVIEW_SOURCE, ...proven }); continue; }
+    }
+    if (!options) continue;
     const dates = s.discoverySource === 'bww-local-reviews' ? distinctOutletDates(rows) : rows.map(r => r.publishDate);
     // BRO-7895: a wide-gap move needs a cluster of distinct outlets, never same-outlet duplicates.
     const d = reconcileOpeningDate(s, dates, { ...options, outletDates: distinctOutletDates(rows) });
@@ -44,7 +59,7 @@ if (require.main === module) {
   }
   const raw = require(path.join(root, 'data/shows.json'));
   const shows = Array.isArray(raw) ? raw : raw.shows;
-  const { moves, manual } = plan(shows, require(path.join(root, 'data/reviews.json')).reviews);
+  const { moves, manual } = plan(shows, require(path.join(root, 'data/reviews.json')).reviews, { acks: loadAcks() });
   console.log(`move: ${moves.length}, manual: ${manual.length}`);
   for (const m of manual) console.log(`  manual ${m.show.id}: ${m.reason}`);
   const arg = process.argv.find((a) => a.startsWith('--plan='));
@@ -64,8 +79,8 @@ if (require.main === module) {
 }
 // CI path (BRO-6725): the daily status job applies the same moves to shows that were
 // seeded after the one-off plans, so a review-seeded date never stays after a review.
-function applyMoves(shows, reviews) {
-  const { moves } = plan(shows, reviews);
+function applyMoves(shows, reviews, opts) {
+  const { moves } = plan(shows, reviews, opts);
   const { newDuplicateFindings } = require('./lib/shows-duplicate-rule');
   const before = shows.map((x) => ({ ...x }));
   for (const m of moves) {

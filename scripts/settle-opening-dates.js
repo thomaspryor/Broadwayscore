@@ -54,6 +54,9 @@ function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue })
   return { docs, firstReview };
 }
 
+/** Only an estimate gives way to a first review when nobody states the night; a listing's date needs a stated one (BRO-7895). */
+const fallbackNight = (show, contradicted, today, { isCandidate }) => (isCandidate(show, today) && contradicted.get(show.id)) || null;
+
 async function main() {
   if (process.env.OPENING_DATE_SETTLER_DISABLED === 'true') { console.log('OPENING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }
   const APPLY = argv.includes('--apply');
@@ -79,12 +82,15 @@ async function main() {
   const shows = data.shows || data;
   const at = new Date().toISOString();
   const today = at.slice(0, 10);
-  const candidates = shows.filter((s) => S.isCandidate(s, today));
+  // BRO-7895: a date with a trusted label can be wrong too. When most critics reviewed before it, it is checked like an estimate.
+  const disproved = new Map(contradiction.scanOpeningDateContradictions(shows.filter((s) => picked(s) && !s.humanCorrectedOpeningDate), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
+  const candidates = shows.filter((s) => S.isCandidate(s, today) || disproved.has(s.id));
   // Two critics at the venue wrote before the stored date: those go first, anchored on the earlier review.
   const contradicted = new Map(contradiction.scanReviewsBeforeOpening(candidates.filter(picked), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
+  const early = (s) => contradicted.has(s.id) || disproved.has(s.id);
   const due = candidates.filter((s) => picked(s) && S.isDue(s))
     // Shows running now first, then never-tried before retries, then the newest.
-    .sort((a, b) => Number(contradicted.has(b.id)) - Number(contradicted.has(a.id)) || Number(b.status === 'open') - Number(a.status === 'open')
+    .sort((a, b) => Number(early(b)) - Number(early(a)) || Number(b.status === 'open') - Number(a.status === 'open')
       || Number(!!a.openingDateCheck) - Number(!!b.openingDateCheck) || b.openingDate.localeCompare(a.openingDate));
   if (only.size && !shows.some(picked)) { console.log(`::error::no show matches --show=${[...only].join(',')}`); process.exitCode = 1; return; }
   const batch = due.slice(0, LIMIT);
@@ -138,7 +144,7 @@ async function main() {
       if (totalUsd() >= MAX_USD || !budget.canStartItem(MIN_REMAINING_MS_TO_START)) { tally.waiting++; return; }
       const { docs, firstReview: seen } = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
       // The stored date of a review-dated row is itself a review's date, sometimes of one we do not hold.
-      const firstReview = [seen, contradicted.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null].filter(Boolean).sort()[0] || null;
+      const firstReview = [seen, contradicted.get(show.id), disproved.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null].filter(Boolean).sort()[0] || null;
       let d = await ask(show, docs, firstReview);
       let read = !d.outage;
       if (d.none && !d.outage && web) {
@@ -151,7 +157,7 @@ async function main() {
       const refused = d.none ? null : S.applyOpening(show, d.opening, shows);
       if (!read && d.none) { tally['not counted']++; console.log(`  ${show.id}: search or models did not answer; tried again next run`); return; }
       const settled = !d.none && !refused;
-      const earlier = contradicted.get(show.id);
+      const earlier = fallbackNight(show, contradicted, today, S);
       if (d.none && read && earlier && !S.applyOpening(show, earlier, shows, S.EARLIER_REVIEW_SOURCE)) {
         tally['earlier review']++;
         show.openingDateCheck = { value: earlier, at, attempts: 1, done: false, result: 'moved to the first review', was: stored, wasSource: before.openingDateSource || null };
@@ -184,4 +190,4 @@ if (require.main === module) {
   if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
   main().then(() => process.exit(process.exitCode || 0)).catch((e) => { console.error(e); process.exit(1); });
 }
-module.exports = { heldEvidence };
+module.exports = { heldEvidence, fallbackNight };

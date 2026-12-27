@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { applyMoves } = require('./reconcile-uk-regional-opening-dates.js');
@@ -90,4 +91,27 @@ test('BRO-7895: applyMoves moves a BroadwayWorld seed 20 days after a 3-outlet p
   const moved = applyMoves(shows, [r('around-the-town-chicago', '2026-11-12'), r('buzznews', '2026-11-12'), r('picksinsix', '2026-11-12'), r('chicagoonstage', '2026-11-18'), r('broadwayworld', '2026-12-02')]);
   assert.deepEqual(moved.map((m) => m.show.id), ['frozen-marriott-regional-2026']);
   assert.equal(shows[0].openingDate, '2026-11-12');
+});
+
+test('BRO-7895: the daily job corrects any market and label the reviews disprove, and leaves the rest', () => {
+  const base = { title: "Da Vinci's Laundry", venue: 'Riverside Studios', category: 'off-west-end', type: 'play', status: 'closed', previewsStartDate: '2025-10-06', openingDate: '2025-10-15', closingDate: '2025-10-25', openingDateSource: 'whatsonstage' };
+  const shows = [
+    { ...base, id: 'da-vincis-laundry-off-west-end-2025', slug: 'a' },
+    { ...base, id: 'pinned-off-west-end-2025', slug: 'b', title: 'Pinned Play', humanCorrectedOpeningDate: '2025-10-15' },
+    { ...base, id: 'thin-off-west-end-2025', slug: 'c', title: 'Thin Play' },
+  ];
+  const days = ['2025-10-08', '2025-10-09', '2025-10-09', '2025-10-09', '2025-10-10', '2025-10-10'];
+  const reviews = shows.slice(0, 2).flatMap((s) => days.map((d, i) => ({ showId: s.id, outletId: `o${i}`, publishDate: d, url: `https://o${i}.example/r` })));
+  reviews.push({ showId: shows[2].id, outletId: 'one', publishDate: '2025-10-09' });
+  const opts = { acks: [], now: Date.parse('2026-12-26T15:00:00Z') };
+  // Another run of the title already holds that night: moving onto it would fail validate-data.
+  const twin = { ...base, id: 'da-vincis-laundry-off-broadway-2025', slug: 'd', category: 'off-broadway', venue: 'Vineyard Theatre', previewsStartDate: '2025-10-01', openingDate: '2025-10-09', openingDateSource: 'playbill' };
+  assert.equal(applyMoves([{ ...shows[0] }, twin], reviews, opts).length, 0);
+  // A date a person checked and kept stays, and the daily job passes those in.
+  assert.equal(applyMoves([{ ...shows[0] }], reviews, { ...opts, acks: [{ id: shows[0].id, openingDate: '2025-10-15' }] }).length, 0);
+  assert.match(readFileSync(new URL('./auto-close-expired-shows.js', import.meta.url), 'utf8'), /applyMoves\([^;]*\{ acks: loadAcks\(\) \}\)/);
+  assert.deepEqual(applyMoves(shows, reviews, opts).map((m) => m.show.id), ['da-vincis-laundry-off-west-end-2025']);
+  assert.deepEqual([shows[0].openingDate, shows[0].openingDateSource, shows[0].previewsStartDate], ['2025-10-09', 'first-review-date', '2025-10-06']);
+  assert.deepEqual([shows[1].openingDate, shows[2].openingDate], ['2025-10-15', '2025-10-15']);
+  assert.equal(applyMoves(shows, reviews, opts).length, 0, 'idempotent');
 });

@@ -13,6 +13,7 @@
  * Pure functions here; scripts/settle-opening-dates.js does the network and the write.
  */
 const { SEEDED_SOURCES } = require('./uk-regional-opening-date');
+const { PLACEHOLDER_SOURCES } = require('./opening-date-contradiction');
 const { vetoBrokenDateChanges, inheritedDateFromSibling, normTitle } = require('./show-date-integrity');
 
 const DAY = 864e5;
@@ -26,8 +27,7 @@ const SETTLED_SOURCE = 'opening-night-vote';
 const EARLIER_REVIEW_SOURCE = 'first-review-date';
 // Estimates that are a run's first performance, not its press night. The London and New York enrichers own the other
 // unconfirmed labels (ibdb, todaytix, inferred-*): this settler leaves those alone.
-const FIRST_PERFORMANCE_SOURCES = new Set(['whatsonstage-first-performance', 'theatricalia-first-performance', 'previews-fallback',
-  'venue-first-performance', 'broadwayworld-regional-listing', 'bww-review-text:first-performance',
+const FIRST_PERFORMANCE_SOURCES = new Set([...PLACEHOLDER_SOURCES,
   // An earlier search found no press night, or the source was never recorded: a review may still state it.
   'first-performance-no-press-night-found', 'first-performance-no-press-night', 'unknown', 'todaytix', 'venue-listing', 'venue-listing-from-date']);
 // Critics go on or just after press night; a preview-week write-up can come a little earlier than that.
@@ -181,10 +181,13 @@ function quoteStates(quote, date, published) {
   return best;
 }
 
+/** Previews stored as the opening itself: when that opening is wrong, so is this copy of it, and it is no floor. */
+const collapsedPreviews = (show) => !!show.previewsStartDate && show.previewsStartDate === show.openingDate;
+
 /** Is the date possible for this run? Returns a reason when not. */
 function dateProblem(show, date, firstReview) {
   if (isDay(show.closingDate) && date > show.closingDate) return 'after the closing date';
-  if (isDay(show.previewsStartDate) && date < show.previewsStartDate) return 'before the first preview';
+  if (isDay(show.previewsStartDate) && !collapsedPreviews(show) && date < show.previewsStartDate) return 'before the first preview';
   if (isDay(firstReview)) {
     const gap = diffDays(date, firstReview);
     // A date no later than the stored one cannot hold back a review that is not already held back.
@@ -229,8 +232,12 @@ function decide(show, votes, sources, firstReview) {
 function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
   const { newDuplicateFindings } = require('./shows-duplicate-rule');
   const changes = [{ field: 'openingDate', old: show.openingDate, new: opening }];
+  // The night is before the "first preview": that date was the same wrong one, and nothing says when previews really began.
+  // Only for a night a source states: on the first-review fallback a copied previews date may be the one true date.
+  const clearPreviews = source === SETTLED_SOURCE && collapsedPreviews(show) && opening < show.previewsStartDate;
+  if (clearPreviews) changes.push({ field: 'previewsStartDate', old: show.previewsStartDate, new: null });
   if (vetoBrokenDateChanges(show, changes, source).vetoed.length) return 'breaks a date rule';
-  const moved = { ...show, openingDate: opening, openingDateSource: source };
+  const moved = { ...show, openingDate: opening, openingDateSource: source, ...(clearPreviews ? { previewsStartDate: null } : {}) };
   const title = normTitle(show.title);
   const namesakes = shows.filter((s) => s && s.id !== show.id && normTitle(s.title) === title);
   const clash = inheritedDateFromSibling(moved, namesakes);
@@ -239,6 +246,7 @@ function applyOpening(show, opening, shows, source = SETTLED_SOURCE) {
   if (dup) return 'would look like a duplicate row';
   // The first performance stays on record, or a review from the preview weeks would look like another production's.
   if (estimateKind(show) === 'first-performance' && !show.previewsStartDate && opening > show.openingDate) show.previewsStartDate = show.openingDate;
+  if (clearPreviews) show.previewsStartDate = null;
   show.openingDate = opening;
   show.openingDateSource = source;
   return null;

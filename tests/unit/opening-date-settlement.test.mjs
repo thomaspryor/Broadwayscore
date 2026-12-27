@@ -57,7 +57,7 @@ describe('decide', () => {
     assert.equal(S.dateProblem(show(), '2026-11-04', '2026-11-02'), null);
     assert.equal(S.dateProblem(show({ openingDate: '2026-11-20' }), '2026-11-19', '2026-11-14'), null, 'one early critic does not block an earlier date');
     assert.match(S.dateProblem(show({ closingDate: '2026-10-30' }), '2026-11-01', '2026-11-02'), /closing/);
-    assert.match(S.dateProblem(show({ previewsStartDate: '2026-11-02' }), '2026-11-01', '2026-11-02'), /preview/);
+    assert.match(S.dateProblem(show({ openingDate: '2026-11-05', previewsStartDate: '2026-11-02' }), '2026-11-01', '2026-11-02'), /preview/);
   });
   it('lets a first performance move on to press night, with or without reviews', () => {
     const fp = show({ openingDate: '2018-04-30', openingDateSource: 'whatsonstage-first-performance', previewsStartDate: '2018-04-30', closingDate: null });
@@ -91,11 +91,30 @@ describe('candidates and writes', () => {
     assert.equal(S.applyOpening(s, '2018-05-08', [s]), null);
     assert.deepEqual([s.previewsStartDate, s.openingDate], ['2018-04-30', '2018-05-08']);
   });
+  it('BRO-7895: previews copied from a wrong opening are no floor, and go when the night is earlier', () => {
+    // An American in Paris, West End 2017: both dates stored as 04-01, press night 03-21.
+    const s = show({ openingDate: '2017-04-01', previewsStartDate: '2017-04-01', openingDateSource: 'theatricalia-first-performance', closingDate: null });
+    assert.equal(S.dateProblem(s, '2017-03-21', '2017-03-22'), null);
+    assert.match(S.dateProblem({ ...s, previewsStartDate: '2017-03-25' }, '2017-03-21', '2017-03-22'), /before the first preview/);
+    assert.equal(S.applyOpening(s, '2017-03-21', [s]), null);
+    assert.deepEqual([s.openingDate, s.previewsStartDate], ['2017-03-21', null]);
+  });
   it('refuses a date a same-title show already has, and changes nothing', () => {
     const s = show();
     const other = show({ id: 'adirondack-off-broadway-2026', slug: 'x', market: 'off-broadway', category: 'off-broadway', venue: 'Vineyard Theatre', openingDate: '2026-11-01', openingDateSource: 'playbill' });
     assert.match(S.applyOpening(s, '2026-11-01', [s, other]), /same opening as/);
     assert.equal(s.openingDate, '2026-11-02');
+  });
+});
+
+describe('fallbackNight', () => {
+  const { fallbackNight } = require('../../scripts/settle-opening-dates.js');
+  it('BRO-7895: a first review replaces an estimate, never a trusted or hand-set date', () => {
+    const first = new Map([[show().id, '2026-10-20']]);
+    assert.equal(fallbackNight(show(), first, '2026-12-01', S), '2026-10-20');
+    assert.equal(fallbackNight(show({ openingDateSource: 'playbill' }), first, '2026-12-01', S), null);
+    assert.equal(fallbackNight(show({ humanCorrectedOpeningDate: '2026-11-02' }), first, '2026-12-01', S), null);
+    assert.equal(fallbackNight(show(), new Map(), '2026-12-01', S), null);
   });
 });
 
@@ -112,6 +131,13 @@ describe('heldEvidence', () => {
     assert.deepEqual(docs.map((d) => d.label), ['Casting']);
     assert.equal(firstReview, null, 'evidence for the night, never a review date to anchor on');
   });
+});
+
+it('the first-review fallback never deletes a copied previews date (BRO-7895)', () => {
+  const show = { id: 'x-off-west-end-2026', title: 'Zzq Hooray', venue: 'A Hall', category: 'off-west-end', openingDate: '2026-11-03', previewsStartDate: '2026-11-03', closingDate: '2026-11-07', openingDateSource: 'previews-fallback' };
+  assert.notEqual(S.applyOpening(show, '2026-10-30', [show], S.EARLIER_REVIEW_SOURCE), null);
+  assert.equal(show.openingDate, '2026-11-03');
+  assert.equal(show.previewsStartDate, '2026-11-03');
 });
 
 it('a date whose source was never recorded is checked too, one a person set is not', () => {
