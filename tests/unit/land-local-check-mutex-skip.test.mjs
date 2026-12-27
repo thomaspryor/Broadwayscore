@@ -57,6 +57,7 @@ test('one set of bounded source scans, no child output or parent credentials in 
     'tests/unit/guidance-refs.test.mjs', 'tests/unit/tmp-git-repo-teardown-retries.test.mjs',
     'scripts/audit-venue-write-guard.test.mjs',
     'tests/unit/audit-workflow-hygiene-sparse-deps.test.mjs',
+    'tests/unit/person-holds-guard.test.mjs',
   ]);
   for (const { cmd, args, opts } of calls) {
     assert.equal(cmd, process.execPath);
@@ -76,25 +77,32 @@ test('one set of bounded source scans, no child output or parent credentials in 
   assert.equal(runEarlyChecks({ ...h, spawn: () => null }), 'inconclusive');
 });
 
-test('the workflow scan needs a complete result and never prints its output', t => {
-  const h = fixture(t);
-  const file = 'tests/unit/audit-workflow-hygiene-sparse-deps.test.mjs';
-  const check = result => runEarlyChecks({
-    ...h, spawn: (_, args) => args.at(-1) === file ? result : sample(36),
+// The injected TAP results check the minimum from the runner, including a
+// complete but too-short stream. These are independent of discovery order.
+for (const [file, minimum] of [
+  ['tests/unit/audit-workflow-hygiene-sparse-deps.test.mjs', 9],
+  ['tests/unit/person-holds-guard.test.mjs', 6],
+]) {
+  test(file + ' needs a complete result and never prints its output', t => {
+    const h = fixture(t);
+    const check = result => runEarlyChecks({
+      ...h, spawn: (_, args) => args.at(-1) === file ? result : sample(36),
+    });
+    const failure = sample(minimum, 1);
+    assert.equal(check(sample(minimum - 1)), 'inconclusive');
+    assert.equal(check(sample(minimum)), 'passed');
+    assert.equal(check(failure), 'failed');
+    assert.equal(check(sample(minimum + 1)), 'passed');
+    assert.equal(check({ ...failure, stdout: failure.stdout.replace(' - x', ' - PRIVATE' + 'x'.repeat(150000)) }), 'failed');
+    assert.equal(check({ ...failure, stdout: failure.stdout.slice(0, -10) }), 'inconclusive');
+    assert.equal(check({ ...failure, error: Error('PRIVATE overflow') }), 'inconclusive');
+    assert.equal(check({ ...failure, signal: 'SIGKILL' }), 'inconclusive');
+    assert.equal(check({ ...failure, stderr: 'PRIVATE' }), 'inconclusive');
+    assert.ok(h.lines.includes('Advisory scan failed: ' + file));
+    assert.doesNotMatch(h.lines.join(' '), /PRIVATE/);
+    assert.equal(check(sample(minimum)), 'passed'); // still acquires the lock
   });
-  const failure = sample(6, 1);
-  assert.equal(check(sample(5)), 'inconclusive');
-  assert.equal(check(sample(6)), 'passed');
-  assert.equal(check(sample(9)), 'passed');
-  assert.equal(check({ ...failure, stdout: failure.stdout.replace(' - x', ' - PRIVATE' + 'x'.repeat(150000)) }), 'failed');
-  assert.equal(check({ ...failure, stdout: failure.stdout.slice(0, -10) }), 'inconclusive');
-  assert.equal(check({ ...failure, error: Error('PRIVATE overflow') }), 'inconclusive');
-  assert.equal(check({ ...failure, signal: 'SIGKILL' }), 'inconclusive');
-  assert.equal(check({ ...failure, stderr: 'PRIVATE' }), 'inconclusive');
-  assert.ok(h.lines.includes('Advisory scan failed: ' + file));
-  assert.doesNotMatch(h.lines.join(' '), /PRIVATE/);
-  assert.equal(check(sample(6)), 'passed'); // still acquires the lock
-});
+}
 
 test('a second waiting session cannot launch another set or release a live holder', t => {
   const h = fixture(t), release = tryAcquireFileLock(h.lock);

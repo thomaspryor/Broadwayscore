@@ -11,7 +11,9 @@ const AUDITS = [
   ['tests/unit/guidance-refs.test.mjs', 3],
   ['tests/unit/tmp-git-repo-teardown-retries.test.mjs', 9],
   ['scripts/audit-venue-write-guard.test.mjs', 36],
-  ['tests/unit/audit-workflow-hygiene-sparse-deps.test.mjs', 6],
+  // BRO-10037. Git layout fixtures run separately in the normal test suite.
+  ['tests/unit/audit-workflow-hygiene-sparse-deps.test.mjs', 9],
+  ['tests/unit/person-holds-guard.test.mjs', 6],
 ];
 const EARLY_BUDGET_MS = 12_000;
 const ROOT = join(__dirname, '..', '..');
