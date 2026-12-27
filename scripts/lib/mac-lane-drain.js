@@ -24,9 +24,9 @@
 const MAC_LANE_DEFAULT_CAP = 1;
 
 /** PURE. Is this card one the Mac-lane drain may dispatch (ignoring cooldown/holds)? */
-function isMacLanePick(issue) {
+function isMacLanePick(issue, nowMs = Date.now()) {
   const { isMacOnlyDrainable } = require('./linear-drain-parked.js');
-  if (!isMacOnlyDrainable(issue)) return false;
+  if (!isMacOnlyDrainable(issue, nowMs)) return false;
   return require('./mac-only-marker.js').macLaneVerdict(issue).verdict === 'mac-queue';
 }
 
@@ -35,7 +35,7 @@ function selectMacLaneCandidates(issues, { limit = MAC_LANE_DEFAULT_CAP, already
   const { pausedHoldReason } = require('./linear-dispatch.js');
   const { notBeforeHoldReason } = require('./card-not-before.js');
   const picks = (Array.isArray(issues) ? issues : []).filter((iss) => iss && iss.identifier
-    && !alreadyAttempted.has(iss.identifier) && isMacLanePick(iss)
+    && !alreadyAttempted.has(iss.identifier) && isMacLanePick(iss, nowMs)
     && !pausedHoldReason(iss, nowMs) && !notBeforeHoldReason(iss, nowMs));
   return require('./mac-only-marker.js').orderMacQueue(picks).slice(0, Math.max(0, limit));
 }

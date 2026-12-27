@@ -69,8 +69,31 @@ function earlyWindowHold({ card, result, nowMs = Date.now() } = {}) {
   return `quiet window not over: its check cannot pass before ${new Date(at).toISOString().slice(0, 16)}Z (${String(result.earliestPass.why || '').slice(0, 160)})`;
 }
 
+// BRO-10042: this recheck runs on GitHub's Linux machines, where a Mac-only card's check can only answer
+// "cannot tell" (exit 3). The Mac's own job reads Todo only, so such a card sat Paused for good once its
+// date passed (BRO-9646). TOO EARLY is also exit 3 but means "wait", so it stays where it is.
+const MAC_ASK = 'Mac session: run the check above on the Mac. If it passes, close the card with its output. If it fails, fix the cause. If it can only wait, pause it again with a new recheck date.';
+/** PURE. A MAC-ONLY line naming something the Mac's drain accepts; one it would refuse must not be sent there. */
+function isMacCard(card) {
+  const M = require('./mac-only-marker.js');
+  return !!card && M.hasMacOnlyLine(card.notes) && M.macLaneVerdict({ title: card.name, description: card.notes }).verdict === 'mac-queue';
+}
+
+/**
+ * PURE. Did a Mac-only card's check run here and come back with no answer? Exit 3, something this machine
+ * is not given (envCause), or tests that all skip off a Mac. A stale or timed-out check is not one of these.
+ */
+function needsTheMac(card, result) {
+  if (!result || result.status !== 'unverifiable' || !isMacCard(card)) return false;
+  const detail = String(result.detail || '');
+  return (/^exit3(-no-ledger)?$/.test(String(result.cause || '')) && !/TOO EARLY/.test(detail))
+    || !!result.envCause || /ran no passing tests/.test(detail);
+}
+
 function decideHandoff({ card, target, result, closeVerdict = null, closeRefused = null, nowMs = Date.now(), rehandoff = true, earlyHold = true } = {}) {
   const no = (reason) => ({ handoff: false, reason });
+  // Its check is real, only not runnable here: the Mac session runs it instead of rewriting it.
+  const ask = isMacCard(card) ? { ask: MAC_ASK } : {};
   if (!card || !target) return no('missing card or target');
   if (target.skip) return no('skipped: someone is working it');
   if (!HANDOFF_STATE_NAMES.includes(card.status)) return no(`card is ${card.status || 'unknown'}, not Paused/Backlog`);
@@ -88,17 +111,19 @@ function decideHandoff({ card, target, result, closeVerdict = null, closeRefused
   const handoffs = handoffIndexesAfterStamp(comments);
   if (handoffs.length) {
     // RECHECK_REHANDOFF_DISABLED=true (repo variable, passed in as rehandoff=false) turns off only this re-hand-off.
-    if (!rehandoff || !(result && result.status === 'fail') || !target.verifyCmd) return no('already handed off');
+    const macOnly = needsTheMac(card, result);
+    if (!rehandoff || !(macOnly || (result && result.status === 'fail')) || !target.verifyCmd) return no('already handed off');
     if (handoffs.length > MAX_REHANDOFFS) return no('already handed off: re-handoffs used up, the dead-end handler owns it');
     const records = Array.isArray(card.commentRecords) ? card.commentRecords : [];
     const lastAt = Date.parse((records[handoffs[handoffs.length - 1]] || {}).createdAt || '');
     if (!Number.isFinite(lastAt) || nowMs - lastAt < HANDOFF_GRACE_DAYS * DAY_MS) return no('already handed off');
-    return { handoff: true, reason: 'test-still-failing', why: `It was handed to a worker ${Math.floor((nowMs - lastAt) / DAY_MS)} days ago and parked again with no new RECHECK-AFTER stamp; its test still fails on fresh main: \`${target.verifyCmd}\`. Hand-off ${handoffs.length + 1} of ${MAX_REHANDOFFS + 1}.` };
+    return { handoff: true, reason: macOnly ? 'needs-the-mac' : 'test-still-failing', why: `It was handed to a worker ${Math.floor((nowMs - lastAt) / DAY_MS)} days ago and parked again with no new RECHECK-AFTER stamp; its test ${macOnly ? 'can only be answered on the Mac' : 'still fails on fresh main'}: \`${target.verifyCmd}\`. Hand-off ${handoffs.length + 1} of ${MAX_REHANDOFFS + 1}.`, ...ask };
   }
   if (closeRefused) return { handoff: true, reason: 'close-refused', why: `Its test passed (\`${target.verifyCmd}\`) but the automatic close was refused (${closeRefused}).` };
   if (!target.verifyCmd) return { handoff: true, reason: 'no-runnable-test', why: `The RECHECK-AFTER date has passed and the card has no runnable test (${target.reason || 'no safe-form VERIFY command'}).` };
   const status = result && result.status;
-  if (status === 'fail') return { handoff: true, reason: 'test-failed', why: `The RECHECK-AFTER date has passed and its test failed on fresh main: \`${target.verifyCmd}\`.` };
+  if (status === 'fail') return { handoff: true, reason: 'test-failed', why: `The RECHECK-AFTER date has passed and its test failed on fresh main: \`${target.verifyCmd}\`.`, ...ask };
+  if (needsTheMac(card, result)) return { handoff: true, reason: 'needs-the-mac', why: `The RECHECK-AFTER date has passed and its test can only be answered on the Mac: \`${target.verifyCmd}\`.`, ...ask };
   // BRO-7138: the test cannot run on the recheck machine (a withheld token, the
   // private review texts). It will never pass here, so the card would sit
   // forever; a worker rewrites VERIFY into a check this machine can run.

@@ -126,16 +126,23 @@ function isMacOnlyCandidate(issue) {
     && require('./mac-only-marker.js').hasMacOnlyLine(issue.description));
 }
 
-function isMacOnlyDrainable(issue) {
+/**
+ * PURE. What keeps a Todo mac-only card off a headless Mac session. A RECHECK-AFTER stamp that is already
+ * due no longer counts as a wait, as in the cloud picker (BRO-8495): the recheck hands such cards here (BRO-10042).
+ */
+function macHeadlessBlockers(issue, cmd, nowMs) {
+  return require('./headless-dispatchability.js').classifyHeadlessDispatchability(
+    { subject: issue.title, notes: issue.description || '', comments: require('./linear-dispatch.js').sortedCommentBodies(issue) },
+    { verifyCmd: cmd, ignoreDueRecheckStamps: true, nowMs }).blockers;
+}
+
+function isMacOnlyDrainable(issue, nowMs = Date.now()) {
   if (!isMacOnlyCandidate(issue)) return false;
   if (require('./no-dispatch-marker.js').hasNoDispatchMarker(issue.description)) return false;
   if (require('./owner-approval-channel.js').isAwaitingOwner(issue)) return false;
   const cmd = verifyCommand(issue);
   if (!cmd) return false;
-  const hd = require('./headless-dispatchability.js');
-  const { blockers } = hd.classifyHeadlessDispatchability(
-    { subject: issue.title, notes: issue.description || '', comments: require('./linear-dispatch.js').sortedCommentBodies(issue) }, { verifyCmd: cmd });
-  return blockers.length === 0;
+  return macHeadlessBlockers(issue, cmd, nowMs).length === 0;
 }
 
 // Everything this drain may pick up: alert-router trackers (any priority, as
@@ -171,9 +178,7 @@ function macOnlyRefusalReason(issue, nowMs = Date.now()) {
   if (require('./owner-approval-channel.js').isAwaitingOwner(issue)) return 'awaiting the owner';
   const cmd = verifyCommand(issue);
   if (!cmd) return 'no safe-form VERIFY command';
-  const hd = require('./headless-dispatchability.js');
-  const { blockers } = hd.classifyHeadlessDispatchability(
-    { subject: issue.title, notes: issue.description || '', comments: require('./linear-dispatch.js').sortedCommentBodies(issue) }, { verifyCmd: cmd });
+  const blockers = macHeadlessBlockers(issue, cmd, nowMs);
   if (blockers.length) return `blocker ${blockers.map((b) => b.code).join(', ')}`;
   if (marker.macLaneVerdict(issue).verdict !== 'mac-queue') return 'names nothing only the Mac has (cloud pickers skip it too)';
   if (require('./linear-dispatch.js').pausedHoldReason(issue, nowMs)) return 'temporary: paused-card hold';
