@@ -1,0 +1,67 @@
+{
+  "issueNumber": "bro-9256",
+  "planId": "fc4c6c3f-3012-498e-9866-d8e88fd14c06",
+  "status": "applied",
+  "createdAt": "2026-12-12T19:50:42.597Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9256: The Family Dog Wild Project run dates (Jun 18-30 2026; TDF + Clubbed Thumb)",
+    "steps": [
+      "shows.json: the-family-dog-off-broadway-2026.openingDate",
+      "shows.json: the-family-dog-off-broadway-2026.closingDate",
+      "shows.json: the-family-dog-off-broadway-2026.status"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-family-dog-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": null,
+        "newValue": "2026-06-18",
+        "description": "shows.json: the-family-dog-off-broadway-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-family-dog-off-broadway-2026",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2026-06-30",
+        "description": "shows.json: the-family-dog-off-broadway-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-family-dog-off-broadway-2026",
+        "field": "status",
+        "oldValue": "announced",
+        "newValue": "closed",
+        "description": "shows.json: the-family-dog-off-broadway-2026.status"
+      }
+    ]
+  },
+  "executedAt": "2026-12-12T20:43:34.997Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-family-dog-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for the-family-dog-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for the-family-dog-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

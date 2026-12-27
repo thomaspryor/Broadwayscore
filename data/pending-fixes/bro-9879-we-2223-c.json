@@ -1,0 +1,856 @@
+{
+  "issueNumber": "bro-9879-we-2223-c",
+  "planId": "8feb5b85-1219-4645-8232-8b6015857a5a",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:42.292Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2022-2023 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append august-in-england-off-west-end-2023 (Bush Theatre, 2023-04-28 to 2023-06-10)",
+      "Append glory-ride-off-west-end-2023 (Charing Cross Theatre, 2023-04-22 to 2023-07-29)",
+      "Append the-rocky-horror-show-off-west-end-2023 (Peacock Theatre, 2023-05-03 to 2023-06-10)",
+      "Append once-on-this-island-off-west-end-2023 (Open Air Theatre, 2023-05-10 to 2023-06-10)",
+      "Append the-misandrist-off-west-end-2023 (Arcola Theatre, 2023-05-10 to 2023-06-10)",
+      "Append leaves-of-glass-off-west-end-2023 (Park Theatre, 2023-05-11 to 2023-06-03)",
+      "Append how-to-succeed-in-business-without-really-trying-off-west-end-2023 (Southwark Playhouse Borough, 2023-05-16 to 2023-06-17)",
+      "Append the-curious-case-of-benjamin-button-off-west-end-2023 (Southwark Playhouse Elephant, 2023-05-22 to 2023-07-01)",
+      "Append the-shape-of-things-off-west-end-2023 (Park Theatre, 2023-05-24 to 2023-07-01)",
+      "Append grease-west-end-2023 (Dominion Theatre, 2023-06-02 to 2023-10-28)",
+      "Append romeo-and-juliet-off-west-end-2023 (Almeida Theatre, 2023-06-06 to 2023-07-29)",
+      "Append the-unicorn-off-west-end-2023 (Arcola Theatre, 2023-06-09 to 2023-06-24)",
+      "Append paper-cut-off-west-end-2023 (Park Theatre, 2023-06-07 to 2023-07-01)",
+      "Append when-winston-went-to-war-with-the-wireless-off-west-end-2023 (Donmar Warehouse, 2023-06-02 to 2023-07-29)",
+      "Append a-strange-loop-off-west-end-2023 (Barbican Centre, 2023-06-17 to 2023-09-09)",
+      "Append the-third-man-off-west-end-2023 (Menier Chocolate Factory, 2023-06-10 to 2023-09-09)",
+      "Append then-now-and-next-off-west-end-2023 (Southwark Playhouse Borough, 2023-06-22 to 2023-07-29)",
+      "Append a-playlist-for-the-revolution-off-west-end-2023 (Bush Theatre, 2023-06-23 to 2023-08-05)",
+      "Append the-swell-off-west-end-2023 (Orange Tree Theatre, 2023-06-24 to 2023-07-29)",
+      "Append modest-off-west-end-2023 (Kiln Theatre, 2023-06-29 to 2023-07-15)",
+      "Append beneathas-place-off-west-end-2023 (Young Vic, 2023-06-27 to 2023-08-05)",
+      "Append halls-off-west-end-2023 (The Turbine Theatre, 2023-07-07 to 2023-07-30)",
+      "Append disruption-off-west-end-2023 (Park Theatre, 2023-07-07 to 2023-08-05)",
+      "Append ride-off-west-end-2023 (Southwark Playhouse Borough, 2023-07-19 to 2023-08-12)",
+      "Append la-cage-aux-folles-off-west-end-2023 (Open Air Theatre, 2023-07-29 to 2023-09-23)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "august-in-england-off-west-end-2023",
+          "title": "August in England",
+          "slug": "august-in-england-off-west-end-2023",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2023-04-28",
+          "openingDate": "2023-04-28",
+          "closingDate": "2023-06-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.477Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/august-in-england_267889/",
+            "https://www.whatsonstage.com/news/august-in-england-starring-lenny-henry-at-the-bush-theatre-review_58886/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "glory-ride-off-west-end-2023",
+          "title": "Glory Ride",
+          "slug": "glory-ride-off-west-end-2023",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2023-04-22",
+          "openingDate": "2023-04-28",
+          "closingDate": "2023-07-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.527Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/glory-ride_296919/",
+            "https://www.whatsonstage.com/news/glory-ride-at-charing-cross-theatre-review_58859/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-rocky-horror-show-off-west-end-2023",
+          "title": "The Rocky Horror Show",
+          "slug": "the-rocky-horror-show-off-west-end-2023",
+          "venue": "Peacock Theatre",
+          "previewsStartDate": "2023-05-03",
+          "openingDate": "2023-05-03",
+          "closingDate": "2023-06-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.612Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-rocky-horror-show_271660/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "once-on-this-island-off-west-end-2023",
+          "title": "Once On This Island",
+          "slug": "once-on-this-island-off-west-end-2023",
+          "venue": "Open Air Theatre",
+          "previewsStartDate": "2023-05-10",
+          "openingDate": "2023-05-10",
+          "closingDate": "2023-06-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.667Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/once-on-this-island_284067/",
+            "https://www.whatsonstage.com/news/once-on-this-island-review-myth-laden-musical-moves-to-modern-day-haiti_58962/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-misandrist-off-west-end-2023",
+          "title": "The Misandrist",
+          "slug": "the-misandrist-off-west-end-2023",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2023-05-10",
+          "openingDate": "2023-05-10",
+          "closingDate": "2023-06-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.718Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/the-misandrist_292935/",
+            "https://www.whatsonstage.com/news/the-misandrist-at-the-arcola-theatre-review_58956/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "leaves-of-glass-off-west-end-2023",
+          "title": "Leaves of Glass",
+          "slug": "leaves-of-glass-off-west-end-2023",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2023-05-11",
+          "openingDate": "2023-05-11",
+          "closingDate": "2023-06-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.767Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/leaves-of-glass_297109/",
+            "https://www.whatsonstage.com/news/leaves-of-glass-at-the-park-theatre-review_58946/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "how-to-succeed-in-business-without-really-trying-off-west-end-2023",
+          "title": "How to Succeed in Business Without Really Trying",
+          "slug": "how-to-succeed-in-business-without-really-trying-off-west-end-2023",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2023-05-16",
+          "openingDate": null,
+          "closingDate": "2023-06-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.855Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/how-to-succeed-in-business-without-really-trying_295344/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-curious-case-of-benjamin-button-off-west-end-2023",
+          "title": "The Curious Case of Benjamin Button",
+          "slug": "the-curious-case-of-benjamin-button-off-west-end-2023",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2023-05-22",
+          "openingDate": null,
+          "closingDate": "2023-07-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.942Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-curious-case-of-benjamin-button_299816/",
+            "https://www.whatsonstage.com/news/the-curious-case-of-benjamin-button-review-an-unqualified-triumph-of-a-musical_1313836/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-shape-of-things-off-west-end-2023",
+          "title": "The Shape of Things",
+          "slug": "the-shape-of-things-off-west-end-2023",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2023-05-24",
+          "openingDate": null,
+          "closingDate": "2023-07-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:40.998Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/the-shape-of-things_294773/",
+            "https://www.whatsonstage.com/news/the-shape-of-things-at-the-park-theatre-review_1215228/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "grease-west-end-2023",
+          "title": "Grease",
+          "slug": "grease-west-end-2023",
+          "venue": "Dominion Theatre",
+          "previewsStartDate": "2023-06-02",
+          "openingDate": null,
+          "closingDate": "2023-10-28",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.056Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/grease_289578/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "romeo-and-juliet-off-west-end-2023",
+          "title": "Romeo and Juliet",
+          "slug": "romeo-and-juliet-off-west-end-2023",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2023-06-06",
+          "openingDate": null,
+          "closingDate": "2023-07-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.120Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/romeo-and-juliet_298033/",
+            "https://www.whatsonstage.com/news/romeo-and-juliet-review-rebecca-frecknalls-propulsive-almeida-production_1358365/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-unicorn-off-west-end-2023",
+          "title": "The Unicorn",
+          "slug": "the-unicorn-off-west-end-2023",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2023-06-09",
+          "openingDate": null,
+          "closingDate": "2023-06-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.173Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/the-unicorn_293230/",
+            "https://www.whatsonstage.com/news/the-unicorn-at-the-arcola-theatre-review_1348490/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "paper-cut-off-west-end-2023",
+          "title": "Paper Cut",
+          "slug": "paper-cut-off-west-end-2023",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2023-06-07",
+          "openingDate": "2023-06-12",
+          "closingDate": "2023-07-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.230Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/paper-cut_297104/",
+            "https://www.whatsonstage.com/news/paper-cut-at-the-park-theatre-review_1358527/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "when-winston-went-to-war-with-the-wireless-off-west-end-2023",
+          "title": "When Winston Went to War With The Wireless",
+          "slug": "when-winston-went-to-war-with-the-wireless-off-west-end-2023",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2023-06-02",
+          "openingDate": "2023-06-13",
+          "closingDate": "2023-07-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.302Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/when-winston-went-to-war-with-the-wireless_293198/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-strange-loop-off-west-end-2023",
+          "title": "A Strange Loop",
+          "slug": "a-strange-loop-off-west-end-2023",
+          "venue": "Barbican Centre",
+          "previewsStartDate": "2023-06-17",
+          "openingDate": "2023-06-17",
+          "closingDate": "2023-09-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.359Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-strange-loop_297115/",
+            "https://www.whatsonstage.com/news/a-strange-loop-review-lyrically-revolutionary-musical-with-a-pure-heart_1506081/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-third-man-off-west-end-2023",
+          "title": "The Third Man",
+          "slug": "the-third-man-off-west-end-2023",
+          "venue": "Menier Chocolate Factory",
+          "previewsStartDate": "2023-06-10",
+          "openingDate": "2023-06-19",
+          "closingDate": "2023-09-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.434Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-third-man_300759/",
+            "https://www.whatsonstage.com/news/the-third-man-at-menier-chocolate-factory-review_1408297/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "then-now-and-next-off-west-end-2023",
+          "title": "Then, Now & Next",
+          "slug": "then-now-and-next-off-west-end-2023",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2023-06-22",
+          "openingDate": null,
+          "closingDate": "2023-07-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.535Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/then-now-next_301173/",
+            "https://www.whatsonstage.com/news/then-now-next-at-southwark-playhouse-borough-review_1496933/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-playlist-for-the-revolution-off-west-end-2023",
+          "title": "A Playlist for the Revolution",
+          "slug": "a-playlist-for-the-revolution-off-west-end-2023",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2023-06-23",
+          "openingDate": "2023-06-29",
+          "closingDate": "2023-08-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.587Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-playlist-for-the-revolution_300877/",
+            "https://www.whatsonstage.com/news/a-playlist-for-the-revolution-at-the-bush-theatre-review_1507801/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-swell-off-west-end-2023",
+          "title": "The Swell",
+          "slug": "the-swell-off-west-end-2023",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2023-06-24",
+          "openingDate": "2023-06-29",
+          "closingDate": "2023-07-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.639Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-swell_300894/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "modest-off-west-end-2023",
+          "title": "Modest",
+          "slug": "modest-off-west-end-2023",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2023-06-29",
+          "openingDate": "2023-06-29",
+          "closingDate": "2023-07-15",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.688Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/modest_298735/",
+            "https://www.whatsonstage.com/news/modest-at-the-kiln-theatre-review_1508783/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "beneathas-place-off-west-end-2023",
+          "title": "Beneatha's Place",
+          "slug": "beneathas-place-off-west-end-2023",
+          "venue": "Young Vic",
+          "previewsStartDate": "2023-06-27",
+          "openingDate": "2023-07-05",
+          "closingDate": "2023-08-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.745Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/beneathas-place_294505/",
+            "https://www.whatsonstage.com/news/beneathas-place-at-the-young-vic-review_1509583/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "halls-off-west-end-2023",
+          "title": "Halls",
+          "slug": "halls-off-west-end-2023",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2023-07-07",
+          "openingDate": null,
+          "closingDate": "2023-07-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.828Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/halls_302248/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "disruption-off-west-end-2023",
+          "title": "Disruption",
+          "slug": "disruption-off-west-end-2023",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2023-07-07",
+          "openingDate": "2023-07-13",
+          "closingDate": "2023-08-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.882Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/disruption_301844/",
+            "https://www.whatsonstage.com/news/disruption-at-the-park-theatre-review_1511794/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ride-off-west-end-2023",
+          "title": "Ride",
+          "slug": "ride-off-west-end-2023",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2023-07-19",
+          "openingDate": "2023-07-19",
+          "closingDate": "2023-08-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:41.966Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ride_302692/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "la-cage-aux-folles-off-west-end-2023",
+          "title": "La Cage aux Folles",
+          "slug": "la-cage-aux-folles-off-west-end-2023",
+          "venue": "Open Air Theatre",
+          "previewsStartDate": "2023-07-29",
+          "openingDate": "2023-08-08",
+          "closingDate": "2023-09-23",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:42.099Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/la-cage-aux-folles_284041/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T12:22:40.274Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added august-in-england-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added glory-ride-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-rocky-horror-show-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added once-on-this-island-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-misandrist-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added leaves-of-glass-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added how-to-succeed-in-business-without-really-trying-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-curious-case-of-benjamin-button-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-shape-of-things-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added grease-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added romeo-and-juliet-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-unicorn-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added paper-cut-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added when-winston-went-to-war-with-the-wireless-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-strange-loop-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-third-man-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added then-now-and-next-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-playlist-for-the-revolution-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-swell-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added modest-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added beneathas-place-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added halls-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added disruption-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ride-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added la-cage-aux-folles-off-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
+}

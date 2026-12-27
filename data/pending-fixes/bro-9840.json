@@ -1,0 +1,38 @@
+{
+  "issueNumber": "bro-9840",
+  "planId": "1199a78b-f4bf-41fb-9130-7128e5f3363a",
+  "status": "applied",
+  "createdAt": "2026-12-24T03:43:27.191Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Retire The Mousetrap - Northampton, a UK tour stop listed on the site as a London show.",
+    "steps": [
+      "Retire the Northampton tour stop listed as a London show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "retire-show",
+        "description": "Retire the Northampton tour stop listed as a London show",
+        "id": "the-mousetrap-northampton-off-west-end-2027",
+        "expectTitle": "The Mousetrap - Northampton",
+        "nonProduction": true,
+        "blockTitleVenue": true,
+        "evidenceUrl": "https://www.todaytix.com/london/shows/48881-the-mousetrap-northampton",
+        "reason": "UK tour stop (75th Anniversary Tour) at Royal & Derngate, Northampton NN1 1DP, minted from the TodayTix London feed as an Off-West End show; tour stops outside London are out of scope (docs/show-inclusion-policy.md, BRO-9840)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-24T04:31:33.419Z",
+  "results": [
+    {
+      "action": "retire-show",
+      "ok": true,
+      "msg": "retired the-mousetrap-northampton-off-west-end-2027 (\"The Mousetrap - Northampton\" @ Royal & Derngate Northampton) — title+venue blocked"
+    }
+  ],
+  "executedIn": "ci"
+}

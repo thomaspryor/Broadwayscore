@@ -1,0 +1,159 @@
+{
+  "issueNumber": "bro-9936",
+  "planId": "9df82971-da37-4be9-a5ef-adfff70859c0",
+  "status": "applied",
+  "createdAt": "2026-12-26T01:24:26.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Jimmy Dean revival opens March 3 (not March 1); Schmigadoon's third extension recorded; record when four hand-set closing dates were last checked",
+    "steps": [
+      "shows.json: come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026.openingDate",
+      "shows.json: come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026.closingDateSource",
+      "shows.json: schmigadoon-2026.closingExtensions",
+      "shows.json: schmigadoon-2026.closingExtensionCount",
+      "shows.json: titanique-west-end-2024.closingDateSource",
+      "shows.json: the-notebook-off-west-end-2027.closingDateSource",
+      "shows.json: the-white-factory-off-west-end-2026.closingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026",
+        "field": "openingDate",
+        "oldValue": "2027-03-01",
+        "newValue": "2027-03-03",
+        "description": "shows.json: come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026",
+        "field": "closingDateSource",
+        "oldValue": null,
+        "newValue": "Checked 2026-12-26: New York Theatre Guide and TheaterMania, run ends March 28, 2027",
+        "description": "shows.json: come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "schmigadoon-2026",
+        "field": "closingExtensions",
+        "oldValue": [
+          {
+            "announcedAt": "2026-05-09",
+            "from": "2026-09-06",
+            "to": "2027-01-03",
+            "source": "Broadway News (first extension, May 2026)"
+          },
+          {
+            "announcedAt": "2026-09-08",
+            "from": "2027-01-03",
+            "to": "2027-04-04",
+            "source": "BroadwayWorld 2026-09-08 (2nd extension, through April 4, 2027)"
+          }
+        ],
+        "newValue": [
+          {
+            "announcedAt": "2026-05-09",
+            "from": "2026-09-06",
+            "to": "2027-01-03",
+            "source": "Broadway News (first extension, May 2026)"
+          },
+          {
+            "announcedAt": "2026-09-08",
+            "from": "2027-01-03",
+            "to": "2027-04-04",
+            "source": "BroadwayWorld 2026-09-08 (2nd extension, through April 4, 2027)"
+          },
+          {
+            "announcedAt": "2026-12-08",
+            "from": "2027-04-04",
+            "to": "2027-06-13",
+            "source": "TheaterMania 2026-12-08 (third and final extension, through June 13, 2027)"
+          }
+        ],
+        "description": "shows.json: schmigadoon-2026.closingExtensions"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "schmigadoon-2026",
+        "field": "closingExtensionCount",
+        "oldValue": 2,
+        "newValue": 3,
+        "description": "shows.json: schmigadoon-2026.closingExtensionCount"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "titanique-west-end-2024",
+        "field": "closingDateSource",
+        "oldValue": null,
+        "newValue": "Checked 2026-12-26 against press and ticket pages: run ends January 3, 2027",
+        "description": "shows.json: titanique-west-end-2024.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-notebook-off-west-end-2027",
+        "field": "closingDateSource",
+        "oldValue": null,
+        "newValue": "Checked 2026-12-26 against press and ticket pages: run ends December 11, 2027",
+        "description": "shows.json: the-notebook-off-west-end-2027.closingDateSource"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-white-factory-off-west-end-2026",
+        "field": "closingDateSource",
+        "oldValue": null,
+        "newValue": "Checked 2026-12-26 against press and ticket pages: run ends May 2, 2027",
+        "description": "shows.json: the-white-factory-off-west-end-2026.closingDateSource"
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T01:46:59.239Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for come-back-to-the-5-and-dime-jimmy-dean-jimmy-dean-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensions updated for schmigadoon-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingExtensionCount updated for schmigadoon-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for titanique-west-end-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for the-notebook-off-west-end-2027"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for the-white-factory-off-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,78 @@
+{
+  "issueNumber": "bro-5075-g",
+  "planId": "09eadc25-945c-401c-8b39-a70b15519b19",
+  "status": "applied",
+  "createdAt": "2026-12-24T03:05:10.752Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-5075: collapse four review urls that repeat themselves (doubled) to the first copy. Same article, score and flags kept.",
+    "steps": [
+      "jajas-african-hair-braiding-2023/nysr--unknown.json: url",
+      "mrs-warrens-profession-2010/about-entertainment--ben-brantley.json: url",
+      "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json: url",
+      "the-last-five-years-2025/vulture--sara-holdren.json: url"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "jajas-african-hair-braiding-2023/nysr--unknown.json",
+        "field": "url",
+        "oldValue": "https://nystagereview.com/2023/10/03/jajas-african-hair-braiding-tressed-to-impress/https://nystagereview.com/2023/10/03/jajas-african-hair-braiding-tressed-to-impress/",
+        "newValue": "https://nystagereview.com/2023/10/03/jajas-african-hair-braiding-tressed-to-impress/",
+        "description": "jajas-african-hair-braiding-2023/nysr--unknown.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-warrens-profession-2010/about-entertainment--ben-brantley.json",
+        "field": "url",
+        "oldValue": "http://theater.nytimes.com/2010/10/04/theater/reviews/04mrs.html?ref=theaterhttp://theater.nytimes.com/2010/10/04/theater/reviews/04mrs.html?ref=theaterhttp://theater.nytimes.com/2010/10/04/theater/reviews/04mrs.html?ref=theater",
+        "newValue": "http://theater.nytimes.com/2010/10/04/theater/reviews/04mrs.html?ref=theater",
+        "description": "mrs-warrens-profession-2010/about-entertainment--ben-brantley.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json",
+        "field": "url",
+        "oldValue": "https://www.newyorkcitytheatre.com/shows/greenwhich-house-theater/pre-existing-conditionhttps://www.newyorkcitytheatre.com/shows/greenwhich-house-theater/pre-existing-condition",
+        "newValue": "https://www.newyorkcitytheatre.com/shows/greenwhich-house-theater/pre-existing-condition",
+        "description": "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json: url"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-last-five-years-2025/vulture--sara-holdren.json",
+        "field": "url",
+        "oldValue": "https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.htmlhttps://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html",
+        "newValue": "https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html",
+        "description": "the-last-five-years-2025/vulture--sara-holdren.json: url"
+      }
+    ]
+  },
+  "executedAt": "2026-12-24T13:01:08.765Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "jajas-african-hair-braiding-2023/nysr--unknown.json url: \"https://nystagereview.com/2023/10/03/jajas-african-hair-braiding-tressed-to-impress/https://nystagereview.com/2023/10/03/jajas-african-hair-braiding-tressed-to-impress/\" -> \"https://nystagereview.com/2023/10/03/jajas-african-hair-braiding-tressed-to-impress/\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-warrens-profession-2010/about-entertainment--ben-brantley.json url: \"http://theater.nytimes.com/2010/10/04/theater/reviews/04mrs.html?ref=theaterhttp://theater.nytimes.com/2010/10/04/theater/reviews/04mrs.html?ref=theaterhttp://theater.nytimes.com/2010/10/04/theater/reviews/04mrs.html?ref=theater\" -> \"http://theater.nytimes.com/2010/10/04/theater/reviews/04mrs.html?ref=theater\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json url: \"https://www.newyorkcitytheatre.com/shows/greenwhich-house-theater/pre-existing-conditionhttps://www.newyorkcitytheatre.com/shows/greenwhich-house-theater/pre-existing-condition\" -> \"https://www.newyorkcitytheatre.com/shows/greenwhich-house-theater/pre-existing-condition\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-last-five-years-2025/vulture--sara-holdren.json url: \"https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.htmlhttps://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html\" -> \"https://www.vulture.com/article/theater-review-nick-jonas-adrienne-warren-last-five-years-jason-robert-brown.html\""
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,195 @@
+{
+  "issueNumber": "bro-9057",
+  "planId": "ab71e23a-70fc-4038-9fd0-2cd330803334",
+  "status": "applied",
+  "createdAt": "2026-12-09T11:18:51.586Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9057: add the RSC Wendy & Peter Pan Barbican run and rehome its 5 reviews from peter-pan-goes-wrong-2023",
+    "steps": [
+      "Add the show, clear the stale flag per review, move the files."
+    ],
+    "riskLevel": "medium",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-9057: add the RSC Wendy & Peter Pan run at the Barbican Theatre (2025-10-28..2025-11-22; sources: Playbill, londontheatre.co.uk, rsc.org.uk); its reviews sit flagged wrongProduction on peter-pan-goes-wrong-2023.",
+        "show": {
+          "id": "wendy-and-peter-pan-west-end-2025",
+          "title": "Wendy & Peter Pan",
+          "slug": "wendy-and-peter-pan-west-end-2025",
+          "venue": "Barbican Theatre",
+          "openingDate": "2025-10-28",
+          "closingDate": "2025-11-22",
+          "previewsStartDate": "2025-10-21",
+          "status": "closed",
+          "type": "play",
+          "isRevival": false,
+          "category": "west-end",
+          "market": "west-end",
+          "season": "2025-2026",
+          "tags": [],
+          "images": {
+            "thumbnail": null,
+            "poster": null,
+            "hero": null
+          },
+          "synopsis": "RSC production of Ella Hickson's adaptation of J.M. Barrie, at the Barbican Theatre.",
+          "openingDateSource": "venue-listing",
+          "discoverySource": "orphan-cluster-bro-9057",
+          "evidenceUrls": [
+            "https://playbill.com/article/ella-hicksons-wendy-peter-pan-begins-in-london-october-21",
+            "https://www.londontheatre.co.uk/show/44850-wendy-and-peter-pan",
+            "https://www.rsc.org.uk/wendy-and-peter-pan/cast-and-creatives"
+          ],
+          "theaterAddress": null,
+          "ticketLinks": [],
+          "cast": [],
+          "creativeTeam": []
+        }
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-goes-wrong-2023/guardian--arifa-akbar.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9057: checked, the review covers Wendy & Peter Pan at the Barbican (url names it); flag described the old host; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "peter-pan-goes-wrong-2023/guardian--arifa-akbar.json",
+        "destPath": "wendy-and-peter-pan-west-end-2025/guardian--arifa-akbar.json",
+        "description": "BRO-9057: review dated 2025-10-31 of the Barbican run, inside wendy-and-peter-pan-west-end-2025 dates, not peter-pan-goes-wrong-2023."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-goes-wrong-2023/independent--alice-saville.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9057: checked, the review covers Wendy & Peter Pan at the Barbican (url names it); flag described the old host; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "peter-pan-goes-wrong-2023/independent--alice-saville.json",
+        "destPath": "wendy-and-peter-pan-west-end-2025/independent--alice-saville.json",
+        "description": "BRO-9057: review dated 2025-10-31 of the Barbican run, inside wendy-and-peter-pan-west-end-2025 dates, not peter-pan-goes-wrong-2023."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-goes-wrong-2023/standard--nick-curtis.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9057: checked, the review covers Wendy & Peter Pan at the Barbican (url names it); flag described the old host; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "peter-pan-goes-wrong-2023/standard--nick-curtis.json",
+        "destPath": "wendy-and-peter-pan-west-end-2025/standard--nick-curtis.json",
+        "description": "BRO-9057: review dated 2025-10-31 of the Barbican run, inside wendy-and-peter-pan-west-end-2025 dates, not peter-pan-goes-wrong-2023."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-goes-wrong-2023/telegraph--dominic-cavendish.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9057: checked, the review covers Wendy & Peter Pan at the Barbican (url names it); flag described the old host; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "peter-pan-goes-wrong-2023/telegraph--dominic-cavendish.json",
+        "destPath": "wendy-and-peter-pan-west-end-2025/telegraph--dominic-cavendish.json",
+        "description": "BRO-9057: review dated 2025-10-31 of the Barbican run, inside wendy-and-peter-pan-west-end-2025 dates, not peter-pan-goes-wrong-2023."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "peter-pan-goes-wrong-2023/timeout-london--tom-wicker.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9057: checked, the review covers Wendy & Peter Pan at the Barbican (url names it); flag described the old host; next action moves it."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "peter-pan-goes-wrong-2023/timeout-london--tom-wicker.json",
+        "destPath": "wendy-and-peter-pan-west-end-2025/timeout-london--tom-wicker.json",
+        "description": "BRO-9057: review dated 2025-10-31 of the Barbican run, inside wendy-and-peter-pan-west-end-2025 dates, not peter-pan-goes-wrong-2023."
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T12:46:21.699Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wendy-and-peter-pan-west-end-2025"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-pan-goes-wrong-2023/guardian--arifa-akbar.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved peter-pan-goes-wrong-2023/guardian--arifa-akbar.json → wendy-and-peter-pan-west-end-2025/guardian--arifa-akbar.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-pan-goes-wrong-2023/independent--alice-saville.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved peter-pan-goes-wrong-2023/independent--alice-saville.json → wendy-and-peter-pan-west-end-2025/independent--alice-saville.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-pan-goes-wrong-2023/standard--nick-curtis.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved peter-pan-goes-wrong-2023/standard--nick-curtis.json → wendy-and-peter-pan-west-end-2025/standard--nick-curtis.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-pan-goes-wrong-2023/telegraph--dominic-cavendish.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved peter-pan-goes-wrong-2023/telegraph--dominic-cavendish.json → wendy-and-peter-pan-west-end-2025/telegraph--dominic-cavendish.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "peter-pan-goes-wrong-2023/timeout-london--tom-wicker.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved peter-pan-goes-wrong-2023/timeout-london--tom-wicker.json → wendy-and-peter-pan-west-end-2025/timeout-london--tom-wicker.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

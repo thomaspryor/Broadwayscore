@@ -1,0 +1,503 @@
+[
+  {
+    "conditionKey": "land:land/bro-8237-wait-for-land",
+    "title": "Landing blocked: rebase red on land/bro-8237-wait-for-land",
+    "description": "land.yml did not land land/bro-8237-wait-for-land: the rebase gate went red at cefeb36005. The branch ref was left in place and nothing was pushed to main. First failure: [land] land/bro-8237-wait-for-land @ cefeb36005 (origin/land/bro-8237-wait-for-land) → origin/main @ 145fceb1b4 REFUSED: rebase: branch would not rebase cleanly onto origin/main @ 145fceb1b4: Rebasing (1/3) error: could not apply a15a6d0b85b... fix(BRO-8237): land pushes whose message carries a CI-skip marker are caught instead of waiting forever hint: Resolve all conflicts manually, mark them as  Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51900157909",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-8237-wait-for-land"
+      },
+      {
+        "name": "gate",
+        "value": "rebase"
+      },
+      {
+        "name": "tip",
+        "value": "cefeb360051ecef8dc63e6570215aca2b64b5fcc"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51900157909"
+      }
+    ],
+    "queuedAt": "2026-12-26T05:30:26.869Z"
+  },
+  {
+    "conditionKey": "health-check:Quality: opening date vs review dates",
+    "title": "BSC Daily: Quality: opening date vs review dates",
+    "description": "1 show(s) store an opening date later than their reviews: da-vincis-laundry-off-west-end-2025 (stored 2025-10-15, reviews 2025-10-09); advisory, 93 stored date(s) look too early: calf-scramble-off-broadway-2026 (stored 2026-03-10, first review 2026-03-15); kinky-boots-the-musical-west-end-2026 (stored 2026-03-17, first review 2026-03-31); gotta-dance-off-broadway-2026 (stored 2026-03-20, first review 2026-03-31)\n\nnode scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Quality: opening date vs review dates"
+      }
+    ],
+    "queuedAt": "2026-12-26T08:46:14.450Z"
+  },
+  {
+    "conditionKey": "health-check:Commercial model: Boring Waltz fit",
+    "title": "BSC Daily: Commercial model: Boring Waltz fit",
+    "description": "Fit summary not updated for 10 days (the Monday Waltz cost run may be failing): overall 36% inside (n=81); <0.9x cost too few rows; 0.9-1.3x 50% inside (n=54); >=1.3x 8% inside (n=25); his posts to 2026-12-15, trailing 84 days\n\nStale or missing: check the Monday scrape-waltz-costs.yml run. Drift: a model change or a shift in his numbers; compare with node scripts/backtest-recoupment-ground-truth.js before changing anything",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Check",
+        "value": "Commercial model: Boring Waltz fit"
+      }
+    ],
+    "queuedAt": "2026-12-26T08:46:14.687Z"
+  },
+  {
+    "conditionKey": "health-check:Data: UK regional opening dates",
+    "title": "BSC Daily: Data: UK regional opening dates",
+    "description": "1 UK regional show(s) have a review dated before the review-seeded opening date (e.g. othello-royal-shakespeare-regional-2024).\n\nnode scripts/reconcile-uk-regional-opening-dates.js --plan=bro-N writes the data-edit plan (BRO-6725).",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T08:50:20.308Z"
+  },
+  {
+    "conditionKey": "aggregator-health:thestage-roundups:workflow-stale:scrape-thestage-roundups.yml",
+    "title": "The Stage roundups: scrape-thestage-roundups.yml last succeeded 24 days ago",
+    "description": "The Stage roundups: scrape-thestage-roundups.yml last succeeded 24 days ago\n\nMonitor: node scripts/audit-aggregator-health.js (BRO-6098). Coverage compares the last 2 full quarters with the 4 before; workflow checks use the last 30 scheduled runs.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T09:05:22.870Z"
+  },
+  {
+    "conditionKey": "audit-reverse-discovery:validate-failed",
+    "title": "Reverse Discovery Audit: core-data validation failed, date backfill not pushed",
+    "description": "validate-data.js failed in the scheduled run. The audit candidates and review evidence were still committed; only the roundup date backfill was skipped. Persistent failures repeat every 6 hours.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T11:11:55.088Z"
+  },
+  {
+    "conditionKey": "pending-drain-growth",
+    "title": "_pending grew by 413 files over 4 sweeps",
+    "description": "The _pending backlog rose on every one of the last 4 sweeps (now 7023): intake is outrunning the drain, or a discovery path is writing junk.",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T11:35:47.697Z"
+  },
+  {
+    "conditionKey": "land-preexisting:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json [testCodeFailure]",
+    "title": "Test red on main: no truncated critic name is left unmapped in reviews.json [testCodeFailure]",
+    "description": "scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json [testCodeFailure] fails on origin/main itself (scripts-lib-tests), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/bro-9985-sitemap-evidence. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51946290950",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "test",
+        "value": "scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51946290950"
+      }
+    ],
+    "queuedAt": "2026-12-26T12:52:33.098Z"
+  },
+  {
+    "conditionKey": "live-data-test:scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json",
+    "title": "Live-data test failing: no truncated critic name is left unmapped in reviews.json (scripts/lib/critic-truncated-name.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"no truncated critic name is left unmapped in reviews.json\" in scripts/lib/critic-truncated-name.test.mjs is red against the live corpus.\n\nmap each truncated name in scripts/lib/critic-name-fixes.json\n+ actual - expected\n\n+ [\n+   'gauravnijjer: \"Gaurav Singh\" (1) vs \"Gaurav Singh Nijjer\" (2)'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "scripts/lib/critic-truncated-name.test.mjs::no truncated critic name is left unmapped in reviews.json",
+    "fields": [],
+    "queuedAt": "2026-12-26T13:38:38.030Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant",
+    "title": "Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs) — escalated after 33 notifications",
+    "description": "Filed BRO-9034 for owner triage after 33 repeats with no tracker.\n\ncheck-corpus-drift.yml \"Live-data assertions\" step: node:test \"reviews.json: no NEW critic page split by a byline spelling variant\" in tests/unit/critic-spelling-duplicates-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'review: Ben Powell (1) -> Ben Dowell (8) [typo, no shared outlet and both pages sizeable]'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9034",
+    "fields": [],
+    "queuedAt": "2026-12-26T13:38:41.824Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown#0eb01fcd0e",
+    "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
+    "description": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9620. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51956786038",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51956786038"
+      }
+    ],
+    "queuedAt": "2026-12-26T14:15:14.994Z"
+  },
+  {
+    "conditionKey": "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling",
+    "title": "Test red on main: Unknown-critic backlog ceiling",
+    "description": "tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9620. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51956786038",
+    "severity": "warning",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "test",
+        "value": "tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51956786038"
+      }
+    ],
+    "queuedAt": "2026-12-26T14:15:15.037Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names",
+    "title": "Live-data test failing: live reviews.json carries at most 3100 Unknown/missing critic names (tests/unit/unknown-critic-backlog-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"live reviews.json carries at most 3100 Unknown/missing critic names\" in tests/unit/unknown-critic-backlog-live-data.test.mjs is red against the live corpus.\n\n3112 reviews have no critic name (ceiling 3100); fix the source parser, do not raise the ceiling",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/unknown-critic-backlog-live-data.test.mjs::live reviews.json carries at most 3100 Unknown/missing critic names",
+    "fields": [],
+    "queuedAt": "2026-12-26T14:11:24.998Z"
+  },
+  {
+    "conditionKey": "test-yml:data-validation-red:audit-review-contamination",
+    "title": "Data audit failing: Audit review contamination",
+    "description": "The \"Audit review contamination\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
+    "severity": "warning",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51965595316",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Job",
+        "value": "Data Validation"
+      },
+      {
+        "name": "Step",
+        "value": "Audit review contamination"
+      },
+      {
+        "name": "Run",
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/51965595316)"
+      }
+    ],
+    "queuedAt": "2026-12-26T15:16:53.104Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9914-continuations",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9914-continuations",
+    "description": "land.yml did not land land/bro-9914-continuations: the unit-tests-node gate went red at ff9745f29d. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51965492511",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9914-continuations"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "ff9745f29dafc21140a7c26f5a0be5b0b50fa207"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51965492511"
+      }
+    ],
+    "queuedAt": "2026-12-26T15:29:36.405Z"
+  },
+  {
+    "conditionKey": "corpus-drift:orphan-production-clusters",
+    "title": "Corpus drift: wrongProduction reviews of a production missing from shows.json (cluster baseline-diff) (still open — BRO-9615)",
+    "description": "Still firing after 22 notifications since it was filed. Tracked at BRO-9615.\n\ncheck-corpus-drift.js audit \"orphan-production-clusters\" (node scripts/cluster-orphan-productions.js --gate) has been drifting. Latest output:\n\norphan wrongProduction reviews: 542; clusters: 408; clusters >=3: 24 (94 reviews)\nFAIL: 2 orphan production cluster(s) new or grown vs baseline (a production is missing from shows.json):\n  batoutofhell|west-end count=7 baseline=5 hosts=bat-out-of-hell-west-end-2017,bat-out-of-hell-off-west-end-2023\n  101dalmatians|west-end count=3 baseline=none hosts=101-dalmatians-off-west-end-2022",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": "BRO-9615",
+    "fields": [],
+    "queuedAt": "2026-12-26T16:12:06.506Z"
+  },
+  {
+    "conditionKey": "feedback-outcomes:2026-12-26T17:18:37.447343+00:00",
+    "title": "Feedback: 1 of 1 needs you",
+    "description": "1 message from users came in. 1 of them stalled and needs a person.\n\nHamilton (UK Tour) — The site deliberately did not act on this: title \"Hamilton (UK Tour)\" matched 3 shows (Hamilton (broadway), Hamilton (west-end), Hamilton (tour)); ambiguous, so it is not treated as a missing show (process-feedback asks a model to pick one first). Decide whether it should happen anyway — the hold is a guardrail, not a verdict.\n  They wrote: \"Nov 11 2023 - Dec 27 2025. Sorry if wrong category but it has not been added.\"\n  Full details and who sent it: https://github.com/thomaspryor/Broadwayscore/issues/1254",
+    "severity": "error",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51981459113",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "Submissions",
+        "value": "1"
+      },
+      {
+        "name": "Need you",
+        "value": "1"
+      },
+      {
+        "name": "Pipeline status",
+        "value": "success"
+      }
+    ],
+    "queuedAt": "2026-12-26T17:21:13.257Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9989-critic-names",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-9989-critic-names",
+    "description": "land.yml did not land land/bro-9989-critic-names: the scripts-lib-tests gate went red at 81645e3044. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/51982433757",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9989-critic-names"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "81645e304455a7bcfdf1095fe544307fae79d402"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/51982433757"
+      }
+    ],
+    "queuedAt": "2026-12-26T17:34:34.230Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "title": "Live-data test failing: regression guard: current mobile-shows.json + reviews.json stay within threshold (tests/unit/mobile-shows.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"regression guard: current mobile-shows.json + reviews.json stay within threshold\" in tests/unit/mobile-shows.test.mjs is red against the live corpus.\n\nmobile-shows.json has 16 closed shows without scored reviews (max 5): grease-west-end-2023, the-trick-off-west-end-2019, the-phlebotomist-off-west-end-2019, cry-havoc-off-west-end-2019, intra-muros-off-west-end-2019, sweet-charity-off-west-end-2019, three-sisters-off-west-end-2019, jude-off-west-end-2019, out-of-water-off-west-end-2019, the-glass-menagerie-off-west-end-2019, wife-off-west-end-2019, while-the-sun-shines-off-west-end-2019, napoli-brooklyn-off-west-end-2019, the-hunt-off-west-end-2019, eugenius-off-west-end-2018, heathers-the-musical-west-end-2018",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/mobile-shows.test.mjs::regression guard: current mobile-shows.json + reviews.json stay within threshold",
+    "fields": [],
+    "queuedAt": "2026-12-26T21:17:58.192Z"
+  },
+  {
+    "conditionKey": "land:land/bro-10023-hamilton-uk-tour",
+    "title": "Landing blocked: unit-tests-node red on land/bro-10023-hamilton-uk-tour",
+    "description": "land.yml did not land land/bro-10023-hamilton-uk-tour: the unit-tests-node gate went red at f0ae052f8b. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52009045725",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10023-hamilton-uk-tour"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "f0ae052f8b1475ecef35b39e9544aadf96d39386"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52009045725"
+      }
+    ],
+    "queuedAt": "2026-12-26T21:15:12.683Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9949",
+    "title": "Landing blocked: unit-tests-node red on land/bro-9949",
+    "description": "land.yml did not land land/bro-9949: the unit-tests-node gate went red at ea156b66b7. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52008128958",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9949"
+      },
+      {
+        "name": "gate",
+        "value": "unit-tests-node"
+      },
+      {
+        "name": "tip",
+        "value": "ea156b66b78466f5947ee2463fab613e3c985982"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52008128958"
+      }
+    ],
+    "queuedAt": "2026-12-26T22:05:53.090Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/doubled-market-ids-live-data.test.mjs::the live corpus has zero unallowlisted doubled-market ids",
+    "title": "Live-data test failing: the live corpus has zero unallowlisted doubled-market ids (tests/unit/doubled-market-ids-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"the live corpus has zero unallowlisted doubled-market ids\" in tests/unit/doubled-market-ids-live-data.test.mjs is red against the live corpus.\n\nfix the title, or allowlist the id with the source you checked\n+ actual - expected\n\n+ [\n+   'hamilton-uk-tour-regional-2023 \"Hamilton\"'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/doubled-market-ids-live-data.test.mjs::the live corpus has zero unallowlisted doubled-market ids",
+    "fields": [],
+    "queuedAt": "2026-12-26T23:16:15.558Z"
+  },
+  {
+    "conditionKey": "live-data-test:tests/unit/duplicate-images-live-data.test.mjs::real data: no byte-identical art between same-title productions 3+ years apart",
+    "title": "Live-data test failing: real data: no byte-identical art between same-title productions 3+ years apart (tests/unit/duplicate-images-live-data.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"real data: no byte-identical art between same-title productions 3+ years apart\" in tests/unit/duplicate-images-live-data.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'hamilton-uk-tour-regional-2023 | hamilton-west-end-2021 (/images/shows/hamilton-west-end-2021/poster.webp, /images/shows/hamilton-uk-tour-regional-2023/poster.webp)'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/duplicate-images-live-data.test.mjs::real data: no byte-identical art between same-title productions 3+ years apart",
+    "fields": [],
+    "queuedAt": "2026-12-26T23:16:15.590Z"
+  },
+  {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 27 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +21 more). Checked 2026-12-26.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-26T23:36:54.517Z"
+  }
+]

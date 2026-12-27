@@ -1,0 +1,1320 @@
+{
+  "schemaVersion": 1,
+  "showId": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+  "night": "2026-12-23",
+  "market": "off-west-end",
+  "embargoAt": "2026-12-23T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-23T20:30:06.445Z",
+    "endedAt": "2026-12-24T03:00:51.924Z",
+    "intervalMin": 5,
+    "samples": 78,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-24T02:59:36.157Z",
+    "lastOkSampleAt": "2026-12-24T02:59:36.157Z"
+  },
+  "firstLiveAt": "2026-12-23T20:30:06.445Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-23T20:30:06.445Z",
+  "liveCount": 2,
+  "liveCountAt": {
+    "1h": 2,
+    "2h": 2,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-23T22:00:28.242Z",
+    "2h": "2026-12-23T23:03:45.747Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-12-23",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "T1-T2"
+  },
+  "perReview": [
+    {
+      "key": "the reviews hub|susan elkin",
+      "outlet": "The Reviews Hub",
+      "critic": "Susan Elkin",
+      "url": "https://www.thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london/",
+      "tier": 2,
+      "publishAt": "2026-12-23",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-23T20:30:06.445Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-23T10:23:17.641Z"
+    },
+    {
+      "key": "everything theatre|grace ward",
+      "outlet": "Everything Theatre",
+      "critic": "Grace Ward",
+      "url": "https://everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre/",
+      "tier": 3,
+      "publishAt": "2026-12-23",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-23T20:30:06.445Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-23T14:25:08.760Z"
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 2,
+      "fetchedAt": "2026-12-23T23:00:33.488Z",
+      "censusNote": "archive only"
+    },
+    "end": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 2,
+      "fetchedAt": "2026-12-24T03:00:45.099Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-23T23:00:33.577Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      },
+      {
+        "at": "2026-12-24T03:00:45.169Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-24T03:00:45.671Z",
+    "files": [
+      {
+        "file": "everything-theatre--grace-ward.json",
+        "outletId": "everything-theatre",
+        "outlet": "Everything Theatre",
+        "critic": "Grace Ward",
+        "firstSeenAt": "2026-12-23T13:54:24.964Z",
+        "scoredAt": "2026-12-23T14:25:08.760Z",
+        "publishDate": "2026-12-23",
+        "url": "everything-theatre.co.uk/2026/12/review-the-nutcracker-and-the-mouse-king-soho-theatre",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "thereviewshub--susan-elkin.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Susan Elkin",
+        "firstSeenAt": "2026-12-23T09:53:45.603Z",
+        "scoredAt": "2026-12-23T10:23:17.641Z",
+        "publishDate": "2026-12-23",
+        "url": "thereviewshub.com/the-nutcracker-and-the-mouse-king-soho-theatre-walthamstow-london",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "timeout-london--unknown.json",
+        "outletId": "timeout-london",
+        "outlet": "Time Out London",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-22T13:15:45.474Z",
+        "scoredAt": null,
+        "publishDate": null,
+        "url": "timeout.com/london/the-nutcracker-and-the-mouse-king-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-24T03:00:51.856Z",
+    "window": {
+      "from": "2026-12-23T19:00:00Z",
+      "to": "2026-12-24T00:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-23T15:39:19Z",
+        "updatedAt": "2026-12-23T20:24:54Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-nutcracker-and-the-mouse-king-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-23T16:30:05Z",
+        "updatedAt": "2026-12-23T19:20:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51371368089-5-5] — auto",
+        "startedAt": "2026-12-23T18:51:10Z",
+        "updatedAt": "2026-12-23T19:24:49Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T18:51:10Z",
+        "updatedAt": "2026-12-23T19:00:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 51411535555)",
+        "startedAt": "2026-12-23T18:52:16Z",
+        "updatedAt": "2026-12-23T19:01:03Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51382267760-6-6] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T18:54:24Z",
+        "updatedAt": "2026-12-23T19:05:38Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-nutcracker-and-the-mouse-king-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-23T19:00:06Z",
+        "updatedAt": "2026-12-23T23:19:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T19:00:48Z",
+        "updatedAt": "2026-12-23T19:02:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-1-1] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T19:01:44Z",
+        "updatedAt": "2026-12-23T19:17:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T19:02:45Z",
+        "updatedAt": "2026-12-23T19:04:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T19:04:41Z",
+        "updatedAt": "2026-12-23T19:06:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T19:10:33Z",
+        "updatedAt": "2026-12-23T19:11:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T19:12:49Z",
+        "updatedAt": "2026-12-23T19:13:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T19:15:32Z",
+        "updatedAt": "2026-12-23T19:16:39Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-23T19:15:40Z",
+        "updatedAt": "2026-12-23T19:19:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T19:17:10Z",
+        "updatedAt": "2026-12-23T19:18:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T19:21:52Z",
+        "updatedAt": "2026-12-23T19:23:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T19:22:58Z",
+        "updatedAt": "2026-12-23T19:24:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-2-2] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T19:32:48Z",
+        "updatedAt": "2026-12-23T19:45:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T19:32:53Z",
+        "updatedAt": "2026-12-23T19:48:22Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51371368089-6-6] — auto",
+        "startedAt": "2026-12-23T19:40:15Z",
+        "updatedAt": "2026-12-23T20:08:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T19:45:12Z",
+        "updatedAt": "2026-12-23T19:55:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T19:52:17Z",
+        "updatedAt": "2026-12-23T19:53:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T19:54:49Z",
+        "updatedAt": "2026-12-23T19:55:52Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-23T20:00:06Z",
+        "updatedAt": "2026-12-24T01:09:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-3-3] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T20:01:02Z",
+        "updatedAt": "2026-12-23T20:11:45Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51425318896-1-1] — auto",
+        "startedAt": "2026-12-23T20:01:51Z",
+        "updatedAt": "2026-12-23T21:04:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:02:58Z",
+        "updatedAt": "2026-12-23T20:04:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T20:06:34Z",
+        "updatedAt": "2026-12-23T20:08:05Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-secret-garden-regional-2026",
+        "startedAt": "2026-12-23T20:11:08Z",
+        "updatedAt": "2026-12-23T20:15:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T20:11:23Z",
+        "updatedAt": "2026-12-23T20:12:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:13:01Z",
+        "updatedAt": "2026-12-23T20:14:09Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T20:15:48Z",
+        "updatedAt": "2026-12-23T20:37:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 51428456753)",
+        "startedAt": "2026-12-23T20:16:53Z",
+        "updatedAt": "2026-12-23T20:50:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:23:05Z",
+        "updatedAt": "2026-12-23T20:24:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:25:16Z",
+        "updatedAt": "2026-12-23T20:26:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-4-4] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T20:27:04Z",
+        "updatedAt": "2026-12-23T20:40:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:33:08Z",
+        "updatedAt": "2026-12-23T20:48:39Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-23T20:37:06Z",
+        "updatedAt": "2026-12-23T20:41:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T20:37:11Z",
+        "updatedAt": "2026-12-23T20:46:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T20:40:33Z",
+        "updatedAt": "2026-12-23T20:50:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:46:17Z",
+        "updatedAt": "2026-12-23T20:47:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:48:50Z",
+        "updatedAt": "2026-12-23T20:50:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:50:10Z",
+        "updatedAt": "2026-12-23T20:51:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:51:42Z",
+        "updatedAt": "2026-12-23T20:52:53Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-23T20:51:50Z",
+        "updatedAt": "2026-12-23T20:57:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T20:53:11Z",
+        "updatedAt": "2026-12-23T20:54:27Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-5-5] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T20:55:54Z",
+        "updatedAt": "2026-12-23T21:06:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T21:02:20Z",
+        "updatedAt": "2026-12-23T21:03:20Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:05:58Z",
+        "updatedAt": "2026-12-23T21:07:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T21:06:45Z",
+        "updatedAt": "2026-12-23T21:08:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:10:25Z",
+        "updatedAt": "2026-12-23T21:11:32Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-secret-garden-regional-2026",
+        "startedAt": "2026-12-23T21:11:53Z",
+        "updatedAt": "2026-12-23T21:21:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:13:16Z",
+        "updatedAt": "2026-12-23T21:14:43Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-secret-garden-regional-2026",
+        "startedAt": "2026-12-23T21:18:38Z",
+        "updatedAt": "2026-12-23T21:25:37Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51425318896-2-2] — auto",
+        "startedAt": "2026-12-23T21:19:33Z",
+        "updatedAt": "2026-12-23T21:45:25Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T21:21:08Z",
+        "updatedAt": "2026-12-23T21:31:11Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-6-6] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T21:22:14Z",
+        "updatedAt": "2026-12-23T21:34:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 51440921872)",
+        "startedAt": "2026-12-23T21:22:28Z",
+        "updatedAt": "2026-12-23T21:31:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:23:19Z",
+        "updatedAt": "2026-12-23T21:24:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-23T21:25:23Z",
+        "updatedAt": "2026-12-23T21:37:47Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — its-a-horrible-life-a-golden-girls-lost-episodes-musical-parody-regional-2026",
+        "startedAt": "2026-12-23T21:27:43Z",
+        "updatedAt": "2026-12-23T21:38:34Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — souvenir-regional-2026",
+        "startedAt": "2026-12-23T21:27:44Z",
+        "updatedAt": "2026-12-23T21:37:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T21:30:52Z",
+        "updatedAt": "2026-12-23T21:32:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:33:24Z",
+        "updatedAt": "2026-12-23T21:44:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:33:45Z",
+        "updatedAt": "2026-12-23T21:44:21Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T21:34:11Z",
+        "updatedAt": "2026-12-23T21:44:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T21:34:38Z",
+        "updatedAt": "2026-12-23T21:48:55Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T21:36:52Z",
+        "updatedAt": "2026-12-23T21:38:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:37:27Z",
+        "updatedAt": "2026-12-23T21:48:05Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T21:38:20Z",
+        "updatedAt": "2026-12-23T21:52:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T21:43:29Z",
+        "updatedAt": "2026-12-23T21:53:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T21:44:01Z",
+        "updatedAt": "2026-12-23T21:52:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T21:44:41Z",
+        "updatedAt": "2026-12-23T21:54:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 51444138084)",
+        "startedAt": "2026-12-23T21:45:42Z",
+        "updatedAt": "2026-12-23T21:52:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:47:31Z",
+        "updatedAt": "2026-12-23T21:48:16Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-7-7] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T21:50:42Z",
+        "updatedAt": "2026-12-23T22:01:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T21:51:54Z",
+        "updatedAt": "2026-12-23T21:52:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:52:12Z",
+        "updatedAt": "2026-12-23T21:53:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:52:45Z",
+        "updatedAt": "2026-12-23T21:54:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:54:13Z",
+        "updatedAt": "2026-12-23T21:55:20Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-23T21:54:20Z",
+        "updatedAt": "2026-12-23T21:57:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:54:21Z",
+        "updatedAt": "2026-12-23T21:56:30Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T21:57:24Z",
+        "updatedAt": "2026-12-23T21:58:26Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51425318896-3-3] — auto",
+        "startedAt": "2026-12-23T22:01:21Z",
+        "updatedAt": "2026-12-23T22:24:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T22:01:43Z",
+        "updatedAt": "2026-12-23T22:02:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:03:30Z",
+        "updatedAt": "2026-12-23T22:04:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:03:42Z",
+        "updatedAt": "2026-12-23T22:06:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:13:33Z",
+        "updatedAt": "2026-12-23T22:14:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:15:57Z",
+        "updatedAt": "2026-12-23T22:17:07Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-8-8] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T22:17:34Z",
+        "updatedAt": "2026-12-23T22:33:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T22:22:58Z",
+        "updatedAt": "2026-12-23T22:24:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T22:33:01Z",
+        "updatedAt": "2026-12-23T22:48:57Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-23T22:34:46Z",
+        "updatedAt": "2026-12-23T22:38:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:36:19Z",
+        "updatedAt": "2026-12-23T22:47:15Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-23T22:37:10Z",
+        "updatedAt": "2026-12-24T02:39:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:38:00Z",
+        "updatedAt": "2026-12-23T22:51:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:38:03Z",
+        "updatedAt": "2026-12-23T22:52:48Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51454941937-1-1] — auto",
+        "startedAt": "2026-12-23T22:38:32Z",
+        "updatedAt": "2026-12-23T23:20:44Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51425318896-4-4] — auto",
+        "startedAt": "2026-12-23T22:40:14Z",
+        "updatedAt": "2026-12-23T23:41:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:46:43Z",
+        "updatedAt": "2026-12-23T22:47:40Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — balkan-erotic-epic-off-broadway-2026",
+        "startedAt": "2026-12-23T22:47:56Z",
+        "updatedAt": "2026-12-23T22:58:46Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-midsummer-nights-dream-harman-regional-2026",
+        "startedAt": "2026-12-23T22:48:04Z",
+        "updatedAt": "2026-12-23T22:52:38Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — balkan-erotic-epic-off-broadway-2026",
+        "startedAt": "2026-12-23T22:48:05Z",
+        "updatedAt": "2026-12-23T23:03:22Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51413291042-9-9] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T22:49:11Z",
+        "updatedAt": "2026-12-23T23:04:38Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator targeted the-nutcracker-and-the-mouse-king-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-23T22:50:05Z",
+        "updatedAt": "2026-12-23T22:50:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:51:14Z",
+        "updatedAt": "2026-12-23T22:52:24Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51457170307-1-1] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T22:51:34Z",
+        "updatedAt": "2026-12-23T23:28:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:52:09Z",
+        "updatedAt": "2026-12-23T22:53:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:53:39Z",
+        "updatedAt": "2026-12-23T22:54:51Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-wonderful-life-regional-2026",
+        "startedAt": "2026-12-23T22:54:35Z",
+        "updatedAt": "2026-12-23T23:05:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:55:24Z",
+        "updatedAt": "2026-12-23T22:56:27Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T22:58:32Z",
+        "updatedAt": "2026-12-23T23:11:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T22:59:41Z",
+        "updatedAt": "2026-12-23T23:00:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 51458606540)",
+        "startedAt": "2026-12-23T22:59:49Z",
+        "updatedAt": "2026-12-23T23:11:54Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-wonderful-life-regional-2026",
+        "startedAt": "2026-12-23T23:02:10Z",
+        "updatedAt": "2026-12-23T23:10:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T23:03:36Z",
+        "updatedAt": "2026-12-23T23:04:45Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T23:05:33Z",
+        "updatedAt": "2026-12-23T23:38:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T23:11:37Z",
+        "updatedAt": "2026-12-23T23:12:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 51459823266)",
+        "startedAt": "2026-12-23T23:12:53Z",
+        "updatedAt": "2026-12-23T23:52:00Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:13:43Z",
+        "updatedAt": "2026-12-23T23:14:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T23:19:45Z",
+        "updatedAt": "2026-12-23T23:21:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:23:46Z",
+        "updatedAt": "2026-12-23T23:25:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:26:23Z",
+        "updatedAt": "2026-12-23T23:27:41Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-23T23:26:32Z",
+        "updatedAt": "2026-12-23T23:31:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T23:28:04Z",
+        "updatedAt": "2026-12-23T23:29:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:31:31Z",
+        "updatedAt": "2026-12-23T23:46:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:32:56Z",
+        "updatedAt": "2026-12-23T23:44:36Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51454941937-2-2] — auto",
+        "startedAt": "2026-12-23T23:36:45Z",
+        "updatedAt": "2026-12-24T00:27:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T23:38:34Z",
+        "updatedAt": "2026-12-23T23:48:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T23:40:03Z",
+        "updatedAt": "2026-12-23T23:49:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:43:53Z",
+        "updatedAt": "2026-12-23T23:53:29Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51457170307-2-2] — the-nutcracker-and-the-mouse-king-off-west-end-2026",
+        "startedAt": "2026-12-23T23:44:34Z",
+        "updatedAt": "2026-12-23T23:58:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:47:43Z",
+        "updatedAt": "2026-12-23T23:49:23Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — two-women-two-lifetimes-one-evening-off-broadway-2026",
+        "startedAt": "2026-12-23T23:48:15Z",
+        "updatedAt": "2026-12-23T23:57:58Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — two-women-two-lifetimes-one-evening-off-broadway-2026",
+        "startedAt": "2026-12-23T23:48:20Z",
+        "updatedAt": "2026-12-24T00:03:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:48:32Z",
+        "updatedAt": "2026-12-23T23:50:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:51:02Z",
+        "updatedAt": "2026-12-23T23:51:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-23T23:52:57Z",
+        "updatedAt": "2026-12-23T23:54:05Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-23T23:56:04Z",
+        "updatedAt": "2026-12-23T23:57:08Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o51425318896-5-5] — auto",
+        "startedAt": "2026-12-23T23:56:43Z",
+        "updatedAt": "2026-12-24T00:54:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-23T23:57:29Z",
+        "updatedAt": "2026-12-23T23:58:41Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-23T23:57:48Z",
+        "updatedAt": "2026-12-24T00:19:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 51468390135)",
+        "startedAt": "2026-12-23T23:59:07Z",
+        "updatedAt": "2026-12-24T00:19:30Z"
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "issueNumber": "bro-9028",
+  "planId": "992c80cd-145a-4f4f-8890-7067c3b5c988",
+  "status": "applied",
+  "createdAt": "2026-12-09T03:36:38.695Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add short-title akaTitles so reviews headlined 'Anthony DeVito' are admitted (BRO-9028 readiness fail)",
+    "steps": [
+      "shows.json: anthony-devito-jersey-boy-off-broadway-2026.akaTitles"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "anthony-devito-jersey-boy-off-broadway-2026",
+        "field": "akaTitles",
+        "oldValue": null,
+        "newValue": [
+          "Anthony DeVito"
+        ],
+        "description": "shows.json: anthony-devito-jersey-boy-off-broadway-2026.akaTitles"
+      }
+    ]
+  },
+  "executedAt": "2026-12-09T04:55:07.276Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: akaTitles updated for anthony-devito-jersey-boy-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

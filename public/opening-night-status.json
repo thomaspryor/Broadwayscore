@@ -1,0 +1,219 @@
+{
+  "generatedAt": "2026-12-26T23:32:54.447Z",
+  "lookbackDays": 3,
+  "shows": [
+    {
+      "id": "the-nutcracker-and-the-mouse-king-off-west-end-2026",
+      "title": "The Nutcracker And The Mouse King",
+      "market": "west-end",
+      "category": "off-west-end",
+      "type": "play",
+      "openingDate": "2026-12-23",
+      "status": "open",
+      "slug": "the-nutcracker-and-the-mouse-king-off-west-end",
+      "thumbnail": "/images/shows/the-nutcracker-and-the-mouse-king-off-west-end-2026/thumbnail.jpg",
+      "siteScore": null,
+      "liveScore": 65,
+      "scoreDrift": null,
+      "belowThreshold": true,
+      "reviewsNeeded": 1,
+      "siteFileExists": true,
+      "total": 2,
+      "t1": 0,
+      "t2": 1,
+      "t3": 1,
+      "positive": 2,
+      "mixed": 0,
+      "negative": 0,
+      "readiness": {
+        "ready": false,
+        "reasons": [
+          "2/8 total",
+          "T1:0/3",
+          "T2:1/2",
+          "hi-conf:2/6"
+        ],
+        "highConfidence": 2,
+        "thresholds": {
+          "minReviews": 8,
+          "minT1": 3,
+          "minT2": 2,
+          "minHiConf": 6
+        }
+      },
+      "broadcast": {
+        "state": "waiting",
+        "detail": "Not yet broadcast-ready"
+      },
+      "missingT1": [
+        {
+          "name": "The Guardian",
+          "isDualMarket": true
+        },
+        {
+          "name": "Observer",
+          "isDualMarket": true
+        },
+        {
+          "name": "Financial Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Telegraph",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Times (UK)",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Sunday Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Evening Standard",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Independent",
+          "isDualMarket": true
+        },
+        {
+          "name": "The i",
+          "isDualMarket": false
+        },
+        {
+          "name": "Daily Mail",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Mail on Sunday",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Stage",
+          "isDualMarket": true
+        }
+      ],
+      "missingT2": [
+        {
+          "name": "The New York Times",
+          "isDualMarket": true
+        },
+        {
+          "name": "Variety",
+          "isDualMarket": true
+        },
+        {
+          "name": "BroadwayWorld",
+          "isDualMarket": true
+        },
+        {
+          "name": "New York Theatre Guide",
+          "isDualMarket": true
+        },
+        {
+          "name": "WhatsOnStage",
+          "isDualMarket": true
+        },
+        {
+          "name": "The Arts Desk",
+          "isDualMarket": false
+        },
+        {
+          "name": "British Theatre Guide",
+          "isDualMarket": false
+        },
+        {
+          "name": "BritishTheatre.com",
+          "isDualMarket": false
+        },
+        {
+          "name": "The Spectator (UK)",
+          "isDualMarket": false
+        },
+        {
+          "name": "London Theatre",
+          "isDualMarket": false
+        },
+        {
+          "name": "LondonTheatre1",
+          "isDualMarket": false
+        },
+        {
+          "name": "London Box Office",
+          "isDualMarket": false
+        }
+      ],
+      "timeline": [
+        {
+          "t": "2026-12-23T16:45:43.300Z",
+          "rc": 2,
+          "s": 65,
+          "t1": 0,
+          "t2": 1,
+          "t3": 1,
+          "p": 2,
+          "m": 0,
+          "n": 0,
+          "bc": "waiting"
+        }
+      ]
+    }
+  ],
+  "upcoming": [
+    {
+      "id": "la-fanciulla-del-west-off-broadway-2026",
+      "title": "La Fanciulla del West",
+      "market": "broadway",
+      "category": "off-broadway",
+      "type": "opera",
+      "openingDate": "2026-12-31",
+      "status": "upcoming",
+      "slug": "la-fanciulla-del-west-off-broadway",
+      "thumbnail": "/images/shows/la-fanciulla-del-west-off-broadway-2026/thumbnail.jpg",
+      "daysUntil": 5,
+      "readinessChecks": {
+        "wrongProduction": {
+          "pass": true,
+          "detail": "No pre-existing score files"
+        },
+        "dtliSlug": {
+          "pass": false,
+          "detail": "No DTLI slug mapped — run discover-dtli-slugs.js"
+        },
+        "bwwRoundup": {
+          "pass": null,
+          "detail": "Not yet archived — bww-rr-discover.js will auto-fetch within minutes of publication",
+          "warn": true
+        },
+        "talkingBroadway": {
+          "pass": null,
+          "detail": "Not yet archived — tb-direct-url.js will discover at poll time",
+          "warn": true
+        }
+      },
+      "readinessSummary": {
+        "failures": 2,
+        "warnings": 2,
+        "unknowns": 3,
+        "total": 7
+      },
+      "preflight": false
+    }
+  ],
+  "infrastructure": {
+    "orchestratorCron": {
+      "pass": false,
+      "detail": "No orchestrator runs found"
+    },
+    "scrapingBee": {
+      "pass": true,
+      "detail": "ScrapingBee intentionally off (SCRAPINGBEE_DISABLED=1)"
+    },
+    "brightData": {
+      "pass": null,
+      "detail": "BRIGHTDATA_TOKEN not set — check in CI"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "issueNumber": "bro-7250-d261224-r47",
+  "planId": "cfe24d15-8c85-429a-a553-476ed348afc9",
+  "status": "applied",
+  "createdAt": "2026-12-24T19:47:11.800Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 1 local productions from theatre season pages",
+    "steps": [
+      "add mother-play-new-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add mother-play-new-regional-2027",
+        "show": {
+          "id": "mother-play-new-regional-2027",
+          "title": "Mother Play",
+          "slug": "mother-play-new-regional-2027",
+          "venue": "New Conservatory Theatre Center, San Francisco, CA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-04-03",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-05-02",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-sf-bay-area",
+          "localOnly": true,
+          "city": "san-francisco-ca",
+          "discoveredAt": "2026-12-24",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-francisco/regional/Mother-Play"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-24T19:52:43.616Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mother-play-new-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
+}

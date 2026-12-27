@@ -1,0 +1,52 @@
+{
+  "issueNumber": "bro-9171-downstate-close",
+  "planId": "8a7c1fe3-a79b-4c27-8f09-58998787e901",
+  "status": "applied",
+  "createdAt": "2026-12-16T15:43:27.167Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Downstate closes early: final performance Jan 10, 2027 (was Feb 14), Playbill Dec 16 2026",
+    "steps": [
+      "shows.json: downstate-2026.closingDate",
+      "shows.json: downstate-2026.closingDateSource"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "downstate-2026",
+        "field": "closingDate",
+        "oldValue": "2027-02-14",
+        "newValue": "2027-01-10",
+        "description": "shows.json: downstate-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "downstate-2026",
+        "field": "closingDateSource",
+        "oldValue": "TodayTix (NYC (Broadway/OB))",
+        "newValue": "Playbill (Dec 16, 2026): Downstate to Close Early on Broadway",
+        "description": "shows.json: downstate-2026.closingDateSource"
+      }
+    ]
+  },
+  "executedAt": "2026-12-16T16:17:46.903Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for downstate-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDateSource updated for downstate-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

@@ -1,0 +1,701 @@
+{
+  "issueNumber": "bro-9879-we-2021",
+  "planId": "cf3aed0c-78ed-4a98-9755-9d0a59e278dc",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:31.738Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 20 closed West End production(s) for 2020-2021 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append a-christmas-carol-off-west-end-2020 (Bridge Theatre, 2020-11-27 to 2021-01-16)",
+      "Append nine-lessons-and-carols-stories-for-a-long-winter-off-west-end-2020 (Almeida Theatre, 2020-12-03 to 2021-01-09)",
+      "Append flight-off-west-end-2020 (Bridge Theatre, 2020-12-10 to 2021-01-16)",
+      "Append harm-off-west-end-2021 (Bush Theatre, 2021-05-17 to 2021-06-26)",
+      "Append reasons-you-should-nt-love-me-off-west-end-2021 (Kiln Theatre, 2021-05-21 to 2021-06-12)",
+      "Append the-death-of-a-black-man-off-west-end-2021 (Hampstead Theatre, 2021-05-28 to 2021-06-30)",
+      "Append happy-days-off-west-end-2021 (Riverside Studios, 2021-06-11 to 2021-07-25)",
+      "Append raya-off-west-end-2021 (Hampstead Theatre, 2021-06-11 to 2021-07-24)",
+      "Append and-breathe-off-west-end-2021 (Almeida Theatre, 2021-06-16 to 2021-07-10)",
+      "Append my-sons-a-queer-but-what-can-you-do-off-west-end-2021 (The Turbine Theatre, 2021-06-17 to 2021-07-17)",
+      "Append shedding-a-skin-off-west-end-2021 (Soho Theatre, 2021-06-17 to 2021-07-17)",
+      "Append bach-and-sons-off-west-end-2021 (Bridge Theatre, 2021-06-23 to 2021-09-11)",
+      "Append the-invisible-hand-off-west-end-2021 (Kiln Theatre, 2021-07-01 to 2021-07-31)",
+      "Append my-night-with-reg-off-west-end-2021 (The Turbine Theatre, 2021-07-07 to 2021-09-11)",
+      "Append lava-off-west-end-2021 (Bush Theatre, 2021-07-09 to 2021-08-13)",
+      "Append the-two-character-play-off-west-end-2021 (Hampstead Theatre, 2021-07-17 to 2021-08-28)",
+      "Append anything-goes-off-west-end-2021 (Barbican Centre, 2021-07-23 to 2021-11-06)",
+      "Append big-big-sky-off-west-end-2021 (Hampstead Theatre, 2021-07-30 to 2021-09-11)",
+      "Append once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021 (Almeida Theatre, 2021-08-21 to 2021-09-18)",
+      "Append statements-after-an-arrest-under-the-immorality-act-off-west-end-2021 (Orange Tree Theatre, 2021-08-28 to 2021-10-02)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-christmas-carol-off-west-end-2020",
+          "title": "A Christmas Carol",
+          "slug": "a-christmas-carol-off-west-end-2020",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2020-11-27",
+          "openingDate": "2020-11-27",
+          "closingDate": "2021-01-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:30.458Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-christmas-carol_235430/",
+            "https://www.whatsonstage.com/news/review-a-christmas-carol-bridge-theatre_52978/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "nine-lessons-and-carols-stories-for-a-long-winter-off-west-end-2020",
+          "title": "Nine Lessons and Carols – Stories for a Long Winter",
+          "slug": "nine-lessons-and-carols-stories-for-a-long-winter-off-west-end-2020",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2020-12-03",
+          "openingDate": "2020-12-03",
+          "closingDate": "2021-01-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:30.581Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/nine-lessons-and-carols-stories-for-a-long-winter_236278/",
+            "https://www.whatsonstage.com/news/review-nine-lessons-and-carols-stories-for-a-long-winter-almeida-theatre_52988/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "flight-off-west-end-2020",
+          "title": "Flight",
+          "slug": "flight-off-west-end-2020",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2020-12-10",
+          "openingDate": "2020-12-10",
+          "closingDate": "2021-01-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:30.660Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/flight_239122/",
+            "https://www.whatsonstage.com/news/review-flight-bridge-theatre_53035/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "harm-off-west-end-2021",
+          "title": "Harm",
+          "slug": "harm-off-west-end-2021",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2021-05-17",
+          "openingDate": "2021-05-17",
+          "closingDate": "2021-06-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:30.739Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/harm_244862/",
+            "https://www.whatsonstage.com/news/review-harm-bush-theatre_54115/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "reasons-you-should-nt-love-me-off-west-end-2021",
+          "title": "Reasons You Should(n't) Love Me",
+          "slug": "reasons-you-should-nt-love-me-off-west-end-2021",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2021-05-21",
+          "openingDate": "2021-05-21",
+          "closingDate": "2021-06-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:30.814Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/reasons-you-shouldnt-love-me_244188/",
+            "https://www.whatsonstage.com/news/review-reasons-you-shouldnt-love-me-kiln-theatre_54143/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-death-of-a-black-man-off-west-end-2021",
+          "title": "The Death of a Black Man",
+          "slug": "the-death-of-a-black-man-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-05-28",
+          "openingDate": "2021-05-28",
+          "closingDate": "2021-06-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:30.866Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-death-of-a-black-man_243189/",
+            "https://www.whatsonstage.com/news/review-the-death-of-a-black-man-hampstead-theatre_54164/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "happy-days-off-west-end-2021",
+          "title": "Happy Days",
+          "slug": "happy-days-off-west-end-2021",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2021-06-11",
+          "openingDate": "2021-06-11",
+          "closingDate": "2021-07-25",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:30.921Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/happy-days_238505/",
+            "https://www.whatsonstage.com/news/review-happy-days-riverside-studios_54306/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "raya-off-west-end-2021",
+          "title": "Raya",
+          "slug": "raya-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-06-11",
+          "openingDate": "2021-06-11",
+          "closingDate": "2021-07-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:30.974Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/raya_243349/",
+            "https://www.whatsonstage.com/news/review-raya-hampstead-theatre_54225/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "and-breathe-off-west-end-2021",
+          "title": "and breathe …",
+          "slug": "and-breathe-off-west-end-2021",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2021-06-16",
+          "openingDate": "2021-06-16",
+          "closingDate": "2021-07-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.021Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/and-breathe_247940/",
+            "https://www.whatsonstage.com/news/review-and-breathe-almeida-theatre_54269/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "my-sons-a-queer-but-what-can-you-do-off-west-end-2021",
+          "title": "My Son's a Queer but What Can You Do",
+          "slug": "my-sons-a-queer-but-what-can-you-do-off-west-end-2021",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2021-06-17",
+          "openingDate": "2021-06-17",
+          "closingDate": "2021-07-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.070Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/my-sons-a-queer-but-what-can-you-do_244971/",
+            "https://www.whatsonstage.com/news/review-my-sons-a-queer-but-what-can-you-do-turbine-theatre_54370/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "shedding-a-skin-off-west-end-2021",
+          "title": "Shedding a Skin",
+          "slug": "shedding-a-skin-off-west-end-2021",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2021-06-17",
+          "openingDate": "2021-06-17",
+          "closingDate": "2021-07-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.123Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/shedding-a-skin_245942/",
+            "https://www.whatsonstage.com/news/review-shedding-a-skin-soho-theatre_54268/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "bach-and-sons-off-west-end-2021",
+          "title": "Bach & Sons",
+          "slug": "bach-and-sons-off-west-end-2021",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2021-06-23",
+          "openingDate": "2021-06-23",
+          "closingDate": "2021-09-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.183Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/bach-sons_244957/",
+            "https://www.whatsonstage.com/news/bach-and-sons-at-the-bridge-theatre-review_54388/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-invisible-hand-off-west-end-2021",
+          "title": "The Invisible Hand",
+          "slug": "the-invisible-hand-off-west-end-2021",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2021-07-01",
+          "openingDate": "2021-07-01",
+          "closingDate": "2021-07-31",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.238Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-invisible-hand_244190/",
+            "https://www.whatsonstage.com/news/the-invisible-hand-at-the-kiln-theatre-review_54450/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "my-night-with-reg-off-west-end-2021",
+          "title": "My Night with Reg",
+          "slug": "my-night-with-reg-off-west-end-2021",
+          "venue": "The Turbine Theatre",
+          "previewsStartDate": "2021-07-07",
+          "openingDate": "2021-07-07",
+          "closingDate": "2021-09-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.292Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/my-night-with-reg_247076/",
+            "https://www.whatsonstage.com/news/my-night-with-reg-at-the-turbine-theatre-review_54599/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "lava-off-west-end-2021",
+          "title": "Lava",
+          "slug": "lava-off-west-end-2021",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2021-07-09",
+          "openingDate": "2021-07-09",
+          "closingDate": "2021-08-13",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.353Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/lava_244860/",
+            "https://www.whatsonstage.com/news/lava-at-the-bush-theatre-review_54497/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-two-character-play-off-west-end-2021",
+          "title": "The Two Character Play",
+          "slug": "the-two-character-play-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-07-17",
+          "openingDate": "2021-07-17",
+          "closingDate": "2021-08-28",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.405Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-two-character-play_246986/",
+            "https://www.whatsonstage.com/news/the-two-character-play-at-hampstead-theatre-review_54576/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "anything-goes-off-west-end-2021",
+          "title": "Anything Goes",
+          "slug": "anything-goes-off-west-end-2021",
+          "venue": "Barbican Centre",
+          "previewsStartDate": "2021-07-23",
+          "openingDate": "2021-07-23",
+          "closingDate": "2021-11-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.459Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/anything-goes_237751/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "big-big-sky-off-west-end-2021",
+          "title": "Big Big Sky",
+          "slug": "big-big-sky-off-west-end-2021",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2021-07-30",
+          "openingDate": "2021-07-30",
+          "closingDate": "2021-09-11",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.509Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/big-big-sky_246989/",
+            "https://www.whatsonstage.com/news/big-big-sky-at-the-hampstead-theatre-review_54651/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021",
+          "title": "Once Upon a Time in Nazi Occupied Tunisia",
+          "slug": "once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2021-08-21",
+          "openingDate": "2021-08-21",
+          "closingDate": "2021-09-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.603Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/once-upon-a-time-in-nazi-occupied-tunisia_247935/",
+            "https://www.whatsonstage.com/news/once-upon-a-time-in-nazi-occupied-tunisia-at-the-almeida-theatre-review_54782/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "statements-after-an-arrest-under-the-immorality-act-off-west-end-2021",
+          "title": "Statements After an Arrest Under the Immorality Act",
+          "slug": "statements-after-an-arrest-under-the-immorality-act-off-west-end-2021",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2021-08-28",
+          "openingDate": "2021-08-28",
+          "closingDate": "2021-10-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2020-2021",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:31.654Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/statements-after-an-arrest-under-the-immorality-act_247662/",
+            "https://www.whatsonstage.com/news/statements-after-an-arrest-under-the-immorality-act-at-the-orange-tree-theatre-review_54824/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T12:52:36.112Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added nine-lessons-and-carols-stories-for-a-long-winter-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added flight-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added harm-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added reasons-you-should-nt-love-me-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-death-of-a-black-man-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added happy-days-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added raya-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added and-breathe-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added my-sons-a-queer-but-what-can-you-do-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added shedding-a-skin-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added bach-and-sons-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-invisible-hand-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added my-night-with-reg-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lava-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-two-character-play-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added anything-goes-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added big-big-sky-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added once-upon-a-time-in-nazi-occupied-tunisia-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added statements-after-an-arrest-under-the-immorality-act-off-west-end-2021"
+    }
+  ],
+  "executedIn": "ci"
+}

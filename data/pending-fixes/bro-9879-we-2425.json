@@ -1,0 +1,546 @@
+{
+  "issueNumber": "bro-9879-we-2425",
+  "planId": "52660124-ca27-47d0-acef-351c3fc52f23",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:48.652Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 16 closed West End production(s) for 2024-2025 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append the-rocky-horror-show-west-end-2024 (Dominion Theatre, 2024-09-06 to 2024-09-20)",
+      "Append cable-street-off-west-end-2024 (Southwark Playhouse Elephant, 2024-09-06 to 2024-10-10)",
+      "Append look-back-in-anger-off-west-end-2024 (Almeida Theatre, 2024-09-20 to 2024-11-30)",
+      "Append macbeth-west-end-2024 (Harold Pinter Theatre, 2024-10-01 to 2024-12-14)",
+      "Append a-midsummer-nights-dream-off-west-end-2024 (Barbican Centre, 2024-12-03 to 2025-01-18)",
+      "Append mrs-president-off-west-end-2025 (Charing Cross Theatre, 2025-01-31 to 2025-03-16)",
+      "Append play-on-off-west-end-2025 (Lyric Hammersmith, 2025-01-28 to 2025-02-22)",
+      "Append a-streetcar-named-desire-west-end-2025 (Noël Coward Theatre, 2025-02-03 to 2025-02-22)",
+      "Append kenrex-off-west-end-2025 (Southwark Playhouse Borough, 2025-02-14 to 2025-03-15)",
+      "Append the-choir-of-man-west-end-2025 (Arts Theatre, 2025-03-12 to 2026-01-04)",
+      "Append stiletto-off-west-end-2025 (Charing Cross Theatre, 2025-03-24 to 2025-06-14)",
+      "Append shucked-off-west-end-2025 (Open Air Theatre, 2025-05-10 to 2025-06-14)",
+      "Append london-road-west-end-2025 (Olivier Theatre, 2025-06-05 to 2025-06-21)",
+      "Append noughts-and-crosses-off-west-end-2025 (Open Air Theatre, 2025-06-28 to 2025-07-26)",
+      "Append nye-west-end-2025 (Olivier Theatre, 2025-07-03 to 2025-08-16)",
+      "Append saving-mozart-off-west-end-2025 (The Other Palace, 2025-07-28 to 2025-08-30)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-rocky-horror-show-west-end-2024",
+          "title": "The Rocky Horror Show",
+          "slug": "the-rocky-horror-show-west-end-2024",
+          "venue": "Dominion Theatre",
+          "previewsStartDate": "2024-09-06",
+          "openingDate": "2024-09-06",
+          "closingDate": "2024-09-20",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:47.285Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-rocky-horror-show_1599422/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "cable-street-off-west-end-2024",
+          "title": "Cable Street",
+          "slug": "cable-street-off-west-end-2024",
+          "venue": "Southwark Playhouse Elephant",
+          "previewsStartDate": "2024-09-06",
+          "openingDate": null,
+          "closingDate": "2024-10-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:47.448Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/cable-street_1340189177/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "look-back-in-anger-off-west-end-2024",
+          "title": "Look Back in Anger",
+          "slug": "look-back-in-anger-off-west-end-2024",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2024-09-20",
+          "openingDate": null,
+          "closingDate": "2024-11-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:47.549Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/look-back-in-anger_2145254714/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "macbeth-west-end-2024",
+          "title": "Macbeth",
+          "slug": "macbeth-west-end-2024",
+          "venue": "Harold Pinter Theatre",
+          "previewsStartDate": "2024-10-01",
+          "openingDate": null,
+          "closingDate": "2024-12-14",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:47.620Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/macbeth_114415091/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-midsummer-nights-dream-off-west-end-2024",
+          "title": "A Midsummer Night's Dream",
+          "slug": "a-midsummer-nights-dream-off-west-end-2024",
+          "venue": "Barbican Centre",
+          "previewsStartDate": "2024-12-03",
+          "openingDate": "2024-12-03",
+          "closingDate": "2025-01-18",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:47.764Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-midsummer-nights-dream_1612509/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "mrs-president-off-west-end-2025",
+          "title": "Mrs President",
+          "slug": "mrs-president-off-west-end-2025",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2025-01-31",
+          "openingDate": "2025-01-31",
+          "closingDate": "2025-03-16",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:47.863Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mrs-president_1657423/",
+            "https://www.whatsonstage.com/news/mrs-president-at-charing-cross-theatre-review_1663431/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "play-on-off-west-end-2025",
+          "title": "Play On!",
+          "slug": "play-on-off-west-end-2025",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2025-01-28",
+          "openingDate": "2025-01-31",
+          "closingDate": "2025-02-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:47.926Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/play-on_607951673/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-streetcar-named-desire-west-end-2025",
+          "title": "A Streetcar Named Desire",
+          "slug": "a-streetcar-named-desire-west-end-2025",
+          "venue": "Noël Coward Theatre",
+          "previewsStartDate": "2025-02-03",
+          "openingDate": null,
+          "closingDate": "2025-02-22",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:47.986Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/a-streetcar-named-desire_1357388667/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "kenrex-off-west-end-2025",
+          "title": "Kenrex",
+          "slug": "kenrex-off-west-end-2025",
+          "venue": "Southwark Playhouse Borough",
+          "previewsStartDate": "2025-02-14",
+          "openingDate": null,
+          "closingDate": "2025-03-15",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:48.045Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/kenrex_681085673/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-choir-of-man-west-end-2025",
+          "title": "The Choir of Man",
+          "slug": "the-choir-of-man-west-end-2025",
+          "venue": "Arts Theatre",
+          "previewsStartDate": "2025-03-12",
+          "openingDate": null,
+          "closingDate": "2026-01-04",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:48.133Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-choir-of-man_1656718/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "stiletto-off-west-end-2025",
+          "title": "Stiletto",
+          "slug": "stiletto-off-west-end-2025",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2025-03-24",
+          "openingDate": null,
+          "closingDate": "2025-06-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:48.215Z",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/inner-london-theatre/stiletto_625690734/",
+            "https://www.whatsonstage.com/news/stiletto-at-charing-cross-theatre-review_1671705/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "shucked-off-west-end-2025",
+          "title": "Shucked",
+          "slug": "shucked-off-west-end-2025",
+          "venue": "Open Air Theatre",
+          "previewsStartDate": "2025-05-10",
+          "openingDate": "2025-05-10",
+          "closingDate": "2025-06-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:48.289Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/shucked_1662956/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "london-road-west-end-2025",
+          "title": "London Road",
+          "slug": "london-road-west-end-2025",
+          "venue": "Olivier Theatre",
+          "previewsStartDate": "2025-06-05",
+          "openingDate": "2025-06-12",
+          "closingDate": "2025-06-21",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:48.347Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/london-road_2135759951/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "noughts-and-crosses-off-west-end-2025",
+          "title": "Noughts and Crosses",
+          "slug": "noughts-and-crosses-off-west-end-2025",
+          "venue": "Open Air Theatre",
+          "previewsStartDate": "2025-06-28",
+          "openingDate": "2025-06-28",
+          "closingDate": "2025-07-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:48.403Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/noughts-and-crosses_1662971/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "nye-west-end-2025",
+          "title": "Nye",
+          "slug": "nye-west-end-2025",
+          "venue": "Olivier Theatre",
+          "previewsStartDate": "2025-07-03",
+          "openingDate": "2025-07-10",
+          "closingDate": "2025-08-16",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:48.472Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/nye_139069256/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "saving-mozart-off-west-end-2025",
+          "title": "Saving Mozart",
+          "slug": "saving-mozart-off-west-end-2025",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2025-07-28",
+          "openingDate": "2025-08-05",
+          "closingDate": "2025-08-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2024-2025",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:48.571Z",
+          "openingDateSource": "whatsonstage",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/saving-mozart_1684604/",
+            "https://www.whatsonstage.com/news/saving-mozart-musical-at-the-other-palace-review_1689632/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-25T10:28:47.717Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-rocky-horror-show-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cable-street-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added look-back-in-anger-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added macbeth-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-midsummer-nights-dream-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mrs-president-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added play-on-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-streetcar-named-desire-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added kenrex-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-choir-of-man-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added stiletto-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added shucked-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added london-road-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added noughts-and-crosses-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added nye-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added saving-mozart-off-west-end-2025"
+    }
+  ],
+  "executedIn": "ci"
+}

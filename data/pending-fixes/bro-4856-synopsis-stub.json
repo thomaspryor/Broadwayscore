@@ -1,0 +1,37 @@
+{
+  "issueNumber": "bro-4856-synopsis-stub",
+  "planId": "d3b10378-4d27-4779-8fb5-2be82c09ff53",
+  "status": "applied",
+  "createdAt": "2026-12-16T13:03:13.639Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Clear placeholder 27-char synopsis on Mrs. Stern (closed orphan stub) so validate-data reports no synopsis warnings",
+    "steps": [
+      "shows.json: mrs-stern-wanders-the-prussian-state-library-off-broadway-2024.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mrs-stern-wanders-the-prussian-state-library-off-broadway-2024",
+        "field": "synopsis",
+        "oldValue": "New York run at WP Theater.",
+        "newValue": "",
+        "description": "shows.json: mrs-stern-wanders-the-prussian-state-library-off-broadway-2024.synopsis"
+      }
+    ]
+  },
+  "executedAt": "2026-12-16T13:21:39.181Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for mrs-stern-wanders-the-prussian-state-library-off-broadway-2024"
+    }
+  ],
+  "executedIn": "ci"
+}

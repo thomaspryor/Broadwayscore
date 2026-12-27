@@ -1,0 +1,99 @@
+name: Automation Freeze
+
+# BRO-934 / BRO-8902: opening-night freeze. Disables non-critical cron and workflow_run workflows during a press night
+# so cascading automation does not saturate the account's 40-running-job cap (Galileo night: 123 queued, urgent deploys
+# waited 15-45 min). Target set and rules: scripts/lib/automation-freeze.js (NEVER_FREEZE, CRITICAL_CRONS, the press-night
+# critical-cron allow list). The ledger lives on the `automation-freeze-ledger` git branch (scripts/lib/freeze-ledger-store.js),
+# written BEFORE each batch of disables, so a cancelled run never strands a workflow.
+#
+# Driven by the press-night clock: press-night-clock.yml dispatches `action=clock` at the -3h preflight (the window opens
+# there) and after the post-lane sweeps. The 2-hourly cron below is a backstop that runs the SAME clock decision (starts a
+# missed freeze, releases an expired one, pages a stuck one). GitHub throttles that cron to every 8-12h, so the timely
+# release backstop is vercel-deploy.yml's preflight (BRO-9000, scripts/freeze-expiry-kick.js): it dispatches action=clock
+# within ~20 min of an expiry. The clock only STARTS or EXTENDS a freeze when the repo
+# variable FREEZE_CLOCK_LIVE is `true` (shadow ramp, BRO-8902: until the 2027-01-07 press night proves it, it prints the
+# plan); releasing is always live. `freeze` / `unfreeze` are the manual overrides.
+# Manual recovery if this workflow itself is broken: see the header of scripts/automation-freeze.js.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'clock (press-night decision) | freeze | unfreeze'
+        type: choice
+        options: [clock, freeze, unfreeze]
+        default: clock
+      hours:
+        description: 'freeze only: length in hours (auto re-enable after this, max 24)'
+        default: '8'
+      only:
+        description: 'freeze only: comma-separated workflow files to freeze instead of the whole set (smoke test). Required unless all=true'
+        default: ''
+      all:
+        description: 'freeze only: freeze the WHOLE freezable set (BRO-9007: a manual freeze needs only= or this)'
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Print the plan, change nothing'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 */2 * * *'  # backstop: same decision as the clock dispatch
+
+permissions:
+  actions: write   # gh api workflows/<file>/disable|enable|dispatches
+  contents: write  # the ledger branch (automation-freeze-ledger) is the only thing this job pushes
+
+concurrency:
+  # concurrency-queue-ok: every run re-reads the durable ledger and decides from state, so a run evicted from the single pending slot loses nothing the next run does not redo (a pending manual unfreeze is also covered: the clock/backstop releases an expired freeze).
+  group: automation-freeze
+  cancel-in-progress: false
+
+jobs:
+  freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: ./.github/actions/checkout-core-data
+        with:
+          token: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+
+      # scripts/lib/automation-freeze.js parses workflow YAML with js-yaml. Without it the require fails, every
+      # workflow looks like it has no catch_up input, and catch-up dispatches bare (BRO-9188).
+      - name: Install js-yaml
+        run: npm install --no-save --no-package-lock --ignore-scripts js-yaml@4
+
+      - name: Apply
+        id: apply
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTION: ${{ github.event.inputs.action || 'clock' }}
+          HOURS: ${{ github.event.inputs.hours || '8' }}
+          ONLY: ${{ github.event.inputs.only || '' }}
+          DRY: ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+          ALL: ${{ github.event.inputs.all == 'true' && '--all' || '' }}
+          FREEZE_CLOCK_LIVE: ${{ vars.FREEZE_CLOCK_LIVE }}
+        run: |
+          git config user.name "automation-freeze"
+          git config user.email "freeze@broadwayscorecard.com"
+          node scripts/automation-freeze.js "$ACTION" --hours="$HOURS" --only="$ONLY" $ALL $DRY 2>&1 | tee /tmp/freeze.log
+          exit "${PIPESTATUS[0]}"
+
+      - name: Plan summary
+        if: always()
+        run: |
+          { echo '### Automation freeze'; echo '```'; grep -vE '^  (disable|enable|catch-up|release) ' /tmp/freeze.log 2>/dev/null | head -30; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Notify on failure
+        # cancelled() covers the job timeout hitting a later step (BRO-3707); a stuck freeze must still page.
+        if: failure() || cancelled()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Automation Freeze Failed or Stuck (some workflows may still be disabled: see the freeze ledger branch)'
+          description: 'BRO-8902. A freeze or unfreeze did not finish, or a frozen workflow was still disabled an hour after the window. Dispatch automation-freeze.yml with action=unfreeze, or see the recovery note in scripts/automation-freeze.js.'
+          severity: 'warning'  # agent-fixable (re-run unfreeze), so the morning digest, not an owner page (BRO-4603)

@@ -1,0 +1,90 @@
+{
+  "issueNumber": "bro-9879-we-2122-d",
+  "planId": "82a396d7-f209-4be9-858a-c94aa8e14eff",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:36.708Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 2 closed West End production(s) for 2021-2022 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append ride-off-west-end-2022 (Charing Cross Theatre, 2022-08-25 to 2022-09-17)",
+      "Append horse-play-off-west-end-2022 (Riverside Studios, 2022-08-30 to 2022-09-24)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ride-off-west-end-2022",
+          "title": "Ride",
+          "slug": "ride-off-west-end-2022",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2022-08-25",
+          "openingDate": "2022-08-25",
+          "closingDate": "2022-09-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.569Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ride_277270/",
+            "https://www.whatsonstage.com/news/ride-at-charing-cross-theatre-review_57269/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "horse-play-off-west-end-2022",
+          "title": "Horse-Play",
+          "slug": "horse-play-off-west-end-2022",
+          "venue": "Riverside Studios",
+          "previewsStartDate": "2022-08-30",
+          "openingDate": "2022-08-30",
+          "closingDate": "2022-09-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2021-2022",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:36.631Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/horse-play_274379/",
+            "https://www.whatsonstage.com/news/horse-play-at-riverside-studios-review_57274/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T09:27:15.975Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ride-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added horse-play-off-west-end-2022"
+    }
+  ],
+  "executedIn": "ci"
+}

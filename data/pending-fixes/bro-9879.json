@@ -1,0 +1,174 @@
+{
+  "issueNumber": "bro-9879",
+  "planId": "da2debe3-380a-4d6c-b6c8-58ab54cf35d7",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:15:00.000Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add Nicholas Hytner's immersive Guys and Dolls (Bridge Theatre, 2023 to 2025), a two-year London run the history search never picked up.",
+    "steps": [
+      "Add the show"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "BRO-9879: Bridge Theatre production, previews 3 Mar 2023, opened 14 Mar 2023, closed 4 Jan 2025.",
+        "show": {
+          "id": "guys-and-dolls-off-west-end-2023",
+          "title": "Guys and Dolls",
+          "slug": "guys-and-dolls-off-west-end-2023",
+          "venue": "Bridge Theatre",
+          "openingDate": "2023-03-14",
+          "closingDate": "2025-01-04",
+          "previewsStartDate": "2023-03-03",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": true,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [
+            "historical",
+            "revival"
+          ],
+          "runtime": "2h 50m",
+          "intermissions": 1,
+          "images": {
+            "poster": "/images/shows/guys-and-dolls-off-west-end-2023/poster.webp",
+            "thumbnail": "/images/shows/guys-and-dolls-off-west-end-2023/thumbnail.webp",
+            "hero": "/images/shows/guys-and-dolls-off-west-end-2023/hero.webp"
+          },
+          "synopsis": "Nicholas Hytner turns the Bridge Theatre into Times Square for Frank Loesser's musical about gamblers, showgirls and missionaries. Neon-lit platforms rise and fall among the standing audience, who are part of the crowd, while everyone else watches from seats on every side.",
+          "openingDateSource": "manual",
+          "discoverySource": "manual-user-request",
+          "evidenceUrls": [
+            "https://playbill.com/article/reviews-heres-what-critics-think-of-londons-immersive-guys-and-dolls",
+            "https://playbill.com/article/london-guys-and-dolls-revival-welcomes-new-cast-members-september-2",
+            "https://www.londontheatre.co.uk/show/25504-guys-and-dolls"
+          ],
+          "ticketLinks": [],
+          "cast": [
+            {
+              "name": "Daniel Mays",
+              "role": "Nathan Detroit"
+            },
+            {
+              "name": "Andrew Richardson",
+              "role": "Sky Masterson"
+            },
+            {
+              "name": "Celinde Schoenmaker",
+              "role": "Sarah Brown"
+            },
+            {
+              "name": "Marisha Wallace",
+              "role": "Miss Adelaide"
+            },
+            {
+              "name": "Cedric Neal",
+              "role": "Nicely-Nicely Johnson"
+            },
+            {
+              "name": "Anthony O'Donnell",
+              "role": "Arvide Abernathy"
+            },
+            {
+              "name": "Mark Oxtoby",
+              "role": "Benny Southstreet"
+            },
+            {
+              "name": "Jordan Castle",
+              "role": "Harry the Horse"
+            },
+            {
+              "name": "Cornelius Clarke",
+              "role": "Lieutenant Brannigan"
+            },
+            {
+              "name": "Cameron Johnson",
+              "role": "Big Jule"
+            },
+            {
+              "name": "Ryan Pidgen",
+              "role": "Rusty Charlie"
+            },
+            {
+              "name": "Katy Secombe",
+              "role": "General Cartwright"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Nicholas Hytner",
+              "role": "Director"
+            },
+            {
+              "name": "Frank Loesser",
+              "role": "Composer"
+            },
+            {
+              "name": "Frank Loesser",
+              "role": "Lyricist"
+            },
+            {
+              "name": "Jo Swerling",
+              "role": "Book"
+            },
+            {
+              "name": "Abe Burrows",
+              "role": "Book"
+            },
+            {
+              "name": "Arlene Phillips",
+              "role": "Choreographer"
+            },
+            {
+              "name": "James Cousins",
+              "role": "Choreographer"
+            },
+            {
+              "name": "Bunny Christie",
+              "role": "Set Design"
+            },
+            {
+              "name": "Bunny Christie",
+              "role": "Costume Design"
+            },
+            {
+              "name": "Deborah Andrews",
+              "role": "Costume Design"
+            },
+            {
+              "name": "Paule Constable",
+              "role": "Lighting Design"
+            },
+            {
+              "name": "Paul Arditti",
+              "role": "Sound Design"
+            },
+            {
+              "name": "Tom Brady",
+              "role": "Music Direction"
+            },
+            {
+              "name": "Charlie Rosen",
+              "role": "Orchestrations"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-24T21:48:16.096Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added guys-and-dolls-off-west-end-2023"
+    }
+  ],
+  "executedIn": "ci"
+}

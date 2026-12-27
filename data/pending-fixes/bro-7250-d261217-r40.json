@@ -1,0 +1,54 @@
+{
+  "issueNumber": "bro-7250-d261217-r40",
+  "planId": "fb7072dc-3641-4d16-aebe-6f48759feb5b",
+  "status": "partial",
+  "createdAt": "2026-12-17T19:09:26.035Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 1 local productions from theatre season pages",
+    "steps": [
+      "add august-rush-a-new-musical-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add august-rush-a-new-musical-regional-2027",
+        "show": {
+          "id": "august-rush-a-new-musical-regional-2027",
+          "title": "August Rush: A New Musical",
+          "slug": "august-rush-a-new-musical-regional-2027",
+          "venue": "The Old Globe, San Diego, CA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-03-27",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-05-02",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-12-17",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/regional/August-RushA-New-Musical-4427470"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-17T19:14:38.786Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "august-rush-regional-2027",
+      "reason": "add-show: \"august-rush-a-new-musical-regional-2027\" duplicates existing \"august-rush-regional-2027\" (\"august-rush-a-new-musical-regional-2027\" and \"august-rush-regional-2027\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"august-rush-regional-2027\" in the action's distinctFrom"
+    }
+  ],
+  "executedIn": "ci"
+}

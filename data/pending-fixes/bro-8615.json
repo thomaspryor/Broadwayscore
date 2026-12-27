@@ -1,0 +1,86 @@
+{
+  "issueNumber": "bro-8615",
+  "planId": "2f33f3e9-953f-4c04-bbf5-4617985aaedf",
+  "status": "applied",
+  "createdAt": "2026-12-06T04:55:48.964Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Record 1536 Almeida transfer and exclude reviews assigned to the wrong show or production",
+    "steps": [
+      "shows.json: 1536-west-end-2026.priorRuns",
+      "1536-west-end-2026/londontheatre1--chris-omaweng.json: wrongShow",
+      "1536-off-west-end-2026/artsdesk--helen-hawkins.json: wrongProduction",
+      "1536-off-west-end-2026/telegraph--dominic-cavendish.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "1536-west-end-2026",
+        "field": "priorRuns",
+        "oldValue": null,
+        "newValue": [
+          {
+            "venue": "Almeida Theatre",
+            "openingDate": "2025-05-13",
+            "closingDate": "2025-06-07",
+            "inheritReviews": false
+          }
+        ],
+        "description": "shows.json: 1536-west-end-2026.priorRuns"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-west-end-2026/londontheatre1--chris-omaweng.json",
+        "field": "wrongShow",
+        "oldValue": null,
+        "newValue": true,
+        "description": "1536-west-end-2026/londontheatre1--chris-omaweng.json: wrongShow"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-off-west-end-2026/artsdesk--helen-hawkins.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "1536-off-west-end-2026/artsdesk--helen-hawkins.json: wrongProduction"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "1536-off-west-end-2026/telegraph--dominic-cavendish.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "1536-off-west-end-2026/telegraph--dominic-cavendish.json: wrongProduction"
+      }
+    ]
+  },
+  "executedAt": "2026-12-06T05:44:32.368Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: priorRuns updated for 1536-west-end-2026"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "1536-west-end-2026/londontheatre1--chris-omaweng.json wrongShow: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "1536-off-west-end-2026/artsdesk--helen-hawkins.json wrongProduction: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "1536-off-west-end-2026/telegraph--dominic-cavendish.json wrongProduction: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

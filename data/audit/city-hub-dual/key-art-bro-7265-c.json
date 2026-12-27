@@ -1,0 +1,60 @@
+{
+  "_comment": "BRO-7265 part 3: key art for the last 9 open DC/LA hub image items (the shows carried a venue photo or company logo, or no poster). Each image was opened and checked against the show (title, company, dates). Pages are the production's ticket/listing page or the press piece that published the company's key art when the theatre's own page is gone. Input to scripts/apply-verified-key-art.js.",
+  "verifiedOn": "2026-11-29",
+  "entries": [
+    {
+      "showId": "the-motion-regional-2026",
+      "page": "https://www.todaytix.com/washington-dc/shows/44644-the-motion",
+      "image": "https://images.ctfassets.net/6pezt69ih962/7A2y3M8htPWRmzITMUxWAj/8677873849ab93fe6945c09b101e64ba/1600x1200_TM_TodayTix.jpg",
+      "note": "Arena Stage key art on the production's TodayTix page, May 6-Jun 14 2026; arenastage.org page now 404"
+    },
+    {
+      "showId": "act-your-age-regional-2026",
+      "page": "https://nohoartsdistrict.com/act-your-age-review/",
+      "image": "https://nohoartsdistrict.com/wp-content/uploads/2026/06/Act-Your-Age-photio-2.jpeg",
+      "note": "Production photo of this Two Roads Theatre run (cast on set), the only fetchable image; its cartoon show art is on the BroadwayWorld listing, whose image host refuses the script"
+    },
+    {
+      "showId": "buyer-and-cellar-regional-2026",
+      "page": "https://nohoartsdistrict.com/noho-theatres/buyer-cellar/",
+      "image": "https://nohoartsdistrict.com/wp-content/uploads/2026/05/NERVE-GRACE-in-association-with-THE-VICTORY-THEATRE-Presents-12-x-17-in-12-x-18-in-4-1.webp",
+      "note": "Nerve & Grace / Victory Theatre Center poster (Michael Mullen, June 4-14 2026), same art as its TheaterMania listing"
+    },
+    {
+      "showId": "ironbound-regional-2026",
+      "page": "https://lafpi.com/event-directory/ironbound-2/",
+      "image": "https://i0.wp.com/lafpi.com/wp-content/uploads/2026/04/Ironbound-Email-.jpg",
+      "note": "Loveborg Productions key art on its LAFPI event listing (May 1-17 2026); same art as its BroadwayWorld listing, whose image host refuses the script"
+    },
+    {
+      "showId": "the-physicists-regional-2026",
+      "page": "https://stageandcinema.com/2026/06/06/the-physicists-review-actors-gang/",
+      "image": "https://stageandcinema.com/wp-content/uploads/2026/06/260409_Tag_The_Physicists_1200x1800_PressR_01-scaled-e1780951854597.jpg",
+      "note": "The Actors' Gang press key art (title, company, director Brent Hinkley); the company's own page renders no image"
+    },
+    {
+      "showId": "soul-sacrifice-regional-2026",
+      "page": "https://nohoartsdistrict.com/noho-theatres/soul-sacrifice/",
+      "image": "https://nohoartsdistrict.com/wp-content/uploads/2026/05/Photo-1-Soul-Sacrifice-Key-Artwork-Design-by-Itzel-Ocampo.jpg",
+      "note": "CASA 0101 key artwork (Itzel Ocampo), May 29-Jun 21 2026; casa0101.org is behind a bot challenge"
+    },
+    {
+      "showId": "painted-ponies-regional-2026",
+      "page": "https://hollywoodtimes.net/a-carousel-a-disappearance-and-the-mystery-of-the-muse-ian-mcrae-on-writing-painted-ponies/",
+      "image": "https://hollywoodtimes.net/wp-content/uploads/2026/06/Painted-Ponies-poster.jpeg",
+      "note": "Ruskin Group Theatre poster (title, Ian McRae, Ruskin Group Theatre); the theatre site has no page for the run"
+    },
+    {
+      "showId": "winters-bench-regional-2026",
+      "page": "https://stageandcinema.com/2026/08/26/winters-bench-24th-street-theatre-preview/",
+      "image": "https://stageandcinema.com/wp-content/uploads/2026/08/unnamed-6.jpg",
+      "note": "24th Street Theatre key art (title, Mike Kenny, Debbie Devine, 24th Street logo); the theatre site has no page for the run"
+    },
+    {
+      "showId": "aktion-t4-regional-2026",
+      "page": "https://ticketscandy.com/e/aktion-t4-19914",
+      "image": "https://s1.cdn-tc.com/s0/user_content/event/2026/08/03/7e98c8fd-49c3-42cf-98a4-5ec20faebbfe.webp",
+      "note": "The Collective Troupe banner from the production's own ticket page (its titled poster there is only 309px wide)"
+    }
+  ]
+}
