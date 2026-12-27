@@ -1,19 +1,105 @@
 {
-  "updatedAt": "2026-12-27T08:09:49.629Z",
-  "processed": 4,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-27T08:39:12.857Z",
+  "processed": 197,
+  "failed": 216,
+  "successRate": "47.7%",
   "tierBreakdown": {
-    "playwright": 4,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 118,
+    "amp": 16,
+    "browserbase": 2,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 5,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 8,
+    "archiveToday": 128,
+    "archive": 56
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 3,
+  "recentActivity": [
+    {
+      "t": "2026-12-27T05:40:59.962Z",
+      "event": "bb-session",
+      "session": "6e425e82",
+      "url": "http://www.usatoday.com/life/theater/reviews/2009-03-09-33-variations_N.htm"
+    },
+    {
+      "t": "2026-12-27T05:41:00.564Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
+    },
+    {
+      "t": "2026-12-27T06:16:12.656Z",
+      "event": "bb-session",
+      "session": "363f3ea4",
+      "url": "https://www.nytimes.com/2023/06/16/theater/romeo-and-juliet-toheeb-jimoh"
+    },
+    {
+      "t": "2026-12-27T06:16:13.450Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T07:39:04.861Z",
+      "event": "bb-session",
+      "session": "31c82829",
+      "url": "http://www.hollywoodreporter.com/hr/film-reviews/race-theater-review-1004051274."
+    },
+    {
+      "t": "2026-12-27T07:43:11.288Z",
+      "event": "bb-session",
+      "session": "3f0ad5fb",
+      "url": "http://www.usatoday.com/life/theater/reviews/2009-10-08-royal-family_N.htm"
+    },
+    {
+      "t": "2026-12-27T07:43:11.849Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
+    },
+    {
+      "t": "2026-12-27T07:44:33.454Z",
+      "event": "bb-session",
+      "session": "250b6abd",
+      "url": "http://www.hollywoodreporter.com/hr/film-reviews/theater-review-accent-on-youth-"
+    },
+    {
+      "t": "2026-12-27T07:51:00.979Z",
+      "event": "bb-session",
+      "session": "7799a7d3",
+      "url": "http://www.variety.com/review/VE1117939912.html?categoryid=33&cs=1"
+    },
+    {
+      "t": "2026-12-27T07:53:13.420Z",
+      "event": "bb-session",
+      "session": "fcd30ecf",
+      "url": "http://www.usatoday.com/life/theater/reviews/2009-03-22-carnage-blithe_N.htm"
+    },
+    {
+      "t": "2026-12-27T07:53:14.036Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
+    },
+    {
+      "t": "2026-12-27T08:09:42.544Z",
+      "event": "bb-session",
+      "session": "0ee8e81c",
+      "url": "https://www.hollywoodreporter.com/review/lupita-nyongo-danai-guriras-eclipsed-83"
+    },
+    {
+      "t": "2026-12-27T08:17:55.790Z",
+      "event": "bb-session",
+      "session": "fa6d79b1",
+      "url": "https://www.washingtonpost.com/entertainment/theater_dance/review-humor-allays-t"
+    },
+    {
+      "t": "2026-12-27T08:17:56.610Z",
+      "event": "bb-cookie-inject",
+      "domain": "washingtonpost.com"
+    },
+    {
+      "t": "2026-12-27T08:32:21.586Z",
+      "event": "bb-session",
+      "session": "10cfa578",
+      "url": "https://www.theaterscene.net/plays/broadway-plays/jeff-ross-take-a-banana-for-th"
+    }
+  ]
 }
