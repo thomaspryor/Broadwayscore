@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-27T07:47:40.079Z",
-  "processed": 118,
-  "failed": 194,
-  "successRate": "37.8%",
+  "updatedAt": "2026-12-27T07:55:08.209Z",
+  "processed": 120,
+  "failed": 202,
+  "successRate": "37.3%",
   "tierBreakdown": {
     "playwright": 65,
-    "amp": 12,
+    "amp": 15,
     "browserbase": 0,
     "directCookies": 0,
     "scrapingdog": 4,
     "scrapingbee": 0,
     "brightdata": 6,
-    "archiveToday": 120,
-    "archive": 36
+    "archiveToday": 124,
+    "archive": 38
   },
-  "browserbaseSessions": 5,
+  "browserbaseSessions": 7,
   "recentActivity": [
     {
       "t": "2026-12-27T05:40:59.962Z",
@@ -60,6 +60,23 @@
       "event": "bb-session",
       "session": "250b6abd",
       "url": "http://www.hollywoodreporter.com/hr/film-reviews/theater-review-accent-on-youth-"
+    },
+    {
+      "t": "2026-12-27T07:51:00.979Z",
+      "event": "bb-session",
+      "session": "7799a7d3",
+      "url": "http://www.variety.com/review/VE1117939912.html?categoryid=33&cs=1"
+    },
+    {
+      "t": "2026-12-27T07:53:13.420Z",
+      "event": "bb-session",
+      "session": "fcd30ecf",
+      "url": "http://www.usatoday.com/life/theater/reviews/2009-03-22-carnage-blithe_N.htm"
+    },
+    {
+      "t": "2026-12-27T07:53:14.036Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
     }
   ]
 }

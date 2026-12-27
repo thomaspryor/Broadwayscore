@@ -117,7 +117,9 @@
     "the-humans-off-west-end-2018/arbuturian--unknown.json",
     "the-one-off-west-end-2018/thestage--bridget-minamore.json",
     "bat-out-of-hell-west-end-2017/londontheatre1--chris-omaweng.json",
-    "desire-under-the-elms-2009/backstage--unknown.json"
+    "desire-under-the-elms-2009/backstage--unknown.json",
+    "the-philanthropist-2009/nydailynews--charles-isherwood.json",
+    "god-of-carnage-2009/nydailynews--elisabeth-vincentelli.json"
   ],
   "failed": [
     "the-waverly-gallery-2018/nypost--johnny-oleksinski.json",
@@ -313,7 +315,15 @@
     "accent-on-youth-2009/variety--unknown.json",
     "accent-on-youth-2009/ap--unknown.json",
     "desire-under-the-elms-2009/variety--unknown.json",
-    "desire-under-the-elms-2009/amny--unknown.json"
+    "desire-under-the-elms-2009/amny--unknown.json",
+    "desire-under-the-elms-2009/njcom--unknown.json",
+    "the-philanthropist-2009/ap--charles-isherwood.json",
+    "god-of-carnage-2009/variety--elisabeth-vincentelli.json",
+    "god-of-carnage-2009/usatoday--unknown.json",
+    "guys-and-dolls-2009/variety--unknown.json",
+    "the-american-plan-2009/variety--unknown.json",
+    "pal-joey-2008/variety--unknown.json",
+    "pal-joey-2008/amny--matt-windman.json"
   ],
   "skipped": [],
   "tierBreakdown": {
@@ -396,7 +406,10 @@
       "data/review-texts/superior-donuts-2009/variety--unknown.json",
       "data/review-texts/a-steady-rain-2009/variety--unknown.json",
       "data/review-texts/accent-on-youth-2009/variety--unknown.json",
-      "data/review-texts/desire-under-the-elms-2009/variety--unknown.json"
+      "data/review-texts/desire-under-the-elms-2009/variety--unknown.json",
+      "data/review-texts/guys-and-dolls-2009/variety--unknown.json",
+      "data/review-texts/the-american-plan-2009/variety--unknown.json",
+      "data/review-texts/pal-joey-2008/variety--unknown.json"
     ],
     "browserbase": [],
     "directCookies": [],
@@ -535,7 +548,11 @@
       "data/review-texts/the-royal-family-2009/usatoday--ben-brantley.json",
       "data/review-texts/accent-on-youth-2009/hollywood-reporter--charles-isherwood.json",
       "data/review-texts/accent-on-youth-2009/ap--unknown.json",
-      "data/review-texts/desire-under-the-elms-2009/amny--unknown.json"
+      "data/review-texts/desire-under-the-elms-2009/amny--unknown.json",
+      "data/review-texts/desire-under-the-elms-2009/njcom--unknown.json",
+      "data/review-texts/god-of-carnage-2009/variety--elisabeth-vincentelli.json",
+      "data/review-texts/god-of-carnage-2009/usatoday--unknown.json",
+      "data/review-texts/pal-joey-2008/amny--matt-windman.json"
     ],
     "archive": [
       "miss-saigon-uk-tour-regional-2025/broadwayworld--unknown.json",
@@ -573,11 +590,13 @@
       "fame-the-musical-off-west-end-2019/independent--unknown.json",
       "amsterdam-off-west-end-2019/thestage--rosemary-waugh.json",
       "the-messiah-off-west-end-2018/thestage--tim-bano.json",
-      "the-one-off-west-end-2018/thestage--bridget-minamore.json"
+      "the-one-off-west-end-2018/thestage--bridget-minamore.json",
+      "the-philanthropist-2009/nydailynews--charles-isherwood.json",
+      "god-of-carnage-2009/nydailynews--elisabeth-vincentelli.json"
     ]
   },
   "startTime": "2026-12-27T05:17:48.642Z",
-  "lastProcessed": "desire-under-the-elms-2009/backstage--unknown.json",
+  "lastProcessed": "pal-joey-2008/amny--matt-windman.json",
   "log": [
     {
       "t": "2026-12-27T05:40:59.962Z",
@@ -623,6 +642,23 @@
       "event": "bb-session",
       "session": "250b6abd",
       "url": "http://www.hollywoodreporter.com/hr/film-reviews/theater-review-accent-on-youth-"
+    },
+    {
+      "t": "2026-12-27T07:51:00.979Z",
+      "event": "bb-session",
+      "session": "7799a7d3",
+      "url": "http://www.variety.com/review/VE1117939912.html?categoryid=33&cs=1"
+    },
+    {
+      "t": "2026-12-27T07:53:13.420Z",
+      "event": "bb-session",
+      "session": "fcd30ecf",
+      "url": "http://www.usatoday.com/life/theater/reviews/2009-03-22-carnage-blithe_N.htm"
+    },
+    {
+      "t": "2026-12-27T07:53:14.036Z",
+      "event": "bb-cookie-inject",
+      "domain": "usatoday.com"
     }
   ]
 }
