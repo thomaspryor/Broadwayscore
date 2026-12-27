@@ -11,8 +11,9 @@ const MAX_BYTES = 64 * 1024 * 1024;
 const MAX_OBJECTS = 128;
 
 function git(args, input) {
-  return execFileSync('git', ['--no-replace-objects', '--no-lazy-fetch', ...args], {
-    input, maxBuffer: 2 * MAX_BYTES, timeout: 60000, stdio: ['pipe', 'pipe', 'pipe'],
+  // GIT_NO_LAZY_FETCH, not --no-lazy-fetch: git before 2.45 rejects the flag.
+  return execFileSync('git', ['--no-replace-objects', ...args], {
+    env: { ...process.env, GIT_NO_LAZY_FETCH: '1' }, input, maxBuffer: 2 * MAX_BYTES, timeout: 60000, stdio: ['pipe', 'pipe', 'pipe'],
   });
 }
 function check(ok) {

@@ -94,6 +94,7 @@ runs:
         #    stash side (this workflow's writes; stage 3 = stash in a pop
         #    conflict). The protected-field restore below then re-adds any
         #    richer content the fresh HEAD has.
+        PRE_STAGE_TIP=$(git rev-parse HEAD)  # BRO-10081: see repair_broken_renames
         # keep-run-ok: rebases the separate review-texts repo, which has no autostash=regenerated paths (BRO-5552)
         if ! git_net 300 pull --rebase --autostash origin main -q 2>/dev/null; then
           echo "::warning::push-review-texts: pre-stage pull hit a rebase conflict — aborted; baseline stale, push-loop resolves content-aware"
@@ -435,11 +436,31 @@ runs:
         # Pin this attempt to the exact validated commit. An empty refspec
         # source would mean deletion, so check both exit status and shape.
         PUBLICATION_ERROR="Failed to push review-texts"
+        # BRO-10081: when main renamed a review file that this run edited and
+        # this run already holds an identical copy at the new path, git writes
+        # conflict markers into that copy and reports a clean merge. Put back
+        # the copy both sides agree on. PRE_STAGE_TIP covers checkpoint commits
+        # replayed by the pre-stage pull. True only when something was repaired;
+        # any other bad file still holds the push.
+        repair_broken_renames() {
+          local tip out repaired=1
+          for tip in "$PRE_TIP" "$PRE_STAGE_TIP"; do
+            out=$(node "$GITHUB_WORKSPACE/scripts/lib/rename-crosswire.js" repair --broken-json --ours "$tip" --remote origin/main) || continue
+            grep -q '^REPAIRED=[1-9]' <<<"$out" || continue
+            printf '%s\n' "$out"
+            bash "$GITHUB_WORKSPACE/scripts/lib/commit-or-amend.sh" origin/main "${COMMIT_MSG:-data: reconcile after concurrent push}" >/dev/null 2>&1 || return 1
+            echo "::warning::push-review-texts: git left conflict markers in $(sed -n 's/^REPAIRED=//p' <<<"$out") renamed review file(s); restored main's copy"
+            repaired=0
+          done
+          return "$repaired"
+        }
+        read_verified_tip() {
+          VERIFIED_TIP=$(node "$GITHUB_WORKSPACE/scripts/lib/outgoing-review-json.js") &&
+            [[ "$VERIFIED_TIP" =~ ^[0-9a-f]{40}$ ]]
+        }
         verify_outgoing() {
-          if VERIFIED_TIP=$(node "$GITHUB_WORKSPACE/scripts/lib/outgoing-review-json.js") &&
-             [[ "$VERIFIED_TIP" =~ ^[0-9a-f]{40}$ ]]; then
-            return 0
-          fi
+          if read_verified_tip; then return 0; fi
+          if repair_broken_renames && read_verified_tip; then return 0; fi
           PUBLICATION_ERROR="Review-texts publication blocked by outgoing JSON verification"
           echo "::error::Could not verify outgoing review JSON. Holding this update for repair."
           return 1
@@ -447,6 +468,7 @@ runs:
 
         for i in 1 2 3 4 5; do
           STDERR_FILE=$(mktemp)
+          PRE_TIP=$(git rev-parse HEAD)
           # Try fast path first: if no conflicts, rebase + push succeeds immediately
           # keep-run-ok: rebases the separate review-texts repo, which has no autostash=regenerated paths (BRO-5552)
           if git_net 300 pull --rebase origin main 2>"$STDERR_FILE"; then

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { expectedSource, planRepairs } = require('./rename-crosswire.js');
+const { expectedSource, planRepairs, planBrokenJson } = require('./rename-crosswire.js');
 
 const OLD = '_pending/the-heart/deadline--7fd7345c.json';
 const THR = '_pending/medea/hollywood-reporter--2c44c6f9.json';
@@ -57,4 +57,25 @@ test('planRepairs: no-op when HEAD already matches each one-sided path, and both
     },
   });
   assert.deepEqual(plan, []);
+});
+
+test('BRO-10081: a path both sides hold identically is restored when the merge changed it', () => {
+  const paths = [FT];
+  const touched = new Set([FT]);
+  const blobs = { head: new Map([[FT, 'marked']]), ours: new Map([[FT, 'same']]), remote: new Map([[FT, 'same']]) };
+  assert.deepEqual(planRepairs({ paths, oursTouched: touched, remoteTouched: touched, blobs }),
+    [{ path: FT, source: 'remote', action: 'restore' }]);
+});
+
+test('BRO-10081: planBrokenJson only restores an unparseable copy both sides agree on', () => {
+  const isJson = (oid) => !oid.startsWith('bad');
+  const plan = (head, ours, remote, p = FT) => planBrokenJson({
+    paths: [p], isJson, blobs: { head: new Map([[p, head]]), ours: new Map(ours ? [[p, ours]] : []), remote: new Map(remote ? [[p, remote]] : []) },
+  }).length;
+  assert.equal(plan('bad', 'same', 'same'), 1);
+  assert.equal(plan('later-valid-edit', 'same', 'same'), 0, 'a valid later edit stands');
+  assert.equal(plan('bad', 'o', 'r'), 0, 'the sides differ: hold the push');
+  assert.equal(plan('bad', null, 'r'), 0, 'we never held it');
+  assert.equal(plan('bad', 'bad2', 'bad2'), 0, 'main is broken too');
+  assert.equal(plan('bad', 'same', 'same', 'notes.txt'), 0);
 });
