@@ -4,8 +4,9 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { spawnSyncStdinFile } from '../../tests/helpers/spawn-stdin-file.mjs';
 import { createRequire } from 'node:module';
 
 const { makeTmpDir } = createRequire(import.meta.url)('./tmpdir-for-tests.js');
@@ -21,22 +22,22 @@ function thread() {
   for (const f of ['.claude/hooks/lib/home-hook-runner.sh', 'scripts/lib/stall-stop-runner.sh', 'scripts/lib/code-checkout-staleness.js']) {
     fs.mkdirSync(path.dirname(path.join(origin, f)), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), path.join(origin, f));
   }
-  fs.mkdirSync(path.join(origin, 'data')); fs.writeFileSync(path.join(origin, 'data/log.jsonl'), 'a\n');
+  fs.mkdirSync(path.join(origin, 'data')); fs.writeFileSync(path.join(origin, 'data/log.jsonl'), 'a\n'); // test-data-write-guard-allow: a throwaway repo under makeTmpDir
   fs.writeFileSync(path.join(origin, GATE), '#!/usr/bin/env bash\n# old gate\nexit 0\n');
   g(origin, 'init', '-q', '-b', 'main'); g(origin, 'add', '-A'); g(origin, 'commit', '-qm', 'one');
   execFileSync('git', ['clone', '-q', origin, d]); g(d, 'checkout', '-q', '--detach');
-  fs.writeFileSync(path.join(origin, GATE), '#!/usr/bin/env bash\n# new gate\nexit 0\n'); fs.writeFileSync(path.join(origin, 'data/log.jsonl'), 'a\nb\n');
+  fs.writeFileSync(path.join(origin, GATE), '#!/usr/bin/env bash\n# new gate\nexit 0\n'); fs.writeFileSync(path.join(origin, 'data/log.jsonl'), 'a\nb\n'); // test-data-write-guard-allow: a throwaway repo under makeTmpDir
   g(origin, 'commit', '-qam', 'two');
   return { d, base };
 }
-const post = ({ d, base }, entry) => spawnSync('bash', [path.join(d, '.claude/hooks/lib/home-hook-runner.sh'), 'worktree-enforce.sh'], {
+const post = ({ d, base }, entry) => spawnSyncStdinFile('bash', [path.join(d, '.claude/hooks/lib/home-hook-runner.sh'), 'worktree-enforce.sh'], {
   input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'mcp__hearthbot__post_message', cwd: base, tool_input: { text: 'hi' } }), encoding: 'utf8',
   env: { ...process.env, HOME: base, CLAUDE_CODE_ENTRYPOINT: entry, CODE_SYNC_DISABLED: '', CODE_CHECKOUT_BG_LOG: path.join(base, 'bg.log'), CODE_CHECKOUT_BG_LOCK: path.join(base, 'bg.lock') },
 });
 const settled = async ({ d }, ms) => { for (let t = 0; t < ms && !get(d, GATE).includes('new gate'); t += 50) await new Promise((r) => setTimeout(r, 50)); return get(d, GATE).includes('new gate'); };
 
 test('a post from an open thread brings its checkout up to the landed gate, keeping a dirty data log', async () => {
-  const t = thread(); fs.appendFileSync(path.join(t.d, 'data/log.jsonl'), 'mine\n');
+  const t = thread(); fs.appendFileSync(path.join(t.d, 'data/log.jsonl'), 'mine\n'); // test-data-write-guard-allow: a throwaway repo under makeTmpDir
   assert.equal(post(t, 'remote_projects').status, 0);
   assert.equal(await settled(t, 20000), true);
   for (let i = 0; i < 100 && fs.existsSync(path.join(t.base, 'bg.lock')); i++) await new Promise((r) => setTimeout(r, 50));
