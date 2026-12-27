@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
+process.on('exit', require('./shows-json-fixture.js').useShowsFixture([]));
 const { makeTmpDir } = require('./tmpdir-for-tests.js');
 const { listedRehomeProblem, rehomedReview } = require('./listed-rehome.js');
 const { plan, applyMoves } = require('../rehome-listed-reviews.js');
