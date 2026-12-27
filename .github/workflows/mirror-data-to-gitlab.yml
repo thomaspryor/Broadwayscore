@@ -1,0 +1,156 @@
+# hygiene-push-ok: force-pushes to external GitLab remote (different host, push-with-retry.sh is GitHub-origin-only)
+name: Mirror Core Data to GitLab
+
+on:
+  workflow_run:
+    workflows:
+      - "Rebuild Reviews Data"
+      - "Weekly Broadway Grosses"
+      - "Update Shows"
+      - "Opening Night Broadcast"
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '0 */6 * * *'  # Every 6 hours
+  workflow_dispatch:
+
+concurrency:
+  group: gitlab-mirror-data
+  cancel-in-progress: false  # BRO-5883: a superseded run is now a cancelled() alert
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # BRO-10015: only the public verifier comes from the workflow's
+      # revision. Always mirror the latest private data, even when an
+      # upstream job fails. Never execute upstream code or use its SHA.
+      - name: Require a trusted main run
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          UPSTREAM_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          UPSTREAM_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          UPSTREAM_STATUS: ${{ github.event.workflow_run.status }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/main && "$DEFAULT_BRANCH" == main ]] || exit 1
+          case "$GITHUB_EVENT_NAME" in
+            schedule|workflow_dispatch)
+              # Match the run's main revision. A newer push while queued
+              # does not invalidate a trusted workflow.
+              [[ "$GITHUB_WORKFLOW_REF" == "$GITHUB_REPOSITORY/.github/workflows/mirror-data-to-gitlab.yml@refs/heads/main" ]] || exit 1 ;;
+            workflow_run)
+              [[ "$UPSTREAM_REPO" == "$GITHUB_REPOSITORY" && "$UPSTREAM_BRANCH" == main && "$UPSTREAM_STATUS" == completed ]] || exit 1 ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Checkout private destination verifier
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.sha }}
+          path: guard
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: scripts/lib/verify-private-mirror.js
+
+      - name: Mirror clone from GitHub
+        env:
+          GH_PAT: ${{ secrets.REVIEW_TEXTS_TOKEN }}
+        run: |
+          set +x
+          set -euo pipefail
+          [[ -n "$GH_PAT" && "$(git -C guard rev-parse HEAD)" == "$GITHUB_SHA" ]] || exit 1
+          trap 'unset AUTH_HEADER GH_PAT' EXIT
+          trap 'exit 1' INT TERM
+          AUTH_HEADER="Authorization: Basic $(printf 'x-access-token:%s' "$GH_PAT" | base64 | tr -d '\n')"
+          unset GH_PAT
+          export AUTH_HEADER GIT_TERMINAL_PROMPT=0
+          git -c http.followRedirects=false --config-env=http.https://github.com/.extraheader=AUTH_HEADER \
+            clone --mirror "https://github.com/thomaspryor/broadway-scorecard-data.git" repo.git >/dev/null 2>&1 || {
+              echo "::error::Mirror source clone failed (git exit $?)"
+              exit 1
+            }
+
+      - name: Push to GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
+          GITLAB_NAMESPACE: ${{ vars.GITLAB_NAMESPACE }}
+        run: |
+          set +x
+          set -euo pipefail
+          trap 'unset AUTH_HEADER GITLAB_TOKEN' EXIT
+          trap 'exit 1' INT TERM
+          [[ -n "$GITLAB_NAMESPACE" && -n "$GITLAB_TOKEN" ]] || exit 1
+          TARGET=$(timeout --kill-after=2s 40s node guard/scripts/lib/verify-private-mirror.js broadway-scorecard-data 2>/dev/null) || {
+            echo "::error::Cannot confirm the intended private mirror. Stopping."
+            echo "Mirror privacy UNKNOWN or refused. Stopped before push." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          [[ "$TARGET" == "https://gitlab.com/${GITLAB_NAMESPACE}/broadway-scorecard-data.git" && "$TARGET" != *[[:cntrl:]]* ]] || exit 1
+          echo "Private destination confirmed before push."
+          AUTH_HEADER="Authorization: Basic $(printf 'oauth2:%s' "$GITLAB_TOKEN" | base64 | tr -d '\n')"
+          unset GITLAB_TOKEN
+          export AUTH_HEADER GIT_TERMINAL_PROMPT=0
+          # hygiene-unbounded-clone-ok: whole-repo mirror force push; job timeout-minutes bounds it, a per-op cap or lowSpeedTime abort would kill a legit pack phase (BRO-6029)
+          git -c http.followRedirects=false --config-env=http.https://gitlab.com/.extraheader=AUTH_HEADER -C repo.git \
+            push --atomic --force "$TARGET" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' >/dev/null 2>&1 || {
+              echo "::error::Atomic mirror push failed (git exit $?)"
+              exit 1
+            }
+
+      - name: Verify mirror is in sync
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
+          GITLAB_NAMESPACE: ${{ vars.GITLAB_NAMESPACE }}
+        run: |
+          set +x
+          set -euo pipefail
+          trap 'unset AUTH_HEADER GITLAB_TOKEN' EXIT
+          trap 'exit 1' INT TERM
+          [[ -n "$GITLAB_NAMESPACE" && -n "$GITLAB_TOKEN" ]] || exit 1
+          TARGET=$(timeout --kill-after=2s 40s node guard/scripts/lib/verify-private-mirror.js broadway-scorecard-data 2>/dev/null) || {
+            echo "::error::Cannot confirm the intended private mirror. Stopping."
+            echo "Mirror privacy UNKNOWN or refused. Stopped before verification." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          [[ "$TARGET" == "https://gitlab.com/${GITLAB_NAMESPACE}/broadway-scorecard-data.git" && "$TARGET" != *[[:cntrl:]]* ]] || exit 1
+          echo "Private destination confirmed before verification."
+          AUTH_HEADER="Authorization: Basic $(printf 'oauth2:%s' "$GITLAB_TOKEN" | base64 | tr -d '\n')"
+          unset GITLAB_TOKEN
+          export AUTH_HEADER GIT_TERMINAL_PROMPT=0
+          source_sha=$(git -C repo.git rev-parse refs/heads/main)
+          remote_sha=$(git -c http.followRedirects=false --config-env=http.https://gitlab.com/.extraheader=AUTH_HEADER -C repo.git \
+            ls-remote --exit-code "$TARGET" refs/heads/main 2>/dev/null | cut -f1) || {
+              echo "::error::Mirror revision lookup failed (exit $?)"
+              exit 1
+            }
+          if [[ -z "$source_sha" || "$source_sha" != "$remote_sha" ]]; then
+            echo "::error::Mirror out of sync"
+            exit 1
+          fi
+          echo "Mirror verified: $source_sha"
+
+      - name: Checkout for notify action
+        if: failure() || cancelled()
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # A rejected dispatch must not supply its own notification action.
+          ref: refs/heads/main
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/notify-failure
+            scripts/lib
+
+      - name: Notify on failure
+        if: failure() || cancelled()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Core Data Mirror Failed'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}
+          resend_api_key: ${{ secrets.RESEND_API_KEY }}
+          owner_email: ${{ secrets.OWNER_EMAIL }}

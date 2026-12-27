@@ -1,0 +1,67 @@
+{
+  "issueNumber": "bro-9362",
+  "planId": "de49058a-9382-45cb-b9fc-56b6e1338d47",
+  "status": "applied",
+  "createdAt": "2026-12-15T02:46:34.072Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "The Heart: Off-Broadway run at Laura Pels closed Dec 13 2026 (roundabouttheatre.org); its closing date had been overwritten with the Broadway transfer's TodayTix end date. Broadway transfer opens Mar 21 2027 (TheaterMania, Dec 8 2026).",
+    "steps": [
+      "shows.json: the-heart-off-broadway-2026.closingDate",
+      "shows.json: the-heart-off-broadway-2026.status",
+      "shows.json: the-heart-2027.openingDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-heart-off-broadway-2026",
+        "field": "closingDate",
+        "oldValue": "2027-09-12",
+        "newValue": "2026-12-13",
+        "description": "shows.json: the-heart-off-broadway-2026.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-heart-off-broadway-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "shows.json: the-heart-off-broadway-2026.status"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-heart-2027",
+        "field": "openingDate",
+        "oldValue": null,
+        "newValue": "2027-03-21",
+        "description": "shows.json: the-heart-2027.openingDate"
+      }
+    ]
+  },
+  "executedAt": "2026-12-15T03:39:45.623Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for the-heart-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for the-heart-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for the-heart-2027"
+    }
+  ],
+  "executedIn": "ci"
+}

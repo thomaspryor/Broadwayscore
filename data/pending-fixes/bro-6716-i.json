@@ -1,0 +1,302 @@
+{
+  "issueNumber": "bro-6716-i",
+  "planId": "cf22e922-6845-479f-a552-173e95ddffd9",
+  "status": "applied",
+  "createdAt": "2026-11-29T18:20:32.901Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-6716: cited-not-live remainder, field edits: clear stale or misprinted wrong-author flags, clear four false cross-market wrongProduction flags, record two human exclusions",
+    "steps": [
+      "BRO-6716: the flagged byline \"Emly Chackerian\" is the critic misprinted (one interior letter).",
+      "BRO-6716: byline Jonathan Mandell now equals criticName (fixed by an approved criticName edit); the flag is stale.",
+      "BRO-6716: byline Maya Phillips now equals criticName (fixed by an approved criticName edit); the flag is stale.",
+      "BRO-6716: re-flagged 11-06 by the byline scanner after plan g cleared it; live page author is Rachel Cunliffe. The re-flag path now honours the approved clear.",
+      "BRO-6716: cross-market heuristic flag is wrong: a UK-based outlet reviewing the New York run; outlet market is not production market.",
+      "Clear after the manual-clear marker above (BRO-6716).",
+      "BRO-6716: cross-market heuristic flag is wrong: a UK site reviewing the West End run.",
+      "Clear after the manual-clear marker above (BRO-6716).",
+      "BRO-6716: cross-market heuristic flag is wrong: URL is the London review.",
+      "Clear after the manual-clear marker above (BRO-6716).",
+      "BRO-6716: cross-market heuristic flag is wrong: cited by the West End aggregator for this run.",
+      "Clear after the manual-clear marker above (BRO-6716).",
+      "BRO-6716: syndicated copy of the Chicago Tribune Chris Jones review, which is live on this show.",
+      "Human-confirmed exclusion (BRO-6716): duplicate.",
+      "Stamp of the human exclusion (BRO-6716).",
+      "A manual-* rejecter: the gap audit reads this as a human exclusion (BRO-6716).",
+      "BRO-6716: reviews the UK tour generally with no mention of the Richmond week; adjudicated national-tour.",
+      "Human-confirmed exclusion (BRO-6716): wrong_production.",
+      "Stamp of the human exclusion (BRO-6716).",
+      "A manual-* rejecter: the gap audit reads this as a human exclusion (BRO-6716)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "no-singing-in-the-navy-off-broadway-2026/one-minute-critic--emily-chackerian.json",
+        "field": "fullTextWrongAuthor",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-6716: the flagged byline \"Emly Chackerian\" is the critic misprinted (one interior letter)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "bernhardthamlet-2018/onandoffbroadwaytheaterreviews--richard-seff.json",
+        "field": "fullTextWrongAuthor",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-6716: byline Jonathan Mandell now equals criticName (fixed by an approved criticName edit); the flag is stale."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "thoughts-of-a-colored-man-2021/nytimes--maya-phillips.json",
+        "field": "fullTextWrongAuthor",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-6716: byline Maya Phillips now equals criticName (fixed by an approved criticName edit); the flag is stale."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/new-statesman--rachel-cunliffe.json",
+        "field": "fullTextWrongAuthor",
+        "oldValue": true,
+        "newValue": false,
+        "description": "BRO-6716: re-flagged 11-06 by the byline scanner after plan g cleared it; live page author is Rachel Cunliffe. The re-flag path now honours the approved clear."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "night-side-songs-off-broadway-2026/the-recs--randall-david-cook.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-6716: cross-market heuristic flag is wrong: a UK-based outlet reviewing the New York run; outlet market is not production market."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "night-side-songs-off-broadway-2026/the-recs--randall-david-cook.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Clear after the manual-clear marker above (BRO-6716)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "paddington-the-musical-west-end-2025/shiny-shiny--chris-price.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-6716: cross-market heuristic flag is wrong: a UK site reviewing the West End run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "paddington-the-musical-west-end-2025/shiny-shiny--chris-price.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Clear after the manual-clear marker above (BRO-6716)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "avenue-q-west-end-2026/1883-magazine--nick-barr.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-6716: cross-market heuristic flag is wrong: URL is the London review."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "avenue-q-west-end-2026/1883-magazine--nick-barr.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Clear after the manual-clear marker above (BRO-6716)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "avenue-q-west-end-2026/valentine-dsides--unknown.json",
+        "field": "wrongProductionManualClear",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-6716: cross-market heuristic flag is wrong: cited by the West End aggregator for this run."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "avenue-q-west-end-2026/valentine-dsides--unknown.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "Clear after the manual-clear marker above (BRO-6716)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "proof-2026/nydailynews--chris-jones.json",
+        "field": "rejectionReasoning",
+        "oldValue": null,
+        "newValue": "BRO-6716: syndicated copy of the Chicago Tribune Chris Jones review, which is live on this show.",
+        "description": "BRO-6716: syndicated copy of the Chicago Tribune Chris Jones review, which is live on this show."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "proof-2026/nydailynews--chris-jones.json",
+        "field": "rejectionReason",
+        "oldValue": null,
+        "newValue": "duplicate",
+        "description": "Human-confirmed exclusion (BRO-6716): duplicate."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "proof-2026/nydailynews--chris-jones.json",
+        "field": "rejectedAt",
+        "oldValue": null,
+        "newValue": "2026-11-29T18:20:32.901Z",
+        "description": "Stamp of the human exclusion (BRO-6716)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "proof-2026/nydailynews--chris-jones.json",
+        "field": "rejectedBy",
+        "oldValue": null,
+        "newValue": "manual-bro-6716",
+        "description": "A manual-* rejecter: the gap audit reads this as a human exclusion (BRO-6716)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "blood-brothers-off-west-end-2026/thestage--paul-vale.json",
+        "field": "rejectionReasoning",
+        "oldValue": null,
+        "newValue": "BRO-6716: reviews the UK tour generally with no mention of the Richmond week; adjudicated national-tour.",
+        "description": "BRO-6716: reviews the UK tour generally with no mention of the Richmond week; adjudicated national-tour."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "blood-brothers-off-west-end-2026/thestage--paul-vale.json",
+        "field": "rejectionReason",
+        "oldValue": null,
+        "newValue": "wrong_production",
+        "description": "Human-confirmed exclusion (BRO-6716): wrong_production."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "blood-brothers-off-west-end-2026/thestage--paul-vale.json",
+        "field": "rejectedAt",
+        "oldValue": null,
+        "newValue": "2026-11-29T18:20:32.901Z",
+        "description": "Stamp of the human exclusion (BRO-6716)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "blood-brothers-off-west-end-2026/thestage--paul-vale.json",
+        "field": "rejectedBy",
+        "oldValue": null,
+        "newValue": "manual-bro-6716",
+        "description": "A manual-* rejecter: the gap audit reads this as a human exclusion (BRO-6716)."
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T18:55:57.537Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "no-singing-in-the-navy-off-broadway-2026/one-minute-critic--emily-chackerian.json fullTextWrongAuthor: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "bernhardthamlet-2018/onandoffbroadwaytheaterreviews--richard-seff.json fullTextWrongAuthor: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "thoughts-of-a-colored-man-2021/nytimes--maya-phillips.json fullTextWrongAuthor: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-banality-of-evil-hannah-arendt-france-1940-off-west-end-2026/new-statesman--rachel-cunliffe.json fullTextWrongAuthor: true -> false"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "night-side-songs-off-broadway-2026/the-recs--randall-david-cook.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "night-side-songs-off-broadway-2026/the-recs--randall-david-cook.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paddington-the-musical-west-end-2025/shiny-shiny--chris-price.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "paddington-the-musical-west-end-2025/shiny-shiny--chris-price.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-west-end-2026/1883-magazine--nick-barr.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-west-end-2026/1883-magazine--nick-barr.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-west-end-2026/valentine-dsides--unknown.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "avenue-q-west-end-2026/valentine-dsides--unknown.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/nydailynews--chris-jones.json rejectionReasoning: null -> \"BRO-6716: syndicated copy of the Chicago Tribune Chris Jones review, which is live on this show.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/nydailynews--chris-jones.json rejectionReason: null -> \"duplicate\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/nydailynews--chris-jones.json rejectedAt: null -> \"2026-11-29T18:20:32.901Z\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "proof-2026/nydailynews--chris-jones.json rejectedBy: null -> \"manual-bro-6716\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-brothers-off-west-end-2026/thestage--paul-vale.json rejectionReasoning: null -> \"BRO-6716: reviews the UK tour generally with no mention of the Richmond week; adjudicated national-tour.\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-brothers-off-west-end-2026/thestage--paul-vale.json rejectionReason: null -> \"wrong_production\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-brothers-off-west-end-2026/thestage--paul-vale.json rejectedAt: null -> \"2026-11-29T18:20:32.901Z\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "blood-brothers-off-west-end-2026/thestage--paul-vale.json rejectedBy: null -> \"manual-bro-6716\""
+    }
+  ],
+  "executedIn": "ci"
+}

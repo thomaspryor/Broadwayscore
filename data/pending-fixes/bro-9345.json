@@ -1,0 +1,58 @@
+{
+  "issueNumber": "bro-9345",
+  "planId": "c55a0ac3-d300-4911-9a61-ca2d0da27be6",
+  "status": "applied",
+  "createdAt": "2026-12-21T06:58:35.279Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Delete 3 same-url misrouted review files (sibling-title misroute)",
+    "steps": [
+      "Stage Raw (LA outlet) review of the South Coast Repertory run; same url already filed under the regional show",
+      "2022 Time Out review of the Harold Pinter run; same url already under the-seagull-west-end-2022, Globe run not yet opened",
+      "Independent review of the Lyric Hammersmith run; same url already under ghosts-off-west-end-2025"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "a-christmas-carol-off-broadway-2026/stage-raw--joel-beers.json",
+        "description": "Stage Raw (LA outlet) review of the South Coast Repertory run; same url already filed under the regional show"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "the-seagull-globe-off-west-end-2026/timeout-london--andrzej-lukowski.json",
+        "description": "2022 Time Out review of the Harold Pinter run; same url already under the-seagull-west-end-2022, Globe run not yet opened"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "delete",
+        "sourcePath": "ghosts-off-broadway-2025/independent--ella-duggan.json",
+        "description": "Independent review of the Lyric Hammersmith run; same url already under ghosts-off-west-end-2025"
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T07:22:32.358Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted a-christmas-carol-off-broadway-2026/stage-raw--joel-beers.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted the-seagull-globe-off-west-end-2026/timeout-london--andrzej-lukowski.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted ghosts-off-broadway-2025/independent--ella-duggan.json"
+    }
+  ],
+  "executedIn": "ci"
+}

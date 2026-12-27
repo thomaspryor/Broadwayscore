@@ -1,0 +1,1941 @@
+{
+  "schemaVersion": 1,
+  "showId": "sherlocks-last-tape-off-west-end-2026",
+  "night": "2026-12-16",
+  "market": "off-west-end",
+  "embargoAt": "2026-12-16T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-16T20:30:04.514Z",
+    "endedAt": "2026-12-17T03:00:46.557Z",
+    "intervalMin": 5,
+    "samples": 78,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-17T02:59:57.798Z",
+    "lastOkSampleAt": "2026-12-17T02:59:57.798Z"
+  },
+  "firstLiveAt": "2026-12-16T20:30:04.514Z",
+  "firstLiveBaseline": true,
+  "lastLiveAt": "2026-12-16T20:55:10.195Z",
+  "liveCount": 12,
+  "liveCountAt": {
+    "1h": 12,
+    "2h": 12,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-16T22:00:22.296Z",
+    "2h": "2026-12-16T23:04:22.452Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": "2026-12-16",
+    "precision": "approx",
+    "source": "prod-rv-publishDate",
+    "tierScope": "T1-T2"
+  },
+  "perReview": [
+    {
+      "key": "london box office|eve jawara",
+      "outlet": "London Box Office",
+      "critic": "Eve Jawara",
+      "tier": 2,
+      "publishAt": "2026-12-15",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-15T23:17:03.547Z"
+    },
+    {
+      "key": "the reviews hub|scott matthewman",
+      "outlet": "The Reviews Hub",
+      "critic": "Scott Matthewman",
+      "tier": 2,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T10:50:47.590Z"
+    },
+    {
+      "key": "londontheatre1|fiona gilbert",
+      "outlet": "LondonTheatre1",
+      "critic": "Fiona Gilbert",
+      "tier": 2,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T17:48:55.196Z"
+    },
+    {
+      "key": "london pub theatres|david weir",
+      "outlet": "London Pub Theatres",
+      "critic": "David Weir",
+      "tier": 3,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T12:50:38.631Z"
+    },
+    {
+      "key": "beyond the curtain|unknown",
+      "outlet": "Beyond the Curtain",
+      "critic": null,
+      "tier": 3,
+      "publishAt": "2026-12-15",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T13:07:27.095Z"
+    },
+    {
+      "key": "theatre weekly|matthew plampton",
+      "outlet": "Theatre Weekly",
+      "critic": "Matthew Plampton",
+      "tier": 3,
+      "publishAt": "2026-12-15",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T14:15:43.585Z"
+    },
+    {
+      "key": "london theatre reviews|ltr",
+      "outlet": "London Theatre Reviews",
+      "critic": "Ltr",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T10:50:37.820Z"
+    },
+    {
+      "key": "the spy in the stalls|giles broadbent",
+      "outlet": "The Spy in the Stalls",
+      "critic": "Giles Broadbent",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T10:50:42.754Z"
+    },
+    {
+      "key": "pink prince theatre|neill kovacic-clarke",
+      "outlet": "Pink Prince Theatre",
+      "critic": "Neill Kovacic-Clarke",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:30:04.514Z",
+      "prevOkSampleAt": null,
+      "baseline": true,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T17:57:09.662Z"
+    },
+    {
+      "key": "harry theatre life|harry brogan",
+      "outlet": "Harry Theatre Life",
+      "critic": "Harry Brogan",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:35:05.314Z",
+      "prevOkSampleAt": "2026-12-16T20:30:04.514Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T20:21:03.619Z"
+    },
+    {
+      "key": "rev stan's theatre blog|rightrevstan",
+      "outlet": "Rev Stan's Theatre Blog",
+      "critic": "rightrevstan",
+      "tier": 4,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:35:05.314Z",
+      "prevOkSampleAt": "2026-12-16T20:30:04.514Z",
+      "baseline": false,
+      "liveNow": true,
+      "scoredAt": "2026-12-16T20:21:07.763Z"
+    },
+    {
+      "key": "british theatre guide|anita butler",
+      "outlet": "British Theatre Guide",
+      "critic": "Anita Butler",
+      "tier": 2,
+      "publishAt": "2026-12-16",
+      "publishPrecision": "approx",
+      "firstLiveAt": "2026-12-16T20:55:10.195Z",
+      "prevOkSampleAt": "2026-12-16T20:50:08.250Z",
+      "baseline": false,
+      "liveNow": true,
+      "renamedFrom": "british theatre guide|unknown",
+      "scoredAt": "2026-12-16T20:36:01.907Z"
+    }
+  ],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 12,
+      "fetchedAt": "2026-12-16T23:00:32.992Z",
+      "censusNote": "archive only"
+    },
+    "end": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 12,
+      "fetchedAt": "2026-12-17T03:00:38.465Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-16T23:00:33.103Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      },
+      {
+        "at": "2026-12-17T03:00:38.568Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-17T03:00:39.324Z",
+    "files": [
+      {
+        "file": "beyondthecurtain--unknown.json",
+        "outletId": "beyondthecurtain",
+        "outlet": "Beyond the Curtain",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-16T12:55:25.570Z",
+        "scoredAt": "2026-12-16T13:07:27.095Z",
+        "publishDate": "2026-12-15",
+        "url": "beyondthecurtain.co.uk/2026/12/sherlocks-last-tape-southwark-playhouse.html",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "british-theatre--anita-butler.json",
+        "outletId": "british-theatre",
+        "outlet": "British Theatre Guide",
+        "critic": "Anita Butler",
+        "firstSeenAt": "2026-12-16T20:09:19.427Z",
+        "scoredAt": "2026-12-16T20:36:01.907Z",
+        "publishDate": "2026-12-16",
+        "url": "britishtheatreguide.info/reviews/sherlock-s-last-southwark-playh-26326",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "harry-theatre-life--harry-brogan.json",
+        "outletId": "harry-theatre-life",
+        "outlet": "Harry Theatre Life",
+        "critic": "Harry Brogan",
+        "firstSeenAt": "2026-12-16T20:05:15.511Z",
+        "scoredAt": "2026-12-16T20:21:03.619Z",
+        "publishDate": "2026-12-16",
+        "url": "harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "london-box-office--eve-jawara.json",
+        "outletId": "london-box-office",
+        "outlet": "London Box Office",
+        "critic": "Eve Jawara",
+        "firstSeenAt": "2026-12-15T23:04:41.292Z",
+        "scoredAt": "2026-12-15T23:17:03.547Z",
+        "publishDate": "2026-12-15",
+        "url": "londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "london-theatre-reviews--ltr.json",
+        "outletId": "london-theatre-reviews",
+        "outlet": "London Theatre Reviews",
+        "critic": "Ltr",
+        "firstSeenAt": "2026-12-16T10:40:19.570Z",
+        "scoredAt": "2026-12-16T10:50:37.820Z",
+        "publishDate": "2026-12-16",
+        "url": "londontheatrereviews.co.uk/post.cfm?p=30105",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "londonpubtheatres--david-weir.json",
+        "outletId": "londonpubtheatres",
+        "outlet": "London Pub Theatres",
+        "critic": "David Weir",
+        "firstSeenAt": "2026-12-16T12:38:08.935Z",
+        "scoredAt": "2026-12-16T12:50:38.631Z",
+        "publishDate": "2026-12-16",
+        "url": "londonpubtheatres.com/review-sherlocks-last-tape-by-rosanna-mallinson-at-southwark-playhouse-until-9-january-2027",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "londontheatre1--fiona-gilbert.json",
+        "outletId": "londontheatre1",
+        "outlet": "LondonTheatre1",
+        "critic": "Fiona Gilbert",
+        "firstSeenAt": "2026-12-16T17:18:54.517Z",
+        "scoredAt": "2026-12-16T17:48:55.196Z",
+        "publishDate": "2026-12-16",
+        "url": "londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "oazis--unknown.json",
+        "outletId": "oazis",
+        "outlet": "Oazis",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-12T20:00:01.958Z",
+        "scoredAt": null,
+        "publishDate": "2026-12-14",
+        "url": "oazis.app/en/event/sherlock-s-last-tape",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "pinkprincetheatre--neill-kovacic-clarke.json",
+        "outletId": "pinkprincetheatre",
+        "outlet": "Pink Prince Theatre",
+        "critic": "Neill Kovacic-Clarke",
+        "firstSeenAt": "2026-12-16T17:50:18.158Z",
+        "scoredAt": "2026-12-16T17:57:09.662Z",
+        "publishDate": "2026-12-16",
+        "url": "pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "revstanstheatreblog--rightrevstan.json",
+        "outletId": "revstanstheatreblog",
+        "outlet": "Rev Stan's Theatre Blog",
+        "critic": "rightrevstan",
+        "firstSeenAt": "2026-12-16T20:05:05.695Z",
+        "scoredAt": "2026-12-16T20:21:07.763Z",
+        "publishDate": "2026-12-16",
+        "url": "revstanstheatreblog.co.uk/2026/12/16/review-sherlocks-last-tape-southwark-playhouse",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "the-spy-in-the-stalls--giles-broadbent.json",
+        "outletId": "the-spy-in-the-stalls",
+        "outlet": "The Spy in the Stalls",
+        "critic": "Giles Broadbent",
+        "firstSeenAt": "2026-12-16T10:40:01.577Z",
+        "scoredAt": "2026-12-16T10:50:42.754Z",
+        "publishDate": "2026-12-16",
+        "url": "thespyinthestalls.com/2026/12/sherlocks-last-tape",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "theatre-weekly--matthew-plampton.json",
+        "outletId": "theatre-weekly",
+        "outlet": "Theatre Weekly",
+        "critic": "Matthew Plampton",
+        "firstSeenAt": "2026-12-16T13:59:26.487Z",
+        "scoredAt": "2026-12-16T14:15:43.585Z",
+        "publishDate": "2026-12-15",
+        "url": "theatreweekly.com/review-sherlocks-last-tape-at-southwark-playhouse-borough",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      },
+      {
+        "file": "thereviewshub--scott-matthewman.json",
+        "outletId": "thereviewshub",
+        "outlet": "The Reviews Hub",
+        "critic": "Scott Matthewman",
+        "firstSeenAt": "2026-12-16T10:39:45.580Z",
+        "scoredAt": "2026-12-16T10:50:47.590Z",
+        "publishDate": "2026-12-16",
+        "url": "thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london",
+        "includable": true,
+        "reason": null,
+        "syndicatedUnder": null,
+        "inCoreAtEnd": true
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-17T03:00:46.482Z",
+    "window": {
+      "from": "2026-12-16T19:00:00Z",
+      "to": "2026-12-17T00:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted bill-bailey-vaudevillean-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T16:30:08Z",
+        "updatedAt": "2026-12-16T19:23:14Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-kings-ransom-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T16:30:13Z",
+        "updatedAt": "2026-12-16T19:20:40Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-16T17:44:08Z",
+        "updatedAt": "2026-12-16T21:48:26Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted sherlocks-last-tape-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T18:00:39Z",
+        "updatedAt": "2026-12-16T19:13:25Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-16T18:47:37Z",
+        "updatedAt": "2026-12-16T22:00:05Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49876191575-1-1] — auto",
+        "startedAt": "2026-12-16T18:49:25Z",
+        "updatedAt": "2026-12-16T20:25:50Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49846805950-7-7] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T18:58:23Z",
+        "updatedAt": "2026-12-16T19:05:23Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49846783712-7-7] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T18:59:32Z",
+        "updatedAt": "2026-12-16T19:08:02Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted bill-bailey-vaudevillean-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T19:00:06Z",
+        "updatedAt": "2026-12-16T23:08:21Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator targeted sherlocks-last-tape-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T19:00:17Z",
+        "updatedAt": "2026-12-16T22:40:18Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-kings-ransom-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T19:00:27Z",
+        "updatedAt": "2026-12-16T23:24:18Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-1-1] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T19:01:46Z",
+        "updatedAt": "2026-12-16T19:13:26Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-1-1] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T19:01:46Z",
+        "updatedAt": "2026-12-16T19:14:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-1-1] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T19:02:16Z",
+        "updatedAt": "2026-12-16T19:15:12Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49862849395-3-3] — auto",
+        "startedAt": "2026-12-16T19:03:11Z",
+        "updatedAt": "2026-12-16T19:54:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:03:41Z",
+        "updatedAt": "2026-12-16T19:04:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:06:55Z",
+        "updatedAt": "2026-12-16T19:07:50Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-16T19:07:04Z",
+        "updatedAt": "2026-12-16T19:10:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:12:43Z",
+        "updatedAt": "2026-12-16T19:13:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:13:44Z",
+        "updatedAt": "2026-12-16T19:14:36Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T19:20:59Z",
+        "updatedAt": "2026-12-16T19:41:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49883225773)",
+        "startedAt": "2026-12-16T19:21:54Z",
+        "updatedAt": "2026-12-16T19:50:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:23:47Z",
+        "updatedAt": "2026-12-16T19:24:52Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-2-2] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T19:28:45Z",
+        "updatedAt": "2026-12-16T19:35:26Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-2-2] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T19:29:35Z",
+        "updatedAt": "2026-12-16T19:36:54Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-2-2] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T19:30:17Z",
+        "updatedAt": "2026-12-16T19:38:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:33:50Z",
+        "updatedAt": "2026-12-16T19:47:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:36:00Z",
+        "updatedAt": "2026-12-16T19:44:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:41:31Z",
+        "updatedAt": "2026-12-16T19:57:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T19:43:33Z",
+        "updatedAt": "2026-12-16T19:58:41Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-3-3] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T19:51:22Z",
+        "updatedAt": "2026-12-16T19:57:45Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-3-3] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T19:52:30Z",
+        "updatedAt": "2026-12-16T20:00:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T19:53:28Z",
+        "updatedAt": "2026-12-16T19:54:32Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-3-3] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T19:53:38Z",
+        "updatedAt": "2026-12-16T20:00:13Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-16T19:58:36Z",
+        "updatedAt": "2026-12-16T20:07:30Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-16T20:00:04Z",
+        "updatedAt": "2026-12-16T20:01:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T20:03:56Z",
+        "updatedAt": "2026-12-16T20:04:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T20:04:29Z",
+        "updatedAt": "2026-12-16T20:05:41Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49862849395-4-4] — auto",
+        "startedAt": "2026-12-16T20:10:12Z",
+        "updatedAt": "2026-12-16T20:49:02Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T20:12:01Z",
+        "updatedAt": "2026-12-16T20:21:39Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-4-4] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T20:12:49Z",
+        "updatedAt": "2026-12-16T20:32:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T20:13:59Z",
+        "updatedAt": "2026-12-16T20:14:46Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T20:14:36Z",
+        "updatedAt": "2026-12-16T20:19:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-4-4] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T20:15:49Z",
+        "updatedAt": "2026-12-16T20:26:27Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-4-4] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T20:16:11Z",
+        "updatedAt": "2026-12-16T20:23:48Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — balkan-erotic-epic-off-broadway-2026",
+        "startedAt": "2026-12-16T20:17:26Z",
+        "updatedAt": "2026-12-16T20:21:59Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T20:19:54Z",
+        "updatedAt": "2026-12-16T20:26:44Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T20:21:35Z",
+        "updatedAt": "2026-12-16T20:31:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49895872922)",
+        "startedAt": "2026-12-16T20:22:38Z",
+        "updatedAt": "2026-12-16T20:44:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T20:22:44Z",
+        "updatedAt": "2026-12-16T20:23:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T20:24:03Z",
+        "updatedAt": "2026-12-16T20:24:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T20:24:51Z",
+        "updatedAt": "2026-12-16T20:25:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T20:31:15Z",
+        "updatedAt": "2026-12-16T20:45:13Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-wonderful-life-regional-2026",
+        "startedAt": "2026-12-16T20:32:38Z",
+        "updatedAt": "2026-12-16T20:43:01Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T20:32:40Z",
+        "updatedAt": "2026-12-16T20:42:28Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — tituba-regional-2026",
+        "startedAt": "2026-12-16T20:32:41Z",
+        "updatedAt": "2026-12-16T20:43:21Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-off-broadway-2026",
+        "startedAt": "2026-12-16T20:32:50Z",
+        "updatedAt": "2026-12-16T20:36:54Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "startedAt": "2026-12-16T20:32:51Z",
+        "updatedAt": "2026-12-16T20:35:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-story-regional-2026",
+        "startedAt": "2026-12-16T20:32:52Z",
+        "updatedAt": "2026-12-16T20:37:52Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-kidman-carol-off-broadway-2026",
+        "startedAt": "2026-12-16T20:32:54Z",
+        "updatedAt": "2026-12-16T20:37:35Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-midsummer-nights-dream-harman-regional-2026",
+        "startedAt": "2026-12-16T20:32:55Z",
+        "updatedAt": "2026-12-16T20:37:13Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-5-5] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T20:39:24Z",
+        "updatedAt": "2026-12-16T20:46:44Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-kidman-carol-off-broadway-2026",
+        "startedAt": "2026-12-16T20:39:45Z",
+        "updatedAt": "2026-12-16T20:50:34Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T20:40:54Z",
+        "updatedAt": "2026-12-16T20:42:04Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-5-5] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T20:41:42Z",
+        "updatedAt": "2026-12-16T20:49:52Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49876191575-3-2] — auto",
+        "startedAt": "2026-12-16T20:41:58Z",
+        "updatedAt": "2026-12-16T21:44:06Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T20:42:23Z",
+        "updatedAt": "2026-12-16T20:52:30Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T20:42:56Z",
+        "updatedAt": "2026-12-16T20:43:19Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T20:43:17Z",
+        "updatedAt": "2026-12-16T20:50:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49900093338)",
+        "startedAt": "2026-12-16T20:43:21Z",
+        "updatedAt": "2026-12-16T20:52:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T20:47:46Z",
+        "updatedAt": "2026-12-16T20:48:51Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-5-5] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T20:48:19Z",
+        "updatedAt": "2026-12-16T20:59:14Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T20:50:29Z",
+        "updatedAt": "2026-12-16T21:01:33Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T20:52:14Z",
+        "updatedAt": "2026-12-16T20:53:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49901699484)",
+        "startedAt": "2026-12-16T20:53:26Z",
+        "updatedAt": "2026-12-16T21:01:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T20:54:08Z",
+        "updatedAt": "2026-12-16T20:55:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T20:54:42Z",
+        "updatedAt": "2026-12-16T20:56:06Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-16T20:54:50Z",
+        "updatedAt": "2026-12-16T21:04:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T20:58:58Z",
+        "updatedAt": "2026-12-16T21:00:11Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T20:59:07Z",
+        "updatedAt": "2026-12-16T21:05:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T20:59:15Z",
+        "updatedAt": "2026-12-16T21:07:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T21:01:10Z",
+        "updatedAt": "2026-12-16T21:02:24Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-6-6] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T21:02:35Z",
+        "updatedAt": "2026-12-16T21:10:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:04:11Z",
+        "updatedAt": "2026-12-16T21:05:34Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49862849395-5-5] — auto",
+        "startedAt": "2026-12-16T21:04:36Z",
+        "updatedAt": "2026-12-16T21:33:02Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-6-6] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T21:06:08Z",
+        "updatedAt": "2026-12-16T21:14:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:14:14Z",
+        "updatedAt": "2026-12-16T21:15:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-6-6] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T21:15:42Z",
+        "updatedAt": "2026-12-16T21:22:45Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T21:23:16Z",
+        "updatedAt": "2026-12-16T21:32:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:24:17Z",
+        "updatedAt": "2026-12-16T21:25:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-7-7] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T21:26:19Z",
+        "updatedAt": "2026-12-16T21:33:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:26:27Z",
+        "updatedAt": "2026-12-16T21:41:54Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-16T21:26:35Z",
+        "updatedAt": "2026-12-16T21:38:12Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-7-7] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T21:30:13Z",
+        "updatedAt": "2026-12-16T21:39:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T21:31:13Z",
+        "updatedAt": "2026-12-16T21:39:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T21:31:36Z",
+        "updatedAt": "2026-12-16T21:40:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T21:32:10Z",
+        "updatedAt": "2026-12-16T21:42:43Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-7-7] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T21:37:53Z",
+        "updatedAt": "2026-12-16T21:45:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:38:43Z",
+        "updatedAt": "2026-12-16T21:39:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:39:58Z",
+        "updatedAt": "2026-12-16T21:40:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:42:13Z",
+        "updatedAt": "2026-12-16T21:43:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T21:42:38Z",
+        "updatedAt": "2026-12-16T21:43:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:44:21Z",
+        "updatedAt": "2026-12-16T21:45:22Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-8-8] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T21:49:11Z",
+        "updatedAt": "2026-12-16T21:57:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:52:59Z",
+        "updatedAt": "2026-12-16T21:54:08Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-16T21:53:06Z",
+        "updatedAt": "2026-12-16T21:56:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T21:54:24Z",
+        "updatedAt": "2026-12-16T21:55:48Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-8-8] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T21:54:59Z",
+        "updatedAt": "2026-12-16T22:05:09Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Poller [o49876191575-4-3] — auto",
+        "startedAt": "2026-12-16T21:59:17Z",
+        "updatedAt": "2026-12-16T21:59:50Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-8-8] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T22:01:19Z",
+        "updatedAt": "2026-12-16T22:08:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T22:04:28Z",
+        "updatedAt": "2026-12-16T22:05:26Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-9-9] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T22:13:28Z",
+        "updatedAt": "2026-12-16T22:21:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T22:14:31Z",
+        "updatedAt": "2026-12-16T22:15:28Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-9-9] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T22:20:29Z",
+        "updatedAt": "2026-12-16T22:28:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T22:22:35Z",
+        "updatedAt": "2026-12-16T22:38:17Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-16T22:23:22Z",
+        "updatedAt": "2026-12-17T02:35:07Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-16T22:23:23Z",
+        "updatedAt": "2026-12-16T23:13:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878835650-9-9] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T22:23:46Z",
+        "updatedAt": "2026-12-16T22:32:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49920071987-1-1] — auto",
+        "startedAt": "2026-12-16T22:24:35Z",
+        "updatedAt": "2026-12-16T23:11:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T22:29:53Z",
+        "updatedAt": "2026-12-16T22:37:48Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted the-very-gay-christmas-prince-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-16T22:30:06Z",
+        "updatedAt": "2026-12-17T01:17:52Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49921321499-1-1] — the-very-gay-christmas-prince-off-broadway-2026",
+        "startedAt": "2026-12-16T22:32:06Z",
+        "updatedAt": "2026-12-16T22:41:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-10-10] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T22:36:23Z",
+        "updatedAt": "2026-12-16T22:45:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T22:37:20Z",
+        "updatedAt": "2026-12-16T22:38:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T22:44:38Z",
+        "updatedAt": "2026-12-16T22:45:37Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878790789-10-10] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T22:44:44Z",
+        "updatedAt": "2026-12-16T22:52:47Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator targeted bill-bailey-vaudevillean-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T22:50:05Z",
+        "updatedAt": "2026-12-16T22:50:10Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted sherlocks-last-tape-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T22:50:10Z",
+        "updatedAt": "2026-12-17T02:53:47Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator targeted the-kings-ransom-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-16T22:50:15Z",
+        "updatedAt": "2026-12-16T22:50:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925020901-1-1] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T22:51:11Z",
+        "updatedAt": "2026-12-16T23:00:47Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925050198-1-1] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T22:51:22Z",
+        "updatedAt": "2026-12-16T23:00:59Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925035566-1-1] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T22:51:28Z",
+        "updatedAt": "2026-12-16T22:59:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T22:54:42Z",
+        "updatedAt": "2026-12-16T22:55:44Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49921321499-2-2] — the-very-gay-christmas-prince-off-broadway-2026",
+        "startedAt": "2026-12-16T22:56:25Z",
+        "updatedAt": "2026-12-16T23:02:30Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49878873623-11-11] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T23:00:36Z",
+        "updatedAt": "2026-12-16T23:08:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:04:45Z",
+        "updatedAt": "2026-12-16T23:05:41Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-16T23:09:08Z",
+        "updatedAt": "2026-12-16T23:23:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T23:10:03Z",
+        "updatedAt": "2026-12-16T23:10:55Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T23:14:05Z",
+        "updatedAt": "2026-12-16T23:23:21Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-adults-only-off-west-end-2026",
+        "startedAt": "2026-12-16T23:14:06Z",
+        "updatedAt": "2026-12-16T23:24:58Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — miss-julie-off-broadway-2026",
+        "startedAt": "2026-12-16T23:14:07Z",
+        "updatedAt": "2026-12-16T23:25:18Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — balkan-erotic-epic-off-broadway-2026",
+        "startedAt": "2026-12-16T23:14:14Z",
+        "updatedAt": "2026-12-16T23:24:13Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T23:14:15Z",
+        "updatedAt": "2026-12-16T23:17:17Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-adults-only-off-west-end-2026",
+        "startedAt": "2026-12-16T23:14:16Z",
+        "updatedAt": "2026-12-16T23:17:18Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — miss-julie-off-broadway-2026",
+        "startedAt": "2026-12-16T23:14:17Z",
+        "updatedAt": "2026-12-16T23:17:22Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+        "startedAt": "2026-12-16T23:14:18Z",
+        "updatedAt": "2026-12-16T23:25:48Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925035566-2-2] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T23:14:31Z",
+        "updatedAt": "2026-12-16T23:20:44Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+        "startedAt": "2026-12-16T23:14:45Z",
+        "updatedAt": "2026-12-16T23:17:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:14:49Z",
+        "updatedAt": "2026-12-16T23:15:43Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925020901-2-2] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T23:16:25Z",
+        "updatedAt": "2026-12-16T23:34:49Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925050198-2-2] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T23:16:32Z",
+        "updatedAt": "2026-12-16T23:24:27Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T23:17:15Z",
+        "updatedAt": "2026-12-16T23:33:18Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — dick-whittington-adults-only-off-west-end-2026",
+        "startedAt": "2026-12-16T23:17:16Z",
+        "updatedAt": "2026-12-16T23:30:46Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — miss-julie-off-broadway-2026",
+        "startedAt": "2026-12-16T23:17:17Z",
+        "updatedAt": "2026-12-16T23:29:36Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-matter-of-the-disappearance-of-michael-anthony-smith-jr-off-broadway-2026",
+        "startedAt": "2026-12-16T23:17:18Z",
+        "updatedAt": "2026-12-16T23:30:14Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49921321499-3-3] — the-very-gay-christmas-prince-off-broadway-2026",
+        "startedAt": "2026-12-16T23:18:43Z",
+        "updatedAt": "2026-12-16T23:27:33Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:23:18Z",
+        "updatedAt": "2026-12-16T23:32:12Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:24:09Z",
+        "updatedAt": "2026-12-16T23:24:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49930962742)",
+        "startedAt": "2026-12-16T23:24:38Z",
+        "updatedAt": "2026-12-16T23:43:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:24:52Z",
+        "updatedAt": "2026-12-16T23:40:33Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:24:53Z",
+        "updatedAt": "2026-12-16T23:25:19Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:25:14Z",
+        "updatedAt": "2026-12-16T23:25:46Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:25:44Z",
+        "updatedAt": "2026-12-16T23:29:35Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49920071987-2-2] — auto",
+        "startedAt": "2026-12-16T23:26:36Z",
+        "updatedAt": "2026-12-16T23:54:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:27:39Z",
+        "updatedAt": "2026-12-16T23:37:40Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:29:32Z",
+        "updatedAt": "2026-12-16T23:30:14Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:30:11Z",
+        "updatedAt": "2026-12-16T23:30:45Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:30:43Z",
+        "updatedAt": "2026-12-16T23:41:13Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49932218423)",
+        "startedAt": "2026-12-16T23:33:04Z",
+        "updatedAt": "2026-12-16T23:41:20Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-16T23:33:13Z",
+        "updatedAt": "2026-12-16T23:49:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T23:34:26Z",
+        "updatedAt": "2026-12-16T23:43:59Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925035566-3-3] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T23:36:29Z",
+        "updatedAt": "2026-12-16T23:43:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:37:11Z",
+        "updatedAt": "2026-12-16T23:47:42Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925050198-3-3] — the-kings-ransom-off-west-end-2026",
+        "startedAt": "2026-12-16T23:40:10Z",
+        "updatedAt": "2026-12-16T23:49:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T23:41:05Z",
+        "updatedAt": "2026-12-16T23:41:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 49932653377)",
+        "startedAt": "2026-12-16T23:42:07Z",
+        "updatedAt": "2026-12-16T23:49:32Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49921321499-4-4] — the-very-gay-christmas-prince-off-broadway-2026",
+        "startedAt": "2026-12-16T23:42:49Z",
+        "updatedAt": "2026-12-16T23:50:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:43:30Z",
+        "updatedAt": "2026-12-16T23:44:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:47:14Z",
+        "updatedAt": "2026-12-16T23:48:29Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-16T23:47:15Z",
+        "updatedAt": "2026-12-16T23:47:21Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49934980385-1-1] — auto",
+        "startedAt": "2026-12-16T23:48:30Z",
+        "updatedAt": "2026-12-17T00:53:34Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T23:49:15Z",
+        "updatedAt": "2026-12-16T23:50:17Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925020901-3-3] — bill-bailey-vaudevillean-off-west-end-2026",
+        "startedAt": "2026-12-16T23:50:44Z",
+        "updatedAt": "2026-12-16T23:58:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (urgent)",
+        "startedAt": "2026-12-16T23:52:42Z",
+        "updatedAt": "2026-12-16T23:53:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:54:58Z",
+        "updatedAt": "2026-12-16T23:55:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-16T23:58:20Z",
+        "updatedAt": "2026-12-16T23:59:12Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-16T23:58:28Z",
+        "updatedAt": "2026-12-17T00:02:11Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller [o49925035566-4-4] — sherlocks-last-tape-off-west-end-2026",
+        "startedAt": "2026-12-16T23:59:07Z",
+        "updatedAt": "2026-12-17T00:05:05Z"
+      }
+    ]
+  }
+}

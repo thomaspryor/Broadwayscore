@@ -1,0 +1,78 @@
+{
+  "issueNumber": "bro-10025-g",
+  "planId": "6fbb7bef-3b99-40c8-a858-2548a46155eb",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:46:34.147Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Rewrite garbled or cut-off show descriptions (part 7 of 7)",
+    "steps": [
+      "shows.json: a-view-from-the-bridge-regional-2026.synopsis",
+      "shows.json: elfton-regional-2026.synopsis",
+      "shows.json: measure-for-measure-live-regional-2026.synopsis",
+      "shows.json: alice-formerly-of-wonderland-regional-2026.synopsis",
+      "shows.json: vineland-place-regional-2027.synopsis",
+      "shows.json: drunk-christmas-carol-nyc-off-broadway-2026.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-view-from-the-bridge-regional-2026",
+        "field": "synopsis",
+        "oldValue": "A View from the Bridge takes place at Chopin Theatre in Chicago, Illinois. When: December 3, 2026 at 7:30 PM Central Time. Listed admission: $35.00. Check current availability and any additional fees before booking. This listing shows the next listed date or an ongoing date range. Additional dates may be available; use the event website [...]",
+        "newValue": "In 1950s Red Hook, Brooklyn, longshoreman Eddie Carbone takes in two of his wife's cousins, who have entered the country illegally from Italy. When one of them falls in love with Catherine, the niece he has raised, Eddie's jealousy and need for control lead to tragedy. The play is by Arthur Miller.",
+        "description": "shows.json: a-view-from-the-bridge-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "elfton-regional-2026",
+        "field": "synopsis",
+        "oldValue": "The best way to spread holiday cheer, is by singing loud for all to hear with the Troubies! Can You Feel the Love Tonight as the Troubies celebrate 25 years ... read more &raquo;",
+        "newValue": "Troubadour Theater Company, known as the Troubies, mixes the holiday film Elf with the music of Elton John in this musical comedy. Matt Walker adapted and directed the show.",
+        "description": "shows.json: elfton-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "measure-for-measure-live-regional-2026",
+        "field": "synopsis",
+        "oldValue": "Director’s Note Four hundred years ago, Shakespeare imagined a city that mistook control for virtue. A man of purity takes power, and the poor, the stigmatized, and the unprotected pay first.…",
+        "newValue": "With Vienna's laws unenforced for years, the Duke hands power to the strict Angelo and stays on in disguise to watch. Angelo condemns young Claudio to death, then tells Claudio's sister Isabella, who is about to become a nun, that he will spare her brother if she sleeps with him. Shakespeare's dark comedy asks what justice and mercy look like in the hands of a hypocrite.",
+        "description": "shows.json: measure-for-measure-live-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "alice-formerly-of-wonderland-regional-2026",
+        "field": "synopsis",
+        "oldValue": "A quirky… reflective work that’s as tenderhearted as it is spryly comic and as poignant as it is ultimately uplifting. — LA Times NORTHERN CALIFORNIA PREMIERE ALICE, FORMERLY OF WONDERLAND dec 2-27, 2026 Lucie Stern Theatre, Palo Alto A Musical by MARK SALTZMANVocal Arrangements by...",
+        "newValue": "This a cappella musical by Mark Saltzman tells the coming-of-age story of Alice Liddell, the real-life inspiration for Lewis Carroll's heroine, and Prince Leopold, Queen Victoria's youngest son. Moving between Victorian reality and Wonderland whimsy, it follows a tender connection shaped by duty, distance, and the ache of what might have been.",
+        "description": "shows.json: alice-formerly-of-wonderland-regional-2026.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "vineland-place-regional-2027",
+        "field": "synopsis",
+        "oldValue": "Follow a writer tempted to finish his hero's unfinished manuscript in thi... Jan 28, 2027, 7:00 PM at 987 Lomas Santa Fe Dr, Suite D, Solana Beach, CA 92075.",
+        "newValue": "An aspiring writer is invited to complete his literary hero's unfinished manuscript, and it feels like the opportunity of a lifetime. Working inside the novelist's secluded home under the watchful eye of an enigmatic widow, the writer finds the lines between fiction and reality beginning to blur. Steven Dietz's play is a literary thriller.",
+        "description": "shows.json: vineland-place-regional-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "drunk-christmas-carol-nyc-off-broadway-2026",
+        "field": "synopsis",
+        "oldValue": "AND DRINKING THEM TOO This Holiday Season, one actor takes five shots of whiskey and attempts to take part in an epic retelling of the greatest holiday story of all time…A CHRISTMAS CAROL! When this holiday season's most eligible miser is visited by three ghosts, will he change his ways, or get totally scrooged? The Drunk Shakespeare Society is decking the halls with DRUNK CHRISTMAS CAROL! A tipsy and twisted toast to the big Dickens himself, and the season of spirits (the alcoholic kind).",
+        "newValue": "This holiday season, one actor takes five shots of whiskey and attempts to take part in an epic retelling of the greatest holiday story of all time…A CHRISTMAS CAROL! When this holiday season's most eligible miser is visited by three ghosts, will he change his ways, or get totally scrooged? The Drunk Shakespeare Society is decking the halls with DRUNK CHRISTMAS CAROL! A tipsy and twisted toast to the big Dickens himself, and the season of spirits (the alcoholic kind).",
+        "description": "shows.json: drunk-christmas-carol-nyc-off-broadway-2026.synopsis"
+      }
+    ]
+  }
+}

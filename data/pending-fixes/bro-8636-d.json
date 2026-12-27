@@ -1,0 +1,358 @@
+{
+  "issueNumber": "bro-8636-d",
+  "planId": "5bb79a0d-635c-4f0c-8005-1a26b226a117",
+  "status": "applied",
+  "createdAt": "2026-12-08T15:42:12.370Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-8636 batch 3: flag 25 unscored aggregator-url files as non-reviews. Each holds a ticket listing, venue/vault page, news or preview feature, social post, our own show page, or an LA round-up of excerpts (full text read per file). None is in reviews.json, so no score changes. (part 1 of 3)",
+    "steps": [
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: westendtheatre.com show ticket listing (offers, booking dates); unscored (not in reviews.json).",
+      "brainiac-live-west-end-2026/westendtheatre--west-end-theatre.json: westendtheatre.com show ticket listing (offers, booking dates). No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Telegraph Tickets sales page (what is it about, buy tickets); unscored (not in reviews.json).",
+      "chat-noir-off-west-end-2026/telegraph--unknown.json: Telegraph Tickets sales page (what is it about, buy tickets). No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: westendtheatre.com news item (first listen release, extra performance); unscored (not in reviews.json).",
+      "death-note-the-musical-off-west-end-2026/westendtheatre--julianna-barnaby.json: westendtheatre.com news item (first listen release, extra performance). No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Playbill extension news with a review link list, no critic text; unscored (not in reviews.json).",
+      "eurydice-off-broadway-2026/playbill--diep-tran.json: Playbill extension news with a review link list, no critic text. No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: newyorkcitytheatre.com show ticket listing; unscored (not in reviews.json).",
+      "gypsy-2024/new-york-city-theatre--unknown.json: newyorkcitytheatre.com show ticket listing. No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Playbill production/ticket listing page; unscored (not in reviews.json).",
+      "john-lithgow-stories-by-heart-2018/playbill--unknown.json: Playbill production/ticket listing page. No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Playbill Vault production page; unscored (not in reviews.json).",
+      "lend-me-a-tenor-2010/playbill--unknown.json: Playbill Vault production page. No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Playbill /news index page; unscored (not in reviews.json).",
+      "mj-the-musical-west-end-2024/playbill--unknown.json: Playbill /news index page. No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: newyorkcitytheatre.com show ticket listing; unscored (not in reviews.json).",
+      "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json: newyorkcitytheatre.com show ticket listing. No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Radio Times tickets page (transfer news, how to book); unscored (not in reviews.json).",
+      "pride-west-end-2026/radio-times--joanna-magill.json: Radio Times tickets page (transfer news, how to book). No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: newyorkcitytheatre.com show ticket listing; unscored (not in reviews.json).",
+      "purpose-2025/new-york-city-theatre--unknown.json: newyorkcitytheatre.com show ticket listing. No critic review; unscored.",
+      "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: newyorkcitytheatre.com show ticket listing; unscored (not in reviews.json).",
+      "schmigadoon-2026/new-york-city-theatre--unknown.json: newyorkcitytheatre.com show ticket listing. No critic review; unscored."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "brainiac-live-west-end-2026/westendtheatre--west-end-theatre.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): westendtheatre.com show ticket listing (offers, booking dates) on westendtheatre.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: westendtheatre.com show ticket listing (offers, booking dates); unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "brainiac-live-west-end-2026/westendtheatre--west-end-theatre.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "brainiac-live-west-end-2026/westendtheatre--west-end-theatre.json: westendtheatre.com show ticket listing (offers, booking dates). No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chat-noir-off-west-end-2026/telegraph--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Telegraph Tickets sales page (what is it about, buy tickets) on telegraph.co.uk (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Telegraph Tickets sales page (what is it about, buy tickets); unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "chat-noir-off-west-end-2026/telegraph--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "chat-noir-off-west-end-2026/telegraph--unknown.json: Telegraph Tickets sales page (what is it about, buy tickets). No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-note-the-musical-off-west-end-2026/westendtheatre--julianna-barnaby.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): westendtheatre.com news item (first listen release, extra performance) on westendtheatre.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: westendtheatre.com news item (first listen release, extra performance); unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "death-note-the-musical-off-west-end-2026/westendtheatre--julianna-barnaby.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "death-note-the-musical-off-west-end-2026/westendtheatre--julianna-barnaby.json: westendtheatre.com news item (first listen release, extra performance). No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "eurydice-off-broadway-2026/playbill--diep-tran.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Playbill extension news with a review link list, no critic text on playbill.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Playbill extension news with a review link list, no critic text; unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "eurydice-off-broadway-2026/playbill--diep-tran.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "eurydice-off-broadway-2026/playbill--diep-tran.json: Playbill extension news with a review link list, no critic text. No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "gypsy-2024/new-york-city-theatre--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): newyorkcitytheatre.com show ticket listing on newyorkcitytheatre.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: newyorkcitytheatre.com show ticket listing; unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "gypsy-2024/new-york-city-theatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "gypsy-2024/new-york-city-theatre--unknown.json: newyorkcitytheatre.com show ticket listing. No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "john-lithgow-stories-by-heart-2018/playbill--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Playbill production/ticket listing page on playbill.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Playbill production/ticket listing page; unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "john-lithgow-stories-by-heart-2018/playbill--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "john-lithgow-stories-by-heart-2018/playbill--unknown.json: Playbill production/ticket listing page. No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "lend-me-a-tenor-2010/playbill--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Playbill Vault production page on playbill.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Playbill Vault production page; unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "lend-me-a-tenor-2010/playbill--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "lend-me-a-tenor-2010/playbill--unknown.json: Playbill Vault production page. No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mj-the-musical-west-end-2024/playbill--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Playbill /news index page on playbill.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Playbill /news index page; unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mj-the-musical-west-end-2024/playbill--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "mj-the-musical-west-end-2024/playbill--unknown.json: Playbill /news index page. No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): newyorkcitytheatre.com show ticket listing on newyorkcitytheatre.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: newyorkcitytheatre.com show ticket listing; unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json: newyorkcitytheatre.com show ticket listing. No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pride-west-end-2026/radio-times--joanna-magill.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): Radio Times tickets page (transfer news, how to book) on radiotimes.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: Radio Times tickets page (transfer news, how to book); unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "pride-west-end-2026/radio-times--joanna-magill.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "pride-west-end-2026/radio-times--joanna-magill.json: Radio Times tickets page (transfer news, how to book). No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "purpose-2025/new-york-city-theatre--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): newyorkcitytheatre.com show ticket listing on newyorkcitytheatre.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: newyorkcitytheatre.com show ticket listing; unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "purpose-2025/new-york-city-theatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "purpose-2025/new-york-city-theatre--unknown.json: newyorkcitytheatre.com show ticket listing. No critic review; unscored."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "schmigadoon-2026/new-york-city-theatre--unknown.json",
+        "field": "isNonReviewReason",
+        "oldValue": null,
+        "newValue": "manual (not a review): newyorkcitytheatre.com show ticket listing on newyorkcitytheatre.com (BRO-8636)",
+        "description": "Human reason; the manual prefix stops the classifier re-stamping it. Full text read: newyorkcitytheatre.com show ticket listing; unscored (not in reviews.json)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "schmigadoon-2026/new-york-city-theatre--unknown.json",
+        "field": "isNonReview",
+        "oldValue": null,
+        "newValue": true,
+        "description": "schmigadoon-2026/new-york-city-theatre--unknown.json: newyorkcitytheatre.com show ticket listing. No critic review; unscored."
+      }
+    ]
+  },
+  "executedAt": "2026-12-08T16:15:13.602Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "brainiac-live-west-end-2026/westendtheatre--west-end-theatre.json isNonReviewReason: null -> \"manual (not a review): westendtheatre.com show ticket listing (offers, booking dates) on westendtheatre.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "brainiac-live-west-end-2026/westendtheatre--west-end-theatre.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "chat-noir-off-west-end-2026/telegraph--unknown.json isNonReviewReason: null -> \"manual (not a review): Telegraph Tickets sales page (what is it about, buy tickets) on telegraph.co.uk (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "chat-noir-off-west-end-2026/telegraph--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-note-the-musical-off-west-end-2026/westendtheatre--julianna-barnaby.json isNonReviewReason: null -> \"manual (not a review): westendtheatre.com news item (first listen release, extra performance) on westendtheatre.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "death-note-the-musical-off-west-end-2026/westendtheatre--julianna-barnaby.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "eurydice-off-broadway-2026/playbill--diep-tran.json isNonReviewReason: null -> \"manual (not a review): Playbill extension news with a review link list, no critic text on playbill.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "eurydice-off-broadway-2026/playbill--diep-tran.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "gypsy-2024/new-york-city-theatre--unknown.json isNonReviewReason: null -> \"manual (not a review): newyorkcitytheatre.com show ticket listing on newyorkcitytheatre.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "gypsy-2024/new-york-city-theatre--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "john-lithgow-stories-by-heart-2018/playbill--unknown.json isNonReviewReason: null -> \"manual (not a review): Playbill production/ticket listing page on playbill.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "john-lithgow-stories-by-heart-2018/playbill--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "lend-me-a-tenor-2010/playbill--unknown.json isNonReviewReason: null -> \"manual (not a review): Playbill Vault production page on playbill.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "lend-me-a-tenor-2010/playbill--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mj-the-musical-west-end-2024/playbill--unknown.json isNonReviewReason: null -> \"manual (not a review): Playbill /news index page on playbill.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mj-the-musical-west-end-2024/playbill--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json isNonReviewReason: null -> \"manual (not a review): newyorkcitytheatre.com show ticket listing on newyorkcitytheatre.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pre-existing-condition-off-broadway-2026/new-york-city-theatre--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pride-west-end-2026/radio-times--joanna-magill.json isNonReviewReason: null -> \"manual (not a review): Radio Times tickets page (transfer news, how to book) on radiotimes.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "pride-west-end-2026/radio-times--joanna-magill.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-2025/new-york-city-theatre--unknown.json isNonReviewReason: null -> \"manual (not a review): newyorkcitytheatre.com show ticket listing on newyorkcitytheatre.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "purpose-2025/new-york-city-theatre--unknown.json isNonReview: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "schmigadoon-2026/new-york-city-theatre--unknown.json isNonReviewReason: null -> \"manual (not a review): newyorkcitytheatre.com show ticket listing on newyorkcitytheatre.com (BRO-8636)\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "schmigadoon-2026/new-york-city-theatre--unknown.json isNonReview: null -> true"
+    }
+  ],
+  "executedIn": "ci"
+}

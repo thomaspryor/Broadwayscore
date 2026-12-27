@@ -1,0 +1,150 @@
+// BRO-7894: the daily "cv-wrongproduction lifetime sweep" row kept re-firing on reviews the
+// pipeline was still settling. Pins the three causes found by replaying every past case:
+// (1) a fresh row queued for the 6-hourly live vote is 'awaiting-live-vote' for 36h, then a
+//     violation again; (2) a freshly re-verified review of an OLDER show is in the vote's scope;
+// (3) a show-id or byline rename of a known violation is not "new".
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
+const check = require('../../scripts/lib/opening-night-checks/cv-wrongproduction-unhandled.check.js');
+const S = require('../../scripts/lib/live-wrong-production-settlement.js');
+const { newViolationKeysSince } = require('../../scripts/lib/cv-lifetime-snapshot-mode.js');
+
+const H = 3600000;
+const NOW = Date.parse('2026-12-21T09:10:00Z');
+const show = { id: 'jack-test-off-west-end-2026', title: 'Jack and The Beanstalk', openingDate: '2026-12-03', status: 'open', category: 'off-west-end', venue: 'Hackney Empire' };
+const oldShow = { ...show, id: 'angry-test-off-broadway-2025', openingDate: '2025-06-11', status: 'closed', category: 'off-broadway', venue: 'Lucille Lortel Theatre' };
+const URL = 'https://southlondon.co.uk/lifestyle/review-jack-the-beanstalk-greenwich-theatre/';
+const rec = (over = {}) => ({
+  showId: show.id, outletId: 'south-london', outlet: 'South London', criticName: 'Michael Holland',
+  url: URL, publishDate: '2026-12-05', contentTier: 'complete', isFullReview: true,
+  fullText: 'Jack and the Beanstalk at Greenwich Theatre is a riot of a panto with a fine dame and great songs. '.repeat(40),
+  llmScore: { score: 82, confidence: 'high' }, assignedScore: 82,
+  firstSeenAt: new Date(NOW - 3 * H).toISOString(),
+  contentVerification: { isValid: true, wrongProduction: true, confidence: 'low', reviewedVenue: 'Greenwich Theatre', issues: ['Reviewed venue is Greenwich Theatre, not Hackney Empire'], verifiedAt: new Date(NOW - 3 * H).toISOString() },
+  ...over,
+});
+
+test('a fresh row queued for the live vote is awaiting-live-vote, not a violation', () => {
+  assert.equal(check.awaitingLiveVote(rec(), show, NOW), true);
+});
+
+test('the bare 3-flag verdict (no confidence, no verifiedAt) from the 2026-12-21 case is covered by firstSeenAt', () => {
+  const d = rec({ contentVerification: { wrongProduction: true, wrongArticle: false, isFilmTv: false } });
+  assert.equal(check.awaitingLiveVote(d, show, NOW), true);
+});
+
+test('past the grace window it is a violation again, so a stalled vote still alarms', () => {
+  const t = new Date(NOW - (check.AWAITING_VOTE_GRACE_HOURS + 1) * H).toISOString();
+  const d = rec({ firstSeenAt: t, contentVerification: { ...rec().contentVerification, verifiedAt: t } });
+  assert.equal(check.awaitingLiveVote(d, show, NOW), false);
+});
+
+test('a row the vote keeps failing on, or already ruled on, is not awaiting', () => {
+  const failing = rec();
+  failing[S.STAMP] = { failures: S.MAX_FAILURES, boundTo: S.binding(failing) };
+  assert.equal(check.awaitingLiveVote(failing, show, NOW), false);
+  assert.equal(check.awaitingLiveVote(rec({ wrongProductionManualClear: true }), show, NOW), false);
+});
+
+test('an older show is in scope only while its verdict is fresh (re-verification)', () => {
+  const fresh = rec({ showId: oldShow.id, firstSeenAt: '2026-10-25T09:27:52Z' });
+  assert.equal(S.rowInScope(oldShow, fresh, { now: NOW }), true);
+  assert.equal(check.awaitingLiveVote(fresh, oldShow, NOW), true);
+  const stale = rec({ showId: oldShow.id, firstSeenAt: '2026-07-30T00:00:00Z', contentVerification: { ...rec().contentVerification, verifiedAt: '2026-07-30T00:00:00Z' } });
+  assert.equal(S.rowInScope(oldShow, stale, { now: NOW }), false);
+  assert.equal(check.awaitingLiveVote(stale, oldShow, NOW), false);
+});
+
+test('the settler queues a freshly re-verified review of an older show (and still skips a stale one)', () => {
+  const { collectRows } = require('../../scripts/settle-live-wrong-production.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-'));
+  const rt = path.join(tmp, 'review-texts');
+  fs.mkdirSync(path.join(rt, oldShow.id), { recursive: true });
+  fs.writeFileSync(path.join(rt, oldShow.id, 'south-london--michael-holland.json'), JSON.stringify(rec({ showId: oldShow.id })));
+  fs.writeFileSync(path.join(rt, oldShow.id, 'guardian--stale.json'), JSON.stringify(rec({ showId: oldShow.id, outletId: 'guardian', url: 'https://example.com/g', contentVerification: { ...rec().contentVerification, verifiedAt: '2026-07-30T00:00:00Z' } })));
+  const showsPath = path.join(tmp, 'shows.json');
+  fs.writeFileSync(showsPath, JSON.stringify({ shows: [oldShow] }));
+  const { rows } = collectRows({ reviewDir: rt, showsPath, now: NOW });
+  assert.deepEqual(rows.map((r) => r.file), [`${oldShow.id}/south-london--michael-holland.json`]);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('a show-id or byline rename of a known violation is not new; a new url, or the same url misfiled on another show, is', () => {
+  const prev = { violationKeys: ['derren-west-end-2026::tw--greg.json', 'kings-2026::pi--unknown.json'], hits: [
+    { showId: 'derren-west-end-2026', violations: [{ filename: 'tw--greg.json', url: 'https://a.example/derren' }] },
+    { showId: 'kings-2026', violations: [{ filename: 'pi--unknown.json', url: 'https://c.example/kings' }] },
+  ] };
+  const hits = [
+    { showId: 'derren-off-west-end-2026', violations: [{ filename: 'tw--greg.json', url: 'https://a.example/derren' }] }, // show-id rename
+    { showId: 'kings-2026', violations: [{ filename: 'pi--neil-dowden.json', url: 'https://c.example/kings' }] }, // byline rename
+    { showId: 'new-2026', violations: [{ filename: 'x--y.json', url: 'https://b.example/new' }] }, // new
+    { showId: 'other-2026', violations: [{ filename: 'g--h.json', url: 'https://a.example/derren' }] }, // misfiled on a 2nd show
+  ];
+  assert.deepEqual(newViolationKeysSince(hits, prev), ['new-2026::x--y.json', 'other-2026::g--h.json']);
+  assert.equal(newViolationKeysSince(hits, null).length, 4, 'first run: everything is new');
+});
+
+test('a fresh verdict the rebuild will act on is awaiting-rebuild; stale after the window', () => {
+  const { cvWrongProductionPromotion } = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+  const d = rec({ contentVerification: { ...rec().contentVerification, confidence: 'high', issues: ['Reviews the Greenwich Theatre panto, a different production'] } });
+  assert.equal(cvWrongProductionPromotion(d, show, { cvLowButStrong: false, laneHolds: false }).promote, true, 'fixture: rebuild promotes');
+  assert.equal(check.awaitingSettlement(d, show, NOW), 'awaiting-rebuild');
+  assert.equal(check.awaitingSettlement(d, show, NOW + (check.AWAITING_VOTE_GRACE_HOURS + 4) * H), null);
+});
+
+test('the window is the verdict\'s age: a re-touched textFetchedAt does not reopen it, a stale verdict is never set aside', () => {
+  const old = new Date(NOW - 72 * H).toISOString();
+  const touched = rec({ firstSeenAt: old, textFetchedAt: new Date(NOW - 80 * H).toISOString(), contentVerification: { ...rec().contentVerification, verifiedAt: old } });
+  touched.textFetchedAt = new Date(NOW - 75 * H).toISOString();
+  assert.equal(check.awaitingSettlement(touched, show, NOW), null, 'verdict 72h old stays a violation');
+  // url swap: text refetched after the verdict -> computeCvIsStale -> not awaiting
+  const swapped = rec({ textFetchedAt: new Date(NOW - 1 * H).toISOString() });
+  assert.equal(check.awaitingSettlement(swapped, show, NOW), null);
+});
+
+test('a fresh low-confidence verdict the rebuild will NOT act on goes to the vote, not awaiting-rebuild', () => {
+  const { cvWrongProductionPromotion } = require('../../scripts/lib/cv-wrongproduction-promotion.js');
+  // No confident ensemble score: the helper answers promote:true, the rebuild ignores a low verdict.
+  const d = rec({ llmScore: { score: 70, confidence: 'low' }, contentVerification: { ...rec().contentVerification, confidence: 'low', reviewedVenue: undefined, issues: ['minor doubt'] } });
+  assert.equal(cvWrongProductionPromotion(d, show, { cvLowButStrong: false, laneHolds: false }).promote, true, 'fixture: helper says promote');
+  assert.deepEqual(S.rebuildEffectivePromotion(d, { promote: true, reason: null }, false), { promote: false, reason: 'cv-advisory' });
+  assert.equal(check.awaitingSettlement(d, show, NOW), 'awaiting-live-vote');
+  const { collectRows } = require('../../scripts/settle-live-wrong-production.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-'));
+  fs.mkdirSync(path.join(tmp, 'rt', show.id), { recursive: true });
+  fs.writeFileSync(path.join(tmp, 'rt', show.id, 'south-london--michael-holland.json'), JSON.stringify(d));
+  fs.writeFileSync(path.join(tmp, 'shows.json'), JSON.stringify({ shows: [show] }));
+  assert.equal(collectRows({ reviewDir: path.join(tmp, 'rt'), showsPath: path.join(tmp, 'shows.json'), now: NOW }).rows.length, 1, 'the settler queues it');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('a row the vote already stamped stays in scope after its verdict ages (rechecks, --stuck)', () => {
+  const t = '2026-07-30T00:00:00Z';
+  const d = rec({ showId: oldShow.id, firstSeenAt: t, contentVerification: { ...rec().contentVerification, verifiedAt: t } });
+  assert.equal(S.rowInScope(oldShow, d, { now: NOW }), false);
+  d[S.STAMP] = { failures: 1, boundTo: S.binding(d) };
+  assert.equal(S.rowInScope(oldShow, d, { now: NOW }), true);
+});
+
+test('an older show\'s never-checked kept copy borrows a FRESH duplicate verdict and is queued', () => {
+  const { collectRows } = require('../../scripts/settle-live-wrong-production.js');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bro7894-'));
+  const rt = path.join(tmp, 'review-texts');
+  fs.mkdirSync(path.join(rt, oldShow.id), { recursive: true });
+  const kept = rec({ showId: oldShow.id });
+  delete kept.contentVerification;
+  fs.writeFileSync(path.join(rt, oldShow.id, 'south-london--michael-holland.json'), JSON.stringify(kept));
+  fs.writeFileSync(path.join(rt, oldShow.id, 'south-london--unknown.json'), JSON.stringify(rec({ showId: oldShow.id, criticName: 'Unknown', duplicateOf: 'south-london--michael-holland.json' })));
+  const showsPath = path.join(tmp, 'shows.json');
+  fs.writeFileSync(showsPath, JSON.stringify({ shows: [oldShow] }));
+  const { rows } = collectRows({ reviewDir: rt, showsPath, now: NOW });
+  assert.deepEqual(rows.map((r) => [r.file, r.verdictFrom]), [[`${oldShow.id}/south-london--michael-holland.json`, 'south-london--unknown.json']]);
+  fs.rmSync(tmp, { recursive: true, force: true });
+});

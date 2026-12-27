@@ -1,0 +1,869 @@
+{
+  "issueNumber": "bro-9879-we-2223",
+  "planId": "67176e65-6484-4d9c-b2d0-ae321ddefbe8",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:42.292Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2022-2023 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append silence-off-west-end-2022 (Donmar Warehouse, 2022-09-01 to 2022-09-17)",
+      "Append age-is-a-feeling-off-west-end-2022 (Soho Theatre, 2022-09-06 to 2022-09-24)",
+      "Append the-p-word-off-west-end-2022 (Bush Theatre, 2022-09-09 to 2022-10-29)",
+      "Append handbagged-off-west-end-2022 (Kiln Theatre, 2022-09-09 to 2022-10-29)",
+      "Append clutch-off-west-end-2022 (Bush Theatre, 2022-09-19 to 2022-10-08)",
+      "Append ravenscourt-off-west-end-2022 (Hampstead Theatre, 2022-09-23 to 2022-10-29)",
+      "Append john-gabriel-borkman-off-west-end-2022 (Bridge Theatre, 2022-09-24 to 2022-11-26)",
+      "Append the-bands-visit-off-west-end-2022 (Donmar Warehouse, 2022-09-24 to 2022-12-03)",
+      "Append my-neighbour-totoro-off-west-end-2022 (Barbican Centre, 2022-10-08 to 2023-01-21)",
+      "Append the-poltergeist-off-west-end-2022 (Arcola Theatre, 2022-10-12 to 2022-10-29)",
+      "Append tammy-faye-off-west-end-2022 (Almeida Theatre, 2022-10-13 to 2022-12-03)",
+      "Append the-solid-life-of-sugar-water-off-west-end-2022 (Orange Tree Theatre, 2022-10-15 to 2022-11-12)",
+      "Append a-single-man-off-west-end-2022 (Park Theatre, 2022-10-19 to 2022-11-26)",
+      "Append mary-off-west-end-2022 (Hampstead Theatre, 2022-10-22 to 2022-11-26)",
+      "Append elephant-off-west-end-2022 (Bush Theatre, 2022-10-24 to 2022-11-12)",
+      "Append super-high-resolution-off-west-end-2022 (Soho Theatre, 2022-10-27 to 2022-12-03)",
+      "Append from-here-to-eternity-off-west-end-2022 (Charing Cross Theatre, 2022-10-29 to 2022-12-17)",
+      "Append blackout-songs-off-west-end-2022 (Hampstead Theatre, 2022-11-04 to 2022-12-10)",
+      "Append elf-the-musical-west-end-2022 (Dominion Theatre, 2022-11-14 to 2023-01-07)",
+      "Append dinner-with-groucho-off-west-end-2022 (Arcola Theatre, 2022-11-17 to 2022-12-10)",
+      "Append arms-and-the-man-off-west-end-2022 (Orange Tree Theatre, 2022-11-19 to 2023-01-14)",
+      "Append paradise-now-off-west-end-2022 (Bush Theatre, 2022-12-02 to 2023-01-21)",
+      "Append sons-of-the-prophet-off-west-end-2022 (Hampstead Theatre, 2022-12-02 to 2023-01-14)",
+      "Append a-christmas-carol-off-west-end-2022 (Bridge Theatre, 2022-12-06 to 2022-12-31)",
+      "Append watch-on-the-rhine-off-west-end-2022 (Donmar Warehouse, 2022-12-09 to 2023-02-04)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "silence-off-west-end-2022",
+          "title": "Silence",
+          "slug": "silence-off-west-end-2022",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2022-09-01",
+          "openingDate": "2022-09-01",
+          "closingDate": "2022-09-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:37.359Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/silence_268538/",
+            "https://www.whatsonstage.com/news/silence-at-the-donmar-warehouse-review_57310/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "age-is-a-feeling-off-west-end-2022",
+          "title": "Age is a Feeling",
+          "slug": "age-is-a-feeling-off-west-end-2022",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2022-09-06",
+          "openingDate": "2022-09-06",
+          "closingDate": "2022-09-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:37.517Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/age-is-a-feeling_278485/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-p-word-off-west-end-2022",
+          "title": "The P Word",
+          "slug": "the-p-word-off-west-end-2022",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2022-09-09",
+          "openingDate": "2022-09-09",
+          "closingDate": "2022-10-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:37.595Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-p-wordc_267892/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "handbagged-off-west-end-2022",
+          "title": "Handbagged",
+          "slug": "handbagged-off-west-end-2022",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2022-09-09",
+          "openingDate": "2022-09-09",
+          "closingDate": "2022-10-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:37.679Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/handbagged_274606/",
+            "https://www.whatsonstage.com/news/handbagged-at-the-kiln-theatre-review_57380/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "clutch-off-west-end-2022",
+          "title": "Clutch",
+          "slug": "clutch-off-west-end-2022",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2022-09-19",
+          "openingDate": "2022-09-19",
+          "closingDate": "2022-10-08",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:37.747Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/clutch_267887/",
+            "https://www.whatsonstage.com/news/clutch-at-the-bush-theatre-review_57431/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "ravenscourt-off-west-end-2022",
+          "title": "Ravenscourt",
+          "slug": "ravenscourt-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-09-23",
+          "openingDate": "2022-09-23",
+          "closingDate": "2022-10-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:37.799Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/ravenscourt_276892/",
+            "https://www.whatsonstage.com/news/ravenscourt-at-the-hampstead-theatre-review_57555/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "john-gabriel-borkman-off-west-end-2022",
+          "title": "John Gabriel Borkman",
+          "slug": "john-gabriel-borkman-off-west-end-2022",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2022-09-24",
+          "openingDate": "2022-09-24",
+          "closingDate": "2022-11-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:37.847Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/john-gabriel-borkman_268337/",
+            "https://www.whatsonstage.com/news/john-gabriel-borkman-at-the-bridge-theatre-review_57503/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-bands-visit-off-west-end-2022",
+          "title": "The Band's Visit",
+          "slug": "the-bands-visit-off-west-end-2022",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2022-09-24",
+          "openingDate": "2022-09-24",
+          "closingDate": "2022-12-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:37.897Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/the-bands-visit_268542/",
+            "https://www.whatsonstage.com/news/the-bands-visit-musical-at-donmar-warehouse-review_57550/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "my-neighbour-totoro-off-west-end-2022",
+          "title": "My Neighbour Totoro",
+          "slug": "my-neighbour-totoro-off-west-end-2022",
+          "venue": "Barbican Centre",
+          "previewsStartDate": "2022-10-08",
+          "openingDate": "2022-10-08",
+          "closingDate": "2023-01-21",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.010Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/my-neighbour-totoro_271166/",
+            "https://www.whatsonstage.com/news/my-neighbour-totoro-review-colossal-spirits-awe-in-sumptuous-studio-ghibli-staging_57635/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-poltergeist-off-west-end-2022",
+          "title": "The Poltergeist",
+          "slug": "the-poltergeist-off-west-end-2022",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2022-10-12",
+          "openingDate": "2022-10-12",
+          "closingDate": "2022-10-29",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.071Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-poltergeist_278994/",
+            "https://www.whatsonstage.com/news/the-poltergeist-at-the-arcola-review_57627/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "tammy-faye-off-west-end-2022",
+          "title": "Tammy Faye",
+          "slug": "tammy-faye-off-west-end-2022",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2022-10-13",
+          "openingDate": "2022-10-13",
+          "closingDate": "2022-12-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.122Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/tammy-faye_279260/",
+            "https://www.whatsonstage.com/news/tammy-faye-review-divine-work-from-elton-john-jake-shears-and-james-graham-in-new-musical_57692/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-solid-life-of-sugar-water-off-west-end-2022",
+          "title": "The Solid Life of Sugar Water",
+          "slug": "the-solid-life-of-sugar-water-off-west-end-2022",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2022-10-15",
+          "openingDate": "2022-10-15",
+          "closingDate": "2022-11-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.180Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-solid-life-of-sugar-water_278747/",
+            "https://www.whatsonstage.com/news/the-solid-life-of-sugar-water-at-orange-tree-theatre-review_57671/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-single-man-off-west-end-2022",
+          "title": "A Single Man",
+          "slug": "a-single-man-off-west-end-2022",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2022-10-19",
+          "openingDate": "2022-10-19",
+          "closingDate": "2022-11-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.236Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-single-man_272689/",
+            "https://www.whatsonstage.com/news/a-single-man-at-park-theatre-review_57675/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "mary-off-west-end-2022",
+          "title": "Mary",
+          "slug": "mary-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-10-22",
+          "openingDate": "2022-10-22",
+          "closingDate": "2022-11-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.284Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mary_276893/",
+            "https://www.whatsonstage.com/news/mary-at-the-hampstead-theatre-review_57728/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "elephant-off-west-end-2022",
+          "title": "Elephant",
+          "slug": "elephant-off-west-end-2022",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2022-10-24",
+          "openingDate": "2022-10-24",
+          "closingDate": "2022-11-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.334Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/elephant_267893/",
+            "https://www.whatsonstage.com/news/elephant-at-bush-theatre-review_57684/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "super-high-resolution-off-west-end-2022",
+          "title": "Super High Resolution",
+          "slug": "super-high-resolution-off-west-end-2022",
+          "venue": "Soho Theatre",
+          "previewsStartDate": "2022-10-27",
+          "openingDate": "2022-10-27",
+          "closingDate": "2022-12-03",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.383Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/super-high-resolution_285627/",
+            "https://www.whatsonstage.com/news/super-high-resolution-at-the-soho-theatre-review_57744/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "from-here-to-eternity-off-west-end-2022",
+          "title": "From Here to Eternity",
+          "slug": "from-here-to-eternity-off-west-end-2022",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2022-10-29",
+          "openingDate": "2022-10-29",
+          "closingDate": "2022-12-17",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.435Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/from-here-to-eternity_274252/",
+            "https://www.whatsonstage.com/news/from-here-to-eternity-at-charing-cross-theatre-review_57779/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "blackout-songs-off-west-end-2022",
+          "title": "Blackout Songs",
+          "slug": "blackout-songs-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-11-04",
+          "openingDate": "2022-11-04",
+          "closingDate": "2022-12-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.486Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/blackout-songs_276889/",
+            "https://www.whatsonstage.com/news/blackout-songs-at-hampstead-theatre-review_57794/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "elf-the-musical-west-end-2022",
+          "title": "Elf The Musical",
+          "slug": "elf-the-musical-west-end-2022",
+          "venue": "Dominion Theatre",
+          "previewsStartDate": "2022-11-14",
+          "openingDate": "2022-11-14",
+          "closingDate": "2023-01-07",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.542Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/elf-the-musical_270984/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "dinner-with-groucho-off-west-end-2022",
+          "title": "Dinner with Groucho",
+          "slug": "dinner-with-groucho-off-west-end-2022",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2022-11-17",
+          "openingDate": "2022-11-17",
+          "closingDate": "2022-12-10",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.607Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/dinner-with-groucho_278999/",
+            "https://www.whatsonstage.com/news/dinner-with-groucho-at-the-arcola-theatre-review_57860/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "arms-and-the-man-off-west-end-2022",
+          "title": "Arms and the Man",
+          "slug": "arms-and-the-man-off-west-end-2022",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2022-11-19",
+          "openingDate": "2022-11-19",
+          "closingDate": "2023-01-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.669Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/arms-and-the-man_278756/",
+            "https://www.whatsonstage.com/news/arms-and-the-man-at-the-orange-tree-theatre-review_57989/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "paradise-now-off-west-end-2022",
+          "title": "Paradise Now!",
+          "slug": "paradise-now-off-west-end-2022",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2022-12-02",
+          "openingDate": "2022-12-02",
+          "closingDate": "2023-01-21",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.730Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/paradise-now_267885/",
+            "https://www.whatsonstage.com/news/paradise-now-at-the-bush-theatre-review_58008/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "sons-of-the-prophet-off-west-end-2022",
+          "title": "Sons of the Prophet",
+          "slug": "sons-of-the-prophet-off-west-end-2022",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2022-12-02",
+          "openingDate": "2022-12-02",
+          "closingDate": "2023-01-14",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.786Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/sons-of-the-prophet_281495/",
+            "https://www.whatsonstage.com/news/sons-of-the-prophet-at-hampstead-theatre-review_58010/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "a-christmas-carol-off-west-end-2022",
+          "title": "A Christmas Carol",
+          "slug": "a-christmas-carol-off-west-end-2022",
+          "venue": "Bridge Theatre",
+          "previewsStartDate": "2022-12-06",
+          "openingDate": "2022-12-06",
+          "closingDate": "2022-12-31",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.846Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/a-christmas-carol_281215/",
+            "https://www.whatsonstage.com/news/rscs-a-christmas-carol-starring-adrian-edmondson-review_57778/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "watch-on-the-rhine-off-west-end-2022",
+          "title": "Watch on the Rhine",
+          "slug": "watch-on-the-rhine-off-west-end-2022",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2022-12-09",
+          "openingDate": "2022-12-09",
+          "closingDate": "2023-02-04",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2022-2023",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:38.910Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/watch-on-the-rhine_283478/",
+            "https://www.whatsonstage.com/news/watch-on-the-rhine-at-donmar-warehouse-review_58135/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T04:11:22.074Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added silence-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added age-is-a-feeling-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-p-word-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added handbagged-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added clutch-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ravenscourt-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added john-gabriel-borkman-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-bands-visit-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added my-neighbour-totoro-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-poltergeist-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tammy-faye-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-solid-life-of-sugar-water-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-single-man-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mary-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added elephant-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added super-high-resolution-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added from-here-to-eternity-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blackout-songs-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added elf-the-musical-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dinner-with-groucho-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added arms-and-the-man-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added paradise-now-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sons-of-the-prophet-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-christmas-carol-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added watch-on-the-rhine-off-west-end-2022"
+    }
+  ],
+  "executedIn": "ci"
+}

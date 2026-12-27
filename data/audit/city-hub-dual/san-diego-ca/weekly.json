@@ -1,0 +1,47 @@
+{
+ "city": "san-diego-ca",
+ "week": "2026-W52",
+ "today": "2026-12-22",
+ "findings": 3,
+ "byClass": {
+  "1": 0,
+  "2": 0,
+  "3": 2,
+  "4": 0,
+  "6": 1
+ },
+ "newFindings": 1,
+ "newByClass": {
+  "1": 0,
+  "2": 0,
+  "3": 1,
+  "4": 0,
+  "6": 0
+ },
+ "provenance": 0,
+ "newProvenance": 0,
+ "plan": null,
+ "card": "BRO-9771",
+ "findingKeys": [
+  "review:a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams:wrong-production",
+  "show:hairspray-regional-2026:opening-date",
+  "show:seussical-regional-2026:venue"
+ ],
+ "fresh": [
+  {
+   "key": "review:a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams:wrong-production",
+   "cls": 3,
+   "kind": "review",
+   "id": "a-christmas-carol-regional-2026|https://playstosee.com/reviews/uk-reviews/london/a-christmas-carol-12|jad adams",
+   "label": "A Christmas Carol | Plays To See / Jad Adams",
+   "code": "wrong-production",
+   "detail": "Venue: Jack Studio Theatre",
+   "models": [
+    "gemini",
+    "openai"
+   ],
+   "fix": null
+  }
+ ],
+ "provenanceRows": []
+}

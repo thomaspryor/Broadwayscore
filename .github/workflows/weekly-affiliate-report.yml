@@ -1,0 +1,197 @@
+name: Weekly Affiliate Report
+
+on:
+  schedule:
+    # Every Monday at 9 AM ET (1 PM UTC)
+    - cron: '0 13 * * 1'
+  workflow_dispatch: {}
+
+# One job only: while the old report is on, this run's conclusion means "the mail service accepted the email" (the
+# send step exits 1 when Resend returns no email id), so check-cron-health's
+# CRITICAL_CRONS can watch it. The link-integrity probe that used to be a
+# second job here lives in affiliate-link-integrity.yml (BRO-4951): its push
+# failures made delivered weeks look red, and the 2026-10-05 report was lost
+# to a never-started job with nothing watching.
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    # A normal run takes under a minute. Without a cap a hung provider call or
+    # curl would hold the revenue email for GitHub's 6h default.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+
+      # BRO-9749: with repo variable AFFILIATE_EMAIL_V2 'true' this old report stands aside for the
+      # ticket revenue email, which ceo-dashboard.yml sends from the page it has just built (so the
+      # email can never miss a late page). That job goes red when the email does not go out.
+      - name: Generate affiliate report
+        id: report
+        shell: bash
+        if: vars.AFFILIATE_EMAIL_V2 != 'true'
+        env:
+          IMPACT_ACCOUNT_SID: ${{ secrets.IMPACT_ACCOUNT_SID }}
+          IMPACT_AUTH_TOKEN: ${{ secrets.IMPACT_AUTH_TOKEN }}
+          PARTNERIZE_APP_KEY: ${{ secrets.PARTNERIZE_APP_KEY }}
+          PARTNERIZE_API_KEY: ${{ secrets.PARTNERIZE_API_KEY }}
+          PARTNERIZE_PUBLISHER_ID: ${{ secrets.PARTNERIZE_PUBLISHER_ID }}
+          POSTHOG_PERSONAL_API_KEY: ${{ secrets.POSTHOG_PERSONAL_API_KEY }}
+          POSTHOG_PROJECT_ID: ${{ secrets.POSTHOG_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # Each report is private. Provider errors can contain the full response.
+          DIR=$(mktemp -d "$RUNNER_TEMP/affiliate.XXXXXXXXXX")
+          discard() {
+            local result=$?
+            rm -f -- "$DIR/report.html" "$DIR/report.txt" && rmdir -- "$DIR" || {
+              echo "::error::Could not discard the private report."
+              if ((result == 0)); then result=1; fi
+            }
+            exit "$result"
+          }
+          trap discard EXIT
+          if ! node scripts/affiliate-report.js --days 7 --html > "$DIR/report.html" 2>/dev/null || [[ ! -s "$DIR/report.html" ]]; then
+            echo "::error::Could not generate the HTML affiliate report. Check the provider dashboards."
+            exit 1
+          fi
+          if ! node scripts/affiliate-report.js --days 7 > "$DIR/report.txt" 2>/dev/null || [[ ! -s "$DIR/report.txt" ]]; then
+            echo "::error::Could not generate the plain-text affiliate report. Check the provider dashboards."
+            exit 1
+          fi
+          printf 'dir=%s\n' "$DIR" >> "$GITHUB_OUTPUT"
+          trap - EXIT
+
+      - name: Send email via Resend
+        if: vars.AFFILIATE_EMAIL_V2 != 'true'
+        # BRO-8715: this email keeps sending; only the owner decides if it is ever folded into the Monday traffic email.
+        shell: bash
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          REPORT_DIR: ${{ steps.report.outputs.dir }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ -z "$RUNNER_TEMP" || "$RUNNER_TEMP" != /* || "$REPORT_DIR" != "$RUNNER_TEMP"/affiliate.* ||
+                "$REPORT_DIR" != "$RUNNER_TEMP"/"${REPORT_DIR##*/}" || ! "${REPORT_DIR##*/}" =~ ^affiliate\.[[:alnum:]]{10}$ ||
+                -L "$REPORT_DIR" ]]; then
+            echo "::error::Invalid affiliate report directory."
+            exit 1
+          fi
+          if [[ -e "$REPORT_DIR" ]] && [[ ! -d "$REPORT_DIR" || ! -O "$REPORT_DIR" || $(stat -c %a -- "$REPORT_DIR") != 700 ]]; then
+            echo "::error::Unsafe affiliate report directory."
+            exit 1
+          fi
+
+          discard() {
+            local result=$?
+            rm -f -- "$REPORT_DIR/report.html" "$REPORT_DIR/report.txt" "$REPORT_DIR/payload.json" "$REPORT_DIR/receipt.json" &&
+              rmdir -- "$REPORT_DIR" || {
+                echo "::error::Could not discard the private report."
+                if ((result == 0)); then result=1; fi
+              }
+            exit "$result"
+          }
+
+          [[ -d "$REPORT_DIR" ]] || exit 1
+          trap discard EXIT
+          valid_body() {
+            [[ -f "$1" && ! -L "$1" && -O "$1" && -s "$1" && $(stat -c '%a:%h' -- "$1") == 600:1 ]]
+          }
+          # One plain mailbox only. Never allow injected provider header lines.
+          mailbox='^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]+$'
+          if ! [[ "$OWNER_EMAIL" =~ $mailbox && "$RESEND_API_KEY" =~ ^[a-zA-Z0-9_.-]+$ &&
+                  "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]] ||
+              ! valid_body "$REPORT_DIR/report.html" || ! valid_body "$REPORT_DIR/report.txt"; then
+            echo "::error::Missing affiliate report or invalid delivery settings."
+            exit 1
+          fi
+          SUBJECT="Affiliate Report — Week of $(date -u +'%B %d, %Y')"
+          PAYLOAD="$REPORT_DIR/payload.json"
+          RECEIPT="$REPORT_DIR/receipt.json"
+          # Reject stale paths (including dangling links) before preparing the send.
+          if [[ -e "$PAYLOAD" || -L "$PAYLOAD" || -e "$RECEIPT" || -L "$RECEIPT" ]]; then
+            echo "::error::Unexpected private report files."
+            exit 1
+          fi
+          set -C
+          if ! jq -n \
+            --arg from "Broadway Scorecard <notifications@broadwayscorecard.com>" \
+            --arg subject "$SUBJECT" \
+            --rawfile html "$REPORT_DIR/report.html" \
+            --rawfile text "$REPORT_DIR/report.txt" \
+            '{from: $from, to: env.OWNER_EMAIL, subject: $subject, html: $html, text: $text}' \
+            > "$PAYLOAD" 2>/dev/null || ! valid_body "$PAYLOAD"; then
+            echo "::error::Could not prepare the affiliate email."
+            exit 1
+          fi
+          : > "$RECEIPT"
+          # Same key on a job rerun. Changed content can conflict. Check the provider
+          # history first, dispatch a fresh run only for a confirmed miss. Dedupe is
+          # limited to the provider's window, including after an ambiguous timeout.
+          if ! RESULT=$({
+            printf 'Authorization: Bearer %s\nIdempotency-Key: bwsc-affiliate-v1/%s\n' "$RESEND_API_KEY" "$GITHUB_RUN_ID" |
+              curl --disable --silent --max-time 60 -X POST "https://api.resend.com/emails" \
+                -H @- -H "Content-Type: application/json" --data-binary "@$PAYLOAD" \
+                -o "$RECEIPT" -w '%{http_code}|%{content_type}'
+          } 2>/dev/null); then
+            echo "::error::Affiliate email send failed. Check the provider before resending."
+            exit 1
+          fi
+          if [[ ! "${RESULT,,}" =~ ^2[0-9]{2}\|application/json([[:blank:]]*\;.*)?$ ]] ||
+            ! valid_body "$RECEIPT" || ! jq -es \
+             'length == 1 and (.[0] | type == "object" and .error == null and
+                (.statusCode == null or (.statusCode | tostring | test("^2[0-9]{2}\\z"))) and
+                (.id | type == "string" and test("^[A-Za-z0-9_-]{1,128}\\z")))' \
+             "$RECEIPT" >/dev/null 2>&1; then
+            echo "::error::Affiliate email acceptance unconfirmed. Check the provider before resending."
+            exit 1
+          fi
+
+      # Covers a cancellation between the two steps, before the send trap is installed.
+      - name: Clean up the private report
+        if: always() && steps.report.outputs.dir != ''
+        shell: bash
+        env:
+          REPORT_DIR: ${{ steps.report.outputs.dir }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ -z "$RUNNER_TEMP" || "$RUNNER_TEMP" != /* || "$REPORT_DIR" != "$RUNNER_TEMP"/affiliate.* ||
+                "$REPORT_DIR" != "$RUNNER_TEMP"/"${REPORT_DIR##*/}" || ! "${REPORT_DIR##*/}" =~ ^affiliate\.[[:alnum:]]{10}$ ||
+                -L "$REPORT_DIR" ]]; then
+            echo "::error::Invalid affiliate report directory."
+            exit 1
+          fi
+          if [[ -e "$REPORT_DIR" ]] && [[ ! -d "$REPORT_DIR" || ! -O "$REPORT_DIR" || $(stat -c %a -- "$REPORT_DIR") != 700 ]]; then
+            echo "::error::Unsafe affiliate report directory."
+            exit 1
+          fi
+
+          discard() {
+            local result=$?
+            rm -f -- "$REPORT_DIR/report.html" "$REPORT_DIR/report.txt" "$REPORT_DIR/payload.json" "$REPORT_DIR/receipt.json" &&
+              rmdir -- "$REPORT_DIR" || {
+                echo "::error::Could not discard the private report."
+                if ((result == 0)); then result=1; fi
+              }
+            exit "$result"
+          }
+
+          if [[ -d "$REPORT_DIR" ]]; then discard; fi
+
+      - name: Notify on failure
+        if: failure()
+        uses: ./.github/actions/notify-failure
+        with:
+          title: 'Weekly Affiliate Report Failed'
+          severity: 'warning'
+          discord_webhook: ${{ secrets.DISCORD_WEBHOOK_ALERTS }}

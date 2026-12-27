@@ -1,0 +1,56 @@
+{
+  "generatedAt": "2026-12-26T20:53:24.016Z",
+  "phase": "done",
+  "days": 21,
+  "shows": 57,
+  "sources": {
+    "theatermania": {
+      "queries": 31,
+      "listed": 10,
+      "errors": 0
+    },
+    "whatsonstage": {
+      "queries": 26,
+      "listed": 10,
+      "errors": 0
+    },
+    "nysr": {
+      "queries": 31,
+      "listed": 14,
+      "errors": 0
+    },
+    "newyorktheater": {
+      "queries": 31,
+      "listed": 4,
+      "errors": 0
+    },
+    "nytimes": {
+      "queries": 4,
+      "listed": 0,
+      "errors": 0
+    },
+    "theatre-reviews": {
+      "queries": 26,
+      "listed": 0,
+      "errors": 0
+    }
+  },
+  "listingTruncated": false,
+  "listed": 38,
+  "ingested": [
+    {
+      "showId": "cinderella-west-end-2026",
+      "url": "https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
+      "ok": true
+    }
+  ],
+  "missing": [
+    {
+      "source": "whatsonstage",
+      "showId": "cinderella-west-end-2026",
+      "outletId": "whatsonstage",
+      "url": "https://www.whatsonstage.com/news/matthew-bournes-cinderella-at-sadlers-wells-and-on-tour-review_1739405/",
+      "date": "2026-12-10"
+    }
+  ]
+}

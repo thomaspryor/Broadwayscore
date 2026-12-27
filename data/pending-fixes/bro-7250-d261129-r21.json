@@ -1,0 +1,369 @@
+{
+  "issueNumber": "bro-7250-d261129-r21",
+  "planId": "8554911a-a10d-4fa0-868e-171bc8cc7e92",
+  "status": "partial",
+  "createdAt": "2026-11-29T01:20:54.323Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-7250: 11 local productions from theatre season pages",
+    "steps": [
+      "add dr-seusss-how-the-grinch-stole-christmas-regional-2026",
+      "add ebenezer-scrooges-big-san-diego-christmas-show-regional-2026",
+      "add fargo-north-of-normal-regional-2026",
+      "add lambs-festival-of-christmas-regional-2026",
+      "add jesus-christ-superstar-regional-2027",
+      "add the-complete-works-of-jane-austen-abridged-regional-2026",
+      "add the-extraordinary-nutcracker-regional-2026",
+      "add dont-let-the-pigeon-drive-the-bus-the-musical-regional-2027",
+      "add north-by-northwest-regional-2027",
+      "add the-25th-annual-putnam-county-spelling-bee-regional-2027",
+      "add reduced-shakespeare-company-all-the-great-books-abridged-regional-2027"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "add-show",
+        "description": "add dr-seusss-how-the-grinch-stole-christmas-regional-2026",
+        "show": {
+          "id": "dr-seusss-how-the-grinch-stole-christmas-regional-2026",
+          "title": "Dr. Seuss's How the Grinch Stole Christmas!",
+          "slug": "dr-seusss-how-the-grinch-stole-christmas-regional-2026",
+          "venue": "The Old Globe, San Diego, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-04",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-31",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/regional/DrSeuss-s-How-the-Grinch-Stole-Christmas-"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add ebenezer-scrooges-big-san-diego-christmas-show-regional-2026",
+        "show": {
+          "id": "ebenezer-scrooges-big-san-diego-christmas-show-regional-2026",
+          "title": "Ebenezer Scrooge's BIG San Diego Christmas Show",
+          "slug": "ebenezer-scrooges-big-san-diego-christmas-show-regional-2026",
+          "venue": "The Old Globe, San Diego, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-20",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-27",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/regional/Ebenezer-Scrooge-s-BIG-San-Diego-Christmas-Show"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add fargo-north-of-normal-regional-2026",
+        "show": {
+          "id": "fargo-north-of-normal-regional-2026",
+          "title": "Fargo North of Normal",
+          "slug": "fargo-north-of-normal-regional-2026",
+          "venue": "Lamb's Players Theatre, Coronado, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-20",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-27",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/san-diego/regional/Fargo-North-of-Normal"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add lambs-festival-of-christmas-regional-2026",
+        "show": {
+          "id": "lambs-festival-of-christmas-regional-2026",
+          "title": "LAMB'S FESTIVAL OF CHRISTMAS",
+          "slug": "lambs-festival-of-christmas-regional-2026",
+          "venue": "Lamb's Players Theatre, Coronado, CA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-20",
+          "openingDateSource": "theatre-season-page",
+          "closingDate": "2026-12-27",
+          "closingDateSource": "theatre-season-page",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.lambsplayers.org/shows"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add jesus-christ-superstar-regional-2027",
+        "show": {
+          "id": "jesus-christ-superstar-regional-2027",
+          "title": "Jesus Christ Superstar",
+          "slug": "jesus-christ-superstar-regional-2027",
+          "venue": "San Diego Musical Theatre, San Diego, CA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-12",
+          "openingDateSource": "production page \"ps://www.sdmt.org/subscribe/) February 12 - February 21, 2027 Music by:\" (https://www.sdmt.org/shows/jcs-o-b-s/)",
+          "closingDate": "2027-02-21",
+          "closingDateSource": "production page \"ps://www.sdmt.org/subscribe/) February 12 - February 21, 2027 Music by:\" (https://www.sdmt.org/shows/jcs-o-b-s/)",
+          "discoverySource": "cityfinder-san-diego",
+          "localOnly": true,
+          "city": "san-diego-ca",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.sdmt.org/shows/jcs-o-b-s/"
+          ],
+          "images": {
+            "poster": "/images/shows/jesus-christ-superstar-regional-2027/poster.webp",
+            "thumbnail": "/images/shows/jesus-christ-superstar-regional-2027/thumbnail.webp"
+          }
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-complete-works-of-jane-austen-abridged-regional-2026",
+        "show": {
+          "id": "the-complete-works-of-jane-austen-abridged-regional-2026",
+          "title": "The Complete Works of Jane Austen, Abridged",
+          "slug": "the-complete-works-of-jane-austen-abridged-regional-2026",
+          "venue": "Merrimack Repertory Theatre, Lowell, MA",
+          "status": "open",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-11-25",
+          "openingDateSource": "production page \"orks of Jane Austen, Abridged November 25, 2026 – December 13, 2026 By Jessic\" (https://mrt.org/show/the-complete-works-of-jane-austen-abridged/)",
+          "closingDate": "2026-12-13",
+          "closingDateSource": "production page \"orks of Jane Austen, Abridged November 25, 2026 – December 13, 2026 By Jessic\" (https://mrt.org/show/the-complete-works-of-jane-austen-abridged/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://mrt.org/show/the-complete-works-of-jane-austen-abridged/",
+            "https://www.broadwayworld.com/boston/regional/The-Complete-Works-of-Jane-Austen--Abridged-"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-extraordinary-nutcracker-regional-2026",
+        "show": {
+          "id": "the-extraordinary-nutcracker-regional-2026",
+          "title": "The Extraordinary Nutcracker",
+          "slug": "the-extraordinary-nutcracker-regional-2026",
+          "venue": "Arlekin Players Theatre, Boston, MA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2026-12-05",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2026-12-06",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/regional/The-Extraordinary-Nutcracker"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add dont-let-the-pigeon-drive-the-bus-the-musical-regional-2027",
+        "show": {
+          "id": "dont-let-the-pigeon-drive-the-bus-the-musical-regional-2027",
+          "title": "Don’t Let The Pigeon Drive The Bus! The Musical!",
+          "slug": "dont-let-the-pigeon-drive-the-bus-the-musical-regional-2027",
+          "venue": "Merrimack Repertory Theatre, Lowell, MA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-13",
+          "openingDateSource": "production page \"Musical! School Performances: January 13-29, 2027 Public Pe\" (https://mrt.org/show/dont-let-the-pigeon-drive-the-bus/)",
+          "closingDate": "2027-01-29",
+          "closingDateSource": "production page \"Musical! School Performances: January 13-29, 2027 Public Pe\" (https://mrt.org/show/dont-let-the-pigeon-drive-the-bus/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://mrt.org/show/dont-let-the-pigeon-drive-the-bus/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add north-by-northwest-regional-2027",
+        "show": {
+          "id": "north-by-northwest-regional-2027",
+          "title": "North by Northwest",
+          "slug": "north-by-northwest-regional-2027",
+          "venue": "Huntington Theatre Company, Boston, MA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-21",
+          "openingDateSource": "broadwayworld-regional-listing",
+          "closingDate": "2027-02-07",
+          "closingDateSource": "broadwayworld-regional-listing",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://www.broadwayworld.com/boston/regional/North-by-Northwest"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add the-25th-annual-putnam-county-spelling-bee-regional-2027",
+        "show": {
+          "id": "the-25th-annual-putnam-county-spelling-bee-regional-2027",
+          "title": "The 25th Annual Putnam County Spelling Bee",
+          "slug": "the-25th-annual-putnam-county-spelling-bee-regional-2027",
+          "venue": "Merrimack Repertory Theatre, Lowell, MA",
+          "status": "upcoming",
+          "type": "musical",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-01-27",
+          "openingDateSource": "production page \"al Putnam County Spelling Bee January 27 – February 14, 2027 Music and\" (https://mrt.org/show/spelling-bee/)",
+          "closingDate": "2027-02-14",
+          "closingDateSource": "production page \"al Putnam County Spelling Bee January 27 – February 14, 2027 Music and\" (https://mrt.org/show/spelling-bee/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://mrt.org/show/spelling-bee/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "add reduced-shakespeare-company-all-the-great-books-abridged-regional-2027",
+        "show": {
+          "id": "reduced-shakespeare-company-all-the-great-books-abridged-regional-2027",
+          "title": "Reduced Shakespeare Company All the Great Books, abridged",
+          "slug": "reduced-shakespeare-company-all-the-great-books-abridged-regional-2027",
+          "venue": "Merrimack Repertory Theatre, Lowell, MA",
+          "status": "upcoming",
+          "type": "play",
+          "category": "regional",
+          "market": "regional",
+          "openingDate": "2027-02-24",
+          "openingDateSource": "production page \"All the Great Books, abridged February 24, 2027 – March 14, 2027 By Reed M\" (https://mrt.org/show/reduced-shakespeare-company-all-the-great-books-abridged/)",
+          "closingDate": "2027-03-14",
+          "closingDateSource": "production page \"All the Great Books, abridged February 24, 2027 – March 14, 2027 By Reed M\" (https://mrt.org/show/reduced-shakespeare-company-all-the-great-books-abridged/)",
+          "discoverySource": "cityfinder-boston",
+          "localOnly": true,
+          "city": "boston-ma",
+          "discoveredAt": "2026-11-29",
+          "evidenceUrls": [
+            "https://mrt.org/show/reduced-shakespeare-company-all-the-great-books-abridged/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-11-29T01:26:01.745Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dr-seusss-how-the-grinch-stole-christmas-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added ebenezer-scrooges-big-san-diego-christmas-show-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fargo-north-of-normal-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lambs-festival-of-christmas-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jesus-christ-superstar-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-complete-works-of-jane-austen-abridged-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-extraordinary-nutcracker-regional-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dont-let-the-pigeon-drive-the-bus-the-musical-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": false,
+      "duplicateOf": "alfred-hitchc-cks-north-by-northwest-regional-2027",
+      "reason": "add-show: \"north-by-northwest-regional-2027\" duplicates existing \"alfred-hitchc-cks-north-by-northwest-regional-2027\" (\"north-by-northwest-regional-2027\" and \"alfred-hitchc-cks-north-by-northwest-regional-2027\" share a venue + overlapping dates and one title is a fragment of the other); if it is a genuinely distinct production list \"alfred-hitchc-cks-north-by-northwest-regional-2027\" in the action's distinctFrom"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-25th-annual-putnam-county-spelling-bee-regional-2027"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added reduced-shakespeare-company-all-the-great-books-abridged-regional-2027"
+    }
+  ],
+  "executedIn": "ci"
+}

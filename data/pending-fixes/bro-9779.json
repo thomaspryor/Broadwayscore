@@ -1,0 +1,134 @@
+{
+  "issueNumber": "bro-9779",
+  "planId": "094766ff-86d8-4195-a7e6-25ce447b8dbf",
+  "status": "applied",
+  "createdAt": "2026-12-22T16:05:04.567Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Name the critic each review prints: 5 blank, 3 credited to the wrong Time Out critic",
+    "steps": [
+      "an-enemy-of-the-people-2012/timeout--unknown.json: criticName",
+      "the-lyons-2012/timeout--unknown.json: criticName",
+      "clybourne-park-2012/timeout--adam-feldman.json: criticName",
+      "priscilla-queen-of-the-desert-2011/timeout--david-cote.json: criticName",
+      "the-mystery-of-edwin-drood-2012/timeout--david-cote.json: criticName",
+      "mrs-doubtfire-2021/njcom--unknown.json: criticName",
+      "samson-et-dalila-off-broadway-2018/newyorker--unknown.json: criticName",
+      "samson-et-dalila-off-broadway-2018/wsj--unknown.json: criticName"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "an-enemy-of-the-people-2012/timeout--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Adam Feldman",
+        "description": "an-enemy-of-the-people-2012/timeout--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lyons-2012/timeout--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "David Cote",
+        "description": "the-lyons-2012/timeout--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "clybourne-park-2012/timeout--adam-feldman.json",
+        "field": "criticName",
+        "oldValue": "Adam Feldman",
+        "newValue": "David Cote",
+        "description": "clybourne-park-2012/timeout--adam-feldman.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "priscilla-queen-of-the-desert-2011/timeout--david-cote.json",
+        "field": "criticName",
+        "oldValue": "David Cote",
+        "newValue": "Adam Feldman",
+        "description": "priscilla-queen-of-the-desert-2011/timeout--david-cote.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-mystery-of-edwin-drood-2012/timeout--david-cote.json",
+        "field": "criticName",
+        "oldValue": "David Cote",
+        "newValue": "Adam Feldman",
+        "description": "the-mystery-of-edwin-drood-2012/timeout--david-cote.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mrs-doubtfire-2021/njcom--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Jacqueline Cutler",
+        "description": "mrs-doubtfire-2021/njcom--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "samson-et-dalila-off-broadway-2018/newyorker--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Oussama Zahr",
+        "description": "samson-et-dalila-off-broadway-2018/newyorker--unknown.json: criticName"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "samson-et-dalila-off-broadway-2018/wsj--unknown.json",
+        "field": "criticName",
+        "oldValue": "Unknown",
+        "newValue": "Heidi Waleson",
+        "description": "samson-et-dalila-off-broadway-2018/wsj--unknown.json: criticName"
+      }
+    ]
+  },
+  "executedAt": "2026-12-22T16:37:44.086Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "an-enemy-of-the-people-2012/timeout--unknown.json criticName: \"Unknown\" -> \"Adam Feldman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-lyons-2012/timeout--unknown.json criticName: \"Unknown\" -> \"David Cote\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "clybourne-park-2012/timeout--adam-feldman.json criticName: \"Adam Feldman\" -> \"David Cote\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "priscilla-queen-of-the-desert-2011/timeout--david-cote.json criticName: \"David Cote\" -> \"Adam Feldman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-mystery-of-edwin-drood-2012/timeout--david-cote.json criticName: \"David Cote\" -> \"Adam Feldman\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mrs-doubtfire-2021/njcom--unknown.json criticName: \"Unknown\" -> \"Jacqueline Cutler\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "samson-et-dalila-off-broadway-2018/newyorker--unknown.json criticName: \"Unknown\" -> \"Oussama Zahr\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "samson-et-dalila-off-broadway-2018/wsj--unknown.json criticName: \"Unknown\" -> \"Heidi Waleson\""
+    }
+  ],
+  "executedIn": "ci"
+}

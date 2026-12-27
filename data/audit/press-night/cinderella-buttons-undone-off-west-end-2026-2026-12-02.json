@@ -1,0 +1,2178 @@
+{
+  "schemaVersion": 1,
+  "showId": "cinderella-buttons-undone-off-west-end-2026",
+  "night": "2026-12-02",
+  "market": "off-west-end",
+  "embargoAt": "2026-12-02T21:00:00.000Z",
+  "embargoSource": "market-default",
+  "probe": {
+    "startedAt": "2026-12-02T20:30:06.446Z",
+    "endedAt": "2026-12-03T03:00:50.595Z",
+    "intervalMin": 5,
+    "samples": 76,
+    "failedSamples": 0,
+    "lastSampleAt": "2026-12-03T02:55:07.278Z",
+    "lastOkSampleAt": "2026-12-03T02:55:07.278Z"
+  },
+  "firstLiveAt": null,
+  "firstLiveBaseline": false,
+  "lastLiveAt": null,
+  "liveCount": 0,
+  "liveCountAt": {
+    "1h": 0,
+    "2h": 0,
+    "6h": null
+  },
+  "liveCountSampleAt": {
+    "1h": "2026-12-02T22:00:23.761Z",
+    "2h": "2026-12-02T23:09:25.531Z",
+    "6h": null
+  },
+  "firstOutletPublishAt": {
+    "at": null,
+    "precision": "unknown",
+    "source": "prod-rv-publishDate",
+    "tierScope": null
+  },
+  "perReview": [],
+  "dropped": [],
+  "reference": {
+    "2h": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-02T23:00:24.823Z",
+      "censusNote": "archive only"
+    },
+    "end": {
+      "status": "no-census-yet",
+      "source": null,
+      "count": 0,
+      "covered": null,
+      "coverage": null,
+      "missing": [],
+      "liveCount": 0,
+      "fetchedAt": "2026-12-03T03:00:39.051Z",
+      "censusNote": "archive only"
+    }
+  },
+  "manualActions": [],
+  "publishedBy": {
+    "path": "regular",
+    "method": "lane-only-decision",
+    "checks": [
+      {
+        "at": "2026-12-02T23:00:24.922Z",
+        "label": "2h",
+        "standDown": false,
+        "reason": "market not lane-only"
+      },
+      {
+        "at": "2026-12-03T03:00:39.134Z",
+        "label": "end",
+        "standDown": false,
+        "reason": "market not lane-only"
+      }
+    ]
+  },
+  "fileState": {
+    "capturedAt": "2026-12-03T03:00:39.746Z",
+    "files": [
+      {
+        "file": "ew--emlyn-travis.json",
+        "outletId": "ew",
+        "outlet": "Entertainment Weekly",
+        "critic": "Emlyn Travis",
+        "firstSeenAt": "2026-09-20T17:04:24.295Z",
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "ew.com/theater/theater-reviews/bad-cinderella-review-andrew-lloyd-webber-musical",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "londontheatredirect--london-theatre-direct-limited.json",
+        "outletId": "londontheatredirect",
+        "outlet": "London Theatre Direct",
+        "critic": "London Theatre Direct Limited",
+        "firstSeenAt": "2026-12-02T01:57:27.207Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-23",
+        "url": "londontheatredirect.com/pantomime/cinderella-buttons-undone-tickets",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review",
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "observer--david-cote.json",
+        "outletId": "observer",
+        "outlet": "Observer",
+        "critic": "David Cote",
+        "firstSeenAt": "2026-09-20T17:04:24.272Z",
+        "scoredAt": null,
+        "publishDate": "2023-03-24",
+        "url": "observer.com/2023/03/review-bad-cinderellas-glass-slipper-more-like-a-moldy-croc",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatre-weekly--unknown.json",
+        "outletId": "theatre-weekly",
+        "outlet": "Theatre Weekly",
+        "critic": "Staff Writer",
+        "firstSeenAt": "2026-12-02T01:57:21.604Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-30",
+        "url": "theatreweekly.com/first-look-production-images-released-for-cinderella-buttons-undone-at-charing-cross-theatre",
+        "includable": false,
+        "reason": "rejectionReason",
+        "syndicatedUnder": null,
+        "rejectionKind": "not_a_review",
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "theatreandtonic--eleanor-bywater.json",
+        "outletId": "theatreandtonic",
+        "outlet": "Theatre and Tonic",
+        "critic": "Eleanor Bywater",
+        "firstSeenAt": "2026-12-02T14:48:08.208Z",
+        "scoredAt": null,
+        "publishDate": "2026-11-25",
+        "url": "theatreandtonic.co.uk/blog/cinderella-at-new-wolsey-theatre-ipswich-review",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "inCoreAtEnd": false
+      },
+      {
+        "file": "whatsonstage--unknown.json",
+        "outletId": "whatsonstage",
+        "outlet": "WhatsOnStage",
+        "critic": "Unknown",
+        "firstSeenAt": "2026-12-02T06:10:42.858Z",
+        "scoredAt": null,
+        "publishDate": "2026-08-11",
+        "url": "whatsonstage.com/shows/london-theatre/off-west-end-theatre/cinderella-buttons-undone_1729229",
+        "includable": false,
+        "reason": "wrongProduction",
+        "syndicatedUnder": null,
+        "preOpening": true,
+        "inCoreAtEnd": false
+      }
+    ]
+  },
+  "pipelineRuns": {
+    "capturedAt": "2026-12-03T03:00:50.531Z",
+    "window": {
+      "from": "2026-12-02T19:00:00Z",
+      "to": "2026-12-03T00:00:00Z"
+    },
+    "complete": true,
+    "runs": [
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-02T14:55:32Z",
+        "updatedAt": "2026-12-02T19:15:40Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted cinderella-buttons-undone-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-02T16:30:08Z",
+        "updatedAt": "2026-12-02T19:06:21Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted fourteen-again-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-02T16:30:15Z",
+        "updatedAt": "2026-12-02T19:20:02Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-02T16:35:02Z",
+        "updatedAt": "2026-12-02T21:26:18Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-02T17:57:58Z",
+        "updatedAt": "2026-12-02T22:00:54Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T17:59:19Z",
+        "updatedAt": "2026-12-02T19:38:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T18:31:13Z",
+        "updatedAt": "2026-12-02T19:16:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T18:38:43Z",
+        "updatedAt": "2026-12-02T19:47:33Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T18:47:43Z",
+        "updatedAt": "2026-12-02T19:02:56Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T18:48:56Z",
+        "updatedAt": "2026-12-02T19:03:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46944026241)",
+        "startedAt": "2026-12-02T18:49:07Z",
+        "updatedAt": "2026-12-02T19:02:48Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T18:52:11Z",
+        "updatedAt": "2026-12-02T19:04:16Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — hamlet-hail-to-the-thief-off-west-end-2026",
+        "startedAt": "2026-12-02T18:52:16Z",
+        "updatedAt": "2026-12-02T19:02:12Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-christmas-carol-west-end-2026",
+        "startedAt": "2026-12-02T18:52:18Z",
+        "updatedAt": "2026-12-02T19:00:55Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — hamlet-hail-to-the-thief-off-west-end-2026",
+        "startedAt": "2026-12-02T18:52:23Z",
+        "updatedAt": "2026-12-02T19:07:53Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — the-dead-1904-off-broadway-2026",
+        "startedAt": "2026-12-02T18:52:25Z",
+        "updatedAt": "2026-12-02T19:05:07Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T18:53:26Z",
+        "updatedAt": "2026-12-02T19:02:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T18:57:46Z",
+        "updatedAt": "2026-12-02T19:02:53Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted cinderella-buttons-undone-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-02T19:00:07Z",
+        "updatedAt": "2026-12-02T23:06:27Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted fourteen-again-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-02T19:00:23Z",
+        "updatedAt": "2026-12-02T23:04:25Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T19:01:27Z",
+        "updatedAt": "2026-12-02T19:17:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:01:41Z",
+        "updatedAt": "2026-12-02T19:03:50Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T19:01:47Z",
+        "updatedAt": "2026-12-02T19:22:15Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T19:02:08Z",
+        "updatedAt": "2026-12-02T19:14:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:02:19Z",
+        "updatedAt": "2026-12-02T19:04:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:02:32Z",
+        "updatedAt": "2026-12-02T19:05:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:03:37Z",
+        "updatedAt": "2026-12-02T19:12:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46946529453)",
+        "startedAt": "2026-12-02T19:03:58Z",
+        "updatedAt": "2026-12-02T19:15:13Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T19:04:13Z",
+        "updatedAt": "2026-12-02T19:05:02Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T19:04:59Z",
+        "updatedAt": "2026-12-02T19:21:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:10:53Z",
+        "updatedAt": "2026-12-02T19:13:04Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T19:11:03Z",
+        "updatedAt": "2026-12-02T19:19:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:11:40Z",
+        "updatedAt": "2026-12-02T19:15:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:14:02Z",
+        "updatedAt": "2026-12-02T19:35:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:14:47Z",
+        "updatedAt": "2026-12-02T19:17:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46947106649)",
+        "startedAt": "2026-12-02T19:15:14Z",
+        "updatedAt": "2026-12-02T19:22:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:16:10Z",
+        "updatedAt": "2026-12-02T19:18:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:16:40Z",
+        "updatedAt": "2026-12-02T19:22:57Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — pride-bridge-theatre-off-west-end-2026",
+        "startedAt": "2026-12-02T19:19:42Z",
+        "updatedAt": "2026-12-02T19:31:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:20:44Z",
+        "updatedAt": "2026-12-02T19:23:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:21:50Z",
+        "updatedAt": "2026-12-02T19:23:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:22:33Z",
+        "updatedAt": "2026-12-02T19:28:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:26:10Z",
+        "updatedAt": "2026-12-02T19:31:33Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — big-apple-circus-off-broadway-2026",
+        "startedAt": "2026-12-02T19:29:13Z",
+        "updatedAt": "2026-12-02T19:40:21Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-kidman-carol-off-broadway-2026",
+        "startedAt": "2026-12-02T19:29:15Z",
+        "updatedAt": "2026-12-02T19:35:22Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — big-apple-circus-off-broadway-2026",
+        "startedAt": "2026-12-02T19:29:16Z",
+        "updatedAt": "2026-12-02T19:46:09Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — fly-you-fools-off-west-end-2026",
+        "startedAt": "2026-12-02T19:29:18Z",
+        "updatedAt": "2026-12-02T19:42:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:29:35Z",
+        "updatedAt": "2026-12-02T19:33:05Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — inter-alia-2026",
+        "startedAt": "2026-12-02T19:30:00Z",
+        "updatedAt": "2026-12-02T19:48:24Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — inter-alia-2026",
+        "startedAt": "2026-12-02T19:30:48Z",
+        "updatedAt": "2026-12-02T19:42:19Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T19:30:55Z",
+        "updatedAt": "2026-12-02T19:43:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — fly-you-fools-off-west-end-2026",
+        "startedAt": "2026-12-02T19:31:00Z",
+        "updatedAt": "2026-12-02T19:42:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:32:04Z",
+        "updatedAt": "2026-12-02T19:36:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46952765468)",
+        "startedAt": "2026-12-02T19:32:38Z",
+        "updatedAt": "2026-12-02T19:44:28Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T19:33:18Z",
+        "updatedAt": "2026-12-02T19:52:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:35:15Z",
+        "updatedAt": "2026-12-02T19:49:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:36:50Z",
+        "updatedAt": "2026-12-02T19:46:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:37:12Z",
+        "updatedAt": "2026-12-02T19:40:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T19:38:32Z",
+        "updatedAt": "2026-12-02T20:04:46Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T19:40:18Z",
+        "updatedAt": "2026-12-02T19:42:29Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — inter-alia-2026",
+        "startedAt": "2026-12-02T19:42:14Z",
+        "updatedAt": "2026-12-02T19:53:46Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T19:42:26Z",
+        "updatedAt": "2026-12-02T19:42:52Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T19:42:50Z",
+        "updatedAt": "2026-12-02T19:57:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:43:39Z",
+        "updatedAt": "2026-12-02T19:51:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:45:20Z",
+        "updatedAt": "2026-12-02T19:53:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46955083438)",
+        "startedAt": "2026-12-02T19:45:27Z",
+        "updatedAt": "2026-12-02T19:58:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:46:05Z",
+        "updatedAt": "2026-12-02T19:49:14Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T19:48:18Z",
+        "updatedAt": "2026-12-02T20:04:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:50:59Z",
+        "updatedAt": "2026-12-02T20:32:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:51:26Z",
+        "updatedAt": "2026-12-02T19:54:08Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — inter-alia-2026",
+        "startedAt": "2026-12-02T19:52:28Z",
+        "updatedAt": "2026-12-02T19:58:07Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:52:54Z",
+        "updatedAt": "2026-12-02T19:55:28Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T19:53:40Z",
+        "updatedAt": "2026-12-02T20:42:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:54:38Z",
+        "updatedAt": "2026-12-02T19:57:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:55:01Z",
+        "updatedAt": "2026-12-02T20:08:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:56:11Z",
+        "updatedAt": "2026-12-02T20:07:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T19:57:28Z",
+        "updatedAt": "2026-12-02T20:11:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46956142613)",
+        "startedAt": "2026-12-02T19:58:53Z",
+        "updatedAt": "2026-12-02T20:04:44Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator (west-end)",
+        "startedAt": "2026-12-02T20:00:07Z",
+        "updatedAt": "2026-12-03T00:07:21Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T20:01:31Z",
+        "updatedAt": "2026-12-02T20:38:15Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T20:02:42Z",
+        "updatedAt": "2026-12-02T21:10:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:04:05Z",
+        "updatedAt": "2026-12-02T20:15:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:06:34Z",
+        "updatedAt": "2026-12-02T20:15:25Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T20:07:44Z",
+        "updatedAt": "2026-12-02T20:29:26Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:14:21Z",
+        "updatedAt": "2026-12-02T20:18:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:16:38Z",
+        "updatedAt": "2026-12-02T20:22:58Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T20:16:41Z",
+        "updatedAt": "2026-12-02T20:26:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46961498355)",
+        "startedAt": "2026-12-02T20:19:23Z",
+        "updatedAt": "2026-12-02T20:27:19Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T20:20:16Z",
+        "updatedAt": "2026-12-02T20:36:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:21:54Z",
+        "updatedAt": "2026-12-02T20:27:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:27:01Z",
+        "updatedAt": "2026-12-02T20:28:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:27:48Z",
+        "updatedAt": "2026-12-02T20:29:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:28:32Z",
+        "updatedAt": "2026-12-02T21:00:44Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — purpose-geffen-regional-2026",
+        "startedAt": "2026-12-02T20:29:14Z",
+        "updatedAt": "2026-12-02T20:39:41Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — purpose-geffen-regional-2026",
+        "startedAt": "2026-12-02T20:29:15Z",
+        "updatedAt": "2026-12-02T20:43:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:31:58Z",
+        "updatedAt": "2026-12-02T20:33:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:32:22Z",
+        "updatedAt": "2026-12-02T20:36:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:35:45Z",
+        "updatedAt": "2026-12-02T20:37:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:36:26Z",
+        "updatedAt": "2026-12-02T20:42:51Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T20:39:35Z",
+        "updatedAt": "2026-12-02T20:52:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46965771671)",
+        "startedAt": "2026-12-02T20:40:41Z",
+        "updatedAt": "2026-12-02T20:53:29Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:41:33Z",
+        "updatedAt": "2026-12-02T20:52:34Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T20:45:18Z",
+        "updatedAt": "2026-12-02T21:02:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:50:53Z",
+        "updatedAt": "2026-12-02T20:53:52Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T20:51:53Z",
+        "updatedAt": "2026-12-02T21:11:48Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:52:18Z",
+        "updatedAt": "2026-12-02T20:55:10Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T20:52:27Z",
+        "updatedAt": "2026-12-02T20:56:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:53:11Z",
+        "updatedAt": "2026-12-02T21:05:29Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T20:54:12Z",
+        "updatedAt": "2026-12-02T22:22:57Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T20:58:30Z",
+        "updatedAt": "2026-12-02T21:45:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T20:59:59Z",
+        "updatedAt": "2026-12-02T21:17:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:00:16Z",
+        "updatedAt": "2026-12-02T21:16:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:00:41Z",
+        "updatedAt": "2026-12-02T21:16:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:01:18Z",
+        "updatedAt": "2026-12-02T21:18:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:02:03Z",
+        "updatedAt": "2026-12-02T21:18:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:05:25Z",
+        "updatedAt": "2026-12-02T21:18:03Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T21:05:58Z",
+        "updatedAt": "2026-12-02T21:17:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:08:10Z",
+        "updatedAt": "2026-12-02T21:19:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:10:45Z",
+        "updatedAt": "2026-12-02T21:22:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:15:51Z",
+        "updatedAt": "2026-12-02T22:00:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:16:21Z",
+        "updatedAt": "2026-12-02T21:18:25Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:17:31Z",
+        "updatedAt": "2026-12-02T21:18:40Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:17:44Z",
+        "updatedAt": "2026-12-02T21:19:03Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T21:17:49Z",
+        "updatedAt": "2026-12-02T21:26:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:18:10Z",
+        "updatedAt": "2026-12-02T21:20:29Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T21:18:20Z",
+        "updatedAt": "2026-12-02T21:39:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46972786409)",
+        "startedAt": "2026-12-02T21:18:47Z",
+        "updatedAt": "2026-12-02T21:26:37Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Opening Night Orchestrator (broadway)",
+        "startedAt": "2026-12-02T21:19:22Z",
+        "updatedAt": "2026-12-03T01:12:58Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:19:22Z",
+        "updatedAt": "2026-12-02T21:26:21Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T21:20:23Z",
+        "updatedAt": "2026-12-02T22:27:24Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:22:08Z",
+        "updatedAt": "2026-12-02T21:26:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:22:09Z",
+        "updatedAt": "2026-12-02T21:27:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:24:38Z",
+        "updatedAt": "2026-12-02T21:27:48Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews",
+        "startedAt": "2026-12-02T21:24:47Z",
+        "updatedAt": "2026-12-02T21:29:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:26:19Z",
+        "updatedAt": "2026-12-02T21:33:14Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T21:27:37Z",
+        "updatedAt": "2026-12-02T21:41:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:32:15Z",
+        "updatedAt": "2026-12-02T21:34:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:33:33Z",
+        "updatedAt": "2026-12-02T21:35:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:33:52Z",
+        "updatedAt": "2026-12-02T21:36:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:34:37Z",
+        "updatedAt": "2026-12-02T21:37:38Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:35:29Z",
+        "updatedAt": "2026-12-02T21:39:56Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:37:08Z",
+        "updatedAt": "2026-12-02T21:40:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:38:45Z",
+        "updatedAt": "2026-12-02T21:42:21Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:40:29Z",
+        "updatedAt": "2026-12-02T21:43:55Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:42:45Z",
+        "updatedAt": "2026-12-02T21:46:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:43:51Z",
+        "updatedAt": "2026-12-02T21:50:02Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:48:39Z",
+        "updatedAt": "2026-12-02T21:53:31Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:52:20Z",
+        "updatedAt": "2026-12-02T21:55:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — matthew-bournes-cinderella-off-west-end-2026",
+        "startedAt": "2026-12-02T21:53:25Z",
+        "updatedAt": "2026-12-02T22:05:16Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — matthew-bournes-cinderella-off-west-end-2026",
+        "startedAt": "2026-12-02T21:53:27Z",
+        "updatedAt": "2026-12-02T22:14:04Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T21:53:58Z",
+        "updatedAt": "2026-12-02T22:04:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T21:54:14Z",
+        "updatedAt": "2026-12-02T22:15:53Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T21:58:03Z",
+        "updatedAt": "2026-12-02T22:18:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:00:03Z",
+        "updatedAt": "2026-12-02T22:14:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:01:11Z",
+        "updatedAt": "2026-12-02T22:15:29Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T22:01:53Z",
+        "updatedAt": "2026-12-02T22:17:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:04:17Z",
+        "updatedAt": "2026-12-02T22:20:33Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T22:05:10Z",
+        "updatedAt": "2026-12-02T22:33:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:08:16Z",
+        "updatedAt": "2026-12-02T22:59:03Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:11:11Z",
+        "updatedAt": "2026-12-02T22:18:43Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:14:13Z",
+        "updatedAt": "2026-12-02T22:20:28Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:14:55Z",
+        "updatedAt": "2026-12-02T22:21:18Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:14:56Z",
+        "updatedAt": "2026-12-02T22:21:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:16:48Z",
+        "updatedAt": "2026-12-02T22:21:37Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:17:20Z",
+        "updatedAt": "2026-12-02T22:22:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:17:45Z",
+        "updatedAt": "2026-12-02T22:21:41Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46981271190)",
+        "startedAt": "2026-12-02T22:19:10Z",
+        "updatedAt": "2026-12-02T22:34:01Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:20:01Z",
+        "updatedAt": "2026-12-02T22:25:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:21:55Z",
+        "updatedAt": "2026-12-02T22:27:08Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T22:24:25Z",
+        "updatedAt": "2026-12-02T23:02:46Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:25:49Z",
+        "updatedAt": "2026-12-02T22:29:53Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:28:55Z",
+        "updatedAt": "2026-12-02T22:33:48Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted diana-the-untold-and-untrue-story-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-02T22:30:07Z",
+        "updatedAt": "2026-12-03T01:16:34Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Orchestrator targeted sacrifices-the-musical-off-broadway-2026 (broadway)",
+        "startedAt": "2026-12-02T22:30:13Z",
+        "updatedAt": "2026-12-03T01:08:48Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T22:32:05Z",
+        "updatedAt": "2026-12-02T22:51:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:32:30Z",
+        "updatedAt": "2026-12-02T22:34:59Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — diana-the-untold-and-untrue-story-off-broadway-2026",
+        "startedAt": "2026-12-02T22:32:37Z",
+        "updatedAt": "2026-12-02T22:44:01Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — sacrifices-the-musical-off-broadway-2026",
+        "startedAt": "2026-12-02T22:32:41Z",
+        "updatedAt": "2026-12-02T22:44:54Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:33:44Z",
+        "updatedAt": "2026-12-02T22:38:55Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T22:33:57Z",
+        "updatedAt": "2026-12-02T22:49:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:35:53Z",
+        "updatedAt": "2026-12-02T22:46:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:42:33Z",
+        "updatedAt": "2026-12-02T22:50:06Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:42:37Z",
+        "updatedAt": "2026-12-02T22:53:23Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T22:42:52Z",
+        "updatedAt": "2026-12-02T23:30:16Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:47:15Z",
+        "updatedAt": "2026-12-02T22:56:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:48:50Z",
+        "updatedAt": "2026-12-02T23:03:45Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:49:44Z",
+        "updatedAt": "2026-12-02T23:11:30Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator targeted cinderella-buttons-undone-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-02T22:50:06Z",
+        "updatedAt": "2026-12-02T22:54:39Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:50:11Z",
+        "updatedAt": "2026-12-02T23:11:16Z"
+      },
+      {
+        "workflow": "opening-night-orchestrator.yml",
+        "status": "in_progress",
+        "conclusion": null,
+        "displayTitle": "Opening Night Orchestrator targeted fourteen-again-off-west-end-2026 (west-end)",
+        "startedAt": "2026-12-02T22:50:12Z",
+        "updatedAt": "2026-12-02T22:56:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:53:13Z",
+        "updatedAt": "2026-12-02T23:11:46Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T22:55:34Z",
+        "updatedAt": "2026-12-02T23:12:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T22:57:13Z",
+        "updatedAt": "2026-12-02T23:20:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:57:48Z",
+        "updatedAt": "2026-12-02T23:12:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T22:58:59Z",
+        "updatedAt": "2026-12-02T23:12:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:00:37Z",
+        "updatedAt": "2026-12-02T23:12:30Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — sacrifices-the-musical-off-broadway-2026",
+        "startedAt": "2026-12-02T23:00:43Z",
+        "updatedAt": "2026-12-02T23:13:20Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — diana-the-untold-and-untrue-story-off-broadway-2026",
+        "startedAt": "2026-12-02T23:01:23Z",
+        "updatedAt": "2026-12-02T23:16:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:03:41Z",
+        "updatedAt": "2026-12-02T23:16:44Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:06:30Z",
+        "updatedAt": "2026-12-02T23:55:47Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:10:43Z",
+        "updatedAt": "2026-12-02T23:12:52Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:11:13Z",
+        "updatedAt": "2026-12-02T23:13:36Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:11:35Z",
+        "updatedAt": "2026-12-02T23:14:11Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:11:43Z",
+        "updatedAt": "2026-12-02T23:14:20Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:12:01Z",
+        "updatedAt": "2026-12-02T23:14:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:12:15Z",
+        "updatedAt": "2026-12-02T23:18:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:16:12Z",
+        "updatedAt": "2026-12-02T23:18:28Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T23:17:05Z",
+        "updatedAt": "2026-12-02T23:33:12Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:17:25Z",
+        "updatedAt": "2026-12-02T23:20:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46993162271)",
+        "startedAt": "2026-12-02T23:17:59Z",
+        "updatedAt": "2026-12-02T23:33:35Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T23:18:14Z",
+        "updatedAt": "2026-12-02T23:52:08Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:18:38Z",
+        "updatedAt": "2026-12-02T23:21:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:19:08Z",
+        "updatedAt": "2026-12-02T23:24:41Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — santas-first-christmas-off-west-end-2026",
+        "startedAt": "2026-12-02T23:21:50Z",
+        "updatedAt": "2026-12-02T23:32:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:22:42Z",
+        "updatedAt": "2026-12-02T23:31:49Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — santas-first-christmas-off-west-end-2026",
+        "startedAt": "2026-12-02T23:23:58Z",
+        "updatedAt": "2026-12-02T23:43:01Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — cinderella-buttons-undone-off-west-end-2026",
+        "startedAt": "2026-12-02T23:27:47Z",
+        "updatedAt": "2026-12-02T23:47:10Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:28:29Z",
+        "updatedAt": "2026-12-02T23:32:48Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — sacrifices-the-musical-off-broadway-2026",
+        "startedAt": "2026-12-02T23:29:02Z",
+        "updatedAt": "2026-12-02T23:38:20Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:29:10Z",
+        "updatedAt": "2026-12-02T23:35:00Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — diana-the-untold-and-untrue-story-off-broadway-2026",
+        "startedAt": "2026-12-02T23:31:58Z",
+        "updatedAt": "2026-12-02T23:41:56Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T23:32:10Z",
+        "updatedAt": "2026-12-02T23:49:19Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:33:18Z",
+        "updatedAt": "2026-12-02T23:45:23Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46995506088)",
+        "startedAt": "2026-12-02T23:35:23Z",
+        "updatedAt": "2026-12-02T23:52:27Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:35:45Z",
+        "updatedAt": "2026-12-02T23:46:15Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — fourteen-again-off-west-end-2026",
+        "startedAt": "2026-12-02T23:35:49Z",
+        "updatedAt": "2026-12-02T23:56:59Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "LLM Ensemble Score Reviews — a-beautiful-noise-regional-2026",
+        "startedAt": "2026-12-02T23:36:08Z",
+        "updatedAt": "2026-12-02T23:46:55Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-beautiful-noise-regional-2026",
+        "startedAt": "2026-12-02T23:36:10Z",
+        "updatedAt": "2026-12-02T23:50:56Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — santas-first-christmas-off-west-end-2026",
+        "startedAt": "2026-12-02T23:36:11Z",
+        "updatedAt": "2026-12-02T23:48:14Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:39:18Z",
+        "updatedAt": "2026-12-02T23:48:51Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:40:55Z",
+        "updatedAt": "2026-12-02T23:50:50Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:44:09Z",
+        "updatedAt": "2026-12-02T23:52:53Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — auto",
+        "startedAt": "2026-12-02T23:46:16Z",
+        "updatedAt": "2026-12-03T00:30:41Z"
+      },
+      {
+        "workflow": "llm-ensemble-score.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "LLM Ensemble Score Reviews — a-beautiful-noise-regional-2026",
+        "startedAt": "2026-12-02T23:46:52Z",
+        "updatedAt": "2026-12-03T00:00:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:46:54Z",
+        "updatedAt": "2026-12-02T23:53:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:47:51Z",
+        "updatedAt": "2026-12-03T00:00:35Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:49:04Z",
+        "updatedAt": "2026-12-02T23:53:49Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:49:55Z",
+        "updatedAt": "2026-12-03T00:09:39Z"
+      },
+      {
+        "workflow": "rebuild-fast.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Rebuild Reviews (Fast)",
+        "startedAt": "2026-12-02T23:50:53Z",
+        "updatedAt": "2026-12-03T00:02:05Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:52:09Z",
+        "updatedAt": "2026-12-03T00:11:22Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Deploy to Vercel (pre-warm for run 46998273085)",
+        "startedAt": "2026-12-02T23:53:09Z",
+        "updatedAt": "2026-12-03T00:13:52Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — sacrifices-the-musical-off-broadway-2026",
+        "startedAt": "2026-12-02T23:53:46Z",
+        "updatedAt": "2026-12-03T00:02:59Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:55:04Z",
+        "updatedAt": "2026-12-03T00:15:57Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:55:44Z",
+        "updatedAt": "2026-12-03T00:16:09Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:56:05Z",
+        "updatedAt": "2026-12-03T00:18:32Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:56:15Z",
+        "updatedAt": "2026-12-03T00:18:17Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:56:17Z",
+        "updatedAt": "2026-12-03T00:18:15Z"
+      },
+      {
+        "workflow": "vercel-deploy.yml",
+        "status": "completed",
+        "conclusion": "cancelled",
+        "displayTitle": "Deploy to Vercel",
+        "startedAt": "2026-12-02T23:56:40Z",
+        "updatedAt": "2026-12-03T00:16:29Z"
+      },
+      {
+        "workflow": "opening-night-poller.yml",
+        "status": "completed",
+        "conclusion": "success",
+        "displayTitle": "Opening Night Poller — diana-the-untold-and-untrue-story-off-broadway-2026",
+        "startedAt": "2026-12-02T23:57:29Z",
+        "updatedAt": "2026-12-03T00:09:02Z"
+      }
+    ]
+  }
+}

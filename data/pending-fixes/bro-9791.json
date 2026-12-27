@@ -1,0 +1,132 @@
+{
+  "issueNumber": "bro-9791",
+  "planId": "b5f8c43e-5045-4dc4-9fe3-2905e4524372",
+  "status": "applied",
+  "createdAt": "2026-12-23T13:19:03.154Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add the Spring Awakening (Studio Seaview) cast, director, choreographer and book writer from the theater's own page (BRO-9791).",
+    "steps": [
+      "shows.json: spring-awakening-off-broadway-2026.cast",
+      "shows.json: spring-awakening-off-broadway-2026.creativeTeam"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Jack Bateman",
+            "role": "Georg"
+          },
+          {
+            "name": "Jada Simone Clark",
+            "role": "Thea"
+          },
+          {
+            "name": "Leif Coomer",
+            "role": "Ernst"
+          },
+          {
+            "name": "Ryo Kamibayashi",
+            "role": "Moritz"
+          },
+          {
+            "name": "Ashlyn Maddox",
+            "role": "Wendla"
+          },
+          {
+            "name": "Nando Morland",
+            "role": "Otto"
+          },
+          {
+            "name": "Antonio Porciello",
+            "role": "Hanschen"
+          },
+          {
+            "name": "Khadija Sankoh",
+            "role": "Martha"
+          },
+          {
+            "name": "Grace Slear",
+            "role": "Anna"
+          },
+          {
+            "name": "Tyler Jordan Wesley",
+            "role": "Melchior"
+          },
+          {
+            "name": "Amalia Yoo",
+            "role": "Ilse"
+          },
+          {
+            "name": "George Abud",
+            "role": "The Adult Men"
+          },
+          {
+            "name": "Lilli Cooper",
+            "role": "The Adult Women"
+          }
+        ],
+        "description": "shows.json: spring-awakening-off-broadway-2026.cast"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "spring-awakening-off-broadway-2026",
+        "field": "creativeTeam",
+        "oldValue": [
+          {
+            "name": "Duncan Sheik",
+            "role": "Composer",
+            "_source": "serp-verified-llm"
+          }
+        ],
+        "newValue": [
+          {
+            "name": "Danya Taymor",
+            "role": "Director",
+            "_source": "studioseaview.com/show/spring-awakening (BRO-9791)"
+          },
+          {
+            "name": "Celia Rowlson-Hall",
+            "role": "Choreographer",
+            "_source": "studioseaview.com/show/spring-awakening (BRO-9791)"
+          },
+          {
+            "name": "Steven Sater",
+            "role": "Book & Lyrics",
+            "_source": "studioseaview.com/show/spring-awakening (BRO-9791)"
+          },
+          {
+            "name": "Duncan Sheik",
+            "role": "Composer",
+            "_source": "serp-verified-llm"
+          }
+        ],
+        "description": "shows.json: spring-awakening-off-broadway-2026.creativeTeam"
+      }
+    ]
+  },
+  "executedAt": "2026-12-23T13:31:19.541Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast updated for spring-awakening-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for spring-awakening-off-broadway-2026"
+    }
+  ],
+  "executedIn": "ci"
+}

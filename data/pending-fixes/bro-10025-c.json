@@ -1,0 +1,268 @@
+{
+  "issueNumber": "bro-10025-c",
+  "planId": "f66e2dcf-779f-4e10-acb2-d2c4e5edf233",
+  "status": "pending",
+  "createdAt": "2026-12-26T23:46:34.147Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Rewrite garbled or cut-off show descriptions (part 3 of 7)",
+    "steps": [
+      "shows.json: the-belle-of-amherst-1976.synopsis",
+      "shows.json: short-eyes-1974.synopsis",
+      "shows.json: the-nerd-1987.synopsis",
+      "shows.json: bells-are-ringing-2001.synopsis",
+      "shows.json: swing-1999.synopsis",
+      "shows.json: oliver-1984.synopsis",
+      "shows.json: pretty-woman-the-musical-2018.synopsis",
+      "shows.json: oslo-2017.synopsis",
+      "shows.json: finding-neverland-2015.synopsis",
+      "shows.json: finding-neverland-regional-2027.synopsis",
+      "shows.json: love-letters-2014.synopsis",
+      "shows.json: born-yesterday-2011.synopsis",
+      "shows.json: south-pacific-2008.synopsis",
+      "shows.json: one-mo-time-2002.synopsis",
+      "shows.json: prince-of-central-park-1989.synopsis",
+      "shows.json: singin-in-the-rain-1985.synopsis",
+      "shows.json: singin-in-the-rain-west-end-2012.synopsis",
+      "shows.json: wind-in-the-willows-1985.synopsis",
+      "shows.json: peter-pan-1979.synopsis",
+      "shows.json: watch-on-the-rhine-1980.synopsis",
+      "shows.json: barnum-1980.synopsis",
+      "shows.json: hms-pinafore-1976.synopsis",
+      "shows.json: the-octette-bridge-club-1985.synopsis",
+      "shows.json: the-incomparable-max-1971.synopsis",
+      "shows.json: peter-pan-goes-wrong-west-end-2023.synopsis"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-belle-of-amherst-1976",
+        "field": "synopsis",
+        "oldValue": "as Emily Dickinson, 1981 The Belle of Amherst is a one-woman play by William Luce. Based on the life of poet Emily Dickinson from 1830 to 1886, and set in her Amherst, Massachusetts, home, the 1976 play makes use of her work, diaries, and letters to recollect her encounters with the significant people in her life – family, close friends, and acquaintances.",
+        "newValue": "The Belle of Amherst is a one-woman play by William Luce. Based on the life of poet Emily Dickinson from 1830 to 1886, and set in her Amherst, Massachusetts, home, the 1976 play makes use of her work, diaries, and letters to recollect her encounters with the significant people in her life – family, close friends, and acquaintances.",
+        "description": "shows.json: the-belle-of-amherst-1976.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "short-eyes-1974",
+        "field": "synopsis",
+        "oldValue": "The play is set in an unnamed House of Detention in New York City, the inmates of which are predominantly black or Latino. One day, a new prisoner is brought in: Clark Davis, a young, middle-class white man accused of raping a young girl. His fellow prisoners immediately turn on him &mdash; child molesters are considered the lowest form of prison life &mdash; except for Juan, one of the institution's older prisoners, who treats him with dignity.",
+        "newValue": "The play is set in an unnamed House of Detention in New York City, the inmates of which are predominantly black or Latino. One day, a new prisoner is brought in: Clark Davis, a young, middle-class white man accused of raping a young girl. His fellow prisoners immediately turn on him — child molesters are considered the lowest form of prison life — except for Juan, one of the institution's older prisoners, who treats him with dignity.",
+        "description": "shows.json: short-eyes-1974.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-nerd-1987",
+        "field": "synopsis",
+        "oldValue": "Set in Terre Haute, Indiana in late 1979, The Nerd presents the story of Willum Cubbert, an unassuming young architect, who is landlord to friends Tansy and Axel. Tansy is a smart, attractive woman, with a mutual (but unconsummated) attraction to Willum; she is determined to leave in order to pursue a career in television meteorology in Washington, D.",
+        "newValue": "Set in Terre Haute, Indiana in late 1979, The Nerd presents the story of Willum Cubbert, an unassuming young architect, who is landlord to friends Tansy and Axel. Tansy is a smart, attractive woman, with a mutual (but unconsummated) attraction to Willum; she is determined to leave in order to pursue a career in television meteorology in Washington, D.C. Then Rick Steadman, the fellow soldier who saved Willum's life in Vietnam, turns up on the doorstep and proves to be the worst houseguest imaginable.",
+        "description": "shows.json: the-nerd-1987.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "bells-are-ringing-2001",
+        "field": "synopsis",
+        "oldValue": "She listens in on others' lives and adds some interest to her own humdrum existence by adopting different identities – and voices – for her clients. They include Blake Barton, an out-of-work Method actor, Dr.",
+        "newValue": "Ella Peterson works at a telephone answering service, where she listens in on her clients' lives and adds interest to her own by adopting different identities, and voices, for them. She falls for one of them, playwright Jeff Moss, whom she has never met, and sets out to help him without revealing who she is.",
+        "description": "shows.json: bells-are-ringing-2001.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "swing-1999",
+        "field": "synopsis",
+        "oldValue": "is a musical conceived by Paul Kelly with music by various artists. It celebrates the music of the Swing era of jazz (1930s–1946), including many well-known tunes by artists like Duke Ellington, William \"Count\" Basie, Benny Goodman and others. It received a nomination for the 2000 Tony Award for Best Musical and other Tony Awards.",
+        "newValue": "Swing! is a musical conceived by Paul Kelly with music by various artists. It celebrates the music of the Swing era of jazz (1930s–1946), including many well-known tunes by artists like Duke Ellington, William \"Count\" Basie, Benny Goodman and others. It received a nomination for the 2000 Tony Award for Best Musical and other Tony Awards.",
+        "description": "shows.json: swing-1999.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "oliver-1984",
+        "field": "synopsis",
+        "oldValue": "The musical opens in the workhouse, as the half-starved orphan boys are entering the enormous dining hall for supper. They are fed only gruel, but find some solace by imagining a richer menu (\"Food Glorious Food\"). Oliver gathers up the courage to ask for more, and is immediately apprehended by parish beadle Mr.",
+        "newValue": "The musical opens in the workhouse, as the half-starved orphan boys are entering the enormous dining hall for supper. They are fed only gruel, but find some solace by imagining a richer menu (\"Food Glorious Food\"). Oliver gathers up the courage to ask for more, and is immediately apprehended by the parish beadle, Mr. Bumble. Sold to an undertaker, he runs away to London and falls in with a gang of young pickpockets led by Fagin.",
+        "description": "shows.json: oliver-1984.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "pretty-woman-the-musical-2018",
+        "field": "synopsis",
+        "oldValue": "Pretty Woman is a musical with music and lyrics by Bryan Adams and Jim Vallance, and a book by Garry Marshall and J. The musical is based on the 1990 film of the same name written by Lawton and directed by Marshall. It centers on the relationship that develops between Vivian Ward, a free-spirited Hollywood prostitute, and Edward Lewis, a wealthy businessman who hires her for a week to be his escort for several business and social functions.",
+        "newValue": "Pretty Woman is a musical with music and lyrics by Bryan Adams and Jim Vallance, and a book by Garry Marshall and J. F. Lawton. The musical is based on the 1990 film of the same name written by Lawton and directed by Marshall. It centers on the relationship that develops between Vivian Ward, a free-spirited Hollywood prostitute, and Edward Lewis, a wealthy businessman who hires her for a week to be his escort for several business and social functions.",
+        "description": "shows.json: pretty-woman-the-musical-2018.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "oslo-2017",
+        "field": "synopsis",
+        "oldValue": "Oslo is a play by J. Rogers, recounting (in dramatized, partially fictional form) the true-life, previously secret, back-channel negotiations in the development of the pivotal 1990s Oslo Peace Accords between Israel and the Palestine Liberation Organization. The play premiered Off-Broadway in June 2016 and then transferred to Broadway in April 2017.",
+        "newValue": "Oslo is a play by J. T. Rogers, recounting (in dramatized, partially fictional form) the true-life, previously secret, back-channel negotiations in the development of the pivotal 1990s Oslo Peace Accords between Israel and the Palestine Liberation Organization. The play premiered Off-Broadway in June 2016 and then transferred to Broadway in April 2017.",
+        "description": "shows.json: oslo-2017.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "finding-neverland-2015",
+        "field": "synopsis",
+        "oldValue": "The following synopsis is based on the Broadway version of the show. The show opens with J. Barrie dressed in black with Peter Pan and Tinker Bell (represented by a light) on stage. Barrie is thinking out loud about his life. He also is finding clarity and accepting himself (\"If the World Turned Upside Down\").",
+        "newValue": "In Edwardian London, playwright J. M. Barrie is struggling to come up with his next work when he meets Sylvia Llewelyn Davies, a widow, and her four young sons in Kensington Gardens. The make-believe games he plays with the boys inspire him to write Peter Pan, a play that his producer fears will never work on stage.",
+        "description": "shows.json: finding-neverland-2015.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "finding-neverland-regional-2027",
+        "field": "synopsis",
+        "oldValue": "The following synopsis is based on the Broadway version of the show. The show opens with J. Barrie dressed in black with Peter Pan and Tinker Bell (represented by a light) on stage. Barrie is thinking out loud about his life. He also is finding clarity and accepting himself (\"If the World Turned Upside Down\").",
+        "newValue": "In Edwardian London, playwright J. M. Barrie is struggling to come up with his next work when he meets Sylvia Llewelyn Davies, a widow, and her four young sons in Kensington Gardens. The make-believe games he plays with the boys inspire him to write Peter Pan, a play that his producer fears will never work on stage.",
+        "description": "shows.json: finding-neverland-regional-2027.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "love-letters-2014",
+        "field": "synopsis",
+        "oldValue": "Love Letters is a play by A. Gurney that was a finalist for the Pulitzer Prize for Drama. The play centers on two characters, Melissa Gardner and Andrew Makepeace Ladd III. The play is a performance favorite for busy name actors, for it requires little preparation, and lines need not be memorized.",
+        "newValue": "Love Letters is a play by A. R. Gurney that was a finalist for the Pulitzer Prize for Drama. It centers on two characters, Melissa Gardner and Andrew Makepeace Ladd III, who read aloud the notes and letters they have sent each other over nearly 50 years. The play is a performance favorite for busy name actors, for it requires little preparation, and lines need not be memorized.",
+        "description": "shows.json: love-letters-2014.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "born-yesterday-2011",
+        "field": "synopsis",
+        "oldValue": "An uncouth, corrupt rich junk dealer, Harry Brock, brings his showgirl mistress Billie Dawn with him to Washington, D. When Billie's ignorance becomes a liability to Brock's business dealings, he hires a journalist, Paul Verrall, to educate his girlfriend.",
+        "newValue": "An uncouth, corrupt rich junk dealer, Harry Brock, brings his showgirl mistress Billie Dawn with him to Washington, D.C. When Billie's ignorance becomes a liability to Brock's business dealings, he hires a journalist, Paul Verrall, to educate his girlfriend.",
+        "description": "shows.json: born-yesterday-2011.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "south-pacific-2008",
+        "field": "synopsis",
+        "oldValue": "On a South Pacific island during World War II, two half-Polynesian children, Ngana and Jerome, happily sing as they play together (\"Dites-Moi\"). Ensign Nellie Forbush, a naïve U. Navy nurse from Little Rock, Arkansas, has fallen in love with Emile de Becque, a middle-aged French plantation owner, though she has known him only briefly.",
+        "newValue": "On a South Pacific island during World War II, two half-Polynesian children, Ngana and Jerome, happily sing as they play together (\"Dites-Moi\"). Ensign Nellie Forbush, a naïve U.S. Navy nurse from Little Rock, Arkansas, has fallen in love with Emile de Becque, a middle-aged French plantation owner, though she has known him only briefly.",
+        "description": "shows.json: south-pacific-2008.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "one-mo-time-2002",
+        "field": "synopsis",
+        "oldValue": "One Mo' Time is a musical revue conceived by Vernel Bagneris. It is an evening of 1920s African-American vaudeville, set in the Lyric Theatre of New Orleans in 1926. The Lyric Theatre was on the black vaudeville circuit known as the Theatre Owners Booking Association (T. The Off-Broadway production opened in New York at the Village Gate Theatre in October 1979.",
+        "newValue": "One Mo' Time is a musical revue conceived by Vernel Bagneris. It is an evening of 1920s African-American vaudeville, set in the Lyric Theatre of New Orleans in 1926. The Lyric Theatre was on the black vaudeville circuit known as the Theatre Owners Booking Association. The Off-Broadway production opened in New York at the Village Gate Theatre in October 1979.",
+        "description": "shows.json: one-mo-time-2002.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "prince-of-central-park-1989",
+        "field": "synopsis",
+        "oldValue": "12-year-old J. Somerled (Frankie Nasso) runs away because his mother died and he has been placed in the care of an abusive foster mother. He takes his electronic keyboard, and lives in Central Park in New York City. He learns a lot, and meets a lot of people there including a person called \"The Guardian\" (Harvey Keitel).",
+        "newValue": "12-year-old J. J. Somerled runs away because his mother died and he has been placed in the care of an abusive foster mother. He takes his electronic keyboard, and lives in Central Park in New York City. He learns a lot, and meets a lot of people there including a person called \"The Guardian\".",
+        "description": "shows.json: prince-of-central-park-1989.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "singin-in-the-rain-1985",
+        "field": "synopsis",
+        "oldValue": "Outside of Grauman's Chinese Theater in 1927 (\"Overture\"), celebrity news reporter, Dora Bailey, interviews Monumental Pictures' president R. Simpson, director Roscoe Dexter, actress Lina Lamont, her co-star and supposed fiancée Don Lockwood, and Don's best friend and composer, Cosmo Brown.",
+        "newValue": "Outside of Grauman's Chinese Theater in 1927 (\"Overture\"), celebrity news reporter, Dora Bailey, interviews Monumental Pictures' president R. F. Simpson, director Roscoe Dexter, actress Lina Lamont, her co-star and supposed fiancée Don Lockwood, and Don's best friend and composer, Cosmo Brown.",
+        "description": "shows.json: singin-in-the-rain-1985.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "singin-in-the-rain-west-end-2012",
+        "field": "synopsis",
+        "oldValue": "Outside of Grauman's Chinese Theater in 1927 (\"Overture\"), celebrity news reporter, Dora Bailey, interviews Monumental Pictures' president R. Simpson, director Roscoe Dexter, actress Lina Lamont, her co-star and supposed fiancée Don Lockwood, and Don's best friend and composer, Cosmo Brown. Processing his feelings on the matter, Don decides to walk to the after-party being held at R.",
+        "newValue": "Outside of Grauman's Chinese Theater in 1927 (\"Overture\"), celebrity news reporter, Dora Bailey, interviews Monumental Pictures' president R. F. Simpson, director Roscoe Dexter, actress Lina Lamont, her co-star and supposed fiancée Don Lockwood, and Don's best friend and composer, Cosmo Brown. When talking pictures arrive, the studio has to turn its new silent film into a musical, and Lina's grating voice becomes a problem.",
+        "description": "shows.json: singin-in-the-rain-west-end-2012.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "wind-in-the-willows-1985",
+        "field": "synopsis",
+        "oldValue": "Wind in the Willows is a musical based on the novel of the same name, with music by William P. Perry, lyrics by Roger McGough and Perry, and a book by Jane Iredale. The musical premiered in August 1983, at the Folger Theatre in Washington, D. The Broadway production opened at the Nederlander Theatre on December 19, 1985, and closed after only four performances.",
+        "newValue": "Wind in the Willows is a musical based on the novel of the same name, with music by William P. Perry, lyrics by Roger McGough and Perry, and a book by Jane Iredale. The musical premiered in August 1983, at the Folger Theatre in Washington, D.C. The Broadway production opened at the Nederlander Theatre on December 19, 1985, and closed after only four performances.",
+        "description": "shows.json: wind-in-the-willows-1985.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "peter-pan-1979",
+        "field": "synopsis",
+        "oldValue": "Peter Pan, his fellow characters, and the setting of Neverland have appeared in many works since the original books and 1904 play by J. The earliest were the stage productions of the play, and an adaptation to silent film, done with Barrie's involvement and personal approval. When dramatised, the character of Peter has usually been played by an adult woman.",
+        "newValue": "Peter Pan, the boy who refuses to grow up, flies into the Darling children's nursery and takes Wendy, John, and Michael away to Neverland. There they meet the Lost Boys and face the pirate Captain Hook. The musical is based on J. M. Barrie's 1904 play.",
+        "description": "shows.json: peter-pan-1979.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "watch-on-the-rhine-1980",
+        "field": "synopsis",
+        "oldValue": "In 1940, German engineer Kurt Muller, his American wife Sara, and their children Joshua, Babette, and Bodo cross the Mexican border into the United States to visit Sara's brother David Farrelly and their mother Fanny in Washington, D. For the past 17 years, the Muller family has lived in Europe, where Kurt responded to the rise of Nazism by engaging in anti-fascist activities.",
+        "newValue": "In 1940, German engineer Kurt Muller, his American wife Sara, and their children Joshua, Babette, and Bodo cross the Mexican border into the United States to visit Sara's brother David Farrelly and their mother Fanny in Washington, D.C. For the past 17 years, the Muller family has lived in Europe, where Kurt responded to the rise of Nazism by engaging in anti-fascist activities.",
+        "description": "shows.json: watch-on-the-rhine-1980.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "barnum-1980",
+        "field": "synopsis",
+        "oldValue": "In the middle of the 19th century, Phineas Taylor (P. ) Barnum introduces his circus acts as he stands in front of a tent, proclaiming (\"There Is a Sucker Born Ev'ry Minute\"). He loves spectacle and excitement, using hype and \"humbug\" to promote his exhibits. His wife Charity disagrees with his use of \"humbug\" but loves him and aims to keep him grounded.",
+        "newValue": "In the middle of the 19th century, Phineas Taylor (P. T.) Barnum introduces his circus acts as he stands in front of a tent, proclaiming (\"There Is a Sucker Born Ev'ry Minute\"). He loves spectacle and excitement, using hype and \"humbug\" to promote his exhibits. His wife Charity disagrees with his use of \"humbug\" but loves him and aims to keep him grounded.",
+        "description": "shows.json: barnum-1980.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "hms-pinafore-1976",
+        "field": "synopsis",
+        "oldValue": "The British warship H. Pinafore is at anchor off Portsmouth. The sailors are on the quarterdeck, proudly \"cleaning brasswork, splicing rope, etc. \" Little Buttercup, a Portsmouth \"bumboat woman\" (dockside vendor) – who is the rosiest, roundest, and \"reddest beauty in all Spithead\" – comes on board to sell her wares to the crew.",
+        "newValue": "The British warship H.M.S. Pinafore is at anchor off Portsmouth. The sailors are on the quarterdeck, proudly \"cleaning brasswork, splicing rope, etc.\" Little Buttercup, a Portsmouth \"bumboat woman\" (dockside vendor) – who is the rosiest, roundest, and \"reddest beauty in all Spithead\" – comes on board to sell her wares to the crew.",
+        "description": "shows.json: hms-pinafore-1976.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-octette-bridge-club-1985",
+        "field": "synopsis",
+        "oldValue": "The Octette Bridge Club is a play by P. Set in Providence, Rhode Island, it focuses on eight sisters of Irish descent who meet on alternate Friday evenings to play bridge and gossip. The first act, which opens with the women posing for a photograph for the Sunday rotogravure section of the local newspaper, takes place in October 1934, and the second act is set just prior to Halloween ten years later.",
+        "newValue": "The Octette Bridge Club is a play by P. J. Barry. Set in Providence, Rhode Island, it focuses on eight sisters of Irish descent who meet on alternate Friday evenings to play bridge and gossip. The first act, which opens with the women posing for a photograph for the Sunday rotogravure section of the local newspaper, takes place in October 1934, and the second act is set just prior to Halloween ten years later.",
+        "description": "shows.json: the-octette-bridge-club-1985.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-incomparable-max-1971",
+        "field": "synopsis",
+        "oldValue": "The Incomparable Max is a play by Jerome Lawrence and Robert E. It is based on the stories \"Enoch Soames\" and \"A. Laider\" in Seven Men by Max Beerbohm. Enoch Soames is a minor poet who makes a pact with the devil to spend a few hours in the library of the British Museum one hundred years in the future to learn how history will regard him.",
+        "newValue": "The Incomparable Max is a play by Jerome Lawrence and Robert E. Lee. It is based on the stories \"Enoch Soames\" and \"A. V. Laider\" in Seven Men by Max Beerbohm. Enoch Soames is a minor poet who makes a pact with the devil to spend a few hours in the library of the British Museum one hundred years in the future to learn how history will regard him.",
+        "description": "shows.json: the-incomparable-max-1971.synopsis"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "peter-pan-goes-wrong-west-end-2023",
+        "field": "synopsis",
+        "oldValue": "M. Barrie's timeless tale of Peter Pan. However, it quickly becomes evident that nothing is going according to plan.",
+        "newValue": "The members of the Cornley Drama Society set out to stage J. M. Barrie's timeless tale of Peter Pan. However, it quickly becomes evident that nothing is going according to plan.",
+        "description": "shows.json: peter-pan-goes-wrong-west-end-2023.synopsis"
+      }
+    ]
+  }
+}

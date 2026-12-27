@@ -1,0 +1,15 @@
+{
+  "system": "push",
+  "status": "pass",
+  "lastChecked": "2026-12-25T09:08:51.388Z",
+  "lastAlertTimestamp": null,
+  "autoFixAttempts": 0,
+  "escalationState": "resolved",
+  "details": [
+    {
+      "name": "Push: Git Data API fallback usage (24h)",
+      "status": "pass",
+      "message": "5 push(es) landed via the API fallback instead of a normal local push in the last 24h — Gather Review Data: 1, Audit Aggregator Review Gap: 1, Ingest Review URLs: 2, Check Opening Night Drift: 1."
+    }
+  ]
+}

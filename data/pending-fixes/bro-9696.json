@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9696",
+  "planId": "423b4150-223a-456e-bb6c-0bf65537331f",
+  "status": "applied",
+  "createdAt": "2026-12-21T04:17:38.368Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Wicked West End Daily Mail (Marmion) Theatre Record row: clear the 2021 Mail+ edition url a Dec 18 ingest put on it; BRO-6154 already judged that url's text another production and restored the print text",
+    "steps": [
+      "wicked-west-end-2021/daily-mail--patrick-marmion.json: url"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "wicked-west-end-2021/daily-mail--patrick-marmion.json",
+        "field": "url",
+        "oldValue": "https://newspaper.dailymail.com/edition/showbiz/theatre/92247/shipshape-felicity",
+        "newValue": "",
+        "description": "wicked-west-end-2021/daily-mail--patrick-marmion.json: url"
+      }
+    ]
+  },
+  "executedAt": "2026-12-21T05:25:55.827Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "wicked-west-end-2021/daily-mail--patrick-marmion.json url: \"https://newspaper.dailymail.com/edition/showbiz/theatre/92247/shipshape-felicity\" -> \"\""
+    }
+  ],
+  "executedIn": "ci"
+}

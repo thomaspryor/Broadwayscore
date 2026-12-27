@@ -1,0 +1,871 @@
+{
+  "issueNumber": "bro-9879-we-1819",
+  "planId": "fcd678a1-cd27-469c-bd95-39096d3c5ad0",
+  "status": "applied",
+  "createdAt": "2026-12-24T21:51:27.591Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Add 25 closed West End production(s) for 2018-2019 from the historical backfill (we-historical:wos; BRO-9879).",
+    "steps": [
+      "Append eugenius-off-west-end-2018 (The Other Palace, 2018-09-01 to 2018-10-21)",
+      "Append heathers-the-musical-west-end-2018 (Theatre Royal Haymarket, 2018-09-03 to 2018-11-24)",
+      "Append holy-sh-t-off-west-end-2018 (Kiln Theatre, 2018-09-05 to 2018-10-06)",
+      "Append the-other-place-off-west-end-2018 (Park Theatre, 2018-09-19 to 2018-10-20)",
+      "Append measure-for-measure-off-west-end-2018 (Donmar Warehouse, 2018-09-28 to 2018-12-01)",
+      "Append mythic-off-west-end-2018 (Charing Cross Theatre, 2018-10-01 to 2018-12-15)",
+      "Append the-wild-duck-off-west-end-2018 (Almeida Theatre, 2018-10-15 to 2018-12-01)",
+      "Append i-and-you-off-west-end-2018 (Hampstead Theatre, 2018-10-18 to 2018-11-24)",
+      "Append white-teeth-off-west-end-2018 (Kiln Theatre, 2018-10-26 to 2018-12-22)",
+      "Append dealing-with-clair-off-west-end-2018 (Orange Tree Theatre, 2018-10-26 to 2018-12-01)",
+      "Append uncle-vanya-off-west-end-2018 (Hampstead Theatre, 2018-11-30 to 2019-01-12)",
+      "Append drip-off-west-end-2018 (Bush Theatre, 2018-12-03 to 2018-12-22)",
+      "Append the-messiah-off-west-end-2018 (The Other Palace, 2018-12-03 to 2019-01-05)",
+      "Append the-double-dealer-off-west-end-2018 (Orange Tree Theatre, 2018-12-07 to 2019-01-26)",
+      "Append sweat-off-west-end-2018 (Donmar Warehouse, 2018-12-07 to 2019-02-02)",
+      "Append the-tragedy-of-king-richard-the-second-off-west-end-2018 (Almeida Theatre, 2018-12-10 to 2019-02-02)",
+      "Append the-dame-off-west-end-2019 (Park Theatre, 2019-01-02 to 2019-01-26)",
+      "Append approaching-empty-off-west-end-2019 (Kiln Theatre, 2019-01-09 to 2019-02-02)",
+      "Append rosenbaums-rescue-off-west-end-2019 (Park Theatre, 2019-01-09 to 2019-02-09)",
+      "Append stop-and-search-off-west-end-2019 (Arcola Theatre, 2019-01-09 to 2019-02-09)",
+      "Append violet-off-west-end-2019 (Charing Cross Theatre, 2019-01-12 to 2019-04-06)",
+      "Append cost-of-living-off-west-end-2019 (Hampstead Theatre, 2019-01-25 to 2019-03-09)",
+      "Append cougar-off-west-end-2019 (Orange Tree Theatre, 2019-02-01 to 2019-03-02)",
+      "Append berberian-sound-studio-off-west-end-2019 (Donmar Warehouse, 2019-02-08 to 2019-03-19)",
+      "Append shipwreck-off-west-end-2019 (Almeida Theatre, 2019-02-11 to 2019-03-30)"
+    ],
+    "riskLevel": "Low",
+    "actions": [
+      {
+        "type": "add-show",
+        "show": {
+          "id": "eugenius-off-west-end-2018",
+          "title": "Eugenius!",
+          "slug": "eugenius-off-west-end-2018",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2018-09-01",
+          "openingDate": "2018-09-01",
+          "closingDate": "2018-10-21",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:23.769Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/eugenius_165908/",
+            "https://www.whatsonstage.com/news/review-eugenius-the-other-palace_47542/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "heathers-the-musical-west-end-2018",
+          "title": "Heathers – The Musical",
+          "slug": "heathers-the-musical-west-end-2018",
+          "venue": "Theatre Royal Haymarket",
+          "previewsStartDate": "2018-09-03",
+          "openingDate": "2018-09-03",
+          "closingDate": "2018-11-24",
+          "status": "closed",
+          "category": "west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:23.874Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/heathers-the-musical_170363/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "holy-sh-t-off-west-end-2018",
+          "title": "Holy Sh!t",
+          "slug": "holy-sh-t-off-west-end-2018",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2018-09-05",
+          "openingDate": "2018-09-05",
+          "closingDate": "2018-10-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:23.935Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/holy-sht_164386/",
+            "https://www.whatsonstage.com/news/review-holy-sht-kiln-theatre_47559/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-other-place-off-west-end-2018",
+          "title": "The Other Place",
+          "slug": "the-other-place-off-west-end-2018",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2018-09-19",
+          "openingDate": "2018-09-19",
+          "closingDate": "2018-10-20",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:23.985Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-other-place_164145/",
+            "https://www.whatsonstage.com/news/review-the-other-place-park-theatre_47663/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "measure-for-measure-off-west-end-2018",
+          "title": "Measure for Measure",
+          "slug": "measure-for-measure-off-west-end-2018",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2018-09-28",
+          "openingDate": "2018-09-28",
+          "closingDate": "2018-12-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.034Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/measure-for-measure_165149/",
+            "https://www.whatsonstage.com/news/review-measure-for-measure-donmar-warehouse_47790/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "mythic-off-west-end-2018",
+          "title": "Mythic",
+          "slug": "mythic-off-west-end-2018",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2018-10-01",
+          "openingDate": "2018-10-01",
+          "closingDate": "2018-12-15",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.083Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/mythic_175248/",
+            "https://www.whatsonstage.com/news/review-mythic-charing-cross-theatre_47759/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-wild-duck-off-west-end-2018",
+          "title": "The Wild Duck",
+          "slug": "the-wild-duck-off-west-end-2018",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2018-10-15",
+          "openingDate": "2018-10-15",
+          "closingDate": "2018-12-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.143Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-wild-duck_172780/",
+            "https://www.whatsonstage.com/news/review-the-wild-duck-almeida-theatre_47870/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "i-and-you-off-west-end-2018",
+          "title": "I and You",
+          "slug": "i-and-you-off-west-end-2018",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2018-10-18",
+          "openingDate": "2018-10-18",
+          "closingDate": "2018-11-24",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.194Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/i-and-you_171074/",
+            "https://www.whatsonstage.com/news/review-i-and-you-hampstead-theatre_47886/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "white-teeth-off-west-end-2018",
+          "title": "White Teeth",
+          "slug": "white-teeth-off-west-end-2018",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2018-10-26",
+          "openingDate": "2018-10-26",
+          "closingDate": "2018-12-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.252Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/white-teeth_164388/",
+            "https://www.whatsonstage.com/news/review-white-teeth-kiln-theatre_47954/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "dealing-with-clair-off-west-end-2018",
+          "title": "Dealing with Clair",
+          "slug": "dealing-with-clair-off-west-end-2018",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2018-10-26",
+          "openingDate": "2018-10-26",
+          "closingDate": "2018-12-01",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.313Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/dealing-with-clair_169167/",
+            "https://www.whatsonstage.com/news/review-dealing-with-clair-orange-tree-theatre_47915/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "uncle-vanya-off-west-end-2018",
+          "title": "Uncle Vanya",
+          "slug": "uncle-vanya-off-west-end-2018",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2018-11-30",
+          "openingDate": "2018-11-30",
+          "closingDate": "2019-01-12",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.368Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/uncle-vanya_177052/",
+            "https://www.whatsonstage.com/news/review-uncle-vanya-hampstead-theatre_48138/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "drip-off-west-end-2018",
+          "title": "Drip",
+          "slug": "drip-off-west-end-2018",
+          "venue": "Bush Theatre",
+          "previewsStartDate": "2018-12-03",
+          "openingDate": "2018-12-03",
+          "closingDate": "2018-12-22",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.421Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/drip_171192/",
+            "https://www.whatsonstage.com/news/review-drip-bush-theatre_48144/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-messiah-off-west-end-2018",
+          "title": "The Messiah",
+          "slug": "the-messiah-off-west-end-2018",
+          "venue": "The Other Palace",
+          "previewsStartDate": "2018-12-03",
+          "openingDate": "2018-12-03",
+          "closingDate": "2019-01-05",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.470Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-messiah_175300/",
+            "https://www.whatsonstage.com/news/review-the-messiah-the-other-palace_48160/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-double-dealer-off-west-end-2018",
+          "title": "The Double Dealer",
+          "slug": "the-double-dealer-off-west-end-2018",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2018-12-07",
+          "openingDate": "2018-12-07",
+          "closingDate": "2019-01-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.530Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-double-dealer_169164/",
+            "https://www.whatsonstage.com/news/review-the-double-dealer-orange-tree-theatre_48159/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "sweat-off-west-end-2018",
+          "title": "Sweat",
+          "slug": "sweat-off-west-end-2018",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2018-12-07",
+          "openingDate": "2018-12-07",
+          "closingDate": "2019-02-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.582Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/sweat_175932/",
+            "https://www.whatsonstage.com/news/review-sweat-donmar-warehouse_48220/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-tragedy-of-king-richard-the-second-off-west-end-2018",
+          "title": "The Tragedy of King Richard the Second",
+          "slug": "the-tragedy-of-king-richard-the-second-off-west-end-2018",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2018-12-10",
+          "openingDate": "2018-12-10",
+          "closingDate": "2019-02-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.646Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-tragedy-of-king-richard-the-second_176383/",
+            "https://www.whatsonstage.com/news/review-the-tragedy-of-king-richard-the-second-almeida-theatre_48206/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "the-dame-off-west-end-2019",
+          "title": "The Dame",
+          "slug": "the-dame-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-01-02",
+          "openingDate": "2019-01-02",
+          "closingDate": "2019-01-26",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.701Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/the-dame_178125/",
+            "https://www.whatsonstage.com/news/review-the-dame-park-theatre_48262/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "approaching-empty-off-west-end-2019",
+          "title": "Approaching Empty",
+          "slug": "approaching-empty-off-west-end-2019",
+          "venue": "Kiln Theatre",
+          "previewsStartDate": "2019-01-09",
+          "openingDate": "2019-01-09",
+          "closingDate": "2019-02-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.752Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/approaching-empty_164421/",
+            "https://www.whatsonstage.com/news/review-approaching-empty-kiln-theatre_48309/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "rosenbaums-rescue-off-west-end-2019",
+          "title": "Rosenbaum's Rescue",
+          "slug": "rosenbaums-rescue-off-west-end-2019",
+          "venue": "Park Theatre",
+          "previewsStartDate": "2019-01-09",
+          "openingDate": "2019-01-09",
+          "closingDate": "2019-02-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.801Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/rosenbaums-rescue_178111/",
+            "https://www.whatsonstage.com/news/review-rosenbaums-rescue-park-theatre_48323/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "stop-and-search-off-west-end-2019",
+          "title": "Stop and Search",
+          "slug": "stop-and-search-off-west-end-2019",
+          "venue": "Arcola Theatre",
+          "previewsStartDate": "2019-01-09",
+          "openingDate": "2019-01-09",
+          "closingDate": "2019-02-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.852Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/stop-and-search_183376/",
+            "https://www.whatsonstage.com/news/review-stop-and-search-arcola-theatre_48313/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "violet-off-west-end-2019",
+          "title": "Violet",
+          "slug": "violet-off-west-end-2019",
+          "venue": "Charing Cross Theatre",
+          "previewsStartDate": "2019-01-12",
+          "openingDate": "2019-01-12",
+          "closingDate": "2019-04-06",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "musical",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.908Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/violet_181005/",
+            "https://www.whatsonstage.com/news/review-violet-charing-cross-theatre_48362/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "cost-of-living-off-west-end-2019",
+          "title": "Cost of Living",
+          "slug": "cost-of-living-off-west-end-2019",
+          "venue": "Hampstead Theatre",
+          "previewsStartDate": "2019-01-25",
+          "openingDate": "2019-01-25",
+          "closingDate": "2019-03-09",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:24.984Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/cost-of-living_181964/",
+            "https://www.whatsonstage.com/news/review-cost-of-living-hampstead-theatre_48429/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "cougar-off-west-end-2019",
+          "title": "Cougar",
+          "slug": "cougar-off-west-end-2019",
+          "venue": "Orange Tree Theatre",
+          "previewsStartDate": "2019-02-01",
+          "openingDate": "2019-02-01",
+          "closingDate": "2019-03-02",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.067Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/cougar_169171/",
+            "https://www.whatsonstage.com/news/review-cougar-orange-tree-theatre_48463/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "berberian-sound-studio-off-west-end-2019",
+          "title": "Berberian Sound Studio",
+          "slug": "berberian-sound-studio-off-west-end-2019",
+          "venue": "Donmar Warehouse",
+          "previewsStartDate": "2019-02-08",
+          "openingDate": "2019-02-08",
+          "closingDate": "2019-03-19",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.150Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/west-end-theatre/berberian-sound-studio_175933/",
+            "https://www.whatsonstage.com/news/review-berberian-sound-studio-donmar-warehouse_48514/"
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "show": {
+          "id": "shipwreck-off-west-end-2019",
+          "title": "Shipwreck",
+          "slug": "shipwreck-off-west-end-2019",
+          "venue": "Almeida Theatre",
+          "previewsStartDate": "2019-02-11",
+          "openingDate": "2019-02-11",
+          "closingDate": "2019-03-30",
+          "status": "closed",
+          "category": "off-west-end",
+          "market": "west-end",
+          "type": "play",
+          "tags": [
+            "historical"
+          ],
+          "season": "2018-2019",
+          "discoverySource": "we-historical:wos",
+          "discoveredAt": "2026-12-24T21:51:25.212Z",
+          "openingDateSource": "whatsonstage-first-performance",
+          "closingDateSource": "whatsonstage",
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/shows/london-theatre/off-west-end-theatre/shipwreck_176386/",
+            "https://www.whatsonstage.com/news/review-shipwreck-almeida-theatre_48538/"
+          ]
+        }
+      }
+    ]
+  },
+  "executedAt": "2026-12-26T19:28:42.790Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added eugenius-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-the-musical-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added holy-sh-t-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-other-place-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added measure-for-measure-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mythic-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-wild-duck-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added i-and-you-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added white-teeth-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dealing-with-clair-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added uncle-vanya-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added drip-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-messiah-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-double-dealer-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sweat-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-tragedy-of-king-richard-the-second-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-dame-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added approaching-empty-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rosenbaums-rescue-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added stop-and-search-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added violet-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cost-of-living-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cougar-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added berberian-sound-studio-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added shipwreck-off-west-end-2019"
+    }
+  ],
+  "executedIn": "ci"
+}
