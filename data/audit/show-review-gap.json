@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-27T12:19:58.874Z",
+  "generatedAt": "2026-12-27T13:19:53.301Z",
   "windowDays": 1095,
-  "targets": 43,
-  "auditedThisRun": 43,
-  "carriedForward": 3448,
+  "targets": 6,
+  "auditedThisRun": 6,
+  "carriedForward": 3486,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -32914,12 +32914,71 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Very Scrumpy Holiday Carol\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Very Scrumpy Holiday Carol\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"A Very Scrumpy Holiday Carol\" review marsh",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Very Scrumpy Holiday Carol The Marsh, San Francisco, CA review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Very Scrumpy Holiday Carol The Marsh, San Francisco, CA review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Very Scrumpy Holiday Carol The Marsh, San Francisco, CA review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 8,
+        "byReason": {
+          "non-review-host": 8
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -32934,7 +32993,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-26T16:15:16.475Z"
+      "computedAt": "2026-12-27T13:19:53.301Z"
     },
     {
       "showId": "a-view-from-the-bridge-off-broadway-2026",
@@ -326990,8 +327049,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -327018,12 +327076,71 @@
         "allSourcesFailed": false
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Liza Pulman And Joe Stilgoe: Hooray For Holly\" review lyric",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Liza Pulman And Joe Stilgoe: Hooray For Holly Lyric Hammersmith review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 0,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 5,
+        "byReason": {
+          "non-review-host": 5
+        }
       },
       "dedupedVariants": [],
       "unextractable": [],
@@ -327038,7 +327155,7 @@
         "liveCount": 0,
         "candidateCount": 0
       },
-      "computedAt": "2026-12-26T16:15:16.475Z"
+      "computedAt": "2026-12-27T13:19:53.301Z"
     },
     {
       "showId": "lizzie-the-musical-hope-mill-regional-2024",
@@ -332442,6 +332559,46 @@
         "candidateCount": 9
       },
       "computedAt": "2026-11-01T15:28:43.633Z"
+    },
+    {
+      "showId": "macbeth-dock-x-off-west-end-2024",
+      "title": "Macbeth",
+      "openingDate": "2024-02-15",
+      "status": "closed",
+      "category": "off-west-end",
+      "previewsStartDate": "2024-02-10",
+      "aggregatorArticles": [],
+      "aggregatorListedUrls": [],
+      "dirFiles": 0,
+      "dirClean": 0,
+      "inReviewsJson": 0,
+      "missing": [],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 0,
+        "byReason": {}
+      },
+      "dedupedVariants": [],
+      "unextractable": [],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "no-census-yet",
+        "missing": [],
+        "suppressedMissing": [],
+        "candidates": [],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 0,
+        "candidateCount": 0
+      },
+      "computedAt": "2026-12-27T13:19:53.301Z"
     },
     {
       "showId": "macbeth-hull-truck-regional-2026",
@@ -389045,72 +389202,12 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Nut/Cracked\" Off-Broadway review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Nut/Cracked\" Off-Broadway review 2026",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Nut/Cracked\" review 92nd",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 0,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 1,
-            "geo": "us",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Nut/Cracked 92nd Street Y review",
-            "page": 2,
-            "geo": "us",
-            "ok": true,
-            "results": 3,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 0,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
-        "byReason": {
-          "non-review-host": 8,
-          "aggregator-internal-nav": 3
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 0,
@@ -389189,7 +389286,7 @@
         "liveCount": 0,
         "candidateCount": 2
       },
-      "computedAt": "2026-12-26T16:15:16.475Z"
+      "computedAt": "2026-12-27T13:19:53.301Z"
     },
     {
       "showId": "nutcracker-west-end-2026",
@@ -398723,7 +398820,6 @@
         "https://theatreandtonic.co.uk/blog/one-day-the-muscial-at-garrick-theatre-review",
         "https://www.jonathanbaz.com/2026/12/one-day-musical-review",
         "https://musicaltheatrereview.com/one-day-the-musical-garrick-theatre",
-        "https://www.londontheatrereviews.co.uk/post.cfm?p=30058",
         "https://everything-theatre.co.uk/2026/12/review-one-day-the-musical-garrick-theatre/",
         "https://juliarank.substack.com/review-one-day-garrick-theatre",
         "https://www.londontheatre1.com/reviews/one-day-the-musical-garrick-theatre",
@@ -398813,6 +398909,10 @@
         },
         {
           "host": "liamodell.com",
+          "count": 1
+        },
+        {
+          "host": "londontheatrereviews.co.uk",
           "count": 1
         },
         {
@@ -399047,73 +399147,12 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"One Day – The Musical\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"One Day – The Musical\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"One Day – The Musical\" review garrick",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "One Day – The Musical Garrick Theatre review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "One Day – The Musical Garrick Theatre review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 0,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "One Day – The Musical Garrick Theatre review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 5,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 6,
-        "byReason": {
-          "write-path-blocked": 1,
-          "non-review-path": 1,
-          "bare-host": 4
-        }
+        "count": 0,
+        "byReason": {}
       },
       "dedupedVariants": [
         {
@@ -399252,12 +399291,6 @@
             "outletId": "musicaltheatrereview.com",
             "state": "live",
             "firstSeenAt": "2026-12-16T09:03:04.085Z"
-          },
-          {
-            "url": "https://www.londontheatrereviews.co.uk/post.cfm?p=30058",
-            "outletId": "londontheatrereviews.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-26T17:04:43.482Z"
           },
           {
             "url": "https://everything-theatre.co.uk/2026/12/review-one-day-the-musical-garrick-theatre/",
@@ -399408,10 +399441,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 25,
-        "candidateCount": 28
+        "liveCount": 24,
+        "candidateCount": 27
       },
-      "computedAt": "2026-12-26T17:04:43.482Z"
+      "computedAt": "2026-12-27T13:19:53.301Z"
     },
     {
       "showId": "one-flew-over-the-cuckoos-nest-west-end-2026",
@@ -501579,7 +501612,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -501614,72 +501648,13 @@
         }
       },
       "serpCensus": {
-        "ran": true,
-        "complete": true,
-        "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
-        "queryStatus": [
-          {
-            "arm": "primary",
-            "query": "\"Taylor Mac: Holiday Sauce\" West End review 2026",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 5,
-            "accepted": 4,
-            "error": null
-          },
-          {
-            "arm": "scoped1",
-            "query": "\"Taylor Mac: Holiday Sauce\" review soho",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 2,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p0",
-            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
-            "page": 0,
-            "geo": "gb",
-            "ok": true,
-            "results": 4,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p1",
-            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
-            "page": 1,
-            "geo": "gb",
-            "ok": true,
-            "results": 8,
-            "accepted": 1,
-            "error": null
-          },
-          {
-            "arm": "naive-p2",
-            "query": "Taylor Mac: Holiday Sauce Soho Theatre Walthamstow review",
-            "page": 2,
-            "geo": "gb",
-            "ok": true,
-            "results": 1,
-            "accepted": 0,
-            "error": null
-          }
-        ],
-        "queriesOk": 5,
-        "queriesTotal": 5,
-        "resultCount": 7,
-        "error": null
+        "ran": false,
+        "reason": "cooldown"
       },
       "candidatesRejected": {
-        "count": 11,
+        "count": 2,
         "byReason": {
-          "non-review-host": 8,
-          "venue-production-page": 1,
-          "ticketing-listing": 2
+          "non-review-host": 2
         }
       },
       "dedupedVariants": [],
@@ -501763,7 +501738,7 @@
         "liveCount": 7,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-26T16:15:16.475Z"
+      "computedAt": "2026-12-27T13:19:53.301Z"
     },
     {
       "showId": "ted-talks-and-talks-regional-2026",
@@ -668892,29 +668867,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T12:19:58.873Z",
+    "at": "2026-12-27T13:19:53.301Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "the-animals-come-to-the-table-globe-off-west-end-2026",
-      "the-roommate-2024",
-      "fly-you-fools-off-west-end-2026",
-      "jack-and-the-beanstalk-off-west-end-2026",
-      "peppa-pigs-big-family-show-off-west-end-2026",
-      "whos-holiday-regional-2026",
-      "cinderella-buttons-undone-off-west-end-2026"
+      "liza-pulman-and-joe-stilgoe-hooray-for-holly-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "the-rivals-off-west-end-2025",
-      "oliver-regional-2024",
-      "the-duchess-of-malfi-off-west-end-2024",
-      "bigfoot-ripped-my-dog-in-half-i-saw-it-off-broadway-2026"
+      "macbeth-dock-x-off-west-end-2024"
     ],
-    "neverAuditedDueAtStart": 21,
+    "neverAuditedDueAtStart": 1,
     "oldestDueRowAtStart": {
-      "showId": "the-roommate-2024",
-      "computedAt": "2026-12-13T11:16:27.798Z",
-      "ageHours": 336.7
+      "showId": "taylor-mac-holiday-sauce-off-west-end-2026",
+      "computedAt": "2026-12-26T16:15:16.475Z",
+      "ageHours": 21
     },
     "oldestDueRowAfterRun": null
   }
