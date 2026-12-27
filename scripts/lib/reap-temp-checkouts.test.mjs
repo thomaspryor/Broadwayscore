@@ -368,7 +368,7 @@ test('BRO-9646 $TMPDIR pass: only idle Maestro leftovers go; other apps\' entrie
     mk(`${uuid}7777777777777777777`, 30 * DAY_MS), // same name shape, not Maestro's
     mk(uuid, 30 * DAY_MS), mk('com.apple.imagent', 30 * DAY_MS), mk('metro-cache', 30 * DAY_MS), mk('tmp-Zz9yX1', 30 * DAY_MS)];
   const open = mk('maestro_xctestrunner_xcodebuild_output111111111111', 2 * DAY_MS);
-  const s = S.reapStaleTmp({ root: r, userTmp: fs.realpathSync(r), snapshotFn: () => [path.join(fs.realpathSync(open), 'Logs', 'f')], measure: false });
+  const s = S.reapStaleTmp({ root: r, userTmp: fs.realpathSync(r), removedLog: null, snapshotFn: () => [path.join(fs.realpathSync(open), 'Logs', 'f')], measure: false });
   assert.equal(s.removed, 2, JSON.stringify(s));
   for (const d of gone) assert.equal(fs.existsSync(d), false, d);
   for (const d of [...kept, open]) assert.equal(fs.existsSync(d), true, d);

@@ -278,6 +278,6 @@ test('swap held by a leaking process leads the digest line', () => {
   const { macDiskLine, statusDescription } = require('./mac-disk-digest.js');
   const hog = { swapGb: 19, memGb: 37, command: 'fseventsd', system: true };
   const line = (h) => macDiskLine({ freeGb: 19, floorGb: 41, worktrees: { total: 9, job: 3 }, sizes: [{ label: 'Caches', kb: 8 * 1024 ** 2 }], hog: h });
-  assert.match(statusDescription(line(hog)), /Swap 19GB \(fseventsd 37GB\): restart the Mac\. Biggest: Caches/);
+  assert.match(statusDescription(line(hog)), /Swap 19GB \(fseventsd 37GB, restart frees it\)\. Biggest: Caches/);
   assert.equal(line(null), 'LOW DISK: Mac 19GB free < 41GB floor after GC + cache tiers. Biggest: Caches 8.0GB.');
 });

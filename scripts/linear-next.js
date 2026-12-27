@@ -100,6 +100,7 @@ const ld = require('./lib/linear-dispatch.js');
 const { contradictedDeadKeysForTask } = require('./lib/contradicted-dead-rows.js');
 const lsr = require('./lib/linear-session-reporting.js');
 const her = require('./lib/headless-end-report.js');
+const { saveUnlandedWork } = require('./lib/unlanded-backup.js');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseArgs: parseCliArgs } = require('./lib/cli-args.js');
 const { launchCmuxSession, makeSeedProcessProbe } = require('./lib/cmux-launch.js');
@@ -1326,6 +1327,9 @@ async function main(argv = process.argv.slice(2), deps = {}) {
     console.log(`[linear-next] headless job ${res.jobId} ${verdict.label}${verdict.detail ? ` — ${verdict.detail}` : ''}`);
     if (res.logFile) console.log(`  log: ${res.logFile}`);
     // BRO-6092: whatever the ending, the card must say so unless the worker already did.
+    // BRO-7464: save its commits off this Mac first, whether or not a note is posted.
+    if (res.keptWorktree) res.unlandedNote = saveUnlandedWork(res.cwd).note;
+    if (res.unlandedNote) console.log(`  ${res.unlandedNote}`);
     await her.postEndReportIfMissing(issue, res, jobStartMs, reportLinearFn);
     if (!res.ok) { process.exitCode = 1; return; }
     if (!verdict.success) process.exitCode = 1;

@@ -29,7 +29,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
-const { currentSwapUsage, currentTopProcess, swapDiskNote } = require('./swap-pressure.js');
+const { SWAP_HOG_GIB, currentSwapUsage, currentTopProcess, swapDiskNote } = require('./swap-pressure.js');
 const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
 const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats, recordHeartbeat } = require('./app-heartbeat.js');
 
@@ -189,7 +189,8 @@ function main(argv, { file = fileCard, heartbeats = readHeartbeats, free: measur
     beat = streak.blocked ? `app tests blocked since ${streak.since}` : 'app tests not blocked for an hour';
   } catch (err) { beat = `app heartbeat unreadable (${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 120)})`; }
   const fileBlocked = streak.blocked && !filedRecently({ filedAt: d.state.blockedFiledAt }, nowMs);
-  const swapNote = d.low || fileBlocked ? swapDiskNote({ swap: swap(), top: top() }) : '';
+  const used = d.low || fileBlocked ? swap() : undefined;
+  const swapNote = used === undefined ? '' : swapDiskNote({ swap: used, top: used && used.totalMB / 1024 >= SWAP_HOG_GIB ? top() : null });
   if (swapNote) console.log(`swap: ${swapNote}`); // in the GC log every low run, not only when a card is filed
   if (argv.includes('--dry-run')) {
     console.log(`low-disk card (dry-run): ${what}; would ${d.file ? '' : 'not '}file`);

@@ -156,6 +156,8 @@ function retriesInLast24h(entries) {
 // timed-out jobs in two weeks were left for the owner to discover.
 const jobContinuation = require('./lib/job-continuation.js');
 const { freeJobSlots } = require('./lib/mac-job-limit.js');
+const { saveUnlandedWork, jobsToSave } = require('./lib/unlanded-backup.js');
+const { MARKER: HEADLESS_END_MARKER } = require('./lib/headless-end-report.js');
 const CONTINUATION_NOTES_PATH = path.join(REPO, 'data', 'audit', 'job-continuation-notes.json');
 const CONTINUATION_NOTE_EVERY_MS = 6 * 3600 * 1000;
 
@@ -225,6 +227,31 @@ async function postCardComment(taskId, body) {
 function readNotes(p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return {}; } }
 function writeNotes(p, notes) {
   try { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, JSON.stringify(notes)); } catch (e) { console.error(`[bsc-reconcile] notes write failed: ${e.message}`); }
+}
+
+/**
+ * BRO-7464: push the commits of one ended job that never landed, and name the branch on its card. One job per
+ * tick, retried hourly, so a slow or missing network cannot hold the sweep.
+ */
+async function saveEndedWork({ deps = {}, nowMs = Date.now() } = {}) {
+  const {
+    readEntriesFn = ledger.readEntries, saveWorkFn = saveUnlandedWork, commentFn = postCardComment, cardClosedFn = linearCardClosed,
+    readLeaseFn = readLease, leaseLiveFn = leaseLooksLive, notesPath = CONTINUATION_NOTES_PATH,
+  } = deps;
+  const notes = readNotes(notesPath);
+  for (const job of jobsToSave([...ledger.foldJobs(readEntriesFn()).values()], notes, nowMs)) {
+    if (leaseLiveFn(readLeaseFn(job.taskId))) continue; // resumed: its next ending is handled
+    const key = `${job.jobId}|save-work`;
+    const r = saveWorkFn(job.cwd);
+    let done = r.saved || !r.note; // saved, or nothing to save
+    if (r.saved && !r.already && await cardClosedFn(job.taskId) === false) {
+      done = await commentFn(job.taskId, `${HEADLESS_END_MARKER} (work saved later).\nJob: ${job.jobId}\n${r.note}`) !== false;
+    }
+    notes[key] = done ? 'done' : nowMs;
+    writeNotes(notesPath, notes);
+    if (r.note) return { jobId: job.jobId, ...r };
+  }
+  return null;
 }
 
 /**
@@ -1728,6 +1755,13 @@ async function main() {
     } catch (e) { console.error(`[bsc-reconcile] continuation pass crashed (non-fatal): ${e.message}`); }
   }
 
+  if (!DRY) {
+    try {
+      const r = await saveEndedWork();
+      if (r) console.log(`[bsc-reconcile] ${r.jobId}: ${r.note}`);
+    } catch (e) { console.error(`[bsc-reconcile] saving ended work crashed (non-fatal): ${e.message}`); }
+  }
+
   // Sweep stale lease dirs (task has no open job → nothing should hold it).
   let sweptLeases = 0;
   const openTasks = new Set(ledger.openJobs(ledger.readEntries()).map(j => String(j.taskId)));
@@ -1894,4 +1928,4 @@ if (require.main === module) {
   main().catch(err => { console.error('bsc-reconcile crashed:', err); process.exit(1); });
 }
 
-module.exports = { strandedBranchLanded, workspaceRecoverable, main, runRedFirstPassBounded, RED_FIRST_TIMEOUT_MS, retriesInLast24h, reconcileTaskSessions, reconcileStalledTasks, reconcileFlaglessSessions, reconcileCardDrift, redispatchArgv, stallRedispatchArgv, STALL_EVENT, STALL_COOLDOWN_MS, MAX_STALL_ATTEMPTS_PER_TASK, USAGE, REPORT_PATH, MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY, MAX_REDISPATCH_PER_TICK, MAX_REVIVE_PER_TICK, continueEndedJobs, sweepUntrackedInProgress, UNTRACKED_SWEEP_STATE_PATH, stripOwnParkNote, UNTRACKED_MARKER, OUTCOME_PARK_MARKER, sweepOrphanedJobs, GRACE_MS, sweepLinearStartedZombies, sweepOrphanedLinearInFlight, LINEAR_ZOMBIE_SWEEP_STATE_PATH, LINEAR_ZOMBIE_LEDGER_PATH, LINEAR_ZOMBIE_MAX_RESETS_PER_DAY, LINEAR_ZOMBIE_MAX_DONES_PER_DAY, readLinearZombieLedger };
+module.exports = { strandedBranchLanded, workspaceRecoverable, main, runRedFirstPassBounded, RED_FIRST_TIMEOUT_MS, retriesInLast24h, reconcileTaskSessions, reconcileStalledTasks, reconcileFlaglessSessions, reconcileCardDrift, redispatchArgv, stallRedispatchArgv, STALL_EVENT, STALL_COOLDOWN_MS, MAX_STALL_ATTEMPTS_PER_TASK, USAGE, REPORT_PATH, MAX_RETRIES_PER_TICK, MAX_RETRIES_PER_DAY, MAX_REDISPATCH_PER_TICK, MAX_REVIVE_PER_TICK, continueEndedJobs, saveEndedWork, sweepUntrackedInProgress, UNTRACKED_SWEEP_STATE_PATH, stripOwnParkNote, UNTRACKED_MARKER, OUTCOME_PARK_MARKER, sweepOrphanedJobs, GRACE_MS, sweepLinearStartedZombies, sweepOrphanedLinearInFlight, LINEAR_ZOMBIE_SWEEP_STATE_PATH, LINEAR_ZOMBIE_LEDGER_PATH, LINEAR_ZOMBIE_MAX_RESETS_PER_DAY, LINEAR_ZOMBIE_MAX_DONES_PER_DAY, readLinearZombieLedger };

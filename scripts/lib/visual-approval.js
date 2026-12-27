@@ -93,15 +93,16 @@ function parkRef(branch) {
 /**
  * Push HEAD to parked/<branch> so committed work survives the container. Best effort: never throws.
  * --no-verify: the repo pre-push lint gates guard landing; a park is not a landing and must not be lost to a lint run.
+ * rev: the commit to save (a caller that checked one exact commit passes its sha, so a later commit cannot slip in).
  * -> { ok, ref, reason }
  */
-function parkHeld({ cwd = process.cwd(), branch = null, run = git } = {}) {
+function parkHeld({ cwd = process.cwd(), branch = null, rev = 'HEAD', run = git } = {}) {
   let b = branch;
   try { if (!b) b = run(['branch', '--show-current'], { cwd }); } catch { b = ''; }
   const ref = parkRef(b);
   if (!ref) return { ok: false, ref: null, reason: `branch "${b || 'detached'}" is not one that gets parked` };
   try {
-    if (run(['rev-list', '--count', 'origin/main..HEAD'], { cwd }) === '0') return { ok: false, ref, reason: 'no commits ahead of main (commit the change first)' };
+    if (run(['rev-list', '--count', `origin/main..${rev}`], { cwd }) === '0') return { ok: false, ref, reason: 'no commits ahead of main (commit the change first)' };
   } catch { /* no origin/main locally: push anyway */ }
   // Never force (ship-check BRO-9065): a parked ref may be another container's only copy. A fast-forward updates it;
   // a diverged tip (amend, rebase, a same-named branch elsewhere) gets its own ref named after this HEAD instead.
@@ -110,12 +111,12 @@ function parkHeld({ cwd = process.cwd(), branch = null, run = git } = {}) {
     const remote = (run(['ls-remote', 'origin', `refs/heads/${ref}`], { cwd }) || '').split(/\s+/)[0];
     if (remote) {
       let ff = false;
-      try { run(['merge-base', '--is-ancestor', remote, 'HEAD'], { cwd }); ff = true; } catch { ff = false; }
-      if (!ff) target = `${ref}-${run(['rev-parse', '--short=10', 'HEAD'], { cwd })}`;
+      try { run(['merge-base', '--is-ancestor', remote, rev], { cwd }); ff = true; } catch { ff = false; }
+      if (!ff) target = `${ref}-${run(['rev-parse', '--short=10', rev], { cwd })}`;
     }
   } catch { /* ls-remote failed: the plain push below fails safe (no force) */ }
   try {
-    run(['push', '--no-verify', '--quiet', 'origin', `HEAD:refs/heads/${target}`], { cwd });
+    run(['push', '--no-verify', '--quiet', 'origin', `${rev}:refs/heads/${target}`], { cwd });
     return { ok: true, ref: target, reason: null };
   } catch (e) {
     return { ok: false, ref, reason: String((e && (e.stderr || e.message)) || e).trim().split('\n')[0] };
