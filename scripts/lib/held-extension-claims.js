@@ -15,7 +15,7 @@
  * A closed show counts too: the site closes a show on its stored date, so a missed extension would
  * otherwise vanish on the day it starts to matter.
  */
-const { laterRunEnds, saysEnding, fold, LONDON } = require('./pinned-closing-extension');
+const { laterRunEnds, saysEnding, fold, LONDON } = require('./closing-story-text');
 const { isAnnouncedClose, storedCloseAsOf } = require('./closing-audit-triage');
 
 const EXTEND_WORD = /\b(?:extend(?:s|ed|ing)?|extensions?)\b/i;
@@ -23,7 +23,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}/;
 
 /** The URL's path as words; host and query are not the headline. */
 function slugWords(url) {
-  try { return new URL(url).pathname.replace(/[^a-z0-9]+/gi, ' ').trim(); } catch { return ''; }
+  try { return fold(new URL(url).pathname); } catch { return ''; }
 }
 
 const publishedOn = (f) => {

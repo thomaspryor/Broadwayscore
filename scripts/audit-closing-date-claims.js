@@ -22,7 +22,7 @@ const path = require('path');
 const { MAIN_REPO_ROOT } = require('./lib/repo-root');
 const { exitFlushed } = require('./lib/exit-flushed');
 const { heldExtensionClaim } = require('./lib/held-extension-claims');
-const { fold } = require('./lib/pinned-closing-extension');
+const { fold } = require('./lib/closing-story-text');
 
 const STALE_DAYS = 90;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -129,7 +129,7 @@ function dataFile(f) {
 
 /** Reader for one show's files, or null when this machine or job has no review-texts. Files it cannot read go to `gaps`. */
 function reviewTextsReader(gaps) {
-  const dir = [path.join(__dirname, '..', 'data', 'review-texts'), path.join(MAIN_REPO_ROOT, 'data', 'review-texts')].find(d => fs.existsSync(d));
+  const dir = [path.join(__dirname, '..', 'data', 'review-texts'), path.join(MAIN_REPO_ROOT, 'data', 'review-texts')].find(d => fs.existsSync(d) && fs.readdirSync(d).length);
   if (!dir) return null;
   return id => {
     let names;
