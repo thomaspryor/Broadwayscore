@@ -34,8 +34,14 @@ input=$(cat) || exit 0
 # BRO-9346: a project thread's post that shows the owner an image or Artifact needs a live-site side-by-side and a review
 # first (scripts/lib/thread-visual-show-gate.mjs; threads only, fails open). Merged here instead of a new hook file.
 if printf '%s' "$input" | grep -qE '"tool_name" *: *"mcp__hearthbot__(post_message|edit_message)"'; then
-  _tv="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)/scripts/lib/thread-visual-show-gate.mjs"
-  [ -f "$_tv" ] && command -v node >/dev/null 2>&1 && { printf '%s' "$input" | node "$_tv"; exit $?; }; exit 0
+  # BRO-10034: then a "this is fixed/live" message is read by a separate model for the owner's own questions (why, what else).
+  _td="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd)/scripts/lib"
+  command -v node >/dev/null 2>&1 || exit 0
+  for _g in thread-visual-show-gate.mjs thread-done-claim-review.mjs; do
+    [ -f "$_td/$_g" ] || continue
+    printf '%s' "$input" | node "$_td/$_g"; _rc=$?; [ "$_rc" = "0" ] || exit "$_rc"
+  done
+  exit 0
 fi
 if [ "$PLANNING_TIER_MODE" != "off" ] && printf '%s' "$input" | grep -q '"tool_name" *: *"Write"'; then
   PT="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}/scripts/lib/planning-tier-hook.js"
