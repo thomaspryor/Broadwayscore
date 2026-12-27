@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([{ id: 'dear-evan-hansen-2016', title: 'Dear Evan Hansen', slug: 'dear-evan-hansen', category: 'broadway', venue: 'Music Box Theatre', openingDate: '2016-12-04' }]));
 process.env.TS_NODE_PROJECT = new URL('../../scripts/tsconfig.json', import.meta.url).pathname;
 require('ts-node/register');
 const { buildScoringInput } = require('../../scripts/llm-scoring/input-builder');
