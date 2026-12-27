@@ -16,6 +16,7 @@
 
 const { todaytixMarket } = require('./todaytix-market');
 const { findOtherSameTitleProduction } = require('./canon-poster-art');
+const { isStockPhotoSource } = require('./stock-photo-source');
 
 const DAY = 86400000;
 const MAX_DATE_GAP_DAYS = 730;
@@ -163,8 +164,9 @@ function theatrEligible(show, candidate, allShows) {
 const sourceBase = (u) => String(u || '').split('?')[0]
   .replace(/^https?:\/\/(?:d4ov6iqsvotvt|dalyklerwhmui)\.cloudfront\.net\/uploads\/show\//i, 'showscore:/uploads/show/');
 
-/** Image source URLs a person rejected for this show (show.rejectedImageUrls). */
+/** Image source URLs a person rejected for this show (show.rejectedImageUrls), or a stock-photo agency's, refused for every show. */
 function isRejectedImage(images, show) {
+  if (images && isStockPhotoSource(images.thumbnail, images.poster, images.hero)) return true;
   const rejected = show && Array.isArray(show.rejectedImageUrls) ? show.rejectedImageUrls : [];
   if (rejected.length === 0 || !images) return false;
   const set = new Set(rejected.map(sourceBase));

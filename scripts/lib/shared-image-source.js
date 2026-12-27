@@ -27,6 +27,7 @@ const { isBroadwayCategory } = require('./venue-classification');
 
 /** A source URL without its query string or Show Score CDN host (image-source-match.js). */
 const { sourceBase } = require('./image-source-match');
+const { isStockPhotoSource } = require('./stock-photo-source');
 
 const FORMATS = ['poster', 'thumbnail', 'hero'];
 
@@ -287,6 +288,7 @@ function isOwnSiteSource(...urls) {
 // Whole host labels only, so a theatre named "Betsy" or "WeeBay" is not a shop.
 const SHOP_HOST_RE = /(^|\.)(ebay|ebayimg|etsy|etsystatic|pinterest|pinimg|redbubble|teepublic|zazzle)\.|(^|\.)amazon\.[a-z.]+$/i;
 function isShoppingSource(...urls) {
+  if (isStockPhotoSource(...urls)) return true;
   return urls.some(u => {
     if (typeof u !== 'string' || !u) return false;
     const url = u.replace(/^google-images:/, '');
