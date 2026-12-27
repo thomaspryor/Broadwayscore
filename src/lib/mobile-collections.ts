@@ -24,7 +24,6 @@ import type { BrowsePageConfig } from '@/config/browse-pages';
 import { displaysCriticScore } from './critic-score-display';
 import { formatShowDate } from './date-utils';
 import { opensNote, rowNote } from './mobile-collection-notes';
-export { opensNote };
 import { formatClosingLabel } from './closing-label';
 import { sortTicketLinks } from './ticket-utils';
 import { isLondonMarket } from './venue-classification';
@@ -32,6 +31,8 @@ import { sectionLabelsContiguous } from './browse-sections';
 import { browseDisplayOrder, browsePageDefaultSort, type BrowseOrderShow } from './browse-display-order';
 import { feedShowImage, type FeedShow } from './mobile-box-office';
 import type { ComputedShow } from './engine';
+
+export { opensNote };
 
 /** Bump when a file's shape changes; the app rejects versions it does not know. */
 export const COLLECTIONS_MOBILE_VERSION = 1;
