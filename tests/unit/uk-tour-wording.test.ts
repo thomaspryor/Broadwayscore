@@ -1,0 +1,47 @@
+// BRO-10023: a UK tour's page never says it is playing at the house it opened in.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { generateShowSchema, getShowFAQs } from '../../src/lib/seo';
+import { getRegionalLabel, getUkTourOpeningHouse } from '../../src/lib/market-utils';
+import type { ComputedShow } from '../../src/lib/engine';
+
+const show = (over: Record<string, unknown> = {}) => ({
+  id: 'x-uk-tour-regional-2026', slug: 'x-uk-tour-regional-2026', title: 'Example', category: 'regional',
+  venue: 'Opera House, Manchester (UK and Ireland Tour)', status: 'open', openingDate: '2026-02-23', closingDate: '2027-01-30', ...over,
+}) as unknown as ComputedShow;
+const faqText = (s: ComputedShow) => getShowFAQs(s).map((f) => `${f.question} ${f.answer}`).join('\n');
+
+test('an open UK tour is touring, and its opening house is only where it opened', () => {
+  const text = faqText(show());
+  assert.doesNotMatch(text, /playing at Opera House/);
+  assert.doesNotMatch(text, /Tour\)/);
+  assert.match(text, /is touring theaters around the UK and Ireland\. The tour opened at Opera House, Manchester on February 23, 2026\./);
+});
+
+test('a closed UK tour has ended, it did not "play at" one house', () => {
+  const text = faqText(show({ status: 'closed', closingDate: '2026-07-05' }));
+  assert.match(text, /No, the Example UK tour has ended\. It closed on July 5, 2026\./);
+  assert.doesNotMatch(text, /It played at/);
+});
+
+test('a UK regional house keeps its own wording', () => {
+  const text = faqText(show({ venue: 'Leeds Playhouse, Leeds' }));
+  assert.match(text, /is playing at Leeds Playhouse, Leeds/);
+  assert.equal(getUkTourOpeningHouse(show({ venue: 'Leeds Playhouse, Leeds' })), undefined);
+});
+
+test('search data gives a tour no single theater, and labels read UK Tour', () => {
+  const schema = generateShowSchema(show()) as { location: { '@type': string; name: string }; organizer?: unknown };
+  assert.equal(schema.location['@type'], 'Place');
+  assert.equal(schema.location.name, 'UK Tour');
+  assert.equal(schema.organizer, undefined);
+  assert.equal(getRegionalLabel(show()), 'UK Tour');
+  assert.equal(getUkTourOpeningHouse(show()), 'Opera House, Manchester');
+});
+
+test('the page parts that word a regional show ask whether it is a tour first', () => {
+  for (const f of ["src/app/show/[slug]/page.tsx", "src/components/show-page/ShowTrustLines.tsx", "src/components/show-page/ShowPageBelowFold.tsx"]) {
+    assert.match(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /isUkTour\(show\)/, f);
+  }
+});

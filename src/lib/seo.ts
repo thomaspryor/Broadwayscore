@@ -15,7 +15,7 @@ import { shortCity, stopPlace, stopKey, type TourNowNext, type TourStop } from '
 import { isTourScored, isTourScoreHidden } from './tour-listing';
 import { displaysCriticScore } from './critic-score-display';
 import { getAudienceGrade, getTotalAudienceReviews, hasEnoughAudienceReviews, FULL_CONFIDENCE_AUDIENCE_REVIEWS } from './audience-grade-utils';
-import { isUkTour, getCurrencySymbol, getTierMarket, isAuRegionalShow, getRegionalTitleCity, getRegionalCityLabel } from './market-utils';
+import { isUkTour, getUkTourOpeningHouse, getCurrencySymbol, getTierMarket, isAuRegionalShow, getRegionalTitleCity, getRegionalCityLabel } from './market-utils';
 import type { AudienceBuzzData, ShowLotteryRush } from './data-types';
 
 export const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://broadwayscorecard.com';
@@ -278,6 +278,8 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
   // A national tour (BRO-4211) has no single theater: "North American Tour" is
   // not a PerformingArtsTheater or a postal address, and no venue presents it.
   const isTour = show.category === 'tour';
+  // A UK tour (BRO-10023) is the same: only the house it opened at is on file.
+  const onTheRoad = isTour || isUkTour(show);
   const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'TheaterEvent',
@@ -287,8 +289,8 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
     inLanguage: 'en',
     // An announced show with no theater yet gets the market stand-in, as the
     // list schema does (toPostalAddress(null) crashed its page, BRO-5808).
-    location: isTour
-      ? { '@type': 'Place', name: show.venue, address: { '@type': 'PostalAddress', addressCountry: country } }
+    location: onTheRoad
+      ? { '@type': 'Place', name: isUkTour(show) ? 'UK Tour' : show.venue, address: { '@type': 'PostalAddress', addressCountry: country } }
       : show.venue
         ? {
             '@type': 'PerformingArtsTheater',
@@ -300,7 +302,7 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
     // presenting theater is the closest honest entity we always have.
     // organizerUrl (our /theater/{slug} entity page, Broadway-only) clears the
     // follow-up "Missing field 'url' (in 'organizer')" GSC warning.
-    ...(!isTour && show.venue && {
+    ...(!onTheRoad && show.venue && {
       organizer: {
         '@type': 'Organization',
         name: show.venue,
@@ -794,7 +796,11 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
     });
   }
   // Announced shows often have no theater yet: never print "at null".
-  const at = show.venue ? ` at ${show.venue}` : '';
+  // A UK tour moves every week or two and there is no schedule for it: name the house it
+  // opened at, never as the place it is playing (BRO-10023).
+  const ukTour = isUkTour(show);
+  const openedAt = getUkTourOpeningHouse(show);
+  const at = ukTour || !show.venue ? '' : ` at ${show.venue}`;
   // An opera at a non-Met house carries its venue as the market label ("at BAM Harvey Theater",
   // BRO-9256): don't print the venue twice.
   const labelRepeatsVenue = !!show.venue && marketLabel.startsWith('at ') && show.venue.startsWith(marketLabel.slice(3));
@@ -818,6 +824,8 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
       ? `${openingDateStr ? '' : 'Not yet. '}${show.title} is currently in previews${at}.${openingDateStr ? ` It officially opens on ${openingDateStr}.` : ''}`
       : notPlayingYet
       ? `${openingDateStr || previewsStartStr ? '' : 'Not yet. '}${show.title} ${show.status === 'announced' ? 'has been announced' : 'is upcoming'}${at}.${previewsStartStr ? ` Previews begin ${previewsStartStr}${openingDateStr ? ` and it officially opens on ${openingDateStr}` : ''}.` : openingDateStr ? ` It opens on ${openingDateStr}.` : ' Dates have not been set.'}`
+      : ukTour
+      ? `No, the ${show.title} UK tour has ended.${closingDateStr ? ` It closed on ${closingDateStr}.` : ''}`
       : `No, ${show.title} has closed. It played${at}${closingDateStr ? ` and closed on ${closingDateStr}` : ''}.`,
   });
 
@@ -825,7 +833,9 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
   if (show.status !== 'closed' && !isTour && show.venue) {
     faqs.push({
       question: notPlayingYet ? `Where will ${show.title} play${whereLabel}?` : `Where is ${show.title} playing${whereLabel}?`,
-      answer: `${show.title} ${notPlayingYet ? 'will play' : 'is playing'} at ${show.venue}${show.theaterAddress ? `, located at ${show.theaterAddress}` : ''}.`,
+      answer: ukTour
+        ? `${show.title} ${notPlayingYet ? 'will tour' : 'is touring'} theaters around ${getRegionalCityLabel(show) ?? 'the UK'}. The tour ${notPlayingYet ? 'opens' : 'opened'} at ${openedAt}${openingDateStr ? ` on ${openingDateStr}` : ''}.`
+        : `${show.title} ${notPlayingYet ? 'will play' : 'is playing'} at ${show.venue}${show.theaterAddress ? `, located at ${show.theaterAddress}` : ''}.`,
     });
   }
 
