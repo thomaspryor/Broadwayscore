@@ -63,11 +63,16 @@ test('interactive Codex gets the release reminder after existing hooks, never in
     const output = JSON.parse(result.stdout);
     return output.decision || output.hookSpecificOutput.additionalContext;
   }
-  for (const source of ['startup', 'resume', 'compact', 'clear']) {
+  for (const source of ['startup', 'resume', 'compact', 'clear', 'fork']) {
     const text = start(dir, source);
     assert.match(text, /existing-context[\s\S]*AGENTS\.md/);
     assert.match(text, /land\/<name>/);
     assert.match(text, /verify production/i);
+    assert.match(text, /what changed.*still running.*owner needs to do.*nothing.*verdict/i);
+    assert.match(text, /tested or live/i);
+    assert.match(text, /DECISION NEEDED.*affected page.*impact.*options.*tradeoffs.*recommendation.*default/i);
+    assert.match(text, /screenshot inline for each visual choice.*one reply/i);
+    assert.equal(text.split('Keep owner updates').length, 2);
     assert.doesNotMatch(text, /Create PR|ignore Claude|ask the owner to/i);
   }
   assert.equal(start(dir, 'startup', 'SessionStart', 'exit 2'), 'block');
@@ -75,7 +80,7 @@ test('interactive Codex gets the release reminder after existing hooks, never in
   const { slotNames } = require('../../scripts/lib/codex-runner.js');
   for (const slot of [0, 1, 2, 3, 4, 10]) {
     const text = start(join(dir, 'site-1/.claude/worktrees', slotNames(slot).wt), 'startup');
-    assert.doesNotMatch(text, /Interactive Codex|land\/<name>/);
+    assert.doesNotMatch(text, /Interactive Codex|land\/<name>|Keep owner updates|DECISION NEEDED/);
     // Numbered slots currently run the normal hooks. Suppress only the reminder.
     assert.equal(text, slot === 0 ? '' : 'existing-context');
   }
@@ -83,6 +88,13 @@ test('interactive Codex gets the release reminder after existing hooks, never in
     '.claude/worktrees/not-codex-runner-1', '.claude/worktrees/codex-runner-0']) {
     assert.match(start(join(dir, name), 'startup'), /Interactive Codex/);
   }
+});
+
+test('owner decisions still have context if project hooks are unavailable (BRO-10031)', () => {
+  const guide = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.match(guide, /outcome .*work left.*owner action.*even if none.*verdict/);
+  assert.match(guide, /where, impact.*options.*recommendation.*default/);
+  assert.match(guide, /each visual choice inline.*screenshot.*one reply/);
 });
 
 test('apply_patch becomes one Claude Edit/Write event per file', () => {
