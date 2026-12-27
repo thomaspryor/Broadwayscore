@@ -12,8 +12,7 @@ import AppPromoStrip from '@/components/AppPromoStrip';
 import { APP_STORE_META_CONTENT } from '@/config/app-store';
 import { generateOrganizationSchema, generateWebSiteSchema, BASE_URL, SITE_OG_IMAGE } from '@/lib/seo';
 import { siteRobots } from '@/lib/indexable-deploy';
-import { getSiteStats, getMarketStats, getAllLondonShows, getUkRegionalShows, getAuRegionalShows } from '@/lib/data-core';
-import { getEffectiveMarket, type EffectiveMarket } from '@/lib/show-market';
+import { getSiteStats, getMarketStats, getNavShowMarkets } from '@/lib/site-shell';
 import { ShowMarketProvider } from '@/hooks/useCurrentMarket';
 import MarketNav from '@/components/MarketNav';
 import AnalyticsWrapper from '@/components/AnalyticsWrapper';
@@ -81,15 +80,7 @@ export default function RootLayout({
 }) {
   const { totalReviews } = getSiteStats();
   const marketStats = getMarketStats();
-  // Only ship the small set whose venue changes its navigation market.
-  const showMarkets: Record<string, EffectiveMarket | 'au-regional'> = Object.fromEntries([
-    ...getUkRegionalShows().map(show => [show.slug, getEffectiveMarket(show)] as const),
-    // Australian productions mark the Australia menu row, not Pre-Broadway (BRO-8411).
-    ...getAuRegionalShows().map(show => [show.slug, 'au-regional'] as const),
-    // West End shows whose older address still says off-west-end (BRO-9731).
-    ...getAllLondonShows().filter(show => show.category === 'west-end' && show.slug.includes('-off-west-end'))
-      .map(show => [show.slug, 'west-end'] as const),
-  ]);
+  const showMarkets = getNavShowMarkets();
 
   return (
     // suppressHydrationWarning: the Profitability Scorecard gate's boot script sets

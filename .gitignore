@@ -327,6 +327,9 @@ data/site-image-versions.json.*.tmp
 # Show-refresh build manifest (prebuild: scripts/run-show-refresh-manifest.js, BRO-8056).
 data/show-refresh-manifest.json
 data/show-refresh-manifest.json.*.tmp
+# Page-frame numbers for this build (prebuild: scripts/lib/site-shell/run.js, BRO-9809).
+data/site-shell-snapshot.json
+data/site-shell-snapshot.json.*.tmp
 
 # LLM classification checkpoint (ephemeral, crash-recovery only)
 .classify-wp-checkpoint.json

@@ -102,6 +102,7 @@ const PREBUILD_OUTPUTS = {
   'data/cast-manifest.json': 'scripts/build-cast-manifest.js',
   'data/coverage-floor-snapshot.json': 'scripts/build-coverage-floor-snapshot.js',
   'data/show-refresh-manifest.json': 'scripts/run-show-refresh-manifest.js',
+  'data/site-shell-snapshot.json': 'scripts/lib/site-shell/run.js',
   'public/data/show-lookup.json': 'scripts/generate-show-lookup.js',
   'public/data/diary-lookup.json': 'scripts/generate-diary-data.js',
   'public/data/related-shows-mobile.json': 'scripts/generate-related-shows-mobile.js',

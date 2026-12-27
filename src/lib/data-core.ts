@@ -20,7 +20,7 @@ import {
 import type { Director, Theater, TheaterStructuredTips, TheaterVenueScores, TheaterAccessibility, TheaterExternalLinks, BestOfCategory, BestOfList, BrowseList } from './data-types';
 import { getShowGrosses } from './data-grosses';
 import { getAudienceBuzz } from './data-audience';
-import { isOperaShow } from './show-market';
+import { getEffectiveMarket, isOperaShow, type EffectiveMarket } from './show-market';
 import { isUkRegionalShow, isAuRegionalShow, isUsRegionalShow, getRegionalTitleCity } from './market-utils';
 import { categoryToCityBucket } from './city-bucket';
 import { belongsOnWestEndListing, belongsOnOffWestEndHub, belongsInLondonEvents } from './genre';
@@ -461,13 +461,9 @@ export function getAllLondonShows(): ComputedShow[] {
   );
 }
 
-/**
- * Get market stats for the header market picker
- */
 /** Market-menu counts for one city hub. Same phase rule as the hub page, so "playing now" cannot disagree with it. */
-function hubMarketStats(metro: string): { shows: number; openShows: number } {
+function hubMarketStats(metro: string, today: string): { shows: number; openShows: number } {
   const local = getAllShows().filter(s => s.city === metro && isUsRegionalShow(s) || s.city === metro && isUkRegionalShow(s));
-  const today = new Date().toISOString().slice(0, 10);
   // "N playing now" in the market menu must match the hub's Now Playing list, which
   // shows tour stops beside local productions (src/app/tours/[city]/page.tsx split()).
   // getTourCity is only called here, at request time, so the data-tour-cities <->
@@ -476,7 +472,11 @@ function hubMarketStats(metro: string): { shows: number; openShows: number } {
   return { shows: local.length, openShows: local.filter(s => hubPhase(s, today) === 'now').length + touring };
 }
 
-export function getMarketStats() {
+/**
+ * Market stats for the header market picker. Pages read these through
+ * site-shell.ts, which serves the copy worked out at build time (BRO-9809).
+ */
+export function getMarketStats(today = todayISO()) {
   const bwShows = getBroadwayShows();
   const weShows = getWestEndShows();
   const obShows = getOffBroadwayShows();
@@ -516,7 +516,7 @@ export function getMarketStats() {
     // City hubs (/tours/<slug>, BRO-6498, BRO-6771): regional productions in the metro.
     // openShows counts tour stops playing now too, like the hub's Now Playing list.
     // One entry per launched registry city (data/city-hubs.json); a new city needs no edit here (BRO-6833).
-    hubs: Object.fromEntries(Object.keys(HUB_CITIES).map(slug => [slug, hubMarketStats(slug)])),
+    hubs: Object.fromEntries(Object.keys(HUB_CITIES).map(slug => [slug, hubMarketStats(slug, today)])),
   };
 }
 
@@ -828,6 +828,21 @@ export function getDataStats() {
     totalAudiencePlatforms: audience.length,
     totalBuzzThreads: buzz.length,
   };
+}
+
+/**
+ * Menu market by slug, only for the small set of shows whose venue changes it
+ * (every page ships this to the browser). Read through site-shell.ts.
+ */
+export function getNavShowMarkets(): Record<string, EffectiveMarket | 'au-regional'> {
+  return Object.fromEntries([
+    ...getUkRegionalShows().map(show => [show.slug, getEffectiveMarket(show)] as const),
+    // Australian productions mark the Australia menu row, not Pre-Broadway (BRO-8411).
+    ...getAuRegionalShows().map(show => [show.slug, 'au-regional'] as const),
+    // West End shows whose older address still says off-west-end (BRO-9731).
+    ...getAllLondonShows().filter(show => show.category === 'west-end' && show.slug.includes('-off-west-end'))
+      .map(show => [show.slug, 'west-end'] as const),
+  ]);
 }
 
 /**
