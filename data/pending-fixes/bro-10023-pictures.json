@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10023-pictures",
   "planId": "7ed92d4b-3368-4632-861e-5013077d92cd",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T10:09:34.371Z",
   "submitter": {
     "name": null,
@@ -38,5 +38,19 @@
         "description": "shows.json: mr-footes-other-leg-west-end-2015.rejectedImageUrls"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T10:21:14.451Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for the-ladykillers-west-end-2011"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for mr-footes-other-leg-west-end-2015"
+    }
+  ],
+  "executedIn": "ci"
 }
