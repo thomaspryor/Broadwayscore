@@ -8,7 +8,7 @@ import { featureFlags } from '@/config/feature-flags';
 import { dependsOnDate, hasLocalDateArrived } from '@/lib/show-rateability';
 import { getMarketLabel, isUkTour, isUsRegionalShow } from '@/lib/market-utils';
 import { getBroadwayDuration, getRunLength } from '@/lib/date-utils';
-import { formatShowDate as formatDate } from '@/lib/show-date-line';
+import { formatShowDate as formatDate, formatOpeningNight } from '@/lib/show-date-line';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { showStatusLabel } from '@/lib/show-status-label';
 import { hasEnoughAudienceReviews } from '@/lib/audience-grade-utils';
@@ -287,7 +287,7 @@ export default function ShowPageBelowFold({
                   ? `${openYear}–${String(closeYear).slice(-2)}`
                   : String(openYear)
                 : null;
-              const market = getMarketLabel(prod.category ?? 'broadway');
+              const market = getMarketLabel(prod.category ?? 'broadway', prod.venue);
               const subtitle = [market, yearRange].filter(Boolean).join(' · ');
               const subtitleColor = prod.status === 'open' || prod.status === 'previews' ? 'text-emerald-400' : 'text-gray-400';
               return (
@@ -490,7 +490,7 @@ export default function ShowPageBelowFold({
           {formatDate(show.openingDate) && (
             <div>
               <dt className="text-fg-muted">{show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced' ? 'Opens' : 'Opened'}</dt>
-              <dd className="text-white mt-0.5">{formatDate(show.openingDate)}</dd>
+              <dd className="text-white mt-0.5">{formatOpeningNight(show)}</dd>
             </div>
           )}
           {show.previewsStartDate && (show.status === 'previews' || show.status === 'upcoming') && (

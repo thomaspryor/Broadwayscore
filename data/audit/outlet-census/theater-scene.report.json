@@ -1,27 +1,27 @@
 {
   "outletId": "theater-scene",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:05:16.198Z",
+  "generatedAt": "2026-12-27T09:41:18.099Z",
   "since": "2021-06-01",
   "source": {
     "kind": "composite",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 1963,
-    "inWindow": 1963,
+    "enumerated": 1972,
+    "inWindow": 1972,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 1114,
-      "held": 557,
+      "not-review": 1119,
+      "held": 559,
       "held-unmatched": 12,
-      "gap": 54,
       "catalog-gap": 49,
-      "held-alt-url": 159,
+      "held-alt-url": 160,
+      "gap": 55,
       "out-of-window": 18
     },
     "viaTitleVariant": {
@@ -30,22 +30,22 @@
       "gap": 3,
       "not-review": 1
     },
-    "recall": 0.93,
+    "recall": 0.929,
     "recallWithCatalog": 0.874
   },
   "seasons": {
     "2026-27": {
-      "not-review": 129,
-      "held": 109,
+      "not-review": 135,
+      "held": 110,
       "held-unmatched": 2,
-      "gap": 2,
-      "catalog-gap": 3,
-      "held-alt-url": 7
+      "catalog-gap": 4,
+      "held-alt-url": 8,
+      "gap": 2
     },
     "2025-26": {
-      "held": 173,
+      "held": 174,
       "held-unmatched": 2,
-      "not-review": 155,
+      "not-review": 154,
       "gap": 25,
       "catalog-gap": 12,
       "out-of-window": 2,
@@ -55,8 +55,8 @@
       "not-review": 185,
       "held-unmatched": 3,
       "held": 94,
-      "catalog-gap": 7,
-      "gap": 15,
+      "gap": 16,
+      "catalog-gap": 6,
       "held-alt-url": 46,
       "out-of-window": 4
     },
@@ -91,9 +91,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 916,
+    "rowsInWindow": 923,
     "heldExcludedRows": 0,
-    "notEnumerated": 112,
+    "notEnumerated": 115,
     "noUrl": 0,
     "samples": [
       {
@@ -106,6 +106,12 @@
         "showId": "a-case-for-the-existence-of-god-off-broadway-2022",
         "url": "http://www.theaterscene.net/plays/offbway-plays/a-case-for-the-existence-of-god/darryl-reilly/",
         "publishDate": "2022-05-10",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-christmas-carol-2022",
+        "url": "https://theaterscene.org/2022/12/a-christmas-carol/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -328,12 +334,6 @@
         "showId": "house-of-mcqueen-off-broadway-2025",
         "url": "https://theaterscene.org/2025/09/house-of-mcqueen/",
         "publishDate": "2025-09-09",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "how-i-learned-to-drive-2022",
-        "url": "https://www.theaterscene.net/plays/broadway-plays/how-i-learned-to-drive/darryl-reilly/",
-        "publishDate": "2022-04-22",
         "why": "not-enumerated"
       }
     ]
@@ -663,6 +663,17 @@
       "outOfWindow": []
     },
     {
+      "url": "https://theaterscene.com/reviews/jeff-ross-take-a-banana-for-the-ride/",
+      "headline": "Jeff Ross: Take a Banana for the Ride",
+      "publishDate": "2025-08-28",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/the-weir/",
       "headline": "The Weir",
       "publishDate": "2025-08-26",
@@ -987,6 +998,17 @@
     }
   ],
   "heldAltUrl": [
+    {
+      "url": "https://theaterscene.com/reviews/inter-alia/",
+      "headline": "Inter Alia",
+      "publishDate": "2026-12-26",
+      "matched": [
+        "inter-alia-2026"
+      ],
+      "heldUrls": [
+        "https://www.theaterscene.net/plays/broadway-plays/inter-alia/joseph-pisano/"
+      ]
+    },
     {
       "url": "https://theaterscene.com/reviews/mountain-girl/",
       "headline": "Mountain Girl",
@@ -1646,17 +1668,6 @@
         "https://www.theaterscene.net/plays/broadway-plays/purpose/victor-gluck/",
         "https://theaterscene.com/Purpose-DD.html"
       ]
-    },
-    {
-      "url": "https://theaterscene.com/reviews/pirates-the-penzance-musical/",
-      "headline": "Pirates! The Penzance Musical",
-      "publishDate": "2025-05-05",
-      "matched": [
-        "pirates-the-penzance-musical-2025"
-      ],
-      "heldUrls": [
-        "https://www.theaterscene.net/musicals/broadway/pirates-the-penzance-musical/victor-gluck/"
-      ]
     }
   ],
   "misfiles": [],
@@ -1813,6 +1824,15 @@
   "ambiguous": [],
   "catalogGaps": [
     {
+      "url": "https://theaterscene.com/reviews/alvin-ailey-american-dance-theater-2/",
+      "headline": "Alvin Ailey American Dance Theater",
+      "publishDate": "2026-12-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": []
+    },
+    {
       "url": "https://theaterscene.com/reviews/waiting-for-lefty/",
       "headline": "Waiting For Lefty",
       "publishDate": "2026-11-24",
@@ -1942,15 +1962,6 @@
       "url": "https://theaterscene.com/reviews/the-wild-duck/",
       "headline": "The Wild Duck",
       "publishDate": "2025-09-23",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://theaterscene.com/reviews/jeff-ross-take-a-banana-for-the-ride/",
-      "headline": "Jeff Ross: Take a Banana for the Ride",
-      "publishDate": "2025-08-28",
       "via": null,
       "held": [],
       "matched": [],

@@ -521,6 +521,7 @@ if (MODE === 'execute') {
         sourceData.reroutedFrom = sourceShowId;
         sourceData.reroutedAt = sourceData.routedAt;
         stripBypassFlags(sourceData);
+        // Text parked as another run stays parked here; the daily parked-review-text check raises it, with a copy check.
       } else {
         clearWrongProductionFlags(sourceData, { source: 'migrate-reroute-backlog.js', reason: sourceData.routedReason });
       }

@@ -9,7 +9,7 @@
  * `node scripts/visual-qa.mjs` (.claude/visual-qa/<branch>/verdict.json).
  * Pushes the commits to visual-hold/bro-n and the screenshots to
  * visual-evidence/bro-n (neither ever lands), then writes ONE DECISION NEEDED
- * block on the card. The owner sees it on the decision list and in the daily
+ * block on the card. The owner sees it in the project chat (hourly sweep) and in the daily
  * email; Approve lets visual-approval-land.yml ship the held change.
  * The held tip should carry a clean land-local-check verdict (BRO-7501); advisory warning by default,
  * VISUAL_APPROVAL_LAND_CHECK=strict refuses (--land-check-ok="<why>" overrides).
@@ -134,7 +134,7 @@ async function request(argv) {
     const identical = require('./lib/visual-identical.js'); // loaded here so a broken module can never stop the ask
     await linear.createComment(issue.id, identical.shadowDecision(rep, patch).line);
   } catch (e) { console.error(`[visual-approval] shadow note skipped: ${e.message}`); }
-  console.log(`Asked the owner on ${issueId}. Held on ${hold}; screenshots on ${evBranch}. The decision list and the next email will show it. Stop work on this card now: end the session, do not wait or poll for the answer (the lander ships it).`);
+  console.log(`Asked the owner on ${issueId}. Held on ${hold}; screenshots on ${evBranch}. The hourly sweep asks them in the project chat; in your report say "One question is coming in the project chat", never a card or a list. Stop work on this card now: end the session, do not wait or poll for the answer (the lander ships it).`);
   console.log(va.showInlineHint(crops, cwd));
   return 0;
 }

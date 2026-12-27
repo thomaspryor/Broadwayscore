@@ -458,7 +458,7 @@ test('renderAttentionBlock: each category renders with its owner action, escaped
   assert.match(html, /4 items stalling the loop/);
   assert.match(html, /&lt;script&gt;/);              // escaped
   assert.match(html, /Byline recovery &amp; cleanup/);
-  assert.match(html, /clear the Auto tag/);
+  assert.match(html, /ask in the project chat to retry it or drop it/);
   assert.match(html, /sized L/);
   assert.match(html, /interactive session/);
   assert.match(html, /Flaky migration card — parked: failed 2x unchanged/);

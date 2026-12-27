@@ -21,6 +21,8 @@ export const OPERA_SHOW_ID_PREFIXES: ReadonlySet<string> = new Set([
   'angels-bone-west-end',
   // ENO La Traviata discovered through Official London Theatre (BRO-9548)
   'la-traviata-west-end',
+  // ENO Porgy and Bess, London Coliseum 2018 (BRO-10073)
+  'porgy-and-bess-west-end',
   // San Francisco Opera (BRO-6782)
   'the-monkey-king-off-broadway',
   'simon-boccanegra-off-broadway',

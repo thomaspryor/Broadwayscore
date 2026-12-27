@@ -25,7 +25,8 @@
  *
  * Files annotated with `crossOutletVerified: true` (set after a human/agent
  * checked the page byline) are skipped — that is how triaged legit rows are
- * cleared. Files annotated with `wrongAttribution: true` (unverifiable —
+ * cleared. A page the junk-page settler set aside still counts as the byline's
+ * evidence when it is on the outlet's own site and opens with that byline (setAsidePageConfirmsByline). Files annotated with `wrongAttribution: true` (unverifiable —
  * broken/missing source URL, byline points to neither the stored critic nor
  * any confirmed replacement) are also skipped — review-guards.js and
  * rebuild-all-reviews.js already exclude wrongAttribution:true from scoring.
@@ -78,46 +79,14 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { getTier } = require('./lib/outlet-tiers');
-const { normalizeCriticForCoverage } = require('./lib/multi-critic-serp');
 const { assertCorpusScanned, CorpusNotScannedError } = require('./lib/corpus-scan-guard');
-const { isTriagedOut, makeOutletCanonicalizer } = require('./lib/cross-outlet-triage');
+const { isTriagedOut, makeOutletCanonicalizer, bylineConfirmedInFullText, setAsidePageConfirmsByline } = require('./lib/cross-outlet-triage');
 const { explainExclusion } = require('./lib/review-guards');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { buildEvidencedDefaultHomes } = require('./lib/default-critic-home');
 // Registry aliases (gotham-playgoer -> bobs-theater-blog, dc-metro-theater-arts
 // -> dc-theater-arts) are the SAME outlet. Comparing raw outletIds reported a
 // critic at their own home outlet's alias as a cross-outlet suspect (BRO-4695).
-
-// Byline zone for the --include-fulltext inline-verify check. A plain
-// whole-body substring search (ship-check adversarial finding, 2026-08-04)
-// wrongly auto-cleared book-of-mormon-2011/guardian--david-cote.json: its
-// text merely CITES "David Cote is chief theatre critic of Time Out New
-// York" as an authority quote 2845 chars in, nowhere near an actual byline —
-// yet the loose match silently marked it verified-forever. Real bylines
-// cluster in two zones: a leading "By NAME" / "Review by NAME" line (most
-// outlets), or a trailing "--NAME OutletName, address" signature block
-// (confirmed pattern: lighting-sound-america). Restrict the match to those.
-const LEADING_BYLINE_CHARS = 400;
-function bylineConfirmedInFullText(criticName, fullText) {
-  const normCritic = normalizeCriticForCoverage(criticName);
-  if (!normCritic || !fullText) return false;
-  const text = String(fullText);
-  if (normalizeCriticForCoverage(text.slice(0, LEADING_BYLINE_CHARS)).includes(normCritic)) {
-    return true;
-  }
-  // Trailing/inline signature: "by NAME", "--NAME", or an em/en-dash before
-  // NAME, anywhere in the raw text. Built from the individual name tokens so
-  // punctuation/whitespace drift in scraped text (double spaces, curly
-  // apostrophes) doesn't break the match the way a literal-string search would.
-  const nameTokens = String(criticName)
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  if (!nameTokens.length) return false;
-  const namePattern = nameTokens.join('[\\s.]+');
-  const signatureRe = new RegExp(`(?:\\bby\\s+|--\\s*|[\\u2013\\u2014]\\s*)${namePattern}\\b`, 'i');
-  return signatureRe.test(text);
-}
 
 // --include-fulltext tier scoping needs the show's market (NYC vs London)
 // — getTier() defaults to NYC when no showCategory is passed, which would
@@ -296,6 +265,7 @@ if (PLAYBILL_BLEED) {
       const src = String(d.source || '');
       if (!AGG.some((a) => src.includes(a))) continue;
       if (d.fullText) continue;
+      if (setAsidePageConfirmsByline(d, registryDoc)) continue;
       suspects.push({
         file: `${showId}/${file}`,
         criticName,

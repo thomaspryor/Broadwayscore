@@ -1,27 +1,27 @@
 {
   "outletId": "culturesauce",
   "market": "nyc",
-  "generatedAt": "2026-12-21T20:42:49.084Z",
+  "generatedAt": "2026-12-27T09:41:50.883Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 549,
-    "inWindow": 549,
+    "enumerated": 550,
+    "inWindow": 550,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 25,
+      "not-review": 26,
       "held": 182,
-      "held-alt-url": 207,
+      "held-alt-url": 208,
       "held-unmatched": 5,
       "gap": 16,
-      "catalog-gap": 74,
+      "catalog-gap": 73,
       "out-of-window": 38,
       "ambiguous": 2
     },
@@ -30,12 +30,12 @@
       "gap": 4,
       "held-alt-url": 14
     },
-    "recall": 0.96,
-    "recallWithCatalog": 0.812
+    "recall": 0.961,
+    "recallWithCatalog": 0.814
   },
   "seasons": {
     "2026-27": {
-      "not-review": 2,
+      "not-review": 3,
       "held": 55,
       "held-alt-url": 3,
       "held-unmatched": 3
@@ -51,9 +51,9 @@
     },
     "2024-25": {
       "out-of-window": 10,
-      "catalog-gap": 22,
-      "held-alt-url": 69,
+      "held-alt-url": 70,
       "gap": 2,
+      "catalog-gap": 21,
       "held": 22,
       "not-review": 7,
       "ambiguous": 1
@@ -87,9 +87,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 415,
+    "rowsInWindow": 416,
     "heldExcludedRows": 0,
-    "notEnumerated": 215,
+    "notEnumerated": 216,
     "noUrl": 0,
     "samples": [
       {
@@ -1370,15 +1370,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://culturesauce.com/jeff-ross-take-banana-for-ride-broadway-review/",
-      "headline": "‘Jeff Ross: Take a Banana for the Ride’ peels back a comic’s tragic past to mixed results (Broadway review)",
-      "publishDate": "2025-08-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://culturesauce.com/can-i-be-frank-maya-off-broadway-review/",
       "headline": "‘Can I Be Frank?’ pays homage to pioneering gay comic Frank Maya (Off Broadway review)",
       "publishDate": "2025-08-04",
@@ -2042,7 +2033,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     },
     {

@@ -22,9 +22,7 @@
 # downstream `.createdAt` and make check-cron-health report "No successful runs found at all!"
 # for every cron it watches.
 #
-# Sourcing this file requires a repo checkout. `.github/workflows/vercel-deploy.yml`'s
-# `check-streak` job has no checkout step, so it carries an inline copy of the same query with a
-# comment pointing here. Keep the two in sync.
+# Sourcing this file requires a repo checkout.
 
 # The jq program. Two invariants live here and nowhere else:
 #   1. The result is an ARRAY. Raw REST returns an OBJECT ({total_count, workflow_runs}), and

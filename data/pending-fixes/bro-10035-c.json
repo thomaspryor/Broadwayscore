@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-c",
   "planId": "16568612-484d-4039-8cf0-380885a2ba39",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:49:40.768Z",
   "submitter": {
     "name": null,
@@ -775,5 +775,129 @@
         "args": "data/orphan-production-specs/bro-10035-2.json --apply --expect=119"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T08:49:31.891Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-motive-and-the-cue-lyttelton-west-end-2023 (priorRuns link on the-motive-and-the-cue-west-end-2023)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dear-england-olivier-west-end-2023 (priorRuns link on dear-england-west-end-2023)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-father-and-the-assassin-west-end-2023 (priorRuns -> the-father-and-the-assassin-west-end-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added noises-off-theatre-royal-haymarket-west-end-2023 (priorRuns -> noises-off-west-end-2023)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added peter-pan-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-knock-on-the-roof-west-end-2025 (priorRuns -> a-knock-on-the-roof-off-broadway-2025)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added state-fair-off-west-end-2010"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-human-comedy-off-west-end-2010"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-school-for-scandal-off-west-end-2011"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added anna-christie-off-west-end-2011"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added south-pacific-off-west-end-2011"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added filumena-off-west-end-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added torch-song-trilogy-off-west-end-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added trelawny-of-the-wells-off-west-end-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-american-plan-off-west-end-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-color-purple-off-west-end-2013 (priorRuns link on the-color-purple-2015)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added west-side-story-off-west-end-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hysteria-off-west-end-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added american-psycho-off-west-end-2013 (priorRuns link on american-psycho-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added king-charles-iii-off-west-end-2014 (priorRuns link on king-charles-iii-west-end-2014)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added city-of-angels-off-west-end-2014"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added carrie-the-musical-off-west-end-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-car-man-off-west-end-2015 (priorRuns link on the-car-man-off-west-end-2026)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }

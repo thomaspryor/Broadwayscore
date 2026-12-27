@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-e",
   "planId": "d648b377-e391-489e-a43f-b60654d2a6f0",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:49:46.677Z",
   "submitter": {
     "name": null,
@@ -779,5 +779,129 @@
         "args": "data/orphan-production-specs/bro-10035-4.json --apply --expect=172"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T10:38:58.010Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pippin-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added romeo-and-juliet-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added carousel-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added metamorphoses-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added straight-white-men-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added while-the-sun-shines-off-west-end-2021 (priorRuns -> while-the-sun-shines-off-west-end-2019)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added measure-for-measure-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added habeas-corpus-off-west-end-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-collaboration-off-west-end-2022 (priorRuns link on the-collaboration-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added oklahoma-off-west-end-2022 (priorRuns link on oklahoma-west-end-2023)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-car-man-off-west-end-2022 (priorRuns link on the-car-man-off-west-end-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added closer-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pinocchio-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added henry-v-sam-wanamaker-playhouse-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cinderella-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added newsies-off-west-end-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added two-billion-beats-off-west-end-2023 (priorRuns -> two-billion-beats-off-west-end-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-winters-tale-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added after-the-act-off-west-end-2023 (priorRuns link on after-the-act-west-end-2025)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added accidental-death-of-an-anarchist-off-west-end-2023 (priorRuns link on accidental-death-of-an-anarchist-west-end-2023)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dance-of-death-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added betty-blue-eyes-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added little-scratch-off-west-end-2023 (priorRuns -> little-scratch-off-west-end-2021)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }

@@ -151,7 +151,7 @@ describe('validate-data.js --dry-run (CLI wiring, real script)', () => {
     const outPath = path.join(dir, 'validate-data.out');
     const sandboxSentinel = path.join(dir, '.skip-push-core-data');
     let out = '';
-    let status = 0;
+    let status;
     let hashBefore;
     let hashAfter;
     let sentinelLandedInSandbox = false;
@@ -159,8 +159,8 @@ describe('validate-data.js --dry-run (CLI wiring, real script)', () => {
     try {
       // Copy of the live corpus plus one row validateDates MUST auto-fix
       // (status previews, opening long past) — that is the write --dry-run has
-      // to swallow. Everything else the row trips is irrelevant here; we never
-      // assert on the exit code.
+      // to swallow. The row may cause validation errors, so the exit
+      // code must match the actual verdict.
       const data = JSON.parse(fs.readFileSync(REAL_SHOWS_JSON, 'utf8'));
       data.shows.push({
         id: 'dry-run-stale-previews-fixture-2020',
@@ -187,14 +187,25 @@ describe('validate-data.js --dry-run (CLI wiring, real script)', () => {
       fs.writeFileSync(fixturePath, JSON.stringify(data, null, 2) + '\n');
       hashBefore = sha256(fixturePath);
 
+      // BRO-10076. A warm tree can mask the config's write because the
+      // generated image list already matches. Observe the real child even on
+      // that path, without modifying shared manifests or mocking the validator.
+      const probe = path.join(dir, 'image-build-probe.cjs');
+      const writer = require.resolve('../../scripts/lib/site-image-versions.js');
+      fs.writeFileSync(probe, [
+        "process.once('exit', () => {",
+        "  const loaded = !!require.cache[" + JSON.stringify(writer) + "];",
+        "  require('node:fs').writeSync(2, 'Image manifest builder loaded: ' + loaded + '\\n');",
+        "});",
+      ].join('\n'));
       fd = fs.openSync(outPath, 'w');
-      const res = spawnSync('node', [VALIDATE, '--dry-run'], {
+      const res = spawnSync('node', ['--require', probe, VALIDATE, '--dry-run'], {
         stdio: ['ignore', fd, fd],
         env: { ...process.env, VALIDATE_DATA_SHOWS_JSON: fixturePath, RUNNER_TEMP: dir },
         maxBuffer: 64 * 1024 * 1024,
       });
       if (res.error) throw res.error;
-      status = res.status ?? 0;
+      status = res.status;
       fs.closeSync(fd);
       fd = undefined;
       out = fs.readFileSync(outPath, 'utf8');
@@ -206,6 +217,14 @@ describe('validate-data.js --dry-run (CLI wiring, real script)', () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
 
+    assert.ok(out.includes('Checking local image files exist on disk'), 'image validation did not run');
+    assert.ok(/^VALIDATION RESULT$/m.test(out), 'the validator stopped before reporting its result');
+    // The planted row can fail validation. A crash or signal is never a valid verdict.
+    const failed = /^❌ FAILED: [1-9]\d* error\(s\) found$/m.test(out);
+    assert.equal(status, failed ? 1 : 0, 'exit status did not match the validation result');
+    if (!failed) assert.ok(/^(?:✅ ALL VALIDATIONS PASSED|⚠️  PASSED WITH \d+ WARNING\(S\))$/m.test(out));
+    assert.deepEqual(out.match(/^Image manifest builder loaded: .*$/gm), ['Image manifest builder loaded: false'],
+      'dry run loaded the image manifest builder');
     assert.equal(hashAfter, hashBefore, 'shows.json fixture changed under --dry-run');
     assert.match(out, /Mode: (STRICT|STANDARD) \(DRY RUN — no writes\)/);
 

@@ -42,13 +42,24 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const { execFileSync } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
+
+// Nested client and cleanup messages can include raw exceptions. In this
+// standalone CLI only, reserve the public streams for the safe messages below.
+// Importing the module must leave the caller's console untouched.
+const output = new console.Console(process.stdout, process.stderr);
+if (require.main === module) {
+  const hidden = () => output.error('[open-backlog-sweep] dependency diagnostic withheld');
+  for (const method of ['log', 'info', 'debug', 'warn', 'error']) console[method] = hidden;
+}
+
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { redactEmails } = require('./lib/pii-scan.js');
 const { findClaimedTask } = require('./lib/autonomous-triage-core.js');
 const { makeFreshCheckout: freshCheckout, removeCheckout, runVerify, CHECK_TIMEOUT_MS } = require('./lib/acceptance-check-core.js');
 const { selectOpenBacklogSweepCandidates } = require('./lib/autonomous-recheck-core.js');
 const { fetchOpenBacklogSweepCandidates } = require('./lib/linear-open-backlog-source.js');
-const { parseLandingRows, findCardLanding } = require('./lib/stuck-card-closer.js');
+const { parseLandingRows, findCardLanding, cardTestPath } = require('./lib/stuck-card-closer.js');
 const prepass = require('./lib/verify-prepass-guard.js');
 
 const REPO = path.join(__dirname, '..');
@@ -112,10 +123,88 @@ function makeFreshCheckout() {
   return freshCheckout({ repo: REPO, prefix: 'open-backlog-sweep-' });
 }
 
-function writeReport(report) {
+const cardId = value => typeof value === 'string' && /^BRO-[0-9]{1,10}$/.test(value) ? value : null;
+const commitId = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value) ? value : null;
+const count = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
+function timestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) return null;
+  return Number.isFinite(Date.parse(value)) ? value : null;
+}
+
+// BRO-10070. The closer needs single-file test evidence. Get the names from
+// Git, never from task text or the working tree. No inventory means no such
+// evidence for ANY row. A partial list could accidentally hide a duplicate.
+function trackedTests({ wt, sha }) {
+  if (!commitId(sha) || !wt) return null;
+  try {
+    const tree = execFileSync('git', ['--no-lazy-fetch', '--no-replace-objects', 'ls-tree', '-rz', sha, '--', 'scripts', 'tests', 'src'], {
+      cwd: wt, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 15000, maxBuffer: 16 * 1024 * 1024,
+    });
+    const files = new Map();
+    for (const entry of tree.split('\0')) {
+      const match = /^100(?:644|755) blob [a-f0-9]{40}\t((?:scripts|tests|src)\/(?:[\w@.-]+\/)*[\w@.-]+\.test\.(?:js|mjs|cjs))$/.exec(entry);
+      if (match) files.set(match[1], 'node --test ' + match[1]);
+    }
+    return { sha, files };
+  } catch {
+    output.error('[open-backlog-sweep] test inventory unavailable, automatic closing evidence withheld');
+    return null;
+  }
+}
+
+// One explicit output schema for every path, including early errors. Nothing
+// here changes buildReport, the private marker, or the checks being run.
+function publicReport(report, inventory) {
+  const rows = key => Array.isArray(report[key]) ? report[key] : [];
+  const valid = r => cardId(r?.id);
+  const ids = key => rows(key).filter(valid).map(({ id }) => ({ id }));
+  const checkoutSha = commitId(report.checkoutSha);
+  const passed = rows('alreadyDone');
+  const invalidIds = ['alreadyDone', 'genericVerify', 'prepassed', 'failing', 'unverifiable', 'landedButOpen']
+    .some(key => rows(key).some(r => !valid(r)));
+  const verified = checkoutSha && inventory?.sha === checkoutSha && !invalidIds;
+  const counts = report.counts || {};
+  return {
+    generatedAt: timestamp(report.generatedAt),
+    shadow: true,
+    checkoutSha,
+    totalCandidates: count(report.totalCandidates),
+    eligibleCandidates: count(report.eligibleCandidates),
+    checked: count(report.checked),
+    // Aggregate totals always describe the checks actually run. Signal any
+    // omitted rows explicitly and fail closed on *all* passing evidence.
+    truncated: !!(report.truncated || report.fetchError || invalidIds || (passed.length && !verified)),
+    fetchError: report.fetchError ? 'Sweep unavailable' : null,
+    counts: {
+      pass: count(counts.pass), fail: count(counts.fail), unverifiable: count(counts.unverifiable),
+      generic: count(counts.generic), prepassed: count(counts.prepassed),
+    },
+    genericVerify: ids('genericVerify'),
+    prepassed: ids('prepassed'),
+    // Match planBacklogCandidates exactly. It counts paths shared with retry
+    // rows before skipping those rows. Do not discard them or their paths.
+    alreadyDone: passed.filter(valid).map(r => ({
+      id: r.id,
+      verifyCmd: verified ? inventory.files.get(cardTestPath(r.verifyCmd)) || null : null,
+      detail: /retry|flak/i.test(String(r.detail || '')) ? 'passed on retry' : null,
+    })),
+    failing: ids('failing'),
+    unverifiable: ids('unverifiable'),
+    landedButOpen: rows('landedButOpen').filter(valid).map(r => ({
+      id: r.id, sha: commitId(r.sha), landedAt: timestamp(r.landedAt),
+    })),
+  };
+}
+
+function writeReport(report, inventory) {
+  const safe = publicReport(report, inventory);
+  if (safe.truncated && !report.truncated) output.error('[open-backlog-sweep] incomplete public evidence, automatic closing withheld');
   fs.mkdirSync(path.dirname(REPORT_PATH), { recursive: true });
-  fs.writeFileSync(`${REPORT_PATH}.tmp`, JSON.stringify(report, (k, v) => (k === 'detail' && typeof v === 'string' ? redactEmails(v) : v), 2) + '\n');
-  fs.renameSync(`${REPORT_PATH}.tmp`, REPORT_PATH);
+  const tmp = REPORT_PATH + '.' + randomUUID() + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(safe, null, 2) + '\n', { flag: 'wx' });
+  try { fs.renameSync(tmp, REPORT_PATH); }
+  finally { fs.rmSync(tmp, { force: true }); }
+  return safe;
 }
 
 // `truncated` covers TWO independent ways this report can be partial (Codex
@@ -190,16 +279,16 @@ async function markPrepassed(report, deps = {}) {
       const marker = prepass.buildPrepassMarker({ sha: report.checkoutSha, cmd: c.verifyCmd, reason: 'open-backlog sweep: passes on origin/main with no landing naming this card' });
       await client.createComment(issue.id, `${marker}\n\nThis card's VERIFY already passes on main, so it cannot prove the work is done (BRO-8525). Closing on it is refused; add a check that fails before the work, or cite PR-EVIDENCE for the landed fix.`);
       marked.push(c.id);
-    } catch (err) {
-      console.error(`[open-backlog-sweep] could not mark ${c.id}: ${String(err.message).slice(0, 160)}`);
+    } catch {
+      output.error('[open-backlog-sweep] could not mark a pre-passing check');
     }
   }
-  console.error(`[open-backlog-sweep] VERIFY-PREPASSED marker written on ${marked.length} card(s): ${marked.join(', ') || 'none'}`);
+  output.error('[open-backlog-sweep] pre-passed markers written:', marked.length);
   return marked;
 }
 
 async function main(argv = process.argv.slice(2)) {
-  if (hasHelpFlag(argv)) { console.log(USAGE); return; }
+  if (hasHelpFlag(argv)) { output.log(USAGE); return; }
   const args = parseArgs(argv);
   const dryRun = !!args['dry-run'];
   const limit = Math.max(1, Number(args.limit) || DEFAULT_LIMIT);
@@ -207,7 +296,7 @@ async function main(argv = process.argv.slice(2)) {
   if (args['time-budget-min'] !== undefined) {
     const parsed = Number(args['time-budget-min']);
     if (!Number.isFinite(parsed) || parsed <= 0) {
-      console.error(`Error: --time-budget-min must be a positive number, got ${JSON.stringify(args['time-budget-min'])}`);
+      output.error('Error: --time-budget-min must be a positive number');
       process.exit(1);
     }
     timeBudgetMs = parsed * 60 * 1000;
@@ -215,7 +304,7 @@ async function main(argv = process.argv.slice(2)) {
 
   const fetchResult = await fetchOpenBacklogSweepCandidates();
   if (fetchResult.error) {
-    console.error(`[open-backlog-sweep] Linear fetch failed: ${fetchResult.error}`);
+    output.error('[open-backlog-sweep] Linear fetch failed');
     if (!dryRun) writeReport(buildReport({ generatedAt: new Date().toISOString(), totalCandidates: 0, eligibleCandidates: 0, results: [], fetchTruncated: true, fetchError: fetchResult.error }));
     // Non-zero exit (ship-check finding): unlike the nightly recheck, this
     // sweep has only ONE candidate source. A dead LINEAR_API_KEY or GraphQL
@@ -225,9 +314,9 @@ async function main(argv = process.argv.slice(2)) {
     return;
   }
   if (fetchResult.truncated) {
-    console.error('[open-backlog-sweep] WARN the Linear listing was truncated (page/deadline cap) — some candidates may be missing');
+    output.error('[open-backlog-sweep] WARN the Linear listing was truncated (page/deadline cap) — some candidates may be missing');
   }
-  console.error(`[open-backlog-sweep] ${fetchResult.candidates.length} open (non-terminal) issue(s) fetched from Linear`);
+  output.error(`[open-backlog-sweep] ${fetchResult.candidates.length} open (non-terminal) issue(s) fetched from Linear`);
 
   const taskState = loadSharedTaskState();
   const eligible = selectOpenBacklogSweepCandidates({
@@ -236,13 +325,13 @@ async function main(argv = process.argv.slice(2)) {
   });
   const targets = eligible.slice(0, limit);
   if (eligible.length > targets.length) {
-    console.error(`[open-backlog-sweep] WARN ${eligible.length} candidate(s) are eligible but --limit ${limit} caps this run to ${targets.length} — the rest are not yet checked (no rotation across runs; re-run with a higher --limit or narrow the backlog first)`);
+    output.error(`[open-backlog-sweep] WARN ${eligible.length} candidate(s) are eligible but --limit ${limit} caps this run to ${targets.length} — the rest are not yet checked (no rotation across runs; re-run with a higher --limit or narrow the backlog first)`);
   }
 
-  console.error(`[open-backlog-sweep] ${eligible.length} candidate(s) clear the headless-dispatch gate (autofixFiledIssueGuard + classifyHeadlessDispatchability) and carry a safe-form acceptance command; checking ${targets.length} this run`);
+  output.error(`[open-backlog-sweep] ${eligible.length} candidate(s) clear the headless-dispatch gate (autofixFiledIssueGuard + classifyHeadlessDispatchability) and carry a safe-form acceptance command; checking ${targets.length} this run`);
 
   if (dryRun) {
-    for (const t of targets) console.log(`  ${t.cardId} ${t.name} → ${t.verifyCmd}`);
+    output.log('[open-backlog-sweep] dry run, selected:', targets.length);
     return;
   }
   if (!targets.length) {
@@ -254,17 +343,19 @@ async function main(argv = process.argv.slice(2)) {
   let checkout;
   try { checkout = makeFreshCheckout(); }
   catch (err) {
-    console.error(`[open-backlog-sweep] could not build a fresh main checkout: ${String(err.message).slice(0, 200)}`);
+    output.error('[open-backlog-sweep] could not build a fresh main checkout');
     writeReport(buildReport({ generatedAt: new Date().toISOString(), totalCandidates: fetchResult.candidates.length, eligibleCandidates: eligible.length, results: [], fetchTruncated: true, fetchError: `checkout failed: ${String(err.message).slice(0, 200)}` }));
     return;
   }
 
   const results = [];
+  let inventory;
   try {
+    inventory = trackedTests(checkout);
     for (const t of targets) {
       const remainingMs = deadline - Date.now();
       if (remainingMs < MIN_REMAINING_MS_TO_START) {
-        console.error(`[open-backlog-sweep] time budget spent — deferring ${targets.length - results.length} candidate(s) to the next run`);
+        output.error(`[open-backlog-sweep] time budget spent — deferring ${targets.length - results.length} candidate(s) to the next run`);
         break;
       }
       // prepared: checkout.prepared (ship-check finding) — without it, a
@@ -276,7 +367,6 @@ async function main(argv = process.argv.slice(2)) {
       // recheck.js does not (its own pre-existing gap, not fixed here).
       const r = { ...t, ...runVerify(checkout.wt, t.verifyCmd, { timeoutMs: Math.min(CHECK_TIMEOUT_MS, Math.floor(remainingMs / 2)), prepared: checkout.prepared, unpreparedReason: checkout.unpreparedReason }) };
       results.push(r);
-      console.error(`[open-backlog-sweep] ${r.cardId} ${r.name}: ${r.status}${r.detail ? ` (${String(r.detail).slice(0, 160)})` : ''}`);
     }
   } finally {
     removeCheckout(checkout);
@@ -284,8 +374,8 @@ async function main(argv = process.argv.slice(2)) {
 
   let landings = null;
   try { landings = parseLandingRows(fs.readFileSync(LANDINGS_PATH, 'utf8')); }
-  catch (err) { console.error(`[open-backlog-sweep] landings.jsonl unreadable (${err.code || err.message}); landedButOpen is empty and no card is marked pre-passing this run`); }
-  const report = buildReport({
+  catch { output.error('[open-backlog-sweep] landing ledger unreadable, no pre-passing checks marked'); }
+  const internal = buildReport({
     generatedAt: new Date().toISOString(),
     totalCandidates: fetchResult.candidates.length,
     eligibleCandidates: eligible.length,
@@ -294,11 +384,11 @@ async function main(argv = process.argv.slice(2)) {
     checkoutSha: checkout.sha,
     landings,
   });
-  writeReport(report);
-  if (args['mark-prepassed']) await markPrepassed(report);
-  console.log(`[open-backlog-sweep] ${report.counts.generic} generic VERIFY, ${report.counts.prepassed} pre-passing with no landing`);
-  console.log(`[open-backlog-sweep] ${report.counts.pass} already done (${report.landedButOpen.length} with a landing naming the card), ${report.counts.fail} still fail, ${report.counts.unverifiable} unverifiable (of ${report.checked} checked, ${report.totalCandidates} candidates fetched)`);
-  console.log(`Report written: ${path.relative(REPO, REPORT_PATH)}`);
+  const report = writeReport(internal, inventory);
+  if (args['mark-prepassed']) await markPrepassed(internal);
+  output.log(`[open-backlog-sweep] ${report.counts.generic} generic VERIFY, ${report.counts.prepassed} pre-passing with no landing`);
+  output.log(`[open-backlog-sweep] ${report.counts.pass} already done (${report.landedButOpen.length} with a landing naming the card), ${report.counts.fail} still fail, ${report.counts.unverifiable} unverifiable (of ${report.checked} checked, ${report.totalCandidates} candidates fetched)`);
+  output.log(`Report written: ${path.relative(REPO, REPORT_PATH)}`);
 
   if (process.env.GITHUB_STEP_SUMMARY) {
     const summary = [
@@ -311,22 +401,17 @@ async function main(argv = process.argv.slice(2)) {
       `| Already done (own command passes) | ${report.counts.pass} |`,
       `| Still fails | ${report.counts.fail} |`,
       `| Unverifiable | ${report.counts.unverifiable} |`,
+      '| Passing with a recorded landing | ' + report.landedButOpen.length + ' |',
+      '| Partial report | ' + (report.truncated ? 'yes' : 'no') + ' |',
       '',
-      ...(report.landedButOpen.length ? [
-        '### Probably shipped, still open on the board (own check passes and a land/ branch names the card; confirm it was not reverted before closing)', '',
-        ...report.landedButOpen.map(c => `- ${c.id} ${c.name} — ${c.branch} (${String(c.sha).slice(0, 10)})`),
-        '',
-      ] : []),
-      ...(report.alreadyDone.length ? [
-        '### Already done', '',
-        ...report.alreadyDone.map(c => `- ${c.id} ${c.name} — \`${c.verifyCmd}\``),
-        '',
-      ] : []),
     ].join('\n');
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   }
 }
 
-if (require.main === module) main().catch(err => { console.error(`[open-backlog-sweep] fatal: ${err.message}`); process.exit(1); });
+if (require.main === module) main().catch(() => {
+  output.error('[open-backlog-sweep] fatal error, sweep incomplete');
+  process.exitCode = 1;
+});
 
-module.exports = { parseArgs, buildReport, markPrepassed, writeReport, REPORT_PATH, DEFAULT_LIMIT, USAGE };
+module.exports = { parseArgs, buildReport, markPrepassed, publicReport, trackedTests, writeReport, REPORT_PATH, DEFAULT_LIMIT, USAGE };

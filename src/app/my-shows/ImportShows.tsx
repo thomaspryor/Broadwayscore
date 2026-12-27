@@ -70,7 +70,7 @@ function marketLabel(s: SearchShow): string {
     case 'off-west-end':
       return getMarketLabel(s.category);
     default:
-      return s.city || diaryMarketLabel(s.category ?? null);
+      return s.city || diaryMarketLabel(s.category ?? null, s.venue);
   }
 }
 

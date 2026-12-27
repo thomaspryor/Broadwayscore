@@ -209,9 +209,10 @@ jobs:
   # Its own job, not a step of `measure`: a cold-cache run fetches thousands of pages, and a timeout in
   # `measure` would kill the recall trend commit above. It runs even when `measure` fails.
   #
-  # FREE BY CONSTRUCTION: no scraper secret is in any env here (the one exception is LINEAR_API_KEY, on
-  # the two card steps, BRO-9644 and BRO-10023), so scraper fallbacks that need a key (Bright Data,
-  # ScrapingBee) cannot spend; --no-serp skips the paid SERP outlets, which keep their committed reports.
+  # FREE EXCEPT ONE LISTING: no scraper secret is in any env here but the UK tours step's (LINEAR_API_KEY is also on
+  # the two card steps, BRO-9644 and BRO-10023), so scraper fallbacks that need a key cannot spend elsewhere. That step
+  # reads The Reviews Hub through the paid page reader (about 47 pages, 10 cents a week, owner approved, BRO-10023);
+  # only --paid-pages plus a source's weeklyPaidPages page limit allows it, and no other source has one. --no-serp skips the paid SERP outlets, which keep their committed reports.
   # review-texts is NOT checked out on purpose: the committed reports were built against reviews.json,
   # and the run would otherwise shift every held/gap count.
   #
@@ -225,6 +226,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: main
+          fetch-depth: 300 # the spend-ledger commit rebases on main (BRO-2388)
 
       - uses: ./.github/actions/checkout-core-data
         with:
@@ -297,17 +299,28 @@ jobs:
         continue-on-error: true  # gate-arm-ok: advisory first, rule 19; arm after 4 clean weekly runs
         env:
           LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          BRIGHTDATA_TOKEN: ${{ secrets.BRIGHTDATA_TOKEN }}
+          BRIGHTDATA_ZONE: ${{ secrets.BRIGHTDATA_ZONE }}
+          SCRAPINGDOG_API_KEY: ${{ secrets.SCRAPINGDOG_API_KEY }}
         run: |
           rc=0
           timeout 1500 node scripts/outlet-census.js --market=london --since="$(date -u -d '730 days ago' +%F)" \
             --outlet=west-end-best-friend,all-that-dazzles-uk,theatre-weekly,britishtheatrecom,whatsonstage,thestage,thereviewshub \
-            --concurrency=6 > /tmp/london-census.log 2>&1 || echo "::warning::London listings exited $? (see below)"
+            --paid-pages --concurrency=6 > /tmp/london-census.log 2>&1 || echo "::warning::London listings exited $? (see below)"
           tail -n 20 /tmp/london-census.log
           node scripts/uk-tour-gaps-weekly.js --card || rc=$?
           if [ "$rc" -ne 0 ]; then
             echo "::warning::uk-tour-gaps-weekly.js exited $rc (listing not refreshed, no shows, or card failure); see the step log"
             echo "- WARNING: UK tours step exited $rc" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      # That step's paid page reads happen after the report commit above, so their spend rows need their own.
+      - name: Commit scraper-spend ledger
+        if: ${{ always() }}
+        continue-on-error: true
+        uses: ./.github/actions/commit-scraper-spend-ledger
+        with:
+          workflow-name: audit-census-recall
 
       - name: Notify on failure
         # cancelled() too: the 2026-12-15 run's census job was cancelled at 21 min and nothing fired (BRO-9644).

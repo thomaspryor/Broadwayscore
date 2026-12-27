@@ -388,3 +388,50 @@ test('11. leading "The " and apostrophe variants of hyphenated GENERIC_VENUE_SLU
     assert.equal(decision.flag, undefined, `${venue}: must still be fully denylisted as generic`);
   }
 });
+
+// BRO-10073: a UK tour overlaps the long-running London production for months. Before this, adding the
+// tours flagged Time Out London's Hamilton and Moulin Rouge reviews wrongProduction on the West End page.
+test('a UK tour sibling: a London URL during the London run stays; a tour-stop or undated-place URL is still ambiguous', () => {
+  const london = { id: 'hamilton-west-end-2021', title: 'Hamilton', category: 'west-end', venue: 'Victoria Palace Theatre', openingDate: '2017-12-21' };
+  const tour = { id: 'hamilton-uk-tour-regional-2023', title: 'Hamilton', category: 'regional', venue: 'Palace Theatre, Manchester (UK and Ireland Tour)', openingDate: '2023-11-11', closingDate: '2026-06-01' };
+  const run = (shows, url, publishDate = '2025-09-29') => classifyMarketRouting({
+    showId: london.id, url, outletId: 'x', publishDate, category: 'west-end', siblingIndex: buildSiblingIndex(shows),
+  });
+  const timeout = 'https://www.timeout.com/london/theatre/hamilton-review';
+  assert.deepEqual(run([london, tour], timeout), { action: 'accept' });
+  assert.equal(run([london, tour], 'https://www.thereviewshub.com/hamilton-theatre-royal-glasgow/').flag, 'wrongProduction');
+  // Review findings: a tour review in a London section stays ambiguous, and Guard H still rejects Broadway.
+  assert.equal(run([london, tour], 'https://example.com/london/hamilton-tour-review').flag, 'wrongProduction');
+  assert.equal(run([london, tour], 'https://example.com/london/hamilton-broadway-review').action, 'reject');
+  // The tour's own house in the URL is evidence for the tour, not date overlap.
+  const farTour = { ...tour, openingDate: '2023-11-11', closingDate: '2024-01-01' };
+  assert.equal(run([london, farTour], 'https://example.com/london/hamilton-at-manchester').flag, 'wrongProduction');
+  // Nor does a later tour stop, which the tour's venue field (its first house) does not name.
+  assert.equal(run([london, tour], 'https://example.com/london/hamilton-glasgow-review').flag, 'wrongProduction');
+  assert.equal(run([london, tour], 'https://example.com/london/hamilton-dublin-review').flag, 'wrongProduction');
+  // Two date-only signals (URL year + near the tour's opening) must not move a London review to the tour page.
+  assert.deepEqual(run([london, tour], 'https://www.timeout.com/london/2023/11/hamilton-review', '2023-11-20'), { action: 'accept' });
+  // The London run had already closed: the URL proves nothing about it.
+  assert.equal(run([{ ...london, closingDate: '2024-01-01' }, tour], timeout).flag, 'wrongProduction');
+  // A second London production is not a tour: still ambiguous.
+  const revival = { ...tour, id: 'hamilton-off-west-end-2023', category: 'off-west-end', venue: 'Barbican Centre' };
+  assert.equal(run([london, revival], timeout).flag, 'wrongProduction');
+});
+
+test('BRO-10073: a London URL during the London run is not moved to the Broadway production once the tour drops out', () => {
+  const london = { id: 'mamma-mia-west-end-2021', title: 'Mamma Mia!', category: 'west-end', venue: 'Novello Theatre', openingDate: '1999-04-06' };
+  const tour = { id: 'mamma-mia-uk-tour-regional-2025', title: 'Mamma Mia!', category: 'regional', venue: 'Palace Theatre, Manchester (UK Tour)', openingDate: '2025-09-04' };
+  const broadway = { id: 'mamma-mia-2025', title: 'Mamma Mia!', category: 'broadway', venue: 'Winter Garden Theatre', openingDate: '2025-08-14' };
+  const run = url => classifyMarketRouting({
+    showId: london.id, url, outletId: 'timeout', publishDate: '2025-10-01', category: 'west-end',
+    siblingIndex: buildSiblingIndex([london, tour, broadway]),
+  });
+  assert.deepEqual(run('https://www.timeout.com/london/theatre/mamma-mia'), { action: 'accept' });
+  // A New York review naming London or the West End in its headline still moves to Broadway.
+  for (const url of [
+    'https://www.nytimes.com/2025/10/01/theater/mamma-mia-review-london.html',
+    'https://www.vulture.com/article/mamma-mia-review-the-london-import.html',
+    'https://deadline.com/2025/10/mamma-mia-review-west-end-hit-1234/',
+  ]) assert.equal(run(url).targetShowId, 'mamma-mia-2025', url);
+  assert.notDeepEqual(run('https://www.example.com/london/mamma-mia-swansea-review'), { action: 'accept' });
+});

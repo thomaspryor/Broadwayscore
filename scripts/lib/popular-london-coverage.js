@@ -22,7 +22,9 @@ function similarTitle(a, b) {
   return (short.length >= 5 && long.includes(short)) || (head(a).length >= 3 && head(a) === head(b));
 }
 
-const GENERIC_VENUE_WORDS = new Set(['the', 'theatre', 'theater', 'royal', 'london', 'centre', 'center', 'hall', 'stage', 'studio', 'house', 'and', 'at', 'of', 'new', 'playhouse', 's']);
+const GENERIC_VENUE_WORDS = new Set(['the', 'theatre', 'theater', 'royal', 'london', 'centre', 'center', 'hall', 'stage', 'studio', 'house', 'and', 'at', 'of', 'new', 'playhouse', 's',
+  // shared by different houses: Old/Young Vic, Victoria Palace/Other Palace, Apollo Victoria/Eventim Apollo
+  'vic', 'palace', 'victoria', 'apollo', 'park', 'studios', 'garden']);
 const venueWords = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g, '')
   .split(/[^a-z0-9]+/).filter(w => w && !GENERIC_VENUE_WORDS.has(w));
 function sameVenue(a, b) {
@@ -45,21 +47,30 @@ function runCovers(show, openedAt) {
   return o >= start - 60 * DAY && o <= end + 30 * DAY;
 }
 
+// The venue must match even for the same title: Macbeth at Dock X opened the day Macbeth at the
+// Donmar closed. A run that moved house or stopped here on tour is listed in COVERED_ELSEWHERE.
 function covers(show, run) {
-  const exact = sameTitle(show.title, run.title);
-  if (!exact && !similarTitle(show.title, run.title)) return false;
+  if (!sameTitle(show.title, run.title) && !similarTitle(show.title, run.title)) return false;
   const undated = Number.isNaN(time(run.openingDate))
     || Number.isNaN(firstTime(show.previewsStartDate, show.openingDate, show.closingDate));
-  if (exact && !undated) return runCovers(show, run.openingDate);
   return sameVenue(show.venue, run.venue) && (undated || runCovers(show, run.openingDate));
 }
 
-function popularLondonRunsWithoutPage(diaryShows, shows, { minRatings = 200, since = '2017-06', allow = {} } = {}) {
-  const london = shows.filter(s => /west-end/.test(s.category || ''));
+// Fan events and solo concerts are logged in diaries but are not shows with a run.
+const EVENT_TITLE = /\b(in concert|west end live|musical con\b|live (at|in (london|concert))\b|live 20\d\d)/i;
+
+// A page also covers the earlier runs it declares (The Producers: Menier, then Garrick).
+// An undated one covers nothing, or it would hide every later revival in that house.
+const pageRuns = s => [s, ...(s.priorRuns || []).filter(p => !Number.isNaN(firstTime(p.previewsStartDate, p.openingDate, p.closingDate))).map(p => ({ ...p, title: s.title, status: 'closed' }))];
+
+function popularLondonRunsWithoutPage(diaryShows, shows, { minRatings = 100, since = '2017-06', allow = {}, coveredElsewhere = {} } = {}) {
+  const pages = new Set(shows.map(s => s.id));
+  const london = shows.filter(s => /west-end/.test(s.category || '')).flatMap(pageRuns);
   return diaryShows
     .filter(d => d.city === 'London' && (d.audienceRatingsCount || 0) >= minRatings)
     .filter(d => !d.openingDate || d.openingDate >= since)
-    .filter(d => !Object.hasOwn(allow, d.id))
+    .filter(d => !Object.hasOwn(allow, d.id) && !EVENT_TITLE.test(d.title || ''))
+    .filter(d => !(Object.hasOwn(coveredElsewhere, d.id) && pages.has(coveredElsewhere[d.id])))
     .filter(d => !london.some(s => covers(s, d)));
 }
 

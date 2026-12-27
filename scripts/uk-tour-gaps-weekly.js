@@ -28,6 +28,7 @@ const DAY = 86400000;
 const FRESH_DAYS = 2;
 const HUB = 'thereviewshub';
 const CARD_TITLE = 'UK tours reviewed on the road that we do not list';
+const BLIND_TITLE = 'The weekly UK tour finder could not read its listings';
 const USAGE = 'Usage: node scripts/uk-tour-gaps-weekly.js [--card] [--max-new=8] [--reports-dir=DIR] [--shows=FILE] [--now=ISO] [--recent-days=150] [--dispositions=FILE] [--out=FILE]';
 
 function parseArgs(argv) {
@@ -61,10 +62,12 @@ function loadListings(dir) {
   try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.manifest.json')); } catch { /* none */ }
   const rows = [];
   const listings = {};
+  const incomplete = [];
   for (const f of files) {
     const m = readJson(path.join(dir, f), null);
     if (!m || !m.outletId) continue;
     listings[m.outletId] = m.generatedAt || null;
+    if (m.incomplete) incomplete.push(m.outletId);
     // A soft date is the sitemap's last edit. Four of our seven listings have no other date (without them Hamilton
     // has too few outlets), and it is normally the day of the review; a day with a mass re-save is not, so skip it.
     const items = (m.items || []).filter((i) => i.url && i.publishDate);
@@ -76,17 +79,19 @@ function loadListings(dir) {
       rows.push({ o: m.outletId, d, h: i.headline, u: i.url });
     }
   }
-  return { rows, listings };
+  return { rows, listings, incomplete };
 }
 
 /** { ok, problems, tours, capped }: tours still being reviewed in the last recentDays, minus decided ones. */
-function buildPlan({ rows, listings }, shows, { now, recentDays = 150, maxNew = 8, dispositions = {} }) {
+function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays = 150, maxNew = 8, dispositions = {} }) {
   const since = new Date(Date.parse(now) - recentDays * DAY).toISOString().slice(0, 10);
   const problems = [];
   if (!shows.length) problems.push('shows.json unreadable or empty');
   // The Reviews Hub is the only listing that names every house, so without it the check sees nothing.
   const age = (Date.parse(now) - Date.parse((listings || {})[HUB] || 0)) / DAY;
   if (!(age <= FRESH_DAYS)) problems.push('The Reviews Hub listing was not refreshed in this run');
+  // Half a listing lacks a tour's early stops, so a tour can fall under the thresholds and read as "nothing missing".
+  if (incomplete.includes(HUB)) problems.push('The Reviews Hub listing was only partly read');
   if (!rows.some((r) => r.o === HUB && r.d >= since)) problems.push('no recent rows from The Reviews Hub');
   // A tour needs three outlets, so too few refreshed listings would read as "nothing missing".
   const fresh = Object.values(listings || {}).filter((d) => (Date.parse(now) - Date.parse(d || 0)) / DAY <= FRESH_DAYS).length;
@@ -115,7 +120,14 @@ function cardNotes(plan) {
   return lines.join('\n');
 }
 
-function main(argv) {
+/** A blind week lists nothing, which looks like "no tours missing", so it gets a card of its own. */
+const blindNotes = (plan) => [
+  `${plan.week}: the finder checked nothing. ${plan.problems.join('; ')}.`, '',
+  'New UK tours are not being noticed until this is fixed. The "UK tours we have no page for" step of the latest audit-census-recall.yml run prints which listing failed and why. The Reviews Hub is read through the paid page reader when it refuses the runner (owner approved, weekly, BRO-10023), so check that reader\'s keys, budget and credits first. Any other refusing site: do not route around it, that is the owner\'s decision.', '',
+  'Closes when a run of that step prints a "UK tours we do not list" section with no HEALTH line.',
+].join('\n');
+
+function main(argv, file = fileListCard) {
   if (hasHelpFlag(argv)) { console.log(USAGE); return 0; }
   let o;
   try { o = parseArgs(argv); } catch (e) { console.error(e.message); return 2; }
@@ -127,9 +139,12 @@ function main(argv) {
   console.log(md.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join('\n')}\n`); } catch { /* summary is advisory */ } }
   if (o.out) fs.writeFileSync(o.out, `${JSON.stringify(plan, null, 2)}\n`);
-  if (!plan.ok) return 1;
+  if (!plan.ok) {
+    if (o.card) console.log(`card: ${JSON.stringify(file({ title: BLIND_TITLE, notes: blindNotes(plan), week: plan.week }))}`);
+    return 1;
+  }
   if (o.card && plan.tours.length) {
-    const r = fileListCard({ title: CARD_TITLE, notes: cardNotes(plan), week: plan.week });
+    const r = file({ title: CARD_TITLE, notes: cardNotes(plan), week: plan.week });
     console.log(`card: ${JSON.stringify(r)}`);
     if (/failed$/.test(r.action)) { console.error(`::error::UK tour card step failed (${r.action})`); return 1; }
   }
@@ -138,4 +153,4 @@ function main(argv) {
 
 if (require.main === module) require('./lib/exit-flushed').exitFlushed(main(process.argv.slice(2)));
 
-module.exports = { parseArgs, loadListings, buildPlan, cardNotes, CARD_TITLE };
+module.exports = { main, parseArgs, loadListings, buildPlan, cardNotes, CARD_TITLE };

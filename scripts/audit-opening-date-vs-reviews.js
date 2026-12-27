@@ -21,6 +21,9 @@
  * 2026-11-20, press night 2026-12-02), which sends the opening-night watcher
  * to the wrong night.
  *
+ * BRO-10089: also lists (advisory) shows that 2+ outlets naming the venue reviewed more
+ * than 3 days before the stored opening, outside any preview period.
+ *
  * The daily health check runs the same scan ("Data quality: opening date vs
  * review dates").
  *
@@ -40,8 +43,11 @@ const {
   ACK_PATH,
   loadAcks,
   addAck,
+  isAcked,
   findOpeningDateContradiction,
   findOpeningDateTooEarly,
+  findReviewsBeforeOpening,
+  scanReviewsBeforeOpening,
   readShowReviewFiles,
   scanOpeningDateContradictions,
   scanOpeningDateTooEarly,
@@ -83,7 +89,9 @@ function main() {
   if (ackId) {
     const show = shows.find((s) => s.id === ackId);
     const files = show ? readShowReviewFiles(REVIEW_TEXTS, show.id) : [];
-    const finding = show && (findOpeningDateContradiction(show, files) || findOpeningDateTooEarly(show, files));
+    // A show can be flagged for more than one reason: ack the first one still open.
+    const finding = show && [findOpeningDateContradiction, findOpeningDateTooEarly, findReviewsBeforeOpening]
+      .map((find) => find(show, files)).filter(Boolean).sort((a, b) => Number(isAcked(a, acks)) - Number(isAcked(b, acks)))[0];
     if (!finding) {
       console.error(`[audit-opening-date-vs-reviews] ${ackId} is not flagged; nothing to ack (openings under 7 days old are not scanned yet, BRO-7895)`);
       process.exit(2);
@@ -98,8 +106,10 @@ function main() {
   const { flagged, acked } = scanOpeningDateContradictions(shows, REVIEW_TEXTS, acks);
   // BRO-8955: the too-EARLY mirror. Advisory: listed, never counted by --strict.
   const tooEarly = scanOpeningDateTooEarly(shows, REVIEW_TEXTS, acks);
+  // BRO-10089: 2+ critics at this venue wrote 3+ days before the stored opening. Advisory too.
+  const before = scanReviewsBeforeOpening(shows, REVIEW_TEXTS, acks);
   if (argv.includes('--json')) {
-    console.log(JSON.stringify({ flagged, acked, tooEarly }, null, 2));
+    console.log(JSON.stringify({ flagged, acked, tooEarly, before }, null, 2));
   } else {
     for (const f of flagged) {
       console.log(`${f.id}: stored ${f.openingDate} (${f.openingDateSource || 'no source'}), press night ${f.pressNight}, ${f.earlyOutlets}/${f.outlets} outlets early`);
@@ -108,6 +118,10 @@ function main() {
     for (const f of tooEarly.flagged) {
       console.log(`TOO EARLY (advisory) ${f.id}: stored ${f.openingDate} (${f.reason}, ${f.openingDateSource || 'no source'}), first review ${f.firstReview} (+${f.gapDays}d), ${f.outlets} outlets`);
     }
+    for (const f of before.flagged) {
+      console.log(`REVIEWED BEFORE OPENING (advisory) ${f.id}: stored ${f.openingDate} (${f.openingDateSource || 'no source'}), first review ${f.pressNight}, ${f.outlets} outlets`);
+    }
+    console.log(`${before.flagged.length} reviewed before opening (advisory), ${before.acked.length} acked`);
     console.log(`${tooEarly.flagged.length} too-early flagged (advisory), ${tooEarly.acked.length} acked`);
   }
   if (argv.includes('--strict') && flagged.length > 0) process.exit(1);

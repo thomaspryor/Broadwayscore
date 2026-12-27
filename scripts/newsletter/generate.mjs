@@ -208,7 +208,8 @@ const lastFeaturedIds = new Set(_priorIssues.filter(i => i.weekStart >= _feature
 // Grace-window catch-ups ask a narrower question: was this show's OPENING
 // already covered? A link in an issue whose week ended before the show opened
 // (Coming Up, casting) does not count. See grace-window.mjs (BRO-8520).
-const { makeOpeningCoveredCheck, makeOpeningCoverageEnd, freshReviewReturn, isWeekNewsOpening } = await import('./grace-window.mjs');
+const { makeOpeningCoveredCheck, makeOpeningCoverageEnd, freshReviewReturn, isWeekNewsOpening, runEndedBefore } = await import('./grace-window.mjs');
+const { venueIfTitleShared } = await import('./same-title-venue.mjs');
 const _openingCoveredRaw = makeOpeningCoveredCheck(_priorIssues, _featuredCutoff);
 const _openingCoverageEnd = makeOpeningCoverageEnd(_priorIssues, _featuredCutoff);
 // BRO-9681: a covered opening comes back when a real wave of reviews landed
@@ -741,6 +742,13 @@ function clampTake(text, max = 70) {
   if (cut >= 45) return text.slice(0, cut).replace(/[\s,;:—-]+$/, '') + '…';
   const space = window.lastIndexOf(' ');
   return text.slice(0, space > 0 ? space : max).replace(/[\s,;:.—-]+$/, '') + '…';
+}
+
+// Venue text for a row whose title another running show in the same market shares
+// (2026-12-27: two different "Cinderella" rows, 75 and 70, looked like one show
+// with two scores). '' for every other show, so normal rows are unchanged.
+function sameTitleVenue(show) {
+  return escapeHtmlText(venueIfTitleShared(show, shows));
 }
 
 // Closing date for a newly opened show, '' when unknown (owner Dec 25, BRO-9928).
@@ -1869,7 +1877,7 @@ function closingSection() {
       <td valign="middle" width="68" style="padding:12px 10px 12px 0;${borderBottom}">${thumb(s, 56)}</td>
       <td valign="middle" style="padding:12px 0;${borderBottom}">
         <div style="font-size:16px;color:#fff;font-weight:700;">${showLink(s, s.title)}</div>
-        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Closes <span style="color:#fbbf24;font-weight:600;">${dayOf(s.closingDate)} ${fmt(s.closingDate)}</span></div>
+        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Closes <span style="color:#fbbf24;font-weight:600;">${dayOf(s.closingDate)} ${fmt(s.closingDate)}</span>${sameTitleVenue(s) ? ` · ${sameTitleVenue(s)}` : ''}</div>
       </td>
       <td valign="middle" width="48" align="right" style="padding:12px 0;${borderBottom}">
         ${score != null ? smallBadge(score, 48, s) : ''}
@@ -1904,7 +1912,7 @@ function recentOpeningRows(list) {
       <td valign="middle" width="68" style="padding:12px 10px 12px 0;${border}">${thumb(s, 56)}</td>
       <td valign="middle" style="padding:12px 0;${border}">
         <div style="font-size:16px;color:#fff;font-weight:700;line-height:1.25;">${showLink(s, s.title)} ${marketPill(s.category)}</div>
-        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews</div>${closing ? `
+        <div style="font-size:13px;color:#9ca3af;margin-top:3px;">Opened ${fmt(s.openingDate)} · ${a.count} reviews${sameTitleVenue(s) ? ` · ${sameTitleVenue(s)}` : ''}</div>${closing ? `
         <div style="font-size:13px;font-weight:600;color:${CLOSING_COLOR};margin-top:2px;">${closingLineHtml(closing)}</div>` : ''}
       </td>
       <td valign="middle" width="48" align="right" style="padding:12px 0;${border}">${smallBadge(a.avg, 48, s)}</td>
@@ -2462,6 +2470,10 @@ const LONDON_GRACE_DAYS = 14;
 function inLondonOpeningWindow(s) {
   if (inWeek(s.openingDate)) return true;
   if (!s.openingDate) return false;
+  // A catch-up is there so readers can still go. One whose run ended before the
+  // send day is not news (2026-12-27: Yippee Ki Yay, closed Dec 19, took a card
+  // in both editions). Openings from this week always stay (owner, 2026-08-09).
+  if (runEndedBefore(s, weekEndStr)) return false;
   return s.openingDate >= _daysBefore(LONDON_GRACE_DAYS) && s.openingDate < weekStartStr && !openingAlreadyCovered(s);
 }
 

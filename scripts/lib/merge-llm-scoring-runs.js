@@ -15,13 +15,21 @@
  * Policy: remote's rows, then each row only ours added (not in base, not in
  * remote; whole-record equality, so an amended-retry re-merge adds nothing).
  * Our own deletions (cap/retention prunes, possibly interior) are not
- * replayed: remote's view stands and the next writer prunes again. If a row
+ * replayed; the merged list is pruned by the log's own rule instead (counted
+ * from its last row's completedAt; that row's logKeepsSince says what its
+ * writer had seen, not what to keep). Leaving the prune to the next writer
+ * never worked: its push came back through here and remote's rows
+ * returned (512 rows on 2026-12-27, the oldest 5 days old; BRO-10090). Every
+ * side is compared and stored through logRow, so rows logged with a full
+ * validation list shrink instead of reading as rewritten. If a row
  * ours added has the same run identity (startedAt|completedAt|runId|source)
  * as a DIFFERENT remote row, ours rewrote a row (e.g. a show-id rename)
  * while remote kept the old one: adding it would count that run twice, so
  * throw. Throwing aborts that API-fallback attempt; the local reconcile pass
  * fails open (keeps the rebased file, today's behaviour).
  */
+
+const { logRow, pruneRuns, retentionCutoffMs } = require('./llm-scoring-runs-log.js');
 
 const recKey = (r) => JSON.stringify(r);
 const runKey = (r) => (r && typeof r === 'object'
@@ -40,6 +48,7 @@ function mergeLlmScoringRuns(ours, remote, base) {
   if (!Array.isArray(base)) {
     throw new Error('merge-llm-scoring-runs: no base array; cannot tell our new rows from shared ones');
   }
+  [ours, remote, base] = [ours, remote, base].map((side) => side.map(logRow));
   const baseRecs = new Set(base.map(recKey));
   const remoteRecs = new Set(remote.map(recKey));
   const remoteRuns = new Map(remote.map((r) => [runKey(r), recKey(r)]));
@@ -54,7 +63,10 @@ function mergeLlmScoringRuns(ours, remote, base) {
     added.push(r);
     remoteRecs.add(k);
   }
-  return { merged: [...remote, ...added], stats: { total: remote.length + added.length, added: added.length } };
+  const all = [...remote, ...added];
+  const cutoff = retentionCutoffMs(all[all.length - 1]?.completedAt);
+  const merged = Number.isFinite(cutoff) ? pruneRuns(all, cutoff) : all;
+  return { merged, stats: { total: merged.length, added: added.length } };
 }
 
 // reconcile-merged-json.js: without the run's true fork point (PUSH_RECONCILE_BASE)

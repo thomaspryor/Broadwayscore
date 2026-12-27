@@ -52,6 +52,7 @@ const { clearFailureFlags } = require('./clear-failure-flags');
 const { pickRerouteTarget, shouldSkipRoundupAudit, isRoundupPageAsReview, isRoundupUrl, isLikelyTourReview, getWrongProductionReasonForUnknownCritic, getWrongProductionReasonForBww, isWrongShowUnknownLocked } = require('./review-guards');
 const { findSiblingProductionCastMismatch } = require('./sibling-production-cast');
 const { findSameTitleSiblingMismatch } = require('./same-title-sibling-guard'); // BRO-9342
+const { findAdultsVariantMismatch } = require('./adults-variant-guard'); // BRO-9780
 const { printedBylineOverride } = require('./byline-from-text');
 const { isStaleScoreInput, markRescoreNeeded } = require('./rescore-flagging');
 const { captureStarFromTextOrPage, capturePublishedStar } = require('./published-star-capture');
@@ -875,6 +876,16 @@ function _createOrMergeReviewFile(showId, input, options = {}) {
     fields.domainUnvalidated = true;
     fields.domainUnvalidatedReason = domainCheck.reason;
     console.warn(`  ⚠️  Unvalidated domain for ${showId}/${outletId}: ${domainCheck.reason}`);
+  }
+
+  // --- Guard N: adults-only review offered to the family twin (BRO-9780) ---
+  // Reroute before any lookup or merge, so no family-row record is touched.
+  if (input.source !== 'manual-entry') {
+    const variant = findAdultsVariantMismatch(input.url, _getShowById(showId), _getAllShows());
+    if (variant) {
+      console.warn(`  ⚠️  Adults-variant reroute: ${showId} → ${variant.routeTo} (${variant.reason})`);
+      return createOrMergeReviewFile(variant.routeTo, input, options);
+    }
   }
 
   // --- Guard A: Cross-market sibling reroute (+ Guard H URL rejection) ---

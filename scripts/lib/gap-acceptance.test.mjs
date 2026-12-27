@@ -669,6 +669,8 @@ test('class guard: fabricatedEntry is cleared only behind the identity proof', (
   const ALLOWED = new Map([
     ['lib/gap-acceptance.js', ['data.fabricatedEntry = false;']],
     ['collect-review-texts.js', ['review.fabricatedEntry = false; // prevent re-triggering SERP on retry', 'post.fabricatedEntry = false;']],
+    // BRO-10085: the held-out settler offers these rows to its vote only after fabricatedFlagClearDecision cleared them.
+    ['lib/held-out-settlement.js', ["case 'fabricatedEntry': return { fabricatedEntry: false };"]],
     // BRO-9329: an in-memory "if the real link were found" copy for the gap classifier; never written to disk.
     ['lib/text-gap-classify.js', ["fabricatedEntry: { kind: 'text', lift: (r) => ({ ...r, fabricatedEntry: false }) },"]],
   ]);
@@ -690,6 +692,8 @@ test('class guard: fabricatedEntry is cleared only behind the identity proof', (
   assert.deepEqual(bad, []);
   const collector = fs.readFileSync(path.join(root, 'collect-review-texts.js'), 'utf8');
   assert.ok(collector.includes('fabricatedFlagClearDecision('), 'collector clear must go through fabricatedFlagClearDecision');
+  const settler = fs.readFileSync(path.join(root, 'settle-held-out-reviews.js'), 'utf8');
+  assert.ok(settler.includes("hold === 'fabricatedEntry' && !fabricatedFlagClearDecision("), 'settler must prove identity before it asks for a vote');
   assert.ok(collector.includes('post.fabricatedEntry === true && post.url === review.url'),
     'collector clears only when the stored url is the proven one (the invariant can refuse the move)');
 });

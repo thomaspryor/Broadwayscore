@@ -1,0 +1,358 @@
+{
+  "issueNumber": "bro-10035-u-b",
+  "planId": "9c56e55d-4109-4509-ab0a-a12bf3830d2f",
+  "status": "partial",
+  "createdAt": "2026-12-27T19:01:29.315Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: bring back 40 moved reviews still hidden by their old page's verdict, and add Rehab's 2022 run (part 2 of 4)",
+    "steps": [
+      "cymbeline-off-broadway-2015/wsj--pia-catton.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "cymbeline-off-broadway-2015/wsj--pia-catton.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "faith-healer-off-west-end-2024/financialtimes--unknown.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "faith-healer-off-west-end-2024/financialtimes--unknown.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "fun-home-off-broadway-2013/afterellen--dana-piccoli.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "fun-home-off-broadway-2013/afterellen--dana-piccoli.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "fun-home-off-broadway-2013/newyorker--michael-schulman.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "fun-home-off-broadway-2013/newyorker--michael-schulman.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "hamlet-off-broadway-2015/front-row-center--george-crowley.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "hamlet-off-broadway-2015/front-row-center--george-crowley.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "hamlet-off-broadway-2022/nysr--david-finkle.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "hamlet-off-broadway-2022/nysr--david-finkle.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "hand-to-god-off-broadway-2014/gothamist--john-del-signore.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "hand-to-god-off-broadway-2014/gothamist--john-del-signore.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "hells-kitchen-off-broadway-2023/nysr--frank-scheck.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "hells-kitchen-off-broadway-2023/nysr--frank-scheck.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "hells-kitchen-off-broadway-2023/slantmagazine--dan-rubins.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "hells-kitchen-off-broadway-2023/slantmagazine--dan-rubins.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "hells-kitchen-off-broadway-2023/washpost--peter-marks.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "hells-kitchen-off-broadway-2023/washpost--peter-marks.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "indecent-off-broadway-2016/entertainmenthour--brittany-goodwin.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "indecent-off-broadway-2016/entertainmenthour--brittany-goodwin.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)",
+      "indecent-off-broadway-2016/ew--melissa-rose.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)",
+      "indecent-off-broadway-2016/ew--melissa-rose.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/wsj--pia-catton.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/wsj--pia-catton.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "cymbeline-off-broadway-2015/wsj--pia-catton.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-11T23:41:13.961Z",
+        "newValue": null,
+        "description": "cymbeline-off-broadway-2015/wsj--pia-catton.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "faith-healer-off-west-end-2024/financialtimes--unknown.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "faith-healer-off-west-end-2024/financialtimes--unknown.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "faith-healer-off-west-end-2024/financialtimes--unknown.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-11-29T18:55:07.989Z",
+        "newValue": null,
+        "description": "faith-healer-off-west-end-2024/financialtimes--unknown.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fun-home-off-broadway-2013/afterellen--dana-piccoli.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "fun-home-off-broadway-2013/afterellen--dana-piccoli.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fun-home-off-broadway-2013/afterellen--dana-piccoli.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-22T20:37:39.203Z",
+        "newValue": null,
+        "description": "fun-home-off-broadway-2013/afterellen--dana-piccoli.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fun-home-off-broadway-2013/newyorker--michael-schulman.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "fun-home-off-broadway-2013/newyorker--michael-schulman.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "fun-home-off-broadway-2013/newyorker--michael-schulman.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-17T22:40:20.183Z",
+        "newValue": null,
+        "description": "fun-home-off-broadway-2013/newyorker--michael-schulman.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamlet-off-broadway-2015/front-row-center--george-crowley.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "hamlet-off-broadway-2015/front-row-center--george-crowley.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamlet-off-broadway-2015/front-row-center--george-crowley.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-14T02:32:48.501Z",
+        "newValue": null,
+        "description": "hamlet-off-broadway-2015/front-row-center--george-crowley.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamlet-off-broadway-2022/nysr--david-finkle.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "hamlet-off-broadway-2022/nysr--david-finkle.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hamlet-off-broadway-2022/nysr--david-finkle.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-14T05:00:55.954Z",
+        "newValue": null,
+        "description": "hamlet-off-broadway-2022/nysr--david-finkle.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hand-to-god-off-broadway-2014/gothamist--john-del-signore.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "hand-to-god-off-broadway-2014/gothamist--john-del-signore.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hand-to-god-off-broadway-2014/gothamist--john-del-signore.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-17T23:02:22.308Z",
+        "newValue": null,
+        "description": "hand-to-god-off-broadway-2014/gothamist--john-del-signore.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hells-kitchen-off-broadway-2023/nysr--frank-scheck.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "hells-kitchen-off-broadway-2023/nysr--frank-scheck.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hells-kitchen-off-broadway-2023/nysr--frank-scheck.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-17T23:28:35.775Z",
+        "newValue": null,
+        "description": "hells-kitchen-off-broadway-2023/nysr--frank-scheck.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hells-kitchen-off-broadway-2023/slantmagazine--dan-rubins.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "hells-kitchen-off-broadway-2023/slantmagazine--dan-rubins.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hells-kitchen-off-broadway-2023/slantmagazine--dan-rubins.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-14T18:09:11.544Z",
+        "newValue": null,
+        "description": "hells-kitchen-off-broadway-2023/slantmagazine--dan-rubins.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hells-kitchen-off-broadway-2023/washpost--peter-marks.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "hells-kitchen-off-broadway-2023/washpost--peter-marks.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hells-kitchen-off-broadway-2023/washpost--peter-marks.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-22T19:33:12.786Z",
+        "newValue": null,
+        "description": "hells-kitchen-off-broadway-2023/washpost--peter-marks.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "indecent-off-broadway-2016/entertainmenthour--brittany-goodwin.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "indecent-off-broadway-2016/entertainmenthour--brittany-goodwin.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "indecent-off-broadway-2016/entertainmenthour--brittany-goodwin.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-14T08:02:51.049Z",
+        "newValue": null,
+        "description": "indecent-off-broadway-2016/entertainmenthour--brittany-goodwin.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "indecent-off-broadway-2016/ew--melissa-rose.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "indecent-off-broadway-2016/ew--melissa-rose.json: the 'wrong production' verdict was about the page it was moved from (rejectionReason)"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "indecent-off-broadway-2016/ew--melissa-rose.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-02-04T05:52:27.028Z",
+        "newValue": null,
+        "description": "indecent-off-broadway-2016/ew--melissa-rose.json: the 'wrong production' verdict was about the page it was moved from (rejectedAt)"
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T20:41:02.873Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cymbeline-off-broadway-2015/wsj--pia-catton.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cymbeline-off-broadway-2015/wsj--pia-catton.json rejectedAt: \"2026-02-11T23:41:13.961Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "faith-healer-off-west-end-2024/financialtimes--unknown.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "faith-healer-off-west-end-2024/financialtimes--unknown.json rejectedAt: \"2026-11-29T18:55:07.989Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fun-home-off-broadway-2013/afterellen--dana-piccoli.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fun-home-off-broadway-2013/afterellen--dana-piccoli.json rejectedAt: \"2026-02-22T20:37:39.203Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fun-home-off-broadway-2013/newyorker--michael-schulman.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "fun-home-off-broadway-2013/newyorker--michael-schulman.json rejectedAt: \"2026-02-17T22:40:20.183Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamlet-off-broadway-2015/front-row-center--george-crowley.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamlet-off-broadway-2015/front-row-center--george-crowley.json rejectedAt: \"2026-02-14T02:32:48.501Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamlet-off-broadway-2022/nysr--david-finkle.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hamlet-off-broadway-2022/nysr--david-finkle.json rejectedAt: \"2026-02-14T05:00:55.954Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hand-to-god-off-broadway-2014/gothamist--john-del-signore.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hand-to-god-off-broadway-2014/gothamist--john-del-signore.json rejectedAt: \"2026-02-17T23:02:22.308Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hells-kitchen-off-broadway-2023/nysr--frank-scheck.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hells-kitchen-off-broadway-2023/nysr--frank-scheck.json rejectedAt: \"2026-02-17T23:28:35.775Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hells-kitchen-off-broadway-2023/slantmagazine--dan-rubins.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hells-kitchen-off-broadway-2023/slantmagazine--dan-rubins.json rejectedAt: \"2026-02-14T18:09:11.544Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hells-kitchen-off-broadway-2023/washpost--peter-marks.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "hells-kitchen-off-broadway-2023/washpost--peter-marks.json rejectedAt: \"2026-02-22T19:33:12.786Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "indecent-off-broadway-2016/entertainmenthour--brittany-goodwin.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "indecent-off-broadway-2016/entertainmenthour--brittany-goodwin.json rejectedAt: \"2026-02-14T08:02:51.049Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "rejectionReason: current value doesn't match expected (data changed since plan was created)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": false,
+      "reason": "rejectedAt: current value doesn't match expected (data changed since plan was created)"
+    }
+  ],
+  "executedIn": "ci"
+}

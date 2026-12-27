@@ -46,6 +46,7 @@
  */
 
 const { MARKET_KEYWORDS } = require('./playbill-title-match');
+const { isUkTourVenue } = require('./market-label');
 
 // Confirmed-correct titles whose own name ends in a market word. Adding a row
 // here is a claim that the TITLE was checked against a source, not a way to
@@ -152,26 +153,39 @@ function isUnallowlistedDoubledMarketId(id) {
 }
 
 /**
- * @param {Array<{id:string,title:string}>} shows
- * @returns {{flagged:Array, allowlisted:Array}}
+ * BRO-10073: a UK tour is filed as category regional with the id <title>-uk-tour-regional-<YYYY>
+ * and a "(UK Tour)" venue (BRO-10023). There "uk-tour" is the run descriptor, by convention, so the
+ * row needs no hand-checked ALLOWLIST entry. A title that itself says "UK Tour" did absorb it.
+ */
+function isUkTourRow(show) {
+  return /-uk-tour-regional-\d{4}$/.test(String(show && show.id)) && isUkTourVenue(show.venue)
+    && !/\buk (?:(?:and|&) ireland )?tour\b/i.test(String(show.title || ''));
+}
+
+/**
+ * @param {Array<{id:string,title:string,venue?:string}>} shows
+ * @returns {{flagged:Array, allowlisted:Array, ukTours:Array}} ukTours: conventional ids, not a defect
  */
 function sweepShows(shows) {
   const flagged = [];
   const allowlisted = [];
+  const ukTours = [];
   for (const show of shows || []) {
     const parts = doubledMarketParts(show && show.id);
     if (!parts) continue;
     const row = { id: show.id, title: show.title, ...parts };
     if (ALLOWLIST.has(show.id)) allowlisted.push({ ...row, reason: ALLOWLIST.get(show.id) });
+    else if (isUkTourRow(show)) ukTours.push(row);
     else flagged.push(row);
   }
-  return { flagged, allowlisted };
+  return { flagged, allowlisted, ukTours };
 }
 
 module.exports = {
   ALLOWLIST,
   TRAILING_MARKET_RE,
   doubledMarketParts,
+  isUkTourRow,
   isUnallowlistedDoubledMarketId,
   sweepShows,
 };

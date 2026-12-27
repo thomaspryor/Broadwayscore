@@ -75,6 +75,12 @@ async function main() {
           continue;
         }
 
+        // BRO-10066: the url can be the sister paper's review by another critic; that star is theirs.
+        if (require('./lib/page-critic-mismatch').pageIsAnotherCriticsReview(data, html)) {
+          console.log(`  ✗ ${label}: page is another critic's review, star ignored`);
+          continue;
+        }
+
         // Extract star rating
         const result = extractScore(html, data.fullText || '', data.outletId, require('./lib/known-show-titles').showTitleForId(data.showId || path.basename(showDir)));
 

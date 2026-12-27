@@ -572,13 +572,37 @@ function atHousePhrase(rest) {
   return words.slice(0, i + 1).join(' ');
 }
 const RATING_GLYPHS_RE = /[\u2605\u2606\u2729-\u2730\u00bd\u2b50]+/g;
-function headlineNamesOtherHouse(show, headline) {
-  if (!show || !headline || !require('./venue-classification').isLondonMarket(show.category) || !venuePhrase(show)) return false;
+// BRO-9743: The Reviews Hub uses "<Title> - <House>, <Town>" listings, including
+// houses with no theatre word (The Lowry, Social 63 Humber Street). Only trust
+// that publisher's format: other outlets use title-cased descriptive subtitles.
+// Apply it in every market, keeping the title exact and requiring named parts.
+// The looser "at <company>" rule below still applies only to London shows.
+function listingHeadlineHouse(show, headline, outletId) {
+  if (outletId !== 'thereviewshub') return '';
+  // A tour's stored venue can be its first stop, not the house this review names.
+  if (show.category === 'tour' || show.market === 'tour' || require('./market-label').isUkTourVenue(show.venue)) return '';
+  const parts = decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').split(/\s+[-\u2013\u2014]\s+/);
+  if (parts.length !== 2) return '';
+  const stripLabel = (s) => s.replace(/^\s*reviews?\s*:\s*/i, '').replace(/\s+review\s*$/i, '').trim();
+  if (!titleForms(show).includes(hyphenSpaced(stripLabel(parts[0])))) return '';
+  const places = stripLabel(parts[1]).split(',').map((s) => s.trim());
+  if (places.length < 2 || places.some((s) => !s || !s.split(/\s+/).every((w) =>
+    /^[\p{Lu}\d]/u.test(w) || /^(?:the|of|and|at|in|on|upon|under|de|la|le|du|&)$/.test(w)))) return '';
+  return hyphenSpaced(places[0]);
+}
+function headlineNamesOtherHouse(show, headline, { outletId = null } = {}) {
+  if (!show || !headline || !venuePhrase(show)) return false;
+  const mine = venueWordsOf(show);
+  const listedHouse = listingHeadlineHouse(show, headline, outletId);
+  if (listedHouse) {
+    const words = listedHouse.split(/\s+/).filter((w) => w.length >= 3 && !/\d/.test(w) && !AT_KEEP_IGNORED.has(w)).map(stemWord);
+    if (words.length && !words.some((w) => mine.has(w))) return true;
+  }
+  if (!require('./venue-classification').isLondonMarket(show.category)) return false;
   // A spaced dash separates title and house like "at" does: The Reviews Hub's "<Show> – <House>, <Town>".
   // BRO-8820: a star rating glued between title and house ("PEMBERLEY★★★★Park Theatre", a WordPress RSS title
   // with its markup stripped) is a word break, or the house's first word sticks to the title's last.
   const hay = ` ${hyphenSpaced(decodeEntities(String(headline)).replace(RATING_GLYPHS_RE, ' ').replace(/\s[-\u2013\u2014]\s/g, ' at '))} `;
-  const mine = venueWordsOf(show);
   for (const f of titleForms(show)) {
     const at = hay.indexOf(` ${f} `);
     if (at < 0) continue;
@@ -637,10 +661,10 @@ function slugNamesOtherHouse(show, urlSlug, allShows) {
   return rest.some((w) => houses.has(w) && !mine.has(w));
 }
 
-function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null } = {}) {
+function preferNamedVenue(shows, headline, urlSlug, { allShows = [], publishDate = null, outletId = null } = {}) {
   if (!Array.isArray(shows) || shows.length === 0) return shows;
   shows = shows.filter((s) => {
-    const other = headlineNamesOtherHouse(s, headline);
+    const other = headlineNamesOtherHouse(s, headline, { outletId });
     if (other) console.log(`  [venue-veto] ${s.id}: headline names another house, item dropped: ${String(headline).slice(0, 100)}`); // visible, so a wrong drop can be found
     return !other;
   }); // rule (3), BRO-8216

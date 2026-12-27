@@ -25,9 +25,11 @@
  * window trimLedgerLines always keeps on origin) that origin's ledger lacks,
  * as one plumbing commit on top of origin/main
  * (gap-recovery-publish.publishComputed: no working-tree mutation, retried on
- * a moved tip). Append-only, never re-sorted or trimmed here: a rewrite of the
+ * a moved tip). Append-only, not re-sorted or trimmed here: a rewrite of the
  * whole file would make concurrent merge=union CI appends keep duplicate
- * blocks (second opinion 2026-12-20). Idempotent by exact-line set difference,
+ * blocks (second opinion 2026-12-20). One exception (BRO-10088): when the
+ * result would pass the ledger's byte cap it is trimmed like every other
+ * write, and rows too old to survive that are not published. Idempotent by exact-line set difference,
  * so a rerun or a crash after push never doubles a row.
  *
  * Limit: a Mac offline for more than ~2 days loses rows older than the window.
@@ -37,6 +39,8 @@
 
 const fs = require('fs');
 const path = require('path');
+
+const { MAX_LEDGER_BYTES } = require('./spend-ledger-trim');
 
 const LEDGER_REL = 'data/audit/scraper-spend-ledger.jsonl';
 
@@ -73,10 +77,15 @@ function localAdditions(localText, headText) {
  * Pure: origin's ledger text plus the recent local additions it lacks.
  * @returns {{text:string, added:number}}
  */
-function mergeForOrigin(originText, localText, now = new Date(), headText = '') {
+function mergeForOrigin(originText, localText, now = new Date(), headText = '', maxBytes = MAX_LEDGER_BYTES) {
   const { unionLines } = require('./gap-recovery-publish');
   const u = unionLines(originText, recentLocalText(localAdditions(localText, headText), now));
-  return { text: u.text, added: u.added };
+  if (!u.added || Buffer.byteLength(u.text) <= maxBytes) return { text: u.text, added: u.added };
+  const { trimLedgerLines } = require('./spend-ledger-trim');
+  const kept = trimLedgerLines(u.text.split('\n').filter(Boolean), undefined, now, undefined, maxBytes);
+  const origin = new Set(String(originText || '').split('\n'));
+  const added = kept.reduce((n, l) => n + (origin.has(l) ? 0 : 1), 0);
+  return added ? { text: kept.join('\n') + '\n', added } : { text: String(originText || ''), added: 0 };
 }
 
 function gitShow(repoDir, rev) {

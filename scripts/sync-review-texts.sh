@@ -209,6 +209,11 @@ for i in 1 2 3 4 5; do
       bash "$SCRIPT_DIR/lib/commit-or-amend.sh" origin/main
     fi
 
+    # BRO-10081: never publish an unparseable review, whatever left it there.
+    if ! node "$SCRIPT_DIR/lib/outgoing-review-json.js" >/dev/null; then
+      echo "::error::Outgoing review JSON did not verify; refusing to sync"
+      exit 1
+    fi
     if git push origin main 2>&1; then
       echo "Review-texts synced successfully (attempt $i)."
       exit 0

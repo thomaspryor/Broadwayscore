@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-g",
   "planId": "e7288149-70c1-46c7-8e2c-2c86126eba67",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:49:51.717Z",
   "submitter": {
     "name": null,
@@ -764,5 +764,129 @@
         "args": "data/orphan-production-specs/bro-10035-6.json --apply --expect=144"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T11:17:03.118Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dracula-off-broadway-2011"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-misanthrope-off-broadway-2011"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added all-new-people-off-broadway-2011 (priorRuns link on all-new-people-west-end-2012)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rent-off-broadway-2011"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blood-and-gifts-off-broadway-2011"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added carrie-the-musical-off-broadway-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added as-you-like-it-off-broadway-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added macbeth-off-broadway-2012 (priorRuns link on macbeth-2013)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added into-the-woods-off-broadway-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-weir-off-broadway-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fun-home-off-broadway-2013 (priorRuns link on fun-home-2015)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added loot-off-broadway-2014"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hand-to-god-off-broadway-2014 (priorRuns link on hand-to-god-2015)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added beauty-and-the-beast-off-broadway-2014"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-the-musical-off-broadway-2014"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added much-ado-about-nothing-off-broadway-2014"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-maids-off-broadway-2014"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-walk-in-the-woods-off-broadway-2014"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sticks-and-bones-off-broadway-2014"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamilton-off-broadway-2015 (priorRuns link on hamilton-2015)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cagney-off-broadway-2015 (priorRuns link on cagney-off-broadway-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heisenberg-off-broadway-2015 (priorRuns link on heisenberg-2016)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }

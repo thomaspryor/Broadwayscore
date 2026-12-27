@@ -547,7 +547,9 @@ function normalizeScore(result) {
  * @returns {Promise<{originalScore: string, normalizedScore: number, source: string, raw: string} | null>}
  */
 async function extractExplicitScore(opts) {
-  const { text, html, outletId, verbose } = opts;
+  const { html, outletId, verbose } = opts;
+  // BRO-10066: a "Latest theatre reviews" list at the end carries other shows' stars; the model must not see it.
+  const text = opts.text && require('./score-extractors').stripRelatedReviewItems(opts.text);
   const provider = opts.provider || (process.env.GEMINI_API_KEY ? 'gemini' : 'openai');
   const currentScore = opts.currentScore || null;
 
@@ -557,6 +559,9 @@ async function extractExplicitScore(opts) {
   const showTitle = opts.showTitle || (opts.showId ? require('./known-show-titles').showTitleForId(opts.showId) : null);
   const sectionScore = require('./multi-verdict-sections').multiVerdictScore(text, outletId, showTitle);
   if (sectionScore !== undefined) return sectionScore;
+  // BRO-10032: likewise an Express / Scotsman / i page, whose page data carries the first show's stars.
+  const roundup = require('./roundup-page-star').roundupPageStar(html || '', text || '', outletId, showTitle);
+  if (roundup !== undefined) return roundup;
 
   // Resolve outlet's known star scale (when available) once, pass it as
   // ground truth to JSON-LD and LLM paths. Pre-fix: Gemini guessed

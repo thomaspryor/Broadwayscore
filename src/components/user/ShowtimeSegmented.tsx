@@ -2,12 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import DatePickerButton from './DatePickerButton';
-import {
-  isKnownDarkForSlot,
-  onlyPerformanceSlot,
-  resolveShowtimeDefault,
-  scheduledShowtime,
-} from '@/lib/data-showtimes';
+import { createShowtimeCalculations } from '@/lib/showtime-calculations';
+import { useShowSchedule } from '@/lib/use-show-schedule';
 import { useScheduleHistory } from '@/lib/schedule-history';
 import { formatTime } from '@/lib/calendar/format';
 import type { ShowSchedule } from '@/lib/data-types';
@@ -49,8 +45,11 @@ export default function ShowtimeSegmented({
 }: ShowtimeSegmentedProps) {
   const [moreOpen, setMoreOpen] = useState(value.time_slot === 'custom');
   const slot = value.time_slot;
+  const { data: scheduleData, loading: scheduleLoading, failed: scheduleFailed } = useShowSchedule(showId, true, date);
+  const liveSchedule = scheduleData?.schedule ?? undefined;
+  const { isKnownDarkForSlot, onlyPerformanceSlot, resolveShowtimeDefault, scheduledShowtime } = createShowtimeCalculations(liveSchedule, scheduleData?.currentMonday ?? '');
   // Past dates (before the live window) read the lazily fetched archive (BRO-6877).
-  const { schedule: history, loading: historyLoading } = useScheduleHistory(showId, date);
+  const { schedule: history, loading: historyLoading } = useScheduleHistory(showId, date, liveSchedule, scheduleData?.currentMonday);
 
   const timeFor = (s: 'matinee' | 'evening'): string | null =>
     genericFallback ? resolveShowtimeDefault(showId, date, s, history) : scheduledShowtime(showId, date, s, history);
@@ -61,6 +60,7 @@ export default function ShowtimeSegmented({
   // the date (a plan's date + time arriving together), that value wins.
   const prevDate = useRef<string | null>(null);
   const valueAtLastDate = useRef(value);
+  const repickWhenLoaded = useRef(false);
   useEffect(() => {
     const isMount = prevDate.current === null || prevDate.current === date;
     const dateChanged = prevDate.current !== null && prevDate.current !== date;
@@ -68,8 +68,19 @@ export default function ShowtimeSegmented({
     const parentSetBoth = dateChanged && (valueAtLastDate.current.time_slot !== value.time_slot
       || valueAtLastDate.current.curtain_time !== value.curtain_time);
     valueAtLastDate.current = value;
-    if (parentSetBoth) return;
-    if (isMount && (!autoSelectOnMount || value.time_slot)) return;
+    if (parentSetBoth) { repickWhenLoaded.current = false; return; }
+    if (scheduleLoading) {
+      // The old performance never carries over to a new date; the single-show
+      // day is picked once the schedule is here.
+      if (!dateChanged) return;
+      repickWhenLoaded.current = true;
+      if (value.time_slot || value.curtain_time) onChange({ time_slot: null, curtain_time: null });
+      setMoreOpen(false);
+      return;
+    }
+    const repick = repickWhenLoaded.current;
+    repickWhenLoaded.current = false;
+    if (isMount && ((!autoSelectOnMount && !repick) || value.time_slot)) return;
     const only = autoPick && date ? onlyPerformanceSlot(showId, date) : null;
     const next: Value = only
       ? { time_slot: only, curtain_time: toDbTime(timeFor(only)) }
@@ -78,7 +89,7 @@ export default function ShowtimeSegmented({
     if (dateChanged) setMoreOpen(false);
     // Only a date change should re-run this; value/onChange are read fresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [date, showId]);
+  }, [date, showId, scheduleLoading]);
 
   useEffect(() => { valueAtLastDate.current = value; }, [value]);
 
@@ -108,7 +119,8 @@ export default function ShowtimeSegmented({
         type="button"
         role="radio"
         aria-checked={selected}
-        disabled={disabled || dark}
+        // The selected one stays tappable without a schedule: tapping it again clears it.
+        disabled={disabled || dark || (!scheduleData && !selected)}
         onClick={() => pick(s)}
         data-testid={`showtime-${s}`}
         title={dark ? `No ${s === 'matinee' ? 'matinee' : 'evening show'} that day` : undefined}
@@ -117,7 +129,9 @@ export default function ShowtimeSegmented({
             ? 'bg-white/[0.16] text-white shadow-sm'
             : dark
               ? 'text-fg-muted opacity-50 cursor-not-allowed line-through'
-              : 'text-gray-300 hover:text-white'
+              : scheduleData
+                ? 'text-gray-300 hover:text-white'
+                : 'text-fg-muted opacity-60 cursor-not-allowed'
         }`}
       >
         {label}
@@ -125,7 +139,7 @@ export default function ShowtimeSegmented({
     );
   };
 
-  const caption = captionFor(showId, date, value, genericFallback, history, historyLoading);
+  const caption = captionFor(showId, date, value, genericFallback, liveSchedule, history, scheduleLoading || historyLoading, scheduleFailed);
 
   return (
     <div data-testid="showtime-segmented">
@@ -167,16 +181,18 @@ function toDbTime(hhmm: string | null): string | null {
   return hhmm ? `${hhmm}:00` : null;
 }
 
-function captionFor(showId: string, date: string, v: Value, genericFallback: boolean, history?: ShowSchedule, historyLoading = false): string {
+function captionFor(showId: string, date: string, v: Value, genericFallback: boolean, liveSchedule?: ShowSchedule, history?: ShowSchedule, loading = false, failed = false): string {
+  const { scheduledShowtime, isKnownDarkForSlot } = createShowtimeCalculations(liveSchedule, '');
   const time = v.curtain_time ? formatTime(v.curtain_time.slice(0, 5)) : null;
   if (v.time_slot === 'custom') return time ? `Curtain ${time}` : 'Pick a time';
   if (v.time_slot === 'matinee' || v.time_slot === 'evening') {
     const fromSchedule = !!date && scheduledShowtime(showId, date, v.time_slot, history) === v.curtain_time?.slice(0, 5);
-    if (!time) return historyLoading ? 'Looking up the time…' : 'Time not listed for that date';
+    if (!time) return loading ? 'Looking up the time…' : 'Time not listed for that date';
     if (fromSchedule) return `Curtain ${time}, from the schedule`;
     // Only a plan ever fills in the generic 2:00 / 7:00 PM; say so.
-    return genericFallback ? `Curtain ${time} (usual time)` : `Curtain ${time}`;
+    return genericFallback && !loading && !failed ? `Curtain ${time} (usual time)` : `Curtain ${time}`;
   }
+  if (failed) return 'Showtimes couldn’t load. You can still pick a time.';
   const darkM = !!date && isKnownDarkForSlot(showId, date, 'matinee');
   const darkE = !!date && isKnownDarkForSlot(showId, date, 'evening');
   if (darkM && darkE) return 'No performance listed that day';

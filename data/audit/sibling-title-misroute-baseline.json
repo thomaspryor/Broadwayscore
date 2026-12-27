@@ -2,12 +2,6 @@
   "generatedAt": "2026-12-21",
   "hits": [
     {
-      "type": "reroute",
-      "showId": "mamma-mia-west-end-2021",
-      "file": "timeout--nina-caplan.json",
-      "targetShowId": "mamma-mia-2025"
-    },
-    {
       "type": "same-url",
       "showId": "giant-royal-court-off-west-end-2024",
       "file": "times-uk--clive-davis.json",
@@ -18,12 +12,6 @@
       "showId": "a-small-and-quiet-light-chichester-festival-regional-2026",
       "file": "all-that-dazzles-uk--hywel-farrow-wilton.json",
       "targetShowId": "a-small-and-quiet-light-off-west-end-2026"
-    },
-    {
-      "type": "reroute",
-      "showId": "august-osage-county-2007",
-      "file": "theater-life--eric-march.json",
-      "targetShowId": "august-osage-county-national-theatre-west-end-2008"
     },
     {
       "type": "reroute",
@@ -45,33 +33,9 @@
     },
     {
       "type": "reroute",
-      "showId": "paranormal-activity-2026",
-      "file": "chicagotribune--chris-jones.json",
-      "targetShowId": "paranormal-activity-national-tour-regional-2025"
-    },
-    {
-      "type": "reroute",
-      "showId": "pericles-off-broadway-2024",
-      "file": "nysr--david-finkle.json",
-      "targetShowId": "pericles-regional-2024"
-    },
-    {
-      "type": "reroute",
-      "showId": "the-lion-king-west-end-2021",
-      "file": "fairypoweredproductions--claire-roderick.json",
-      "targetShowId": "the-lion-king-regional-2026"
-    },
-    {
-      "type": "reroute",
       "showId": "the-play-that-goes-wrong-west-end-2021",
       "file": "afridiziak-theatre-news--althyr-pivatto.json",
       "targetShowId": "the-play-that-goes-wrong-regional-2026"
-    },
-    {
-      "type": "reroute",
-      "showId": "the-thanksgiving-play-2023",
-      "file": "chicagotribune--chris-jones.json",
-      "targetShowId": "the-thanksgiving-play-regional-2024"
     },
     {
       "type": "ambiguous",
@@ -83,12 +47,6 @@
       "type": "ambiguous",
       "showId": "little-shop-of-horrors-off-broadway-2019",
       "file": "nytg--gillian-russo.json",
-      "targetShowId": null
-    },
-    {
-      "type": "ambiguous",
-      "showId": "she-loves-me-regional-2023",
-      "file": "chicagoonstage--mira-temkin.json",
       "targetShowId": null
     },
     {
@@ -110,10 +68,39 @@
       "targetShowId": null
     },
     {
-      "type": "ambiguous",
-      "showId": "julius-caesar-off-broadway-2017",
-      "file": "newsday--unknown.json",
-      "targetShowId": null
+      "type": "reroute",
+      "showId": "tituba-regional-2026",
+      "file": "chicago-sun-times--steven-oxman.json",
+      "targetShowId": "tituba-regional-2026-court-theatre",
+      "note": "One production listed twice: Court Theatre staged Tituba at Rockefeller Chapel. Clears when the two rows are merged (BRO-9345)."
+    },
+    {
+      "type": "reroute",
+      "showId": "tituba-regional-2026",
+      "file": "chicago-sun-times--unknown.json",
+      "targetShowId": "tituba-regional-2026-court-theatre",
+      "note": "One production listed twice: Court Theatre staged Tituba at Rockefeller Chapel. Clears when the two rows are merged (BRO-9345)."
+    },
+    {
+      "type": "reroute",
+      "showId": "tituba-regional-2026",
+      "file": "chicagotribune--emily-mcclanathan.json",
+      "targetShowId": "tituba-regional-2026-court-theatre",
+      "note": "One production listed twice: Court Theatre staged Tituba at Rockefeller Chapel. Clears when the two rows are merged (BRO-9345)."
+    },
+    {
+      "type": "reroute",
+      "showId": "tituba-regional-2026",
+      "file": "chicagotribune--web-behrens.json",
+      "targetShowId": "tituba-regional-2026-court-theatre",
+      "note": "One production listed twice: Court Theatre staged Tituba at Rockefeller Chapel. Clears when the two rows are merged (BRO-9345)."
+    },
+    {
+      "type": "reroute",
+      "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
+      "file": "jks-theatre-scene--unknown.json",
+      "targetShowId": "heated-rivalry-the-unauthorized-musical-parody-off-west-end-2026",
+      "note": "False positive: the review is of the Oct 25 2026 performance in New York, both runs were playing and the URL names neither (BRO-9345)."
     }
   ]
 }

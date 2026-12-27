@@ -209,3 +209,79 @@ test('room qualifier rule also covers "Downstairs" and needs the plain title pre
   assert.equal(run({ title: 'Monument' }, { title: 'Monument Downstairs' }), 1);
   assert.equal(run({ title: 'Other Play' }, { title: 'Monument Upstairs' }), 0);
 });
+
+test('a batch gives the same ordered findings as testing each pair, including venue aliases', () => {
+  const a = "Krapp's Last Tape / Godot's To-Do List";
+  const b = "Godot's To-Do List";
+  const rows = [
+    show({ id: 'renamed', venue: 'Shaftesbury Theatre', title: a }),
+    show({ id: 'house', venue: 'The Theatre Royal Haymarket', title: b }),
+    show({ id: 'room', venue: 'Soho Playhouse Main Stage', title: a }),
+    show({ id: 'new-name', venue: 'Judi Dench Theatre', title: b }),
+    show({ id: 'reordered', venue: 'Haymarket, Theatre Royal', title: a }),
+    show({ id: 'building', venue: 'Soho Playhouse @ The Building', title: b }),
+    show({ id: 'other', venue: 'Soho Playhouse Gardens', title: b }),
+    show({ id: 'later', venue: 'Soho Playhouse', title: a, openingDate: '2027-03-01', closingDate: '2027-06-01' }),
+    show({ id: 'unknown', venue: 'TBA', title: a }),
+    show({ id: 'unknown2', venue: 'TBA', title: b }),
+    show({ id: 'empty', venue: '', title: b }),
+    show({ id: 'empty2', venue: undefined, title: a }),
+  ];
+  function byPair(items) {
+    const expected = [];
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        expected.push(...findTitleFragmentDupes([items[i], items[j]]));
+      }
+    }
+    return expected;
+  }
+  assert.deepEqual(byPair(rows).map(d => [d.a, d.b]), [
+    ['renamed', 'new-name'], ['house', 'reordered'], ['room', 'building'],
+  ]);
+  for (const group of [rows, rows.slice().reverse(), [...rows, rows[0]]]) {
+    assert.deepEqual(findTitleFragmentDupes(group), byPair(group));
+  }
+  rows[3].venue = 'Another Theatre';
+  assert.deepEqual(findTitleFragmentDupes(rows), byPair(rows));
+  assert.equal(findTitleFragmentDupes(rows).length, 2, 'no venue survives into the next call');
+});
+
+test('a batch reads each row once and leaves the two-row and empty cases alone', () => {
+  // The getter only counts reads. Each row has a fixed value.
+  let reads = 0;
+  const rows = Array.from({ length: 12 }, (_, i) => ({
+    ...show({ id: String(i) }),
+    get venue() { reads++; return i % 4 ? 'The Playhouse ' + (i % 4) : ''; },
+  }));
+  findTitleFragmentDupes(rows);
+  assert.equal(reads, rows.length);
+  reads = 0;
+  findTitleFragmentDupes(rows.slice(0, 2));
+  assert.equal(reads, 2);
+  assert.deepEqual(findTitleFragmentDupes([null]), []);
+  assert.deepEqual(findTitleFragmentDupes(null), []);
+  // Preserve the existing failure for malformed rows. Never silently skip one.
+  assert.throws(() => findTitleFragmentDupes([rows[0], null, rows[1]]), TypeError);
+  assert.throws(() => findTitleFragmentDupes(new Array(4)), TypeError);
+});
+
+test('word keys for repeated houses grow with rows, not pairs', (t) => {
+  const names = Array.from({ length: 6 }, (_, i) => 'fixture hall ' + i);
+  const rows = Array.from({ length: 24 }, (_, i) =>
+    show({ id: String(i), venue: names[i % names.length] }));
+  // Count only the word splits on these venue names during the synchronous scan.
+  // This guards the second conversion without a timing threshold or a production hook.
+  const split = String.prototype.split;
+  let count = 0;
+  const spy = t.mock.method(String.prototype, 'split', function (...args) {
+    if (args[0] === ' ' && names.includes(String(this))) count++;
+    return Reflect.apply(split, this, args);
+  });
+  try {
+    findTitleFragmentDupes(rows);
+  } finally {
+    spy.mock.restore();
+  }
+  assert.ok(count >= names.length && count <= rows.length, 'venue splits: ' + count);
+});

@@ -1370,6 +1370,16 @@ function detectConcatenatedArticles(text, expectedShowId) {
   // Regression signal: TRL Schmigadoon review 2026-04-23 had 4 "at the
   // Nederlander" mentions, tripped the 3+ gate, got classified as scraper_garbage
   // and silently skipped. See memory/feedback_article_boundary_dedupe.md.
+  // BRO-9452: the patterns overlap, so the one phrase "now playing at the
+  // Barrymore Theatre" matches three of them and used to count as three
+  // boundaries on its own. Matches that share text are one boundary.
+  boundaryMatches.sort((a, b) => a.index - b.index || b.match.length - a.match.length);
+  let coveredTo = -1;
+  boundaryMatches = boundaryMatches.filter((m) => {
+    const overlaps = m.index < coveredTo;
+    coveredTo = Math.max(coveredTo, m.index + m.match.length);
+    return !overlaps;
+  });
   const uniqueMatchStrings = new Set(
     boundaryMatches.map(m => m.match.toLowerCase().replace(/\s+/g, ' ').trim())
   );
@@ -1379,8 +1389,6 @@ function detectConcatenatedArticles(text, expectedShowId) {
   // (Single-article review can repeat the same theater or phrase multiple
   // times; that's fine. True concatenation has different signatures.)
   if (uniqueMatchCount >= 3) {
-    // Sort by position
-    boundaryMatches.sort((a, b) => a.index - b.index);
     // The first boundary after position 500 is likely where concatenation starts
     const firstBoundary = boundaryMatches.find(m => m.index > 500);
     if (firstBoundary) {

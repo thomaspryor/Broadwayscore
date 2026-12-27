@@ -99,6 +99,7 @@ require(path.join(ROOT, 'scripts/lib/load-env')).loadEnv();
 const linear = require(path.join(ROOT, 'scripts/lib/linear-client.js'));
 const { verifyCommand } = require(path.join(ROOT, 'scripts/lib/linear-drain-parked.js'));
 const { makeVerifyCmdEvidence } = require(path.join(ROOT, 'scripts/lib/linear-cmd-execution.js'));
+const { isFlapRefusal } = require(path.join(ROOT, 'scripts/lib/alert-flap-close.js'));
 const R = require(path.join(ROOT, 'scripts/lib/codex-runner.js'));
 const UH = require(path.join(ROOT, 'scripts/lib/codex-ui-hold.js'));
 const AH = require(path.join(ROOT, 'scripts/lib/codex-automation-hold.js'));
@@ -1193,11 +1194,28 @@ async function settleLanded(id, stats, { partial, remaining = [], body, countRef
   const done = await moveCard(id, 'Done', `## Codex runner: landed\n\n${body}`);
   if (done.code === 0) { stats.landed.push(id); return true; }
   if (done.code !== 5) return false;
+  if (isFlapRefusal(done.out)) {
+    const w = await pauseForFlap(id, done.out, `## Codex runner: landed, waiting on a quiet window\n\n${body}`);
+    if (w.code === 0) stats.landed.push(id);
+    return w.code === 0;
+  }
   // Only a card this run worked stops the run; a leftover from an earlier run just goes to review.
   if (countRefusal) stats.doneRefusals += 1;
   stats.inReview.push(id);
   const rev = await moveCard(id, 'In Review', `## Codex runner: landed, but the Done gate refused\n\n${fence(tail(done.out, 1200))}\n\n${body}`);
   return rev.code === 0;
+}
+
+/** BRO-8774: an alert card that came back is not a gate fault: pause it until the window passes. */
+async function pauseForFlap(id, refusal, body) {
+  const stamp = (String(refusal).match(/RECHECK-AFTER: \d{4}-\d{2}-\d{2}/) || [])[0];
+  if (!stamp) return { code: 1 };
+  // Stamp first: the parser takes the first date in a comment, and ${body} may quote an older one.
+  const note = `${stamp}\nPROVE-NOW-BLOCKED: waiting on the 48h quiet window after the last alert\n\n${body}`;
+  let parked = await moveCard(id, 'Paused', note);
+  if (parked.code !== 0) parked = await moveCard(id, 'Backlog', note);
+  if (parked.code !== 0) log(`${id}: could not pause for the alert quiet window`);
+  return parked;
 }
 
 /** Comments + startedAt of a card, to tell whether its pending landing is partial. */
@@ -1580,6 +1598,10 @@ async function workCard(pick, stats, inFlight) {
     if (step === 'close-already-fixed') {
       const r = await moveCard(id, 'Done', `## Codex runner: already fixed on main, no code change\n\nThe independent check confirmed nothing was needed.\n\n${summary}`);
       if (r.code === 0) { stats.alreadyFixed.push(id); handedBack = true; disposed = true; return 'done'; }
+      if (r.code === 5 && isFlapRefusal(r.out)) {
+        const w = await pauseForFlap(id, r.out, `## Codex runner: already fixed on main, waiting on a quiet window\n\n${summary}`);
+        if (w.code === 0) { stats.alreadyFixed.push(id); handedBack = true; disposed = true; return 'done'; }
+      }
       // Refused: the card's own check still fails, so it is not fixed after all. That is this
       // card's answer, not a sign the checks are broken: hand it back like any unfinished card.
       // Counting it as a Done refusal stopped all three slots of the 2026-10-15 12:47 launch
@@ -1588,6 +1610,11 @@ async function workCard(pick, stats, inFlight) {
       // is unfixed, so a person decides (BRO-4791/5193 bounced to Todo and came back to Codex).
       if (r.code === 5 && /\bno-done-evidence\b/.test(r.out || '')) {
         const rev = await moveCard(id, 'In Review', `## Codex runner: already fixed on main, no code change\n\nThe independent check found nothing left to do, but the card has no check the Done gate can run, so it waits here for a person to close it.\n\n${summary}`);
+        if (rev.code === 0) { stats.inReview.push(id); handedBack = true; disposed = true; return 'done'; }
+      }
+      // A quiet-window refusal that could not be parked is still not "unfixed": a person's queue, not a bounce.
+      if (r.code === 5 && isFlapRefusal(r.out)) {
+        const rev = await moveCard(id, 'In Review', `## Codex runner: already fixed on main, waiting on a quiet window\n\n${summary}`);
         if (rev.code === 0) { stats.inReview.push(id); handedBack = true; disposed = true; return 'done'; }
       }
       if (r.code === 5) { refusedClose = true; refusalOut = r.out || ''; }

@@ -1,7 +1,7 @@
 {
   "outletId": "thewrap",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:06:38.099Z",
+  "generatedAt": "2026-12-27T09:42:14.845Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,12 +17,12 @@
   "summary": {
     "counts": {
       "not-review": 170,
-      "held": 254,
+      "held": 255,
       "held-unmatched": 8,
       "held-alt-url": 2,
-      "catalog-gap": 44,
-      "out-of-window": 32,
-      "gap": 7
+      "catalog-gap": 43,
+      "gap": 7,
+      "out-of-window": 32
     },
     "viaTitleVariant": {
       "held": 24,
@@ -30,7 +30,7 @@
       "gap": 2
     },
     "recall": 0.973,
-    "recallWithCatalog": 0.834
+    "recallWithCatalog": 0.837
   },
   "seasons": {
     "2026-27": {
@@ -47,18 +47,18 @@
     },
     "2024-25": {
       "not-review": 29,
-      "catalog-gap": 2,
+      "gap": 1,
       "out-of-window": 2,
       "held": 38,
-      "held-unmatched": 2
+      "held-unmatched": 2,
+      "catalog-gap": 1
     },
     "2023-24": {
       "not-review": 17,
       "held-unmatched": 2,
-      "held": 41,
+      "held": 42,
       "out-of-window": 5,
-      "catalog-gap": 7,
-      "gap": 1
+      "catalog-gap": 7
     },
     "2022-23": {
       "held": 60,
@@ -81,7 +81,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 572,
+    "rowsInWindow": 573,
     "heldExcludedRows": 0,
     "notEnumerated": 41,
     "noUrl": 0,
@@ -330,17 +330,15 @@
   },
   "gaps": [
     {
-      "url": "https://www.thewrap.com/buena-vista-social-club-off-broadway-review/",
-      "headline": "‘Buena Vista Social Club’ Off Broadway Review: How Cuba’s Music Fuels Its Survival",
-      "publishDate": "2023-12-13",
+      "url": "https://www.thewrap.com/jeff-ross-take-a-banana-for-the-road-broadway-review/",
+      "headline": "‘Jeff Ross: Take a Banana for the Ride’ Broadway Review: The Roastmaster General Packs Little Sizzle",
+      "publishDate": "2025-08-18",
       "via": "poller-matcher",
       "held": [],
       "matched": [
-        "buena-vista-social-club-off-broadway-2023"
+        "jeff-ross-take-a-banana-for-the-ride-2025"
       ],
-      "outOfWindow": [
-        "buena-vista-social-club-2025"
-      ]
+      "outOfWindow": []
     },
     {
       "url": "https://www.thewrap.com/dark-disabled-stories-off-broadway-review/",
@@ -416,7 +414,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     }
   ],
@@ -560,15 +559,6 @@
       "url": "https://www.thewrap.com/galas-off-broadway-review-maria-callas-anthony-roth-costanzo/",
       "headline": "‘Galas’ Off Broadway Review: Sensational Drag Send-Up of Maria Callas Is Ready-Made for Uptown",
       "publishDate": "2025-09-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.thewrap.com/jeff-ross-take-a-banana-for-the-road-broadway-review/",
-      "headline": "‘Jeff Ross: Take a Banana for the Ride’ Broadway Review: The Roastmaster General Packs Little Sizzle",
-      "publishDate": "2025-08-18",
       "via": null,
       "held": [],
       "matched": [],

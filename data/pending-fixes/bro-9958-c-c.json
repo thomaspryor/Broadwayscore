@@ -1,0 +1,78 @@
+{
+  "issueNumber": "bro-9958-c-c",
+  "planId": "dbcfec43-5c5d-4d38-ade0-94d8c24907f2",
+  "status": "applied",
+  "createdAt": "2026-12-27T12:59:30.047Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9958: rename review files whose filename still carries the outlet name (part 3 of 3)",
+    "steps": [
+      "Byline carried the outlet name (BRO-9958).",
+      "Rename to the bare critic slug (BRO-9958).",
+      "Byline carried the outlet name (BRO-9958).",
+      "Rename to the bare critic slug (BRO-9958)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "cult-of-love-regional-2026/post-and-courier--august-krickelspecial-to-free-times.json",
+        "field": "criticName",
+        "oldValue": "August KrickelSpecial to Free Times",
+        "newValue": "August Krickel",
+        "description": "Byline carried the outlet name (BRO-9958)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "cult-of-love-regional-2026/post-and-courier--august-krickelspecial-to-free-times.json",
+        "destPath": "cult-of-love-regional-2026/post-and-courier--august-krickel.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "macbeth-ethel-barrymore-2013/usatoday--elysa-gardner-usa-today.json",
+        "field": "criticName",
+        "oldValue": "Elysa Gardner, USA TODAY",
+        "newValue": "Elysa Gardner",
+        "description": "Byline carried the outlet name (BRO-9958)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "macbeth-ethel-barrymore-2013/usatoday--elysa-gardner-usa-today.json",
+        "destPath": "macbeth-ethel-barrymore-2013/usatoday--elysa-gardner.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T13:26:02.344Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "cult-of-love-regional-2026/post-and-courier--august-krickelspecial-to-free-times.json criticName: \"August KrickelSpecial to Free Times\" -> \"August Krickel\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved cult-of-love-regional-2026/post-and-courier--august-krickelspecial-to-free-times.json → cult-of-love-regional-2026/post-and-courier--august-krickel.json",
+      "cleared": []
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "macbeth-ethel-barrymore-2013/usatoday--elysa-gardner-usa-today.json criticName: \"Elysa Gardner, USA TODAY\" -> \"Elysa Gardner\""
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved macbeth-ethel-barrymore-2013/usatoday--elysa-gardner-usa-today.json → macbeth-ethel-barrymore-2013/usatoday--elysa-gardner.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

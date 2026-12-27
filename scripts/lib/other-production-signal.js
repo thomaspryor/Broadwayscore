@@ -307,6 +307,8 @@ function auditIncludedReviews(reviews, shows) {
  * signal, or null.
  */
 const OTHER_PRODUCTION_URL_REASON = 'other-production-url';
+// The address ends in an older production's year and no real date says otherwise (import-date-piles.js, BRO-10036).
+const ADDRESS_YEAR_REASON = 'address-year-before-run';
 
 function detectOtherProductionUrl(review, show, opts = {}) {
   if (!review || !show) return null;
@@ -388,7 +390,7 @@ if (require.main === module) {
 }
 
 module.exports = {
-  OTHER_PRODUCTION_URL_REASON,
+  ADDRESS_YEAR_REASON, OTHER_PRODUCTION_URL_REASON,
   detectOtherProductionUrl,
   shouldReleaseOtherProductionUrl,
   londonAggregatorCandidates,

@@ -263,6 +263,68 @@ test('reports are the emails about the business; drafts, previews and the review
   assert.equal(R.isReport({ subject: 'Inbox check: 2 problems being fixed', body: 'x', at }), false);
 });
 
+// BRO-10072. A heading can be copied to a public job log. A private task
+// description and the dispatcher's identity marker have different consumers.
+test('tracker headings use only a fixed action and a reference to the exact issue key', () => {
+  const { findNearDuplicate } = require('./card-dedupe');
+  const email = { subject: 'Broadway tracker updated: sample', at: 0 };
+  const key = R.issueKey('alpha first discrepancy');
+  const found = { email, key, title: 'Private heading', issue: 'Private fallback', quote: 'Private quote' };
+  const first = R.issueCardFor(found);
+  assert.equal(first.title, 'From the inbox: Check the private tracker report (ref 235f5c8d2d070e4321e0)');
+  assert.equal(first.notes.split('\n')[0], 'inbox-review-key: ' + key);
+  assert.match(first.notes, /Problem: Private fallback/);
+  assert.match(first.notes, /VERIFY: node scripts\/lib\/inbox-review-resolution\.js --key=alpha-first-discrepancy$/);
+  assert.doesNotMatch(first.notes, /Private quote|Private heading|tracker updated: sample/);
+  const prior = { title: first.title, identifier: 'BRO-1', description: first.notes, state: { type: 'unstarted' } };
+  const again = R.issueCardFor({ ...found, title: '', issue: 'Other private text' }, { cameBack: 'BRO-1' });
+  assert.equal(again.title, first.title);
+  assert.match(again.notes, /came back after BRO-1/);
+  assert.equal(findNearDuplicate(again.title, [prior]).card, prior);
+  assert.equal(R.filingDecision([prior], key).why, 'open');
+  assert.equal(R.cardsForKey([prior], R.conditionKey('private-tracker', 'test')).length, 0);
+
+  const other = R.issueCardFor({ ...found, key: R.issueKey('alpha second discrepancy') });
+  assert.match(other.title, /^From the inbox: Check the private tracker report \(ref [a-f0-9]{20}\)$/);
+  assert.notEqual(other.title, first.title);
+  assert.equal(findNearDuplicate(other.title, [prior]), null, 'a constant heading silently folds unrelated problems');
+});
+
+test('tracker headings stay private even when there is no usable key or title', () => {
+  for (const key of [undefined, null, '', 20, 'wrong', R.ISSUE_PREFIX, R.ISSUE_PREFIX + 'unnamed',
+    R.ISSUE_PREFIX + 'contact\ninjected', R.ISSUE_PREFIX + 'Not-a-topic', R.ISSUE_PREFIX + 'x'.repeat(161)]) {
+    const card = R.issueCardFor({
+      email: { subject: 'Broadway tracker updated' }, key, issue: 'Private fallback',
+      get title() { throw new Error('private heading must not be read'); },
+    });
+    assert.equal(card.title, 'From the inbox: Check the private tracker report (reference unavailable)');
+    assert.doesNotMatch(card.notes, /^VERIFY:/m);
+    assert.match(card.notes, /Fix location: the private tracker/);
+  }
+});
+
+test('only the tracker matcher unwraps repeated forwards, preserving ordinary and reader routing', () => {
+  const subject = 'Broadway tracker updated';
+  const found = { key: R.issueKey('alpha first discrepancy'), title: 'Free text', issue: 'Private finding', quote: 'Private quote' };
+  const direct = R.issueCardFor({ ...found, email: { subject } });
+  for (const prefix of ['  ', 'Fw: ', ' re: FWD: fw: ', 'Ｆｗ：', 'Re\t:\n FWD：\u00a0', 'Fw: '.repeat(5000)]) {
+    const email = { subject: prefix + subject };
+    assert.equal(R.generatorFor(email).key, 'private-tracker');
+    assert.deepEqual(R.issueCardFor({ ...found, email }), direct);
+    assert.equal(R.generatorFor({ ...email, kind: 'reader-draft' }).key, 'reader-reply-draft');
+  }
+  for (const mail of [subject, 'Fw: Re: ' + subject]) {
+    const email = { subject: mail + ': Daily Digest: synthetic' };
+    assert.deepEqual(R.issueCardFor({ ...found, email }), direct, 'the tracker prefix wins over an embedded digest label');
+  }
+  assert.equal(R.generatorFor({ subject: 'Daily Digest: Broadway tracker updated' }).key, 'daily-digest');
+  for (const other of ['Money Scorecard, December 2026', 'Affiliate Report', 'Fw: Something else', 'Broadway tracker updatedness']) {
+    const card = R.issueCardFor({ ...found, email: { subject: other } });
+    assert.equal(card.title, 'From the inbox: Free text');
+    assert.doesNotMatch(card.notes, /Fix location: the private tracker/);
+  }
+});
+
 test('tracker reports route problems to the private tracker without hiding discrepancies', () => {
   const email = { subject: 'Broadway tracker updated', body: 'The reported figures disagree.', at: 0 };
   assert.equal(R.isReport(email), true);

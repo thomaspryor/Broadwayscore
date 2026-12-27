@@ -39,6 +39,7 @@ jobs:
           sparse-checkout: |
             scripts/backup-restore-drill.js
             scripts/lib/backup-drill.js
+            scripts/lib/supabase-restore-plan.js
             scripts/lib/cli-help.js
             scripts/lib/discord-notify.js
             .github/actions/notify-failure
@@ -112,6 +113,20 @@ jobs:
           tar -C data -xzf supabase-data.tar.gz
           cd "$GITHUB_WORKSPACE"
           node scripts/backup-restore-drill.js supabase "$S/data" "$S/BACKUP_MANIFEST.json"
+
+      - name: Check the offline import plan (advisory)
+        shell: bash
+        continue-on-error: true
+        run: |
+          # Only check listed records. A pass cannot verify omitted tables, live
+          # configuration or sign-in. A resource limit also means unconfirmed.
+          if ulimit -c 0 && env -i PATH="$PATH" RUNNER_TEMP="$RUNNER_TEMP" \
+            timeout --kill-after=5s 90s node --max-old-space-size=768 \
+            scripts/backup-restore-drill.js plan >/dev/null 2>&1; then
+            echo "::notice::Offline planner accepted the listed records. Exclude private integration settings before import. Database import and sign-in remain untested."
+          else
+            echo "::warning::Offline import plan unconfirmed. Check export compatibility and resource limits before recovery."
+          fi
 
       - name: Remove decrypted data
         if: always()

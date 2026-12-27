@@ -69,7 +69,7 @@ const { listShowDirs } = require('./lib/list-show-dirs');
 const { buildSiblingIndex, classifyMarketRouting } = require('./lib/market-routing');
 const { assertCorpusScanned } = require('./lib/corpus-scan-guard');
 const { hasHelpFlag } = require('./lib/cli-help.js');
-const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
+const { shouldSkipWrongProductionAudit, duplicateOfInheritedFlag } = require('./lib/review-guards');
 const { invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { findSiblingSameUrlPairs, haveDistinctTexts } = require('./lib/sibling-same-url');
 const { computeStaleBaselineKeys, reportStaleBaseline, pruneStaleEntries, runStaleModes } = require('./lib/stale-baseline');
@@ -155,6 +155,17 @@ function isAlreadyFlagged(d) {
   ));
 }
 
+// BRO-9345: a same-url copy of a file already flagged as another production's is not a second misroute when the rebuild
+// makes it inherit that flag. The rebuild's own function decides: it lets a copy with different text or a clear count.
+function isCopyOfFlagged(d, showDir, show) {
+  if (!d.duplicateOf || !/^[^/\\]+\.json$/.test(d.duplicateOf)) return false;
+  const refPath = path.join(showDir, d.duplicateOf);
+  let ref;
+  try { ref = JSON.parse(fs.readFileSync(refPath, 'utf8')); } catch { return false; }
+  return isAlreadyFlagged(ref) && !!ref.url && normalizeArticleUrl(String(ref.url)) === normalizeArticleUrl(String(d.url))
+    && !!duplicateOfInheritedFlag(d, ref, show, refPath);
+}
+
 // Ordinal content-quality rank so --fix's dedup-by-URL path never discards
 // the better of two copies of the same review. Ties (equal rank) keep the
 // EXISTING target copy and drop the source — never destructive when quality
@@ -229,7 +240,7 @@ function main() {
       if (!d.url) continue;
       scanned++;
 
-      if (isHumanCleared(d)) continue;
+      if (isHumanCleared(d) || isCopyOfFlagged(d, showDir, show)) continue;
 
       const decision = classifyMarketRouting({
         showId,

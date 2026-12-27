@@ -33,6 +33,8 @@ const { pickRerouteTarget, urlYearFromPath, isLikelyTourReview, shouldSkipWrongP
 const { pickTourForDate } = require('./tour-family');
 const { isBroadwayUrl, isLondonMarket, getShowMarketPool, GENERIC_VENUE_SLUGS } = require('./venue-classification');
 const { VENUE_STOPWORDS } = require('./production-match-gate');
+const { isUkTourVenue } = require('./market-label');
+const { ukTownSlugs } = require('./venue-metro');
 
 const DAY = 86400000;
 
@@ -129,6 +131,9 @@ function siblingEntry(x, extra) {
     category: x.category || null,
     venue: x.venue || null,
     title: x.title || null,
+    // Read by siblingNotStarted only. Not named previewsStartDate on purpose: collectSameTitleSignals
+    // dates a window from that name, and siblings must not get one from it (see its comment).
+    firstPerformance: validDate(x.previewsStartDate),
     ...extra,
   };
 }
@@ -212,6 +217,11 @@ function buildSiblingIndex(shows) {
  * @param {object} ctx — { url, publishDate }
  * @returns {Array<string>} matched signal names
  */
+// Words in a venue's name that a review URL carries for another reason: "shakespeare" is the
+// playwright in every A Midsummer Night's Dream slug, not Shakespeare's Globe (BRO-9345).
+// washington: Denzel Washington's Othello is not the Washington house; musical/music/company: every other URL.
+const VENUE_TOKEN_NOISE = new Set(['shakespeare', 'shakespeares', 'washington', 'musical', 'music', 'company']);
+
 function collectSameTitleSignals(candidate, ctx) {
   const signals = [];
   // A run with no openingDate (press night unrecorded) still has a known first
@@ -296,6 +306,8 @@ function collectSameTitleSignals(candidate, ctx) {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
     if (!GENERIC_VENUE_SLUGS.has(canonicalSlug)) {
+      // The show's own title is in every URL: "crucible" must not point at the Crucible, Sheffield.
+      const titleWords = new Set(foldDiacritics(String((ctx && ctx.title) || '')).toLowerCase().split(/[^a-z0-9]+/));
       // Strip generic suffixes that match many URLs.
       const stripped = venueNorm
         .replace(/\b(theatre|theater|playhouse|the)\b/g, '')
@@ -311,13 +323,14 @@ function collectSameTitleSignals(candidate, ctx) {
       // Found 2026-08-14 auditing two-strangers-carry-a-cake-across-new-york's
       // regional/Broadway sibling pair. Shared with production-match-gate.js's
       // VENUE_STOPWORDS so both venue-token filters stay in sync.
-      const tokens = stripped.split(/\s+/).filter(t => t.length >= 5 && !GENERIC_VENUE_SLUGS.has(t) && !VENUE_STOPWORDS.has(t));
-      const urlLower = url.toLowerCase();
-      for (const tok of tokens) {
-        if (urlLower.includes(tok)) {
-          signals.push('venue-substring');
-          break;
-        }
+      const tokens = stripped.split(/\s+/).filter(t => t.length >= 5 && !GENERIC_VENUE_SLUGS.has(t) && !VENUE_STOPWORDS.has(t) && !VENUE_TOKEN_NOISE.has(t) && !titleWords.has(t));
+      // Path only: the host is the outlet's own name (ayoungishperspective.co.uk is not the Young Vic, BRO-9345).
+      const urlLower = urlPathSlug(url);
+      // A venue whose own name holds a noise word still counts when the URL has the whole name
+      // ("royal-shakespeare-theatre"); never by an alias ("rsc" also names its London transfers).
+      const noisyName = venuePhrases(candidate.venue).filter(p => p.split('-').some(w => VENUE_TOKEN_NOISE.has(w)));
+      if (noisyName.some(p => urlNamesPhrase(urlLower, p)) || tokens.some(tok => urlLower.includes(tok))) {
+        signals.push('venue-substring');
       }
     }
   }
@@ -602,6 +615,42 @@ function isInheritedRun(sibData, sib) {
   return dates.some((d) => d == null || Math.abs(d - sibMs) <= INHERITED_VENUE_MATCH_DAYS * DAY);
 }
 
+// Plus the Irish stops of a "UK and Ireland Tour": the metro table is UK/US only.
+// Also stops the metro table lacks or holds only in a long form (stoke-on-trent, richmond-upon-thames).
+const TOUR_TOWN_SLUGS = [...ukTownSlugs(), 'dublin', 'cork', 'limerick', 'galway', 'killarney', 'wexford', 'swansea', 'stoke', 'wimbledon', 'richmond'];
+
+function isLondonUrlDuringLondonRun(sibData, url, publishDate) {
+  if (!isLondonMarket(sibData.category) || !sibData.openingDate) return false;
+  const slug = urlPathSlug(url);
+  // A London paper also files tour reviews under /london/: a URL that says "tour" stays ambiguous.
+  if (!/-(london|west-end)-/.test(slug) || /-(tour|tours|touring)-/.test(slug)) return false;
+  // Nor is one that names another UK or Irish town: a later tour stop the tour's venue field does not carry.
+  if (TOUR_TOWN_SLUGS.some(t => slug.includes(`-${t}-`))) return false;
+  const pub = parseDate(typeof publishDate === 'string' ? publishDate : null);
+  return !!pub && pub >= sibData.openingDate && (!sibData.closingDate || pub <= sibData.closingDate);
+}
+
+/**
+ * BRO-9345: a sibling that had not given its first performance by the review date, while this
+ * show was playing, cannot be what the review saw, however close its opening is. Heated Rivalry's
+ * New York reviews of September 2026 were read as the London run's because London opened in October.
+ */
+const PREVIEW_SLACK_DAYS = 7;
+function siblingNotStarted(sibData, sib, reviewDate) {
+  if (!reviewDate || !sib.firstPerformance || !sibData.openingDate) return false;
+  if (reviewDate >= sib.firstPerformance.getTime() - PREVIEW_SLACK_DAYS * DAY) return false;
+  return reviewDate >= sibData.openingDate && (!sibData.closingDate || reviewDate <= sibData.closingDate);
+}
+
+/** Why a writer must set wrongProduction on a review it stores after classifyMarketRouting's accept-with-flag. null when there is no flag. */
+function routingFlagFields(decision) {
+  if (!decision || decision.action !== 'accept' || decision.flag !== 'wrongProduction') return null;
+  return {
+    wrongProductionReason: decision.reason || 'ambiguous-production',
+    ...(decision.signalsByCandidate ? { ambiguousProductionSignals: decision.signalsByCandidate } : {}),
+  };
+}
+
 function classifyMarketRouting(args) {
   const {
     showId,
@@ -642,9 +691,22 @@ function classifyMarketRouting(args) {
   // coverage, so the date and same-title votes below must not move a review of
   // it away (the venue branch already skips it). Illinoise (Armory -> St. James)
   // and Prince Faggot (Playwrights Horizons -> Seaview) were rerouted this way.
+  // BRO-10073: a UK tour overlaps a long-running London production for months, so when the URL says
+  // London and our London run was playing, the tour gets no date vote (reroute or ambiguous flag)
+  // unless the URL names the tour's own house.
+  const londonReview = Boolean(sibData) && isLondonUrlDuringLondonRun(sibData, url, publishDate);
+  const isTourOverlapOnly = s => londonReview && isUkTourVenue(s.venue)
+    && !collectSameTitleSignals(s, { url, publishDate }).includes('venue-substring');
+  // Without the tour's vote the Broadway run would win the same date comparison, so a London URL
+  // with no Broadway marker gives a non-London production no date vote either.
+  // A New York headline can say "London" or "West End" too, so this needs a London section
+  // (/london/, /west-end/) or a UK outlet, not just the word in the slug.
+  const londonSectionOrUk = londonReview && (/\/(london|west-end)\//i.test(url) || isStrictlyUkUrl(url));
+  const isOtherSideOfOcean = s => londonSectionOrUk && getShowMarketPool(s) !== 'london'
+    && !urlPathSlug(url).includes('-broadway-');
   const dateSibData = sibData && {
     ...sibData,
-    siblings: sibData.siblings.filter(s => !isInheritedRun(sibData, s)),
+    siblings: sibData.siblings.filter(s => !isInheritedRun(sibData, s) && !isTourOverlapOnly(s) && !isOtherSideOfOcean(s)),
   };
 
   // --- Sibling venue named in the URL (BRO-5386): deterministic, so before the date votes ---
@@ -668,6 +730,7 @@ function classifyMarketRouting(args) {
       const currentPool = getShowMarketPool(dateSibData); // BRO-6716: UK regional = london
       for (const sib of dateSibData.siblings) {
         if (!sib.openingDate || visitedSet.has(sib.id)) continue;
+        if (siblingNotStarted(dateSibData, sib, reviewDate)) continue;
         const distToSib = Math.abs(reviewDate - sib.openingDate) / DAY;
         const isCrossMarketSib = dateSibData.category != null && sib.category != null
           && getShowMarketPool(sib) !== currentPool;
@@ -754,7 +817,7 @@ function classifyMarketRouting(args) {
       !visitedSet.has(s.id)
     );
     if (sameMarketSiblings.length >= 1) {
-      const ctx = { url, publishDate };
+      const ctx = { url, publishDate, title: dateSibData.title };
       const currentSignals = collectSameTitleSignals(Object.assign(
         { openingDate: dateSibData.openingDate, closingDate: dateSibData.closingDate, venue: dateSibData.venue },
         { previewsStartDate: dateSibData.previewsStartDate }
@@ -862,6 +925,7 @@ module.exports = {
   isStrictlyUkUrl,
   classifyMarketRouting,
   resolveWriteTarget,
+  routingFlagFields,
   isAdjudicatedRecord,
   tourDecision,
   tourTargetDecision,

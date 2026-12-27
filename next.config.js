@@ -59,10 +59,7 @@ const nextConfig = {
     // (2372 of 2373 shows with a hero/poster; the one exception is an
     // assets.playbill.com URL that was never in this list), so scoping these
     // costs nothing at render time. See BRO-3202.
-    remotePatterns: [
-      // Our Contentful space only (space id is the first path segment).
-      { protocol: 'https', hostname: 'images.ctfassets.net', pathname: '/6pezt69ih962/**' },
-    ],
+    remotePatterns: require('./scripts/lib/image-remote-patterns').imageRemotePatterns(),
     // Pin output negotiation to WebP (Next 14's default) so the optimizer
     // never ENCODES AVIF via libheif. This is the encode half only —
     // GHSA-2xp9-vwfh-vxw4 is about DECODING an AVIF input, which is closed

@@ -43,9 +43,9 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-26T14:38:14.193Z",
+    "at": "2026-12-27T15:04:06.800Z",
     "gateOk": true,
-    "open": 14,
+    "open": 17,
     "splitFinal": 0,
     "rechecksLeft": 0
   },
@@ -318,6 +318,52 @@
   },
   "london:private-lives-west-end-2023:private-lives-off-west-end-2023": {
     "at": "2026-12-26T14:38:13.555Z",
+    "outcome": "split"
+  },
+  "regional:the-rocky-horror-show-uk-tour-regional-2024:the-rocky-horror-show-2026": {
+    "at": "2026-12-27T08:44:48.485Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "director rule",
+    "distinct": [
+      "the-rocky-horror-show-uk-tour-regional-2024>the-rocky-horror-show-2026"
+    ]
+  },
+  "london:two-strangers-carry-a-cake-across-new-york-west-end-2024:two-strangers-carry-a-cake-across-new-york-off-west-end-2023": {
+    "at": "2026-12-27T08:44:48.485Z",
+    "outcome": "decided",
+    "answer": "two-strangers-carry-a-cake-across-new-york-off-west-end-2023",
+    "via": "model vote"
+  },
+  "london:my-sons-a-queer-but-what-can-you-do-west-end-2023:my-sons-a-queer-but-what-can-you-do-west-end-2022": {
+    "at": "2026-12-27T08:44:48.485Z",
+    "outcome": "decided",
+    "answer": "my-sons-a-queer-but-what-can-you-do-west-end-2022",
+    "via": "model vote"
+  },
+  "london:a-streetcar-named-desire-west-end-2023:a-streetcar-named-desire-off-west-end-2022": {
+    "at": "2026-12-27T08:44:48.485Z",
+    "outcome": "decided",
+    "answer": "a-streetcar-named-desire-off-west-end-2022",
+    "via": "model vote"
+  },
+  "regional:the-wiz-regional-2021:the-wiz-2024": {
+    "at": "2026-12-27T15:03:57.560Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "the-wiz-regional-2021>the-wiz-2024"
+    ]
+  },
+  "london:2-22-a-ghost-story-west-end-2022:2-22-a-ghost-story-west-end-2021": {
+    "at": "2026-12-27T15:03:57.560Z",
+    "outcome": "decided",
+    "answer": "2-22-a-ghost-story-west-end-2021",
+    "via": "model vote"
+  },
+  "london:king-lear-off-west-end-2024:king-lear-west-end-2023": {
+    "at": "2026-12-27T15:04:05.959Z",
     "outcome": "split"
   }
 }

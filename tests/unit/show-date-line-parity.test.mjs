@@ -13,12 +13,14 @@ import {
   formatShowDate,
   getShowDateLineSegments,
   formatDateLineString,
+  formatOpeningNight,
   getHeroDurationSuffix,
   getReviewAgeNote,
   getReviewAgeYear,
   getReviewPublishYears,
 } from '../../src/lib/show-date-line';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 test('formatShowDate: hides invalid/pre-1950 input instead of echoing raw ISO', () => {
   assert.equal(formatShowDate(null), '');
@@ -237,4 +239,33 @@ test('list cards use the shared review-age rule, not openingDate (Mousetrap card
   assert.match(engine, /const reviewAgeYear = getReviewAgeYear\(\{ status: normalizedStatus \}, criticScore\?\.reviews(?:\)|, )/);  // optional 3rd arg: injected build clock (BRO-8056)
   assert.match(engine, /reviewYearNote = reviewAgeYear === null \? null : `Most reviews from \$\{reviewAgeYear\}`/);
   assert.doesNotMatch(engine, /openYear/, 'engine.ts must not count review age from openingDate');
+});
+
+test("an opening that is only the first review's date shows the month, never a day (BRO-10089)", () => {
+  const show = { status: 'closed', openingDate: '2023-10-13', openingDateIsEstimate: true, closingDate: '2023-11-12' };
+  assert.match(formatDateLineString(getShowDateLineSegments(show)), /^Opened Oct 2023 · Closed Nov 12, 2023/);
+  assert.equal(formatOpeningNight({ openingDate: '2023-10-13' }), 'Oct 13, 2023');
+  assert.match(formatDateLineString(getShowDateLineSegments({ ...show, openingDateIsEstimate: undefined })), /^Opened Oct 13, 2023/);
+});
+
+test('the app feed marks the same openings as estimates that the site does (BRO-10089)', () => {
+  const { isEstimatedOpening } = createRequire(import.meta.url)('../../scripts/lib/uk-regional-opening-date.js');
+  assert.equal(isEstimatedOpening({ openingDate: '2023-10-13', openingDateSource: 'tic-first-review' }), true);
+  assert.equal(isEstimatedOpening({ openingDate: '2023-10-13', openingDateSource: 'opening-night-vote' }), false);
+  assert.equal(isEstimatedOpening({ openingDate: '2023-10-13' }), false);
+  assert.equal(isEstimatedOpening({ openingDate: null, openingDateSource: 'tic-first-review' }), false);
+  const feed = readFileSync(new URL('../../scripts/generate-mobile-data.js', import.meta.url), 'utf8');
+  assert.match(feed, /if \(isEstimatedOpening\(show\)\) entry\.oe = 1/);
+});
+
+test('an importer label on the stored row reaches the page text (BRO-10089)', async () => {
+  const { computeShowData } = await import('../../src/lib/engine');
+  const raw = { id: 'x-regional-2023', title: 'X', slug: 'x-regional-2023', venue: 'Theatre', category: 'regional', type: 'play', status: 'closed',
+    openingDate: '2023-10-13', openingDateSource: 'tic-first-review', closingDate: '2023-11-12' };
+  const line = (row) => formatDateLineString(getShowDateLineSegments(computeShowData(row, [], [], [])));
+  assert.match(line(raw), /^Opened Oct 2023 /);
+  assert.match(line({ ...raw, openingDateSource: 'opening-night-vote' }), /^Opened Oct 13, 2023 /);
+  for (const f of ['src/components/show-page/ShowPageBelowFold.tsx', 'src/app/compare/[shows]/page.tsx']) {
+    assert.match(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /formatOpeningNight\(show/, f);
+  }
 });

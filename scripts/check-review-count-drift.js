@@ -103,6 +103,11 @@ const WINDOW_DAYS = 7;
 // (routinely 30min-3h) — 6h false-blocked a broadcast in review modeling.
 const GLOBAL_MAX_AGE_HOURS = 30;
 const SHOW_MAX_AGE_HOURS = 8;
+// BRO-10087: a file carries the time a job saved it on its own runner. Collection jobs push at the end of
+// a run of up to 6 h, and a rebuild writes reviews.json from files it read up to an hour earlier. Outside
+// the opening window a file is only hidden once that much time has passed before reviews.json was written.
+// The check runs daily, so a real suppression is reported at most one run later.
+const REBUILD_LAG_MS = 8 * 3600000;
 
 // Paths -------------------------------------------------------
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -265,6 +270,28 @@ function isInOpeningWindow(show, now) {
 }
 
 /**
+ * PURE. Did this review become publishable too late for the rebuild that wrote reviews.json to have seen
+ * it? Ready = first saved or last scored, whichever is later. Fetch times are left out: they move on files
+ * that have been hidden for months. No readable time, or one in the future, = not in flight, so it alerts.
+ */
+function isAwaitingFirstRebuild(readyAt, lastUpdated, nowMs = Date.now()) {
+  const ready = Date.parse(readyAt || '');
+  const built = Date.parse(lastUpdated || '');
+  return Number.isFinite(ready) && Number.isFinite(built) && ready > built - REBUILD_LAG_MS && ready <= nowMs + 3600000;
+}
+
+// A score only counts while the file is new: a file rescored every day would otherwise never alert.
+const NEW_FILE_MS = 3 * 86400000;
+
+function readyAtOf(data) {
+  const saved = Date.parse(data.firstSeenAt || '');
+  if (!Number.isFinite(saved)) return null;
+  const scored = Date.parse((data.llmMetadata && data.llmMetadata.scoredAt) || '');
+  const ready = scored > saved && scored - saved <= NEW_FILE_MS ? scored : saved;
+  return new Date(ready).toISOString();
+}
+
+/**
  * Scan one show dir for suppressed reviews: files the canonical rebuild
  * predicate accepts, carrying a valid score, published inside the show's own
  * production window, with no corresponding reviews.json entry.
@@ -320,6 +347,7 @@ function findSuppressedForShow(showDir, show, showReviews) {
       criticName: data.criticName || null,
       publishDate: data.publishDate || null,
       url: data.url || null,
+      readyAt: readyAtOf(data),
     });
   }
   return { suppressed, scanned };
@@ -424,9 +452,15 @@ function main() {
   // cannot turn that gate into an exit-1 "cannot run" that the workflow treats as non-blocking.
   const baseline = showFilter ? { shows: {} } : loadSuppressionBaseline();
   const outOfWindowRows = showFilter ? [] : perShow.filter((r) => !windowIds.has(r.showDir) && !isHeld(showById[r.showDir]));
-  let newOffenders = findNewOffenders(outOfWindowRows, baseline, SHOW_DELTA_THRESHOLD);
+  const settledRows = outOfWindowRows.map((row) => {
+    const suppressed = row.suppressed.filter((f) => !isAwaitingFirstRebuild(f.readyAt, lastUpdated)
+      || (baseline.shows[row.showDir] || []).includes(f.file)); // an accepted file stays accepted on --update-baseline
+    return { ...row, suppressed, suppressedCount: suppressed.length };
+  });
+  const inFlight = outOfWindowRows.reduce((n, row, i) => n + row.suppressedCount - settledRows[i].suppressedCount, 0);
+  let newOffenders = findNewOffenders(settledRows, baseline, SHOW_DELTA_THRESHOLD);
   if (updateBaseline) {
-    const accepted = findNewOffenders(outOfWindowRows, { shows: {} }, SHOW_DELTA_THRESHOLD);
+    const accepted = findNewOffenders(settledRows, { shows: {} }, SHOW_DELTA_THRESHOLD);
     writeSuppressionBaseline(accepted);
     log(`Wrote ${accepted.length} accepted suppression(s) to ${path.relative(REPO_ROOT, BASELINE_PATH)}`);
     newOffenders = []; // just accepted: the run that records them must not fail on them
@@ -450,6 +484,7 @@ function main() {
     log(`Files scanned:          ${totalScanned}`);
     log(`Shows over threshold:   ${showsOverThreshold.length} (suppressed > ${SHOW_DELTA_THRESHOLD})`);
     log(`New offenders outside the window: ${newOffenders.length} (dark or suppressed > ${SHOW_DELTA_THRESHOLD}, with a hidden file not in the baseline)`);
+    if (inFlight > 0) log(`Waiting for their first rebuild: ${inFlight} new review(s), not counted as hidden yet`);
     for (const o of newOffenders.slice(0, 15)) {
       log(`  ! ${o.showDir}: ${o.suppressed} scored review(s) hidden (${o.newFiles.length} not in the baseline), ${o.actual} published`);
     }
@@ -482,6 +517,7 @@ function main() {
       filesScanned: totalScanned,
       showsOverThreshold: showsOverThreshold.length,
       newOffenders: newOffenders.length,
+      awaitingFirstRebuild: inFlight,
       // Review-text dirs with no usable production window (no shows.json entry, or no opening/previews date).
       // The scan cannot judge them, so they always report 0 hidden; this makes the blind spot visible.
       blindShows: targetShows.filter((id) => !showById[id] || !(showById[id].openingDate || showById[id].previewsStartDate)).length,
@@ -550,4 +586,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { findSuppressedForShow, isInOpeningWindow, normUrl, findNewOffenders, findStaleBaseline, renderOffendersSummary };
+module.exports = { isAwaitingFirstRebuild, readyAtOf, findSuppressedForShow, isInOpeningWindow, normUrl, findNewOffenders, findStaleBaseline, renderOffendersSummary };

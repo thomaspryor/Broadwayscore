@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { expectedSource, planRepairs } = require('./rename-crosswire.js');
+const { expectedSource, planRepairs, planBrokenJson } = require('./rename-crosswire.js');
 
 const OLD = '_pending/the-heart/deadline--7fd7345c.json';
 const THR = '_pending/medea/hollywood-reporter--2c44c6f9.json';
@@ -57,4 +57,42 @@ test('planRepairs: no-op when HEAD already matches each one-sided path, and both
     },
   });
   assert.deepEqual(plan, []);
+});
+
+test('BRO-10081: planBrokenJson redoes only a proven rename collision, keeping our edits', () => {
+  const FROM = 'show-a/tribune--unknown.json';
+  const TO = 'show-a/tribune--levy.json';
+  const store = {
+    base: '{"url":"https://a.com/x","s":1}', edit: '{"url":"https://a.com/x","s":2}', named: '{"url":"https://a.com/x","s":1,"critic":"Levy"}', later: '{"t":9}',
+    marked: '{\n<<<<<<<< HEAD:x\n"s":2\n========\n>>>>>>>> y\n}', cut: '{"t":', markedMain: '<<<<<<< a',
+  };
+  const plan = ({ head = 'marked', ours = 'named', remote = 'named', from = 'edit', base = 'base', renames = [[TO, FROM]] } = {}) => planBrokenJson({
+    paths: [TO], renames: new Map(renames), read: (oid) => store[oid],
+    blobs: {
+      head: new Map([[TO, head]]), remote: new Map([[TO, remote]]), base: new Map([[FROM, base]]),
+      ours: new Map([...(ours ? [[TO, ours]] : []), ...(from ? [[FROM, from]] : [])]),
+    },
+  });
+  assert.deepEqual(JSON.parse(plan()[0].content), { url: 'https://a.com/x', s: 2, critic: 'Levy' });
+  assert.equal(plan({ from: 'base' })[0].content, store.named, 'we changed nothing in the old file');
+  assert.equal(plan({ from: null })[0].content, store.named, 'we removed the old file');
+  assert.deepEqual(plan({ head: 'later' }), [], 'a valid later edit stands');
+  assert.deepEqual(plan({ head: 'cut' }), [], 'broken some other way: hold the push');
+  assert.deepEqual(plan({ ours: 'later' }), [], 'the sides differ: hold the push');
+  assert.deepEqual(plan({ ours: null }), [], 'we never held it');
+  assert.deepEqual(plan({ ours: 'markedMain', remote: 'markedMain' }), [], 'main is broken too');
+  assert.deepEqual(plan({ from: 'cut' }), [], 'our edit is unreadable: hold the push');
+  Object.assign(store, {
+    other: '{"url":"https://a.com/other","s":1,"critic":"Levy"}', noUrl: '{"s":1,"critic":"Levy"}',
+    locked: '{"url":"https://a.com/x","s":1,"_locked":true}',
+  });
+  for (const [named, why] of [['other', 'git paired another article'], ['noUrl', 'identity unproven'], ['locked', 'a locked record']]) {
+    assert.deepEqual(plan({ ours: named, remote: named }), [], `${why}: hold the push`);
+  }
+  const scored = (llm, at, extra) => JSON.stringify({ url: 'https://a.com/x', fullText: 'x', assignedScore: llm, scoreSource: 'anchored-v6', llmMetadata: { scoredAt: at }, ...extra });
+  store.old = scored(50, '2026-01-01T00:00:00Z');
+  store.longerOldScore = scored(60, '2026-01-02T00:00:00Z', { fullText: 'xx' });
+  store.newScore = scored(80, '2026-02-01T00:00:00Z');
+  assert.equal(JSON.parse(plan({ ours: 'newScore', remote: 'newScore', from: 'longerOldScore', base: 'old' })[0].content).assignedScore, 80, 'the newest score wins');
+  assert.deepEqual(plan({ renames: [] }), [], 'no rename to explain it: hold the push');
 });

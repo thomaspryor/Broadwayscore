@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const L = require('../../scripts/lib/import-date-piles.js');
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -222,6 +223,74 @@ test('a corrected date is judged on its own, not on the one parked before it', (
   assert.equal(L.isImportDated(r, piles), false);
 });
 
+const stranded = (over = {}) => review({ publishDate: undefined, wrongProduction: true, _wrongProductionReason: 'URL matches pal-joey-1976 (year-based)', fullText: 'Stockard Channing and Martha Plimpton shine in this revival.', ...over });
+const place = (r, shownElsewhere = false, id = 'pal-joey-2008') => L.decideStranded({ review: r, show: byId[id], piles, sameTitle: L.sameTitleIndex(SHOWS)(byId[id]), shownElsewhere });
+
+test('a review hidden as another show\'s page comes back when no page shows it and it names this cast', () => {
+  const r = stranded();
+  const d = place(r);
+  assert.equal(d.action, 'release');
+  L.applyImportDateRelease(r, d.why, d);
+  assert.ok(!r.wrongProduction && !r._wrongProductionReason);
+  assert.match(r.wrongProductionAutoCleared, /^stranded copy: names \(was: URL matches pal-joey-1976/);
+});
+
+test('a stranded copy stays hidden when the other show has it, on weak evidence, or under any other verdict', () => {
+  assert.equal(place(stranded(), true).action, 'none');
+  assert.notEqual(place(stranded({ fullText: 'A fine evening.' })).action, 'release');
+  assert.notEqual(place(stranded({ fullText: 'Joan Copeland and friends.' })).action, 'release');
+  assert.notEqual(place(stranded({ publishDate: '2012-05-01' })).action, 'release');
+  assert.equal(place(stranded({ wrongProductionNote: 'names the 1976 venue' })).action, 'none');
+  assert.equal(place(stranded({ contentVerification: { wrongProduction: true, reasoning: 'an older staging' } })).why, 'content-check-says-other');
+  assert.equal(place(stranded({ isCombinedReview: true })).action, 'none');
+  assert.equal(place(stranded({ wrongProduction: false })).action, 'none');
+});
+
+test('a url month alone does not settle which copy is right', () => {
+  assert.equal(place(stranded({ fullText: '', url: 'https://x.com/2008/12/review-pal-joey' })).action, 'keep');
+});
+
+test('a parked body found to be some other page stays parked when the flag is lifted', () => {
+  const junk = 'Capturing stage drama: theater photography tips. '.repeat(20);
+  const r = stranded({ fullText: null, bwwExcerpt: 'Stockard Channing and Martha Plimpton shine.', wrongFullText: junk, misattributedFullText: true, showNotMentioned: true });
+  const d = place(r);
+  assert.equal(d.action, 'release');
+  L.applyImportDateRelease(r, d.why, d);
+  assert.equal(r.fullText, null);
+  assert.equal(r.wrongFullText, junk);
+});
+
+test('a copy already tied to its run wins the page back from a year guess', () => {
+  const r = stranded({ publishDate: null, importPublishDate: DAY });
+  assert.equal(place(r, true).action, 'release');
+});
+
+test('the year guess never hides a copy tied to its run, and hides the other one instead', () => {
+  const { pickOwner } = require('../../scripts/lib/cross-show-owner.js');
+  const { shouldSkipCrossShowUrlFlag } = require('../../scripts/lib/review-guards.js');
+  const dates = { 'blithe-2009': { openingDate: '2009-03-15' }, 'blithe-2014': { openingDate: '2014-03-18' } };
+  const own = { publishDate: null, importPublishDate: DAY, wrongProductionAutoCleared: 'import, update or defaulted date: names (was: x)' };
+  const guess = { publishDate: DAY };
+  const copies = (a) => [{ showId: 'blithe-2009', file: 'variety--unknown.json', data: a }, { showId: 'blithe-2014', file: 'variety--unknown.json', data: guess }];
+  assert.equal(pickOwner(copies(own), dates, 'variety.com/x').showId, 'blithe-2009');
+  assert.equal(pickOwner(copies({ publishDate: null }), dates, 'variety.com/x').showId, 'blithe-2014');
+  assert.equal(shouldSkipCrossShowUrlFlag(own), true);
+  assert.equal(shouldSkipCrossShowUrlFlag(guess), false);
+});
+
+test('a year in the show title is not read as the page date', () => {
+  const { pickOwner } = require('../../scripts/lib/cross-show-owner.js');
+  const dates = { 'then-1984': { title: '1984', openingDate: '1984-05-01' }, 'now-2017': { title: '1984', openingDate: '2017-06-22' } };
+  const copy = (showId, critic) => ({ showId, file: `variety--${critic}.json`, data: {} });
+  assert.equal(pickOwner([copy('then-1984', 'unknown'), copy('now-2017', 'jo-doe')], dates, 'variety.com/1984/review').showId, 'now-2017');
+});
+
+test('a hidden copy stays hidden when the outlet already shows the same words under another name', () => {
+  const words = 'Stockard Channing and Martha Plimpton shine in a revival that '.repeat(8);
+  assert.equal(L.alreadyShown({ outletId: 'variety', criticName: 'A', fullText: words }, [{ outletId: 'variety', criticName: 'B', assignedScore: 60, fullText: words }]), true);
+  assert.equal(L.alreadyShown({ outletId: 'variety', criticName: 'A', fullText: null, wrongFullText: words }, [{ outletId: 'variety', criticName: 'B', assignedScore: 60, fullText: words }]), true);
+});
+
 test('url dates: slash, dash, compact and US forms; article ids are ignored', () => {
   assert.deepEqual(L.urlYearMonth('http://a.com/blog/2008/12/x.html'), { year: 2008, month: 12 });
   assert.deepEqual(L.urlYearMonth('http://a.com/reviews/2008-01-10-mermaid_N.htm'), { year: 2008, month: 1 });
@@ -256,4 +325,67 @@ test('end to end: the date flagger lifts the flags and a second run changes noth
     assert.equal(d.importPublishDate, DAY);
   }
   assert.deepEqual(run(), first);
+});
+
+test('end to end: a page hidden on both shows comes back on one, never while another show displays it', (t) => {
+  const dir = require('../../scripts/lib/tmpdir-for-tests.js').makeTmpDir(t, 'stranded-');
+  const twin = (id, title, open, close) => show(id, title, open, close, { cast: [{ name: 'Ann Alpha' }, { name: 'Bob Beta' }] });
+  const shows = [...SHOWS, twin('alpha-2001', 'Alpha', '2001-01-10', '2001-05-01'), twin('beta-2003', 'Beta', '2003-01-10', '2003-05-01')];
+  writeFileSync(join(dir, 'shows.json'), JSON.stringify({ shows }));
+  const put = (id, url, over) => {
+    mkdirSync(join(dir, 'review-texts', id), { recursive: true });
+    writeFileSync(join(dir, 'review-texts', id, `${over.criticName}.json`), JSON.stringify({ showId: id, outletId: 'variety', outlet: 'Variety', url, ...over }));
+  };
+  const hidden = (to, criticName) => ({ criticName, wrongProduction: true, _wrongProductionReason: `URL matches ${to} (year-based)`, bwwExcerpt: 'Ann Alpha and Bob Beta shine.' });
+  put('alpha-2001', 'https://v.com/both', hidden('beta-2003', 'both'));
+  put('beta-2003', 'https://v.com/both', hidden('alpha-2001', 'both'));
+  put('alpha-2001', 'https://v.com/shown', hidden('beta-2003', 'shown'));
+  put('beta-2003', 'https://v.com/shown', { criticName: 'shown', assignedScore: 70, bwwExcerpt: 'Ann Alpha and Bob Beta shine.' });
+  // Year-guess flag on a record that still carries the import date: neither fault may shield the other.
+  for (const [id, who] of [['thurgood-2008', 'Laurence Fishburne'], ['november-2008', 'Nathan Lane'], ['xanadu-2007', 'Kerry Butler'], ['pal-joey-2008', 'Stockard Channing with Martha Plimpton']]) put(id, `https://v.com/${id}`, { criticName: 'dated', publishDate: DAY, wrongProduction: true, _wrongProductionReason: 'URL matches other-1990 (year-based)', bwwExcerpt: `${who} is a joy.` });
+  const r = spawnSync('node', [join(ROOT, 'scripts/flag-wrong-production-by-date.js'), '--apply'], { env: { ...process.env, REVIEW_TEXTS_DIR: join(dir, 'review-texts'), SHOWS_PATH: join(dir, 'shows.json') }, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const isHidden = (id, c) => JSON.parse(readFileSync(join(dir, 'review-texts', id, `${c}.json`), 'utf8')).wrongProduction === true;
+  assert.equal(isHidden('alpha-2001', 'both'), false);
+  assert.equal(isHidden('beta-2003', 'both'), true);
+  assert.equal(isHidden('alpha-2001', 'shown'), true);
+  assert.equal(isHidden('pal-joey-2008', 'dated'), false);
+});
+
+test('an import date inside a run does not shelter a review whose address ends in an older year', (t) => {
+  const { evaluateAddressYearGuard: G } = L;
+  const now = show('aladdin-2014x', 'Aladdin', '2014-04-01', '2014-12-01');
+  const old = (over) => ({ review: review({ url: 'https://variety.com/reviews/aladdin-the-old-vic-2004', ...over }), show: now, piles });
+  assert.equal(G(old()).flag, true, 'import date');
+  assert.equal(G(old({ publishDate: null })).flag, true, 'no date');
+  assert.equal(G(old({ publishDate: '2014-04-03' })).flag, false, 'a real date wins');
+  assert.equal(G(old({ url: 'https://variety.com/reviews/aladdin-2012' })).flag, false, 'tryout two years earlier');
+  assert.equal(G(old({ url: 'https://variety.com/2004/reviews/aladdin' })).flag, false, 'only a closing year');
+  assert.equal(G({ ...old(), show: { ...now, priorRuns: [{ openingDate: '2004-12-01' }] } }).flag, false, 'declared earlier run');
+  assert.equal(G(old({ url: 'https://variety.com/2014/04/02/what-war-looked-like-in-2004/' })).flag, false, 'a year of this run in the address');
+  assert.equal(G(old({ url: 'https://variety.com/what-feminism-looked-like-in-1928/' })).flag, false, 'the year the story is set');
+  assert.equal(G({ ...old(), show: { ...now, title: 'Summer, 2004' } }).flag, false, 'year in the title');
+
+  const dir = require('../../scripts/lib/tmpdir-for-tests.js').makeTmpDir(t, 'address-year-');
+  const at = (id) => join(dir, 'review-texts', id, 'variety--unknown.json');
+  for (const [id, r] of [['aladdin-2014x', old({ publishDate: null, outlet: 'Variety', assignedScore: 58 }).review], ['thurgood-2008', review({ publishDate: '2008-05-01', outlet: 'Variety' })]]) {
+    mkdirSync(dirname(at(id)), { recursive: true });
+    writeFileSync(at(id), JSON.stringify({ showId: id, ...r }));
+  }
+  writeFileSync(join(dir, 'shows.json'), JSON.stringify({ shows: [...SHOWS, now] }));
+  const run = () => {
+    const r = spawnSync('node', [join(ROOT, 'scripts/flag-wrong-production-by-date.js'), '--apply'], { env: { ...process.env, REVIEW_TEXTS_DIR: join(dir, 'review-texts'), SHOWS_PATH: join(dir, 'shows.json') }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return readFileSync(at('aladdin-2014x'), 'utf8');
+  };
+  const first = run();
+  assert.equal(JSON.parse(first).wrongProductionReason, 'address-year-before-run');
+  assert.equal(run(), first, 'stays hidden on the next run');
+  assert.ok(!JSON.parse(readFileSync(at('thurgood-2008'), 'utf8')).wrongProduction);
+
+  const { recoverCandidate } = require('../../scripts/lib/verify-recover-candidate.js');
+  assert.equal(recoverCandidate({ ...JSON.parse(first), fullText: 'x'.repeat(500) }), null, 'a model reading the text cannot undo it');
+  assert.ok(recoverCandidate({ ...JSON.parse(first), wrongProductionReason: 'other', fullText: 'x'.repeat(500) }));
+  writeFileSync(at('aladdin-2014x'), JSON.stringify({ ...JSON.parse(first), publishDate: '2014-04-03' }));
+  assert.ok(!JSON.parse(run()).wrongProduction, 'a real date lifts it');
 });

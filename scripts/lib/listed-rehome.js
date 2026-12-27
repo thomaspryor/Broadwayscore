@@ -6,7 +6,7 @@
  * matched each file to a dated run, so the list decides and these checks only refuse what must never move.
  */
 const { clearWrongProductionFlags, clearHeldReason } = require('./wrong-production-clear');
-const { quarantineBody } = require('./quarantine-body');
+const { quarantineBody, restoreBodyAfterMove } = require('./quarantine-body');
 const { reviewDateMs, parseDate, urlKey, DAY } = require('./orphan-production-clusters');
 
 const BEFORE_DAYS = 14; // previews are reviewed, and a month-only date reads as the 15th
@@ -18,17 +18,32 @@ function runWindow(target) {
   return from && to ? [from - BEFORE_DAYS * DAY, to + AFTER_DAYS * DAY] : null;
 }
 
+/**
+ * An approved fix that marks a review as a wrong production was decided about the page it sits on. Moving the review to
+ * the run it does belong to agrees with that decision, so it neither blocks the move nor follows the review to its new
+ * page. Every other approved fix still holds. (2026-12-27: BRO-7660 confirmed three such flags hours before their
+ * run's page was added, and the whole batch of 148 moves was refused.)
+ */
+function withoutHostVerdict(j) {
+  if (!Array.isArray(j.approvedFixes)) return j;
+  const kept = j.approvedFixes.filter((a) => !(a && a.field === 'wrongProduction' && a.newValue === true));
+  if (kept.length === j.approvedFixes.length) return j;
+  const { approvedFixes: _host, ...rest } = j;
+  return kept.length ? { ...rest, approvedFixes: kept } : rest;
+}
+
 /** Why this review must not move to `target`, or null. */
-function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget = new Set() } = {}) {
+function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget = new Set(), allowUndated = false } = {}) {
   if (!target) return 'target-show-missing';
   if (!j || typeof j !== 'object') return 'unreadable';
   if (j.wrongShow) return 'wrong-show';
   if (j.duplicateOf) return 'duplicate';
-  if (clearHeldReason(j, { noOverrideStamp: true })) return 'held-approved-fix';
+  if (clearHeldReason(withoutHostVerdict(j), { noOverrideStamp: true })) return 'held-approved-fix';
   const ms = reviewDateMs(j);
   const win = runWindow(target);
-  if (!ms || !win) return 'no-date';
-  if (ms < win[0] || ms > win[1]) return 'outside-run';
+  // allowUndated: the caller has other proof of the run, so no date, or a run with no closing date yet, is fine (heal-sibling-misroutes.js: the URL names the target's house).
+  if ((!ms || !win) && !allowUndated) return 'no-date';
+  if (ms && win && (ms < win[0] || ms > win[1])) return 'outside-run';
   if (destExists) return 'already-on-target';
   if (j.url && liveUrlsOnTarget.has(urlKey(j.url))) return 'same-url-on-target';
   return null;
@@ -36,12 +51,13 @@ function listedRehomeProblem(j, target, { destExists = false, liveUrlsOnTarget =
 
 /** The review as it is stored on the new page. The input is not changed. */
 function rehomedReview(j, target, fromId, now = new Date()) {
-  const d = structuredClone(j);
+  const d = structuredClone(withoutHostVerdict(j));
   clearWrongProductionFlags(d, { source: 'rehome-listed-reviews.js', reason: `BRO-10035 rehomed to ${target.id}`, noOverrideStamp: true });
   d.reroutedFrom = fromId;
   d.reroutedAt = now.toISOString();
   d.showId = target.id;
   d.showTitle = target.title;
+  restoreBodyAfterMove(d, d.reroutedAt); // its text was set aside only because it reviews this run
   // The URL's date placed this review in the run. A stored date from outside it is a scrape error, and the rebuild's
   // date guard would flag the review straight back off the new page.
   const stored = parseDate(d.publishDate);

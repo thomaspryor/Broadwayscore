@@ -20,7 +20,7 @@
  * Pure: no I/O.
  */
 
-const { matchTourTickets } = require('./todaytix-tour-tickets');
+const { matchTourTickets, stopLocations } = require('./todaytix-tour-tickets');
 const { parseDateRange, FOOTNOTE_MARKS } = require('./tour-schedule');
 const { SAME_PRODUCTION_YEARS, isTourShow } = require('./tour-family');
 const { normalizeMezzTitle, mezzDateMs, sourceBase } = require('./image-source-match');
@@ -263,13 +263,71 @@ function retryDue(attempt, now = new Date()) {
 /**
  * What a finished search does to a tour's backoff record: 'clear' when every
  * needed role was written, 'keep' (try again next run) when nothing was really
- * searched or Gemini errored, else 'backoff' for RETRY_DAYS. Partial, refused
+ * searched or an outage may have hidden art, else 'backoff' for RETRY_DAYS. Partial, refused
  * and placeholder-only outcomes back off too: each search is ~30 Gemini calls.
  */
 function attemptAction({ need, written = [], searched, transient }) {
   if (need.length && need.every(r => written.includes(r))) return 'clear';
   if (transient || !searched) return 'keep';
   return 'backoff';
+}
+
+/**
+ * An outage, not an answer: no HTTP status at all (timeout, network), 429 or
+ * 5xx. A 403 or 404 is the answer, and so is a domain that does not exist, a
+ * bad certificate or a malformed URL (fetch puts those in `cause.code`): asking
+ * daily would spend the search's Gemini calls on it forever. A DNS server that
+ * did not answer (EAI_AGAIN) is an outage.
+ */
+const DEAD_ADDRESS = /^(ENOTFOUND|ERR_INVALID_URL)$|CERT|UNABLE_TO_VERIFY_LEAF_SIGNATURE/;
+function isTemporaryFetchError(e) {
+  if ([e && e.code, e && e.cause && e.cause.code].some(c => DEAD_ADDRESS.test(String(c || '')))) return false;
+  const m = /^HTTP (\d{3})/.exec(String((e && e.message) || ''));
+  return !m || m[1] === '429' || m[1][0] === '5';
+}
+
+/**
+ * One slow or throttled host among several says nothing about the rest: only
+ * when every request of a search failed temporarily is it our outage.
+ * @param {Array<Error|null>} outcomes one per request, null when it worked
+ */
+function allTemporarilyDown(outcomes) {
+  return outcomes.length > 0 && outcomes.every(e => e !== null && isTemporaryFetchError(e));
+}
+
+/** Could a TodayTix metro that did not answer have listed this tour's art? */
+function outageCouldHideArt(stops, failedLocations) {
+  return stopLocations(stops).some(id => (failedLocations || []).map(Number).includes(id));
+}
+
+/**
+ * Did the last search end with nothing usable? 'refused' and 'placeholder' are
+ * a search that found only art we may not show, the same dead end as 'none'
+ * for the page audit (BRO-7118). 'partial' found something.
+ */
+function searchCameUpEmpty(attempt) {
+  return ['none', 'refused', 'placeholder'].includes((attempt || {}).result);
+}
+
+// Runs in a row an outage may stand in the way before the search counts as
+// done anyway: one host that always answers 500 would otherwise keep a tour
+// searching daily and reported as poster-missing for good (BRO-7118).
+const MAX_OUTAGE_RUNS = 3;
+
+/**
+ * A tour's record in data/tour-art-attempts.json after a search, or null for
+ * none. An outage changes nothing but its count until MAX_OUTAGE_RUNS in a
+ * row; from then on it backs off like any finished search, weekly, until a
+ * search runs clean. Pure.
+ */
+function nextAttempt(prev, { need, written, searched, transient, result, now = new Date() }) {
+  const action = attemptAction({ need, written, searched, transient });
+  if (action === 'clear') return null;
+  const done = { triedAt: now.toISOString(), result };
+  if (action === 'backoff') return done;
+  if (!transient || !searched) return prev || null;
+  const outageRuns = Math.min(((prev && prev.outageRuns) || 0) + 1, MAX_OUTAGE_RUNS);
+  return outageRuns >= MAX_OUTAGE_RUNS ? { ...done, outageRuns } : { ...prev, outageRuns };
 }
 
 const ownPath = (tour, v) => typeof v === 'string' && v.startsWith(`/images/shows/${tour.id}/`);
@@ -316,7 +374,13 @@ module.exports = {
   rolesForSize,
   rolesNeeded,
   attemptAction,
+  nextAttempt,
+  MAX_OUTAGE_RUNS,
   retryDue,
+  searchCameUpEmpty,
+  isTemporaryFetchError,
+  allTemporarilyDown,
+  outageCouldHideArt,
   RETRY_DAYS,
   landscapeCroppable,
   cropAllowed,

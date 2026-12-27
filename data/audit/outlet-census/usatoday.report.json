@@ -1,22 +1,22 @@
 {
   "outletId": "usatoday",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:32:27.490Z",
+  "generatedAt": "2026-12-27T10:05:15.940Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 317,
-    "inWindow": 317,
+    "enumerated": 318,
+    "inWindow": 318,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 290,
+      "not-review": 291,
       "held-unmatched": 4,
       "held": 21,
       "out-of-window": 2
@@ -27,18 +27,18 @@
   },
   "seasons": {
     "2026-27": {
-      "not-review": 22,
+      "not-review": 23,
       "held": 5
+    },
+    "2025-26": {
+      "not-review": 70,
+      "held": 3,
+      "held-unmatched": 2
     },
     "2024-25": {
       "held-unmatched": 1,
       "not-review": 47,
       "held": 8
-    },
-    "2025-26": {
-      "held": 3,
-      "not-review": 70,
-      "held-unmatched": 2
     },
     "2022-23": {
       "not-review": 34,
@@ -59,11 +59,17 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 235,
+    "rowsInWindow": 254,
     "heldExcludedRows": 0,
     "notEnumerated": 12,
-    "noUrl": 0,
+    "noUrl": 2,
     "samples": [
+      {
+        "showId": "a-tale-of-two-cities-2008",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
+      },
       {
         "showId": "angry-alan-off-broadway-2025",
         "url": "https://www.usatoday.com/story/entertainment/music/2025/06/11/angry-alan-john-krasinski-review/84099189007/",
@@ -129,6 +135,12 @@
         "url": "https://www.usatoday.com/story/entertainment/2025/04/12/smash-review-broadway-musical/83043644007/",
         "publishDate": "2025-04-10",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "the-seagull-2008",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
       },
       {
         "showId": "uncle-vanya-2024",

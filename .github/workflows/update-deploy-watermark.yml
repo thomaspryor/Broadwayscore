@@ -131,6 +131,9 @@ jobs:
           # the step fails at the end so the run goes red.
           check_rc=0
           node scripts/pre-deploy-check.js || check_rc=$?
+          # BRO-9564: the check rebuilds the slug maps and may drop vercel.json rules for a deploy build.
+          # This job commits none of them, so discard them or the push's autostash restore can conflict.
+          git checkout -- vercel.json data/slug-redirects.json data/slug-redirects-compact.json || echo "::warning::could not discard pre-deploy-check byproducts"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 

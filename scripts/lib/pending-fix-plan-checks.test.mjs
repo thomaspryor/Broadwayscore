@@ -45,3 +45,17 @@ test('BRO-8432: a plan synopsis the site validator errors on is refused before i
   ] } };
   assert.match(checks.pendingPlanProblems('bro-1.json', add).join(), /Tony Kushner/);
 });
+
+test('BRO-10073: a resident UK regional show added without a city is refused; a UK tour or a show with a city is fine', () => {
+  const { pendingPlanProblems } = createRequire(import.meta.url)('./pending-fix-plan-checks.js');
+  const problems = (over) => pendingPlanProblems('t', {
+    status: 'pending', planId: 'x', issueNumber: 't',
+    plan: { actions: [{ type: 'add-show', show: { id: 'oliver-regional-2024', title: 'Oliver!', category: 'regional', venue: 'Chichester Festival Theatre, Chichester', ...over } }] },
+  }).filter((p) => /no city/.test(p));
+  assert.equal(problems({}).length, 1);
+  assert.match(problems({})[0], /chichester-uk/);
+  assert.deepEqual(problems({ city: 'chichester-uk' }), []);
+  assert.deepEqual(problems({ venue: 'New Wimbledon Theatre, London (UK Tour)' }), []);
+  assert.deepEqual(problems({ venue: 'Roslyn Packer Theatre, Sydney, NSW' }), []);
+  assert.deepEqual(problems({ category: 'west-end', venue: 'Novello Theatre' }), []);
+});

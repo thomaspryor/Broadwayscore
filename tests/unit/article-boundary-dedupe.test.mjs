@@ -106,3 +106,19 @@ test('Short text (<500 chars) is never flagged regardless of match count', () =>
   const result = detectConcatenatedArticles(text, 'test-show');
   assert.strictEqual(result.detected, false, '500-char floor protects snippets');
 });
+
+// BRO-9452: "now playing at the Barrymore Theatre" matches three overlapping patterns
+// as three different strings, so ONE sentence was judged three articles (45 reviews).
+test('One "now playing at the X Theatre" sentence is one boundary, not three', () => {
+  for (const phrase of ['now playing at the Barrymore Theatre', 'currently running at the National Theatre']) {
+    const result = detectConcatenatedArticles(`${FILL}${FILL}The play is ${phrase}. ${FILL}`, 'test-show');
+    assert.strictEqual(result.detected, false, `${phrase}: ${result.reason}`);
+  }
+});
+
+test('Three different theatres in the overlapping phrasing still flag', () => {
+  const text = ['Belasco', 'Lyceum', 'Shubert'].map((t) => `${FILL}Now playing at the ${t} Theatre. `).join('');
+  const result = detectConcatenatedArticles(text, 'test-show');
+  assert.strictEqual(result.detected, true);
+  assert.match(result.reason, /3 unique of 3/);
+});

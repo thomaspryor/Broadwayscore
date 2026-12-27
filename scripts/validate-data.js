@@ -79,6 +79,7 @@ const { sameUrlDuplicateKey } = require('./lib/review-url-collision');
 const { loadSameUrlBaseline } = require('./lib/final-key-dedup');
 const { hasRealImage, PLACEHOLDER_FILE_HASHES } = require('./lib/show-images');
 const { findImagePointerProblems, imagePointerSeverity } = require('./lib/image-pointers');
+const { imageRemotePatterns } = require('./lib/image-remote-patterns');
 const { buildOutletMaps } = require('./lib/outlet-region-map');
 const { previewsAfterOpening, excessivePreviewGap, longPreviewGap, inheritedDateFromSibling, suspiciousInheritedYear, normTitle } = require('./lib/show-date-integrity');
 
@@ -1605,7 +1606,7 @@ function validateTheaterAddress(shows) {
 function validateImageFiles(shows) {
   const problems = findImagePointerProblems(shows, {
     publicDir: path.join(__dirname, '..', 'public'),
-    remotePatterns: require('../next.config.js').images.remotePatterns,
+    remotePatterns: imageRemotePatterns(),
   });
   for (const problem of problems) {
     const { id, key, value, reason } = problem;
@@ -2536,7 +2537,8 @@ function validateReviewsJson() {
     const moved = movedToSiblingRuns(shows, reviews, baseline);
     for (const [showId, prevCount] of Object.entries(baseline.perShowReviews)) {
       const currCount = currentPerShow[showId] || 0;
-      if (prevCount >= 3 && currCount + (moved.get(showId) || 0) < prevCount * 0.5) {
+      const remaining = prevCount - (moved.get(showId) || 0);
+      if (remaining >= 3 && currCount < remaining * 0.5) {
         bigDrops.push({ showId, prev: prevCount, curr: currCount, pct: Math.round((1 - currCount / prevCount) * 100) });
       }
     }

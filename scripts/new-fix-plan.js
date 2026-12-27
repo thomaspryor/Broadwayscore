@@ -91,6 +91,8 @@ function typeChangeProblem(a) {
   const kind = (v) => (v === null || v === undefined ? null : Array.isArray(v) ? 'array' : typeof v);
   const from = kind(a.oldValue), to = kind(a.newValue);
   if (!from || !to || from === to) return null;
+  // An old review can hold a bare number, but the executor only takes a rating string ("4/5 stars") (BRO-10066).
+  if (a.type === 'review-field-edit' && a.field === 'originalScore' && to === 'string') return null;
   const hint = from === 'string' ? ` (to keep it a string, quote it as JSON: ${a.field}='${JSON.stringify(String(a.newValue))}')` : '';
   return `${a.field} would change from ${from} to ${to}${hint}`;
 }

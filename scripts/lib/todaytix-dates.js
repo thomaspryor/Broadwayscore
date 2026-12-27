@@ -43,6 +43,20 @@
 const TODAYTIX_TRUSTED_START_WINDOW_DAYS = 120;
 const TODAYTIX_TRUSTED_START_WINDOW_MS = TODAYTIX_TRUSTED_START_WINDOW_DAYS * 86400000;
 
+// A US calendar date has no local midnight. Use the same UTC day as YYYY-MM-DD.
+// Preserve actual timestamps (including offsets) and all other input formats.
+function calendarInput(value) {
+  const parts = typeof value === 'string' && /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim());
+  if (!parts) return value;
+  const [, month, day, year] = parts;
+  const iso = year + '-' + month.padStart(2, '0') + '-' + day.padStart(2, '0');
+  const date = new Date(iso);
+  // Invalid dates can roll into the next month, e.g. February 30.
+  if (date.getUTCFullYear() !== Number(year) || date.getUTCMonth() + 1 !== Number(month) ||
+      date.getUTCDate() !== Number(day)) return null;
+  return iso;
+}
+
 /**
  * @param {string|null|undefined} startDate  raw TodayTix startDate
  * @param {string} showTitle                 for the warning line only
@@ -52,6 +66,7 @@ const TODAYTIX_TRUSTED_START_WINDOW_MS = TODAYTIX_TRUSTED_START_WINDOW_DAYS * 86
  */
 function classifyTodayTixStartDate(startDate, showTitle, opts = {}) {
   const none = { previewsStartDate: null, unconfirmedStartDate: null };
+  startDate = calendarInput(startDate);
   if (!startDate) return none;
   const parsedMs = Date.parse(startDate);
   if (!Number.isFinite(parsedMs)) return none;
@@ -81,7 +96,7 @@ function unconfirmedStartFlags(unconfirmedStartDate) {
 
 /** YYYY-MM-DD, or null if unparseable. */
 function normalizeIsoDate(value) {
-  const ms = Date.parse(value || '');
+  const ms = Date.parse(calendarInput(value) || '');
   if (!Number.isFinite(ms)) return null;
   return new Date(ms).toISOString().split('T')[0];
 }

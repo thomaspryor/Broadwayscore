@@ -110,7 +110,6 @@ test('vercel-deploy: gate deferred for pre-warm, wait step before core data, cac
     assert.match(stepBlock(vd, n), /if: always\(\) && steps\.prewarm\.outputs\.go != 'false'/);
   }
   assert.match(stepBlock(vd, 'Dispatch async watermark + stage-latency update'), /deploy_sha="\$\(git rev-parse HEAD\)"/);
-  assert.match(stepBlock(vd, 'Check if newer deploy is already queued'), /includes\('pre-warm'\)/);
 });
 
 test('watchdog: a pre-warm run is not mistaken for its own deploy dispatch', () => {

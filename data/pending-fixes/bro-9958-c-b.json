@@ -1,0 +1,135 @@
+{
+  "issueNumber": "bro-9958-c-b",
+  "planId": "335632d9-612b-4720-bd29-a254e4622821",
+  "status": "applied",
+  "createdAt": "2026-12-27T12:59:30.047Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9958: rename review files whose filename still carries the outlet name (part 2 of 3)",
+    "steps": [
+      "Rename to the bare critic slug (BRO-9958).",
+      "Rename to the bare critic slug (BRO-9958).",
+      "Merge onto the bare critic slug: this copy carries the outlet page fields and replaces the thinner duplicate (BRO-9958).",
+      "Rename to the bare critic slug (BRO-9958).",
+      "Rename to the bare critic slug (BRO-9958).",
+      "Rename to the bare critic slug (BRO-9958).",
+      "Rename to the bare critic slug (BRO-9958).",
+      "Rename to the bare critic slug (BRO-9958)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "the-music-man-tour-2026/post-and-courier--vincent-harris-special-to-the-post-and-courier.json",
+        "destPath": "the-music-man-tour-2026/post-and-courier--vincent-harris.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "the-realistic-joneses-2014/amny--matt-windman-special-to-amnewyork.json",
+        "destPath": "the-realistic-joneses-2014/amny--matt-windman.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "the-sound-of-music-2027/the-chronicle--howard-gollopnthe-chronicle-telegram.json",
+        "destPath": "the-sound-of-music-2027/the-chronicle--howard-gollop.json",
+        "description": "Merge onto the bare critic slug: this copy carries the outlet page fields and replaces the thinner duplicate (BRO-9958).",
+        "overwrite": true
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "the-sound-of-music-tour-2025/thesuburban--alexandra-cohen-the-suburban.json",
+        "destPath": "the-sound-of-music-tour-2025/thesuburban--alexandra-cohen.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "the-white-chip-regional-2026/localnewsmatters--woody-weingarten-bay-city-news.json",
+        "destPath": "the-white-chip-regional-2026/localnewsmatters--woody-weingarten.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "twelfth-night-west-end-2012/metro-uk--claire-allfree-for-metro.json",
+        "destPath": "twelfth-night-west-end-2012/metro-uk--claire-allfree.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "wicked-tour-2021/masslive--keith-oconnor-special-to-the-republican.json",
+        "destPath": "wicked-tour-2021/masslive--keith-o-connor.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      },
+      {
+        "type": "review-file-op",
+        "operation": "rename",
+        "sourcePath": "wreckage-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json",
+        "destPath": "wreckage-regional-2026/localnewsmatters--jean-schiffman.json",
+        "description": "Rename to the bare critic slug (BRO-9958)."
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T13:18:59.375Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-music-man-tour-2026/post-and-courier--vincent-harris-special-to-the-post-and-courier.json → the-music-man-tour-2026/post-and-courier--vincent-harris.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-realistic-joneses-2014/amny--matt-windman-special-to-amnewyork.json → the-realistic-joneses-2014/amny--matt-windman.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-sound-of-music-2027/the-chronicle--howard-gollopnthe-chronicle-telegram.json → the-sound-of-music-2027/the-chronicle--howard-gollop.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-sound-of-music-tour-2025/thesuburban--alexandra-cohen-the-suburban.json → the-sound-of-music-tour-2025/thesuburban--alexandra-cohen.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved the-white-chip-regional-2026/localnewsmatters--woody-weingarten-bay-city-news.json → the-white-chip-regional-2026/localnewsmatters--woody-weingarten.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved twelfth-night-west-end-2012/metro-uk--claire-allfree-for-metro.json → twelfth-night-west-end-2012/metro-uk--claire-allfree.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wicked-tour-2021/masslive--keith-oconnor-special-to-the-republican.json → wicked-tour-2021/masslive--keith-o-connor.json",
+      "cleared": []
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Moved wreckage-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json → wreckage-regional-2026/localnewsmatters--jean-schiffman.json",
+      "cleared": []
+    }
+  ],
+  "executedIn": "ci"
+}

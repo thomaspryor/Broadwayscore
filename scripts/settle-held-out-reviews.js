@@ -6,6 +6,7 @@
  * automated; models settle disputes, nobody reads them by hand).
  *   X  contradicted cross-show URL flags   (audit-cross-show-url-flags.js)
  *   H  the held-out review queue           (audit-excluded-with-own-show-evidence.js --queue)
+ *   M  own-run reviews a blanket rule hides (lib/own-run-holds.js, BRO-10085)
  * Rules and verdicts: scripts/lib/held-out-settlement.js. Runs in enrich-reviews.yml every 6h, after the coverage-holes
  * settler and before the review-texts push.
  *
@@ -45,17 +46,44 @@ function collectRows({ only, recentDays }) {
   const seen = new Set(x.suspects.map((s) => s.file));
   const hRows = h.map((r) => ({ cls: 'H', show: r.showId, file: `${r.showId}/${r.file}`, settlerFailures: r.settlerFailures || 0 }))
     .filter((r) => !seen.has(r.file));
-  return { rows: orderRows(xRows, hRows), shows, showsById, scanned: x.scanned, showDirs: showDirs.length };
+  for (const r of hRows) seen.add(r.file);
+  const mRows = collectOwnRunRows({ showsById, showDirs, reviewDir, only }).filter((r) => !seen.has(r.file));
+  return { rows: orderRows(xRows, hRows, mRows), shows, showsById, scanned: x.scanned, showDirs: showDirs.length };
+}
+
+/** Class M (BRO-10085): every stored article a blanket rule hides although it names this run's theatre or cast. */
+function collectOwnRunRows({ showsById, showDirs, reviewDir, only }) {
+  const { ownRunHold, explainWithMarketGate } = require('./lib/own-run-holds');
+  const { humanClearsWrongProduction } = require('./lib/review-guards');
+  const { fabricatedFlagClearDecision } = require('./lib/gap-acceptance');
+  const rows = [];
+  for (const id of showDirs) {
+    const show = showsById[id];
+    if (!show || (only && id !== only)) continue;
+    for (const f of fs.readdirSync(path.join(reviewDir, id))) {
+      if (!f.endsWith('.json')) continue;
+      const file = path.join(reviewDir, id, f);
+      let d;
+      try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { continue; }
+      if (!d || String(d.fullText || '').length < 1000 || humanClearsWrongProduction(d)) continue;
+      if (S.CLASSES.some((c) => S.liveSettlement(d, c))) continue; // already voted on this text
+      if (S.failureCount(d, 'M') >= S.MAX_FAILURES * 3) continue; // three days of failed votes on this text: stop paying for it
+      const hold = ownRunHold(d, show, explainWithMarketGate(d, show, file));
+      // An invented row also needs its byline proven, not only its production (the BRO-7171 identity gate).
+      if (hold === 'fabricatedEntry' && !fabricatedFlagClearDecision({ filePath: file, preDiscovery: d, fetchedText: d.fullText, url: d.url, llmVerified: true }).clear) continue;
+      if (hold) rows.push({ cls: 'M', show: id, file: `${id}/${f}`, settlerFailures: S.failureCount(d, 'M') });
+    }
+  }
+  return rows;
 }
 
 /**
- * Fewer failed attempts first; within that, the two queues alternate, so a backlog in one never uses the whole per-run
+ * Fewer failed attempts first; within that, the queues alternate, so a backlog in one never uses the whole per-run
  * limit and lets the other's recent reviews age out of their 45-day window unvoted.
  */
-function orderRows(xRows, hRows) {
-  const ranked = (rows) => rows.map((r, i) => ({ r, i }));
-  const all = [...ranked(xRows), ...ranked(hRows)];
-  return all.sort((a, b) => (a.r.settlerFailures - b.r.settlerFailures) || (a.i - b.i) || (a.r.cls === 'X' ? -1 : 1)).map((e) => e.r);
+function orderRows(...queues) {
+  const all = queues.flatMap((rows, q) => rows.map((r, i) => ({ r, i, q })));
+  return all.sort((a, b) => (a.r.settlerFailures - b.r.settlerFailures) || (a.i - b.i) || (a.q - b.q)).map((e) => e.r);
 }
 
 async function main() {
@@ -63,7 +91,7 @@ async function main() {
   const APPLY = process.argv.includes('--apply');
   const LIMIT = Number(arg('limit') || 30);
   const MAX_USD = Number(arg('max-usd') || 2);
-  const { explainExclusion } = require('./lib/review-guards');
+  const { explainWithMarketGate } = require('./lib/own-run-holds'); // explainExclusion plus the rebuild's market gate
   const { safeWriteReview } = require('./lib/review-write-guard');
   const { editsThatDidNotStick } = require('./settle-coverage-holes');
   const { buildVoters, castVote } = require('./lib/model-vote');
@@ -72,7 +100,7 @@ async function main() {
   const { rows, shows, showsById, scanned } = collectRows({ only: arg('show'), recentDays: Number(arg('recent-days') || 45) });
   assertCorpusScanned(scanned, { gate: !arg('show') }); // an empty corpus must not read as "nothing to settle"
   const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
-  console.log(`[settle-held-out] ${rows.length} row(s) (cross-show ${rows.filter((r) => r.cls === 'X').length}, held-out ${rows.filter((r) => r.cls === 'H').length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
+  console.log(`[settle-held-out] ${rows.length} row(s) (cross-show ${rows.filter((r) => r.cls === 'X').length}, held-out ${rows.filter((r) => r.cls === 'H').length}, own-run ${rows.filter((r) => r.cls === 'M').length}); voters: ${voters.map((v) => v.model).join(', ') || 'none'}; ${APPLY ? 'APPLY' : 'dry run'}`);
 
   const results = [];
   let writeProblems = 0;
@@ -83,7 +111,7 @@ async function main() {
     try { d = JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { results.push({ ...row, action: 'unreadable' }); continue; }
     const show = showsById[row.show];
     const r = await S.settleRecord(row, d, {
-      show, filePath, explain: explainExclusion, voterCount: voters.length,
+      show, filePath, explain: explainWithMarketGate, voterCount: voters.length,
       prompt: () => S.buildPrompt(show, d, S.siblingProductions(show, shows)),
       castVote: (p) => castVote(voters, p, S.parseVerdict),
     });
@@ -122,7 +150,7 @@ async function main() {
   }
 }
 
-module.exports = { collectRows, orderRows };
+module.exports = { collectRows, collectOwnRunRows, orderRows };
 
 if (require.main === module) {
   main().catch((err) => { console.error(`[settle-held-out] ${err.stack || err.message}`); process.exitCode = 1; });

@@ -33,7 +33,7 @@ function nowNext(stops, today) {
   };
 }
 
-const { TOUR_PARENT_LABELS, productionsOfTitle, allowedTourArtIds, tourParentCategory } = require('./tour-family');
+const { TOUR_PARENT_LABELS, productionsOfTitle, allowedTourArtIds, tourParentCategory, tourFallbackArt } = require('./tour-family');
 
 const PARENT_LINK_RE = /See the (.+?) production/i;
 
@@ -248,10 +248,13 @@ function checkTourData({ show, parent, schedule, tickets = [], others = {}, toda
 
   const imgs = show.images || {};
   if (!imgs.poster && !imgs.thumbnail && !imgs.hero) {
-    // A standalone tour has no parent art to fall back on; once
-    // fetch-tour-images.js searched its stops and found none (it retries
-    // weekly), or it has no stops to search, the gap is the world's, not a pipeline fault (BRO-5491).
-    const unfindable = !parent && artSearchedNone;
+    // Once fetch-tour-images.js searched the stops and found none (it retries
+    // weekly), or there are none to search, the only art left is the parent's.
+    // A tour that cannot borrow it (standalone, or its parent has none, or
+    // another performer is on the road: noParentArtFallback) has a gap in the
+    // world, not a pipeline fault (BRO-5491, BRO-7118). One that could borrow
+    // it and did not is a fault: an error.
+    const unfindable = artSearchedNone && !tourFallbackArt(show, parent);
     out.push(finding(unfindable ? 'warn' : 'error', unfindable ? 'poster-unfindable' : 'poster-missing', w, unfindable ? 'no poster found on any TodayTix listing or stop page; retried weekly' : 'no poster, thumbnail or hero image'));
   }
   const artIds = new Set(allowedTourArtIds(show, shows || (parent ? [parent] : [])));

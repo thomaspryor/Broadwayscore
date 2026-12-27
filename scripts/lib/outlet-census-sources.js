@@ -249,7 +249,9 @@ const LONDON_SOURCES = {
   artsdesk: { kind: 'sitemap', tier: 2, url: 'https://theartsdesk.com/sitemap.xml', urlFilter: /theartsdesk\.com\/(?:theatre\/[^/]+|(?:dance|opera)\/[^/]*-review-[^/]+)$/, headlineFromSlug: true }, // BRO-9429: dance/opera reviews too
   'london-theatre': { kind: 'sitemap', tier: 2, url: 'https://www.londontheatre.co.uk/www.londontheatre.co.uk-sitemap.xml', urlFilter: /londontheatre\.co\.uk\/reviews\/[^/]+$/, headlineFromSlug: true, sourceSaysReview: true, ignoreLastmod: true /* every review carries the regen day (BRO-7470) */ },
   'london-box-office': { kind: 'sitemap', tier: 2, url: 'https://www.londonboxoffice.co.uk/news-sitemap.xml', urlFilter: /londonboxoffice\.co\.uk\/news\/post\/[^/]*review[^/]*$/, headlineFromSlug: true, sourceSaysReview: true },
-  thereviewshub: wp('https://www.thereviewshub.com/wp-json/wp/v2/posts', { tier: 2 }),
+  // weeklyPaidPages (BRO-10023): refuses GitHub's runners (HTTP 403). The owner approved reading it through the paid
+  // page reader once a week, for the UK tour finder only. Not `proxyRetry`: the daily listing poller spends on that one.
+  thereviewshub: wp('https://www.thereviewshub.com/wp-json/wp/v2/posts', { tier: 2, weeklyPaidPages: 80 }),
   'british-theatre': { kind: 'sitemap', tier: 2, url: 'https://www.britishtheatreguide.info/sitemap.xml.gz', urlFilter: /britishtheatreguide\.info\/reviews\/[^/]+$/, headlineFromSlug: true, sourceSaysReview: true },
   britishtheatrecom: { kind: 'sitemap', tier: 2, url: 'https://www.britishtheatre.com/sitemap-posts.xml', urlFilter: /britishtheatre\.com\/posts\/[^/]*review[^/]*\/?$/, headlineFromSlug: true, sourceSaysReview: true },
   'theatre-weekly': wp('https://theatreweekly.com/wp-json/wp/v2/posts', { tier: 3, linkFilter: /review/i, sourceSaysReview: true }),

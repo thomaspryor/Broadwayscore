@@ -219,3 +219,16 @@ test('CLI exit 2, NOT 1, when it cannot run at all', () => {
   const notJson = runCli('{ this is not json');
   assert.equal(notJson.status, 2, notJson.stdout + notJson.stderr);
 });
+
+// BRO-10073: 126 UK tours arrived at once with this id shape and turned the daily corpus check red.
+test('a UK tour id is conventional; a title that absorbed "UK Tour", or a non-tour venue, is still flagged', () => {
+  const venue = 'Palace Theatre, Manchester (UK and Ireland Tour)';
+  const { flagged, ukTours } = D.sweepShows([
+    { id: 'hamilton-uk-tour-regional-2023', title: 'Hamilton', venue },
+    { id: 'annie-uk-tour-regional-2026', title: 'Annie UK Tour', venue },
+    { id: 'barnum-uk-tour-regional-2026', title: 'Barnum', venue: 'Curve, Leicester' },
+    { id: 'quiz-uk-tour-regional-2023', title: 'Quiz UK & Ireland Tour 2023', venue },
+  ]);
+  assert.deepEqual(ukTours.map((r) => r.id), ['hamilton-uk-tour-regional-2023']);
+  assert.deepEqual(flagged.map((r) => r.id), ['annie-uk-tour-regional-2026', 'barnum-uk-tour-regional-2026', 'quiz-uk-tour-regional-2023']);
+});

@@ -15,7 +15,8 @@
  * A gap wider than MAX_GAP_DAYS is not trusted (a stray review of another run or a
  * mis-dated page) and is reported for a human instead of applied.
  */
-const SEEDED_SOURCES = new Set(['guardian-review', 'census-review', 'first-review-date', 'tic-first-review', 'bww-first-review']);
+const SEEDED_SOURCES = new Set(['guardian-review', 'census-review', 'first-review-date', 'tic-first-review', 'bww-first-review',
+  'census-earliest-review-date', 'earliest-review-date', 'earliest-published-review-date', 'orphan-review-dates-estimate']); // BRO-10089
 const MAX_GAP_DAYS = 14;
 // BRO-7895 (frozen-marriott-regional-2026, BRO-9324): a BroadwayWorld regional review
 // can land weeks after press night (stored 2026-12-02, four outlets 2026-11-12..18).
@@ -86,4 +87,9 @@ function reconcileOpeningDate(show, publishDates, { minReviews = 1, wideGapDays 
   return { action: 'move', openingDate: first, openingDateSource: FIRST_REVIEW_SOURCE, gapDays: gap };
 }
 
-module.exports = { reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };
+/** The stored opening is only the first review's date: site and app show its month, never a day (BRO-10089). */
+function isEstimatedOpening(show) {
+  return !!(show.openingDate && SEEDED_SOURCES.has(show.openingDateSource));
+}
+
+module.exports = { isEstimatedOpening, reconcileOpeningDate, regionalReconcileOptions, distinctOutletDates, earliestReviewDate, SEEDED_SOURCES, MAX_GAP_DAYS, WIDE_GAP_DAYS, WIDE_GAP_MIN_OUTLETS, CLUSTER_DAYS, FIRST_REVIEW_SOURCE };

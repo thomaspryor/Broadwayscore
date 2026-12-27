@@ -1,10 +1,15 @@
 {
-  "updatedAt": "2026-12-26T08:39:58.356Z",
-  "scanned": 5534,
-  "showsWithViolations": 197,
-  "totalViolations": 217,
-  "newSinceLastRun": 0,
-  "newViolationKeys": [],
+  "updatedAt": "2026-12-27T08:49:14.081Z",
+  "scanned": 5879,
+  "showsWithViolations": 199,
+  "totalViolations": 220,
+  "newSinceLastRun": 4,
+  "newViolationKeys": [
+    "in-the-heights-2008::https://www.variety.com/review/VE1117936446.html?categoryid=33&cs=1",
+    "november-2008::https://www.variety.com/review/VE1117935811.html?categoryid=33&cs=1",
+    "august-osage-county-2007::https://www.ny1.com/ny1/content/index.jsp?stid=238&aid=76315",
+    "xanadu-2007::https://www.nypost.com/seven/07112007/entertainment/theater/xanadon_t_theater_clive_barnes.htm"
+  ],
   "actionableViolations": 3,
   "newActionableSinceLastRun": 0,
   "newActionableKeys": [],
@@ -67,6 +72,10 @@
     "impressionism-2009::https://www.newspapers.com/image/236665647/",
     "13-2008::https://www.broadwayspace.com/profiles/blogs/1159669:BlogPost:200614",
     "in-the-heights-2008::https://www.newyorker.com/magazine/2008/03/31/crossing-over",
+    "in-the-heights-2008::https://www.variety.com/review/VE1117936446.html?categoryid=33&cs=1",
+    "november-2008::https://www.variety.com/review/VE1117935811.html?categoryid=33&cs=1",
+    "august-osage-county-2007::https://www.ny1.com/ny1/content/index.jsp?stid=238&aid=76315",
+    "xanadu-2007::https://www.nypost.com/seven/07112007/entertainment/theater/xanadon_t_theater_clive_barnes.htm",
     "the-pirate-queen-2007::https://www.newspapers.com/image/231429155/",
     "the-vertical-hour-2006::https://www.newspapers.com/image/192791240/",
     "the-lion-king-1997::https://www.jasonraize.net/pr_tlk_cd032698.html",
@@ -110,7 +119,6 @@
     "anna-x-west-end-2021::https://www.dailymail.co.uk/tvshowbiz/article-9800721/Emmas-Di-dazzling-play-inside-PATRICK-MARMIONs-night-review.html",
     "love-love-love-off-broadway-2016::https://www.curtainup.com/loveloveloveny16.html",
     "love-love-love-off-broadway-2016::https://www.wolfentertainmentguide.com/viewpage.aspx?cat=theater&record=6949",
-    "44-off-broadway-2025::https://www.thestage.co.uk/long-reads/how-theatres-harness-the-power-of-pantomime-to-connect-with-communities",
     "someone-spectacular-off-broadway-2024::https://www.newyorker.com/culture/goings-on/nick-caves-transfixing-chants",
     "speed-the-plow-west-end-2014::http://www.dailymail.co.uk/tvshowbiz/article-2778716/Yes-Lindsay-Lohan-s-acting-not-specially-gifted-schoolgirl-director-ashamed-putting-travesty-art-QUENTIN-LETTS-reviews-Speed-Plow.html",
     "monty-pythons-spamalot-west-end-2012::https://westendwilma.com/spamalotplay/",
@@ -957,13 +965,65 @@
       "showId": "in-the-heights-2008",
       "title": "In the Heights",
       "openingDate": "2008-03-09",
-      "message": "Review URL for newyorker/Hilton Als does not mention show slug (checked: in-the-heights-2008, in-the-heights, heights, intheheights): https://www.newyorker.com/magazine/2008/03/31/crossing-over",
+      "message": "Review URL for newyorker/Hilton Als does not mention show slug (checked: in-the-heights-2008, in-the-heights, heights, intheheights): https://www.newyorker.com/magazine/2008/03/31/crossing-over\nReview URL for variety/null does not mention show slug (checked: in-the-heights-2008, in-the-heights, heights, intheheights): https://www.variety.com/review/VE1117936446.html?categoryid=33&cs=1",
       "violations": [
         {
           "outletId": "newyorker",
           "criticName": "Hilton Als",
           "url": "https://www.newyorker.com/magazine/2008/03/31/crossing-over",
           "urlSlug": "magazine 2008 03 31 crossing-over",
+          "namesOtherShow": null
+        },
+        {
+          "outletId": "variety",
+          "criticName": null,
+          "url": "https://www.variety.com/review/VE1117936446.html?categoryid=33&cs=1",
+          "urlSlug": "review ve 1117936446",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "november-2008",
+      "title": "November",
+      "openingDate": "2008-01-17",
+      "message": "Review URL for variety/null does not mention show slug (checked: november-2008, november): https://www.variety.com/review/VE1117935811.html?categoryid=33&cs=1",
+      "violations": [
+        {
+          "outletId": "variety",
+          "criticName": null,
+          "url": "https://www.variety.com/review/VE1117935811.html?categoryid=33&cs=1",
+          "urlSlug": "review ve 1117935811",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "august-osage-county-2007",
+      "title": "August: Osage County",
+      "openingDate": "2007-12-04",
+      "message": "Review URL for ny1/null does not mention show slug (checked: august-osage-county-2007, august-osage-county, august, osage, county, augustosagecounty): https://www.ny1.com/ny1/content/index.jsp?stid=238&aid=76315",
+      "violations": [
+        {
+          "outletId": "ny1",
+          "criticName": null,
+          "url": "https://www.ny1.com/ny1/content/index.jsp?stid=238&aid=76315",
+          "urlSlug": "ny 1 content index.jsp",
+          "namesOtherShow": null
+        }
+      ]
+    },
+    {
+      "showId": "xanadu-2007",
+      "title": "Xanadu",
+      "openingDate": "2007-07-10",
+      "message": "Review URL for nypost/null does not mention show slug (checked: xanadu-2007, xanadu): https://www.nypost.com/seven/07112007/entertainment/theater/xanadon_t_theater_clive_barnes.htm",
+      "violations": [
+        {
+          "outletId": "nypost",
+          "criticName": null,
+          "url": "https://www.nypost.com/seven/07112007/entertainment/theater/xanadon_t_theater_clive_barnes.htm",
+          "urlSlug": "seven 07112007 entertainment theater xanadon_t_theater_clive_barnes",
           "namesOtherShow": null
         }
       ]
@@ -1521,21 +1581,6 @@
           "criticName": "William Wolf",
           "url": "https://www.wolfentertainmentguide.com/viewpage.aspx?cat=theater&record=6949",
           "urlSlug": "viewpage",
-          "namesOtherShow": null
-        }
-      ]
-    },
-    {
-      "showId": "44-off-broadway-2025",
-      "title": "44",
-      "openingDate": "2025-11-06",
-      "message": "Review URL for thestage/Katie Chambers does not mention show slug (checked: 44-off-broadway-2025, 44, 44-off-broadway): https://www.thestage.co.uk/long-reads/how-theatres-harness-the-power-of-pantomime-to-connect-with-communities",
-      "violations": [
-        {
-          "outletId": "thestage",
-          "criticName": "Katie Chambers",
-          "url": "https://www.thestage.co.uk/long-reads/how-theatres-harness-the-power-of-pantomime-to-connect-with-communities",
-          "urlSlug": "long-reads how-theatres-harness-the-power-of-pantomime-to-connect-with-communities",
           "namesOtherShow": null
         }
       ]

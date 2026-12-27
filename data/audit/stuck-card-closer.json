@@ -1,23 +1,36 @@
 {
-  "generatedAt": "2026-12-26T09:02:33.645Z",
+  "generatedAt": "2026-12-27T09:09:08.329Z",
   "apply": true,
-  "auditGeneratedAt": "2026-12-26T08:56:58.415Z",
+  "auditGeneratedAt": "2026-12-27T09:04:57.450Z",
   "counts": {
-    "bounce:recheck-after-pending": 3,
-    "bounce:recent-activity": 1,
+    "skip:no-verify-command": 1,
     "bounced": 1,
+    "bounce:recent-activity": 1,
+    "bounce:recheck-after-pending": 3,
+    "recent-activity": 9,
     "closed": 1,
-    "recent-activity": 4,
+    "gate-refused": 1,
     "no-commit-naming-card-touched-test": 1,
-    "sweep:eligible": 1,
+    "sweep:eligible": 2,
     "sweep:recheck-after-pending": 1,
-    "backlog:skip:not-a-single-test-file": 1,
-    "backlog:recent-activity": 2,
+    "sweep:bounced": 1,
+    "backlog:recent-activity": 4,
+    "backlog:already-handled": 1,
     "backlog:state-Paused": 2,
-    "backlog:recheck-stamped": 1,
-    "backlog:no-commit-finishing-card-touched-test": 1
+    "backlog:recheck-stamped": 1
   },
   "rows": [
+    {
+      "id": "BRO-9886",
+      "state": "In Review",
+      "action": "bounced"
+    },
+    {
+      "id": "BRO-9865",
+      "state": "In Review",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
     {
       "id": "BRO-8971",
       "state": "In Review",
@@ -37,21 +50,46 @@
       "reason": "recheck-after-pending"
     },
     {
-      "id": "BRO-9886",
+      "id": "BRO-10023",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9955",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9953",
+      "state": "In Progress",
+      "action": "leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9897",
+      "state": "In Review",
+      "action": "closed",
+      "sha": "c5d400442031ed81827185f341c0709fd0c5b334"
+    },
+    {
+      "id": "BRO-9890",
+      "state": "In Review",
+      "action": "gate-refused",
+      "reason": "❌ REFUSED (verify-prepassed) — BRO-9890 not moved to Done This card's VERIFY (`node --test scripts/lib/low-disk-card.test.mjs`) was recorded as already passing before the work (VERIFY-PREPASSED), so its green result is not proof the card's problem is fixed. Cite PR-EVIDENCE: merged deployed checked "
+    },
+    {
+      "id": "BRO-9889",
       "state": "In Review",
       "action": "leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9865",
+      "id": "BRO-9872",
       "state": "In Review",
-      "action": "bounced"
-    },
-    {
-      "id": "BRO-9724",
-      "state": "In Review",
-      "action": "closed",
-      "sha": "a1abdde5aff13572d889ede7c31f39c5a503ed53"
+      "action": "leave",
+      "reason": "no-commit-naming-card-touched-test"
     },
     {
       "id": "BRO-9484",
@@ -66,22 +104,22 @@
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9897",
-      "state": "In Review",
+      "id": "BRO-9312",
+      "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9890",
-      "state": "In Review",
+      "id": "BRO-10052",
+      "state": "In Progress",
       "action": "leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9872",
-      "state": "In Review",
+      "id": "BRO-10036",
+      "state": "In Progress",
       "action": "leave",
-      "reason": "no-commit-naming-card-touched-test"
+      "reason": "recent-activity"
     },
     {
       "id": "BRO-9654",
@@ -90,13 +128,30 @@
       "reason": "recheck-after-pending"
     },
     {
-      "id": "BRO-9949",
+      "id": "BRO-9751",
+      "state": "In Review",
+      "action": "sweep-bounced"
+    },
+    {
+      "id": "BRO-10011",
       "state": "Todo",
       "action": "backlog-leave",
       "reason": "recent-activity"
     },
     {
-      "id": "BRO-9916",
+      "id": "BRO-9958",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9950",
+      "state": "Todo",
+      "action": "backlog-leave",
+      "reason": "recent-activity"
+    },
+    {
+      "id": "BRO-9926",
       "state": "Todo",
       "action": "backlog-leave",
       "reason": "recent-activity"
@@ -118,13 +173,7 @@
       "state": "Todo",
       "action": "backlog-leave",
       "reason": "recheck-stamped"
-    },
-    {
-      "id": "BRO-9760",
-      "state": "Todo",
-      "action": "backlog-leave",
-      "reason": "no-commit-finishing-card-touched-test"
     }
   ],
-  "backlogSweepGeneratedAt": "2026-12-26T08:55:31.333Z"
+  "backlogSweepGeneratedAt": "2026-12-27T09:04:22.515Z"
 }

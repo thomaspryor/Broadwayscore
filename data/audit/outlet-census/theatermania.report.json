@@ -1,7 +1,7 @@
 {
   "outletId": "theatermania",
   "market": "nyc",
-  "generatedAt": "2026-12-25T06:56:52.944Z",
+  "generatedAt": "2026-12-27T09:33:23.363Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -19,19 +19,20 @@
       "not-review": 160,
       "held-other-market": 28,
       "held": 575,
-      "catalog-gap": 284,
+      "catalog-gap": 282,
       "out-of-window": 278,
       "held-unmatched": 21,
-      "gap": 10,
+      "gap": 12,
       "held-alt-url": 87
     },
     "viaTitleVariant": {
       "held": 31,
       "held-other-market": 1,
       "held-alt-url": 12,
-      "not-review": 2
+      "not-review": 2,
+      "gap": 1
     },
-    "recall": 0.985,
+    "recall": 0.982,
     "recallWithCatalog": 0.692
   },
   "seasons": {
@@ -56,22 +57,22 @@
     },
     "2024-25": {
       "out-of-window": 59,
-      "catalog-gap": 67,
+      "catalog-gap": 66,
+      "gap": 4,
       "held": 127,
       "held-unmatched": 4,
       "not-review": 23,
-      "gap": 3,
       "held-other-market": 2,
       "held-alt-url": 2
     },
     "2023-24": {
       "not-review": 22,
-      "catalog-gap": 60,
+      "catalog-gap": 59,
       "out-of-window": 55,
       "held": 106,
       "held-unmatched": 4,
       "held-other-market": 2,
-      "gap": 2,
+      "gap": 3,
       "held-alt-url": 2
     },
     "2022-23": {
@@ -98,9 +99,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1095,
+    "rowsInWindow": 1101,
     "heldExcludedRows": 0,
-    "notEnumerated": 99,
+    "notEnumerated": 104,
     "noUrl": 1,
     "samples": [
       {
@@ -134,6 +135,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "a-man-for-all-seasons-2008",
+        "url": "http://www.theatermania.com/content/news.cfm/story/15450",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "a-man-of-no-importance-off-broadway-2022",
         "url": "https://www.theatermania.com/off-broadway/reviews/review-jim-parsons-a-man-of-no-importance_94490.html",
         "publishDate": "2022-10-30",
@@ -143,6 +150,12 @@
         "showId": "a-strange-loop-2022",
         "url": "https://www.theatermania.com/broadway/reviews/review-a-strange-loop-michael-r-jackson-broadway_93704.html",
         "publishDate": "2022-04-26",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-tale-of-two-cities-2008",
+        "url": "https://www.theatermania.com/news/a-tale-of-two-cities_15288/",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -173,6 +186,12 @@
         "showId": "another-shot-off-broadway-2024",
         "url": "https://www.theatermania.com/news/review-another-shot-shows-a-radio-dj-stumbling-toward-sobriety_1754285/",
         "publishDate": "2024-10-29",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "august-osage-county-2007",
+        "url": "http://www.theatermania.com/content/news.cfm/story/12206",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -324,24 +343,6 @@
         "url": "https://www.theatermania.com/broadway/reviews/review-flying-over-sunset_93118.html",
         "publishDate": "2021-12-13",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
-        "url": "https://www.theatermania.com/broadway/news/review-for-colored-girls-broadway-revival_93677.html",
-        "publishDate": "2022-04-20",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "friends-the-musical-parody-off-broadway-2022",
-        "url": "http://www.theatermania.com/off-broadway/reviews/friends-the-musical-parody_82972.html",
-        "publishDate": "2022-06-29",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "funny-girl-2022",
-        "url": "https://www.theatermania.com/broadway/reviews/review-lea-michele-funny-girl-broadway_94440.html",
-        "publishDate": "2022-10-19",
-        "why": "not-enumerated"
       }
     ]
   },
@@ -402,6 +403,19 @@
         "night-side-songs-off-broadway-2026"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-jeff-ross-take-a-banana-for-the-ride-on-broadway-when-life-gives-you-lemons-roast-them_1797652/",
+      "headline": "Review: Jeff Ross: Take a Banana for the Ride on Broadway—When Life Gives You Lemons, Roast Them",
+      "publishDate": "2025-08-18",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
+      ],
+      "outOfWindow": [
+        "the-roast-1980"
+      ]
     },
     {
       "url": "https://www.theatermania.com/news/review-wonderful-town-an-encores-revival-of-an-encores-revival_1775887/",
@@ -469,6 +483,17 @@
       "outOfWindow": [
         "school-pictures-off-broadway-2026"
       ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-pass-the-psilocybin-and-come-over-to-melissa-etheridges-new-broadway-concert_1716032/",
+      "headline": "Review: Pass the Psilocybin and Come Over to Melissa Etheridge’s New Broadway Concert",
+      "publishDate": "2023-09-28",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "melissa-etheridge-my-window-2023"
+      ],
+      "outOfWindow": []
     }
   ],
   "heldAltUrl": [
@@ -1887,15 +1912,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://www.theatermania.com/news/review-stand-up-meets-grief-in-grace-akis-to-free-a-mockingbird_1779089/",
-      "headline": "Review: Stand-Up Meets Grief in Grace Aki’s To Free a Mockingbird",
-      "publishDate": "2025-05-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.theatermania.com/news/review-five-models-in-ruins-1981-voguing-into-the-abyss_1776188/",
       "headline": "Review: Five Models in Ruins, 1981, Voguing Into the Abyss",
       "publishDate": "2025-05-05",
@@ -2808,15 +2824,6 @@
       "url": "https://www.theatermania.com/news/review-south-is-a-solo-musical-that-travels-from-tierra-del-fuego-to-nyc_1716680/",
       "headline": "Review: South Is a Solo Musical That Travels From Tierra del Fuego to NYC",
       "publishDate": "2023-10-04",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.theatermania.com/news/review-pass-the-psilocybin-and-come-over-to-melissa-etheridges-new-broadway-concert_1716032/",
-      "headline": "Review: Pass the Psilocybin and Come Over to Melissa Etheridge’s New Broadway Concert",
-      "publishDate": "2023-09-28",
       "via": null,
       "held": [],
       "matched": [],
@@ -4386,17 +4393,6 @@
       ]
     },
     {
-      "url": "https://www.theatermania.com/news/review-jeff-ross-take-a-banana-for-the-ride-on-broadway-when-life-gives-you-lemons-roast-them_1797652/",
-      "headline": "Review: Jeff Ross: Take a Banana for the Ride on Broadway—When Life Gives You Lemons, Roast Them",
-      "publishDate": "2025-08-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-roast-1980"
-      ]
-    },
-    {
       "url": "https://www.theatermania.com/news/review-cynthia-erivo-and-adam-lambert-are-divine-in-jesus-christ-superstar-hollywood-bowl-concert_1795433/",
       "headline": "Review: Cynthia Erivo and Adam Lambert Are Divine in Jesus Christ Superstar Hollywood Bowl Concert",
       "publishDate": "2025-08-02",
@@ -4563,6 +4559,17 @@
       "matched": [],
       "outOfWindow": [
         "bus-stop-1996"
+      ]
+    },
+    {
+      "url": "https://www.theatermania.com/news/review-stand-up-meets-grief-in-grace-akis-to-free-a-mockingbird_1779089/",
+      "headline": "Review: Stand-Up Meets Grief in Grace Aki’s To Free a Mockingbird",
+      "publishDate": "2025-05-15",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "grace-2012"
       ]
     },
     {
@@ -6373,7 +6380,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     },
     {

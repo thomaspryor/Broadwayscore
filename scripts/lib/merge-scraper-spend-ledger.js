@@ -41,6 +41,8 @@
 //     countCallsByProvider/topCallers/computeAttributedPct only aggregate by
 //     day+provider, never assume ordering, so this is safe.
 
+const { trimLedgerLines } = require('./spend-ledger-trim');
+
 function keyOf(entry) {
   if (!entry || typeof entry !== 'object') return null;
   try {
@@ -80,4 +82,24 @@ function mergeScraperSpendLedger(oursEntries, remoteEntries) {
   };
 }
 
-module.exports = { mergeScraperSpendLedger, keyOf };
+/**
+ * BRO-10088: the union above, then the size limits the writer applies. The
+ * plain union put back every row provider-telemetry.js had just trimmed (run
+ * 52138735459: 150,000 rows in, 167,274 out), so the committed file grew past
+ * its cap on every contended push. Rows are kept newest-first by ts, so a
+ * run's own fresh rows always survive. Only the scraper-spend ledger's registry
+ * entry uses this; its siblings keep the plain union. Two parameters on purpose:
+ * reconcile-merged-json.js passes the merge base to mergers that take three.
+ */
+function mergeScraperSpendLedgerCapped(oursEntries, remoteEntries) {
+  const { merged, stats } = mergeScraperSpendLedger(oursEntries, remoteEntries);
+  const lines = merged.map((e) => JSON.stringify(e));
+  const kept = trimLedgerLines(lines);
+  if (kept === lines) return { merged, stats };
+  return {
+    merged: kept.map((l) => JSON.parse(l)),
+    stats: { ...stats, trimmed: lines.length - kept.length, total: kept.length },
+  };
+}
+
+module.exports = { mergeScraperSpendLedger, mergeScraperSpendLedgerCapped, keyOf };

@@ -214,9 +214,8 @@ test('BRO-6629: execute-approved-fix wires added shows to a capped gather dispat
   const js = fs.readFileSync(new URL('../execute-approved-fix.js', import.meta.url), 'utf8');
   assert.match(js, /output\('gather_show_ids', gatherableAddedShowIds\(addedShows\)/);
   assert.match(js, /if \(addShowRowIsPresent\(action\.show, result\)\) addedShows\.push\(action\.show\)/);
-  assert.match(wf, /rerun this workflow to gather/);
   assert.match(wf, /steps\.exec\.outputs\.gather_show_ids != ''/);
-  assert.match(wf, /capped-workflow-dispatch\.js --workflow=gather-reviews\.yml/);
+  assert.match(wf, /run: bash scripts\/lib\/gather-or-owe\.sh "\$SHOWS"/);
   assert.match(wf, /actions: write/);
 });
 

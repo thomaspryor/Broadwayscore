@@ -62,6 +62,9 @@ const { isJunkCriticName, nameFromJunkCriticName } = require('./lib/byline-recov
 const { extractBylineFromText } = require('./lib/byline-from-text');
 const { extractCriticFromFullText, needsCriticBackfill } = require('./lib/critic-byline-backfill');
 
+const { displayCriticName } = require('./lib/critic-display-name');
+const { shouldFillDefaultCritic } = require('./lib/critic-fill-rules');
+
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
@@ -103,6 +106,18 @@ function isRejectName(name) {
   return false;
 }
 
+let _outlets = null;
+/**
+ * The stored name is one the site drops, such as the outlet's own ("All That Dazzles", "The Reviews
+ * Hub - London"), so the review goes out unnamed. A one-person site shown by name ("Keith Gow") is
+ * not, nor an outlet whose registry defaultCritic the rebuild fills in without a page read.
+ */
+function publishesUnnamed(data) {
+  if (displayCriticName(data.criticName, data.outletId)) return false;
+  if (!_outlets) _outlets = require('../data/outlet-registry.json').outlets;
+  return !shouldFillDefaultCritic(_outlets[data.outletId]);
+}
+
 // --- Scan all review files ---
 function scanReviewFiles() {
   const dirs = listShowDirs(reviewsDir).filter(d => {
@@ -134,8 +149,12 @@ function scanReviewFiles() {
         // BRO-4502: a junk byline ("Read more articles by X", "Sam - Admin",
         // "nick730") is as unnamed as Unknown; Phase B re-reads it through the
         // same guarded applyPageByline path.
+        // BRO-10093: so is any name the site refuses to show (publishesUnnamed); this job used to
+        // skip those, so nothing ever read the page.
         if (needsCriticBackfill(data.criticName) && data.url) {
           unknownCritics.push(entry);
+        } else if (data.url && publishesUnnamed(data)) {
+          unknownCritics.push({ ...entry, placeholderNamed: true });
         }
       } catch {}
     }
@@ -393,7 +412,8 @@ function orderCriticCandidates(entries, { openShowIds = new Set(), now = Date.no
  */
 function storedBylineFor(u) {
   const d = (u && u.data) || {};
-  if (d.extractedByline && d.extractedByline !== 'Unknown' && !isRejectName(d.extractedByline)) {
+  if (d.extractedByline && d.extractedByline !== 'Unknown' && !isRejectName(d.extractedByline)
+    && !(u.placeholderNamed && !displayCriticName(d.extractedByline, d.outletId))) { // the same hidden name again: read the text
     return { critic: d.extractedByline, method: 'extractedByline' };
   }
   if (!d.fullText) return null;
@@ -425,6 +445,47 @@ function stampAttempt(u, result) {
   if (r && r.lockedSkipped) lockedSkipCount++;
 }
 
+const CRITIC_FETCH_WORKERS = 4;
+
+function hostKey(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return String(url); }
+}
+
+/**
+ * Pure scheduling: run task(0..total-1), `workers` at a time, taking the first waiting item whose
+ * keyOf(i) (its site) is not already being read. shouldStop(started, waiting) is asked right before
+ * each start, so nothing begins after the budget is spent; a task resolving false stops new starts.
+ * Items already running finish; the first error is thrown once they have.
+ */
+async function runCriticPool({ total, workers, keyOf, shouldStop, task }) {
+  const waiting = Array.from({ length: total }, (_, i) => i);
+  const busy = new Set();
+  const running = new Set();
+  let started = 0;
+  let stopped = false;
+  let failure = null;
+  for (;;) {
+    while (!stopped && running.size < workers && waiting.length) {
+      const at = waiting.findIndex((i) => !busy.has(keyOf(i)));
+      if (at < 0) break;
+      if (shouldStop(started, waiting.length)) { stopped = true; break; }
+      const [i] = waiting.splice(at, 1);
+      const key = keyOf(i);
+      started++;
+      busy.add(key);
+      const run = (async () => {
+        try { if ((await (async () => task(i))()) === false) stopped = true; }
+        catch (e) { stopped = true; failure = failure || e; }
+        finally { busy.delete(key); running.delete(run); }
+      })();
+      running.add(run);
+    }
+    if (!running.size) break;
+    await Promise.race(running);
+  }
+  if (failure) throw failure;
+}
+
 async function phaseB(unknownCritics) {
   console.log('\n=== PHASE B: Critic Enrichment ===');
   const { applyPageByline } = require('./lib/review-file-writer');
@@ -436,7 +497,7 @@ async function phaseB(unknownCritics) {
     const s = storedBylineFor(u);
     if (!s || !s.outletRule) return false;
     try {
-      return applyPageByline(u.filePath, u.data, { showId: u.dir, criticName: s.critic, source: s.method, dryRun: true }).applied === true;
+      return applyPageByline(u.filePath, u.data, { showId: u.dir, criticName: s.critic, source: s.method, dryRun: true, placeholderNamed: u.placeholderNamed }).applied === true;
     } catch { return false; }
   };
   const ordered = orderCriticCandidates(unknownCritics, { openShowIds: loadOpenShowIds(), hasFreeName: freeName });
@@ -449,16 +510,13 @@ async function phaseB(unknownCritics) {
   const refusals = {};
   const breaker = createFetchErrorBreaker();
 
-  for (let i = 0; i < toProcess.length; i++) {
-    if (i - counts.siteFailing >= maxTried) break;
-    if (timeBudget.exceeded()) {
-      console.log(`\n  ⏱ Time budget (${timeBudget.minutes} min) reached — ${toProcess.length - i} file(s) deferred to next run.`);
-      break;
-    }
+  // BRO-10093: one page at a time read ~60 a run against ~3,000 waiting. Pages of different sites are
+  // read side by side; everything up to the first await, and each write, still runs alone.
+  const processOne = async (i) => {
     const u = toProcess[i];
     const tryName = (critic, method, pageText = null) => {
       try {
-        return applyPageByline(u.filePath, u.data, { showId: u.dir, criticName: critic, source: method, pageText, dryRun });
+        return applyPageByline(u.filePath, u.data, { showId: u.dir, criticName: critic, source: method, pageText, dryRun, placeholderNamed: u.placeholderNamed });
       } catch (e) {
         return { applied: false, reason: `error:${e.message.slice(0, 60)}` };
       }
@@ -482,20 +540,20 @@ async function phaseB(unknownCritics) {
     // repeat it, and a refusal here (e.g. a named sibling already exists)
     // would not change on a refetch.
     const fromJunk = nameFromJunkCriticName(u.data.criticName);
-    if (fromJunk) { report(tryName(fromJunk, 'junk-byline'), fromJunk, 'junk-byline'); continue; }
+    if (fromJunk) { report(tryName(fromJunk, 'junk-byline'), fromJunk, 'junk-byline'); return true; }
 
     // Strategies 1/1b (storedBylineFor): a byline already on file, no fetch.
     // A stored name the guards refuse falls through to a fresh page fetch.
     const stored = storedBylineFor(u);
     if (stored) {
       const res = tryName(stored.critic, stored.method);
-      if (res.applied || skipHttp) { report(res, stored.critic, stored.method); continue; }
+      if (res.applied || skipHttp) { report(res, stored.critic, stored.method); return true; }
     }
 
     // Strategy 2: fetch the page (Bright Data → ScrapingBee → Playwright).
-    if (skipHttp) { counts.skippedHttp++; continue; }
+    if (skipHttp) { counts.skippedHttp++; return true; }
     // Before the stamp: a page never requested must not cool down as a failed fetch.
-    if (breaker.skipHost(u.url)) { counts.siteFailing++; continue; }
+    if (breaker.skipHost(u.url)) { counts.siteFailing++; return true; }
     // BRO-9413: stamp before fetching. One blocked page can take minutes across the provider
     // chain, and the opening-night poller kills this script at 90s; without this the file was
     // never stamped and every poll refetched it. The real result overwrites the stamp below.
@@ -507,10 +565,10 @@ async function phaseB(unknownCritics) {
       breaker.error(u.url);
       stampAttempt(u, 'fetch-error');
       if (breaker.scraperDown()) {
-        console.log(`\n  ⛔ ${breaker.consecutive} fetch errors in a row across several sites — scraper likely down; stopping Phase B (${toProcess.length - i - 1} file(s) left for the next run).`);
-        break;
+        console.log(`\n  ⛔ ${breaker.consecutive} fetch errors in a row across several sites — scraper likely down; stopping Phase B (the rest are left for the next run).`);
+        return false;
       }
-      continue;
+      return true;
     }
     breaker.success(u.url);
     let text = null;
@@ -523,10 +581,23 @@ async function phaseB(unknownCritics) {
       counts.noAuthor++;
       stampAttempt(u, 'no-author');
       if (i < 5 || i % 200 === 0) console.log(`  [${i + 1}/${toProcess.length}] no author: ${u.outletId} ${u.url.slice(0, 60)}`);
-      continue;
+      return true;
     }
     report(tryName(critic, 'http-fetch', text), critic, 'http-fetch');
-  }
+    return true;
+  };
+  await runCriticPool({
+    total: toProcess.length,
+    workers: CRITIC_FETCH_WORKERS,
+    keyOf: (i) => hostKey(toProcess[i].url),
+    shouldStop: (started, waiting) => {
+      if (started - counts.siteFailing >= maxTried) return true;
+      if (!timeBudget.exceeded()) return false;
+      console.log(`\n  ⏱ Time budget (${timeBudget.minutes} min) reached — ${waiting} file(s) deferred to next run.`);
+      return true;
+    },
+    task: processOne,
+  });
 
   console.log(`\nPhase B Results${dryRun ? ' (DRY RUN)' : ''}:`);
   console.log(`  Named: ${counts.applied}`);
@@ -563,7 +634,7 @@ async function main() {
   console.log('\nDone.');
 }
 
-module.exports = { updateReviewFile, orderCriticCandidates, storedBylineFor, CRITIC_RETRY_DAYS, FETCH_ERROR_RETRY_DAYS, STORED_TEXT_VERSION };
+module.exports = { scanReviewFiles, runCriticPool, updateReviewFile, orderCriticCandidates, storedBylineFor, CRITIC_RETRY_DAYS, FETCH_ERROR_RETRY_DAYS, STORED_TEXT_VERSION };
 
 if (require.main === module) {
   main()

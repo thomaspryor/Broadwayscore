@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-h",
   "planId": "4782694d-d67e-45ef-b71d-99e0534f6e3e",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:49:54.346Z",
   "submitter": {
     "name": null,
@@ -759,5 +759,129 @@
         "args": "data/orphan-production-specs/bro-10035-7.json --apply --expect=214"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T11:24:33.602Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-midsummer-nights-dream-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added significant-other-off-broadway-2015 (priorRuns link on significant-other-2017)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-weir-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-wild-party-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added colin-quinn-the-new-york-story-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added cymbeline-off-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-humans-off-broadway-2015 (priorRuns link on the-humans-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added pericles-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-effect-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-streetcar-named-desire-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added indecent-off-broadway-2016 (priorRuns link on indecent-2017)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added youre-a-good-man-charlie-brown-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added runaways-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added touch-off-broadway-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-dead-1904-off-broadway-2016 (priorRuns link on the-dead-1904-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added big-river-off-broadway-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sojourners-off-broadway-2017 (priorRuns -> sojourners-off-broadway-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-government-inspector-off-broadway-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-peculiar-patriot-off-broadway-2017 (priorRuns link on the-peculiar-patriot-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added tiny-beautiful-things-off-broadway-2017 (priorRuns -> tiny-beautiful-things-off-broadway-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added friends-the-musical-parody-off-broadway-2017 (priorRuns link on friends-the-musical-parody-off-broadway-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added miles-for-mary-off-broadway-2018 (priorRuns link on miles-for-mary-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hallelujah-baby-off-broadway-2018"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }

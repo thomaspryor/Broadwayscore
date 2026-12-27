@@ -28,6 +28,8 @@ const { orphanSpecIdProblem } = require('./lib/show-id-market-suffix');
 const { createShowsWriteGuard } = require('./lib/shows-write-guard');
 const { listShowDirs } = require('./lib/list-show-dirs');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
+const { restoreBodyAfterMove } = require('./lib/quarantine-body');
+const { computeFingerprint } = require('./lib/fingerprint-memo');
 const { clearWrongProductionFlags, clearHeldReason } = require('./lib/wrong-production-clear');
 const L = require('./lib/orphan-production-clusters');
 // BRO-9657: entryFrom moved to a lib so its fields are tested by requiring the real function.
@@ -84,9 +86,10 @@ if (ARGV.includes('--rehome')) {
   // BRO-7959: a flagged copy whose URL is already live (unflagged) on another show is a duplicate, not a hidden review;
   // moving it would create two live copies of one review.
   const liveUrls = new Set();
+  const liveTexts = new Set();
   for (const host of listShowDirs(dir, { silent: true, skipHolding: true })) {
     for (const f of fs.readdirSync(path.join(dir, host)).filter((x) => x.endsWith('.json'))) {
-      try { const j = JSON.parse(fs.readFileSync(path.join(dir, host, f), 'utf8')); if (j.url && !j.wrongProduction && !j.wrongShow && !j.duplicateOf) liveUrls.add(L.urlKey(j.url)); } catch { /* unreadable file: not live */ }
+      try { const j = JSON.parse(fs.readFileSync(path.join(dir, host, f), 'utf8')); if (!L.heldAsOtherProduction(j) && !j.wrongShow && !j.duplicateOf) { if (j.url) liveUrls.add(L.urlKey(j.url)); if (j.fullText) liveTexts.add(computeFingerprint(j.fullText)); } } catch { /* unreadable file: not live */ }
     }
   }
   for (const s of specs) {
@@ -109,7 +112,7 @@ if (ARGV.includes('--rehome')) {
       for (const f of fs.readdirSync(path.join(dir, host)).filter((x) => x.endsWith('.json'))) {
         const p = path.join(dir, host, f);
         let j; try { j = JSON.parse(fs.readFileSync(p, 'utf8')); } catch { continue; }
-        if (!j.wrongProduction || j.wrongShow || j.duplicateOf) continue;
+        if (!L.heldAsOtherProduction(j) || j.wrongShow || j.duplicateOf) continue;
         const ms = L.reviewDateMs(j);
         if (!ms || ms < lo || ms > hi) continue;
         if (L.isCrossMarketNote(j)) continue; // tour / fringe / cross-market: not this run
@@ -137,6 +140,8 @@ if (ARGV.includes('--rehome')) {
         d.reroutedAt = new Date().toISOString();
         d.showId = s.id;
         d.showTitle = s.title;
+        const parked = d.wrongFullText ? computeFingerprint(d.wrongFullText) : null;
+        if (!liveTexts.has(parked) && restoreBodyAfterMove(d, d.reroutedAt)) liveTexts.add(parked); // a second copy of a live text would drop one of the two
         if (!DRY) {
           fs.writeFileSync(dest, JSON.stringify(d, null, 2) + '\n');
           fs.unlinkSync(p);

@@ -1,40 +1,96 @@
 {
-  "updatedAt": "2026-12-27T07:12:33.930Z",
-  "processed": 113,
-  "failed": 139,
-  "successRate": "44.8%",
+  "updatedAt": "2026-12-27T22:47:59.652Z",
+  "processed": 1722,
+  "failed": 660,
+  "successRate": "72.3%",
   "tierBreakdown": {
-    "playwright": 63,
-    "amp": 7,
-    "browserbase": 0,
+    "playwright": 1277,
+    "amp": 12,
+    "browserbase": 14,
     "directCookies": 0,
-    "scrapingdog": 4,
+    "scrapingdog": 88,
     "scrapingbee": 0,
-    "brightdata": 5,
-    "archiveToday": 85,
-    "archive": 34
+    "brightdata": 132,
+    "archiveToday": 307,
+    "archive": 53
   },
-  "browserbaseSessions": 2,
+  "browserbaseSessions": 0,
   "recentActivity": [
     {
-      "t": "2026-12-27T05:40:59.962Z",
+      "t": "2026-12-27T15:13:23.002Z",
       "event": "bb-session",
-      "session": "6e425e82",
-      "url": "http://www.usatoday.com/life/theater/reviews/2009-03-09-33-variations_N.htm"
+      "session": "d2e03dea",
+      "url": "http://www.nytimes.com/2014/03/18/theater/julie-atlas-muz-and-mat-fraser-reinven"
     },
     {
-      "t": "2026-12-27T05:41:00.564Z",
+      "t": "2026-12-27T15:13:23.346Z",
       "event": "bb-cookie-inject",
-      "domain": "usatoday.com"
+      "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-27T06:16:12.656Z",
+      "t": "2026-12-27T15:15:31.753Z",
       "event": "bb-session",
-      "session": "363f3ea4",
-      "url": "https://www.nytimes.com/2023/06/16/theater/romeo-and-juliet-toheeb-jimoh"
+      "session": "c631c063",
+      "url": "http://www.nytimes.com/2015/07/10/theater/review-in-the-weir-things-go-bump-in-t"
     },
     {
-      "t": "2026-12-27T06:16:13.450Z",
+      "t": "2026-12-27T15:15:32.040Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:16:17.883Z",
+      "event": "bb-session",
+      "session": "65b72351",
+      "url": "https://www.nytimes.com/2022/08/30/theater/review-as-you-like-it.html"
+    },
+    {
+      "t": "2026-12-27T15:16:18.185Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:17:02.856Z",
+      "event": "bb-session",
+      "session": "ebd72f4f",
+      "url": "http://www.nytimes.com/2015/06/18/theater/review-a-midsummer-nights-dream-embrac"
+    },
+    {
+      "t": "2026-12-27T15:17:03.118Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:18:23.925Z",
+      "event": "bb-session",
+      "session": "61fbb885",
+      "url": "http://theater.nytimes.com/2010/09/22/theater/reviews/22foxes.html?ref=theater&p"
+    },
+    {
+      "t": "2026-12-27T15:18:24.231Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:19:07.724Z",
+      "event": "bb-session",
+      "session": "eb264cec",
+      "url": "http://www.hollywoodreporter.com/review/all-new-people-theater-review-214793"
+    },
+    {
+      "t": "2026-12-27T15:27:51.204Z",
+      "event": "bb-session",
+      "session": "75868f3e",
+      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/sticks-bones-theater-"
+    },
+    {
+      "t": "2026-12-27T15:29:17.325Z",
+      "event": "bb-session",
+      "session": "809a006c",
+      "url": "http://theater.nytimes.com/2011/11/22/theater/reviews/blood-and-gifts-at-mitzi-e"
+    },
+    {
+      "t": "2026-12-27T15:29:17.674Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
     }

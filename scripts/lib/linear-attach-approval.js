@@ -61,6 +61,9 @@ function findCrops(dir) {
   return elementCrops.length ? elementCrops : all;
 }
 
+// BRO-10056: the owner never works Linear cards. The hourly ask sweep posts this as a one-tap card in the project chat.
+const OWNER_ASK_ROUTE = 'The question reaches the owner in the project chat. Nothing has to be done on this card.';
+
 async function main(argv = process.argv.slice(2), { client = linear, logger = console, fingerprint = null } = {}) {
   if (hasHelpFlag(argv)) {
     logger.log(USAGE);
@@ -123,10 +126,10 @@ async function main(argv = process.argv.slice(2), { client = linear, logger = co
     uploadError
       ? `Waiting on your approval: ${uploaded.length} of ${crops.length} visual-qa crop${crops.length === 1 ? '' : 's'} attached above before an upload failed (${uploadError.message}). ` +
         `Re-run \`node scripts/linear-attach-approval.js --issue=${args.issue} --dir=${dir}\` to retry - it will re-upload the crops already attached, so remove those first if you want a clean set. ` +
-        `Reply here or remove the '${AWAITING_OWNER_LABEL}' label once you've reviewed.`
+        OWNER_ASK_ROUTE
       : `Waiting on your approval: ${uploaded.length} visual-qa crop${uploaded.length === 1 ? '' : 's'} attached above. ` +
         `This UI change is finished but cannot ship until you look and confirm - the pre-push hook blocks it either way. ` +
-        `Reply here or remove the '${AWAITING_OWNER_LABEL}' label once you've reviewed.` +
+        OWNER_ASK_ROUTE +
         (fingerprint ? `\n\n${fingerprintMarker(fingerprint)}` : '')
   );
 

@@ -107,6 +107,8 @@ function decideHandoff({ card, target, result, closeVerdict = null, closeRefused
   // RECHECK_EARLY_HOLD_DISABLED=true (read by the caller, passed in as earlyHold=false) turns it off.
   const hold = earlyHold ? earlyWindowHold({ card, result, nowMs }) : null;
   if (hold) return { handoff: false, held: true, reason: hold };
+  // BRO-8774: a close refused because the alert just came back is a wait, not work for a worker.
+  if (closeRefused && String(closeRefused).includes('(alert-came-back)')) return { handoff: false, held: true, reason: 'alert came back under 48h ago: the next nightly run tries the close again' };
   const comments = Array.isArray(card.comments) ? card.comments : [];
   const handoffs = handoffIndexesAfterStamp(comments);
   if (handoffs.length) {

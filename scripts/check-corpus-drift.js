@@ -542,6 +542,17 @@ const AUDITS = [
     crashCodes: [2],           // 0 all settled / 1 = a run nobody has settled / 2 = corpus missing
   },
   {
+    name: 'parked-review-text',
+    healPathRequired: true, // BRO-10035
+    healExempt: 'the parked text must be read as this review before it goes back; an approved-fix plan runs the restore.',
+    label: 'reviews cleared or moved to their own run whose text is still set aside, so they cannot be scored',
+    // Heal path: approved-fix run-script restore-released-quarantined-body.js --moved --apply --max=N, or --file=... once read.
+    script: 'restore-released-quarantined-body.js',
+    // max 1: Matilda's 2019 Edinburgh tour review, parked rightly on the London page (its human clear blocks a flag).
+    args: ['--scan', '--empty', '--max=1'],
+    crashCodes: [2, 3],        // 0 at most one / 1 = more / 2, 3 = usage or corpus missing
+  },
+  {
     name: 'duplicate-shows',
     healPathRequired: true, // BRO-3535: moved from test.yml's blocking gate
     label: 'duplicate SHOW entries in shows.json (baseline-diff)',

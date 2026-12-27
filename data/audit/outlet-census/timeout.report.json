@@ -1,7 +1,7 @@
 {
   "outletId": "timeout",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:20:03.412Z",
+  "generatedAt": "2026-12-27T09:53:24.002Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -20,8 +20,8 @@
   "summary": {
     "counts": {
       "not-review": 683,
-      "catalog-gap": 122,
-      "held": 150,
+      "catalog-gap": 121,
+      "held": 151,
       "ambiguous": 1,
       "held-unmatched": 8,
       "held-alt-url": 8,
@@ -33,7 +33,7 @@
       "held": 10
     },
     "recall": 0.981,
-    "recallWithCatalog": 0.558
+    "recallWithCatalog": 0.562
   },
   "seasons": {
     "2026-27": {
@@ -64,8 +64,8 @@
     "2024-25": {
       "not-review": 323,
       "held-alt-url": 3,
-      "held": 43,
-      "catalog-gap": 15,
+      "held": 44,
+      "catalog-gap": 14,
       "out-of-window": 5
     },
     "2021-22": {
@@ -89,10 +89,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 678,
+    "rowsInWindow": 702,
     "heldExcludedRows": 0,
-    "notEnumerated": 139,
-    "noUrl": 2,
+    "notEnumerated": 158,
+    "noUrl": 3,
     "samples": [
       {
         "showId": "1776-2022",
@@ -111,6 +111,12 @@
         "url": "https://www.timeout.com/newyork/theater/bright-new-boise-review-signature",
         "publishDate": "2023-03-06",
         "why": "not-enumerated"
+      },
+      {
+        "showId": "a-christmas-carol-2022",
+        "url": null,
+        "publishDate": "2022-11-22",
+        "why": "no-url"
       },
       {
         "showId": "a-dolls-house-2023",
@@ -155,6 +161,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "anything-goes-2011",
+        "url": "https://newyork.timeout.com/arts-culture/theater/1151081/review-anything-goes",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "arcadia-off-broadway-2023",
         "url": "https://www.timeout.com/newyork/theater/arcadia-bedlam-review-tom-stoppard",
         "publishDate": "2023-11-12",
@@ -182,6 +194,12 @@
         "showId": "birthday-candles-2022",
         "url": "https://www.timeout.com/newyork/theater/birthday-candles",
         "publishDate": "2022-04-10",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "bloody-bloody-andrew-jackson-2010",
+        "url": "https://newyork.timeout.com/articles/theater/89922/bloody-bloody-andrew-jackson-at-bernard-b-jacobs-theatre-theater-review",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -224,6 +242,18 @@
         "showId": "clydes-2021",
         "url": "https://www.timeout.com/newyork/theater/clydes-broadway-review-lynn-nottage-uzo-aduba?cid=%7Enewyork%7Enatsoc%7Etwitter%7Eechobox&utm_medium=Social&utm_source=Twitter",
         "publishDate": "2021-11-23",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "collected-stories-2010",
+        "url": "https://newyork.timeout.com/articles/theater/85231/collected-stories-at-samuel-j-friedman-theatre-theater-review",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "come-fly-away-2010",
+        "url": "https://newyork.timeout.com/articles/theater/84157/come-fly-away-at-marquis-theatre-theater-review",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -302,36 +332,6 @@
         "showId": "fat-ham-2023",
         "url": "https://www.timeout.com/newyork/theater/fat-ham-broadway-review",
         "publishDate": "2023-04-13",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "fences-2010",
-        "url": "http://newyork.timeout.com/articles/theater/85208/fences-at-cort-theatre-theater-review",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "flying-over-sunset-2021",
-        "url": "https://www.timeout.com/newyork/theater/flying-over-sunset-broadway-review-lsd-musical",
-        "publishDate": "2021-12-13",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "for-colored-girls-who-have-considered-suicide-when-the-rainbow-is-enuf-2022",
-        "url": "https://www.timeout.com/newyork/theater/for-colored-girls-who-have-considered-suicide-review-broadway-revival-2022",
-        "publishDate": "2022-04-20",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "funny-girl-2022",
-        "url": "https://www.timeout.com/newyork/theater/funny-girl-broadway-review-revival-beanie-feldstein",
-        "publishDate": "2022-04-25",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "good-bones-off-broadway-2024",
-        "url": "https://www.timeout.com/newyork/theater/good-bones-review-public-theater-james-ijames-gentrification",
-        "publishDate": "2024-10-01",
         "why": "not-enumerated"
       }
     ]
@@ -686,15 +686,6 @@
       "url": "https://www.timeout.com/newyork/theater/eros-unbound-erotic-readings-confessions",
       "headline": "Eros Unbound: Erotic Readings + Confessions | Theater in New York",
       "publishDate": "2025-08-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.timeout.com/newyork/theater/jeff-ross-take-a-banana-for-the-ride-review-broadway-comedy",
-      "headline": "Broadway review: Jeff Ross's Take a Banana for the Ride (★★★)",
-      "publishDate": "2025-08-18",
       "via": null,
       "held": [],
       "matched": [],

@@ -14,8 +14,10 @@ const reg = require('../data/outlet-registry.json');
 test('at least 300 UK regional productions with a city, each scoreable or listed below-bar', () => {
   const shows = Array.isArray(raw) ? raw : raw.shows;
   const { cities, total, belowBar } = coverage(shows, loadReviewsWithBlog(), reg.outlets || reg);
-  assert.ok(total.shows >= 300, `${total.shows} UK regional productions < 300`);
+  // Tours without a town are counted apart, so they cannot stand in for productions that lost their city (BRO-10073).
+  const withCity = total.shows - (cities['uk-tour']?.shows || 0);
+  assert.ok(withCity >= 300, `${withCity} UK regional productions with a city < 300`);
   assert.equal(cities.unknown, undefined, 'UK regional rows missing a city');
   assert.equal(new Set(belowBar.map((b) => b.id)).size, belowBar.length, 'duplicate below-bar ids');
-  assert.ok(belowBar.every((b) => shows.some((s) => s.id === b.id && s.city)), 'below-bar row not in shows.json with a city');
+  assert.ok(belowBar.every((b) => b.city && shows.some((s) => s.id === b.id)), 'below-bar row not in shows.json with a city');
 });

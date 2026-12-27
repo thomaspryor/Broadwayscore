@@ -174,6 +174,8 @@ function exists(p) { try { fs.lstatSync(p); return true; } catch { return false;
 function realpathOr(p) { try { return fs.realpathSync(p); } catch { return path.resolve(p); } }
 function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
 function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+const { isRunWindowRemoval } = require('./rename-show-id-pair-state.js');
+
 function yearlessSlug(id) { return id.replace(YEAR_SUFFIX_RE, ''); }
 
 // Where a write to `filePath` must land: rename() onto a symlink replaces
@@ -726,7 +728,9 @@ function planShowIdRename(oldId, newId, treesIn = {}) {
       } catch (e) { refuse(`cannot read ${retiredPath}: ${e.message}`); }
     }
     plan.oldSlug = plan.resume ? (plan.row.slug === newId ? oldId : plan.row.slug) : (plan.row.slug || oldId);
-    plan.newSlug = plan.oldSlug === oldId ? newId : plan.oldSlug;
+    // BRO-9689: a slug carrying the same junk run window as the id is cleaned with it (old one stays an alias).
+    plan.newSlug = plan.oldSlug === oldId ? newId
+      : (isRunWindowRemoval(oldId, newId) && plan.oldSlug === yearlessSlug(oldId) ? yearlessSlug(newId) : plan.oldSlug);
     plan.slugChanged = plan.oldSlug !== plan.newSlug;
     const existing = Array.isArray(plan.row.aliases) ? plan.row.aliases : [];
     const aliases = [...existing];

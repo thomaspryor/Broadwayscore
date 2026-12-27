@@ -103,4 +103,13 @@ function hubMetros(hub) {
   return Object.entries(TABLE.metros).filter(([, m]) => m.hub === hub).map(([slug]) => slug);
 }
 
-module.exports = { resolveMetro, resolveMetroInfo, hubMetros, citySlug, norm, TABLE, UK_TOUR_TAIL };
+/** Every UK town the table knows, as hyphenated URL slugs ('glasgow', 'milton-keynes'). London has no metro. */
+function ukTownSlugs() {
+  const isUk = (slug) => (TABLE.metros[slug] || {}).country === 'UK';
+  return [...new Set([
+    ...Object.keys(TABLE.metros).filter(isUk).map((slug) => citySlug(TABLE.metros[slug].name)),
+    ...Object.keys(TABLE.places).filter((p) => isUk(TABLE.places[p])).map(citySlug),
+  ])];
+}
+
+module.exports = { ukTownSlugs, resolveMetro, resolveMetroInfo, hubMetros, citySlug, norm, TABLE, UK_TOUR_TAIL };

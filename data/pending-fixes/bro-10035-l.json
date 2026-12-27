@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-l",
   "planId": "a924e946-3024-4d40-99af-130c8973adbd",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T02:04:41.393Z",
   "submitter": {
     "name": null,
@@ -438,5 +438,79 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T10:45:44.081Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added slavas-snowshow-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added american-utopia-2021"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added freestyle-love-supreme-2021 (priorRuns -> freestyle-love-supreme-2019)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dame-edna-back-with-a-vengeance-2004"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added laugh-whore-2004"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added whoopi-2004"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jackie-mason-freshly-squeezed-2005"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-blonde-in-the-thunderbird-2005"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added kiki-herb-alive-on-broadway-2006"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jay-johnson-the-two-and-only-2006"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added dr-seuss-how-the-grinch-stole-christmas-2006 (priorRuns link on dr-seuss-how-the-grinch-stole-christmas-2007)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added irving-berlins-white-christmas-2008 (priorRuns link on irving-berlins-white-christmas-2009)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added slavas-snowshow-2008 (priorRuns link on slavas-snowshow-2019)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added youre-welcome-america-2009"
+    }
+  ],
+  "executedIn": "ci"
 }

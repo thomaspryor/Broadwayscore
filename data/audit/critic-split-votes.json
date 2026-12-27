@@ -137,6 +137,33 @@
       "lastAt": "2026-12-26T15:16:37.261Z",
       "triedAt": "2026-12-26T15:16:37.261Z",
       "result": "distinct"
+    },
+    "david-dougill-jane-edwardes|jane-edwardes": {
+      "attempts": 1,
+      "lastAt": "2026-12-27T13:05:08.403Z",
+      "triedAt": "2026-12-27T13:05:08.403Z",
+      "result": "distinct"
+    },
+    "marina-holmes|marina-holmes-smith": {
+      "attempts": 1,
+      "lastAt": "2026-12-27T13:05:08.403Z",
+      "triedAt": "2026-12-27T13:05:08.403Z",
+      "result": "retry",
+      "last": "split: unsure/unsure/same"
+    },
+    "james-mac|james-mae": {
+      "attempts": 1,
+      "lastAt": "2026-12-27T14:18:53.952Z",
+      "triedAt": "2026-12-27T14:18:53.952Z",
+      "result": "retry",
+      "last": "split: unsure/different/unsure"
+    },
+    "bill-stevenson|william-stevenson": {
+      "attempts": 1,
+      "lastAt": "2026-12-27T22:44:10.266Z",
+      "triedAt": "2026-12-27T22:44:10.266Z",
+      "result": "retry",
+      "last": "split: unsure/same/different"
     }
   },
   "merges": [
@@ -164,5 +191,6 @@
         "Jean Schiffman"
       ]
     }
-  ]
+  ],
+  "lastRunAt": "2026-12-27T22:44:10.266Z"
 }

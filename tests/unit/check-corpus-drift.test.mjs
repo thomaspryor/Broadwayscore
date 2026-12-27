@@ -101,6 +101,8 @@ describe('BRO-3535: gates moved from test.yml', () => {
     'orphan-production-clusters',
     // BRO-10035: digest-routed audit (held reviews of an earlier or London run with no page, any year).
     'missing-earlier-runs',
+    // BRO-10035: digest-routed audit (cleared or moved reviews whose text is still set aside).
+    'parked-review-text',
   ];
 
   test('every moved audit is present, marked healPathRequired, and either has healExempt or is baseline-diff/scheduled-fix', () => {
@@ -232,6 +234,7 @@ const ACCEPTED_CUSTOM_CORPUS_GUARDS = {
   'orphaned-wrongprod-provenance': 'Missing corpus exits 2 before the scan.',
   'counted-review-integrity': 'Missing corpus exits 2 before the scan.',
   'flagged-in-window': 'Same counted-review-integrity CLI with --flagged.',
+  'parked-review-text': 'Missing or empty corpus exits 2 before the scan.',
   'orphan-review-folders': 'Missing corpus exits 2 in the CLI catch.',
 };
 

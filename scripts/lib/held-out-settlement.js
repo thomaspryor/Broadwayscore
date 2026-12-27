@@ -9,8 +9,11 @@
  *   H  held-out review       audit-excluded-with-own-show-evidence.js --queue: a recent review held off the site by an
  *                            automated rule (QUEUE_RULES in held-out-queue.js) whose text looks like a finished,
  *                            scored review naming the show's own cast.
+ *   M  own-run review        own-run-holds.js (BRO-10085): a blanket rule that never reads the text (US outlet on a
+ *                            London show and the reverse, a newer production's director named, a row from the deleted
+ *                            web-search step) holds an article dated inside this run that names its theatre or cast.
  *
- * Both ask the same question as the coverage-holes B vote: is the stored text a review of THIS production? Up to three
+ * All ask the same question as the coverage-holes B vote: is the stored text a review of THIS production? Up to three
  * models (Claude, OpenAI, Gemini) answer; 2 agreeing decide (with exactly 2 answers both must agree):
  *   review (every answer)         -> release: clear the one rule that holds the file, with the marker that rule
  *                                    honours (RELEASE_EDITS), recorded as an approvedFixes entry bound to the body
@@ -35,7 +38,7 @@ const STAMP = 'heldOutSettlement';
 const SETTLER = 'held-out-settler';
 const SPLIT_RECHECK_DAYS = 30;
 const MAX_FAILURES = 3;
-const CLASSES = Object.freeze(['X', 'H']);
+const CLASSES = Object.freeze(['X', 'H', 'M']);
 
 const REJECTION_CLEAR = Object.freeze({
   rejectedAt: null, rejectedBy: null, rejectionReason: null, rejectionReasoning: null, rejectionAgreeCount: null,
@@ -71,6 +74,11 @@ function releaseEdits(rule, d) {
       const marker = REJECTION_MARKER[d && d.rejectionReason];
       return marker ? { ...REJECTION_CLEAR, ...marker } : null; // a garbage-text or other rejection is not the vote's
     }
+    // BRO-10085 (class M). The market gate reads allowCrossMarket and nothing else (reverseCrossMarketExclusion).
+    case 'crossMarket': return { allowCrossMarket: true };
+    case 'fabricatedEntry': return { fabricatedEntry: false };
+    // No flag to clear: evaluateDirectorGuard reads the vote's own stamp (saysReview).
+    case 'directorMismatch': return {};
     default: return null;
   }
 }
@@ -89,6 +97,11 @@ function liveSettlement(d, cls, now = Date.now()) {
   // A split stamped before the second round existed (2026-12-13) never had one: re-open it once for it.
   if (s.verdict === 'split-kept-held' && !s.round) return null;
   return s;
+}
+
+/** A live vote, in any class, that this url + body is a review of this production. */
+function saysReview(d) {
+  return !!(d && d[STAMP]) && CLASSES.some((c) => (liveSettlement(d, c) || {}).verdict === 'review');
 }
 
 /** Consecutive failed attempts on the current body. */
@@ -129,7 +142,8 @@ function planRow(row, d, { tally = null, round = 1, now = Date.now() } = {}) {
   if (d && d._locked === true) {
     return { action: 'kept-locked', stamp: stampOf(d, row.cls, { verdict: 'locked', reason: 'record is locked; left as curated' }, now) };
   }
-  const edits = releaseEdits(row.rule, d);
+  // An invented row needs its byline proven too (BRO-7171), and only class M rows went through that proof.
+  const edits = row.rule === 'fabricatedEntry' && row.cls !== 'M' ? null : releaseEdits(row.rule, d);
   if (!edits) {
     return { action: 'kept-other-rule', stamp: stampOf(d, row.cls, { verdict: 'blocked-by-other-rule', reason: `held by ${row.rule || 'no rule'}, which a review verdict does not lift`, recheckAfter: recheck(now) }, now) };
   }
@@ -239,7 +253,7 @@ async function settleRecord(row, d, { show, filePath, explain, castVote, prompt,
     return { action: `release-ineffective (${rule} still holds)`, changed: true, next, votes };
   }
   const released = [rule];
-  for (let i = 1; still && i < MAX_RELEASE_STEPS && releaseEdits(still, next); i++) {
+  for (let i = 1; still && still !== 'fabricatedEntry' && i < MAX_RELEASE_STEPS && releaseEdits(still, next); i++) {
     const before = JSON.parse(JSON.stringify(next));
     next = applyPlan(next, { edits: releaseEdits(still, next), approvedFix: { rule: still }, votes: plan.votes }, now);
     const after = explain(next, show, filePath);
@@ -296,6 +310,6 @@ function buildSecondRoundPrompt(basePrompt, firstRound) {
 
 module.exports = {
   STAMP, SETTLER, SPLIT_RECHECK_DAYS, MAX_FAILURES, CLASSES, VERDICTS,
-  releaseEdits, releaseDecision, binding, liveSettlement, failureCount, planRow, applyPlan, settleRecord, siblingProductions, buildPrompt, buildSecondRoundPrompt,
+  releaseEdits, releaseDecision, binding, liveSettlement, saysReview, failureCount, planRow, applyPlan, settleRecord, siblingProductions, buildPrompt, buildSecondRoundPrompt,
   tallyVotes, parseVerdict,
 };

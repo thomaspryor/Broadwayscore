@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-26T16:53:24.856Z",
-  "windowStart": "2026-12-18T00:00:00.000Z",
-  "windowEnd": "2026-12-25T23:59:59.000Z",
+  "generatedAt": "2026-12-27T17:25:58.823Z",
+  "windowStart": "2026-12-19T00:00:00.000Z",
+  "windowEnd": "2026-12-26T23:59:59.000Z",
   "undatedReports": 0,
   "forwarders": {
-    "sourceCount": 7,
-    "messages": 18,
-    "pass": 18,
+    "sourceCount": 9,
+    "messages": 21,
+    "pass": 21,
     "fail": 0
   },
-  "sourceCountTotal": 57,
-  "reportCount": 16,
+  "sourceCountTotal": 59,
+  "reportCount": 14,
   "duplicatesDropped": 0,
   "reporters": {
-    "Enterprise Outlook": 4,
-    "Outlook.com": 5,
+    "Enterprise Outlook": 3,
+    "Outlook.com": 4,
     "google.com": 7
   },
   "policy": {
@@ -28,7 +28,7 @@
   },
   "policyTimeline": [
     {
-      "observedAt": "2026-12-18T00:00:00.000Z",
+      "observedAt": "2026-12-19T00:00:00.000Z",
       "reporter": "Enterprise Outlook",
       "p": "reject",
       "sp": "reject",
@@ -38,27 +38,27 @@
     }
   ],
   "messages": {
-    "total": 1196,
-    "pass": 1195,
+    "total": 1191,
+    "pass": 1190,
     "fail": 1,
-    "passRate": 0.9991638795986622
+    "passRate": 0.9991603694374476
   },
   "authSplit": {
-    "both": 1177,
-    "dkimOnly": 18,
+    "both": 1169,
+    "dkimOnly": 21,
     "spfOnly": 0,
     "neither": 1
   },
   "dispositions": {
-    "none": 1195,
+    "none": 1190,
     "reject": 1
   },
   "headerFroms": {
-    "broadwayscorecard.com": 1196
+    "broadwayscorecard.com": 1191
   },
   "sources": [
     {
-      "ip": "54.240.11.27",
+      "ip": "54.240.11.153",
       "count": 36,
       "pass": 36,
       "fail": 0,
@@ -79,14 +79,14 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.153",
-      "count": 34,
-      "pass": 34,
+      "ip": "54.240.11.27",
+      "count": 35,
+      "pass": 35,
       "fail": 0,
       "dkimDomains": [
         "amazonses.com",
@@ -106,7 +106,7 @@
         "none"
       ],
       "firstSeen": "2026-12-20T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -157,8 +157,8 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-23T00:00:00.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -189,8 +189,8 @@
     },
     {
       "ip": "54.240.48.59",
-      "count": 29,
-      "pass": 29,
+      "count": 30,
+      "pass": 30,
       "fail": 0,
       "dkimDomains": [
         "amazonses.com",
@@ -210,7 +210,7 @@
         "none"
       ],
       "firstSeen": "2026-12-20T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -240,7 +240,7 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.146",
+      "ip": "54.240.11.152",
       "count": 28,
       "pass": 28,
       "fail": 0,
@@ -262,13 +262,13 @@
         "none"
       ],
       "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.136",
-      "count": 27,
-      "pass": 27,
+      "ip": "54.240.48.56",
+      "count": 28,
+      "pass": 28,
       "fail": 0,
       "dkimDomains": [
         "amazonses.com",
@@ -287,34 +287,8 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.11.161",
-      "count": 27,
-      "pass": 27,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -344,32 +318,6 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.152",
-      "count": 27,
-      "pass": 27,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
       "ip": "54.240.11.30",
       "count": 27,
       "pass": 27,
@@ -391,8 +339,8 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -422,7 +370,7 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.48.56",
+      "ip": "54.240.11.146",
       "count": 27,
       "pass": 27,
       "fail": 0,
@@ -444,7 +392,7 @@
         "none"
       ],
       "firstSeen": "2026-12-20T00:00:00.000Z",
-      "lastSeen": "2026-12-21T23:59:59.000Z",
+      "lastSeen": "2026-12-24T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -474,84 +422,6 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.48.66",
-      "count": 26,
-      "pass": 26,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-25T00:00:00.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.48.61",
-      "count": 26,
-      "pass": 26,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-22T00:00:00.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.11.33",
-      "count": 26,
-      "pass": 26,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
       "ip": "54.240.48.52",
       "count": 26,
       "pass": 26,
@@ -578,7 +448,33 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.48.188",
+      "ip": "54.240.11.161",
+      "count": 26,
+      "pass": 26,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.11.33",
       "count": 25,
       "pass": 25,
       "fail": 0,
@@ -599,8 +495,60 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-21T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-24T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.11.115",
+      "count": 25,
+      "pass": 25,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.11.136",
+      "count": 25,
+      "pass": 25,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -651,12 +599,12 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.150",
+      "ip": "54.240.48.61",
       "count": 24,
       "pass": 24,
       "fail": 0,
@@ -677,34 +625,8 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.11.163",
-      "count": 24,
-      "pass": 24,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-22T00:00:00.000Z",
       "classification": "resend"
     },
     {
@@ -734,7 +656,7 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.115",
+      "ip": "54.240.48.66",
       "count": 24,
       "pass": 24,
       "fail": 0,
@@ -756,13 +678,13 @@
         "none"
       ],
       "firstSeen": "2026-12-20T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
+      "lastSeen": "2026-12-25T00:00:00.000Z",
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.149",
-      "count": 23,
-      "pass": 23,
+      "ip": "54.240.48.188",
+      "count": 24,
+      "pass": 24,
       "fail": 0,
       "dkimDomains": [
         "amazonses.com",
@@ -781,60 +703,8 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.48.65",
-      "count": 23,
-      "pass": 23,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.48.186",
-      "count": 23,
-      "pass": 23,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-21T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -865,8 +735,8 @@
     },
     {
       "ip": "54.240.11.139",
-      "count": 22,
-      "pass": 22,
+      "count": 23,
+      "pass": 23,
       "fail": 0,
       "dkimDomains": [
         "amazonses.com",
@@ -885,7 +755,59 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.11.150",
+      "count": 23,
+      "pass": 23,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-24T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.11.163",
+      "count": 23,
+      "pass": 23,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
       "lastSeen": "2026-12-24T23:59:59.000Z",
       "classification": "resend"
     },
@@ -911,8 +833,34 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-22T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.11.149",
+      "count": 22,
+      "pass": 22,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-25T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -942,9 +890,9 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.48.185",
-      "count": 20,
-      "pass": 20,
+      "ip": "54.240.48.186",
+      "count": 22,
+      "pass": 22,
       "fail": 0,
       "dkimDomains": [
         "amazonses.com",
@@ -963,14 +911,14 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-23T00:00:00.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-24T23:59:59.000Z",
       "classification": "resend"
     },
     {
-      "ip": "54.240.48.62",
-      "count": 20,
-      "pass": 20,
+      "ip": "54.240.11.28",
+      "count": 21,
+      "pass": 21,
       "fail": 0,
       "dkimDomains": [
         "amazonses.com",
@@ -989,8 +937,60 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-22T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.48.58",
+      "count": 21,
+      "pass": 21,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.48.65",
+      "count": 21,
+      "pass": 21,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-24T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -1046,32 +1046,6 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.48.58",
-      "count": 20,
-      "pass": 20,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-20T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
       "ip": "54.240.11.140",
       "count": 20,
       "pass": 20,
@@ -1098,59 +1072,7 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.142",
-      "count": 19,
-      "pass": 19,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.48.187",
-      "count": 19,
-      "pass": 19,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.11.28",
+      "ip": "54.240.48.62",
       "count": 19,
       "pass": 19,
       "fail": 0,
@@ -1172,13 +1094,13 @@
         "none"
       ],
       "firstSeen": "2026-12-20T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
+      "lastSeen": "2026-12-22T23:59:59.000Z",
       "classification": "resend"
     },
     {
-      "ip": "54.240.48.57",
-      "count": 18,
-      "pass": 18,
+      "ip": "54.240.11.138",
+      "count": 19,
+      "pass": 19,
       "fail": 0,
       "dkimDomains": [
         "amazonses.com",
@@ -1197,8 +1119,60 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-18T00:00:00.000Z",
-      "lastSeen": "2026-12-25T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.11.142",
+      "count": 19,
+      "pass": 19,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.48.185",
+      "count": 19,
+      "pass": 19,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-23T00:00:00.000Z",
       "classification": "resend"
     },
     {
@@ -1228,7 +1202,7 @@
       "classification": "resend"
     },
     {
-      "ip": "54.240.11.138",
+      "ip": "54.240.48.187",
       "count": 18,
       "pass": 18,
       "fail": 0,
@@ -1250,11 +1224,63 @@
         "none"
       ],
       "firstSeen": "2026-12-20T00:00:00.000Z",
-      "lastSeen": "2026-12-22T23:59:59.000Z",
+      "lastSeen": "2026-12-25T23:59:59.000Z",
       "classification": "resend"
     },
     {
       "ip": "54.240.11.35",
+      "count": 17,
+      "pass": 17,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.48.57",
+      "count": 17,
+      "pass": 17,
+      "fail": 0,
+      "dkimDomains": [
+        "amazonses.com",
+        "broadwayscorecard.com"
+      ],
+      "spfDomains": [
+        "send.broadwayscorecard.com"
+      ],
+      "dkimSelectors": [
+        "224i4yxa5dv7c2xz3womw6peuasteono",
+        "resend"
+      ],
+      "headerFroms": [
+        "broadwayscorecard.com"
+      ],
+      "dispositions": [
+        "none"
+      ],
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-25T23:59:59.000Z",
+      "classification": "resend"
+    },
+    {
+      "ip": "54.240.11.134",
       "count": 16,
       "pass": 16,
       "fail": 0,
@@ -1275,8 +1301,8 @@
       "dispositions": [
         "none"
       ],
-      "firstSeen": "2026-12-19T00:00:00.000Z",
-      "lastSeen": "2026-12-24T23:59:59.000Z",
+      "firstSeen": "2026-12-20T00:00:00.000Z",
+      "lastSeen": "2026-12-26T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -1303,32 +1329,6 @@
       ],
       "firstSeen": "2026-12-20T00:00:00.000Z",
       "lastSeen": "2026-12-25T23:59:59.000Z",
-      "classification": "resend"
-    },
-    {
-      "ip": "54.240.11.134",
-      "count": 15,
-      "pass": 15,
-      "fail": 0,
-      "dkimDomains": [
-        "amazonses.com",
-        "broadwayscorecard.com"
-      ],
-      "spfDomains": [
-        "send.broadwayscorecard.com"
-      ],
-      "dkimSelectors": [
-        "224i4yxa5dv7c2xz3womw6peuasteono",
-        "resend"
-      ],
-      "headerFroms": [
-        "broadwayscorecard.com"
-      ],
-      "dispositions": [
-        "none"
-      ],
-      "firstSeen": "2026-12-20T00:00:00.000Z",
-      "lastSeen": "2026-12-21T23:59:59.000Z",
       "classification": "resend"
     },
     {
@@ -1372,12 +1372,12 @@
     }
   ],
   "lifetime": {
-    "reportCount": 443,
-    "messages": 34949,
+    "reportCount": 444,
+    "messages": 34975,
     "failures": 10,
-    "passRate": 0.9997138687802226,
+    "passRate": 0.9997140814867763,
     "firstReport": "2026-03-13T00:00:00.000Z",
-    "lastReport": "2026-12-25T23:59:59.000Z",
-    "spanDays": 288
+    "lastReport": "2026-12-26T23:59:59.000Z",
+    "spanDays": 289
   }
 }

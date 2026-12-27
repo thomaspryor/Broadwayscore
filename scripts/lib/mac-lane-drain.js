@@ -12,6 +12,9 @@
  * `node scripts/linear-drain-parked.js --mac-lane`: it takes ONLY cards this module picks, so the
  * retired drain's wider job (auto-filed and session-parked cards, now the cloud's) stays retired.
  *
+ * BRO-10086: while the Mac runs one job at a time, the dispatch watchdog also runs this lane whenever the slot is
+ * free (mac-lane-first.js); the hourly job is the backstop.
+ *
  * A card is picked when:
  *   - the drain's own MAC-ONLY rule passes (isMacOnlyDrainable: Todo/Backlog, triaged priority,
  *     a MAC-ONLY line, a safe VERIFY, no headless blocker, no NO-DISPATCH, not awaiting the owner),

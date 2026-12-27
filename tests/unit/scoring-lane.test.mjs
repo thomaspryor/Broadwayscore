@@ -95,7 +95,7 @@ test('index.ts: urgent shows never batched; held files dropped before the limit;
     assert.strictEqual(routeNewReview({ batchMode: true, urgent: true, slotBusy, syncFallbackUsed: 999 }).route, 'sync');
   }
   const held = src.indexOf('heldBeforeSlice.has(f.path)');
-  const slice = src.indexOf('shardedFiles.slice(0, options.limit)');
+  const slice = src.indexOf('takeWithLongestWaiting(shardedFiles, options.limit');
   assert.ok(held > 0 && slice > held, 'held batch files must be removed before the limit slice');
   assert.ok(src.includes('__mixedCostBreakdown(usageForCost, syncUsageInBatchRun'));
   // Manifests store repo-relative paths; selection uses absolute ones. Both

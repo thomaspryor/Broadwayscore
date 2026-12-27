@@ -1,7 +1,7 @@
 {
   "outletId": "stagebuddy",
   "market": "nyc",
-  "generatedAt": "2026-12-19T05:27:35.746Z",
+  "generatedAt": "2026-12-27T09:47:44.413Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,20 +17,20 @@
   "summary": {
     "counts": {
       "held": 201,
-      "gap": 1,
-      "not-review": 71,
+      "gap": 3,
+      "not-review": 70,
       "catalog-gap": 34,
-      "out-of-window": 24,
+      "out-of-window": 23,
       "held-unmatched": 2,
       "held-alt-url": 1
     },
     "viaTitleVariant": {
       "held": 32,
-      "gap": 1,
+      "gap": 2,
       "held-alt-url": 1
     },
-    "recall": 0.995,
-    "recallWithCatalog": 0.852
+    "recall": 0.985,
+    "recallWithCatalog": 0.845
   },
   "seasons": {
     "2026-27": {
@@ -39,8 +39,9 @@
     },
     "2025-26": {
       "held": 40,
-      "not-review": 4,
-      "catalog-gap": 2
+      "not-review": 3,
+      "catalog-gap": 2,
+      "gap": 1
     },
     "2024-25": {
       "held": 40,
@@ -66,7 +67,8 @@
       "not-review": 30,
       "held": 28,
       "catalog-gap": 14,
-      "out-of-window": 12
+      "out-of-window": 11,
+      "gap": 1
     },
     "2020-21": {
       "not-review": 8,
@@ -208,6 +210,30 @@
         "wanted-2022"
       ],
       "outOfWindow": []
+    },
+    {
+      "url": "https://stagebuddy.com/theater/theater-review/jeff-ross-take-banana-ride",
+      "headline": "JEFF ROSS: TAKE A BANANA FOR THE RIDE",
+      "publishDate": "2025-09-22",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stagebuddy.com/theater/theater-review/girl-north-country",
+      "headline": "Girl From the North Country",
+      "publishDate": "2021-11-21",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "girl-from-the-north-country-2020"
+      ],
+      "outOfWindow": [
+        "girl-from-the-north-country-2022"
+      ]
     }
   ],
   "heldAltUrl": [
@@ -760,17 +786,6 @@
       "outOfWindow": [
         "mornings-at-seven-2002",
         "mornings-at-seven-1980"
-      ]
-    },
-    {
-      "url": "https://stagebuddy.com/theater/theater-review/girl-north-country",
-      "headline": "Girl From the North Country",
-      "publishDate": "2021-11-21",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "girl-from-the-north-country-2022"
       ]
     },
     {

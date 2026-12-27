@@ -139,6 +139,9 @@ function findPublishedStarInPage(data, html, ctx = {}) {
   const title = target.show && target.show.title;
   const { pageMentionsShowTitle, pageIsAboutShow } = require('./submission-show-match');
   if (!title || !pageMentionsShowTitle(html, title) || !pageIsAboutShow(html, data.fullText, title)) return null;
+  // BRO-10066: a searched-for url can be the sister paper's review by another critic; its star is that critic's.
+  const { pageIsAnotherCriticsReview } = require('./page-critic-mismatch');
+  if (pageIsAnotherCriticsReview(data, html)) return null;
   let found;
   try {
     found = require('./ingest-html-score').recoverScoreFromHtml(html, data.fullText || '', target.outletId, title);

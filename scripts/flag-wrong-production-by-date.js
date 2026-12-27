@@ -20,6 +20,7 @@ const path = require('path');
 const { safeWriteReview, invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
 const { isWithinPriorRun, isWithinTourLeg, isPreRunForUkClear, namesNonLondonCity } = require('./lib/wrong-production-autoclear');
 const { evaluateDateGuard, evaluateDatelessRevivalGuard, evaluateShowScorePreviousProduction, evaluateLlmYearMisdate, guardPublishDate, earliestShowDate, guardNoteDate, textDateline, DAYS_AFTER_CLOSE } = require('./lib/date-guard');
+const { ADDRESS_YEAR_REASON } = require('./lib/other-production-signal');
 const { evaluateSiteLaunchGuard } = require('./lib/site-launch-guard');
 const { detectPriorRunRepublish } = require('./lib/prior-run-republish-guard');
 const { evaluateCurrentRunCorroboration, shouldHoldDateGuardFlag } = require('./lib/wrong-production-corroboration');
@@ -28,7 +29,7 @@ const { isAwaitingUrlCorrectionRefetch } = require('./lib/stale-flag-after-url-c
 const { evaluateDatePlausibility } = require('./lib/date-plausibility');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { isLondonMarket } = require('./lib/venue-classification');
-const { findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
+const { evaluateAddressYearGuard, releaseAddressYear, findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
 
 /** Every review with its show, for the site import dates and the byline counts (BRO-10036). Keeps only the fields they read. */
 function corpusRows(showDirs, showMap) {
@@ -41,10 +42,23 @@ function corpusRows(showDirs, showMap) {
       if (!file.endsWith('.json')) continue;
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
-      rows.push({ show, review: { outletId: d.outletId, criticName: d.criticName, source: d.source, url: d.url, publishDate: d.publishDate, importPublishDate: d.importPublishDate } });
+      rows.push({ show, review: { outletId: d.outletId, criticName: d.criticName, source: d.source, url: d.url, publishDate: d.publishDate, importPublishDate: d.importPublishDate }, shown: !d.wrongProduction && !d.wrongShow && !d.duplicateOf && !d.wrongAttribution });
     }
   }
   return rows;
+}
+
+/** Which shows' pages display a url. A release is added as it happens, so two hidden copies cannot both come back. */
+function shownUrlIndex(rows) {
+  const shows = new Map();
+  const add = (url, showId) => {
+    if (!url) return;
+    const key = normalizeUrl(url);
+    if (!shows.has(key)) shows.set(key, new Set());
+    shows.get(key).add(showId);
+  };
+  for (const { show, review, shown } of rows) if (shown) add(review.url, show.id);
+  return { add, elsewhere: (url, showId) => !!url && [...(shows.get(normalizeUrl(url)) || [])].some((id) => id !== showId) };
 }
 
 // Multi-production (revival) title index: a show id whose base title has ≥2
@@ -87,6 +101,7 @@ function loadShows() {
 }
 
 const { parseDate } = require('./lib/date-utils');
+const { normalizeUrl } = require('./lib/review-normalization');
 const { extractDateFromUrl } = require('./lib/rebuild-helpers');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -110,12 +125,13 @@ function run() {
   const corpus = corpusRows(showDirs, showMap);
   const importDatePiles = findImportDatePiles(corpus);
   const counts = bylineCounts(corpus);
+  const shownUrls = shownUrlIndex(corpus);
   const sameTitle = sameTitleIndex(Object.values(showMap));
-  let importDateReleased = 0, importDateUnflagged = 0;
+  let importDateReleased = 0, importDateUnflagged = 0, strandedReleased = 0;
   const importDateKept = {};
 
   let flaggedEarly = 0, flaggedLate = 0, skipped = 0, noDate = 0, noWindow = 0, ok = 0;
-  let priorRunSkipped = 0, datelessRevivalFlagged = 0, priorRunRepublishFlagged = 0, showScorePrevFlagged = 0, siteLaunchFlagged = 0;
+  let priorRunSkipped = 0, datelessRevivalFlagged = 0, priorRunRepublishFlagged = 0, showScorePrevFlagged = 0, siteLaunchFlagged = 0, addressYearFlagged = 0;
   let lockedSkipCount = 0, corroborationHeld = 0, corroborationWarned = 0;
   let awaitingRefetchSkipped = 0, overrideClearSkipped = 0, yearCorrected = 0;
   const yearCorrectedDetails = [];
@@ -169,21 +185,36 @@ function run() {
         let imported = decideImportDated({ review: data, show, piles: importDatePiles, sameTitle: rivals });
         if (imported.action === 'none') imported = decideDefaultedDate({ review: data, show, sameTitle: rivals });
         if (imported.action === 'none') imported = decideEarlyDated({ review: data, show, sameTitle: rivals });
+        if (imported.action === 'none' || imported.why === 'other-flag-basis') {
+          const second = decideStranded({ review: data, show, piles: importDatePiles, sameTitle: rivals, shownElsewhere: shownUrls.elsewhere(data.url, showDir) });
+          if (second.action !== 'none') imported = second;
+        }
         const siblings = imported.action !== 'release' ? [] : fs.readdirSync(path.dirname(filePath)).sort().filter((f) => f.endsWith('.json') && f !== file)
           .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), f), 'utf8')); } catch { return {}; } });
-        if (data.wrongProduction && alreadyShown(data, siblings, imported)) imported = { action: 'keep', why: 'already-shown' };
+        if (data.wrongProduction && alreadyShown(data, siblings, { early: imported.early || imported.samePage })) imported = { action: 'keep', why: 'already-shown' };
         if (imported.action === 'release') {
           const { wasFlagged } = applyImportDateRelease(data, imported.why, imported);
           const repaired = repairReleased(data, { counts, siblings, early: imported.early });
           importDateReleased++;
+          shownUrls.add(data.url, showDir);
           if (wasFlagged) importDateUnflagged++;
-          console.log(`  IMPORT-DATE ${showDir}/${file}: ${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date, review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);
+          if (imported.stranded) strandedReleased++;
+          console.log(`  IMPORT-DATE ${showDir}/${file}: ${imported.stranded ? 'hidden as another show\'s page, but' : `${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date,`} review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);
           if (!DRY_RUN) {
             const r = safeWriteReview(filePath, data, { force: true });
             if (r.lockedSkipped) lockedSkipCount++;
           }
         } else if (imported.action === 'keep') {
           importDateKept[imported.why] = (importDateKept[imported.why] || 0) + 1;
+        }
+      }
+
+      if (data.wrongProduction && data.wrongProductionReason === ADDRESS_YEAR_REASON && !evaluateAddressYearGuard({ review: data, show, piles: importDatePiles }).flag) {
+        releaseAddressYear(data);
+        console.log(`  ADDRESS-YEAR ${showDir}/${file}: a real date or a declared earlier run now explains it, flag lifted`);
+        if (!DRY_RUN) {
+          const r = safeWriteReview(filePath, data, { force: true });
+          if (r.lockedSkipped) lockedSkipCount++;
         }
       }
 
@@ -252,6 +283,25 @@ function run() {
             invalidateWrongProductionAutoClear(data);
             data.wrongProductionReason = 'prior-run-republish';
             data.wrongProductionNote = `Prior-run republish guard: ${republish.reason} — "${republish.evidence}"`;
+            const r = safeWriteReview(filePath, data);
+            if (r.lockedSkipped) lockedSkipCount++;
+          }
+          continue;
+        }
+      }
+
+      // Address ends in an older production's year and the stored date is missing or a site import (BRO-10036)
+      if (data.humanReviewedWrongProduction !== false && !shouldSkipWrongProductionAudit(data)) {
+        const old = evaluateAddressYearGuard({ review: data, show, piles: importDatePiles });
+        if (old.flag) {
+          addressYearFlagged++;
+          flaggedDetails.push({ showId: showDir, title: show.title, file, date: data.publishDate || '(none)', issue: 'address_year_before_run', diffDays: 0, outlet: data.outlet || '?' });
+          if (!DRY_RUN) {
+            // lane-guarded: the per-file loop skips lane reviews via laneBypasses before any guard runs
+            data.wrongProduction = true;
+            invalidateWrongProductionAutoClear(data);
+            data.wrongProductionReason = ADDRESS_YEAR_REASON;
+            data.wrongProductionNote = `Address year guard: the address ends in ${old.year}, this production began in ${old.began}, and no real date says otherwise`;
             const r = safeWriteReview(filePath, data);
             if (r.lockedSkipped) lockedSkipCount++;
           }
@@ -455,7 +505,7 @@ function run() {
     for (const [showId, { title, items }] of sorted.slice(0, 30)) {
       console.log(`\n  ${title} (${showId}): ${items.length} reviews`);
       items.slice(0, 5).forEach(d => {
-        const tag = d.issue === 'before_preview' ? 'EARLY' : d.issue === 'dateless_revival' ? 'DATELESS' : d.issue === 'prior_run_republish' ? 'PRIOR-RUN' : d.issue === 'site_postdates_production' ? 'SITE-LAUNCH' : d.issue === 'show_score_previous_production' ? 'SS-PREV' : 'LATE';
+        const tag = d.issue === 'before_preview' ? 'EARLY' : d.issue === 'dateless_revival' ? 'DATELESS' : d.issue === 'prior_run_republish' ? 'PRIOR-RUN' : d.issue === 'site_postdates_production' ? 'SITE-LAUNCH' : d.issue === 'show_score_previous_production' ? 'SS-PREV' : d.issue === 'address_year_before_run' ? 'ADDRESS-YEAR' : 'LATE';
         console.log(`    ${tag} ${d.diffDays}d  ${d.outlet.padEnd(25)} ${d.date}`);
       });
       if (items.length > 5) console.log(`    ... and ${items.length - 5} more`);
@@ -506,7 +556,7 @@ function run() {
 
   console.log(`\n--- Summary ---`);
   console.log(`Year-corrected dates:  ${yearCorrected}`);
-  console.log(`Site import dates:     ${importDatePiles.size} found; ${importDateReleased} reviews ${DRY_RUN ? 'would be' : ''} re-dated as unknown (${importDateUnflagged} flags lifted); left alone: ${JSON.stringify(importDateKept)}`);
+  console.log(`Site import dates:     ${importDatePiles.size} found; ${importDateReleased} reviews ${DRY_RUN ? 'would be' : ''} re-dated as unknown (${importDateUnflagged} flags lifted, ${strandedReleased} of them hidden as another show's page); left alone: ${JSON.stringify(importDateKept)}`);
   console.log(`Held (corroboration):  ${corroborationHeld}`);
   console.log(`Warned (weak corrob):  ${corroborationWarned}`);
   console.log(`OK (within window):    ${ok}`);
@@ -523,9 +573,10 @@ function run() {
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (prior-run republish): ${priorRunRepublishFlagged}`);
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (Show Score previous production): ${showScorePrevFlagged}`);
   console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (site launched after closing): ${siteLaunchFlagged}`);
-  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} total:   ${flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged}`);
+  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} (address names an older year): ${addressYearFlagged}`);
+  console.log(`${DRY_RUN ? 'Would flag' : 'Flagged'} total:   ${flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged + addressYearFlagged}`);
   console.log(`[LOCKED-SKIP-COUNT] flag-wrong-production-by-date: ${lockedSkipCount}`);
-  if (DRY_RUN && (flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged) > 0) {
+  if (DRY_RUN && (flaggedEarly + flaggedLate + priorRunRepublishFlagged + showScorePrevFlagged + siteLaunchFlagged + addressYearFlagged) > 0) {
     console.log(`\nRun with --apply to write flags.`);
   }
 }

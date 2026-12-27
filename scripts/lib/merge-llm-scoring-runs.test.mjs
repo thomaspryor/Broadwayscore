@@ -131,3 +131,56 @@ test('API fallback end to end: push-via-git-api.sh merges the run log instead of
   const landed = JSON.parse(g(origin, 'show', 'main:data/llm-scoring-runs.json'));
   assert.deepEqual(ids(landed), [1, 2, 3, 5, 4], 'the concurrent run row must survive the fallback push');
 });
+
+test('BRO-10090: merged rows are slimmed and pruned, so a push cannot bring the bulk back', () => {
+  const { appendRunSummary } = require('./llm-scoring-cost-recording.js');
+  const validation = [{ showId: 'a-2026', hasDisagreement: true }, { showId: 'b-2026', hasDisagreement: false }];
+  const at = (min) => new Date(Date.parse('2026-12-20T00:00:00Z') + min * 60000).toISOString();
+  // 150 runs on Dec 20, one with the old full list; ours adds a Dec 27 run, remote another.
+  const base = Array.from({ length: 150 }, (_, i) => ({ startedAt: at(i), completedAt: at(i + 1), runId: `r${i}`, source: 'index', costUsd: 1, logKeepsSince: at(0), ...(i === 149 ? { validation } : {}) }));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'runs-merge-'));
+  try {
+    const f = path.join(dir, 'runs.json');
+    const side = (runId, day) => {
+      fs.writeFileSync(f, JSON.stringify(base));
+      return appendRunSummary({ startedAt: day, completedAt: day, runId, source: 'index', costUsd: 1 }, { runsLogPath: f });
+    };
+    const ours = side('ours', '2026-12-27T10:00:00.000Z');
+    const remote = [...base, { startedAt: 'x', completedAt: '2026-12-27T09:00:00.000Z', runId: 'remote', source: 'index', costUsd: 1, logKeepsSince: '2026-12-26T00:00:00.000Z' }];
+    const { merged } = mergeLlmScoringRuns(ours, remote, base);
+    assert.equal(merged.length, 100);
+    assert.deepEqual(merged.slice(-2).map((r) => r.runId), ['remote', 'ours']);
+    assert.ok(merged.every((r) => !r.validation));
+    assert.deepEqual(merged.find((r) => r.runId === 'r149').validationSummary, { shows: 2, disagreements: 1 });
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
+});
+
+test('BRO-10090: the day before yesterday survives writes and merges, so the spend job can re-measure it', () => {
+  const { appendRunSummary, sumCostUsdForUtcDay } = require('./llm-scoring-cost-recording.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'runs-d2-'));
+  try {
+    const f = path.join(dir, 'runs.json');
+    fs.writeFileSync(f, '[]');
+    let runs = [];
+    // A run every 10 minutes from Dec 23 to Dec 27 00:00: 144 a day, over the 100-row floor.
+    for (let t = Date.parse('2026-12-23T00:00:00Z'); t <= Date.parse('2026-12-27T00:00:00Z'); t += 600000) {
+      const iso = new Date(t).toISOString();
+      const base = runs;
+      fs.writeFileSync(f, JSON.stringify(base));
+      runs = mergeLlmScoringRuns(appendRunSummary({ startedAt: iso, completedAt: iso, runId: iso, source: 'index', costUsd: 1 }, { runsLogPath: f }), base, base).merged;
+    }
+    const day = sumCostUsdForUtcDay(runs, '2026-12-25', { now: new Date('2026-12-27T02:15:00Z') });
+    assert.deepEqual([day.covered, day.usd], [true, 144]);
+    assert.ok(runs.length < 300, `pruned (${runs.length} rows)`);
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }); }
+});
+
+test('BRO-10090: the merge prunes by the retention rule, not by how much our last row had seen', () => {
+  const at = (t) => new Date(t).toISOString();
+  const start = Date.parse('2026-12-25T00:00:00Z');
+  const remote = Array.from({ length: 300 }, (_, i) => ({ completedAt: at(start + i * 600000), runId: `r${i}`, costUsd: 1 }));
+  for (const logKeepsSince of ['2026-12-27T12:00:00.000Z', '2026-12-26T00:00:00.000Z', undefined]) { // empty log, one-day writer, no stamp
+    const ours = [{ completedAt: '2026-12-27T12:00:00.000Z', runId: 'ours', costUsd: 1, logKeepsSince }];
+    assert.equal(mergeLlmScoringRuns(ours, remote, []).merged.length, 301, String(logKeepsSince));
+  }
+});

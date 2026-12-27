@@ -30,6 +30,9 @@ on:
       - 'scripts/settle-coverage-holes.js' # BRO-9070: tests/unit/settle-coverage-holes.test.mjs covers it
       - 'scripts/settle-critic-splits.js' # BRO-9550: tests/unit/critic-split-settlement.test.mjs covers it
       - 'scripts/settle-held-out-reviews.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs covers it
+      - 'scripts/settle-junk-page-reviews.js' # BRO-10085: tests/unit/settle-junk-page-reviews.test.mjs covers it
+      - 'scripts/settle-opening-dates.js' # BRO-10089: tests/unit/opening-date-settlement.test.mjs covers it
+      - 'scripts/audit-scored-absent.js' # BRO-10085: tests/unit/scored-review-drop-reason.test.mjs covers it
       - 'scripts/audit-cross-show-url-flags.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs requires its scan
       - 'scripts/backtest-held-out-settler.js' # BRO-9281: replays the vote on past human rulings (manual)
       - 'scripts/settle-live-wrong-production.js' # BRO-9286: tests/unit/settle-live-wrong-production.test.mjs covers it
@@ -51,6 +54,7 @@ on:
       - 'scripts/replay-lane-deploy-durations.js' # BRO-8909: tests/unit/replay-lane-deploy-durations-write-guard.test.mjs covers it
       - 'scripts/replay-lane-store-refresh.js' # BRO-9013: tests/unit/lane-write-replacement.test.mjs covers it
       - 'scripts/clear-wrong-show-blockers.js' # BRO-7204: tests/unit/wrong-show-url-tombstones.test.mjs covers it
+      - 'scripts/city-finder-stage.js' # BRO-10089: tests/unit/opening-after-reviews.test.mjs reads its labels
       - 'scripts/check-deploy-frequency.js'
       - 'scripts/vercel-cost-by-day.js' # BRO-8281: scripts/vercel-cost-by-day.test.mjs covers it
       - 'scripts/generate-theater-tips.js'
@@ -719,6 +723,7 @@ on:
       - 'scripts/record-push-retry-failure.js'
       # tests/unit/pending-promote-validation.test.mjs
       - 'scripts/replay-pending-bylines.js'
+      - 'scripts/repeat-failure-watch.js' # BRO-10054: scripts/lib/repeat-failure-watch.test.mjs covers it
       # BRO-8090: tests/unit/pending-triage.test.mjs
       - 'scripts/rejudge-settled-pending.js'
       # BRO-7442: scripts/lib/tb-collector-kick.test.mjs (colocated, globbed) covers it
@@ -908,6 +913,7 @@ on:
       - 'scripts/query.js'
       - 'scripts/re-extract-aggregator-reviews.js'
       - 'scripts/rehome-listed-reviews.js' # BRO-10035: scripts/lib/listed-rehome.test.mjs covers it
+      - 'scripts/heal-sibling-misroutes.js' # BRO-9345: scripts/lib/sibling-misroute-heal.test.mjs covers it
       - 'scripts/recover-login-page-reviews.js'
       - 'scripts/recover-wayback-reviews.js'
       - 'scripts/recover-wsj-browser.js'
@@ -3810,6 +3816,8 @@ on:
       - 'scripts/run-show-refresh-manifest.js'
       - 'scripts/verify-show-refresh-manifest.js'
       - 'scripts/build-show-refresh-manifest.ts'
+      # BRO-10023 weekly review-flag backfill (tests/unit/reader-verdict-show-mention.test.mjs); a solo edit would otherwise trigger zero CI.
+      - 'scripts/backfill-review-flags.js'
       # BRO-8214 show-refresh publisher CLI (scripts/publish-show-refresh.test.mjs); a solo edit would otherwise trigger zero CI.
       - 'scripts/publish-show-refresh.ts'
       # BRO-8056 1c show-refresh store CLI (tests/unit/show-refresh-store.test.mjs); a solo edit would otherwise trigger zero CI.
@@ -3824,6 +3832,7 @@ on:
       - 'scripts/visual-qa.mjs'
       # BRO-7639: codex UI-hold handoff + hold-ref sweeper
       - 'scripts/cloud-worker-pick.js'
+      - 'scripts/owed-gathers.js'
       - 'scripts/prune-stale-land-refs.js'
   pull_request:
     branches: [main]
@@ -7130,6 +7139,8 @@ jobs:
         # BRO-7130: also on green runs, which now resolve per-step conditions.
         if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
         run: |
+          # BRO-9564: validate-data.js side outputs, never committed by this job; left dirty they hit the push's autostash.
+          git checkout -- data/audit/london-only-nyc-accumulation.json data/audit/tony-coverage-gaps.json data/audit/validation-baseline.json || true
           git add data/audit/alert-ledger.json data/audit/alert-digest-queue.json data/audit/alert-router-attempts.jsonl 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git config user.name "github-actions[bot]"

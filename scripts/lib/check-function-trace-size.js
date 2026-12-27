@@ -12,8 +12,8 @@
  * counts, Vercel counts it), and fail above the limit. Prints the function
  * name and its 5 biggest files.
  *
- * Usage: node scripts/lib/check-function-trace-size.js [.next dir] [--limit-mb=180]
- *        node scripts/lib/check-function-trace-size.js --vercel-output [.vercel/output dir] [--limit-mb=180]
+ * Usage: node scripts/lib/check-function-trace-size.js [.next dir] [--limit-mb=240]
+ *        node scripts/lib/check-function-trace-size.js --vercel-output [.vercel/output dir] [--limit-mb=240]
  *
  * --vercel-output (BRO-8165) measures the PACKAGED functions, the thing Vercel's
  * 250 MB limit actually applies to: every .vercel/output/functions/**\/*.func
@@ -30,11 +30,12 @@
 const fs = require('fs');
 const path = require('path');
 
-// BRO-8159: the prior worker reported maxima across 10 main runs of 143.3 MB
-// traced and 147.5 MB packaged. 180 MB leaves 32.5 MB (22%) above the latter,
-// and 70 MB below Vercel's 250 MB cap. Run IDs were not retained in the report;
-// recheck the measurements as builds change. Both workflow checks are armed for exit 1 only; exit 2 (measurement broken) warns and passes (BRO-8159).
-const DEFAULT_LIMIT_MB = 180;
+// Blocks just under Vercel's 250 MB cap, the same line as check-function-bundle-size.js
+// FAIL_BYTES (which warns from 200 MB). It was 180 MB until BRO-10054: that stopped every
+// deploy for hours on 2026-12-19 (201.6 MB) and 2026-12-27 (180.8 to 189.4 MB), sizes
+// Vercel accepts. Do not lower it to get an early warning; a block is an outage.
+// Exit 1 blocks a deploy; exit 2 (measurement broken) warns and passes (BRO-8159).
+const DEFAULT_LIMIT_MB = 240;
 const MB = 1024 * 1024;
 const MAX_MISSING_RATIO = 0.5;
 

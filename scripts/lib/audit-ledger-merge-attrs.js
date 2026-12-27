@@ -412,6 +412,14 @@ const VERIFIED_UNION_LEDGERS = [
       'id, so a union-reordered older check could win; fixed here to keep the ' +
       'row with the newest checkedAt. Criterion (a): nothing sums by key.',
   },
+  {
+    pattern: 'data/audit/gap-recovery-attempts-archive/*.jsonl',
+    reason:
+      '2026-12-27 (BRO-10090): write-once shards of gap-recovery-attempts.jsonl, named by ' +
+      'content hash, so two sides can only add different files. Only gap-recovery-ledger.js ' +
+      'readRows() and gap-recovery-publish.js read them; both drop exact-duplicate lines and ' +
+      'indexRows() re-sorts by ts, so neither a doubled nor a reordered row changes a decision.',
+  },
 ];
 
 function globToRegExp(glob) {

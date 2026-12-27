@@ -32,6 +32,7 @@ const PENDING_STUCK_HOURS = 24;
 // required from there: the morning digest loads this file and must stay on
 // node built-ins (the ledger pulls review-guards -> scraper -> playwright).
 const INERT = new Set(['URL_FIND_PROBE']);
+const { compareRows } = require('./gap-recovery-row-order');
 const AUTH_STREAK_ALERT = 2;
 // BRO-7944: 26h. Run ~02:30 ET, digest ~08:00 ET (normal age ~6h): no row in 26h means a night was missed
 // (2026-11-20 was missed silently; launchctl showed runs=0), and yesterday must not show as today.
@@ -235,13 +236,14 @@ function pendingStuckKeys(ledgerRows, nowMs = Date.now()) {
   const latest = new Map();
   for (const r of ledgerRows || []) {
     if (INERT.has(r.strategy)) continue; // read-only probe, never resolves a push
-    const t = Date.parse(r.ts || '');
+    // Same order as every other reader: a landing in the same ms as its
+    // pending_push comes after it, whatever the file order (BRO-10090).
     const prev = latest.get(r.reviewKey);
-    if (!prev || t >= prev.t) latest.set(r.reviewKey, { t, outcome: r.outcome });
+    if (!prev || compareRows(r, prev.row) >= 0) latest.set(r.reviewKey, { t: Date.parse(r.ts || ''), row: r });
   }
   const out = [];
   for (const [k, v] of latest) {
-    if (v.outcome === 'pending_push' && Number.isFinite(v.t) && nowMs - v.t > PENDING_STUCK_HOURS * 3600e3) out.push(String(k));
+    if (v.row.outcome === 'pending_push' && Number.isFinite(v.t) && nowMs - v.t > PENDING_STUCK_HOURS * 3600e3) out.push(String(k));
   }
   return out.sort();
 }

@@ -122,7 +122,9 @@ async function main() {
       .sort((a, b) => String((state.pairs[a.key] || {}).triedAt || '').localeCompare(String((state.pairs[b.key] || {}).triedAt || '')))
       .slice(0, LIMIT); // least recently tried first: a pair that keeps waiting cannot starve the rest
   console.log(`Critic page pairs due for a model vote: ${due.length}${BACKTEST ? ' (backtest: pairs people confirmed distinct)' : APPLY ? '' : ' (dry run)'}`);
-  if (!due.length) return;
+  // Heartbeat for the live gate (BRO-9034): stamped only when this run could have voted on everything due.
+  const stampRun = () => { if (APPLY && !BACKTEST) { state.lastRunAt = at; writeAtomic(STATE, JSON.stringify(state, null, 2) + '\n'); } };
+  if (!due.length) { stampRun(); return; }
 
   const { buildVoters, castVote } = require('./lib/model-vote');
   // (a merge needs all three models: see critic-split-settlement.js decide())
@@ -172,6 +174,7 @@ async function main() {
     }
     saveState(); // per pair: a timeout keeps every vote already paid for
   }
+  stampRun();
   console.log(`Result: ${tally.merge} merge, ${tally.distinct} distinct, ${tally.retry} retry, ${tally.blocked} blocked. Model spend: $${totalUsd().toFixed(3)}${tally.merge && APPLY ? ' (merged pages join at the next rebuild)' : ''}`);
 }
 

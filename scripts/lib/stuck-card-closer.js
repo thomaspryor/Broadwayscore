@@ -351,7 +351,7 @@ function buildSweepClosureComment() {
     `${CLOSER_MARKER} (${SWEEP_CLOSER_NOTE}).`,
     '',
     'This card sat In Review 3+ days with no owner marker. The Done gate accepted its recorded evidence against a fresh copy of main, so the board is closed out here.',
-    'If the problem is still happening, reopen the card and say what you saw.',
+    'For sessions: if you still see the problem, reopen this card and say what you saw.',
   ].join('\n');
 }
 
@@ -385,7 +385,7 @@ function buildClosureComment({ candidate, sha, auditGeneratedAt }) {
       ? `Commit ${String(sha).slice(0, 12)} names this card and changed ${candidate.testPath} after the card was filed, so the work landed.`
       : `Commit ${String(sha).slice(0, 12)} reached main through a land/ branch naming this card after the card was filed, so the work landed.`,
     'The close went through the Done gate, which runs the check again on a fresh copy of main.',
-    'If the problem is still happening, reopen the card and say what you saw.',
+    'For sessions: if you still see the problem, reopen this card and say what you saw.',
   ].join('\n');
 }
 
@@ -489,7 +489,7 @@ function buildBacklogClosureComment({ candidate, sha, sweepGeneratedAt, checkout
     `This card's own check, \`${candidate.cmd}\`, passed on main (${String(checkoutSha || 'unknown').slice(0, 12)}) in the open-backlog sweep of ${sweepGeneratedAt}.`,
     `Commit ${String(sha).slice(0, 12)} is for this card and changed ${candidate.testPath} after the card was filed, so the work landed.`,
     'The close went through the Done gate, which runs the check again on a fresh copy of main.',
-    'If part of the work is still missing, reopen the card and say what is left.',
+    'For sessions: if part of the work is still missing, reopen this card and say what is left.',
   ].join('\n');
 }
 

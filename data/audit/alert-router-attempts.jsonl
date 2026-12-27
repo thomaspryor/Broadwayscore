@@ -1,6 +1,3 @@
-{"ts":"2026-11-27T11:09:12.281Z","conditionKey":"health-check:Quality: standingCoverage drift","title":"BSC Daily: Quality: standingCoverage drift","ok":true,"error":null}
-{"ts":"2026-11-27T11:10:43.323Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-11-27T11:10:40.744Z","ok":true,"error":null}
-{"ts":"2026-11-27T11:11:45.281Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-11-27T11:10:43.466Z","ok":true,"error":null}
 {"ts":"2026-11-27T23:12:14.667Z","conditionKey":"workflow-alert:bundle-size-red-on-main","title":"Bundle Size Check is red on main","ok":true,"error":null}
 {"ts":"2026-11-28T10:31:58.965Z","conditionKey":"health-check:Quality: outlet domain moves","title":"BSC Daily: Quality: outlet domain moves","ok":true,"error":null}
 {"ts":"2026-11-28T10:33:02.594Z","conditionKey":"health-check:Data quality: missed opening-night broadcasts","title":"BSC Daily: Data quality: missed opening-night broadcasts","ok":true,"error":null}
@@ -277,3 +274,11 @@
 {"ts":"2026-12-26T16:58:07.034Z","conditionKey":"tour-page-audit:poster-missing","title":"National tour pages show wrong information: 1 page problem(s) (poster-missing)","ok":true,"error":null}
 {"ts":"2026-12-26T19:13:14.294Z","conditionKey":"test-yml:red:TypeScript Check:bbb76888","title":"main test.yml red: TypeScript Check / tsc — root (src/, app/, tests/)","ok":true,"error":null}
 {"ts":"2026-12-27T06:29:53.117Z","conditionKey":"t1-coverage:new-gaps-24h","title":"T1 Coverage — new gaps past 24h","ok":true,"error":null}
+{"ts":"2026-12-27T08:51:06.457Z","conditionKey":"star-band-drift:published-out-of-band","title":"Star-band drift: 3 published scores outside the critic's own rating","ok":true,"error":null}
+{"ts":"2026-12-27T08:54:44.089Z","conditionKey":"health-check:Quality: star-vs-score mismatch","title":"BSC Daily: Quality: star-vs-score mismatch","ok":true,"error":null}
+{"ts":"2026-12-27T08:56:55.857Z","conditionKey":"e2e-canary:main","title":"[E2E Canary] alert chain check 2026-12-27T08:56:54.844Z","ok":true,"error":null}
+{"ts":"2026-12-27T08:56:57.729Z","conditionKey":"e2e-canary:dedup","title":"[E2E Canary] dedup check 2026-12-27T08:56:56.121Z","ok":true,"error":null}
+{"ts":"2026-12-27T08:58:20.696Z","conditionKey":"approved-fix-drift:unexplained","title":"Approved-fix drift: 2 approved exclusion verdicts silently undone","ok":true,"error":null}
+{"ts":"2026-12-27T10:50:25.813Z","conditionKey":"live-data-test:tests/unit/critic-spelling-duplicates-live-data.test.mjs::reviews.json: no NEW critic page split by a byline spelling variant","title":"Live-data test failing: reviews.json: no NEW critic page split by a byline spelling variant (tests/unit/critic-spelling-duplicates-live-data.test.mjs)","ok":true,"error":null}
+{"ts":"2026-12-27T12:41:55.023Z","conditionKey":"live-data-test:scripts/verify-contamination-gate.test.mjs::no class-A cross-market leaks (a show showing another production's reviews)","title":"Live-data test failing: no class-A cross-market leaks (a show showing another production's reviews) (scripts/verify-contamination-gate.test.mjs)","ok":true,"error":null}
+{"ts":"2026-12-27T21:14:17.711Z","conditionKey":"test-yml:red:Unit Test Shard:0e0a79a5","title":"main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption\"","ok":true,"error":null}

@@ -1,32 +1,99 @@
 {
-  "updatedAt": "2026-12-26T08:39:40.824Z",
-  "scanned": 5534,
-  "showsWithViolations": 1,
-  "totalViolations": 1,
-  "newSinceLastRun": 1,
+  "updatedAt": "2026-12-27T08:49:01.209Z",
+  "scanned": 5879,
+  "showsWithViolations": 4,
+  "totalViolations": 4,
+  "newSinceLastRun": 3,
   "handled": {
-    "not-shipped": 77,
-    "temporal-override-low-confidence": 951,
+    "temporal-override-low-confidence": 946,
+    "not-shipped": 75,
     "duplicate-not-shipped": 67,
     "rebuild-skip-audit": 31,
     "manual-clear-reason": 11,
+    "rebuild-declined:own-cast-evidence": 2,
     "self-healed": 75,
     "prior-run-or-tour-leg": 37,
-    "live-vote-kept": 122,
-    "rebuild-declined:own-cast-evidence": 1,
-    "awaiting-live-vote": 1
+    "live-vote-kept": 151
   },
   "newViolationKeys": [
-    "heathers-the-musical-off-west-end-2021::cineramafilm--neil-baker.json"
+    "the-lost-boys-2026::frontmezzjunkies--unknown.json",
+    "the-magicians-table-off-west-end-2026::loureviews--louise-penn.json",
+    "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026::frontmezzjunkies--unknown.json"
   ],
   "violationKeys": [
+    "the-lost-boys-2026::frontmezzjunkies--unknown.json",
+    "the-magicians-table-off-west-end-2026::loureviews--louise-penn.json",
+    "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026::frontmezzjunkies--unknown.json",
     "heathers-the-musical-off-west-end-2021::cineramafilm--neil-baker.json"
   ],
   "hits": [
     {
+      "showId": "the-lost-boys-2026",
+      "title": "The Lost Boys",
+      "openingDate": "2026-04-26",
+      "message": "frontmezzjunkies/Unknown (frontmezzjunkies--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: The scraped content is a legitimate theater review, but it evaluates 'Beaches - A New Musical' (featuring Jessica Vosk a — https://frontmezzjunkies.com/2026/05/03/80s-nostalgia-in-two-keys-beaches-and-the-lost-boys-reimagined-on-broadway/",
+      "violations": [
+        {
+          "filename": "frontmezzjunkies--unknown.json",
+          "url": "https://frontmezzjunkies.com/2026/05/03/80s-nostalgia-in-two-keys-beaches-and-the-lost-boys-reimagined-on-broadway/",
+          "outletId": "frontmezzjunkies",
+          "criticName": "Unknown",
+          "matchedBy": "url",
+          "cvConfidence": "high",
+          "cvReasoning": "The scraped content is a legitimate theater review, but it evaluates 'Beaches - A New Musical' (featuring Jessica Vosk a",
+          "cvIssues": [
+            "Review is evaluating 'Beaches - A New Musical', not 'The Lost Boys'",
+            "Text is truncated mid-sentence at 2500 character limit"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "the-magicians-table-off-west-end-2026",
+      "title": "The Magicians Table",
+      "openingDate": "2026-06-11",
+      "message": "loureviews/Louise Penn (loureviews--louise-penn.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a legitimate theater review with detailed critical assessment of a live performance. However, the critic attende — https://loureviews.blog/2026/06/12/event-review-the-magicians-table-at-the-vaults/",
+      "violations": [
+        {
+          "filename": "loureviews--louise-penn.json",
+          "url": "https://loureviews.blog/2026/06/12/event-review-the-magicians-table-at-the-vaults/",
+          "outletId": "loureviews",
+          "criticName": "Louise Penn",
+          "matchedBy": "url",
+          "cvConfidence": "low",
+          "cvReasoning": "This is a legitimate theater review with detailed critical assessment of a live performance. However, the critic attende",
+          "cvIssues": [
+            "Venue mismatch: Review describes performance at The Vaults (London Bridge), not Ugly Duck",
+            "Wrong production: The Vaults is a different venue from the expected Off-West End venue Ugly Duck"
+          ]
+        }
+      ]
+    },
+    {
+      "showId": "heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026",
+      "title": "Heated Rivalry: The Unauthorized Musical Parody",
+      "openingDate": "2026-05-26",
+      "message": "frontmezzjunkies/Unknown (frontmezzjunkies--unknown.json) SHIPPED with CV.wrongProduction=true (high confidence) and no clear flag; reasoning: This is a legitimate review of 'Heated Rivalry: The Unauthorized Musical Parody' with critical assessment, but it review — https://frontmezzjunkies.com/2026/09/09/heated-rivalry-knows-exactly-why-were-here/",
+      "violations": [
+        {
+          "filename": "frontmezzjunkies--unknown.json",
+          "url": "https://frontmezzjunkies.com/2026/09/09/heated-rivalry-knows-exactly-why-were-here/",
+          "outletId": "frontmezzjunkies",
+          "criticName": "Unknown",
+          "matchedBy": "url",
+          "cvConfidence": "high",
+          "cvReasoning": "This is a legitimate review of 'Heated Rivalry: The Unauthorized Musical Parody' with critical assessment, but it review",
+          "cvIssues": [
+            "Review describes a production at 'Culture Club' in New York, not '6th Floor Theater (formerly The McKittrick Hotel)' as expected",
+            "Expected venue mismatch: scraped content explicitly states 'At New York's Culture Club, the 75-minute Off-Broadway romp'"
+          ]
+        }
+      ]
+    },
+    {
       "showId": "heathers-the-musical-off-west-end-2021",
       "title": "Heathers The Musical",
-      "openingDate": null,
+      "openingDate": "2022-09-14",
       "message": "cineramafilm/Neil Baker (cineramafilm--neil-baker.json) SHIPPED with CV.wrongProduction=true (low confidence) and no clear flag; reasoning: This is a review of a filmed stage production (cinema/digital release), not a live Off-West End theater performance. Alt — https://cineramafilm.com/2023/01/30/heathers-the-musical/",
       "violations": [
         {

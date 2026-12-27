@@ -128,11 +128,8 @@ test('busy streak names the lock holder pid and command; buildNightlyRow carries
 // ---- rule 3: stuck uploads ------------------------------------------------------
 test('stuck uploads: real attempts ledger at 12-03 06:57Z lists the review files (row said 2)', () => {
   if (!fs.existsSync(ATTEMPTS)) return;
-  const ledger = [];
-  for (const l of fs.readFileSync(ATTEMPTS, 'utf8').split('\n')) {
-    if (!l) continue;
-    try { const j = JSON.parse(l); if (Date.parse(j.ts) <= at('2026-12-03T06:57:26Z')) ledger.push(j); } catch { /* torn */ }
-  }
+  // readRows, not the file alone: these rows are old enough to live in its archive shards.
+  const ledger = require('./gap-recovery-ledger.js').readRows(ATTEMPTS).filter((j) => Date.parse(j.ts) <= at('2026-12-03T06:57:26Z'));
   const keys = N.pendingStuckKeys(ledger, at('2026-12-03T06:57:26Z'));
   assert.equal(keys.length, N.pendingStuckCount(ledger, at('2026-12-03T06:57:26Z')));
   assert.ok(keys.length >= 1, 'pending pushes older than 24h existed on 12-03');
@@ -300,4 +297,12 @@ test('browser launch failure is not reported as a missing login', () => {
   const mixed = { byStrategy: { BROWSER_SESSION: { outcomes: { 'browser_unavailable:launch_failed': 1, 'browser_unavailable:gui': 3 } } } };
   assert.equal(H.browserLoginAlert([night(4, up), night(5, mixed)]).key, 'browser_login_needed', 'any login-type failure keeps the login alert');
   assert.equal(H.browserLoginAlert([night(4, up), night(5, { ...launch, browserGate: 'no_console_session' })]).key, 'browser_login_needed', 'a shut gate is a login problem');
+});
+
+test('BRO-10090: the published attempt ledger is being archived, no file near the 100 MiB push limit (real files)', () => {
+  const A = require('./gap-recovery-archive.js');
+  // 75 MB, not the 20 MB archive limit: an older checkout may put archived rows back until the next publish.
+  if (fs.existsSync(ATTEMPTS)) assert.ok(fs.statSync(ATTEMPTS).size < 75e6, 'the active ledger is not being archived');
+  const dir = A.archiveDirOf(ATTEMPTS);
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) assert.ok(fs.statSync(path.join(dir, f)).size <= A.SHARD_MAX_BYTES, `${f} is over the shard size`);
 });

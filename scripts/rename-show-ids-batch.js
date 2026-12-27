@@ -11,7 +11,7 @@
  *
  * Batch file: { card, reason, renames: [{ oldId, newId, expectTitle }] }, at
  * most 25 pairs. Each pair must fix a market suffix mismatch or correct only the year to
- * the recorded opening year.
+ * the recorded opening year, or drop a TodayTix run-window month range from the id (BRO-9689).
  *
  * Default is a dry run of every pair. --apply plans EVERY pair first and
  * writes nothing if any pair refuses; then applies them one by one through

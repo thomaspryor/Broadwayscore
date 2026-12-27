@@ -53,12 +53,12 @@ test('a row the vote keeps failing on, or already ruled on, is not awaiting', ()
   assert.equal(check.awaitingLiveVote(rec({ wrongProductionManualClear: true }), show, NOW), false);
 });
 
-test('an older show is in scope only while its verdict is fresh (re-verification)', () => {
+test('with a day window, an older show is in scope only while its verdict is fresh (re-verification)', () => {
   const fresh = rec({ showId: oldShow.id, firstSeenAt: '2026-10-25T09:27:52Z' });
   assert.equal(S.rowInScope(oldShow, fresh, { now: NOW }), true);
   assert.equal(check.awaitingLiveVote(fresh, oldShow, NOW), true);
   const stale = rec({ showId: oldShow.id, firstSeenAt: '2026-07-30T00:00:00Z', contentVerification: { ...rec().contentVerification, verifiedAt: '2026-07-30T00:00:00Z' } });
-  assert.equal(S.rowInScope(oldShow, stale, { now: NOW }), false);
+  assert.equal(S.rowInScope(oldShow, stale, { recentDays: 90, now: NOW }), false);
   assert.equal(check.awaitingLiveVote(stale, oldShow, NOW), false);
 });
 
@@ -71,7 +71,7 @@ test('the settler queues a freshly re-verified review of an older show (and stil
   fs.writeFileSync(path.join(rt, oldShow.id, 'guardian--stale.json'), JSON.stringify(rec({ showId: oldShow.id, outletId: 'guardian', url: 'https://example.com/g', contentVerification: { ...rec().contentVerification, verifiedAt: '2026-07-30T00:00:00Z' } })));
   const showsPath = path.join(tmp, 'shows.json');
   fs.writeFileSync(showsPath, JSON.stringify({ shows: [oldShow] }));
-  const { rows } = collectRows({ reviewDir: rt, showsPath, now: NOW });
+  const { rows } = collectRows({ reviewDir: rt, showsPath, recentDays: 90, now: NOW });
   assert.deepEqual(rows.map((r) => r.file), [`${oldShow.id}/south-london--michael-holland.json`]);
   fs.rmSync(tmp, { recursive: true, force: true });
 });
@@ -128,7 +128,7 @@ test('a fresh low-confidence verdict the rebuild will NOT act on goes to the vot
 test('a row the vote already stamped stays in scope after its verdict ages (rechecks, --stuck)', () => {
   const t = '2026-07-30T00:00:00Z';
   const d = rec({ showId: oldShow.id, firstSeenAt: t, contentVerification: { ...rec().contentVerification, verifiedAt: t } });
-  assert.equal(S.rowInScope(oldShow, d, { now: NOW }), false);
+  assert.equal(S.rowInScope(oldShow, d, { recentDays: 90, now: NOW }), false);
   d[S.STAMP] = { failures: 1, boundTo: S.binding(d) };
   assert.equal(S.rowInScope(oldShow, d, { now: NOW }), true);
 });

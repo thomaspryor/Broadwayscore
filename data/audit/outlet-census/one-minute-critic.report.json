@@ -1,46 +1,47 @@
 {
   "outletId": "one-minute-critic",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:11:44.156Z",
+  "generatedAt": "2026-12-27T09:45:32.988Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
     "status": "complete",
     "notes": [],
     "incomplete": false,
-    "enumerated": 269,
-    "inWindow": 269,
+    "enumerated": 270,
+    "inWindow": 270,
     "undated": 0,
     "meta": null
   },
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "catalog-gap": 11,
+      "out-of-window": 24,
+      "catalog-gap": 10,
       "held": 166,
       "not-review": 41,
       "held-other-market": 10,
       "held-unmatched": 9,
-      "out-of-window": 23,
       "held-alt-url": 2,
-      "gap": 7
+      "gap": 8
     },
     "viaTitleVariant": {
       "held": 16,
       "not-review": 3,
-      "held-alt-url": 1
+      "held-alt-url": 1,
+      "gap": 1
     },
-    "recall": 0.96,
+    "recall": 0.955,
     "recallWithCatalog": 0.903
   },
   "seasons": {
     "2026-27": {
+      "out-of-window": 3,
       "catalog-gap": 1,
       "held": 41,
       "not-review": 3,
       "held-other-market": 6,
       "held-unmatched": 5,
-      "out-of-window": 2,
       "held-alt-url": 1
     },
     "2025-26": {
@@ -55,10 +56,10 @@
     },
     "2024-25": {
       "out-of-window": 5,
-      "catalog-gap": 4,
+      "gap": 3,
       "held": 24,
       "not-review": 5,
-      "gap": 2,
+      "catalog-gap": 3,
       "held-unmatched": 3
     }
   },
@@ -139,6 +140,17 @@
       "outOfWindow": [
         "oh-mary-off-broadway-2024"
       ]
+    },
+    {
+      "url": "https://1minutecritic.com/jeff-ross-broadway-review/",
+      "headline": "Roastmaster Jeff Ross offers a sentimental simmer in his Broadway debut",
+      "publishDate": "2025-08-18",
+      "via": "title-variant",
+      "held": [],
+      "matched": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
+      ],
+      "outOfWindow": []
     },
     {
       "url": "https://1minutecritic.com/jay-ellis-stephanie-nur-duke-and-roya-off-broadway-review/",
@@ -359,15 +371,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://1minutecritic.com/jeff-ross-broadway-review/",
-      "headline": "Roastmaster Jeff Ross offers a sentimental simmer in his Broadway debut",
-      "publishDate": "2025-08-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://1minutecritic.com/passengers-pac-nyc-review/",
       "headline": "‘Passengers’ delivers breathtaking circus without a safety net (or much of a map)",
       "publishDate": "2025-06-16",
@@ -397,6 +400,17 @@
   ],
   "otherMarketReviews": [],
   "outOfWindow": [
+    {
+      "url": "https://1minutecritic.com/secret-garden-musical-review-signature-theatre/",
+      "headline": "‘The Secret Garden’ knows what a little tending can bring back to life",
+      "publishDate": "2026-12-26",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "the-secret-garden-1991"
+      ]
+    },
     {
       "url": "https://1minutecritic.com/john-mellencamp-musical-small-town-ogunquit-review/",
       "headline": "What happened to John Mellencamp’s Jack and Diane? Hint: don’t drink the water",

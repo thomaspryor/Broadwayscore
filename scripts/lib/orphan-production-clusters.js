@@ -41,9 +41,24 @@ function reviewDateMs(j) {
   return t;
 }
 
+/** What a scorer-rejected review with no flag says about where it belongs. */
+function rejectionNote(j) {
+  return !j.wrongProduction && j.rejectionReason === 'wrong_production' ? String(j.rejectionReasoning || '').replace(/tour[ -]de[ -]force|detours?/gi, '') : '';
+}
+
 function isCrossMarketNote(j) {
   return /Cross-market|UK or overseas|Edinburgh|fringe|tour/i
-    .test((j.wrongProductionReason || j.wrongProductionNote || '') + (j.url || ''));
+    .test((j.wrongProductionReason || j.wrongProductionNote || rejectionNote(j)) + (j.url || ''));
+}
+
+/**
+ * Is this review kept off its page as another production? Either flagged wrongProduction, or rejected by the scoring
+ * ensemble with no flag. The second kind was invisible here (BRO-10035: 192 reviews), so a missing run whose reviews
+ * were all rejected that way was never raised.
+ */
+function heldAsOtherProduction(j) {
+  if (j.wrongProduction) return true;
+  return j.rejectionReason === 'wrong_production' && require('./review-guards').isRejectedByReasonExclusion(j);
 }
 
 /** Index shows by normalized title for coverage lookups. */
@@ -77,7 +92,7 @@ function isCovered(byTitle, titleKey, ms, now) {
  * @param {object} show the host show
  */
 function orphanCandidate(j, show, { byTitle, cutoffMs, now }) {
-  if (!j || !j.wrongProduction || j.wrongShow || j.duplicateOf) return null;
+  if (!j || !heldAsOtherProduction(j) || j.wrongShow || j.duplicateOf) return null;
   const ms = reviewDateMs(j);
   if (!ms || ms < cutoffMs || ms > now) return null;
   if (isCrossMarketNote(j)) return null;
@@ -187,7 +202,7 @@ function findOrphans(records, shows, outlets, now) {
   const live = new Set();
   const liveFiles = new Map();
   for (const [id, f, j] of records) {
-    if (!j.wrongProduction && !j.wrongShow && !j.duplicateOf) {
+    if (!heldAsOtherProduction(j) && !j.wrongShow && !j.duplicateOf) {
       if (j.url) live.add(urlKey(j.url));
       // same outlet--critic file + date (URL may differ between scrapes); scoped by title so one critic's two shows on a day never collide
       const fk = `${f}|${reviewDateMs(j)}`;
@@ -225,7 +240,7 @@ const NEW_YORK = new Set(['broadway', 'off-broadway']);
 
 /** A note or address naming a tour, a fringe or Edinburgh: not a run that gets its own page here. */
 function isTourOrFringeNote(j) {
-  return /edinburgh|fringe|\btour(?:s|ing)?\b/i.test([j.wrongProductionReason, j.wrongProductionNote, j.url].filter(Boolean).join(' '));
+  return /edinburgh|fringe|\btour(?:s|ing)?\b/i.test([j.wrongProductionReason, j.wrongProductionNote, rejectionNote(j), j.url].filter(Boolean).join(' '));
 }
 
 /** Reviews of an earlier run that no page covers, any year. Same dedupe rules as findOrphans. */
@@ -234,12 +249,12 @@ function findEarlierRunOrphans(records, shows, outlets, now) {
   const byTitle = indexShows(shows);
   const showById = new Map(shows.map((s) => [s.id, s]));
   const live = new Set();
-  for (const [, , j] of records) if (j.url && !j.wrongProduction && !j.wrongShow && !j.duplicateOf) live.add(urlKey(j.url));
+  for (const [, , j] of records) if (j.url && !heldAsOtherProduction(j) && !j.wrongShow && !j.duplicateOf) live.add(urlKey(j.url));
   const seen = new Set();
   const out = [];
   for (const [id, f, j] of records) {
     const show = showById.get(id);
-    if (!show || !j.wrongProduction || j.wrongShow || j.duplicateOf || isTourOrFringeNote(j)) continue;
+    if (!show || !heldAsOtherProduction(j) || j.wrongShow || j.duplicateOf || isTourOrFringeNote(j)) continue;
     const ms = reviewDateMs(j);
     if (!ms || ms > now) continue;
     const titleKey = normTitle(show.title);
@@ -315,6 +330,7 @@ function revertRehome(records, shows, addedIds, rehomeTargets) {
 }
 
 module.exports = {
+  heldAsOtherProduction,
   findEarlierRunOrphans, unsettledEarlierRuns, verdictFor, verdictProblems, isTourOrFringeNote, EARLIER_RUN_MIN_OUTLETS,
   findOrphans, gateKeyTotals, gateFailures, revertRehome,
   urlKey, titlesCompatible,

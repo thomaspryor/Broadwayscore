@@ -219,6 +219,7 @@ const SHOW_ID_KEYED_FILES = [
     note: 'Mezzanine-derived catalog in its own id namespace (no showId link to shows.json); only an exact id match is touched' },
   { repo: 'core-data', path: 'audience-history', glob: '*.json', shape: 'map', keyPath: ['shows'], onCollision: 'drop-orphan-target',
     note: 'weekly snapshots; 18 files (2026-06-21..10-12) also hold frozen stray entries under 7 BRO-4315 target ids that no shows.json row owns (the plan refuses when one does), so on a forward rename the renamed row keeps its own history and the orphan is dropped (git history keeps it); a resume refuses instead' },
+  { repo: 'core-data', path: 'audience-text/*', shape: 'file', pattern: '{id}.json', innerIdFields: ['showId'] },
   { repo: 'core-data', path: 'data/audience-reviews/show-score', shape: 'file', pattern: '{id}.json', innerIdFields: ['showId'] },
   { repo: 'core-data', path: 'data/review-texts', shape: 'dir', innerIdFields: ['showId'], onMoveCollision: 'merge-dir',
     note: 'legacy location (5 dirs on 2026-09-28); the live corpus is the review-texts repo' },

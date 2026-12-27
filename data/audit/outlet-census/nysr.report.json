@@ -1,7 +1,7 @@
 {
   "outletId": "nysr",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:17:08.158Z",
+  "generatedAt": "2026-12-27T09:50:26.721Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,13 +16,13 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "held": 819,
-      "not-review": 247,
+      "held": 824,
+      "not-review": 246,
       "held-other-market": 9,
-      "catalog-gap": 43,
+      "catalog-gap": 41,
       "held-unmatched": 24,
-      "out-of-window": 163,
-      "held-alt-url": 12,
+      "out-of-window": 160,
+      "held-alt-url": 13,
       "gap": 4
     },
     "viaTitleVariant": {
@@ -31,7 +31,7 @@
       "held-alt-url": 4
     },
     "recall": 0.995,
-    "recallWithCatalog": 0.946
+    "recallWithCatalog": 0.949
   },
   "seasons": {
     "2026-27": {
@@ -43,30 +43,30 @@
       "out-of-window": 1
     },
     "2025-26": {
-      "held": 197,
+      "held": 198,
       "held-other-market": 6,
       "catalog-gap": 5,
-      "held-alt-url": 2,
+      "held-alt-url": 3,
       "held-unmatched": 3,
-      "out-of-window": 9,
-      "not-review": 19
+      "out-of-window": 8,
+      "not-review": 18
     },
     "2024-25": {
-      "out-of-window": 27,
-      "catalog-gap": 11,
-      "held": 174,
+      "out-of-window": 26,
+      "held": 176,
       "gap": 3,
       "held-unmatched": 5,
       "not-review": 40,
+      "catalog-gap": 10,
       "held-other-market": 2,
       "held-alt-url": 2
     },
     "2023-24": {
-      "held": 138,
+      "held": 140,
       "not-review": 30,
       "held-unmatched": 6,
-      "out-of-window": 34,
-      "catalog-gap": 12,
+      "out-of-window": 33,
+      "catalog-gap": 11,
       "held-alt-url": 4
     },
     "2022-23": {
@@ -92,7 +92,7 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 1041,
+    "rowsInWindow": 1052,
     "heldExcludedRows": 0,
     "notEnumerated": 1,
     "noUrl": 2,
@@ -190,6 +190,17 @@
       "heldUrls": [
         "https://nystagereview.com/2025/04/26/just-in-time-a-bio-musical-blast/",
         "https://nystagereview.com/2025/04/26/just-in-time-hello-bobby-darin-gets-a-splashy-broadway-tribute/"
+      ]
+    },
+    {
+      "url": "https://nystagereview.com/2026/04/14/the-approach-three-women-shoot-the-charged-breeze/",
+      "headline": "The Approach: Three Women Shoot the Charged Breeze",
+      "publishDate": "2026-04-14",
+      "matched": [
+        "the-approach-off-broadway-2026"
+      ],
+      "heldUrls": [
+        "https://nystagereview.com/2026/04/14/the-approach-polite-poised-and-quietly-devastating/"
       ]
     },
     {
@@ -649,15 +660,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://nystagereview.com/2025/08/18/jeff-ross-take-a-banana-for-the-ride-an-overly-sentimental-comedic-journey/",
-      "headline": "Jeff Ross: Take a Banana for the Ride–An Overly Sentimental Comedic Journey",
-      "publishDate": "2025-08-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://nystagereview.com/2025/07/10/melba-moore-from-broadway-and-elsewhere-with-love/",
       "headline": "Melba Moore: From Broadway (and Elsewhere) with Love",
       "publishDate": "2025-07-10",
@@ -838,15 +840,6 @@
       "outOfWindow": []
     },
     {
-      "url": "https://nystagereview.com/2023/09/28/melissa-etheridge-my-window-this-is-m-e/",
-      "headline": "Melissa Etheridge–My Window: This Is M.E.",
-      "publishDate": "2023-09-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://nystagereview.com/2023/09/20/dig-theresa-rebecks-flavorful-plant-based-comedy-at-59e59/",
       "headline": "Dig: Theresa Rebeck’s Flavorful Plant-Based Comedy, at 59e59",
       "publishDate": "2023-09-20",
@@ -1010,18 +1003,6 @@
       ]
     },
     {
-      "url": "https://nystagereview.com/2026/04/14/the-approach-three-women-shoot-the-charged-breeze/",
-      "headline": "The Approach: Three Women Shoot the Charged Breeze",
-      "publishDate": "2026-04-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-women-2001",
-        "the-women-1973"
-      ]
-    },
-    {
       "url": "https://nystagereview.com/2026/01/25/from-under-the-radar-the-visitors-and-a-pair-of-no-shows/",
       "headline": "From Under the Radar: ‘The Visitors’ and a Pair of No-Shows",
       "publishDate": "2026-01-25",
@@ -1130,17 +1111,6 @@
         "twelfth-night-1998",
         "twelfth-night-1972",
         "twelfth-night-off-broadway-2027"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2025/08/18/jeff-ross-take-a-banana-for-the-ride-another-jersey-boys-story/",
-      "headline": "Jeff Ross: Take a Banana for the Ride, Another Jersey Boy’s Story",
-      "publishDate": "2025-08-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "jersey-boys-2005"
       ]
     },
     {
@@ -1783,17 +1753,6 @@
       "matched": [],
       "outOfWindow": [
         "the-great-gatsby-2024"
-      ]
-    },
-    {
-      "url": "https://nystagereview.com/2023/09/28/melissa-etheridge-my-window-the-rock-n-roll-icon-tells-all-sells-all/",
-      "headline": "Melissa Etheridge–My Window: The Rock ‘n’ Roll Icon Tells All, Sells All",
-      "publishDate": "2023-09-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "rock-n-roll-2007"
       ]
     },
     {

@@ -23,11 +23,7 @@ const since = arg('since');
 const sinceMs = since ? Date.parse(since) : null;
 if (since && !Number.isFinite(sinceMs)) { console.error(`bad --since: ${since}`); process.exit(2); }
 
-const rows = [];
-for (const line of fs.readFileSync(ledger, 'utf8').split('\n')) {
-  if (!line.includes('"URL_FIND"')) continue;
-  try { rows.push(JSON.parse(line)); } catch { /* torn line */ }
-}
+const rows = require('./lib/gap-recovery-ledger').readRows(ledger).filter((r) => r.strategy === 'URL_FIND');
 const nowMs = Date.now();
 const reports = [{ title: `URL_FIND yield, last ${days} days`, rep: Y.urlFindYieldReport(rows, { nowMs, days }) }];
 if (sinceMs != null) reports.push({ title: `URL_FIND yield since ${since}`, rep: Y.urlFindYieldReport(rows, { nowMs, sinceMs }) });

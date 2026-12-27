@@ -12,7 +12,7 @@
  */
 const fs = require('fs');
 const path = require('path');
-const { evaluateCheck, releaseSourceLabel, pressNightDate } = require('./press-night-record');
+const { checkDisposition, releaseSourceLabel, pressNightDate } = require('./press-night-record');
 
 const TITLE_RE = /^Opening-night audit (\d{4}-\d{2}-\d{2})\b/;
 const CLEAN_RE = /\b(no fixes? (?:needed|required)|nothing to fix|no action needed)\b/gi;
@@ -37,7 +37,7 @@ function auditNights(auditDate) {
   return auditDate ? [dayBefore(auditDate)] : [];
 }
 
-function pressNightResults({ nights, dir, shows = [] }) {
+function pressNightResults({ nights, dir, shows = [], nowMs }) {
   const out = [];
   let files = [];
   try { files = fs.readdirSync(dir); } catch (_) { files = []; }
@@ -48,24 +48,25 @@ function pressNightResults({ nights, dir, shows = [] }) {
       try { rec = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (_) { rec = null; }
       const showId = rec ? rec.showId : f.slice(0, -`-${night}.json`.length);
       seen.add(`${showId}|${night}`);
-      out.push({ showId, night, ...evaluateCheck(rec, { show: shows.find(s => (s.id || s.slug) === showId), night }) });
+      out.push({ showId, night, ...checkDisposition(rec, { show: shows.find(s => (s.id || s.slug) === showId), night, nowMs }) });
     }
     for (const s of shows) {
       const id = s && (s.id || s.slug);
       const pressNight = pressNightDate(s);
       const watched = s && (PROBED_MARKETS.has(s.category) || pressNight > s.openingDate);
       if (!id || (s.openingDate !== night && pressNight !== night) || !watched || seen.has(`${id}|${night}`)) continue;
-      out.push({ showId: id, night, ...evaluateCheck(null, { show: s, night }) });
+      out.push({ showId: id, night, ...checkDisposition(null, { show: s, night, nowMs }) });
     }
   }
   return out;
 }
 
 function summaryBlock(notPassing) {
-  const lines = [`${MARKER} (node scripts/press-night-record.js --show=ID --night=DATE --check). Do not log this night as clean until each line is explained or fixed:`];
+  const lines = [`${MARKER} (node scripts/press-night-record.js --show=ID --night=DATE --check). FAIL and UNKNOWN need explanation or repair. UNMEASURABLE is terminal and must never be logged as PASS:`];
   for (const r of notPassing) {
     const bad = r.gates.filter((g) => g.required && g.status !== 'pass').map((g) => `${g.name} ${g.status.toUpperCase()}: ${g.detail}`);
     lines.push(`- ${r.showId} ${r.night}: ${r.verdict}. ${bad.join(' | ')}`);
+    if (r.reason) lines.push(`  ${r.reason}`);
     if (r.release) lines.push(`  The observed release (${releaseSourceLabel(r.release)}) was ${r.release.observedAt}, ${Math.abs(r.release.lateMin)} min ${r.release.lateMin < 0 ? 'before' : 'after'} the assumed embargo ${r.release.assumedAt}; the verdict uses the ${r.release.verdictUses} one. Measured from the observed release: ${r.release.observed.verdict}.`);
   }
   return lines.join('\n');
@@ -74,16 +75,16 @@ function summaryBlock(notPassing) {
 /**
  * @returns {{text:string, notPassing:Array, changed:boolean}}
  */
-function annotateAuditText(title, text, { dir, shows = [], onlyIfCleanClaim = false } = {}) {
+function annotateAuditText(title, text, { dir, shows = [], onlyIfCleanClaim = false, nowMs } = {}) {
   const body = String(text || '');
   const date = auditDateFromTitle(title);
   if (!date || body.includes(MARKER)) return { text: body, notPassing: [], changed: false };
   // Follow-up comments ("closing, done") get the banner only when they call the night clean.
   if (onlyIfCleanClaim && !new RegExp(CLEAN_RE.source, 'i').test(body)) return { text: body, notPassing: [], changed: false };
-  const results = pressNightResults({ nights: auditNights(date), dir, shows });
+  const results = pressNightResults({ nights: auditNights(date), dir, shows, nowMs });
   const notPassing = results.filter((r) => !['PASS', 'EMBARGO-LATER'].includes(r.verdict));
   if (!notPassing.length) return { text: body, notPassing, changed: false };
-  const rewritten = body.replace(CLEAN_RE, 'NOT clean: the press-night record is FAIL/UNKNOWN (see the top of this note)');
+  const rewritten = body.replace(CLEAN_RE, 'NOT clean: the press-night record is not PASS (see the top of this note)');
   return { text: `${summaryBlock(notPassing)}\n\n${rewritten}`.trim(), notPassing, changed: true };
 }
 
@@ -100,7 +101,7 @@ function annotateAuditCard(title, text, root, opts = {}) {
   }
 }
 
-const RANK = { FAIL: 3, UNKNOWN: 2, 'EMBARGO-LATER': 1, PASS: 0 };
+const RANK = { FAIL: 4, UNKNOWN: 3, UNMEASURABLE: 2, 'EMBARGO-LATER': 1, PASS: 0 };
 
 function formatSummary(results) {
   if (!results.length) return 'Press-night record: UNKNOWN (no shows or records found for that night)';
@@ -108,6 +109,7 @@ function formatSummary(results) {
   const lines = [`Press-night record: ${worst}`];
   for (const r of results) {
     lines.push('', `${r.showId} ${r.night}: ${r.verdict}`);
+    if (r.reason) lines.push(`  ${r.reason}`);
     for (const g of r.gates || []) lines.push(`  ${g.name} ${String(g.status).toUpperCase()}: ${g.detail}`);
   }
   return lines.join('\n');

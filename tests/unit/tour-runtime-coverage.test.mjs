@@ -48,7 +48,9 @@ const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8
 // Tours whose source publishes no runtime / whose Broadway parent has no
 // synopsis to inherit. id -> why. Empty runtime list: every tour has a page that
 // publishes one today.
-const KNOWN_NO_RUNTIME = new Map([]);
+const KNOWN_NO_RUNTIME = new Map([
+  ['freestyle-love-supreme-tour-2022', 'BRO-10073: tourstoyou.org/shows/freestyle-love-supreme/ says "Runtime: TBA" and the tour closed 2022-08-07'],
+]);
 // BRO-447: standalone tours (no tourOf) hand-added 2026-10-09 (BRO-4931). The
 // daily auto-fix-show-data.js run now targets them (selectDailyTargets). An
 // AWAITING entry expires: past AWAITING_UNTIL with no synopsis, the daily

@@ -1,13 +1,39 @@
 {
-  "lastUpdated": "2026-12-20T17:43:40.012Z",
+  "lastUpdated": "2026-12-27T18:28:18.920Z",
   "ratingThreshold": 20,
   "jaccardThreshold": 0.6,
-  "count": 11,
+  "count": 21,
   "flagged": [
+    {
+      "mezzName": "Heathers",
+      "theater": "The Other Palace",
+      "ratingsCount": 3956,
+      "mYear": 2021,
+      "sourceClosed": null,
+      "sourceMarket": "london",
+      "ourShowId": "heathers-the-musical-off-west-end-2021",
+      "ourTitle": "Heathers The Musical",
+      "ourYear": 2022,
+      "jaccard": 1,
+      "objectId": "8bfiQIO9Bl"
+    },
+    {
+      "mezzName": "The Choir of Man",
+      "theater": "The Arts at Marble Arch",
+      "ratingsCount": 1566,
+      "mYear": 2022,
+      "sourceClosed": "2024-12-31T05:00:00.000Z",
+      "sourceMarket": "london",
+      "ourShowId": "the-choir-of-man-west-end-2021",
+      "ourTitle": "The Choir of Man",
+      "ourYear": 2021,
+      "jaccard": 1,
+      "objectId": "e8Zl45NhYa"
+    },
     {
       "mezzName": "The Wild Party (LaChiusa Musical)",
       "theater": "New York City Center - Mainstage",
-      "ratingsCount": 544,
+      "ratingsCount": 548,
       "mYear": 2026,
       "sourceClosed": null,
       "sourceMarket": "nyc",
@@ -20,7 +46,7 @@
     {
       "mezzName": "Beauty and the Beast",
       "theater": "London Palladium",
-      "ratingsCount": 526,
+      "ratingsCount": 528,
       "mYear": 2022,
       "sourceClosed": null,
       "sourceMarket": "london",
@@ -29,6 +55,84 @@
       "ourYear": 2022,
       "jaccard": 0.67,
       "objectId": "Fs93GjFz1x"
+    },
+    {
+      "mezzName": "The Choir of Man",
+      "theater": "The Arts at Marble Arch",
+      "ratingsCount": 223,
+      "mYear": 2021,
+      "sourceClosed": "2022-04-03T05:00:00.000Z",
+      "sourceMarket": "london",
+      "ourShowId": "the-choir-of-man-west-end-2021",
+      "ourTitle": "The Choir of Man",
+      "ourYear": 2021,
+      "jaccard": 1,
+      "objectId": "Zsdb95rHZR"
+    },
+    {
+      "mezzName": "Bring It On: The Musical",
+      "theater": "Southbank Centre - Queen Elizabeth Hall",
+      "ratingsCount": 216,
+      "mYear": 2021,
+      "sourceClosed": "2022-01-22T05:00:00.000Z",
+      "sourceMarket": "london",
+      "ourShowId": "bring-it-on-the-musical-off-west-end-2021",
+      "ourTitle": "Bring It On The Musical",
+      "ourYear": 2021,
+      "jaccard": 1,
+      "objectId": "xYPTEktf69"
+    },
+    {
+      "mezzName": "Austentatious: An Improvised Jane Austen Novel",
+      "theater": "The Arts at Marble Arch",
+      "ratingsCount": 120,
+      "mYear": 2022,
+      "sourceClosed": null,
+      "sourceMarket": "london",
+      "ourShowId": "austentatious-an-improvised-jane-austen-novel-west-end-2022",
+      "ourTitle": "Austentatious: An Improvised Jane Austen Novel",
+      "ourYear": 2022,
+      "jaccard": 1,
+      "objectId": "rGnv42DaQa"
+    },
+    {
+      "mezzName": "A Streetcar Named Desire",
+      "theater": "Almeida Theatre",
+      "ratingsCount": 101,
+      "mYear": 2023,
+      "sourceClosed": null,
+      "sourceMarket": "london",
+      "ourShowId": "a-streetcar-named-desire-off-west-end-2022",
+      "ourTitle": "A Streetcar Named Desire",
+      "ourYear": 2022,
+      "jaccard": 1,
+      "objectId": "BPuXlUA7xI"
+    },
+    {
+      "mezzName": "Doctor Who: Time Fracture",
+      "theater": "Unit HQ, Davies Mews",
+      "ratingsCount": 96,
+      "mYear": 2021,
+      "sourceClosed": null,
+      "sourceMarket": "london",
+      "ourShowId": "doctor-who-time-fracture-off-west-end-2021",
+      "ourTitle": "Doctor Who: Time Fracture",
+      "ourYear": 2021,
+      "jaccard": 1,
+      "objectId": "tyG7DU6Vy7"
+    },
+    {
+      "mezzName": "The Humans",
+      "theater": "Gerald Schoenfeld Theatre",
+      "ratingsCount": 82,
+      "mYear": 2016,
+      "sourceClosed": "2017-01-15T05:00:00.000Z",
+      "sourceMarket": "nyc",
+      "ourShowId": "the-humans-off-broadway-2015",
+      "ourTitle": "The Humans",
+      "ourYear": 2015,
+      "jaccard": 1,
+      "objectId": "fhqmEAC105"
     },
     {
       "mezzName": "Machinal",
@@ -96,6 +200,19 @@
       "objectId": "8G3opGKox8"
     },
     {
+      "mezzName": "Legally Blonde",
+      "theater": "London Coliseum",
+      "ratingsCount": 54,
+      "mYear": 2027,
+      "sourceClosed": null,
+      "sourceMarket": "london",
+      "ourShowId": "legally-blonde-west-end-2027",
+      "ourTitle": "Legally Blonde",
+      "ourYear": 2027,
+      "jaccard": 1,
+      "objectId": "MmOenUjnjx"
+    },
+    {
       "mezzName": "In Pieces",
       "theater": "The Other Palace",
       "ratingsCount": 51,
@@ -109,17 +226,17 @@
       "objectId": "ooncO5Asqr"
     },
     {
-      "mezzName": "Legally Blonde",
-      "theater": "London Coliseum",
-      "ratingsCount": 51,
-      "mYear": 2027,
-      "sourceClosed": null,
-      "sourceMarket": "london",
-      "ourShowId": "legally-blonde-west-end-2027",
-      "ourTitle": "Legally Blonde",
-      "ourYear": 2027,
+      "mezzName": "The Humans",
+      "theater": "Hayes Theater",
+      "ratingsCount": 44,
+      "mYear": 2016,
+      "sourceClosed": "2016-07-24T04:00:00.000Z",
+      "sourceMarket": "nyc",
+      "ourShowId": "the-humans-off-broadway-2015",
+      "ourTitle": "The Humans",
+      "ourYear": 2015,
       "jaccard": 1,
-      "objectId": "MmOenUjnjx"
+      "objectId": "7d46NHy6Up"
     },
     {
       "mezzName": "Mike Birbiglia: The Old Man and the Pool",
@@ -133,6 +250,19 @@
       "ourYear": 2023,
       "jaccard": 0.6,
       "objectId": "151RwbsWc0"
+    },
+    {
+      "mezzName": "Hamilton",
+      "theater": "The Public - Newman Theater",
+      "ratingsCount": 38,
+      "mYear": 2015,
+      "sourceClosed": "2015-05-03T04:00:00.000Z",
+      "sourceMarket": "nyc",
+      "ourShowId": "hamilton-off-broadway-2015",
+      "ourTitle": "Hamilton",
+      "ourYear": 2015,
+      "jaccard": 1,
+      "objectId": "SOksmfZUtP"
     },
     {
       "mezzName": "Miss Saigon",

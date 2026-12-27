@@ -65,6 +65,9 @@ test('listings with only sitemap dates still count, a mass re-save day does not'
   assert.deepEqual(findTours(loadListings(dir).rows).map((t) => t.title), ['Hamilton']);
   put('all-that-dazzles-uk', [it('2024-06-29', 'review hamilton uk ireland tour', true), ...Array.from({ length: 80 }, (_, i) => it('2024-06-29', `review old show ${i}`, true))]);
   assert.equal(findTours(loadListings(dir).rows).length, 0);
+  assert.deepEqual(loadListings(dir).incomplete, []);
+  writeFileSync(join(dir, 'thereviewshub.manifest.json'), JSON.stringify({ outletId: 'thereviewshub', incomplete: true, items: [] }));
+  assert.deepEqual(loadListings(dir).incomplete, ['thereviewshub']);
 });
 
 test('separate stagings of a much-produced title are not a tour', () => {
@@ -91,6 +94,9 @@ test('a missing listing is reported, never read as "nothing missing"', () => {
   assert.equal(buildPlan(fresh([]), shows, { now }).ok, false);
   assert.equal(buildPlan(fresh(HAMILTON.filter((r) => r.o !== 'thereviewshub')), shows, { now }).ok, false);
   assert.equal(buildPlan(fresh(HAMILTON), [], { now }).ok, false);
+  // The Hub's listing stopped half way: earlier stops are missing, so "nothing missing" would be a guess.
+  assert.match(buildPlan({ ...fresh(HAMILTON), incomplete: ['thereviewshub'] }, shows, { now }).problems.join(), /partly read/);
+  assert.equal(buildPlan({ ...fresh(HAMILTON), incomplete: ['whatsonstage'] }, shows, { now }).ok, true);
   // A failed fetch leaves the committed listing of two months ago on disk.
   assert.equal(buildPlan({ rows: HAMILTON, listings: { thereviewshub: '2024-06-01T00:00:00Z' } }, shows, { now }).ok, false);
   // The Hub alone is not enough: a tour needs three outlets.
@@ -116,4 +122,24 @@ test('a tour page counts as UK regional wherever the tour opened', () => {
 test('hub headlines split into title and house', () => {
   assert.deepEqual(hubHeadline('Fisherman&#8217;s Friends – The Musical – Hall for Cornwall, Truro'), { title: 'Fisherman’s Friends – The Musical', house: 'Hall for Cornwall, Truro' });
   assert.equal(hubHeadline('Interview with a director'), null);
+});
+
+// The finder's first run on GitHub's machines: The Reviews Hub answered 403, the list came out empty, and only a log line said so.
+test('a week the finder could not see files a card instead of passing as "nothing missing"', (t) => {
+  const { main } = require('../../scripts/uk-tour-gaps-weekly.js');
+  const dir = makeTmpDir(t, 'uk-tour-blind-');
+  const shows = join(dir, 'shows.json');
+  writeFileSync(shows, JSON.stringify([{ id: 'x', title: 'X' }]));
+  const cards = [];
+  const dispositions = join(dir, 'dispositions.json');
+  writeFileSync(dispositions, '{"titles":{}}');
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  delete process.env.GITHUB_STEP_SUMMARY; // the real job summary must not show this made-up week
+  t.after(() => { if (summary) process.env.GITHUB_STEP_SUMMARY = summary; });
+  const args = [`--reports-dir=${dir}`, `--shows=${shows}`, `--dispositions=${dispositions}`, '--now=2026-12-27T00:00:00Z'];
+  assert.equal(main([...args, '--card'], (c) => { cards.push(c); return { action: 'created' }; }), 1);
+  assert.equal(cards.length, 1);
+  assert.match(cards[0].title, /could not read its listings/);
+  assert.match(cards[0].notes, /The Reviews Hub listing was not refreshed/);
+  assert.equal(main(args, () => assert.fail('no card without --card')), 1);
 });

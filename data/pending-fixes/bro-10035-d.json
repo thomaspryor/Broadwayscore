@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-d",
   "planId": "9f410075-fbbd-4f08-aa9c-46a443221a5a",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:49:43.792Z",
   "submitter": {
     "name": null,
@@ -766,5 +766,129 @@
         "args": "data/orphan-production-specs/bro-10035-3.json --apply --expect=145"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T10:30:29.349Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added seven-brides-for-seven-brothers-off-west-end-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added les-liaisons-dangereuses-off-west-end-2015 (priorRuns link on les-liaisons-dangereuses-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added grey-gardens-off-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-encounter-off-west-end-2016 (priorRuns link on the-encounter-2016)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added side-show-off-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added once-in-a-lifetime-off-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added she-loves-me-off-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added saint-joan-off-west-end-2016"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-resistible-rise-of-arturo-ui-off-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added lettice-and-lovage-off-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added five-guys-named-moe-off-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added wings-off-west-end-2017"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-brothers-size-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added eugenius-other-palace-off-west-end-2018 (priorRuns link on eugenius-off-west-end-2018)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added harold-and-maude-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added coming-clean-off-west-end-2019 (priorRuns link on coming-clean-west-end-2020)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added death-of-a-salesman-off-west-end-2019 (priorRuns link on death-of-a-salesman-west-end-2019)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added king-hedley-ii-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added noises-off-off-west-end-2019 (priorRuns link on noises-off-west-end-2019)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added richard-iii-off-west-end-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-wedding-singer-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added corpse-off-west-end-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-last-five-years-southwark-playhouse-borough-off-west-end-2020 (priorRuns -> the-last-five-years-off-west-end-2020)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }

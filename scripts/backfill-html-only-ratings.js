@@ -33,6 +33,7 @@ const { shouldUseAnchoredMode } = require('./lib/star-reliability');
 const { isIncludableForRebuild } = require('./lib/review-guards');
 const { sectionRecordKind } = require('./lib/gap-acceptance');
 const { pageIsAboutShow } = require('./lib/submission-show-match');
+const { pageIsAnotherCriticsReview } = require('./lib/page-critic-mismatch');
 const { safeWriteReview } = require('./lib/review-write-guard');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
 
@@ -149,6 +150,8 @@ if (require.main === module) (async () => {
       const freshText = extractArticleTextFromUrl(page, u, d.criticName) || '';
       // A page that is not about the show cannot vouch for its star (moved url, listing page, sidebar mention).
       if (!pageIsAboutShow(page, freshText, show.title)) continue;
+      // Nor can a page another critic wrote (BRO-10066: Daily / Sunday Express, Times / Sunday Times).
+      if (pageIsAnotherCriticsReview(d, page, freshText)) { stats.otherCritic = (stats.otherCritic || 0) + 1; continue; }
       rec = recoverScoreFromHtml(page, freshText, d.outletId, show.title)
         || recoverScoreFromHtml(page, d.fullText || '', d.outletId, show.title);
       if (rec) { html = page; break; }

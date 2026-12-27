@@ -1,7 +1,7 @@
 {
   "outletId": "stageandcinema",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:13:39.026Z",
+  "generatedAt": "2026-12-27T09:47:05.825Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -16,12 +16,12 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "not-review": 982,
-      "held-other-market": 270,
+      "not-review": 980,
+      "held-other-market": 271,
       "held": 143,
-      "catalog-gap": 86,
-      "out-of-window": 722,
-      "gap": 20,
+      "gap": 22,
+      "out-of-window": 723,
+      "catalog-gap": 84,
       "held-unmatched": 3,
       "held-alt-url": 3
     },
@@ -30,33 +30,33 @@
       "not-review": 75,
       "held": 9
     },
-    "recall": 0.88,
+    "recall": 0.869,
     "recallWithCatalog": 0.579
   },
   "seasons": {
     "2026-27": {
-      "not-review": 88,
-      "held-other-market": 90,
+      "not-review": 87,
+      "held-other-market": 91,
       "held": 41,
-      "catalog-gap": 5,
+      "gap": 3,
       "out-of-window": 39,
-      "gap": 2,
+      "catalog-gap": 4,
       "held-unmatched": 2
     },
     "2025-26": {
       "not-review": 293,
       "held-other-market": 127,
       "held": 81,
-      "catalog-gap": 33,
+      "catalog-gap": 32,
       "held-alt-url": 3,
       "out-of-window": 177,
-      "gap": 3,
+      "gap": 4,
       "held-unmatched": 1
     },
     "2024-25": {
       "held-other-market": 33,
-      "out-of-window": 213,
-      "not-review": 261,
+      "out-of-window": 214,
+      "not-review": 260,
       "catalog-gap": 28,
       "held": 16,
       "gap": 10
@@ -89,9 +89,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 207,
+    "rowsInWindow": 209,
     "heldExcludedRows": 0,
-    "notEnumerated": 34,
+    "notEnumerated": 36,
     "noUrl": 0,
     "samples": [
       {
@@ -257,6 +257,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "stereophonic-off-broadway-2023",
+        "url": "https://stageandcinema.com/2023/10/29/review-stereophonic-playwrights-horizon/",
+        "publishDate": "2023-10-29",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "summer-1976-2023",
         "url": "https://stageandcinema.com/2023/05/02/broadway-review-summer-1976/",
         "publishDate": "2023-05-02",
@@ -293,6 +299,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "the-sign-in-sidney-brusteins-window-2023",
+        "url": "https://stageandcinema.com/2023/05/04/bway-review-sign-in-sidney-brusteins-window/",
+        "publishDate": "2023-05-04",
+        "why": "not-enumerated"
+      },
+      {
         "showId": "the-wanderers-off-broadway-2023",
         "url": "https://stageandcinema.com/2023/02/16/the-wanderers-roundabout/",
         "publishDate": "2023-02-16",
@@ -301,6 +313,17 @@
     ]
   },
   "gaps": [
+    {
+      "url": "https://stageandcinema.com/2026/12/17/christmas-eve-in-dikanka-theatre-now-review/",
+      "headline": "Off-Off-Broadway Review: CHRISTMAS EVE IN DIKANKA (Theatre Now New York / Theatre 154)",
+      "publishDate": "2026-12-17",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "christmas-eve-in-dikanka-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
     {
       "url": "https://stageandcinema.com/2026/11/16/here-there-are-blueberries-broadway-review/",
       "headline": "Broadway Review: Tectonic Theater Project’s HERE THERE ARE BLUEBERRIES (Ethel Barrymore)",
@@ -331,6 +354,17 @@
       "held": [],
       "matched": [
         "the-taming-of-the-shrew-off-broadway-2026"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://stageandcinema.com/2026/06/08/blooming-in-dry-season-review-wp-theatre/",
+      "headline": "Off-Broadway Review: BLOOMING IN DRY SEASON (Woodie King Jr.’s New Federal Theatre & North Carolina Black Repertory Company / WP Theater)",
+      "publishDate": "2026-06-08",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "blooming-in-dry-season-off-broadway-2026"
       ],
       "outOfWindow": []
     },
@@ -530,7 +564,9 @@
       "matched": [
         "slave-play-2021"
       ],
-      "outOfWindow": []
+      "outOfWindow": [
+        "slave-play-2019"
+      ]
     }
   ],
   "heldAltUrl": [
@@ -610,15 +646,6 @@
   ],
   "ambiguous": [],
   "catalogGaps": [
-    {
-      "url": "https://stageandcinema.com/2026/12/17/christmas-eve-in-dikanka-theatre-now-review/",
-      "headline": "Off-Off-Broadway Review: CHRISTMAS EVE IN DIKANKA (Theatre Now New York / Theatre 154)",
-      "publishDate": "2026-12-17",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
     {
       "url": "https://stageandcinema.com/2026/12/01/peter-panto-parkside-lounge-review/",
       "headline": "Off-Off-Broadway Review: PETER PANTO (NYC Panto / Parkside Lounge)",
@@ -731,15 +758,6 @@
       "url": "https://stageandcinema.com/2026/06/14/day-after-day-doris-day-review-hollywood/",
       "headline": "Theater Review: DAY AFTER DAY (THE LIFE AND MUSIC OF DORIS DAY) (The Broadwater Second Stage / Hollywood Fringe)",
       "publishDate": "2026-06-14",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://stageandcinema.com/2026/06/08/blooming-in-dry-season-review-wp-theatre/",
-      "headline": "Off-Broadway Review: BLOOMING IN DRY SEASON (Woodie King Jr.’s New Federal Theatre & North Carolina Black Repertory Company / WP Theater)",
-      "publishDate": "2026-06-08",
       "via": null,
       "held": [],
       "matched": [],
@@ -2545,7 +2563,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "an-act-of-god-2016"
+        "an-act-of-god-2016",
+        "an-act-of-god-2015"
       ]
     },
     {
@@ -3631,7 +3650,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     },
     {
@@ -4675,6 +4695,17 @@
       ]
     },
     {
+      "url": "https://stageandcinema.com/2025/04/22/the-book-of-grace-steppenwolf/",
+      "headline": "Theater Review: THE BOOK OF GRACE (Steppenwolf Theatre)",
+      "publishDate": "2025-04-22",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "grace-2012"
+      ]
+    },
+    {
       "url": "https://stageandcinema.com/2025/04/22/one-flew-over-the-cuckoos-nest-palm-canyon/",
       "headline": "Theater Review: ONE FLEW OVER THE CUCKOO’S NEST (Palm Canyon Theatre)",
       "publishDate": "2025-04-22",
@@ -4925,17 +4956,6 @@
       "outOfWindow": [
         "how-to-succeed-in-business-without-really-trying-2011",
         "how-to-succeed-in-business-without-really-trying-1995"
-      ]
-    },
-    {
-      "url": "https://stageandcinema.com/2025/03/18/what-the-constitution-means-to-me-ncr/",
-      "headline": "Theater Review: WHAT THE CONSTITUTION MEANS TO ME (North Coast Rep)",
-      "publishDate": "2025-03-18",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "what-the-constitution-means-to-me-2019"
       ]
     }
   ],

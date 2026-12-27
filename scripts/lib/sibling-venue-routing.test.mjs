@@ -166,7 +166,8 @@ test('a Date-object publishDate still enforces the run window', () => {
 test('DISABLE_SIBLING_VENUE_ROUTING=true turns the rule off', () => {
   process.env.DISABLE_SIBLING_VENUE_ROUTING = 'true';
   try {
-    assert.equal(route(globe.id, STAGE_RSC, '2026-10-07', globe.category).action, 'accept');
+    // The slower same-title signals still place it (BRO-9345); only this rule is off.
+    notVenueRule(route(globe.id, STAGE_RSC, '2026-10-07', globe.category));
   } finally {
     delete process.env.DISABLE_SIBLING_VENUE_ROUTING;
   }

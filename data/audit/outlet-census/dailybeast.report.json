@@ -1,7 +1,7 @@
 {
   "outletId": "dailybeast",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:26:49.996Z",
+  "generatedAt": "2026-12-27T10:00:56.847Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -20,19 +20,19 @@
   "summary": {
     "counts": {
       "not-review": 668,
-      "held": 110,
+      "held": 111,
       "held-unmatched": 17,
       "out-of-window": 9,
       "gap": 1,
-      "catalog-gap": 3,
+      "catalog-gap": 2,
       "held-alt-url": 1
     },
     "viaTitleVariant": {
-      "held": 6,
+      "held": 7,
       "held-alt-url": 1
     },
     "recall": 0.991,
-    "recallWithCatalog": 0.965
+    "recallWithCatalog": 0.974
   },
   "seasons": {
     "2026-27": {
@@ -53,10 +53,9 @@
     },
     "2023-24": {
       "not-review": 119,
-      "held": 15,
+      "held": 16,
       "out-of-window": 3,
-      "held-unmatched": 1,
-      "catalog-gap": 1
+      "held-unmatched": 1
     },
     "2022-23": {
       "not-review": 144,
@@ -78,7 +77,7 @@
   "corpusSide": {
     "rowsInWindow": 305,
     "heldExcludedRows": 0,
-    "notEnumerated": 55,
+    "notEnumerated": 54,
     "noUrl": 3,
     "samples": [
       {
@@ -139,12 +138,6 @@
         "showId": "ghost-of-john-mccain-off-broadway-2024",
         "url": "https://www.thedailybeast.com/the-ghost-of-john-mccain-is-trappedand-it-isnt-funny",
         "publishDate": "2024-09-24",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "girl-from-the-north-country-2022",
-        "url": "https://www.thedailybeast.com/bob-dylan-musical-girl-from-the-north-country-brilliantly-reborn-on-broadway/?via=twitter_page",
-        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -319,6 +312,12 @@
         "showId": "purlie-victorious-2023",
         "url": "https://www.thedailybeast.com/review-purlie-victorious-skewers-racism-with-passionand-laughter",
         "publishDate": "2023-09-27",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "saturday-church-off-broadway-2025",
+        "url": "https://www.thedailybeast.com/obsessed/saturday-church-review-the-fabulous-black-jesus-taking-new-york-by-storm/",
+        "publishDate": "2025-09-19",
         "why": "not-enumerated"
       }
     ]
@@ -569,15 +568,6 @@
   "ambiguous": [],
   "catalogGaps": [
     {
-      "url": "https://www.thedailybeast.com/review-melissa-etheridges-my-window-is-a-super-broadway-concert-not-theater",
-      "headline": "Review: Melissa Etheridge’s ‘My Window’ Is a Super Broadway Concert, Not Theater",
-      "publishDate": "2023-09-29",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.thedailybeast.com/el-mago-pop-on-broadway-review-amazing-illusionsand-a-very-hard-sell",
       "headline": "‘El Mago Pop’ on Broadway: Amazing Illusions—and a Very Hard Sell",
       "publishDate": "2023-08-21",
@@ -652,7 +642,8 @@
       "held": [],
       "matched": [],
       "outOfWindow": [
-        "long-lost-off-broadway-2019"
+        "long-lost-off-broadway-2019",
+        "let-it-be-2013"
       ]
     },
     {

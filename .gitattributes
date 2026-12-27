@@ -528,6 +528,12 @@ public/data/stats-canon.json autostash=regenerated
 public/data/off-broadway-archive.json autostash=regenerated
 # BRO-9564: audit-non-reviews.js writes the whole report (generatedAt, flagged) each full run; --gate writes nothing.
 data/audit/non-review-audit.json autostash=regenerated
+# BRO-9564: side outputs ~20 jobs leave uncommitted before a push. validate-data.js writes both audits in full from
+# the corpus; build-slug-redirects.js (prebuild, pre-deploy-check.js) writes both maps in full with a fresh generatedAt.
+data/audit/london-only-nyc-accumulation.json autostash=regenerated
+data/audit/tony-coverage-gaps.json autostash=regenerated
+data/slug-redirects.json autostash=regenerated
+data/slug-redirects-compact.json autostash=regenerated
 # BRO-7595: capped append-only array logs (writers push rows, trim the oldest).
 data/audit/url-mismatch-suspects.json autostash=append
 data/audit/market-misroutes.json autostash=append
@@ -564,10 +570,12 @@ data/audit/routine-logs.jsonl merge=union
 # BRO-7118 prune ledger: keep this run snapshot
 data/audit/mobile-detail-prune-candidates.json merge=ours
 # BRO-7171 gap-recovery attempt ledger (scripts/lib/gap-recovery-ledger.js):
-# append-only, one O_APPEND row per attempt, never pruned. Every reader
+# append-only, one O_APPEND row per attempt, never pruned: past 20MB the oldest
+# rows move to the write-once shards below (BRO-10090). Every reader
 # (strategyState, reconcileRecovered, acceptedToday) groups by reviewKey and
 # re-sorts by each row's ts, so union's out-of-order append is harmless.
 data/audit/gap-recovery-attempts.jsonl merge=union
+data/audit/gap-recovery-attempts-archive/*.jsonl merge=union
 # BRO-7171 Stage 3 nightly summary rows (scripts/lib/gap-recovery-nightly.js):
 # counts-only, one row per night, read by the morning digest; readers sort by ts.
 data/audit/gap-recovery-nightly.jsonl merge=union

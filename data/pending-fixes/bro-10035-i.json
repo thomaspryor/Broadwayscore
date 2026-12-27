@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-i",
   "planId": "c74a9e73-b843-4af2-9309-ea0f661d408d",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:49:57.184Z",
   "submitter": {
     "name": null,
@@ -758,5 +758,129 @@
         "args": "data/orphan-production-specs/bro-10035-8.json --apply --expect=142"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T11:32:35.837Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added summer-and-smoke-off-broadway-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added songs-for-a-new-world-off-broadway-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added carmen-jones-off-broadway-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added on-a-clear-day-you-can-see-forever-off-broadway-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-peculiar-patriot-off-broadway-2018 (priorRuns link on the-peculiar-patriot-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added fabulation-or-the-re-education-of-undine-off-broadway-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sea-wall-a-life-off-broadway-2019 (priorRuns link on sea-wall-a-life-2019)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added merrily-we-roll-along-off-broadway-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added entangled-off-broadway-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added curse-of-the-starving-class-off-broadway-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added much-ado-about-nothing-off-broadway-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added porgy-and-bess-off-broadway-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added medea-off-broadway-2020"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added this-beautiful-future-theaterlab-off-broadway-2022 (priorRuns link on this-beautiful-future-off-broadway-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-tap-dance-kid-off-broadway-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added oratorio-for-living-things-off-broadway-2022 (priorRuns link on oratorio-for-living-things-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-off-broadway-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added as-you-like-it-off-broadway-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added sesame-street-the-musical-off-broadway-2022 (priorRuns link on sesame-street-the-musical-off-broadway-2023)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added a-raisin-in-the-sun-off-broadway-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-year-of-magical-thinking-off-broadway-2022"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-sign-in-sidney-brusteins-window-off-broadway-2023 (priorRuns link on the-sign-in-sidney-brusteins-window-2023)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-seagull-woodstock-ny-off-broadway-2023"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }

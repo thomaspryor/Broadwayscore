@@ -1,0 +1,56 @@
+{
+  "issueNumber": "bro-10023-pictures",
+  "planId": "7ed92d4b-3368-4632-861e-5013077d92cd",
+  "status": "applied",
+  "createdAt": "2026-12-27T10:09:34.371Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10023: never re-take two poor thumbnails that replaced watermarked ones (a blurry stage photo for The Ladykillers 2011, a bookshop size diagram for Mr Foote's Other Leg 2015)",
+    "steps": [
+      "shows.json: the-ladykillers-west-end-2011.rejectedImageUrls",
+      "shows.json: mr-footes-other-leg-west-end-2015.rejectedImageUrls"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-ladykillers-west-end-2011",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://i2-prod.liverpoolecho.co.uk/article3249789.ece/ALTERNATES/s1200c/ladykillers-playhouse-60-jpg-928457247.jpg"
+        ],
+        "description": "shows.json: the-ladykillers-west-end-2011.rejectedImageUrls"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "mr-footes-other-leg-west-end-2015",
+        "field": "rejectedImageUrls",
+        "oldValue": null,
+        "newValue": [
+          "https://m.media-amazon.com/images/I/41dj5kvYd3L._AC_UF350,350_QL80_.jpg"
+        ],
+        "description": "shows.json: mr-footes-other-leg-west-end-2015.rejectedImageUrls"
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T10:21:14.451Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for the-ladykillers-west-end-2011"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: rejectedImageUrls updated for mr-footes-other-leg-west-end-2015"
+    }
+  ],
+  "executedIn": "ci"
+}

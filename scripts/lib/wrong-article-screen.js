@@ -25,11 +25,18 @@ const MIN_TEXT_CHARS = 1500;
 
 function countTitleMentions(text, show) {
   const norm = normalizeForMention(text);
-  const titles = [show.title, ...(show.alternateTitles || []), ...(show.aliases || [])].filter(Boolean);
+  // Outlets add or drop a possessive apostrophe ("The Magician's Table" for our "The Magicians Table"), so a
+  // title of two or more words is also counted with apostrophes removed on both sides (BRO-10041).
+  const plain = norm.replace(/'/g, '');
+  const count = (v) => {
+    const words = v.replace(/^the /, '').includes(' ');
+    return Math.max(countVariant(norm, v), words ? countVariant(plain, v.replace(/'/g, '')) : 0);
+  };
+  const titles = [show.title, ...(show.akaTitles || []), ...(show.aliases || [])].filter(Boolean);
   let best = 0;
   for (const t of titles) {
     // Longest variant counts; shorter prefixes of the same title must not double count.
-    const total = isNumericTitle(t) ? 0 : buildShowTitleVariants(t).reduce((m, v) => (v.length >= 3 ? Math.max(m, countVariant(norm, v)) : m), 0);
+    const total = isNumericTitle(t) ? 0 : buildShowTitleVariants(t).reduce((m, v) => (v.length >= 3 ? Math.max(m, count(v)) : m), 0);
     // Variants under 3 chars are skipped above; a 1-3 digit title ("44") counts only
     // where it is printed as a title (BRO-8092).
     best = Math.max(best, total, countNumericTitleMentions(text, t));

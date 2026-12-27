@@ -141,8 +141,10 @@ function vercelFixture() {
   return { root, fns, out: join(root, '.vercel', 'output') };
 }
 
-test('calibrated default gates packaged functions on either side of 180 MB', () => {
-  assert.equal(DEFAULT_LIMIT_MB, 180);
+test('calibrated default gates packaged functions on either side of its limit', () => {
+  // Same line as the sibling check, and room under Vercel's 250 MB.
+  assert.equal(DEFAULT_LIMIT_MB * MB, require('./check-function-bundle-size.js').FAIL_BYTES);
+  assert.ok(DEFAULT_LIMIT_MB < 250);
   const { root, fns, out } = vercelFixture();
   try {
     const big = join(fns, 'api', 'a.func', 'node_modules', 'x', 'boundary.bin');
@@ -155,6 +157,27 @@ test('calibrated default gates packaged functions on either side of 180 MB', () 
     const over = spawnSync('node', [SCRIPT, '--vercel-output', out], { encoding: 'utf8' });
     assert.equal(over.status, 1, over.stdout);
     assert.match(over.stdout, /FAIL api\/a/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('the sizes that stopped every deploy on Dec 19 and Dec 27 2026 pass, in both modes (BRO-10054)', () => {
+  const { root, fns, out } = vercelFixture();
+  try {
+    const big = join(fns, 'api', 'a.func', 'node_modules', 'x', 'big.bin');
+    const next = join(root, '.next');
+    const page = join(next, 'server', 'app');
+    mkdirSync(page, { recursive: true });
+    writeFileSync(join(page, 'page.js.nft.json'), JSON.stringify({ version: 1, files: ['big.bin'] }));
+    writeFileSync(big, '');
+    writeFileSync(join(page, 'big.bin'), '');
+    for (const [mb, want] of [[180.8, 0], [189.4, 0], [201.6, 0], [241, 1]]) {
+      truncateSync(big, Math.round(mb * MB));
+      truncateSync(join(page, 'big.bin'), Math.round(mb * MB));
+      for (const args of [['--vercel-output', out], [next]]) {
+        const r = spawnSync('node', [SCRIPT, ...args], { encoding: 'utf8' });
+        assert.equal(r.status, want, `${mb} MB ${args[0]}: ${r.stdout}`);
+      }
+    }
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

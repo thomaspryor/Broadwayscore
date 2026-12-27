@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { safeRenameReview } = require('./review-write-guard');
+const { clearHostRejection } = require('./wrong-production-clear');
 const { locationFlagsStaleAfterMove } = require('./wrong-production-autoclear');
 
 function inside(root, p) {
@@ -40,6 +41,12 @@ function clearStaleLocationFlags(data, srcFolder) {
     next.wrongProductionAutoClearedAt = today;
     delete next.wrongProductionNote;
     cleared.push('wrongProduction');
+  }
+  // The ensemble's wrong-production rejection names the page the file is leaving (BRO-10035); a flag that stands keeps
+  // it. A plain move can also be a folder rename of the same run, so the scorer judges the file again on its new page.
+  if (!next.wrongProduction && !next.wrongShow && next._locked !== true && clearHostRejection(next)) {
+    if (typeof next.assignedScore === 'number') require('./rescore-flagging').markRescoreNeeded(next, 'moved to the run it reviews; the old page had rejected it'); // unscored files queue on their own
+    cleared.push('rejectionReason');
   }
   return { next, cleared };
 }

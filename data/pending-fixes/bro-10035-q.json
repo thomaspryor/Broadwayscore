@@ -1,0 +1,49 @@
+{
+  "issueNumber": "bro-10035-q",
+  "planId": "5d1613a3-8765-4a04-957d-fbbd3a168763",
+  "status": "applied",
+  "createdAt": "2026-12-27T11:03:53.820Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: 101 Dalmatians 2025: opening date and its held reviews",
+    "steps": [
+      "shows.json: 101-dalmatians-off-west-end-2025.openingDate",
+      "BRO-10035: move 3 held reviews of the 2025 Eventim Apollo season onto its page."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "101-dalmatians-off-west-end-2025",
+        "field": "openingDate",
+        "oldValue": null,
+        "newValue": "2025-07-24",
+        "description": "shows.json: 101-dalmatians-off-west-end-2025.openingDate"
+      },
+      {
+        "type": "run-script",
+        "description": "BRO-10035: move 3 held reviews of the 2025 Eventim Apollo season onto its page.",
+        "script": "rehome-listed-reviews.js",
+        "args": "data/orphan-production-specs/bro-10035-13.json --apply --expect=3"
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T11:45:36.825Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: openingDate updated for 101-dalmatians-off-west-end-2025"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}

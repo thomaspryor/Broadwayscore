@@ -1,0 +1,94 @@
+{
+  "issueNumber": "bro-10035-v",
+  "planId": "0b206187-8cbe-40a9-a337-5f976110feff",
+  "status": "applied",
+  "createdAt": "2026-12-27T19:29:42.195Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-10035: put back the text of 130 moved reviews and 5 cleared ones",
+    "steps": [
+      "BRO-10035: give the 131 reviews moved to their own run back the text set aside as another run.",
+      "Read: this is the Hampstead 2023 review; its page has no live text.",
+      "Read: this is the Hampstead 2023 review; its page has no live text.",
+      "Read: this is the Hampstead 2023 review; its page has no live text.",
+      "Read: this is the Hampstead 2023 review; its page has no live text.",
+      "Read: this is the Hampstead 2023 review; its page has no live text."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "run-script",
+        "description": "BRO-10035: give the 131 reviews moved to their own run back the text set aside as another run.",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--moved --apply --max=140"
+      },
+      {
+        "type": "run-script",
+        "description": "Read: this is the Hampstead 2023 review; its page has no live text.",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--file=rock-n-roll-off-west-end-2023/all-that-dazzles-uk--sam-waite.json --apply"
+      },
+      {
+        "type": "run-script",
+        "description": "Read: this is the Hampstead 2023 review; its page has no live text.",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--file=rock-n-roll-off-west-end-2023/artsdesk--aleks-sierz.json --apply"
+      },
+      {
+        "type": "run-script",
+        "description": "Read: this is the Hampstead 2023 review; its page has no live text.",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--file=rock-n-roll-off-west-end-2023/london-theatre--matt-wolf.json --apply"
+      },
+      {
+        "type": "run-script",
+        "description": "Read: this is the Hampstead 2023 review; its page has no live text.",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--file=rock-n-roll-off-west-end-2023/standard--tim-bano.json --apply"
+      },
+      {
+        "type": "run-script",
+        "description": "Read: this is the Hampstead 2023 review; its page has no live text.",
+        "script": "restore-released-quarantined-body.js",
+        "args": "--file=rock-n-roll-off-west-end-2023/west-end-best-friend--erifyli-gigante.json --apply"
+      }
+    ]
+  },
+  "executedAt": "2026-12-27T21:03:21.247Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran restore-released-quarantined-body.js successfully"
+    }
+  ],
+  "executedIn": "ci"
+}

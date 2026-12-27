@@ -42,7 +42,7 @@ const { checkFile: checkAspect } = require('./check-image-aspect');
 // never re-declare it.
 const { isPlaceholderFile } = require('./lib/show-images');
 const { sharedArtRefusal } = require('./lib/duplicate-images');
-const { canReuseArchivedFile, missingFileRedownload, localImageAction, imagePathOwner } = require('./lib/image-source-match');
+const { canReuseArchivedFile, missingFileRedownload, localImageAction, imagePathOwner, isRejectedImage } = require('./lib/image-source-match');
 const { IMAGE_SOURCES_PATH: SOURCES_PATH, loadImageSources, saveImageSources } = require('./lib/image-sources-store');
 const { buildSourceIndex, addToSourceIndex, sourceConflict } = require('./lib/shared-image-source');
 
@@ -311,6 +311,15 @@ async function main() {
           totalFailed++;
         }
         await new Promise(r => setTimeout(r, 150));
+        continue;
+      }
+
+      // Rejected for this show, or a stock-photo agency's watermarked preview: never archive it.
+      if (isRejectedImage({ hero: url }, show)) {
+        console.warn(`  ⚠ ${show.title} ${format}: source is refused for this show, leaving null (${url})`);
+        show.images[format] = null;
+        showChanged = true;
+        totalFailed++;
         continue;
       }
 

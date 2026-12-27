@@ -68,3 +68,181 @@ test('buildReport: a fetch error is carried through untouched', () => {
   assert.equal(report.fetchError, '401 unauthorized');
   assert.equal(report.truncated, true);
 });
+
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+
+const { publicReport, trackedTests } = require('./sweep-open-backlog-acceptance.js');
+const { planBacklogCandidates } = require('./lib/stuck-card-closer.js');
+const marker = 'PRIVATE-fixture-only';
+const at = '2026-09-16T00:00:00.000Z';
+const file = 'scripts/lib/safe.test.mjs';
+const cmd = 'node --test ' + file;
+
+function checkout(t) {
+  const wt = fs.mkdtempSync(path.join(os.tmpdir(), 'public-sweep-'));
+  t.after(() => fs.rmSync(wt, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 }));
+  const env = { PATH: process.env.PATH, HOME: wt, GIT_CONFIG_NOSYSTEM: '1' };
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Fixture', '-c', 'user.email=example', ...args], { cwd: wt, env, encoding: 'utf8' }).trim();
+  git('init', '--quiet');
+  fs.mkdirSync(path.join(wt, 'scripts/lib'), { recursive: true });
+  fs.writeFileSync(path.join(wt, file), '');
+  fs.writeFileSync(path.join(wt, 'scripts/second.test.js'), '');
+  for (const name of ['src/app/__tests__/route.test.mjs', 'tests/unit/@group/test.case.test.js']) {
+    fs.mkdirSync(path.dirname(path.join(wt, name)), { recursive: true });
+    fs.writeFileSync(path.join(wt, name), '');
+  }
+  fs.writeFileSync(path.join(wt, 'scripts/unsafe;run.test.js'), '');
+  fs.symlinkSync('second.test.js', path.join(wt, 'scripts/link.test.js'));
+  git('add', 'scripts', 'src', 'tests');
+  const sha = git('commit-tree', git('write-tree'), '-m', 'Synthetic test files');
+  fs.writeFileSync(path.join(wt, 'scripts/untracked.test.js'), '');
+  return { wt, sha, env };
+}
+
+test('the shared shape contains only typed public facts and keeps private checks intact', t => {
+  const co = checkout(t);
+  const raw = buildReport({
+    generatedAt: at, checkoutSha: co.sha, totalCandidates: 7, eligibleCandidates: 5,
+    results: ['pass', 'fail', 'unverifiable'].map((status, i) => ({
+      cardId: 'BRO-' + (i + 1), status, name: marker, detail: marker,
+      verifyCmd: i ? 'node --test scripts/' + marker + '.test.mjs' : cmd,
+    })),
+  });
+  raw.genericVerify.push({ id: 'BRO-1', name: marker, status: marker });
+  raw.landedButOpen.push({ id: 'BRO-1', name: marker, branch: marker, sha: co.sha, landedAt: at });
+  raw.extra = raw.counts.extra = marker;
+  const original = JSON.stringify(raw);
+  const out = publicReport(raw, trackedTests(co));
+  assert.equal(JSON.stringify(raw), original);
+  assert.ok(raw.prepassed[0].verifyCmd === cmd && raw.prepassed[0].name === marker);
+  assert.ok(!JSON.stringify(out).includes(marker));
+  assert.equal(out.generatedAt, at);
+  assert.equal(out.checkoutSha, co.sha);
+  assert.equal(out.truncated, true);
+  assert.equal(out.shadow, true);
+  assert.deepEqual(out.counts, { pass: 1, fail: 1, unverifiable: 1, generic: 0, prepassed: 1 });
+  assert.deepEqual(out.alreadyDone, [{ id: 'BRO-1', verifyCmd: cmd, detail: null }]);
+  assert.deepEqual(out.landedButOpen, [{ id: 'BRO-1', sha: co.sha, landedAt: at }]);
+  for (const [k, n] of [['prepassed', 1], ['genericVerify', 1], ['failing', 2], ['unverifiable', 3]]) {
+    assert.deepEqual(out[k], [{ id: 'BRO-' + n }]);
+  }
+  const bad = publicReport({ ...raw, generatedAt: marker, fetchError: marker, totalCandidates: marker,
+    checkoutSha: marker, counts: { pass: marker }, eligibleCandidates: marker, checked: marker,
+    landedButOpen: [{ id: 'BRO-1', sha: marker, landedAt: marker }], failing: [{ id: 'BRO-1\n' + marker }] });
+  assert.ok(bad.fetchError && bad.truncated);
+  assert.equal(bad.generatedAt, null);
+  assert.ok(!JSON.stringify(bad).includes(marker));
+});
+
+test('the actual closer preserves retry and shared-file holds, including duplicate retry rows', t => {
+  const co = checkout(t);
+  const report = buildReport({ generatedAt: at, checkoutSha: co.sha, totalCandidates: 3, results: [] });
+  report.alreadyDone = [
+    { id: 'BRO-1', verifyCmd: cmd, detail: null },
+    { id: 'BRO-2', verifyCmd: cmd, detail: marker.repeat(30) + 'FLAKED' },
+    { id: 'BRO-3', verifyCmd: 'node --test scripts/second.test.js' },
+  ];
+  const plan = x => planBacklogCandidates(x, Date.parse(at));
+  const tests = trackedTests(co);
+  const safe = publicReport(report, tests);
+  assert.deepEqual(plan(safe), plan(report));
+  assert.deepEqual(plan(safe).candidates.map(c => c.id), ['BRO-3']);
+  assert.equal(safe.alreadyDone[1].detail, 'passed on retry');
+  assert.ok(!JSON.stringify(safe).includes(marker));
+  for (const inventory of [undefined, trackedTests({ ...co, sha: '0'.repeat(40) }), trackedTests({ ...co, wt: path.join(co.wt, 'missing') })]) {
+    assert.deepEqual(plan(publicReport(report, inventory)).candidates, []);
+  }
+  report.alreadyDone[1].id = marker;
+  assert.equal(publicReport(report, tests).truncated, true);
+  assert.deepEqual(plan(publicReport(report, tests)).candidates, []);
+});
+
+test('the public inventory covers each accepted single-file test root', t => {
+  const co = checkout(t);
+  const paths = [file, 'src/app/__tests__/route.test.mjs', 'tests/unit/@group/test.case.test.js'];
+  const raw = buildReport({ generatedAt: at, checkoutSha: co.sha, totalCandidates: paths.length, results: [] });
+  raw.alreadyDone = paths.map((p, i) => ({ id: 'BRO-' + (i + 1), verifyCmd: 'node --test ' + p }));
+  const { isSafeCheckCommand } = require('./lib/check-paths.js');
+  for (const r of raw.alreadyDone) assert.ok(isSafeCheckCommand(r.verifyCmd));
+  const plan = x => planBacklogCandidates(x, Date.parse(at));
+  assert.equal(plan(raw).candidates.length, paths.length);
+  assert.deepEqual(plan(publicReport(raw, trackedTests(co))), plan(raw));
+});
+
+test('a command-shaped string cannot publish a private filename, option, link or untracked path', t => {
+  const co = checkout(t);
+  const tests = trackedTests(co);
+  const paths = ['scripts/link.test.js', 'scripts/unsafe;run.test.js', 'scripts/untracked.test.js',
+    '../' + file, './' + file, file + ' ' + marker, marker + '.test.js', 'scripts/' + marker + '.test.js', '--' + marker + '.test.js'];
+  const report = buildReport({ generatedAt: at, checkoutSha: co.sha, totalCandidates: paths.length, results: [] });
+  report.alreadyDone = paths.map((p, i) => ({ id: 'BRO-' + (i + 1), verifyCmd: 'node --test ' + p }));
+  assert.ok(publicReport(report, tests).alreadyDone.every(r => !r.verifyCmd));
+  report.alreadyDone = [{ id: 'BRO-1', verifyCmd: cmd }];
+  report.checkoutSha = '1'.repeat(40);
+  assert.ok(!publicReport(report, tests).alreadyDone[0].verifyCmd);
+});
+
+test('private values never reach the CLI output, shared report or job summary', t => {
+  const { wt, sha, env } = checkout(t);
+  const script = path.join(wt, 'scripts/sweep-open-backlog-acceptance.js');
+  fs.copyFileSync(require.resolve('./sweep-open-backlog-acceptance.js'), script);
+  // Only a temporary, disconnected checkout. Shell commands, credentials and real tasks never enter it.
+  const stub = (name, text) => fs.writeFileSync(path.join(wt, 'scripts/lib', name + '.js'),
+    'const secret=' + JSON.stringify(marker) + ', mode=process.env.CASE;\n' + text);
+  stub('cli-help', 'exports.hasHelpFlag = () => false');
+  stub('pii-scan', 'exports.redactEmails = s => s');
+  stub('autonomous-triage-core', 'exports.findClaimedTask = () => null');
+  stub('autonomous-recheck-core', 'exports.selectOpenBacklogSweepCandidates = ({ issues }) => issues');
+  stub('linear-open-backlog-source', "exports.fetchOpenBacklogSweepCandidates = async () => { console.warn(secret); if (mode === 'fatal') throw Error(secret); return mode === 'fetch' ? { error: secret } : { candidates: [{ cardId:'BRO-1', name:secret, verifyCmd:'node --test scripts/lib/safe.test.mjs' }, { cardId:'BRO-2', name:secret, verifyCmd:secret }] } }");
+  stub('acceptance-check-core', "exports.CHECK_TIMEOUT_MS=200; exports.makeFreshCheckout = () => { if(mode==='checkout')throw Error(secret); return {wt:process.cwd(), sha:process.env.SHA, prepared:true} }; exports.runVerify = (wt, cmd) => ({status:cmd===secret?'fail':'pass',detail:secret}); exports.removeCheckout = () => console.error(secret)");
+  stub('stuck-card-closer', 'module.exports = require(' + JSON.stringify(require.resolve('./lib/stuck-card-closer.js')) + ')');
+  stub('verify-prepass-guard', 'module.exports = require(' + JSON.stringify(require.resolve('./lib/verify-prepass-guard.js')) + ')');
+  stub('linear-client', [
+    "exports.getIssue = async id => { console.log(secret); if(mode === 'markfail')throw Error(secret); return {id,description:''} }",
+    "exports.createComment = async (id,body) => require('node:fs').writeFileSync('private-comment.json', JSON.stringify({id,body}))",
+  ].join('\n'));
+  fs.mkdirSync(path.join(wt, 'data/audit'), { recursive: true });
+  fs.writeFileSync(path.join(wt, 'data/audit/landings.jsonl'), '');
+  for (const mode of ['normal', 'markfail', 'dry', 'fetch', 'checkout', 'fatal', 'args']) {
+    const summary = path.join(wt, mode + '.txt');
+    const f = path.join(wt, 'data/audit/open-backlog-acceptance-sweep.json');
+    if (fs.existsSync(f)) fs.unlinkSync(f);
+    const flags = mode === 'dry' ? ['--dry-run'] : mode === 'args' ? ['--time-budget-min', marker] : ['--mark-prepassed'];
+    const child = spawnSync(process.execPath, [script, ...flags], {
+      cwd: wt, env: { ...env, CASE: mode, SHA: sha, GITHUB_STEP_SUMMARY: summary }, encoding: 'utf8', timeout: 15000,
+    });
+    assert.ifError(child.error);
+    assert.ok(![child.stdout, child.stderr].some(s => s.includes(marker)), mode);
+    assert.equal(child.status, ['fatal', 'fetch', 'args'].includes(mode) ? 1 : 0);
+    assert.equal(fs.existsSync(f), ['normal', 'markfail', 'checkout', 'fetch'].includes(mode));
+    const checked = mode === 'normal' || mode === 'markfail';
+    assert.equal(fs.existsSync(summary), checked);
+    const comment = path.join(wt, 'private-comment.json');
+    assert.equal(fs.existsSync(comment), mode === 'normal');
+    if (mode === 'normal') {
+      const { id, body } = JSON.parse(fs.readFileSync(comment, 'utf8'));
+      assert.equal(id, 'BRO-1');
+      assert.ok(body.includes(sha));
+      assert.ok(require('./lib/verify-prepass-guard.js').isPrepassed(cmd, [body]));
+      fs.unlinkSync(comment);
+    }
+    if (fs.existsSync(f)) {
+      const data = fs.readFileSync(f, 'utf8');
+      assert.ok(!data.includes(marker));
+      const out = JSON.parse(data);
+      if (checked) {
+        assert.equal(out.counts.pass, 1);
+        assert.equal(out.truncated, false);
+        assert.equal(out.counts.fail, 1);
+        assert.equal(out.alreadyDone[0].verifyCmd, cmd);
+        if (mode === 'markfail') assert.match(child.stderr, /could not mark/);
+        const text = fs.readFileSync(summary, 'utf8');
+        assert.match(text, /Checked this run \| 2/);
+        assert.ok(!text.includes(marker) && !text.includes(cmd) && !text.includes('BRO-1'));
+      } else assert.ok(out.fetchError && out.truncated && out.checked === 0);
+    }
+  }
+});

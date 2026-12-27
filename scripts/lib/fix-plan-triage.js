@@ -189,6 +189,7 @@ function classifyRunScript(a, ctx) {
     const args = parseArgs(given.args);
     const hasText = (rec) => Boolean(rec && rec.fullText && rec.contentTier !== 'stub' && rec.contentTier !== 'invalid');
     if (script === 'restore-released-quarantined-body.js') {
+      if (!args.file) return verdict(UNKNOWN, 'a pass over every moved review, not one file');
       const rec = ctx.reviewFile(args.file);
       if (!rec) return missingFile(String(args.file), ctx);
       return hasText(rec) ? verdict(RESOLVED, `${args.file} has its body back`) : verdict(STILL_NEEDED, `${args.file} still has no body`);

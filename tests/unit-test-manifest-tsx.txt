@@ -1,3 +1,6 @@
+<<<<<<< HEAD
+=======
+>>>>>>> origin/main
 scripts/build-show-refresh-manifest.test.mjs
 scripts/closing-watch-breakeven.test.mjs
 scripts/lib/opening-night-lane/discovery-embargo-window.test.mjs
@@ -258,6 +261,7 @@ tests/unit/show-refresh-reader.test.ts
 tests/unit/show-refresh-revalidate.test.ts
 tests/unit/show-refresh-wiring.test.ts
 tests/unit/show-render-slice-parity.test.ts
+tests/unit/show-schedule-api.test.ts
 tests/unit/show-score-tbd.test.ts
 tests/unit/show-slug-aliases.test.ts
 tests/unit/show-status-label-helper.test.ts
@@ -302,6 +306,7 @@ tests/unit/tour-listing.test.ts
 tests/unit/tour-schedule-now-next.test.ts
 tests/unit/tour-seo.test.ts
 tests/unit/trim-multi-show.test.mjs
+tests/unit/trim-short-section.test.mjs
 tests/unit/truncated-chunk-error.test.ts
 tests/unit/ugc-analytics.test.ts
 tests/unit/ugc-soft-launch-flags.test.mjs

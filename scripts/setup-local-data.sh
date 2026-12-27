@@ -95,6 +95,16 @@ echo "--- Core Data (from broadway-scorecard-data) ---"
 CORE_DATA_DIR="$HOME/broadway-scorecard-data"
 
 if [ "$LINK_ONLY" = 1 ]; then
+  # BRO-10054: a multi-repo cloud session attaches the data repo NEXT TO the main checkout
+  # (/home/user/broadway-scorecard-data) while HOME is /root, so link-only failed, land-local-check
+  # could not run (exit 3) and two broken landings went out unchecked. Use the attached clone.
+  if [ ! -e "$CORE_DATA_DIR" ] && [ ! -L "$CORE_DATA_DIR" ]; then
+    LO_MAIN="$(git -C "$PROJECT_DIR" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')"
+    LO_SIBLING="$(dirname "${LO_MAIN:-$PROJECT_DIR}")/broadway-scorecard-data"
+    if [ -d "$LO_SIBLING/.git" ]; then
+      ln -s "$LO_SIBLING" "$CORE_DATA_DIR" && echo "Core data: using the attached clone at $LO_SIBLING."
+    fi
+  fi
   if [ ! -d "$CORE_DATA_DIR" ]; then
     echo "ERROR: --link-only needs an existing $CORE_DATA_DIR (run this script once without flags first)."
     exit 1
