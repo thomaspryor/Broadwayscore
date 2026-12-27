@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-s",
   "planId": "1af93328-bacc-4374-a92e-40de95505f5c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T12:36:36.464Z",
   "submitter": {
     "name": null,
@@ -21,5 +21,14 @@
         "args": "data/orphan-production-specs/bro-10035-9.json --apply --expect=148"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T13:08:29.348Z",
+  "results": [
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
