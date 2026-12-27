@@ -23,7 +23,7 @@ const NAME_RE = /^[a-z0-9][a-z0-9-]*\/[^/\\]+\.json$/;
 function readJson(p) { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; } }
 
 // Cheap key to find candidates; the rebuild's own fingerprint (slow) then decides.
-const bodyKey = (t) => (typeof t === 'string' && t.length > 200 ? t.slice(0, 400).toLowerCase().replace(/\s+/g, ' ') : null);
+const bodyKey = (t) => (typeof t === 'string' && t.length > 200 ? t.slice(0, 1000).toLowerCase().replace(/\s+/g, '').slice(0, 300) : null);
 
 /** Set aside the body of every moved review whose text already counts for a different review elsewhere. */
 function dropBorrowedBodies(moves, dir) {
@@ -45,7 +45,8 @@ function dropBorrowedBodies(moves, dir) {
       for (const m of want.get(bodyKey(j.fullText)) || []) {
         if (!m.data.fullText) continue;
         if (j.url && m.data.url && urlKey(j.url) === urlKey(m.data.url)) continue; // one article about both shows
-        if (computeFingerprint(j.fullText) !== computeFingerprint(m.data.fullText)) continue;
+        const fp = computeFingerprint(m.data.fullText); // null: too little text left to compare
+        if (!fp || computeFingerprint(j.fullText) !== fp) continue;
         if (setAsideBorrowedBody(m.data, `${show}/${f}`)) borrowed.push({ rel: `${m.host}/${path.basename(m.from)}`, twin: `${show}/${f}` });
       }
     }
