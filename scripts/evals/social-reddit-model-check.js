@@ -9,7 +9,7 @@
 const fs = require('fs');
 const path = require('path');
 require('../lib/llm-usage-install');
-const { REDDIT_SONNET, DISPATCH_OPUS, DISPATCH_SONNET } = require('../lib/models.js');
+const { NEWSLETTER_WRITER, REDDIT_SONNET, DISPATCH_OPUS, DISPATCH_SONNET } = require('../lib/models.js');
 const { finalResponseText, firstJsonObject } = require('../lib/anthropic-response-text.js');
 const { loadContext } = require('../social-autopost/run');
 const { buildFactPool, factSheet } = require('../social-autopost/facts');
@@ -73,7 +73,7 @@ async function main() {
   try { seen = JSON.parse(fs.readFileSync(path.join(__dirname, '../../data/shows-seen.json'), 'utf8')); } catch { /* none here */ }
   const seenLookup = reddit.makeSeenLookup(seen, { sinceYear: new Date().getFullYear() - 1 });
   const pins = [
-    ['SOCIAL_WRITER', caption, 'claude-opus-5-5', DISPATCH_OPUS], // the old pin, spelled out: SOCIAL_WRITER moved
+    ['SOCIAL_WRITER', caption, NEWSLETTER_WRITER, DISPATCH_OPUS], // NEWSLETTER_WRITER still holds the 5.5 the caption pin moved from
     ['REDDIT_SONNET', redditPost, REDDIT_SONNET, DISPATCH_SONNET],
   ];
   const tally = {};
