@@ -75,7 +75,7 @@ const RULES = {
 const RULE_KEYS = Object.keys(RULES);
 
 // Generators that scheduled-email-count-rules.js does not know (event emails, previews,
-// drafts). First match wins after classifySubject. Each names where the fix goes.
+// drafts). Only the anchored tracker subject takes precedence over classifySubject.
 const EXTRA_GENERATORS = [
   // BRO-9852: the watcher files its own investigation card for these (BRO-9837). See isReport for the exception.
   { key: 'app-watch-alert', label: 'iPhone app watch alerts', script: 'scripts/app-health-watch.js', pattern: /^(?:App watch:|iPhone app: \d+ people had crashes)/i },
@@ -100,9 +100,18 @@ const OWN_NOTE = /^Inbox check:/;
 function generatorFor(email) {
   const subject = String(email.subject || '').replace(/^(?:Re|Fwd):\s*/i, '');
   if (email.kind === 'reader-draft') return { key: 'reader-reply-draft', label: 'Reader reply drafts', script: 'scripts/draft-fixed-replies.js' };
-  const s = classifySubject(subject);
+  // BRO-10072. A forwarding prefix or an embedded label such as "Daily Digest:"
+  // must not let the broader matchers treat a tracker finding as public.
+  const normalized = subject.normalize('NFKC').trimStart();
+  // Consume each reply/forward prefix once, even on very long threads.
+  const prefix = /(?:re|fwd?)\s*:\s*/iy;
+  let start = 0;
+  while (prefix.test(normalized)) start = prefix.lastIndex;
+  const trackerSubject = normalized.slice(start);
+  const tracker = EXTRA_GENERATORS.find((g) => g.key === 'private-tracker' && g.pattern.test(trackerSubject));
+  const s = !tracker && classifySubject(subject);
   if (s) return { key: s.key, label: s.label, script: s.script };
-  const x = EXTRA_GENERATORS.find((g) => g.pattern.test(subject));
+  const x = tracker || EXTRA_GENERATORS.find((g) => g.pattern.test(subject));
   if (x) return { key: x.key, label: x.label, script: x.script, ...(x.location ? { location: x.location } : {}) };
   return { key: 'unknown', label: 'Other automated email', script: null };
 }
@@ -802,9 +811,20 @@ function issueCardFor(found, { cameBack = null } = {}) {
   const gen = generatorFor(found.email);
   const date = new Date(found.email.at || 0).toISOString().slice(0, 10);
   const noQuote = NO_QUOTE_GENERATORS.has(gen.key);
-  const title = `From the inbox: ${scrubForModels(redact(found.title || found.issue))}`.slice(0, 120);
-  const slug = String(found.key || '').startsWith(ISSUE_PREFIX) ? found.key.slice(ISSUE_PREFIX.length) : '';
+  const slug = typeof found.key === 'string' && found.key.startsWith(ISSUE_PREFIX) ? found.key.slice(ISSUE_PREFIX.length) : '';
   const validSlug = /^[a-z0-9][a-z0-9-]{0,159}$/.test(slug) && slug !== 'unnamed';
+  // BRO-10072. Headings reach public logs. Keep the problem in the private
+  // notes. A single constant heading would merge unrelated tasks in dispatch.
+  // The label is for deduplication only. The original key remains in the notes.
+  let title;
+  if (gen.key === 'private-tracker') {
+    const ref = validSlug
+      ? 'ref ' + require('node:crypto').createHash('sha256').update(found.key, 'utf8').digest('hex').slice(0, 20)
+      : 'reference unavailable';
+    title = 'From the inbox: Check the private tracker report (' + ref + ')';
+  } else {
+    title = `From the inbox: ${scrubForModels(redact(found.title || found.issue))}`.slice(0, 120);
+  }
   const command = `node scripts/lib/inbox-review-resolution.js --key=${slug}`;
   const notes = [
     `${KEY_PREFIX}-key: ${found.key}`,
