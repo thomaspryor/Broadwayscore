@@ -523,4 +523,10 @@ test('every quote source is repaired, not only the body extractor (BRO-10025)', 
     showScoreExcerpt: 'This is a brilliant and compelling evening from the superb author J.K.',
   }, 'Test Show');
   assert.equal(out, whole);
+  // Nothing can finish it within the limit: the cut quote is not shipped, not even as a last resort.
+  const none = selectBestExcerpt({
+    showId: 'test-show', textStatus: 'truncated', fullText: `The lights go down. This is a brilliant and compelling evening from the superb author J.K. Tester ${'and so on '.repeat(60)}now.`,
+    showScoreExcerpt: '“This is a brilliant and compelling evening from the superb author J.K.”',
+  }, 'Test Show');
+  assert.ok(!/J\.K\./.test(none || ''), none);
 });

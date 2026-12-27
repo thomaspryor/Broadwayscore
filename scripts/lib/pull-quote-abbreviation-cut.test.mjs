@@ -88,5 +88,7 @@ test('a letter that is itself the last word is a real ending', () => {
 test('the snap to source sentences does not stop at joined initials', () => {
   const src = `The room is grey. The test is a plain and tidy evening for the whole family, staged by the busy director T.J. Tester and a small crew. ${'It is long. '.repeat(60)}`;
   const out = guards.snapToSourceSpan('The test is a plain and tidy evening for the family, staged by the busy director.', src);
-  assert.ok(!/T\.J\.$/.test(out || ''), out);
+  assert.match(out, /director T\.J\. Tester and a small crew\.$/);
+  const two = guards.fittingSourceSentences('It is a brilliant and compelling night all over the U.S. Audiences will find this a joyous and thrilling evening.');
+  assert.equal(two.length, 2);
 });

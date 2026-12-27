@@ -890,7 +890,7 @@ function selectBestExcerpt(data, showTitle) {
    * (pull-quote-guards.EXCERPT_SOURCE_RANK). Soft rejects are recorded at that
    * rank in `deferred`; hard rejects drop the candidate entirely.
    */
-  function validateExcerpt(excerpt, source, rank) {
+  function validateExcerpt(excerpt, source, rank, abbreviationChecked = false) {
     if (!excerpt) return null;
     if (rank == null) rank = EXCERPT_SOURCE_RANK[source];
     if (rank == null) rank = EXCERPT_SOURCE_RANK.fullText;
@@ -956,19 +956,22 @@ function selectBestExcerpt(data, showTitle) {
       return null;
     }
 
-    excerpt = trimToCompleteSentence(stripLeadingParenAside(stripCaptionChrome(excerpt)));
+    excerpt = stripLeadingParenAside(stripCaptionChrome(excerpt));
+    if (!abbreviationChecked) excerpt = trimToCompleteSentence(excerpt); // a finished "...and T.R. Knight" would be cut back
     if (!excerpt) return null; // a caption-only candidate has nothing left to quote
     // BRO-10025: every source, not only the body extractor. The 350-character trim and some stored excerpts also stop
-    // at "...as author J.K."; finish the sentence from the first text that shows it going on, or let a complete candidate win.
-    for (const src of contiguitySource ? [contiguitySource, ...sourceTexts] : sourceTexts) {
-      const repaired = repairAbbreviationCut(excerpt, src);
-      if (repaired === excerpt) continue;
-      if (!repaired) {
-        if (rank < RAW_SOURCE_RANK) deferred.push({ rank, excerpt: hardCutExcerpt(excerpt), reason: 'source-truncated', source });
-        return null;
+    // at "...as author J.K.". Finish the sentence from a text that shows it going on; a cut nothing can finish is
+    // dropped so the next source wins. The added words are screened from the top, once.
+    if (!abbreviationChecked) {
+      const bare = decodeHtmlEntities(excerpt).trim().replace(/^["“]([^"“”]*)["”]$/, '$1');
+      const tries = (contiguitySource ? [contiguitySource, ...sourceTexts] : sourceTexts).map((src) => repairAbbreviationCut(bare, src));
+      const repaired = tries.find((r) => r && r !== bare);
+      if (repaired) return validateExcerpt(repaired, source, rank, true);
+      if (tries.includes(null)) {
+        // An aggregator excerpt joined with "..." keeps the passages before the cut one.
+        const kept = /^(.{50,}\w\.\.\.)/s.exec(bare);
+        return kept ? validateExcerpt(kept[1], source, rank, true) : null;
       }
-      excerpt = repaired;
-      break;
     }
     if (PAREN_ASIDE_START_RE.test(excerpt)) {
       deferred.push({ rank, excerpt: hardCutExcerpt(excerpt), reason: 'parenthetical-aside', source });
@@ -1058,7 +1061,7 @@ function selectBestExcerpt(data, showTitle) {
     let pendingDeferral = null;
     if (contiguitySource && !isContiguousInSource(excerpt, contiguitySource)) {
       // BRO-7675: the snapped source sentence can carry a photo credit/aside the candidate skipped.
-      const snapped = stripLeadingParenAside(stripCaptionChrome(snapToSourceSpan(excerpt, contiguitySource)));
+      const snapped = stripLeadingParenAside(stripCaptionChrome(repairAbbreviationCut(snapToSourceSpan(excerpt, contiguitySource), contiguitySource)));
       if (snapped && !startsAsFragment(snapped) && !startsWithPageChrome(snapped)
           && !hasCopyrightChrome(snapped) && !isPromoTeaser(snapped) && !hasListingChrome(snapped)) {
         stats.nonContiguousExcerptsSnapped = (stats.nonContiguousExcerptsSnapped || 0) + 1;
