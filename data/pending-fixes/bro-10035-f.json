@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-f",
   "planId": "8185fb82-032b-416d-abed-56d8a9079bf5",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:49:49.125Z",
   "submitter": {
     "name": null,
@@ -770,5 +770,129 @@
         "args": "data/orphan-production-specs/bro-10035-5.json --apply --expect=176"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T11:08:39.501Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-circle-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added as-you-like-it-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rock-n-roll-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added youre-a-good-man-charlie-brown-off-west-end-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-duchess-of-malfi-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-lonely-londoners-off-west-end-2024 (priorRuns link on the-lonely-londoners-off-west-end-2025)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hide-and-seek-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added faith-healer-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-government-inspector-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added between-riverside-and-crazy-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added richard-iii-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-off-west-end-2024 (priorRuns -> hamlet-greenwich-house-off-broadway-2024)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added julius-caesar-off-west-end-2024"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added macbeth-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-crucible-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added medea-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-rivals-off-west-end-2025"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heated-rivalry-the-unauthorized-musical-parody-off-west-end-2026 (priorRuns -> heated-rivalry-the-unauthorized-musical-parody-off-broadway-2026)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added adding-machine-off-broadway-2008"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added hamlet-off-broadway-2008"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added finians-rainbow-off-broadway-2009 (priorRuns link on finians-rainbow-2009)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-merchant-of-venice-off-broadway-2010 (priorRuns link on the-merchant-of-venice-2010)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-little-foxes-off-broadway-2010"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
