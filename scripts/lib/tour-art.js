@@ -274,10 +274,14 @@ function attemptAction({ need, written = [], searched, transient }) {
 
 /**
  * An outage, not an answer: no HTTP status at all (timeout, network), 429 or
- * 5xx. A 403 or 404 is the answer, and asking daily would spend the search's
- * Gemini calls on it forever.
+ * 5xx. A 403 or 404 is the answer, and so is a domain that does not exist, a
+ * bad certificate or a malformed URL (fetch puts those in `cause.code`): asking
+ * daily would spend the search's Gemini calls on it forever. A DNS server that
+ * did not answer (EAI_AGAIN) is an outage.
  */
+const DEAD_ADDRESS = /^(ENOTFOUND|ERR_INVALID_URL)$|CERT|UNABLE_TO_VERIFY_LEAF_SIGNATURE/;
 function isTemporaryFetchError(e) {
+  if ([e && e.code, e && e.cause && e.cause.code].some(c => DEAD_ADDRESS.test(String(c || '')))) return false;
   const m = /^HTTP (\d{3})/.exec(String((e && e.message) || ''));
   return !m || m[1] === '429' || m[1][0] === '5';
 }

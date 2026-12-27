@@ -64,7 +64,8 @@ const HEALED = {
   'stops-after-closing': ['open', 'closed'].map(status => [`closing announced after the stops were saved, ${status} (BRO-8574, BRO-8575)`, world({ shows: [tour({ status, closingDate: '2026-12-26' })] }), settle]),
   'stops-before-opening': [
     ['opening corrected after the stops were saved, open (BRO-4978)', world({ shows: [tour({ openingDate: '2026-12-01' })], stops: [stop('Utica, NY', '2026-11-20'), STOPS[0]] }), settle],
-    // A closed tour is read again, never cut in place: the page still has every stop, the saved file would not.
+    // A closed tour is read again, never cut in place. The re-read applies the same launch rule, so an openingDate
+    // wrongly set late still costs the stops before it; but only once the page has been read, never on a failed fetch.
     ['opening corrected after the stops were saved, closed', world({ shows: [tour({ status: 'closed', openingDate: '2026-12-01', closingDate: '2026-12-26' })], stops: [stop('Utica, NY', '2026-11-20'), STOPS[0]] }),
       d => {
         assert.deepEqual(settleSavedStops(d.schedules, d.shows), { dropped: [], sorted: [] }, 'nothing is deleted from a closed tour');
@@ -197,6 +198,11 @@ test('a running tour with a parent and no stops has not been searched: still an 
 test('an outage is not an empty art search', () => {
   for (const m of ['HTTP 429', 'HTTP 503', 'fetch failed', 'The operation was aborted due to timeout']) assert.equal(isTemporaryFetchError(new Error(m)), true, m);
   for (const m of ['HTTP 403', 'HTTP 404', 'HTTP 410']) assert.equal(isTemporaryFetchError(new Error(m)), false, m);
+  const failed = code => Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error(code), { code }) });
+  for (const c of ['ENOTFOUND', 'CERT_HAS_EXPIRED', 'ERR_TLS_CERT_ALTNAME_INVALID', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'SELF_SIGNED_CERT_IN_CHAIN', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'ERR_INVALID_URL']) {
+    assert.equal(isTemporaryFetchError(failed(c)), false, `${c}: asking tomorrow gives the same answer`);
+  }
+  for (const c of ['EAI_AGAIN', 'ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT']) assert.equal(isTemporaryFetchError(failed(c)), true, c);
   assert.equal(outageCouldHideArt(STOPS, [3]), true, 'Chicago stop, Chicago metro down');
   assert.equal(outageCouldHideArt(STOPS, [7]), false, 'no Massachusetts stop');
   assert.equal(outageCouldHideArt(STOPS, []), false);
