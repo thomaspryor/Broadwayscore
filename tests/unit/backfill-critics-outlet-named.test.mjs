@@ -24,6 +24,8 @@ test('files named after their outlet are candidates; real names and one-person s
   put('all-that-dazzles-uk--unknown.json', 'all-that-dazzles-uk', 'All That Dazzles', 'Unknown');
   put('all-that-dazzles-uk--daz-gale.json', 'all-that-dazzles-uk', 'All That Dazzles', 'Daz Gale');
   put('carole-di-tosti--carole-di-tosti.json', 'carole-di-tosti', 'Carole Di Tosti', 'Carole Di Tosti');
+  put('thereviewshub--london.json', 'thereviewshub', 'The Reviews Hub', 'The Reviews Hub - London');
+  put('the-interested-bystander--ib.json', 'the-interested-bystander', 'The Interested Bystander', 'The Interested Bystander'); // rebuild fills Cary Wong
   put('keith-gow--keith-gow.json', 'keith-gow', 'Keith Gow', 'Keith Gow'); // published by name, no defaultCritic
   try {
     process.chdir(root);
@@ -31,6 +33,7 @@ test('files named after their outlet are candidates; real names and one-person s
     assert.deepEqual(found, [
       ['all-that-dazzles-uk--all-that-dazzles.json', true],
       ['all-that-dazzles-uk--unknown.json', false],
+      ['thereviewshub--london.json', true],
     ]);
   } finally { process.chdir(home); }
   // The flag is what lets the guarded writer replace the outlet's name.
@@ -71,7 +74,7 @@ test('a stored credit replaces the outlet name through the real job', () => {
   const dir = path.join(root, 'data', 'review-texts', 'a-show-west-end-2019');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'all-that-dazzles-uk--all-that-dazzles.json'), JSON.stringify({
-    outletId: 'all-that-dazzles-uk', outlet: 'All That Dazzles', criticName: 'All That Dazzles',
+    outletId: 'all-that-dazzles-uk', outlet: 'All That Dazzles', criticName: 'All That Dazzles', extractedByline: 'All That Dazzles',
     url: 'https://www.allthatdazzles.co.uk/post/review-a-show', fullText: 'Review by Daz Gale \u2B50\u2B50\u2B50\u2B50 A lovely opening night. '.repeat(3),
   }));
   execFileSync(process.execPath, [path.resolve('scripts/backfill-unknown-critics.js'), '--critics-only', '--skip-http'], { cwd: root, encoding: 'utf8', stdio: 'pipe' });

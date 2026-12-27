@@ -82,10 +82,14 @@ test('a self-branded outlet\'s own defaultCritic is not refused as an outlet nam
 test('BRO-10093: a stored http:// or broken link is read or skipped, never ends the run', async () => {
   const http = await import('node:http');
   const { getPage } = require('./fix-printed-bylines.js');
-  const server = http.createServer((_, res) => res.end('<p>Review by Daz Gale</p>'));
+  const server = http.createServer((req, res) => {
+    if (req.url === '/moved') { res.writeHead(302, { Location: 'http://[' }); res.end(); return; }
+    res.end('<p>Review by Daz Gale</p>');
+  });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   try {
     assert.match(String(await getPage(`http://127.0.0.1:${server.address().port}/review`)), /Daz Gale/);
+    assert.equal(await getPage(`http://127.0.0.1:${server.address().port}/moved`), null);
     assert.equal(await getPage('not a link'), null);
     assert.equal(await getPage('ftp://example.com/review'), null);
   } finally { server.close(); }

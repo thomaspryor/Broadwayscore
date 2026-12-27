@@ -62,8 +62,8 @@ const { isJunkCriticName, nameFromJunkCriticName } = require('./lib/byline-recov
 const { extractBylineFromText } = require('./lib/byline-from-text');
 const { extractCriticFromFullText, needsCriticBackfill } = require('./lib/critic-byline-backfill');
 
-const { isOutletNamePlaceholder } = require('./fix-printed-bylines');
 const { displayCriticName } = require('./lib/critic-display-name');
+const { shouldFillDefaultCritic } = require('./lib/critic-fill-rules');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
@@ -106,6 +106,18 @@ function isRejectName(name) {
   return false;
 }
 
+let _outlets = null;
+/**
+ * The stored name is one the site drops, such as the outlet's own ("All That Dazzles", "The Reviews
+ * Hub - London"), so the review goes out unnamed. A one-person site shown by name ("Keith Gow") is
+ * not, nor an outlet whose registry defaultCritic the rebuild fills in without a page read.
+ */
+function publishesUnnamed(data) {
+  if (displayCriticName(data.criticName, data.outletId)) return false;
+  if (!_outlets) _outlets = require('../data/outlet-registry.json').outlets;
+  return !shouldFillDefaultCritic(_outlets[data.outletId]);
+}
+
 // --- Scan all review files ---
 function scanReviewFiles() {
   const dirs = listShowDirs(reviewsDir).filter(d => {
@@ -137,12 +149,11 @@ function scanReviewFiles() {
         // BRO-4502: a junk byline ("Read more articles by X", "Sam - Admin",
         // "nick730") is as unnamed as Unknown; Phase B re-reads it through the
         // same guarded applyPageByline path.
-        // BRO-10093: so is the outlet's own name ("All That Dazzles" at All That Dazzles); the site
-        // publishes it as unnamed, but this job used to skip it, so nothing ever read the page.
-        // A one-person site ("Keith Gow" at Keith Gow) is published by name and is left alone.
+        // BRO-10093: so is any name the site refuses to show (publishesUnnamed); this job used to
+        // skip those, so nothing ever read the page.
         if (needsCriticBackfill(data.criticName) && data.url) {
           unknownCritics.push(entry);
-        } else if (data.url && isOutletNamePlaceholder(data.outletId, data) && !displayCriticName(data.criticName, data.outletId)) {
+        } else if (data.url && publishesUnnamed(data)) {
           unknownCritics.push({ ...entry, placeholderNamed: true });
         }
       } catch {}
@@ -401,7 +412,8 @@ function orderCriticCandidates(entries, { openShowIds = new Set(), now = Date.no
  */
 function storedBylineFor(u) {
   const d = (u && u.data) || {};
-  if (d.extractedByline && d.extractedByline !== 'Unknown' && !isRejectName(d.extractedByline)) {
+  if (d.extractedByline && d.extractedByline !== 'Unknown' && !isRejectName(d.extractedByline)
+    && !(u.placeholderNamed && !displayCriticName(d.extractedByline, d.outletId))) { // the same hidden name again: read the text
     return { critic: d.extractedByline, method: 'extractedByline' };
   }
   if (!d.fullText) return null;
@@ -443,7 +455,7 @@ function hostKey(url) {
  * Pure scheduling: run task(0..total-1), `workers` at a time, taking the first waiting item whose
  * keyOf(i) (its site) is not already being read. shouldStop(started, waiting) is asked right before
  * each start, so nothing begins after the budget is spent; a task resolving false stops new starts.
- * Items already running finish.
+ * Items already running finish; the first error is thrown once they have.
  */
 async function runCriticPool({ total, workers, keyOf, shouldStop, task }) {
   const waiting = Array.from({ length: total }, (_, i) => i);
@@ -451,6 +463,7 @@ async function runCriticPool({ total, workers, keyOf, shouldStop, task }) {
   const running = new Set();
   let started = 0;
   let stopped = false;
+  let failure = null;
   for (;;) {
     while (!stopped && running.size < workers && waiting.length) {
       const at = waiting.findIndex((i) => !busy.has(keyOf(i)));
@@ -461,13 +474,16 @@ async function runCriticPool({ total, workers, keyOf, shouldStop, task }) {
       started++;
       busy.add(key);
       const run = (async () => {
-        try { if ((await (async () => task(i))()) === false) stopped = true; } finally { busy.delete(key); running.delete(run); }
+        try { if ((await (async () => task(i))()) === false) stopped = true; }
+        catch (e) { stopped = true; failure = failure || e; }
+        finally { busy.delete(key); running.delete(run); }
       })();
       running.add(run);
     }
-    if (!running.size) return;
+    if (!running.size) break;
     await Promise.race(running);
   }
+  if (failure) throw failure;
 }
 
 async function phaseB(unknownCritics) {

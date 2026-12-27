@@ -94,7 +94,9 @@ function getPage(url, redirects = 3) {
     const req = client.get(url, { headers: { 'User-Agent': 'curl/8.5.0' }, timeout: 25000 }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
         res.resume();
-        resolve(getPage(new URL(res.headers.location, url).toString(), redirects - 1));
+        let next = null;
+        try { next = new URL(res.headers.location, url).toString(); } catch { /* broken redirect */ }
+        resolve(next ? getPage(next, redirects - 1) : null);
         return;
       }
       let body = '';
