@@ -27,6 +27,15 @@ function getTitleVariants(title) {
   return [...new Set(variants)];
 }
 
+const normalizeForMentions = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** Most mentions any one title variant has in the text, ignoring punctuation. */
+function countTitleMentions(text, titleVariants) {
+  const haystack = normalizeForMentions(text);
+  const variants = [...new Set(titleVariants.map(normalizeForMentions).filter(Boolean))];
+  return Math.max(0, ...variants.map(v => [...haystack.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${v}(?![\\p{L}\\p{N}])`, 'gu'))].length));
+}
+
 /**
  * Finkle's First Nighter columns separate reviews with long asterisk runs.
  * Some stored pages flatten the divider directly against the prose. Require
@@ -42,12 +51,9 @@ function trimByAsteriskDivider(fullText, targetShowTitle, source) {
   const sections = fullText.split(/\*{10,}/).map(s => s.trim());
   if (sections.filter(s => s.length >= 500).length < 2) return fail;
 
-  const normalize = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const variants = [...new Set(getTitleVariants(targetShowTitle).map(normalize).filter(Boolean))];
-  const patterns = variants.map(v => new RegExp(`(?<![\\p{L}\\p{N}])${v}(?![\\p{L}\\p{N}])`, 'gu'));
+  const variants = getTitleVariants(targetShowTitle);
   const ranked = sections.map(text => {
-    const normalized = normalize(text);
-    const mentions = Math.max(0, ...patterns.map(pattern => [...normalized.matchAll(pattern)].length));
+    const mentions = countTitleMentions(text, variants);
     return { text, mentions };
   }).sort((a, b) => b.mentions - a.mentions);
   const best = ranked[0];
@@ -57,4 +63,4 @@ function trimByAsteriskDivider(fullText, targetShowTitle, source) {
   return { text: best.text, trimmed: true, trimFailed: false, method: 'asterisk-divider', originalLength, trimmedLength: best.text.length };
 }
 
-module.exports = { getTitleVariants, trimByAsteriskDivider };
+module.exports = { countTitleMentions, getTitleVariants, trimByAsteriskDivider };

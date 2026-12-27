@@ -1,5 +1,5 @@
 import { extractVenueBoxSectionForShowId } from './venue-box-sections';
-const { getTitleVariants, trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
+const { countTitleMentions, getTitleVariants, trimByAsteriskDivider } = require('../lib/multi-show-asterisk-divider');
 const { scoreTimeColumnSection } = require('../lib/column-section-extract');
 const fs = require('fs');
 const path = require('path');
@@ -136,6 +136,9 @@ export function trimMultiShowText(
   };
 }
 
+// Longer than any single review on file; pages past this are columns or transcripts.
+const SINGLE_REVIEW_MAX_CHARS = 25000;
+
 function trimByHeading(
   fullText: string,
   targetShowTitle: string,
@@ -197,6 +200,15 @@ function trimByHeading(
   const sectionLower = section.toLowerCase();
   const hasTitle = titleVariants.some(v => sectionLower.includes(v));
   if (!hasTitle) {
+    return fail;
+  }
+
+  // BRO-10055: a photo caption or credits box naming the show also looks like a heading. Cutting there scored
+  // 1526 of 9033 chars of the NYT Young Frankenstein review. In a real column the rest is about other shows;
+  // an intro or a comparison names this one once or twice. Very long pages (transcripts) keep their cut.
+  const removed = [...lines.slice(0, startLine), ...lines.slice(endLine)].join('\n');
+  const outside = countTitleMentions(removed, titleVariants);
+  if (fullText.length <= SINGLE_REVIEW_MAX_CHARS && outside >= 3 && outside > countTitleMentions(section, titleVariants)) {
     return fail;
   }
 
