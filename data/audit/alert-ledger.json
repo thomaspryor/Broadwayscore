@@ -65979,13 +65979,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T18:50:20.167Z",
+      "lastSeen": "2026-12-27T19:19:26.575Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.173Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.173Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65993,13 +65993,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T18:50:20.210Z",
+      "lastSeen": "2026-12-27T19:19:26.602Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.214Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.214Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 13
+      "silentRefires": 14
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66558,7 +66558,7 @@
       "resolvedAt": "2026-12-27T18:47:49.176Z"
     },
     "land:land/bro-10089-opening-dates": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Landing blocked: unit-tests-node red on land/bro-10089-opening-dates",
       "firstSeen": "2026-12-27T18:31:29.531Z",
@@ -66568,7 +66568,8 @@
       "lastSurfacedAt": "2026-12-27T18:31:29.531Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "resolvedAt": "2026-12-27T19:19:26.475Z"
     },
     "slug-misroute:9bf8cc2e166a": {
       "status": "open",
