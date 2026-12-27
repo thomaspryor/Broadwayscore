@@ -716,7 +716,7 @@ function tourContextForShow(show) {
     currentShowCategory: show.category || 'broadway',
     currentShowVenue: show.venue || show.theater || null,
     currentShowYear: Number.isFinite(year) ? year : null,
-    tourWordingExpected: show.category === 'tour' || (show.category === 'regional' && isUkTourVenue(show.venue)) || show.status === 'tour-stop' || show.type === 'special',
+    tourWordingExpected: show.category === 'tour' || (show.category === 'regional' && isUkTourVenue(show.venue || show.theater)) || show.status === 'tour-stop' || show.type === 'special',
   };
 }
 

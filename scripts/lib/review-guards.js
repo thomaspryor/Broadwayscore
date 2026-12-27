@@ -5369,8 +5369,11 @@ function bodylessCorroboratedByProduction(data, show) {
     .replace(/\b(theat(re|er)|the)\b/g, ' ').replace(/\s+/g, ' ').trim();
   const text = ` ${norm(raw)} `;
   if (text.trim() === '') return false;
-  const venue = norm(show.venue);
+  const { isUkTourVenue, stripUkTourSuffix } = require('./market-label');
+  const venue = norm(stripUkTourSuffix(show.venue));
   if (venue.length >= 6 && text.includes(` ${venue} `)) return true;
+  // A UK tour's later stops never name the theatre it is filed at (BRO-10023).
+  if (isUkTourVenue(show.venue) && / (uk|ireland|current|new) tour | touring /.test(text)) return true;
   const cast = Array.isArray(show.cast) ? show.cast : [];
   return cast.some((c) => {
     const name = norm((c && (c.name || c.actor)) || c);

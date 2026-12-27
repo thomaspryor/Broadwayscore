@@ -179,6 +179,7 @@ const { detectIngestCollision } = require('./lib/manual-review-fields');
 const { cleanSearchTitle } = require('./lib/title-normalization');
 const { extractReviewsFromLBO } = require('./scrape-london-box-office-roundups');
 const { isLondonMarket } = require('./lib/venue-classification');
+const { isUkTourVenue, isUkRegionalVenue } = require('./lib/market-label');
 const { parseDate, parseHistoricalDate, maxPlausibleYear } = require('./lib/date-utils');
 const { isFlaggedForRoundupMerge, uniqueReviewFilename } = require('./lib/review-file-match');
 const { getFoundOutletIds, getFlaggedOnlyOutletIds } = require('./lib/found-outlet-ids');
@@ -2251,7 +2252,7 @@ async function searchBWWRoundup(show, year, options = {}) {
   // SERP finds the actual URL regardless of BWW's slug choice. Run BEFORE URL guessing.
   try {
     const titleForSearch = show.title.replace(/'/g, '');
-    const marketKeyword = isLondonMarket(show.category) ? 'west end' : (show.category === 'off-broadway') ? 'off-broadway' : (show.category === 'tour') ? 'national tour' : 'broadway';
+    const marketKeyword = isLondonMarket(show.category) ? 'west end' : (show.category === 'off-broadway') ? 'off-broadway' : (show.category === 'tour') ? 'national tour' : isUkTourVenue(show.venue) ? 'uk tour' : 'broadway';
     const searchQuery = `site:broadwayworld.com/article "Review Roundup" "${titleForSearch}" ${marketKeyword} ${year}`;
     console.log(`    Searching Google for BWW roundup...`);
     const serpResults = await serpQuery(searchQuery, { nbResults: 5 });
@@ -3365,7 +3366,9 @@ function createReviewFile(showId, reviewData, options = {}) {
   // For off-broadway shows, allow off-broadway content through
   const outletText = reviewData.outlet || reviewData.outletId || '';
   const allowOffBroadway = options.allowOffBroadway || false;
-  const allowWestEnd = options.allowWestEnd || false;
+  // An outlet called "London Theatre" or "West End Best Friend" reviews UK shows outside London too (BRO-10023).
+  const _uk = getShowData(showId) || {};
+  const allowWestEnd = options.allowWestEnd || (_uk.category === 'regional' && isUkRegionalVenue(_uk.venue)) || false;
   const allowOpera = options.allowOpera || false;
   // Regional tryouts: isNotBroadway() rejects any text containing "world
   // premiere" unless allowRegional, and a tryout review says exactly that.
@@ -4862,9 +4865,10 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
          /\bat the (ahmanson|old globe|la jolla|goodman|steppenwolf|arena stage)\b/.test(roundupTitle));
     // A national tour takes only its own tour roundups; a Broadway show never does (BRO-4262).
     const isTourShow = show.category === 'tour';
+    const ukTour = isUkTourVenue(show.venue); // its own roundup says "on tour" (BRO-10023)
     const tourRoundup = isNationalTourRoundupSlug((bwwResult.url || '').split('/article/')[1] || '');
     if (isTourShow ? !tourRoundup : (isNotBroadway(roundupTitle, { allowOffBroadway: isOffBroadway, allowWestEnd: isWestEnd, allowOpera: show.type === 'opera', allowRegional: isRegional }) ||
-        /\bon tour\b/.test(roundupTitle) || /\bnational tour\b/.test(roundupTitle) ||
+        (!ukTour && /\bon tour\b/.test(roundupTitle)) || /\bnational tour\b/.test(roundupTitle) ||
         venueMarkersDisqualify)) {
       console.log(`    ✗ Skipping non-Broadway roundup: ${bwwResult.url}`);
     } else {
@@ -6166,7 +6170,7 @@ async function gatherReviewsForShow(showId, aggregatorsOnly = false, options = {
       // Create stub file for unmatched BWW excerpts
       if (!matched) {
         // Non-Broadway guard for BWW stubs (tours, off-Broadway, film/TV)
-        if (isNotBroadway(bwwReview.outlet || bwwReview.outletId || '', { allowOffBroadway: isOffBroadway, allowWestEnd: isWestEnd, allowOpera: show.type === 'opera', allowRegional: show.category === 'regional', allowTour: show.category === 'tour' })) {
+        if (isNotBroadway(bwwReview.outlet || bwwReview.outletId || '', { allowOffBroadway: isOffBroadway, allowWestEnd: isWestEnd || (show.category === 'regional' && isUkRegionalVenue(show.venue)), allowOpera: show.type === 'opera', allowRegional: show.category === 'regional', allowTour: show.category === 'tour' })) {
           console.log(`    [BWW skip] Non-Broadway outlet: ${bwwReview.outlet}`);
           continue;
         }

@@ -123,6 +123,10 @@ const UK_TOUR_VENUE = /\(UK(?: and Ireland)? Tour\)\s*$/i;
 function isUkTourVenue(venue) {
   return typeof venue === 'string' && UK_TOUR_VENUE.test(venue);
 }
+/** "3Olympia Theatre, Dublin (UK and Ireland Tour)" -> "3Olympia Theatre, Dublin". */
+function stripUkTourSuffix(venue) {
+  return typeof venue === 'string' ? venue.replace(UK_TOUR_VENUE, '').trim() : venue;
+}
 let _ukRegionalVenues = null;
 let _ukRegionalVenuesWarned = false;
 function ukRegionalVenueMatches() {
@@ -240,10 +244,11 @@ function getRegionalPromptContext(venue) {
   if (isUkTourVenue(venue)) {
     return [
       'NOTE: This is a UK TOUR (UK and Ireland): one touring production playing one town after another.',
-      `It is filed under a theatre it played early on (${venue.replace(UK_TOUR_VENUE, '').trim() || 'not named'}), but a review`,
+      `It is filed under a theatre it played early on (${stripUkTourSuffix(venue) || 'not named'}), but a review`,
       'of ANY stop (any town, any theatre in the UK or Ireland, London theatres on the tour included) IS a review of THIS production and is valid.',
       'Mentions of an earlier West End or Broadway run, its cast or its awards are normal background, not evidence',
-      'of a mismatch. Mark wrong_production only if the critic is reviewing a West End or Broadway sit-down run, a US or',
+      'of a mismatch. Mark wrong_production when the performance the critic saw was NOT a stop of this tour:',
+      'a West End or Broadway sit-down run (the critic saw it at its London or New York home, not on tour), a US or',
       'other overseas production, a different UK tour of the same title (another year or another company), or a separate',
       'regional, amateur or school staging.',
     ].join(' ');
@@ -342,6 +347,7 @@ module.exports = {
   MARKET_LABELS,
   MARKET_LABEL_REGIONAL_UK,
   isUkTourVenue,
+  stripUkTourSuffix,
   MARKET_LABEL_REGIONAL_AU,
   isAuRegionalVenue,
   getRegionalCountry,

@@ -19,7 +19,7 @@ require('./llm-usage-install'); // LLM spend meter: before any client is built (
 const fs = require('fs');
 const path = require('path');
 const { GEMINI_FLASH } = require('./models');
-const { getMarketLabel } = require('./market-label');
+const { getMarketLabel, isUkTourVenue } = require('./market-label');
 const { geminiThinkingOff } = require('./llm-batch.js'); // 2.x: thinkingBudget 0, 3.x: thinkingLevel minimal (BRO-7511)
 
 // ============================================================
@@ -185,7 +185,8 @@ function buildVerificationPrompt({ market, venue, creatives, strict } = {}) {
 
   const venueRejectRule = `- The image names a THEATER or PRODUCING COMPANY belonging to a DIFFERENT market than this production. This is a ${label} production${atVenue}. Venue and company branding consistent with ${label} is EXPECTED on the poster and must be ACCEPTED — expected venues here are ${profile.expected}. Only reject on a genuine cross-market mismatch, e.g. ${profile.mismatch}.`;
 
-  const tourRule = profile.tourRule
+  // A UK tour's own poster often lists its towns (BRO-10023).
+  const tourRule = isUkTourVenue(venue) ? '' : profile.tourRule
     ? '\n- The image is PRIMARILY focused on "National Tour", "US Tour", "UK Tour", or a touring itinerary of multiple cities. (Small-print tour mentions on an otherwise correct poster are OK — only reject when tour branding is the main focus.)'
     : '\n- The image is PRIMARILY focused on a MULTI-CITY touring itinerary. (This production\'s own theater and city on the poster is expected, not tour branding.)';
 
