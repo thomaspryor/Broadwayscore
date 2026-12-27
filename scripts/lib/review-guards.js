@@ -5808,6 +5808,8 @@ function evaluateUrlYearGuard(data, show, guardEntry) {
 function evaluateDirectorGuard(data, show, directorMap) {
   if (!data || !directorMap || data.routedFromShowId || humanClearsWrongProduction(data)) return null;
   if (wrongProductionLaneBypass(data, show)) return null;
+  // BRO-10085: the model vote read this text and said it reviews this production; a name match cannot outrank it.
+  if (data.heldOutSettlement && require('./held-out-settlement').saysReview(data)) return null;
   const text = (data.fullText || require('./excerpt-fields').getExcerpts(data)[0] || '').toLowerCase();
   if (text.length < 30) return null;
   const { toDateMs } = require('./date-utils');

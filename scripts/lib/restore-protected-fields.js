@@ -77,6 +77,7 @@ const MANUAL_FIELDS = [
   'coverageHoleSettlement',
   'heldOutSettlement',
   'liveWrongProductionSettlement', // BRO-9286: live wrong-production settler verdicts, same reason
+  'junkPageSettlement', 'junkPageSetAside', // BRO-10085: junk-page settler verdicts and what they cleared
   'showMentionSettlement', // BRO-9409: unnamed-show settler verdicts, same reason
   'wrongProductionManualClear',
   'wrongArticleManualClear',
@@ -532,7 +533,10 @@ function reconcileProtectedFields(local, remote, ours, opts = {}) {
     // governing top-level field was deliberately cleared, do NOT resurrect
     // the nested CV flag — the rebuild pre-pass would re-promote it and
     // silently re-exclude the review.
-    if (isIntentionalClear(CV_FIELD_TO_TOPLEVEL[key], local, cvSource === remote.contentVerification ? remote : ours)) { cvClearFired = true; continue; }
+    const cvRecord = cvSource === remote.contentVerification ? remote : ours;
+    // BRO-10085: a junk page set aside takes the whole verdict on that page with it.
+    if (isIntentionalClear(CV_FIELD_TO_TOPLEVEL[key], local, cvRecord)
+      || (localHadNoCv && isIntentionalClear('contentVerification', local, cvRecord))) { cvClearFired = true; continue; }
 
     if (!local.contentVerification) local.contentVerification = {};
     local.contentVerification[key] = cvSource[key];

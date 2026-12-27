@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
-const { findScoredAbsent, summarizeScoredAbsent } = require('./lib/scored-absent');
+const { findScoredAbsent, summarizeScoredAbsent, scoredDropReasons, countDropReasons } = require('./lib/scored-absent');
 const { explainRecoveryExclusion } = require('./lib/recovery-exclusions');
 const { isScoreable } = require('./lib/is-scoreable');
 const { loadOutletRegistry } = require('./lib/review-normalization');
@@ -29,7 +29,8 @@ function run({ root = path.join(__dirname, '..'), argv = process.argv.slice(2), 
   const byId = new Map((Array.isArray(shows) ? shows : shows.shows || []).map((s) => [s.id, s]));
   const reviews = JSON.parse(fs.readFileSync(path.join(root, 'data', 'reviews.json'), 'utf8')).reviews || [];
   const present = new Map();
-  for (const r of reviews) { if (!present.has(r.showId)) present.set(r.showId, new Set()); present.get(r.showId).add(r.outletId); }
+  const rowsOf = new Map();
+  for (const r of reviews) { if (!rowsOf.has(r.showId)) rowsOf.set(r.showId, []); rowsOf.get(r.showId).push(r); if (!present.has(r.showId)) present.set(r.showId, new Set()); present.get(r.showId).add(r.outletId); }
   const registry = loadOutletRegistry();
   const dual = new Set();
   for (const [id, o] of Object.entries(registry.outlets)) {
@@ -40,6 +41,7 @@ function run({ root = path.join(__dirname, '..'), argv = process.argv.slice(2), 
   const explain = (d, s, p) => explainRecoveryExclusion(d, s, p, marketContext);
   const textsDir = textsDirOpt || resolveReviewTextsDir();
   const rows = [];
+  const drops = []; // BRO-10085: every scored file off the site, with its rule
   for (const showId of fs.readdirSync(textsDir)) {
     if (/^[_.]/.test(showId)) continue;
     const show = byId.get(showId); if (!show) continue;
@@ -56,20 +58,25 @@ function run({ root = path.join(__dirname, '..'), argv = process.argv.slice(2), 
       if (Math.abs(Date.parse(led.generatedAt) - reviewsMtime) < 6 * 3600e3) for (const e of led.exclusions || []) ledger.set(e.file, e.reason);
     } catch { /* no ledger for this show */ }
     rows.push(...findScoredAbsent({ showId, show, files, presentOutlets: present.get(showId) || new Set(), ledger, explain, scoreable: isScoreable, normalize: normalizeOutlet, graceHours }));
+    drops.push(...scoredDropReasons({ showId, show, files, rows: rowsOf.get(showId) || [], ledger, explain: (d, s, f) => explain(d, s, path.join(dir, f)), normalize: normalizeOutlet, graceHours }));
   }
   const summary = summarizeScoredAbsent(rows);
   log(`scored-absent: total ${summary.total}, explained ${summary.explained}, grace ${summary.grace}, SILENT ${summary.silent}`);
   log(`by reason: ${JSON.stringify(summary.byReason)}`);
   for (const r of rows.filter((x) => x.status === 'silent').slice(0, 25)) log(`  SILENT ${r.showId}/${r.file}`);
+  const noReason = drops.filter((r) => r.status === 'no-reason');
+  log(`scored reviews off the site: ${drops.length}, NO RECORDED REASON ${noReason.length}`);
+  log(`by rule: ${JSON.stringify(countDropReasons(drops))}`);
+  for (const r of noReason.slice(0, 25)) log(`  NO REASON ${r.showId}/${r.file}`);
   if (outArg) {
     // Opt-in only: a committed report under data/audit/ would be an unaudited path in every rebuild workflow's
     // blanket push and veto its API fallback (land run 44883213553).
     const out = path.resolve(outArg);
     fs.mkdirSync(path.dirname(out), { recursive: true });
-    fs.writeFileSync(out, JSON.stringify({ generatedAt: new Date().toISOString(), ...summary, rows }, null, 1) + '\n');
+    fs.writeFileSync(out, JSON.stringify({ generatedAt: new Date().toISOString(), ...summary, rows, drops }, null, 1) + '\n');
     log(`wrote ${out}`);
   }
-  return { summary, rows, exitCode: strict && summary.silent > 0 ? 1 : 0 };
+  return { summary, rows, drops, exitCode: strict && (summary.silent > 0 || noReason.length > 0) ? 1 : 0 };
 }
 
 if (require.main === module) {

@@ -238,6 +238,29 @@ jobs:
         continue-on-error: true
         timeout-minutes: ${{ inputs.held_out_backfill == 'true' && 50 || 8 }}
 
+      # BRO-10085: reviews a listing site quotes that we hid because our fetch stored
+      # some other page (a homepage, another article). The models read the listing's
+      # quote; only a unanimous "review" sets the page aside with every verdict read
+      # from it, and the review is fetched and scored again. Logs file names, rules and
+      # vote counts only. Runs before the review-texts push below.
+      - name: Settle reviews hidden by a junk page (cross-model vote)
+        id: settle-junk-page
+        # lint-allow-swallow: continue-on-error only so a crash cannot skip the steps after it; 'Fail the run if a classifier crashed' below checks this outcome and turns the run red after the pushes (BRO-6261)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HELD_OUT_BACKFILL: ${{ inputs.held_out_backfill }}
+        shell: bash # -eo pipefail: a failing node script must not be masked by tee (BRO-5046)
+        run: |
+          if [ "${HELD_OUT_BACKFILL:-}" = "true" ]; then
+            node scripts/settle-junk-page-reviews.js --apply --limit=500 --max-usd=6 2>&1 | tee -a /tmp/locked-skip.log
+          else
+            node scripts/settle-junk-page-reviews.js --apply 2>&1 | tee -a /tmp/locked-skip.log
+          fi
+        continue-on-error: true
+        timeout-minutes: ${{ inputs.held_out_backfill == 'true' && 30 || 8 }}
+
       # BRO-9286: live reviews the content check called "a different production" at
       # too low a confidence for the rebuild to act on (cv-advisory) stayed live until
       # a session flagged them by hand. The same vote settles them: every model that
@@ -545,6 +568,7 @@ jobs:
             classify-wrong-show=${{ steps.classify-wrong-show.outcome }}
             settle-coverage-holes=${{ steps.settle-coverage-holes.outcome }}
             settle-held-out=${{ steps.settle-held-out.outcome }}
+            settle-junk-page=${{ steps.settle-junk-page.outcome }}
             settle-live-wrong-production=${{ steps.settle-live-wrong-production.outcome }}
             settle-rating-disputes=${{ steps.settle-rating-disputes.outcome }}
             settle-review-submissions=${{ steps.settle-review-submissions.outcome }}

@@ -72,4 +72,58 @@ function summarizeScoredAbsent(rows) {
   };
 }
 
-module.exports = { findScoredAbsent, summarizeScoredAbsent, wholeShowSkipReason, DECIDED_FLAGS, INCLUDABLE_TIERS };
+// BRO-10085: the wider question. findScoredAbsent only judges files the canonical predicate calls includable, so a
+// scored review hidden by a wrong flag was never counted anywhere. This one asks it of EVERY scored file: if the review
+// is not in reviews.json, which rule dropped it? A drop with no answer is a rule that dropped a review without saying so.
+const SCORE_FIELDS = ['humanReviewScore', 'assignedScore', 'llmScore', 'originalScoreNormalized'];
+function carriesScore(d) {
+  return SCORE_FIELDS.some((k) => {
+    const v = d && d[k] && typeof d[k] === 'object' ? d[k].score : d && d[k];
+    return v !== null && v !== '' && v !== true && v !== false && Number.isFinite(Number(v));
+  });
+}
+
+const slug = (s) => String(s || '').normalize('NFKD').replace(/[^a-zA-Z0-9]+/g, '').toLowerCase();
+
+/** Is this file's review on the site: a row of the same outlet with its url or its critic (a file or row with no named critic matches on outlet)?
+ * The rebuild corrects misspelled bylines, so a near-identical name, or one inside the other, is the same critic. */
+function isOnSite(data, rows, normalize = (x) => x) {
+  const { areSameCriticFuzzy } = require('./review-guards');
+  const outlet = normalize(data.outletId || data.outlet || '');
+  const critic = slug(data.criticName);
+  return (rows || []).some((r) => {
+    if (r.outletId !== data.outletId && normalize(r.outletId || '') !== outlet) return false;
+    const rc = slug(r.criticName);
+    return (data.url && r.url === data.url) || !critic || critic === 'unknown' || !rc || rc === 'unknown' || rc === critic
+      || rc.includes(critic) || critic.includes(rc) || areSameCriticFuzzy(rc, critic);
+  });
+}
+
+/**
+ * Every scored review file of one show that is not on the site, with the rule that dropped it.
+ * @param {object} p  showId, show, files as in findScoredAbsent; rows: this show's reviews.json rows
+ * @param {Map<string,string>} p.ledger file -> drop reason the rebuild recorded in this run
+ * @param {(data,show,path)=>string|null} p.explain  canonical exclusion rule (null = none)
+ * @returns {{showId,file,reason:string|null,status:'explained'|'grace'|'no-reason'}[]}
+ */
+function scoredDropReasons({ showId, show, files, rows, ledger, explain, normalize, nowMs = Date.now(), graceHours = 48 }) {
+  const out = [];
+  for (const { file, data, mtimeMs } of files) {
+    if (!carriesScore(data) || isOnSite(data, rows, normalize)) continue;
+    let reason = (ledger && ledger.get(file)) || wholeShowSkipReason(show);
+    if (!reason) { try { reason = explain(data, show, file); } catch { reason = null; } }
+    const stamp = recordedAt(data, mtimeMs);
+    const young = stamp !== null && nowMs - stamp < graceHours * 3600e3;
+    out.push({ showId, file, reason: reason || null, status: reason ? 'explained' : young ? 'grace' : 'no-reason' });
+  }
+  return out;
+}
+
+/** Counts per rule, largest first. */
+function countDropReasons(rows) {
+  const n = {};
+  for (const r of rows) { const k = r.reason || (r.status === 'grace' ? '(newer than the rebuild)' : '(no reason)'); n[k] = (n[k] || 0) + 1; }
+  return Object.fromEntries(Object.entries(n).sort((a, b) => b[1] - a[1]));
+}
+
+module.exports = { carriesScore, isOnSite, scoredDropReasons, countDropReasons, findScoredAbsent, summarizeScoredAbsent, wholeShowSkipReason, DECIDED_FLAGS, INCLUDABLE_TIERS };

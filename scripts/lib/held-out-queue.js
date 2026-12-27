@@ -65,9 +65,9 @@ function queueCandidate(data, show, filePath, opts = {}) {
   if (!data || !show || humanRuled(data)) return null;
   // BRO-9281: the model vote already ruled on this body (flag stands, split, or released); asked again only after a
   // refetch or its recheck date.
-  // A live verdict from either class settles it (an X hold must not be re-voted as H, BRO-9281).
-  const { liveSettlement } = require('./held-out-settlement');
-  if (liveSettlement(data, 'H', today.getTime()) || liveSettlement(data, 'X', today.getTime())) return null;
+  // A live verdict from any class settles it (an X or M hold must not be re-voted as H, BRO-9281, BRO-10085).
+  const { liveSettlement, CLASSES } = require('./held-out-settlement');
+  if (CLASSES.some((c) => liveSettlement(data, c, today.getTime()))) return null;
   // BRO-9286: a flag the live wrong-production vote placed is a settled model ruling too; the held-out vote must not
   // re-ask it and release it (two settlers overturning each other on separately drawn votes).
   const lwp = require('./live-wrong-production-settlement').liveSettlement(data, today.getTime());

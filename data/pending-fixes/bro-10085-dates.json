@@ -1,0 +1,98 @@
+{
+  "issueNumber": "bro-10085-dates",
+  "planId": "05712f47-6dcd-4aad-9504-a0ac8b6fbf0c",
+  "status": "pending",
+  "createdAt": "2026-12-27T16:44:44.947Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Correct opening dates that were set to the date of the first review found",
+    "steps": [
+      "shows.json: twelfth-night-royal-shakespeare-regional-2025.openingDate",
+      "shows.json: twelfth-night-royal-shakespeare-regional-2025.previewsStartDate",
+      "shows.json: twelfth-night-royal-shakespeare-regional-2025.closingDate",
+      "shows.json: frankenstein-leeds-regional-2024.openingDate",
+      "shows.json: the-great-gatsby-pitlochry-festival-regional-2025.previewsStartDate",
+      "shows.json: the-great-gatsby-pitlochry-festival-regional-2025.openingDate",
+      "shows.json: the-great-gatsby-pitlochry-festival-regional-2025.closingDate",
+      "shows.json: moby-dick-in-the-dark-regional-2021.openingDate"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "twelfth-night-royal-shakespeare-regional-2025",
+        "field": "openingDate",
+        "oldValue": "2025-01-12",
+        "newValue": "2024-12-12",
+        "description": "shows.json: twelfth-night-royal-shakespeare-regional-2025.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "twelfth-night-royal-shakespeare-regional-2025",
+        "field": "previewsStartDate",
+        "oldValue": null,
+        "newValue": "2024-12-05",
+        "description": "shows.json: twelfth-night-royal-shakespeare-regional-2025.previewsStartDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "twelfth-night-royal-shakespeare-regional-2025",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2025-01-18",
+        "description": "shows.json: twelfth-night-royal-shakespeare-regional-2025.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "frankenstein-leeds-regional-2024",
+        "field": "openingDate",
+        "oldValue": "2024-03-31",
+        "newValue": "2024-02-15",
+        "description": "shows.json: frankenstein-leeds-regional-2024.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-great-gatsby-pitlochry-festival-regional-2025",
+        "field": "previewsStartDate",
+        "oldValue": null,
+        "newValue": "2025-06-27",
+        "description": "shows.json: the-great-gatsby-pitlochry-festival-regional-2025.previewsStartDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-great-gatsby-pitlochry-festival-regional-2025",
+        "field": "openingDate",
+        "oldValue": "2025-08-31",
+        "newValue": "2025-07-02",
+        "description": "shows.json: the-great-gatsby-pitlochry-festival-regional-2025.openingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-great-gatsby-pitlochry-festival-regional-2025",
+        "field": "closingDate",
+        "oldValue": null,
+        "newValue": "2025-09-25",
+        "description": "shows.json: the-great-gatsby-pitlochry-festival-regional-2025.closingDate"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "moby-dick-in-the-dark-regional-2021",
+        "field": "openingDate",
+        "oldValue": "2021-04-01",
+        "newValue": "2021-03-11",
+        "description": "shows.json: moby-dick-in-the-dark-regional-2021.openingDate"
+      }
+    ]
+  }
+}

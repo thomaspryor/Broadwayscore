@@ -175,4 +175,5 @@ module.exports = {
   isExcerptOnlyRejection,
   voidErrorPageVerdicts,
   isErrorPageVoidedField,
+  hasHumanOwner,
 };

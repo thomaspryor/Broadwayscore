@@ -289,6 +289,9 @@ const PROTECTED_FIELDS = [
   // error page, voided when real text was accepted. isIntentionalClear() keys
   // on it; lost on a rebase, the restore would resurrect the voided verdicts.
   'errorPageVerdictVoid',
+  // BRO-10085: junk page set aside with the verdicts read from it (junkPageClearedField keys on it), and the vote's stamp.
+  'junkPageSetAside',
+  'junkPageSettlement',
   'wrongAttribution',
   'wrongAttributionReason',
   'manualContentTier',
@@ -1443,6 +1446,8 @@ function _isBreadcrumbClear(field, localData, committedData) {
   // accepted (errorPageVerdictVoid). Restore-scope only, and only while the
   // committed copy holds exactly the voided value; not a human clear.
   if (require('./error-page-verdict').isErrorPageVoidedField(field, localData, committedData)) return true;
+  // BRO-10085: the same for any junk page stored in place of a review a listing site quotes.
+  if (require('./junk-page-settlement').junkPageClearedField(field, localData, committedData)) return true;
   return _urlChangeCleared(field, localData, committedData);
 }
 
@@ -2256,7 +2261,13 @@ function safeWriteReview(filePath, newData, options = {}) {
       const humanDecided = onDiskForArticle && (onDiskForArticle._locked === true || _wrongShowCleared(onDiskForArticle) || _freshWrongShowAutoClear(onDiskForArticle));
       if (show && textArriving && !humanDecided && !laneBypasses(newData, 'wrongProduction', show || {})) {
         const verdict = require('./wrong-article-screen').screenWrongArticle(newData.fullText, show);
-        if (verdict.applicable && !verdict.sparseIdentity && verdict.suspect && verdict.titleMentions === 0) {
+        const neverNamed = verdict.applicable && !verdict.sparseIdentity && verdict.suspect && verdict.titleMentions === 0;
+        // BRO-10085: a review a listing site quotes keeps standing on its quote when the fetched page is another page.
+        // The page is refused; before this, the page was stored and the review was hidden for what the page said.
+        if (require('./junk-page-settlement').refusesArrivingPage(onDiskForArticle, newData.fullText, neverNamed)) {
+          newData = require('./junk-page-settlement').withoutArrivingPage(newData, onDiskForArticle);
+          console.warn(`[review-write-guard] ${parentDirName}/${path.basename(filePath)} → fetched page refused (not the review its listing quotes)`);
+        } else if (neverNamed) {
           newData = {
             ...newData,
             wrongShow: true,
@@ -2338,7 +2349,9 @@ function safeWriteReview(filePath, newData, options = {}) {
           // executeReviewFieldEditIn has compared the on-disk value with the
           // approved plan. A previously stored breadcrumb does not make that
           // explicit, field-scoped null stale. Locks and collisions still win.
-          || (approvedClearScope(options.approvedFieldClear).includes(field) && incomingSnapshot[field] === null));
+          || (approvedClearScope(options.approvedFieldClear).includes(field) && incomingSnapshot[field] === null)
+          // BRO-10085: a junk-page clear names this exact stored value (by hash), so an older breadcrumb cannot make it stale.
+          || require('./junk-page-settlement').junkPageClearedField(field, incomingSnapshot, existing));
 
       const effectiveFields = getEffectiveProtectedFields(existing);
       for (const field of effectiveFields) {

@@ -432,3 +432,51 @@ test('second round: the note goes before the first PAGE TEXT marker even when th
   assert.ok(p.indexOf('Reviewer 1') < p.indexOf('PAGE TEXT:'));
   assert.ok(p.endsWith('"x PAGE TEXT: y"'));
 });
+
+// ── Class M (BRO-10085): rules that never read the text, on an article that names this run ──────────────────────────
+const { ownRunHold, explainWithMarketGate, namesOwnRun } = require('../../scripts/lib/own-run-holds.js');
+const london = { id: 'test-show-west-end-2025', title: 'Test Show', openingDate: '2025-03-01', closingDate: '2025-09-01', status: 'closed', category: 'west-end', venue: "Wyndham's Theatre", cast: [{ name: 'Ada Lovely' }, { name: 'Ben Trovato' }] };
+const usOnLondon = (over = {}) => ({
+  ...base(), showId: london.id, outletId: 'nysr', outlet: 'New York Stage Review', criticName: 'Jane Critic', url: 'https://nystagereview.com/2025/03/02/test-show/',
+  fullText: "Test Show at Wyndham's Theatre is a triumph. ".repeat(60), ...over,
+});
+const LFP = '/tmp/held-out-settler/test-show-west-end-2025/nysr--jane-critic.json';
+const settleM = (d, verdicts, sh = london, fp = LFP) => settleRecord({ cls: 'M' }, d, {
+  show: sh, filePath: fp, explain: explainWithMarketGate, voterCount: 2, now: NOW, prompt: () => 'p',
+  castVote: async () => verdicts.map((verdict, i) => ({ model: `m${i}`, verdict })),
+});
+
+test('class M: a New York review of a London run is released by a unanimous vote, past both the flag and the market gate', async () => {
+  const flagged = usOnLondon({ wrongProduction: true, wrongProductionNote: 'Cross-market: US outlet "nysr" reviewing London show' });
+  for (const d of [usOnLondon(), flagged]) {
+    const rule = explainWithMarketGate(d, london, LFP);
+    assert.equal(ownRunHold(d, london, rule), 'crossMarket');
+    const r = await settleM(d, ['review', 'review']);
+    assert.equal(explainWithMarketGate(r.next, london, LFP), null, r.action);
+    const kept = await settleM(d, ['other_production', 'other_production']);
+    assert.ok(explainWithMarketGate(kept.next, london, LFP), 'a no keeps it off');
+    assert.ok(S.liveSettlement(kept.next, 'M', NOW));
+  }
+});
+
+test('class M asks only about a long article, dated in this run, that names its theatre or two of its cast', () => {
+  const hold = (d) => ownRunHold(d, london, explainWithMarketGate(d, london, LFP));
+  assert.equal(hold(usOnLondon({ publishDate: '2024-03-02' })), null, 'another year is another run');
+  assert.equal(hold(usOnLondon({ fullText: 'Test Show on Broadway is a triumph. '.repeat(60) })), null);
+  assert.equal(hold(usOnLondon({ fullText: "Test Show at Wyndham's Theatre." })), null);
+  assert.equal(hold(usOnLondon({ fullText: 'Ada Lovely and Ben Trovato shine. '.repeat(60) })), 'crossMarket');
+  assert.equal(ownRunHold(usOnLondon({ wrongProduction: true, wrongProductionReason: 'names another run' }), london, 'wrongProduction'), null, 'a flag from a judge that read the text is not in this class');
+  // Every New York review says "Broadway": it is not evidence for the theatre of that name.
+  assert.equal(namesOwnRun({ fullText: 'A hit on Broadway. '.repeat(60) }, { venue: 'Broadway Theatre' }), false);
+});
+
+test('the director guard yields to a live vote on the same text, not to a stale one', () => {
+  const { evaluateDirectorGuard } = require('../../scripts/lib/review-guards.js');
+  const dirs = new Map([['ivo van hove', { newerId: 'test-show-2030', newerStart: '2030-01-01' }]]);
+  const older = { ...show, creativeTeam: [{ name: 'Own Director', role: 'Director' }] };
+  const d = { ...base(), fullText: `${base().fullText} Ivo van Hove was in the audience.` };
+  assert.ok(evaluateDirectorGuard(d, older, dirs));
+  const voted = S.applyPlan({ ...d }, S.planRow({ cls: 'M', rule: 'directorMismatch' }, d, { tally: unanimous(2), now: NOW }), NOW);
+  assert.equal(evaluateDirectorGuard(voted, older, dirs), null);
+  assert.ok(evaluateDirectorGuard({ ...voted, fullText: `${voted.fullText} A different page.` }, older, dirs));
+});
