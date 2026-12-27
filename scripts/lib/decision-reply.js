@@ -313,12 +313,12 @@ function needsSessionNote(why) {
 }
 
 function ownerOnlyComment({ key, name, reason }) {
-  return `Nothing was started, because ${reason}. That step has to be done by you; once it is done, say so on this card and a session will carry out the rest.`;
+  return `Nothing was started, because ${reason}. That step has to be done by you; once it is done, say so in the project chat and a session will carry out the rest.`;
 }
 
 function clarifyComment({ options }) {
   const keys = (options || []).map((o) => o.key).join(', ');
-  return `${TAG_UNCLEAR} Your note is on the card, but I could not tell which option it picks, so nothing has been started. ${keys ? `To choose, reply with just one letter (${keys}).` : 'To choose, reply with a single word: the option you want.'} If you were adding a point instead, no action is needed: it stays here for whoever works on this next.`;
+  return `${TAG_UNCLEAR} Your note is on the card, but I could not tell which option it picks, so nothing has been started. ${keys ? `To choose, answer in the project chat with one letter (${keys}).` : 'To choose, answer in the project chat with the option you want.'} If you were adding a point instead, no action is needed: it stays here for whoever works on this next.`;
 }
 
 /**

@@ -154,7 +154,7 @@ function renderAttentionBlock(attention) {
   for (const c of failedCards) {
     lines.push({
       label: 'failed', text: c.name,
-      action: 'clear the Auto tag on the card to retry, or close the card if it no longer matters',
+      action: 'ask in the project chat to retry it or drop it',
     });
   }
   for (const p of parkedItems) {
@@ -1070,7 +1070,7 @@ function renderOwnerTopBlock(view, { decisionBlocksHtml = '', overnightLine = nu
     if (decisionBlocksHtml) parts.push(decisionBlocksHtml);
   } else if (decisionsUnknown) {
     // BRO-8859: a failed read (Linear 429) is not "none".
-    parts.push(`<p style="font-size:13px;font-weight:700;color:#b45309;margin:0 0 12px;">Couldn't check for decisions this morning, so none are shown here. Open the board to see what is waiting on you.</p>`);
+    parts.push(`<p style="font-size:13px;font-weight:700;color:#b45309;margin:0 0 12px;">Couldn't check for decisions this morning, so none are shown here. Ask in the project chat what is waiting on you.</p>`);
   } else if (view.siteState !== 'affected') {
     // About the OWNER's attention only (no decisions waiting); the visitor
     // status above stays honest on its own.

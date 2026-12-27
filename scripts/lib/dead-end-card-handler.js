@@ -213,7 +213,7 @@ function parkGoesToMacLane(kind) { return kind === 'mac'; }
 function parkLine(kind, macTerm) {
   // A MAC-ONLY line, not a PARKED one: the cloud picker skips it and the Mac lane takes it (BRO-8925).
   if (kind === 'mac') return `MAC-ONLY: ${PARK_MARKER} ${PARK_TEXT.mac}${macTerm ? ` Mac-only: ${macTerm}.` : ''}`;
-  return `PARKED: ${PARK_MARKER} ${PARK_TEXT[kind]} Comment on the card to reopen it.`;
+  return `PARKED: ${PARK_MARKER} ${PARK_TEXT[kind]} Remove this line once that is settled to reopen it.`;
 }
 
 /** PURE. The description with the park line first. */
@@ -257,7 +257,7 @@ function buildParkComment({ kind, pauses, lastPauseBody }) {
     PARK_TEXT[kind],
     `Last pause report: "${excerpt(lastPauseBody)}"`,
     '',
-    'The cloud workers had stopped picking this card up on their own, so it now says why in its description. Comment here to reopen it.',
+    'The cloud workers had stopped picking this card up on their own, so it now says why in its description. Remove that line once it is settled to reopen it.',
   ].join('\n');
 }
 

@@ -38,7 +38,7 @@ export const runtime = 'nodejs';
 
 function gate(req: NextRequest, tokenRaw: string | null): { id: string; hash: string; token: string } | Response {
   if (process.env.OWNER_DECISION_LINKS_DISABLED === 'true') {
-    return notice('Paused', 'Decision links are switched off for now. Nothing was changed. Answer on the Linear card instead.', 503);
+    return notice('Paused', 'Decision links are switched off for now. Nothing was changed. Answer it in the project chat instead.', 503);
   }
   if (rateLimited(req)) return notice('Slow down', 'Too many tries. Wait a few minutes and open the link again.', 429);
   const secret = process.env.APPROVAL_HMAC_SECRET;

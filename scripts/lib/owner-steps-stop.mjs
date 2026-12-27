@@ -29,7 +29,7 @@ import { isMainModule } from './is-main-module.mjs';
 
 const require = createRequire(import.meta.url);
 const { lintOwnerSteps, ownerBlock, RECIPES } = require('./owner-steps.js');
-const { findCardCloseAsk, CARD_CLOSE_MESSAGE } = require('./card-close-ask.js');
+const { findCardCloseAsk, CARD_CLOSE_MESSAGE, findCardActAsk, CARD_ACT_MESSAGE } = require('./card-close-ask.js');
 
 export const OWNER_STEPS_BLOCKING_FROM = '2026-11-28';
 const BYPASS_RE = /^[ \t>*_-]*NO-OWNER-STEPS(?:\*\*)?[ \t]*:[ \t]*(\S.{14,})$/im;
@@ -131,6 +131,15 @@ export function stopHookDecision({ lastMessage = '', env = process.env }) {
       message: `${CARD_CLOSE_MESSAGE}\nOffending ask: ${cardAsk}`,
     };
   }
+  const cardAct = env.CARD_CLOSE_ASK_STOP_DISABLE === '1' ? null : findCardActAsk(lastMessage);
+  if (cardAct) {
+    return {
+      decision: 'block',
+      key: 'card-act-' + createHash('sha1').update(cardAct).digest('hex').slice(0, 12),
+      reason: 'card-act-ask',
+      message: `${CARD_ACT_MESSAGE}\nOffending line: ${cardAct}`,
+    };
+  }
   if (BYPASS_RE.test(lastMessage)) return { decision: 'allow', reason: 'NO-OWNER-STEPS bypass' };
   const problems = lintOwnerSteps(lastMessage);
   if (!problems.length && codexOwner && missingPreview(lastMessage)) {
@@ -167,7 +176,7 @@ export function main(argv, { env = process.env, now = new Date(), stdin = null }
   const counter = path.join(os.tmpdir(), `owner-steps-stop-${createHash('sha1').update(String(input.transcript_path || input.session_id || '') + '\u0000' + d.key).digest('hex').slice(0, 12)}`);
   let n = 0;
   try { n = parseInt(fs.readFileSync(counter, 'utf8'), 10) || 0; } catch { /* first block */ }
-  const cardClose = d.reason === 'card-close-ask';
+  const cardClose = d.reason === 'card-close-ask' || d.reason === 'card-act-ask';
   const budget = cardClose ? CARD_CLOSE_BUDGET : blockBudget(now);
   logHit({ session: input.session_id || null, blocked: n < budget, n, budget, reason: d.reason });
   if (n >= budget) return 0;
