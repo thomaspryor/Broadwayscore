@@ -729,7 +729,7 @@ test('--bg-sync process: really runs detached-style, logs the outcome, and only 
 });
 
 test('BRO-10034 backgroundCatchUp: an old shallow clone catches up without downloading old file versions', () => {
-  const { backgroundCatchUp } = require('../lib/code-checkout-staleness.js');
+  const { backgroundCatchUp, trySyncCodeCheckout } = require('../lib/code-checkout-staleness.js');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bro-10034-shallow-'));
   const git = (d, ...a) => execFileSync('git', ['-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { encoding: 'utf8' }).trim();
   const origin = path.join(dir, 'origin'); const old = path.join(dir, 'old');
@@ -750,6 +750,9 @@ test('BRO-10034 backgroundCatchUp: an old shallow clone catches up without downl
     for (const v of ['five', 'six', 'seven']) commit(v);
     git(split, 'fetch', '-q', '--depth=1', 'origin', '+refs/heads/main:refs/remotes/origin/main');
     assert.throws(() => git(split, 'merge-base', 'HEAD', 'origin/main'));
+    let started = 0;
+    const fg = trySyncCodeCheckout({ repoDir: split, behind: 1, ahead: 1, startBackground: () => { started += 1; return 7; } });
+    assert.equal(fg.synced, false); assert.equal(started, 1, 'session start hands a split clone to the background job');
     const j = backgroundCatchUp({ repoDir: split, attempts: 1 });
     assert.equal(j.synced, true, j.reason);
     assert.equal(fs.readFileSync(path.join(split, 'a.js'), 'utf8'), 'seven\n');

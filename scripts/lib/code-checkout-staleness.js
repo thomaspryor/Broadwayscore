@@ -382,6 +382,10 @@ function trySyncCodeCheckout({ repoDir, behind, ahead, execFn = execFileSync, en
   if (env.CODE_SYNC_DISABLED === '1') return no('disabled (CODE_SYNC_DISABLED=1)');
   if (!(behind > 0)) return no('not behind origin/main');
   const alreadyLanded = ahead > 0;
+  if (alreadyLanded && historySplit(git)) {
+    const bgPid = startBackground(repoDir);
+    return { ...no(`this shallow clone shares no commit with origin/main${bgPid ? `; background catch-up started, pid ${bgPid}` : ''}`), bgPid };
+  }
   let branch = '';
   try {
     branch = git(['symbolic-ref', '-q', 'HEAD']);
@@ -510,10 +514,13 @@ function backgroundSyncRunning(repoDir) {
  * HEAD looks "ahead" of main and every sync refuses. Fetch the commits between them. The date is the oldest commit
  * the clone was cut at, less a day, so no history already here is dropped.
  */
+function historySplit(git) {
+  try { if (git(['rev-parse', '--is-shallow-repository']) !== 'true') return false; } catch { return false; }
+  try { git(['merge-base', 'HEAD', REMOTE_MAIN]); return false; } catch { return true; }
+}
 function joinShallowHistory(repoDir, git, log, timeoutMs) {
   try {
-    if (git(['rev-parse', '--is-shallow-repository']) !== 'true') return;
-    try { git(['merge-base', 'HEAD', REMOTE_MAIN]); return; } catch { /* no shared commit: join them */ }
+    if (!historySplit(git)) return;
     const p = git(['rev-parse', '--git-path', 'shallow']);
     const cuts = require('fs').readFileSync(require('path').resolve(repoDir, p), 'utf8').split('\n').filter(Boolean);
     const oldest = Math.min(...git(['log', '--no-walk', '--format=%ct', ...cuts]).split('\n').map(Number));
@@ -548,7 +555,7 @@ function backgroundCatchUp({ repoDir, expectHead = null, execFn = execFileSync, 
   if (!(behind > 0)) return no('already current');
   // Share the foreground proof and safety checks; never back up or clear
   // uncommitted edits on a diverged branch before deciding it already landed.
-  if (ahead > 0) return trySyncCodeCheckout({ repoDir, behind, ahead, execFn, env, syncTimeoutMs });
+  if (ahead > 0) return trySyncCodeCheckout({ repoDir, behind, ahead, execFn, env, syncTimeoutMs, startBackground: () => null });
   // Data files are handled by the backup below; any other dirty tracked file must be explained by origin/main or it refuses.
   const healedBg = reconcileInterruptedFastForward({ repoDir, execFn, timeoutMs: syncTimeoutMs, ignore: (p) => p.startsWith('data/') });
   const healedBgCount = (healedBg.reverted || 0) + (healedBg.removed || 0);
