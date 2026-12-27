@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T00:13:49.830Z",
+  "generatedAt": "2026-12-27T01:41:05.620Z",
   "advisory": true,
   "windowDays": 7,
   "shows": [
@@ -26,6 +26,10 @@
       "error": "HTTP 403 for https://davidcote1.substack.com/feed"
     },
     {
+      "outletId": "this-week-in-new-york",
+      "error": "Timeout fetching https://twi-ny.com/feed/"
+    },
+    {
       "outletId": "bachtrack",
       "error": "HTTP 403 for https://bachtrack.com/rss.xml"
     },
@@ -46,7 +50,7 @@
       "error": "HTTP 403 for https://onin.london/feed/"
     }
   ],
-  "itemsScanned": 1236,
+  "itemsScanned": 1222,
   "matchedGaps": 0,
   "possibleGaps": 0,
   "gaps": []

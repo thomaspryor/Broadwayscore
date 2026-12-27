@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-27T00:12:01.989Z",
+  "generatedAt": "2026-12-27T01:38:51.142Z",
   "windowDays": 1095,
-  "targets": 12,
-  "auditedThisRun": 12,
-  "carriedForward": 3335,
+  "targets": 8,
+  "auditedThisRun": 8,
+  "carriedForward": 3339,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
     "withGap": 722,
-    "missingCurrentRun": 1874,
+    "missingCurrentRun": 1876,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 898,
     "totalRecoverable": 42,
@@ -16,7 +16,7 @@
     "humanExcluded": 62,
     "automatedExcluded": 932,
     "automatedExcludedListed": 733,
-    "priorProductionCitations": 10087
+    "priorProductionCitations": 10089
   },
   "results": [
     {
@@ -38368,6 +38368,7 @@
         }
       ],
       "ingestSkippedByCap": [],
+      "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
@@ -38454,7 +38455,7 @@
         "liveCount": 8,
         "candidateCount": 9
       },
-      "computedAt": "2026-12-13T01:13:03.564Z"
+      "computedAt": "2026-12-27T01:38:51.142Z"
     },
     {
       "showId": "agatha-christies-black-coffee-grounds-for-murder-off-broadway-2026",
@@ -156926,11 +156927,12 @@
       "previewsStartDate": "2026-12-15",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
-        "https://www.allthatdazzles.co.uk/post/review-a-dickens-of-a-christmas-park-theatre",
-        "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre",
-        "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
-        "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review",
         "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
+        "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review",
+        "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre",
+        "https://www.hamhigh.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
+        "https://www.allthatdazzles.co.uk/post/review-a-dickens-of-a-christmas-park-theatre",
+        "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
         "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/",
         "https://firstnightmagazine.com/2026/12/24/review-of-a-dickens-of-a-christmas-composite-adaptation-features-two-tales-of-one-city-and-its-sensationally-good/",
         "https://www.hackneygazette.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
@@ -156954,12 +156956,7 @@
           ]
         }
       ],
-      "dirOnly": [
-        {
-          "host": "hamhigh.co.uk",
-          "count": 1
-        }
-      ],
+      "dirOnly": [],
       "flaggedMisses": [],
       "citedNoUrl": [],
       "weReference": {
@@ -156977,8 +156974,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": false,
@@ -157013,12 +157009,64 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"A Dickens of a Christmas\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"A Dickens of a Christmas\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 7,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "A Dickens of a Christmas Park Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 10,
         "byReason": {
+          "tag-index-page": 2,
+          "non-review-host": 3,
+          "event-listing": 1,
+          "non-review-path": 1,
+          "bare-host": 1,
           "write-path-blocked": 2
         }
       },
@@ -157066,22 +157114,10 @@
         "suppressedMissing": [],
         "candidates": [
           {
-            "url": "https://www.allthatdazzles.co.uk/post/review-a-dickens-of-a-christmas-park-theatre",
-            "outletId": "allthatdazzles.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-21T08:03:49.560Z"
-          },
-          {
-            "url": "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre",
-            "outletId": "londontheatre1.com",
+            "url": "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
+            "outletId": "everything-theatre.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-20T06:48:46.860Z"
-          },
-          {
-            "url": "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
-            "outletId": "therecs.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T02:40:35.844Z"
           },
           {
             "url": "https://theatreandtonic.co.uk/blog/a-dickens-of-a-christmas-park-theatre-london-review",
@@ -157090,10 +157126,28 @@
             "firstSeenAt": "2026-12-20T06:48:46.860Z"
           },
           {
-            "url": "https://everything-theatre.co.uk/2026/12/review-a-dickens-of-a-christmas-park-theatre-park90/",
-            "outletId": "everything-theatre.co.uk",
+            "url": "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre",
+            "outletId": "londontheatre1.com",
             "state": "live",
             "firstSeenAt": "2026-12-20T06:48:46.860Z"
+          },
+          {
+            "url": "https://www.hamhigh.co.uk/news/26839775.dickens-christmas-earns-two-stars-theatre-review/",
+            "outletId": "hamhigh.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
+          },
+          {
+            "url": "https://www.allthatdazzles.co.uk/post/review-a-dickens-of-a-christmas-park-theatre",
+            "outletId": "allthatdazzles.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-21T08:03:49.560Z"
+          },
+          {
+            "url": "https://therecs.co.uk/a-dickens-of-a-christmas-park-theatre/",
+            "outletId": "therecs.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T02:40:35.844Z"
           },
           {
             "url": "https://www.londontheatre1.com/reviews/a-dickens-of-a-christmas-park-theatre/",
@@ -157129,10 +157183,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 8,
-        "candidateCount": 9
+        "liveCount": 9,
+        "candidateCount": 10
       },
-      "computedAt": "2026-12-26T12:24:29.064Z"
+      "computedAt": "2026-12-27T01:38:51.142Z"
     },
     {
       "showId": "dilaria-off-broadway-2025",
@@ -192611,12 +192665,15 @@
         "http://stagebuddy.com/reviews/review-fly-fools",
         "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
         "http://offoffonline.com/?p=20992",
-        "https://www.thetheatrereviewer.com/post/fly-you-fools",
         "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review",
+        "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
+        "https://stagebuddy.com/theater/theater-review/review-fly-fools",
+        "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
+        "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
+        "https://www.thetheatrereviewer.com/post/fly-you-fools",
         "https://www.theatrelandadventures.com/post/review-fly-you-fools",
         "https://broadwaybaby.com/shows/fly-you-fools/826409",
-        "https://www.thisisallthings.com/reviews/fly-you-fools",
-        "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/"
+        "https://www.thisisallthings.com/reviews/fly-you-fools"
       ],
       "dirFiles": 3,
       "dirClean": 0,
@@ -192637,9 +192694,9 @@
           ]
         },
         {
-          "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
-          "host": "thetheatrereviewer.com",
-          "knownOutletId": null,
+          "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review",
+          "host": "beyondthecurtain.co.uk",
+          "knownOutletId": "beyondthecurtain",
           "serpCensus": true,
           "sources": [
             {
@@ -192649,9 +192706,61 @@
           ]
         },
         {
-          "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review",
-          "host": "beyondthecurtain.co.uk",
-          "knownOutletId": "beyondthecurtain",
+          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
+          "host": "closeupculture.com",
+          "knownOutletId": "closeupculture",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
+          "host": "stagebuddy.com",
+          "knownOutletId": "stagebuddy",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
+          "host": "londontheatre1.com",
+          "knownOutletId": "londontheatre1",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
+          "host": "britishtheatreguide.info",
+          "knownOutletId": "british-theatre",
+          "serpCensus": true,
+          "priorRun": true,
+          "priorRunSource": "other-market-held:fly-you-fools-off-west-end-2026",
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        },
+        {
+          "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
+          "host": "thetheatrereviewer.com",
+          "knownOutletId": null,
           "serpCensus": true,
           "sources": [
             {
@@ -192688,18 +192797,6 @@
           "url": "https://www.thisisallthings.com/reviews/fly-you-fools",
           "host": "thisisallthings.com",
           "knownOutletId": "thisisallthings",
-          "serpCensus": true,
-          "sources": [
-            {
-              "source": "serp-census",
-              "sourceUrl": null
-            }
-          ]
-        },
-        {
-          "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
-          "host": "londontheatre1.com",
-          "knownOutletId": "londontheatre1",
           "serpCensus": true,
           "sources": [
             {
@@ -192775,13 +192872,83 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Fly, You Fools!\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Fly, You Fools!\" review soho",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped2",
+            "query": "\"Fly, You Fools!\" Parker review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 10,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Fly, You Fools! SoHo Playhouse review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 6,
+            "accepted": 2,
+            "error": null
+          }
+        ],
+        "queriesOk": 6,
+        "queriesTotal": 6,
+        "resultCount": 5,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 1,
+        "count": 10,
         "byReason": {
-          "non-review-host": 1
+          "non-review-host": 6,
+          "write-path-blocked": 1,
+          "other-place": 2,
+          "aggregator-section-root": 1
         }
       },
       "dedupedVariants": [],
@@ -192791,6 +192958,20 @@
         {
           "url": "http://www.onstageblog.com/reviews/2016/3/28/review-recent-cutbacks-does-it-again-fly-you-fools-at-the-pit",
           "host": "onstageblog.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://closeupculture.com/2026/11/28/fly-you-fools-theatre-review",
+          "host": "closeupculture.com",
+          "priorRun": true,
+          "reason": "prior-run",
+          "censusGateOn": true
+        },
+        {
+          "url": "https://www.britishtheatreguide.info/reviews/fly-you-fools-southwark-playh-26254",
+          "host": "britishtheatreguide.info",
           "priorRun": true,
           "reason": "prior-run",
           "censusGateOn": true
@@ -192812,6 +192993,21 @@
       ],
       "ingestResults": [
         {
+          "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
+          "host": "stagebuddy.com",
+          "outletId": "stagebuddy",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fly-you-fools-off-broadway-2026: https://stagebuddy.com/theater/theater-review/review-fly-fools dated 2016-06-30, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
           "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review",
           "host": "beyondthecurtain.co.uk",
           "outletId": "beyondthecurtain",
@@ -192827,19 +193023,34 @@
           "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=beyondthecurtain.co.uk): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nArticle extraction returned 0 chars — pattern may be missing for this outlet. Add an entry to scripts/lib/article-extractor.js PATTERNS."
         },
         {
+          "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
+          "host": "londontheatre1.com",
+          "outletId": "londontheatre1",
+          "provisional": false,
+          "ok": false,
+          "noop": true,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "fly-you-fools-off-broadway-2026: https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/ dated 2025-08-18, over a year before this run; refused as the earlier production's review. Expected, no action needed."
+        },
+        {
           "url": "https://broadwaybaby.com/shows/fly-you-fools/826409",
           "host": "broadwaybaby.com",
           "outletId": "broadway-baby",
           "provisional": false,
           "ok": false,
-          "noop": false,
+          "noop": true,
           "conflict": false,
           "conflictReason": null,
-          "expected": false,
-          "expectedReason": null,
+          "expected": true,
+          "expectedReason": "old-production-review",
           "unclassified": false,
           "zeroChar": false,
-          "reason": "spawnSync node ETIMEDOUT | ⚠️  Scrapingdog failed (dynamic=false, domain=broadwaybaby.com): Scrapingdog HTTP 400: Oops! Something went wrong. You won’t be charged for this request. You can try enabling Stealth Mode using stealth_mode=true. If the issue continues, feel free to email us at info@scrapingdog.com."
+          "reason": "fly-you-fools-off-broadway-2026: https://broadwaybaby.com/shows/fly-you-fools/826409 dated 2025-08-14, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         },
         {
           "url": "https://www.thisisallthings.com/reviews/fly-you-fools",
@@ -192855,21 +193066,6 @@
           "unclassified": false,
           "zeroChar": false,
           "reason": "fly-you-fools-off-broadway-2026: https://www.thisisallthings.com/reviews/fly-you-fools has no readable publish date and this show has an earlier-dated citation (a prior production), so the undated page was refused rather than filed where it could be scored as this run's review. Expected rejection; if it IS this production's review, ingest it with --publish-date=YYYY-MM-DD."
-        },
-        {
-          "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
-          "host": "londontheatre1.com",
-          "outletId": "londontheatre1",
-          "provisional": false,
-          "ok": false,
-          "noop": true,
-          "conflict": false,
-          "conflictReason": null,
-          "expected": true,
-          "expectedReason": "old-production-review",
-          "unclassified": false,
-          "zeroChar": false,
-          "reason": "fly-you-fools-off-broadway-2026: https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/ dated 2025-08-18, over a year before this run; refused as the earlier production's review. Expected, no action needed."
         }
       ],
       "ingestSkippedByCap": [],
@@ -192878,18 +193074,32 @@
         "verdict": "incomplete",
         "missing": [
           {
-            "outletId": "thetheatrereviewer.com",
-            "outlet": "thetheatrereviewer.com",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools"
-          },
-          {
             "outletId": "beyondthecurtain",
             "outlet": "beyondthecurtain",
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review"
+          },
+          {
+            "outletId": "stagebuddy",
+            "outlet": "stagebuddy",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools"
+          },
+          {
+            "outletId": "londontheatre1",
+            "outlet": "londontheatre1",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/"
+          },
+          {
+            "outletId": "thetheatrereviewer.com",
+            "outlet": "thetheatrereviewer.com",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools"
           },
           {
             "outletId": "theatrelandadventures.com",
@@ -192911,30 +193121,37 @@
             "critic": "Unknown",
             "stars": null,
             "url": "https://www.thisisallthings.com/reviews/fly-you-fools"
-          },
-          {
-            "outletId": "londontheatre1",
-            "outlet": "londontheatre1",
-            "critic": "Unknown",
-            "stars": null,
-            "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/"
           }
         ],
         "suppressedMissing": [],
         "candidates": [
-          {
-            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
-            "outletId": "thetheatrereviewer.com",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-19T22:05:58.985Z"
-          },
           {
             "url": "https://www.beyondthecurtain.co.uk/2026/11/fly-you-fools-review",
             "outletId": "beyondthecurtain",
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-21T03:03:48.102Z"
+          },
+          {
+            "url": "https://stagebuddy.com/theater/theater-review/review-fly-fools",
+            "outletId": "stagebuddy",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
+          },
+          {
+            "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
+            "outletId": "londontheatre1",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T01:04:47.160Z"
+          },
+          {
+            "url": "https://www.thetheatrereviewer.com/post/fly-you-fools",
+            "outletId": "thetheatrereviewer.com",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-19T22:05:58.985Z"
           },
           {
             "url": "https://www.theatrelandadventures.com/post/review-fly-you-fools",
@@ -192956,21 +193173,14 @@
             "state": "GAP",
             "reason": "sla-breach",
             "firstSeenAt": "2026-12-20T11:17:49.786Z"
-          },
-          {
-            "url": "https://www.londontheatre1.com/reviews/fly-you-fools-pleasance-courtyard-review/",
-            "outletId": "londontheatre1",
-            "state": "GAP",
-            "reason": "sla-breach",
-            "firstSeenAt": "2026-12-19T01:04:47.160Z"
           }
         ],
         "censusSchema": 4,
         "excluded": [],
         "liveCount": 0,
-        "candidateCount": 6
+        "candidateCount": 7
       },
-      "computedAt": "2026-12-26T12:24:29.064Z"
+      "computedAt": "2026-12-27T01:38:51.142Z"
     },
     {
       "showId": "fly-you-fools-off-west-end-2026",
@@ -221990,9 +222200,11 @@
         "https://thirdcoastreview.com/stages/2026/12/21/review-music-theater-works-hairspray",
         "https://aroundthetownchicago.com/theatre-reviews/hairspray-3",
         "https://chicagoreader.com/performing-arts/hairspray-music-theater-works",
+        "https://hotchka.com/tantallon-community-players-hairspray-review",
+        "https://aroundthetownchicago.com/theatre-reviews/hairspray-2",
         "https://aroundthetownchicago.com/theatre-reviews/hairspray-2/"
       ],
-      "dirFiles": 12,
+      "dirFiles": 13,
       "dirClean": 12,
       "inReviewsJson": 12,
       "missing": [
@@ -222178,16 +222390,74 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Hairspray\" Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Hairspray\" Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Hairspray\" review shore",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 5,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Hairspray North Shore Center for the Performing Arts, Skokie, IL review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 6,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 103,
+        "count": 110,
         "byReason": {
-          "non-review-host": 20,
+          "non-review-host": 26,
+          "aggregator-section-root": 4,
           "not-http-url": 5,
           "aggregator-internal-nav": 61,
-          "aggregator-section-root": 4,
+          "roundup-page": 1,
           "production-database-listing": 11,
           "non-stage-review": 2
         }
@@ -222197,6 +222467,16 @@
         {
           "url": "https://playbill.com/article/read-reviews-for-new-london-revival-of-hairspray",
           "publishDate": "2021-07-02"
+        }
+      ],
+      "nonReviewCandidates": [
+        {
+          "url": "https://hotchka.com/tantallon-community-players-hairspray-review",
+          "host": "hotchka.com",
+          "knownOutletId": "hotchka",
+          "serpCensus": true,
+          "nonReviewVerdict": "page-date-before-run",
+          "nonReviewDetail": "2018-06-01"
         }
       ],
       "automatedExcludedListed": 0,
@@ -222313,6 +222593,12 @@
             "firstSeenAt": "2026-12-24T20:47:21.803Z"
           },
           {
+            "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-2",
+            "outletId": "aroundthetownchicago.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
+          },
+          {
             "url": "https://aroundthetownchicago.com/theatre-reviews/hairspray-2/",
             "outletId": "aroundthetownchicago.com",
             "state": "live",
@@ -222320,11 +222606,17 @@
           }
         ],
         "censusSchema": 4,
-        "excluded": [],
+        "excluded": [
+          {
+            "url": "https://hotchka.com/tantallon-community-players-hairspray-review",
+            "host": "hotchka.com",
+            "reason": "page-date-before-run"
+          }
+        ],
         "liveCount": 4,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-26T12:24:29.064Z"
+      "computedAt": "2026-12-27T01:38:51.142Z"
     },
     {
       "showId": "hairspray-san-regional-2026",
@@ -352078,6 +352370,9 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://loureviews.blog/2026/12/10/play-review-miss-bennet-christmas-at-pemberley-at-park-theatre/",
+        "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley",
+        "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley",
+        "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley/",
         "https://www.londontheatre1.com/reviews/miss-bennet-christmas-at-pemberley-park-theatre/",
         "https://playstosee.com/reviews/uk-reviews/miss-bennet-christmas-at-pemberley/",
         "https://www.timeout.com/london/miss-bennet-christmas-at-pemberley-review",
@@ -352085,7 +352380,6 @@
         "https://www.thereviewshub.com/miss-bennet-christmas-at-pemberley-park-theatre-london/",
         "https://www.londonbornandbred.co.uk/post/review-of-miss-bennet-christmas-at-pemberley",
         "https://www.harrytheatrelife.co.uk/post/review-miss-bennet-christmas-at-pemberley-park-theatre-london",
-        "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley",
         "https://www.westminsterextra.co.uk/article/review-miss-bennet-christmas-at-pemberley-at-park-theatre",
         "https://everything-theatre.co.uk/2026/12/review-miss-bennet-christmas-at-pemberley-park-theatre/",
         "https://www.timeout.com/london/theatre/miss-bennet-christmas-at-pemberley",
@@ -352114,10 +352408,6 @@
         },
         {
           "host": "londonlivinglarge.com",
-          "count": 1
-        },
-        {
-          "host": "musicaltheatremusings.co.uk",
           "count": 1
         },
         {
@@ -352198,13 +352488,62 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Miss Bennet: Christmas at Pemberley\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Miss Bennet: Christmas at Pemberley\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Miss Bennet: Christmas at Pemberley Park Theatre review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 4,
+        "queriesTotal": 4,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 4,
         "byReason": {
-          "write-path-blocked": 2
+          "non-review-host": 1,
+          "write-path-blocked": 2,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [
@@ -352229,6 +352568,24 @@
             "outletId": "loureviews.blog",
             "state": "live",
             "firstSeenAt": "2026-12-12T16:53:58.339Z"
+          },
+          {
+            "url": "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley",
+            "outletId": "musicaltheatremusings.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
+          },
+          {
+            "url": "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley",
+            "outletId": "thespyinthestalls.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-12T16:53:58.339Z"
+          },
+          {
+            "url": "https://musicaltheatremusings.co.uk/miss-bennett-christmas-at-pemberley/",
+            "outletId": "musicaltheatremusings.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
           },
           {
             "url": "https://www.londontheatre1.com/reviews/miss-bennet-christmas-at-pemberley-park-theatre/",
@@ -352271,12 +352628,6 @@
             "outletId": "harrytheatrelife.co.uk",
             "state": "live",
             "firstSeenAt": "2026-12-14T17:49:34.458Z"
-          },
-          {
-            "url": "https://thespyinthestalls.com/2026/12/miss-bennet-christmas-at-pemberley",
-            "outletId": "thespyinthestalls.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-12T16:53:58.339Z"
           },
           {
             "url": "https://www.westminsterextra.co.uk/article/review-miss-bennet-christmas-at-pemberley-at-park-theatre",
@@ -352353,10 +352704,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 18,
-        "candidateCount": 18
+        "liveCount": 19,
+        "candidateCount": 19
       },
-      "computedAt": "2026-12-26T04:12:07.403Z"
+      "computedAt": "2026-12-27T01:38:51.142Z"
     },
     {
       "showId": "miss-bennet-christmas-at-pemberley-regional-2023",
@@ -406109,17 +406460,76 @@
       "citedNoUrl": [],
       "weReference": null,
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Penelope: An Epic New Musical\" Off-Broadway review 2026",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 1,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Penelope: An Epic New Musical\" review classic",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 0,
+            "geo": "us",
+            "ok": true,
+            "results": 4,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 1,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Penelope: An Epic New Musical Classic Stage Company review",
+            "page": 2,
+            "geo": "us",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 1,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 299,
+        "count": 309,
         "byReason": {
-          "non-review-host": 26,
-          "not-http-url": 55,
-          "aggregator-internal-nav": 212,
+          "non-review-host": 32,
           "aggregator-section-root": 4,
-          "roundup-page": 2
+          "not-http-url": 55,
+          "aggregator-internal-nav": 214,
+          "roundup-page": 2,
+          "show-listing-page": 1,
+          "institutional-press-release": 1
         }
       },
       "dedupedVariants": [],
@@ -406179,7 +406589,7 @@
         "liveCount": 6,
         "candidateCount": 6
       },
-      "computedAt": "2026-12-26T04:12:07.403Z"
+      "computedAt": "2026-12-27T01:38:51.142Z"
     },
     {
       "showId": "people-of-the-book-off-broadway-2024",
@@ -440762,7 +441172,7 @@
         "https://www.offoffonline.com/offoffonline/2026/12/5/saigon",
         "https://www.theatermania.com/news/review-saigon-a-vietnamese-french-melodrama-at-st-anns-warehouse_1861537/",
         "https://www.nytimes.com/theater/saigon-review-caroline-guiela-nguyen",
-        "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ3SIE",
+        "https://stephenkearley.substack.com/tony-marinelli-reviews-saigon-at",
         "https://stephenkearley.substack.com/p/tony-marinelli-reviews-saigon-at"
       ],
       "dirFiles": 13,
@@ -440776,6 +441186,10 @@
         },
         {
           "host": "thefrontrowcenter.com",
+          "count": 1
+        },
+        {
+          "host": "lightingandsoundamerica.com",
           "count": 1
         },
         {
@@ -440837,7 +441251,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 4,
             "accepted": 1,
             "error": null
           },
@@ -440847,8 +441261,8 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 1,
-            "accepted": 0,
+            "results": 4,
+            "accepted": 1,
             "error": null
           },
           {
@@ -440857,7 +441271,7 @@
             "page": 0,
             "geo": "us",
             "ok": true,
-            "results": 3,
+            "results": 2,
             "accepted": 0,
             "error": null
           },
@@ -440877,26 +441291,26 @@
             "page": 2,
             "geo": "us",
             "ok": true,
-            "results": 5,
+            "results": 4,
             "accepted": 0,
             "error": null
           }
         ],
         "queriesOk": 6,
         "queriesTotal": 6,
-        "resultCount": 5,
+        "resultCount": 6,
         "error": null
       },
       "candidatesRejected": {
-        "count": 299,
+        "count": 298,
         "byReason": {
-          "non-review-host": 33,
+          "non-review-host": 32,
+          "aggregator-section-root": 4,
           "not-http-url": 51,
           "aggregator-internal-nav": 202,
-          "aggregator-section-root": 4,
-          "production-database-listing": 3,
-          "roundup-page": 5,
-          "show-listing-page": 1
+          "roundup-page": 6,
+          "show-listing-page": 1,
+          "production-database-listing": 2
         }
       },
       "dedupedVariants": [],
@@ -440947,10 +441361,10 @@
             "firstSeenAt": "2026-12-09T02:51:11.152Z"
           },
           {
-            "url": "http://www.lightingandsoundamerica.com/news/story.asp?ID=TQ3SIE",
-            "outletId": "lightingandsoundamerica.com",
+            "url": "https://stephenkearley.substack.com/tony-marinelli-reviews-saigon-at",
+            "outletId": "stephenkearley.substack.com",
             "state": "live",
-            "firstSeenAt": "2026-12-25T07:19:01.123Z"
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
           },
           {
             "url": "https://stephenkearley.substack.com/p/tony-marinelli-reviews-saigon-at",
@@ -440968,10 +441382,10 @@
         ],
         "censusSchema": 4,
         "excluded": [],
-        "liveCount": 7,
-        "candidateCount": 8
+        "liveCount": 6,
+        "candidateCount": 7
       },
-      "computedAt": "2026-12-26T04:12:07.403Z"
+      "computedAt": "2026-12-27T01:38:51.142Z"
     },
     {
       "showId": "saint-joan-citizens-regional-2026",
@@ -449954,15 +450368,19 @@
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
         "https://www.harrytheatrelife.co.uk/post/review-sherlock-s-last-tape-southwark-playhouse-borough-london",
+        "https://fringereview.co.uk/review/fringereview-uk/2026/sherlocks-last-tape",
+        "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
+        "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
+        "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
+        "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+        "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
         "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
         "https://www.pinkprincetheatre.com/post/review-sherlock-s-last-tape-southwark-playhouse-borough",
         "https://oazis.app/en/event/sherlock-s-last-tape",
-        "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
         "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
         "https://northwestend.com/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://loureviews.blog/2026/12/20/play-review-sherlocks-last-tape-at-southwark-playhouse-borough/",
         "https://viewfromthegods.co.uk/2026/12/19/the-last-sherlock-tapes-southwark-playhouse-borough/",
-        "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
         "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
         "https://www.londontheatre1.com/reviews/sherlocks-last-tape-southwark-playhouse-borough/",
         "https://ayoungishperspective.co.uk/2026/12/17/review-sherlocks-last-tape/",
@@ -449985,16 +450403,21 @@
       "dirFiles": 36,
       "dirClean": 31,
       "inReviewsJson": 30,
-      "missing": [],
-      "dirOnly": [
+      "missing": [
         {
+          "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
           "host": "fringereview.co.uk",
-          "count": 1
-        },
-        {
-          "host": "londongrip.co.uk",
-          "count": 1
-        },
+          "knownOutletId": "fringereview",
+          "serpCensus": true,
+          "sources": [
+            {
+              "source": "serp-census",
+              "sourceUrl": null
+            }
+          ]
+        }
+      ],
+      "dirOnly": [
         {
           "host": "onin.london",
           "count": 1
@@ -450132,22 +450555,107 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Sherlock's Last Tape\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Sherlock's Last Tape\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Sherlock's Last Tape\" review southwark",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 4,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 3,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Sherlock's Last Tape Southwark Playhouse review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 1,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 7,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 2,
+        "count": 7,
         "byReason": {
-          "write-path-blocked": 2
+          "tag-index-page": 1,
+          "non-review-host": 1,
+          "write-path-blocked": 4,
+          "census-junk-host": 1
         }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
       "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
+          "host": "fringereview.co.uk",
+          "outletId": "fringereview",
+          "provisional": false,
+          "ok": false,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": "Fetch failed: live page is the site's not-found template; no archive.org capture"
+        }
+      ],
+      "ingestSkippedByCap": [],
       "listedGapSince": {},
       "censusVerdict": {
         "verdict": "incomplete",
         "missing": [
+          {
+            "outletId": "fringereview",
+            "outlet": "fringereview",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes"
+          },
           {
             "outletId": "oazis",
             "outlet": "oazis",
@@ -450165,6 +450673,36 @@
             "firstSeenAt": "2026-12-17T20:23:19.092Z"
           },
           {
+            "url": "https://fringereview.co.uk/review/fringereview-uk/2026/sherlocks-last-tape",
+            "outletId": "fringereview.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
+          },
+          {
+            "url": "https://londongrip.co.uk/2026/12/sherlocks-last-tape-review-by-barbara-lewis",
+            "outletId": "londongrip.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
+          },
+          {
+            "url": "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
+            "outletId": "thereviewshub.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T12:51:15.400Z"
+          },
+          {
+            "url": "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
+            "outletId": "londonboxoffice.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-16T00:29:08.037Z"
+          },
+          {
+            "url": "https://musicaltheatremusings.co.uk/sherlocks-last-tape",
+            "outletId": "musicaltheatremusings.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
+          },
+          {
             "url": "https://www.londonbornandbred.co.uk/post/sherlock-s-last-tape",
             "outletId": "londonbornandbred.co.uk",
             "state": "live",
@@ -450175,12 +450713,6 @@
             "outletId": "pinkprincetheatre.com",
             "state": "live",
             "firstSeenAt": "2026-12-17T12:51:15.400Z"
-          },
-          {
-            "url": "https://www.londonboxoffice.co.uk/news/post/sherlocks-last-tape-southwark-playhouse-borough-review",
-            "outletId": "londonboxoffice.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-16T00:29:08.037Z"
           },
           {
             "url": "https://thespyinthestalls.com/2026/12/sherlocks-last-tape/",
@@ -450199,12 +450731,6 @@
             "outletId": "loureviews.blog",
             "state": "live",
             "firstSeenAt": "2026-12-21T12:09:29.786Z"
-          },
-          {
-            "url": "https://www.thereviewshub.com/sherlocks-last-tape-southwark-playhouse-borough-london/",
-            "outletId": "thereviewshub.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T12:51:15.400Z"
           },
           {
             "url": "https://everything-theatre.co.uk/2026/12/review-sherlocks-last-tape-southwark-playhouse/",
@@ -450315,6 +450841,13 @@
             "firstSeenAt": "2026-12-26T04:12:07.403Z"
           },
           {
+            "url": "https://fringereview.co.uk/review/fringereview-uk/the-last-sherlock-tapes",
+            "outletId": "fringereview",
+            "state": "GAP",
+            "reason": "sla-breach",
+            "firstSeenAt": "2026-12-27T01:38:51.142Z"
+          },
+          {
             "url": "https://oazis.app/en/event/sherlock-s-last-tape",
             "outletId": "oazis",
             "state": "GAP",
@@ -450330,10 +450863,10 @@
             "reason": "confirmed-non-review"
           }
         ],
-        "liveCount": 26,
-        "candidateCount": 27
+        "liveCount": 28,
+        "candidateCount": 30
       },
-      "computedAt": "2026-12-26T04:12:07.403Z"
+      "computedAt": "2026-12-27T01:38:51.142Z"
     },
     {
       "showId": "shhhh-off-broadway-2022",
@@ -652652,21 +653185,19 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T00:12:01.989Z",
+    "at": "2026-12-27T01:38:51.142Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "nutty-nattys-magic-puppet-show-off-broadway-2026",
-      "moonrise-a-theatrical-dinner-experience-at-paradise-club-off-broadway-2026"
+      "fly-you-fools-off-broadway-2026",
+      "aftermath-art-new-york-off-broadway-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "peter-pan-goes-wrong-regional-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "nutty-nattys-magic-puppet-show-off-broadway-2026",
-      "computedAt": "2026-12-20T00:05:12.249Z",
-      "ageHours": 168
+      "showId": "aftermath-art-new-york-off-broadway-2026",
+      "computedAt": "2026-12-13T01:13:03.564Z",
+      "ageHours": 336.4
     },
     "oldestDueRowAfterRun": null
   }
