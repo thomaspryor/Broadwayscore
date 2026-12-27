@@ -62,10 +62,12 @@ function loadListings(dir) {
   try { files = fs.readdirSync(dir).filter((f) => f.endsWith('.manifest.json')); } catch { /* none */ }
   const rows = [];
   const listings = {};
+  const incomplete = [];
   for (const f of files) {
     const m = readJson(path.join(dir, f), null);
     if (!m || !m.outletId) continue;
     listings[m.outletId] = m.generatedAt || null;
+    if (m.incomplete) incomplete.push(m.outletId);
     // A soft date is the sitemap's last edit. Four of our seven listings have no other date (without them Hamilton
     // has too few outlets), and it is normally the day of the review; a day with a mass re-save is not, so skip it.
     const items = (m.items || []).filter((i) => i.url && i.publishDate);
@@ -77,17 +79,19 @@ function loadListings(dir) {
       rows.push({ o: m.outletId, d, h: i.headline, u: i.url });
     }
   }
-  return { rows, listings };
+  return { rows, listings, incomplete };
 }
 
 /** { ok, problems, tours, capped }: tours still being reviewed in the last recentDays, minus decided ones. */
-function buildPlan({ rows, listings }, shows, { now, recentDays = 150, maxNew = 8, dispositions = {} }) {
+function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays = 150, maxNew = 8, dispositions = {} }) {
   const since = new Date(Date.parse(now) - recentDays * DAY).toISOString().slice(0, 10);
   const problems = [];
   if (!shows.length) problems.push('shows.json unreadable or empty');
   // The Reviews Hub is the only listing that names every house, so without it the check sees nothing.
   const age = (Date.parse(now) - Date.parse((listings || {})[HUB] || 0)) / DAY;
   if (!(age <= FRESH_DAYS)) problems.push('The Reviews Hub listing was not refreshed in this run');
+  // Half a listing lacks a tour's early stops, so a tour can fall under the thresholds and read as "nothing missing".
+  if (incomplete.includes(HUB)) problems.push('The Reviews Hub listing was only partly read');
   if (!rows.some((r) => r.o === HUB && r.d >= since)) problems.push('no recent rows from The Reviews Hub');
   // A tour needs three outlets, so too few refreshed listings would read as "nothing missing".
   const fresh = Object.values(listings || {}).filter((d) => (Date.parse(now) - Date.parse(d || 0)) / DAY <= FRESH_DAYS).length;

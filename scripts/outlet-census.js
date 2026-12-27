@@ -65,6 +65,7 @@ function parseArgs(argv) {
     else if (a === '--print-gaps') o.printGaps = true;
     else if (a.startsWith('--serp-budget=')) o.serpBudget = Number(a.slice(14)) || 0;
     else if (a === '--no-serp') o.noSerp = true;
+    else if (a === '--paid-pages') o.paidPages = true; // sources marked weeklyPaidPages may use the paid page reader
     else if (a === '--summary') o.summary = true;
   }
   if (!o.since) o.since = o.market === 'london' ? '2012-09-01' : '2021-06-01';
@@ -90,13 +91,19 @@ async function pool(items, n, fn) {
 
 // ── enumerators ────────────────────────────────────────────────────────────────
 
-const parsePosts = (body) => { try { const j = JSON.parse(body); return Array.isArray(j) ? j : null; } catch { return null; } };
+/** A wp-json listing body as posts, or null for anything else (block page, error object, some other array). */
+function parsePosts(body) {
+  try {
+    const j = JSON.parse(body);
+    return Array.isArray(j) && j.every((p) => p && typeof p.link === 'string' && typeof p.date === 'string') ? j : null;
+  } catch { return null; }
+}
 
-/** One listing page through the paid page reader: a JSON array of posts, or null (block page, error, no key). */
+/** One listing page through the paid page reader: its posts, or null (blocked, error, no key). */
 async function paidPosts(url, fetchPage) {
   try {
     const read = fetchPage || require('./lib/scraper').fetchPage;
-    const r = await read(url, { renderJs: false });
+    const r = await read(url, { renderJs: false, tiers: ['scrapingdog', 'brightdata'] });
     return parsePosts(r && r.content);
   } catch (e) { console.log(`  paid read failed: ${e.message}`); return null; }
 }
@@ -105,7 +112,8 @@ async function enumerateWpJson(src, since, deps = {}) {
   const read = deps.get || get;
   const items = [];
   const notes = [];
-  const paidMax = src.weeklyPaidPages || 0; // sources that refuse our runners and are approved for paid reads
+  // Paid reads need both the source's flag and --paid-pages, which only the weekly UK tours step passes.
+  const paidMax = (deps.paidPages && src.weeklyPaidPages) || 0;
   let paid = 0;
   for (let page = 1; page < 500; page++) {
     const q = new URLSearchParams({ per_page: '100', page: String(page), after: `${since}T00:00:00`, orderby: 'date', order: 'desc', _fields: 'link,date,title,excerpt' });
@@ -125,8 +133,12 @@ async function enumerateWpJson(src, since, deps = {}) {
     if (paidMax && (paid || status === 403 || status === 429 || (status === 200 && !parsePosts(body)))) {
       if (paid >= paidMax) { notes.push(`page cap: stopped after ${paidMax} paid pages`); break; }
       paid++;
+      // By offset: one past the end is an empty list, where a page number past the end is an HTTP 400 that the paid
+      // reader reports like any other failure. So a paid walk ends only on an empty page, never on a short one.
+      q.delete('page');
+      q.set('offset', String((page - 1) * 100));
       const viaPaid = await paidPosts(`${src.apiBase}?${q}`, deps.fetchPage);
-      if (!viaPaid) { notes.push(`page ${page}: HTTP ${status || 403} (paid read failed too)`); break; }
+      if (!viaPaid) { notes.push(`page ${page}: fetch failed (paid reader${status ? `, after HTTP ${status}` : ''})`); break; }
       status = 200; err = null; body = JSON.stringify(viaPaid);
     }
     // Unreachable from the first page: fail the outlet as before rather than write an empty report.
@@ -144,7 +156,7 @@ async function enumerateWpJson(src, since, deps = {}) {
         publishDate: String(p.date || '').slice(0, 10),
       });
     }
-    if (posts.length < 100) break;
+    if (posts.length < 100 && !paid) break;
   }
   if (paid) console.log(`  ${paid} page(s) read through the paid page reader`);
   return { items, notes };
@@ -538,7 +550,7 @@ async function enumerateCommittedFile(src) {
 }
 
 async function enumerateOutlet(outletId, src, o) {
-  if (src.kind === 'wp-json') return enumerateWpJson(src, o.since);
+  if (src.kind === 'wp-json') return enumerateWpJson(src, o.since, { paidPages: o.paidPages });
   if (src.kind === 'guardian-api') return enumerateGuardian(src, o.since, o.until);
   if (src.kind === 'lsa-listing') return enumerateLsaListing(src, o.since, o.until);
   if (src.kind === 'committed-file') return enumerateCommittedFile(src);
@@ -688,7 +700,7 @@ async function runOutlet(outletId, o, shared) {
   // Only the count is public: held-excluded URLs name reviews a person has not cleared for the site.
   report.heldExcluded = { count: summary.counts['held-excluded'] || 0, note: 'Reviews we hold that an exclusion rule keeps off the site. Counted outside recall: gap and held counts shifted because these were reclassified, not because coverage changed.' };
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  const manifest = { outletId, market: o.market, generatedAt: report.generatedAt, since: o.since, source: src.kind,
+  const manifest = { outletId, market: o.market, generatedAt: report.generatedAt, since: o.since, source: src.kind, incomplete: report.source.incomplete || undefined,
     items: census.publicResults(results).map((r) => ({ url: r.url, publishDate: r.publishDate || null, dateSoft: r.dateSoft || undefined, headline: r.headline || null, bucket: r.bucket,
       matched: r.matchedIds && r.matchedIds.length ? r.matchedIds : undefined, itemMarket: r.itemMarket, venueHint: r.venueHint || undefined })) };
   // BRO-7820: a timestamp-only difference leaves the file alone, so the weekly CI run commits only real changes.

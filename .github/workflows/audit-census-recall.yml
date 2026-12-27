@@ -212,7 +212,7 @@ jobs:
   # FREE EXCEPT ONE LISTING: no scraper secret is in any env here but the UK tours step's (LINEAR_API_KEY is also on
   # the two card steps, BRO-9644 and BRO-10023), so scraper fallbacks that need a key cannot spend elsewhere. That step
   # reads The Reviews Hub through the paid page reader (about 47 pages, 10 cents a week, owner approved, BRO-10023);
-  # the source's weeklyPaidPages flag caps it and no other source has one. --no-serp skips the paid SERP outlets, which keep their committed reports.
+  # only --paid-pages plus a source's weeklyPaidPages page limit allows it, and no other source has one. --no-serp skips the paid SERP outlets, which keep their committed reports.
   # review-texts is NOT checked out on purpose: the committed reports were built against reviews.json,
   # and the run would otherwise shift every held/gap count.
   #
@@ -305,7 +305,7 @@ jobs:
           rc=0
           timeout 1500 node scripts/outlet-census.js --market=london --since="$(date -u -d '730 days ago' +%F)" \
             --outlet=west-end-best-friend,all-that-dazzles-uk,theatre-weekly,britishtheatrecom,whatsonstage,thestage,thereviewshub \
-            --concurrency=6 > /tmp/london-census.log 2>&1 || echo "::warning::London listings exited $? (see below)"
+            --paid-pages --concurrency=6 > /tmp/london-census.log 2>&1 || echo "::warning::London listings exited $? (see below)"
           tail -n 20 /tmp/london-census.log
           node scripts/uk-tour-gaps-weekly.js --card || rc=$?
           if [ "$rc" -ne 0 ]; then
