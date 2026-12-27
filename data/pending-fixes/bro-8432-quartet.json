@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-8432-quartet",
   "planId": "b2032c36-154b-4a1a-80a0-efa79c859e17",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T00:42:38.375Z",
   "submitter": {
     "name": null,
@@ -120,5 +120,34 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T01:45:56.966Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: closingDate updated for quartet-in-autumn-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: status updated for quartet-in-autumn-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: officialUrl updated for quartet-in-autumn-off-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for quartet-in-autumn-off-west-end-2026"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added quartet-in-autumn-off-west-end-2027 (priorRuns -> quartet-in-autumn-off-west-end-2026)"
+    }
+  ],
+  "executedIn": "ci"
 }
