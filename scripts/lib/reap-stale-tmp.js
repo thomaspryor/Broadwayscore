@@ -31,6 +31,11 @@
  *     known hook-state prefix), real lock files/dirs (*.lock, *-lock), and git
  *     clones with uncommitted or unpushed work (or whose status cannot be
  *     read). Losing these early breaks a long-idle tab or loses work.
+ *
+ * Second root (BRO-9646): the per-user $TMPDIR (/private/var/folders/.../T), where
+ * Maestro leaves ~100-700MB of xcodebuild output per app test run (2.8GB in 8
+ * days). macOS and apps keep live state there, so only names on USER_TMP_RE are
+ * considered; the same idle/lsof/uid rules then apply.
  */
 const fs = require('fs');
 const path = require('path');
@@ -52,6 +57,9 @@ const LOCK_RE = /(?:[.\-_]lock|\.lck)$/i;
 const MKDTEMP_RE = /[-_.]([A-Za-z0-9]{6})$/;
 // Names nothing in this repo creates but the OS, launchd agents or tools rely on.
 const KEEP_NAME_RE = /^(?:\.|claude|com\.apple|launch|tmux-|ssh-|powerlog|KSOutOfProcessFetcher|MozillaUpdateLock|boost_interprocess)/i;
+// The only $TMPDIR entries this reaper may touch: Maestro's xcodebuild output and
+// its unpacked simulator driver (<device UUID><random digits>).
+const USER_TMP_RE = /^(?:maestro_xctestrunner_xcodebuild_output\d+|[0-9A-F]{8}(?:-[0-9A-F]{4}){3}-[0-9A-F]{12}\d{12,})$/;
 // Bounded walk. Hitting the cap means "unknown": the entry is kept unless it
 // is itself a git checkout with no local work (tracked content is on a remote).
 // Must stay well above one review-texts export (~125k files): at 50k, eight
@@ -266,7 +274,7 @@ function duKb(p) {
  * @returns {{scanned:number, removed:number, freedKb:number, kept:object, skipped?:string}}
  */
 function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAgeH = MAX_AGE_H, dryRun = false, now = Date.now(),
-  budgetMs = Infinity, snapshotFn = openPathSnapshot, measure = true, batchSize = 500, log = () => {}, removedLog } = {}) {
+  budgetMs = Infinity, snapshotFn = openPathSnapshot, measure = true, batchSize = 500, log = () => {}, removedLog, only = null } = {}) {
   const summary = { scanned: 0, removed: 0, freedKb: 0, kept: {} };
   if (process.env.TMP_REAP_DISABLED === '1') return { ...summary, skipped: 'TMP_REAP_DISABLED=1' };
   const started = Date.now();
@@ -289,7 +297,7 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
     // What was deleted, by name, so a bad pass can be traced (real root only
     // by default; tests pass their own path or nothing).
     const logPath = removedLog !== undefined ? removedLog
-      : (real === safeRealpath(DEFAULT_ROOT) && !dryRun ? (process.env.TMP_REAP_LOG || path.join(os.homedir(), 'Library', 'Logs', 'bro-reap-stale-tmp.log')) : null);
+      : ((real === safeRealpath(DEFAULT_ROOT) || real === userTmpRoot()) && !dryRun ? (process.env.TMP_REAP_LOG || path.join(os.homedir(), 'Library', 'Logs', 'bro-reap-stale-tmp.log')) : null);
     if (logPath) {
       try {
         try { if (fs.statSync(logPath).size > 50 * 1024 * 1024) fs.renameSync(logPath, `${logPath}.1`); } catch { /* new */ }
@@ -297,7 +305,7 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
         removedFd = fs.openSync(logPath, 'a');
       } catch (e) { log(`removed-log unavailable (${e.message}); continuing`); }
     }
-    let names = fs.readdirSync(real);
+    let names = fs.readdirSync(real).filter((n) => !only || only.test(n));
     const openNames = openTopNames(snapshotFn({ excludePid: process.pid }), real);
     if (openNames === null) { log('lsof failed; keeping everything this run'); return { ...summary, skipped: 'lsof failed' }; }
     let batch = [];
@@ -342,13 +350,25 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
   return summary;
 }
 
+/** getconf, not os.tmpdir(): headless jobs run with TMPDIR unset and would get /tmp. */
+function darwinUserTempDir() {
+  if (process.platform !== 'darwin') return '';
+  try { return execFileSync('/usr/bin/getconf', ['DARWIN_USER_TEMP_DIR'], { encoding: 'utf8', timeout: 5000 }).trim(); } catch { return ''; }
+}
+
+/** This user's macOS temp dir, or null when it is not the /var/folders one. */
+function userTmpRoot(dir = darwinUserTempDir()) {
+  const real = safeRealpath(dir);
+  return real && /^\/private\/var\/folders\/[^/]+\/[^/]+\/T$/.test(real) ? real : null;
+}
+
 function formatSummary(s, dryRun) {
   const gb = (s.freedKb / 1024 / 1024).toFixed(2); // --no-measure: walk lower bound
   const kept = Object.entries(s.kept).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k}=${v}`).join('; ');
   return `STALE-TMP-REAP scanned=${s.scanned} ${dryRun ? 'would_remove' : 'removed'}=${s.removed} freed=${gb}GB (${Math.round(s.freedKb / 1024)}MB)${s.skipped ? ` skipped=${s.skipped}` : ''} kept: ${kept || 'none'}`;
 }
 
-module.exports = { WALK_LIMIT, hasNetworkRemote, DEFAULT_ROOT, MAX_AGE_H, SHORT_AGE_H, LONG_AGE_H, ageTierH, gitHasLocalWork, gitLocalWork, findGitRepos, walkAge, isProtectedName, openTopNames, touchedSince, decideEntry, reapStaleTmp, formatSummary };
+module.exports = { USER_TMP_RE, userTmpRoot, WALK_LIMIT, hasNetworkRemote, DEFAULT_ROOT, MAX_AGE_H, SHORT_AGE_H, LONG_AGE_H, ageTierH, gitHasLocalWork, gitLocalWork, findGitRepos, walkAge, isProtectedName, openTopNames, touchedSince, decideEntry, reapStaleTmp, formatSummary };
 
 // CLI: node scripts/lib/reap-stale-tmp.js [--dry-run] [--root DIR] [--max-age-h N] [--budget-min N] [--no-measure]
 if (require.main === module) {
@@ -363,4 +383,7 @@ if (require.main === module) {
   if (Number(val('--max-age-h')) > 0) opts.maxAgeH = Number(val('--max-age-h'));
   if (Number(val('--budget-min')) > 0) opts.budgetMs = Number(val('--budget-min')) * 60000;
   console.log(formatSummary(reapStaleTmp(opts), dryRun));
+  // An explicit root (flag or test seam) means that root only.
+  const userRoot = opts.root || process.env.TMP_REAP_ROOT ? null : userTmpRoot();
+  if (userRoot) console.log(`USER-TMP ${formatSummary(reapStaleTmp({ ...opts, root: userRoot, only: USER_TMP_RE }), dryRun)}`);
 }

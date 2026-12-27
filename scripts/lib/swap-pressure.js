@@ -149,7 +149,50 @@ function currentVmPressure() {
   }
 }
 
+/**
+ * BRO-9646: swap files live on the same disk as everything else, so one leaking
+ * process is a disk shortage no cleanup can fix. On 2026-12-27 fseventsd (a root
+ * daemon, up 9 days) held 37 GB, swap had grown to 19 GB, and the low-disk card
+ * sent a worker through worktrees that held almost nothing. These name the cause.
+ */
+const SWAP_HOG_MIN_SWAP_GB = 8;
+const SWAP_HOG_MIN_PROC_GB = 10; // over a quarter of this Mac's 36 GB: a leak, not a workload
+const TOP = '/usr/bin/top';
+const UNIT_GB = { B: 1 / 1024 ** 3, K: 1 / 1024 ** 2, M: 1 / 1024, G: 1 };
+
+/** Pure: largest process in `top -l 1 -o mem -stats pid,uid,mem,command`, or null. */
+function parseTopHog(output) {
+  let best = null;
+  for (const line of String(output || '').split('\n')) {
+    const m = /^\s*(\d+)\*?\s+(\d+)\s+(\d+(?:\.\d+)?)([BKMG])[+-]?\s+(\S.*?)\s*$/.exec(line);
+    if (!m) continue;
+    const memGb = Number(m[3]) * UNIT_GB[m[4]];
+    if (!best || memGb > best.memGb) best = { pid: Number(m[1]), root: m[2] === '0', memGb, command: m[5] };
+  }
+  return best;
+}
+
+/** Pure: {swapGb, memGb, command, root} when one process explains large swap, else null. */
+function swapHog({ swap, hog }) {
+  if (!swap || !hog) return null;
+  const swapGb = swap.totalMB / 1024; // allocated swap files, i.e. disk held
+  if (swapGb < SWAP_HOG_MIN_SWAP_GB || hog.memGb < SWAP_HOG_MIN_PROC_GB) return null;
+  return { swapGb: Math.round(swapGb), memGb: Math.round(hog.memGb), command: hog.command, root: hog.root };
+}
+
+/** I/O wrapper. null off macOS, on any failure, or when swap is not the cause. */
+function currentSwapHog() {
+  const swap = currentSwapUsage();
+  if (!swap || swap.totalMB / 1024 < SWAP_HOG_MIN_SWAP_GB) return null;
+  try {
+    const out = execFileSync(TOP, ['-l', '1', '-o', 'mem', '-n', '5', '-stats', 'pid,uid,mem,command'],
+      { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'ignore'] });
+    return swapHog({ swap, hog: parseTopHog(out) });
+  } catch { return null; }
+}
+
 module.exports = {
+  parseTopHog, swapHog, currentSwapHog,
   parseSwapUsage, currentSwapUsage, isSwapPressureCritical,
   VM_PRESSURE_LEVELS, classifyVmPressureLevel, currentVmPressure,
 };

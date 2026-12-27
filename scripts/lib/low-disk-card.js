@@ -26,6 +26,7 @@ const path = require('path');
 const os = require('os');
 const { execFileSync } = require('child_process');
 const { freeGb } = require('../check-mac-disk-free.js');
+const { currentSwapHog } = require('./swap-pressure.js');
 const { DEFAULT_DISPATCH_DISK_FLOOR_GB } = require('./dispatch-disk-floor.js');
 const { APP_REPO, READY_STEP, blockedStreak, readHeartbeats, recordHeartbeat } = require('./app-heartbeat.js');
 
@@ -104,8 +105,20 @@ function fileWhenUnsaved({ low, state, nowMs }) {
   return Boolean(low) && !filedRecently(state, nowMs);
 }
 
-function cardArgs({ free, floorGb }) {
+/** Pure (BRO-9646): the cause line when one process's swap is what fills the disk. */
+function hogNote(hog) {
+  if (!hog) return [];
+  return [
+    `LIKELY CAUSE: swap files hold ${hog.swapGb} GB of this disk and ${hog.command} alone uses ${hog.memGb} GB of memory. ${hog.root
+      ? 'It is a system process, so only a restart of the Mac (or an admin password) frees that: ask the owner with a DECISION NEEDED first. Do not search worktrees for this space.'
+      : 'It is a user process: find what started it and stop the leak there. macOS then releases swap by itself.'}`,
+    '',
+  ];
+}
+
+function cardArgs({ free, floorGb, hog }) {
   const notes = [
+    ...hogNote(hog),
     `The Mac Studio has ${free.toFixed(1)} GiB free, under ${floorGb} GiB, and was still short at least 45 minutes after the cleanup first found it low. App simulator builds are refused when free space is short (they need ${APP_BUILD_GB + APP_FLOOR_GIB} GiB alone, or about ${appTestNeedGb()} with two web workers running).`,
     '',
     'Find what grew and fix the cause:',
@@ -113,7 +126,7 @@ function cardArgs({ free, floorGb }) {
     '2. `node scripts/lib/reap-stale-tmp.js --dry-run` does the same for /private/tmp.',
     '3. Free space only through those two scripts. If one keeps something it should not, fix its rule. Never delete uncommitted or unpushed work.',
     '',
-    'Background and past causes: BRO-9627, BRO-8526, BRO-8178.',
+    'Background and past causes: BRO-9646, BRO-9627, BRO-8526, BRO-8178.',
     '',
     '## Acceptance criteria',
     // The default floor stays implicit, so the card follows the shared formula if it moves.
@@ -203,7 +216,7 @@ function main(argv) {
     } catch (err) { console.error(`app-test card failed: ${String(err.stderr || err.message).trim().split('\n')[0].slice(0, 300)}`); }
   } else console.log(`app-test card: ${beat}; nothing to file`);
   if (!d.file) { console.log(`low-disk card: ${what}; nothing to file`); return 0; }
-  const id = fileCard(repo, cardArgs({ free, floorGb }));
+  const id = fileCard(repo, cardArgs({ free, floorGb, hog: currentSwapHog() }));
   save({ ...next, filedAt: new Date().toISOString() });
   console.log(`low-disk card: ${what}; filed ${id}`);
   return 0;
