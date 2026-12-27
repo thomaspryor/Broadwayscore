@@ -197,6 +197,7 @@ const EXCLUDED_FILES = new Set([
   'scripts/rebuild-all-reviews.js',
   'scripts/lib/date-guard.js',
   'scripts/lib/import-date-piles.js', // BRO-10036: on the scoring inclusion watchlist
+  'scripts/lib/run-tied-clear.js', // BRO-10036: read by import-date-piles.js and review-guards.js
   'scripts/lib/wrong-production-autoclear.js',
   'scripts/lib/show-title-years.js', // BRO-8591: scoring watchlist entry
   'scripts/lib/collected-before-previews.js',

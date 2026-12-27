@@ -16,6 +16,7 @@
  */
 const { parseDate } = require('./date-utils');
 const { showTitleYears } = require('./show-title-years');
+const { IMPORT_CLEAR, STRANDED_CLEAR } = require('./run-tied-clear');
 
 const DAY = 86400000;
 const PILE_CLOSED_DAYS = 180; // a run closed this long before the date cannot have been reviewed on it
@@ -251,6 +252,47 @@ function decideDefaultedDate({ review, show, sameTitle }) {
   return ev.ok ? { action: 'release', why: ev.why } : keep(ev.why);
 }
 
+/** Flags that say only "this page belongs to that other show". Each must be the whole note. */
+const OWNER_NOTES = [
+  /^URL matches (\S+) \(year-based\)$/,
+  /^Same URL correctly belongs in (\S+)$/,
+  /^Same URL exists in (\S+) which is closer to review year \d{4}$/,
+];
+const NEAR_OPENING_DAYS = 45;
+
+/**
+ * Two productions held one page, and a cleanup hid the copy whose year looked further off. It went wrong two ways:
+ * the winning year was a site import date (Variety's 2009 Blithe Spirit handed to London 2014), or the winning copy has
+ * since been hidden or removed too, so the review is on neither page. Released when the review is tied to this run.
+ * @param {boolean} shownElsewhere - another show's page displays this url now
+ */
+function decideStranded({ review, show, piles, sameTitle, shownElsewhere }) {
+  if (!review || !show || review.wrongProduction !== true) return { action: 'none' };
+  const imported = !!review.importPublishDate && !review.publishDate; // tied to this run once already, by the rules below
+  const onImportDate = isImportDated(review, piles);
+  const notes = [review._wrongProductionReason, review.wrongProductionNote].filter(Boolean).map(String);
+  const says = (n) => OWNER_NOTES.some((rx) => rx.test(n));
+  if (!notes.some(says) || !notes.every((n) => says(n) || (onImportDate && DATED_NOTE.test(n)))) return { action: 'none' };
+  const keep = (why) => ({ action: 'keep', why });
+  if (shownElsewhere && !imported) return { action: 'none' };
+  if (review.isCombinedReview || review.isRoundupArticle) return { action: 'none' }; // one page, several shows
+  const start = showStart(show);
+  if (!start) return { action: 'none' };
+  const stored = dayOf(review.publishDate);
+  const near = (d, after) => Date.parse(d) >= Date.parse(start) - 14 * DAY && Date.parse(d) <= Date.parse(after) + 7 * DAY;
+  if (stored && !onImportDate && !near(stored, show.closingDate || '2100-01-01')) return keep('stranded-date-outside-run');
+  const standing = otherVerdict(review, show, dayOf(review.importPublishDate) || stored || start, /^/);
+  if (standing) return keep(standing);
+  const ev = runEvidence({ review, show, sameTitle, writtenBy: imported ? null : new Date().toISOString().slice(0, 10) });
+  if (!ev.ok) return keep(ev.why);
+  if (!imported && ev.why !== 'names') {
+    // With no names, only a page that calls itself a review and is dated around this opening will do.
+    const ym = ev.why === 'url-date' && /review/i.test(review.url) && !/round-?up|interview|preview/i.test(review.url) ? urlYearMonth(review.url, show) : null;
+    if (!ym || Math.abs(Date.UTC(ym.year, ym.month - 1, 15) - Date.parse(show.openingDate || start)) > NEAR_OPENING_DAYS * DAY) return keep('no-evidence');
+  }
+  return { action: 'release', stranded: true, samePage: true, keepDate: !onImportDate, why: ev.why };
+}
+
 /**
  * Decide what to do with one review.
  *   'release' - the date is an import date and the review is this run's: drop the date (and a flag resting on it)
@@ -276,19 +318,19 @@ function decideImportDated({ review, show, piles, sameTitle }) {
 }
 
 /** Apply a release in place: park the import date, drop the flag that rested on it, restore a parked body. */
-function applyImportDateRelease(review, why, { keepDate = false } = {}) {
+function applyImportDateRelease(review, why, { keepDate = false, stranded = false } = {}) {
   const wasFlagged = review.wrongProduction === true;
   const day = keepDate ? null : review.publishDate; // keepDate: the stored date is right, only the flag was wrong
   if (wasFlagged) {
     const cv = review.contentVerification;
     if (cv && cv.wrongProduction === true) review.importCvReasoning = cv.reasoning; // the clear below overwrites it
-    const note = review.wrongProductionNote;
+    const note = review.wrongProductionNote || review._wrongProductionReason;
     // The body was parked because of the flag. Put it back before the tier is worked out again.
     require('./wrong-production-autoclear').restoreParkedFullText(review);
     require('./wrong-production-clear').clearWrongProductionFlags(review, {
-      source: 'import-date-piles', reason: `the date behind the flag is a site import, page-update or defaulted date, review tied to this run by ${why}`, noOverrideStamp: true,
+      source: 'import-date-piles', reason: `${stranded ? 'hidden as another show\'s page' : 'the date behind the flag is a site import, page-update or defaulted date'}, review tied to this run by ${why}`, noOverrideStamp: true,
     });
-    review.wrongProductionAutoCleared = `import, update or defaulted date: ${why} (was: ${note})`;
+    review.wrongProductionAutoCleared = `${stranded ? STRANDED_CLEAR : IMPORT_CLEAR}: ${why} (was: ${note})`;
     review.wrongProductionAutoClearedAt = new Date().toISOString().slice(0, 10);
   }
   if (review.contentTierReason === 'Wrong production' && review.contentTier !== 'invalid') {
@@ -338,9 +380,11 @@ function alreadyShown(review, siblings, { early = false } = {}) {
   const critic = fold(review.criticName);
   const visible = (s) => s.outletId === review.outletId && s.assignedScore != null && !s.duplicateOf && !s.wrongProduction && !s.wrongShow && !s.wrongAttribution;
   // A record dated from the title's older production kept that production's critic, so match the page as well.
+  const body = fold(review.fullText).slice(0, 400);
+  if (body.length >= 200 && siblings.some((s) => visible(s) && fold(s.fullText).slice(0, 400) === body)) return true;
   if (early && review.url && siblings.some((s) => visible(s) && sameArticle(s.url) === sameArticle(review.url))) return true;
   return !!critic && critic !== 'unknown' && siblings.some((s) => visible(s) && fold(s.criticName) === critic
-    && !s.importPublishDate && !/^import, update or defaulted date/.test(s.wrongProductionAutoCleared || ''));
+    && !s.importPublishDate && !String(s.wrongProductionAutoCleared || '').startsWith(IMPORT_CLEAR));
 }
 
 /**
@@ -385,4 +429,4 @@ function sameTitleIndex(shows) {
   return (show) => (by.get(baseTitle(show.title)) || []).filter((s) => s.id !== show.id);
 }
 
-module.exports = { findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };
+module.exports = { findImportDatePiles, isImportDated, urlYearMonth, runEvidence, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, pileKeys, bylineCounts, isForeignByline, alreadyShown, repairReleased };

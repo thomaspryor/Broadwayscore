@@ -3945,12 +3945,15 @@ function isProductionAwareCvVerdict(cv) {
 // url-ownership.js can share it; re-exported below.
 const { multiShowSplitGroup, isMultiShowSplitSibling } = require('./multi-show-split-group');
 
+const { isTiedToRun } = require('./run-tied-clear');
+
 function shouldSkipCrossShowUrlFlag(data) {
   if (!data || typeof data !== 'object') return false;
   if (shouldSkipWrongProductionAudit(data)) return true;
   // BRO-5245: a person said this file is for THIS show; year distance must not override that.
   if (data.wrongShow && wrongShowExplicitlyCleared(data)) return true;
   if (isProductionAwareCvVerdict(data.contentVerification)) return true;
+  if (isTiedToRun(data)) return true; // BRO-10036: text or address evidence beats a year guess
   return false;
 }
 

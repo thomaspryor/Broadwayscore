@@ -32,6 +32,7 @@ const INCLUSION_FILES = [
   // edits do — before this entry, date-guard.js edits bypassed this gate entirely.
   'scripts/lib/date-guard.js',
   'scripts/lib/import-date-piles.js', // BRO-10036: lifts date-only wrongProduction flags in the rebuild's flagger step
+  'scripts/lib/run-tied-clear.js', // BRO-10036: read by import-date-piles.js and review-guards.js
   'scripts/lib/wrong-production-autoclear.js',
   'scripts/lib/show-title-years.js', // BRO-8591: title-year skip in URL-year guards + autoclear
   // BRO-4855: the collected-before-previews hold (re-exported via date-guard.js).

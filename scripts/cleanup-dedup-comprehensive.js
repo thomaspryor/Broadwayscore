@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const { preferNamedKeeper } = require('./lib/duplicate-keeper');
+const { pickOwner } = require('./lib/cross-show-owner');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const path = require('path');
 const { normalizeUrl } = require('./lib/review-normalization');
@@ -281,23 +282,7 @@ function cleanupCrossShowUrlDupes() {
   for (const [normUrl, entries] of Object.entries(crossShowGroups)) {
     const showIds = [...new Set(entries.map(e => e.showId))];
     if (!showIds.every((a,i) => showIds.every((b,j) => i===j || areRelatedShows(a,b)))) { skippedUnrelated++; continue; }
-    let bestShow = null, bestScore = -1;
-    for (const entry of entries) {
-      let score = 0; const dates = showDates[entry.showId]; if (!dates) continue;
-      const oy = dates.openingDate ? parseInt(dates.openingDate.substring(0,4)) : null;
-      const py = dates.previewsDate ? parseInt(dates.previewsDate.substring(0,4)) : null;
-      let ry = null;
-      if (entry.data.publishDate) { const m = entry.data.publishDate.match(/\b(19|20)\d{2}\b/); if (m) ry = parseInt(m[0]); }
-      let uy = null; const um = normUrl.match(/\/(19|20)(\d{2})\//); if (um) uy = parseInt(um[1]+um[2]);
-      const refY = ry || uy, showY = oy || py;
-      if (refY && showY) {
-        if (refY === showY) score += 100; else if (Math.abs(refY-showY)===1) score += 50;
-        else if (Math.abs(refY-showY)<=2) score += 20; else score -= 50;
-      }
-      if (entry.data.fullText && entry.data.fullText.length > 100) score += 10;
-      const { critic } = parseFilename(entry.file); if (critic && critic !== 'unknown') score += 5;
-      if (score > bestScore) { bestScore = score; bestShow = entry.showId; }
-    }
+    const { showId: bestShow, score: bestScore } = pickOwner(entries, showDates, normUrl);
     if (!bestShow || bestScore <= 0) { skippedNoYear++; continue; }
     const bestEntry = entries.find(e => e.showId === bestShow);
     const bestSplitGroup = bestEntry ? multiShowSplitGroup(bestEntry.data, bestShow) : null;

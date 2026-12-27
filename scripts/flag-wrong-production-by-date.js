@@ -28,7 +28,7 @@ const { isAwaitingUrlCorrectionRefetch } = require('./lib/stale-flag-after-url-c
 const { evaluateDatePlausibility } = require('./lib/date-plausibility');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { isLondonMarket } = require('./lib/venue-classification');
-const { findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
+const { findImportDatePiles, decideImportDated, decideDefaultedDate, decideEarlyDated, decideStranded, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
 
 /** Every review with its show, for the site import dates and the byline counts (BRO-10036). Keeps only the fields they read. */
 function corpusRows(showDirs, showMap) {
@@ -41,10 +41,22 @@ function corpusRows(showDirs, showMap) {
       if (!file.endsWith('.json')) continue;
       let d;
       try { d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
-      rows.push({ show, review: { outletId: d.outletId, criticName: d.criticName, source: d.source, url: d.url, publishDate: d.publishDate, importPublishDate: d.importPublishDate } });
+      rows.push({ show, review: { outletId: d.outletId, criticName: d.criticName, source: d.source, url: d.url, publishDate: d.publishDate, importPublishDate: d.importPublishDate }, shown: !d.wrongProduction && !d.wrongShow && !d.duplicateOf && !d.wrongAttribution });
     }
   }
   return rows;
+}
+
+/** Does another show's page display this url? Judged on the corpus as it stood when the run began. */
+function shownElsewhereIndex(rows) {
+  const shows = new Map();
+  for (const { show, review, shown } of rows) {
+    if (!shown || !review.url) continue;
+    const key = normalizeUrl(review.url);
+    if (!shows.has(key)) shows.set(key, new Set());
+    shows.get(key).add(show.id);
+  }
+  return (url, showId) => !!url && [...(shows.get(normalizeUrl(url)) || [])].some((id) => id !== showId);
 }
 
 // Multi-production (revival) title index: a show id whose base title has ≥2
@@ -87,6 +99,7 @@ function loadShows() {
 }
 
 const { parseDate } = require('./lib/date-utils');
+const { normalizeUrl } = require('./lib/review-normalization');
 const { extractDateFromUrl } = require('./lib/rebuild-helpers');
 
 const { hasHelpFlag } = require('./lib/cli-help.js');
@@ -110,8 +123,9 @@ function run() {
   const corpus = corpusRows(showDirs, showMap);
   const importDatePiles = findImportDatePiles(corpus);
   const counts = bylineCounts(corpus);
+  const shownElsewhere = shownElsewhereIndex(corpus);
   const sameTitle = sameTitleIndex(Object.values(showMap));
-  let importDateReleased = 0, importDateUnflagged = 0;
+  let importDateReleased = 0, importDateUnflagged = 0, strandedReleased = 0;
   const importDateKept = {};
 
   let flaggedEarly = 0, flaggedLate = 0, skipped = 0, noDate = 0, noWindow = 0, ok = 0;
@@ -169,15 +183,17 @@ function run() {
         let imported = decideImportDated({ review: data, show, piles: importDatePiles, sameTitle: rivals });
         if (imported.action === 'none') imported = decideDefaultedDate({ review: data, show, sameTitle: rivals });
         if (imported.action === 'none') imported = decideEarlyDated({ review: data, show, sameTitle: rivals });
+        if (imported.action === 'none') imported = decideStranded({ review: data, show, piles: importDatePiles, sameTitle: rivals, shownElsewhere: shownElsewhere(data.url, showDir) });
         const siblings = imported.action !== 'release' ? [] : fs.readdirSync(path.dirname(filePath)).sort().filter((f) => f.endsWith('.json') && f !== file)
           .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), f), 'utf8')); } catch { return {}; } });
-        if (data.wrongProduction && alreadyShown(data, siblings, imported)) imported = { action: 'keep', why: 'already-shown' };
+        if (data.wrongProduction && alreadyShown(data, siblings, { early: imported.early || imported.samePage })) imported = { action: 'keep', why: 'already-shown' };
         if (imported.action === 'release') {
           const { wasFlagged } = applyImportDateRelease(data, imported.why, imported);
           const repaired = repairReleased(data, { counts, siblings, early: imported.early });
           importDateReleased++;
           if (wasFlagged) importDateUnflagged++;
-          console.log(`  IMPORT-DATE ${showDir}/${file}: ${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date, review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);
+          if (imported.stranded) strandedReleased++;
+          console.log(`  IMPORT-DATE ${showDir}/${file}: ${imported.stranded ? 'hidden as another show\'s page, but' : `${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date,`} review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);
           if (!DRY_RUN) {
             const r = safeWriteReview(filePath, data, { force: true });
             if (r.lockedSkipped) lockedSkipCount++;
@@ -506,7 +522,7 @@ function run() {
 
   console.log(`\n--- Summary ---`);
   console.log(`Year-corrected dates:  ${yearCorrected}`);
-  console.log(`Site import dates:     ${importDatePiles.size} found; ${importDateReleased} reviews ${DRY_RUN ? 'would be' : ''} re-dated as unknown (${importDateUnflagged} flags lifted); left alone: ${JSON.stringify(importDateKept)}`);
+  console.log(`Site import dates:     ${importDatePiles.size} found; ${importDateReleased} reviews ${DRY_RUN ? 'would be' : ''} re-dated as unknown (${importDateUnflagged} flags lifted, ${strandedReleased} of them hidden as another show's page); left alone: ${JSON.stringify(importDateKept)}`);
   console.log(`Held (corroboration):  ${corroborationHeld}`);
   console.log(`Warned (weak corrob):  ${corroborationWarned}`);
   console.log(`OK (within window):    ${ok}`);

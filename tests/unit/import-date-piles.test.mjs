@@ -222,6 +222,59 @@ test('a corrected date is judged on its own, not on the one parked before it', (
   assert.equal(L.isImportDated(r, piles), false);
 });
 
+const stranded = (over = {}) => review({ publishDate: undefined, wrongProduction: true, _wrongProductionReason: 'URL matches pal-joey-1976 (year-based)', fullText: 'Stockard Channing and Martha Plimpton shine in this revival.', ...over });
+const place = (r, shownElsewhere = false, id = 'pal-joey-2008') => L.decideStranded({ review: r, show: byId[id], piles, sameTitle: L.sameTitleIndex(SHOWS)(byId[id]), shownElsewhere });
+
+test('a review hidden as another show\'s page comes back when no page shows it and it names this cast', () => {
+  const r = stranded();
+  const d = place(r);
+  assert.equal(d.action, 'release');
+  L.applyImportDateRelease(r, d.why, d);
+  assert.ok(!r.wrongProduction && !r._wrongProductionReason);
+  assert.match(r.wrongProductionAutoCleared, /^stranded copy: names \(was: URL matches pal-joey-1976/);
+});
+
+test('a stranded copy stays hidden when the other show has it, on weak evidence, or under any other verdict', () => {
+  assert.equal(place(stranded(), true).action, 'none');
+  assert.notEqual(place(stranded({ fullText: 'A fine evening.' })).action, 'release');
+  assert.notEqual(place(stranded({ fullText: 'Joan Copeland and friends.' })).action, 'release');
+  assert.notEqual(place(stranded({ publishDate: '2012-05-01' })).action, 'release');
+  assert.equal(place(stranded({ wrongProductionNote: 'names the 1976 venue' })).action, 'none');
+  assert.equal(place(stranded({ contentVerification: { wrongProduction: true, reasoning: 'an older staging' } })).why, 'content-check-says-other');
+  assert.equal(place(stranded({ isCombinedReview: true })).action, 'none');
+  assert.equal(place(stranded({ wrongProduction: false })).action, 'none');
+});
+
+test('with only a url month, the page must call itself a review and date from this opening', () => {
+  const at = (url) => place(stranded({ fullText: '', url })).action;
+  assert.equal(at('https://x.com/2008/12/review-pal-joey'), 'release');
+  assert.equal(at('https://x.com/2008/12/pal-joey-photos'), 'keep');
+  assert.equal(at('https://x.com/2009/03/review-new-pal-joey-star'), 'keep');
+});
+
+test('a copy already tied to its run wins the page back from a year guess', () => {
+  const r = stranded({ publishDate: null, importPublishDate: DAY });
+  assert.equal(place(r, true).action, 'release');
+});
+
+test('the year guess never hides a copy tied to its run, and hides the other one instead', () => {
+  const { pickOwner } = require('../../scripts/lib/cross-show-owner.js');
+  const { shouldSkipCrossShowUrlFlag } = require('../../scripts/lib/review-guards.js');
+  const dates = { 'blithe-2009': { openingDate: '2009-03-15' }, 'blithe-2014': { openingDate: '2014-03-18' } };
+  const own = { publishDate: null, importPublishDate: DAY, wrongProductionAutoCleared: 'import, update or defaulted date: names (was: x)' };
+  const guess = { publishDate: DAY };
+  const copies = (a) => [{ showId: 'blithe-2009', file: 'variety--unknown.json', data: a }, { showId: 'blithe-2014', file: 'variety--unknown.json', data: guess }];
+  assert.equal(pickOwner(copies(own), dates, 'variety.com/x').showId, 'blithe-2009');
+  assert.equal(pickOwner(copies({ publishDate: null }), dates, 'variety.com/x').showId, 'blithe-2014');
+  assert.equal(shouldSkipCrossShowUrlFlag(own), true);
+  assert.equal(shouldSkipCrossShowUrlFlag(guess), false);
+});
+
+test('a hidden copy stays hidden when the outlet already shows the same words under another name', () => {
+  const words = 'Stockard Channing and Martha Plimpton shine in a revival that '.repeat(8);
+  assert.equal(L.alreadyShown({ outletId: 'variety', criticName: 'A', fullText: words }, [{ outletId: 'variety', criticName: 'B', assignedScore: 60, fullText: words }]), true);
+});
+
 test('url dates: slash, dash, compact and US forms; article ids are ignored', () => {
   assert.deepEqual(L.urlYearMonth('http://a.com/blog/2008/12/x.html'), { year: 2008, month: 12 });
   assert.deepEqual(L.urlYearMonth('http://a.com/reviews/2008-01-10-mermaid_N.htm'), { year: 2008, month: 1 });
