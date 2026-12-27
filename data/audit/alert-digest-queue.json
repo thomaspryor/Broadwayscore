@@ -1508,5 +1508,19 @@
     "testId": "tests/unit/bro3887-cache-fix-acceptance.test.mjs::BRO-3887: repo Actions cache stays below the size that evicts the SERP cache",
     "fields": [],
     "queuedAt": "2026-12-27T23:20:11.201Z"
+  },
+  {
+    "conditionKey": "cookie-renew:stuck-uncertain:mailplus",
+    "title": "Cookie renew: mailplus login state unreadable for 12h+",
+    "description": "renew-cookies.js has not been able to tell whether mailplus is logged in since 2026-12-27T11:31:16.153Z (last: probe failed: fetch failed. Not logging in on an uncertain probe.). It will not log in on an uncertain reading. Check: node scripts/verify-cookie-login.js --outlets=mailplus",
+    "severity": "error",
+    "url": "https://newspaper.dailymail.com/edition/showbiz/theatre/472292/nicely-ripped-josh-swaps-the-crown-for-swing-at-boxing",
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-27T23:34:33.108Z"
   }
 ]
