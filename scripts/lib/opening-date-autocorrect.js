@@ -34,6 +34,7 @@ const MIN_CLUSTER_SHARE = 0.6;
 // whose previews date is missing or collapsed has no other fence), so two signs of a
 // second press night stop the write: an outlet that reviewed both times, or a wave
 // of outlets within SECOND_WAVE_DAYS of the stored date.
+const SAME_WAVE_DAYS = 7;
 const SAME_RUN_GAP_DAYS = 14;
 const MAX_AUTO_GAP_DAYS = 45;
 const SECOND_WAVE_DAYS = 3;
@@ -74,22 +75,28 @@ function isMovableSource(show) {
     || (typeof src === 'string' && MOVABLE_PREFIXES.some((p) => src.startsWith(p)));
 }
 
-function looksLikeTwoRuns(reviews, earlyEntries, openMs, gapDays) {
-  const earlyOutlets = new Set(earlyEntries.map((e) => e.outlet));
-  const wave = new Set();
-  const repeats = new Set();
+function looksLikeTwoRuns(reviews, anchorMs, openMs) {
+  const byOutlet = new Map();
   for (const r of reviews) {
     const outlet = r.outletId || r.outlet;
     const day = reviewDay(r.publishDate || r.date);
-    if (!outlet || !day) continue;
-    const after = (Date.parse(day) - openMs) / DAY_MS;
-    if (after < 0 || after > WINDOW_DAYS) continue;
-    if (earlyOutlets.has(outlet)) repeats.add(outlet);
-    if (after <= SECOND_WAVE_DAYS) wave.add(outlet);
+    if (!outlet || !day || Math.abs(Date.parse(day) - openMs) > WINDOW_DAYS * DAY_MS) continue;
+    if (!byOutlet.has(outlet)) byOutlet.set(outlet, []);
+    byOutlet.get(outlet).push(Date.parse(day));
+  }
+  // Measured from the early cluster, not the stored date: a listing can lag the
+  // second press night too, which puts both waves before it.
+  const wasEarly = (d) => d <= anchorMs + SECOND_WAVE_DAYS * DAY_MS;
+  const isLater = (d) => d > anchorMs + SAME_WAVE_DAYS * DAY_MS;
+  let repeats = 0;
+  let wave = 0;
+  for (const days of byOutlet.values()) {
+    if (days.some(wasEarly) && days.some(isLater)) repeats++;
+    if (days.some((d) => isLater(d) && Math.abs(d - openMs) <= SECOND_WAVE_DAYS * DAY_MS)) wave++;
   }
   // Close together, late stragglers are normal, but two outlets reviewing twice is not.
-  if (repeats.size >= 2) return true;
-  return gapDays > SAME_RUN_GAP_DAYS && (repeats.size > 0 || wave.size >= SECOND_WAVE_OUTLETS);
+  if (repeats >= 2) return true;
+  return openMs - anchorMs > SAME_RUN_GAP_DAYS * DAY_MS && (repeats > 0 || wave >= SECOND_WAVE_OUTLETS);
 }
 
 /**
@@ -120,7 +127,7 @@ function planOpeningDateMove(show, reviews, { now, acks = [] } = {}) {
   if (cluster.clusterSize / finding.outlets < MIN_CLUSTER_SHARE) return null;
   const gapDays = Math.round((openMs - cluster.anchorMs) / DAY_MS);
   if (gapDays > MAX_AUTO_GAP_DAYS) return null;
-  if (looksLikeTwoRuns(clean, entries, openMs, gapDays)) return null;
+  if (looksLikeTwoRuns(clean, cluster.anchorMs, openMs)) return null;
   return {
     openingDate: cluster.anchorIso,
     openingDateSource: REVERSE_SOURCE,

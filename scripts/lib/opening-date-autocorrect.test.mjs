@@ -78,6 +78,7 @@ test('an undeclared earlier run is not this run\'s press night: repeat outlets o
   assert.equal(plan('2026-02-25', { '2026-03-20': ['ft', 'times-uk'] }), null, 'a second wave');
   assert.equal(plan('2026-03-10', { '2026-03-20': ['guardian', 'thestage', 'variety'] }), null, 'a transfer ten days later, reviewed twice');
   assert.equal(plan('2026-03-10', { '2026-03-20': ['ft', 'times-uk'] }).openingDate, '2026-03-10', 'late stragglers of one run');
+  assert.equal(plan('2026-02-25', { '2026-03-18': ['guardian', 'thestage', 'variety', 'timeout'] }), null, 'second wave just before a listing date that lags it');
   assert.equal(plan('2026-01-10', {}), null, 'too far back to write without a person');
 });
 
