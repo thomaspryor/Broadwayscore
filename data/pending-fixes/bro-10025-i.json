@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10025-i",
   "planId": "4043529d-b129-4424-9e40-f0819ef33636",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:03:45.619Z",
   "submitter": {
     "name": null,
@@ -64,5 +64,34 @@
         "description": "shows.json: come-back-little-sheba-regional-2026.synopsis"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T01:49:41.278Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for girls-chance-music-off-broadway-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for well-see-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for the-greatest-story-ever-off-broadway-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for misery-regional-2024"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for come-back-little-sheba-regional-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
