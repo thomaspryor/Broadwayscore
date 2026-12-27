@@ -51,6 +51,7 @@ const { computeShowReconciliation, resolveReconciliationFields, appendReconcilia
 const { validateChangeStability } = require('./lib/change-stability-guard');
 const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear } = require('./lib/todaytix-dates');
 const { showsOutsideLondon } = require('./lib/todaytix-market');
+const { todayTixTitle } = require('./lib/todaytix-title');
 const { batchLookupIBDBDates, checkIBDBForPriorProductions } = require('./lib/ibdb-dates');
 const { ibdbYearMismatch, ibdbWrongProduction, expectedShowYear } = require('./lib/ibdb-year-guard');
 const { registryAddressFor } = require('./lib/venue-addresses');
@@ -585,9 +586,10 @@ async function fetchShowsFromTodayTix() {
   const seen = new Set();
   const showsList = [];
   for (const show of broadwayShows) {
-    const title = (show.displayName || show.name || '').trim();
-    if (!title || title.length < 3 || seen.has(title)) continue;
-    seen.add(title);
+    const rawTitle = (show.displayName || show.name || '').trim();
+    if (!rawTitle || rawTitle.length < 3 || seen.has(rawTitle)) continue;
+    seen.add(rawTitle);
+    const title = todayTixTitle(rawTitle);
 
     // TodayTix startDate = first preview, NOT opening night. Treat as
     // previewsStartDate; IBDB enrichment (runs later in update-show-status.yml)
@@ -622,9 +624,10 @@ async function fetchShowsFromTodayTix() {
   }
 
   for (const show of offBroadwayShows) {
-    const title = (show.displayName || show.name || '').trim();
-    if (!title || title.length < 3 || seen.has(title)) continue;
-    seen.add(title);
+    const rawTitle = (show.displayName || show.name || '').trim();
+    if (!rawTitle || rawTitle.length < 3 || seen.has(rawTitle)) continue;
+    seen.add(rawTitle);
+    const title = todayTixTitle(rawTitle);
 
     const obStart = classifyTodayTixStartDate(show.startDate, title);
 
@@ -948,13 +951,14 @@ async function fetchShowsFromTodayTixLondon({ readPage = fetchTodayTixLondonPage
   const seen = new Set();
   const showsList = [];
   for (const show of westEndShows) {
-    const title = (show.displayName || show.name || '').trim();
-    if (!title || title.length < 3 || seen.has(title)) continue;
+    const rawTitle = (show.displayName || show.name || '').trim();
+    if (!rawTitle || rawTitle.length < 3 || seen.has(rawTitle)) continue;
+    const title = todayTixTitle(rawTitle);
 
     const titleLower = title.toLowerCase();
     if (WE_EXTRA_PATTERNS.some(p => titleLower.includes(p))) continue;
 
-    seen.add(title);
+    seen.add(rawTitle);
 
     // Same class as the Broadway/OB loops: TodayTix's venue field can be a
     // placeholder/blob (card #1060, Broadway/WE sibling of #994). Defer
@@ -2263,7 +2267,7 @@ async function consumeShowScoreCandidatesFile() {
       }
 
       ttConfirmed++;
-      const title = (ttShow.displayName || ttShow.name || candidate.title).trim();
+      const title = todayTixTitle(ttShow.displayName || ttShow.name || candidate.title);
 
       // For WE/OB shows, TodayTix startDate is first preview, NOT press night.
       // Scrape Show Score for the actual press night ("Opens Mar 09") date.
