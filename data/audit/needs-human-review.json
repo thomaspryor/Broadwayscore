@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "generatedAt": "2026-12-27T10:39:03.170Z",
-    "totalFlagged": 37,
+    "generatedAt": "2026-12-27T10:50:28.868Z",
+    "totalFlagged": 38,
     "reasons": {
+      "venue-url-mismatch": 13,
       "originalScore-llm-conflict": 12,
       "possible-tour-fulltext": 6,
-      "venue-url-mismatch": 12,
       "aggregator-thumb-contradicts-llm": 3,
       "borderline-rave": 1,
       "aggregatorStars-excerpt-mismatch": 2,
@@ -13,6 +13,20 @@
     }
   },
   "reviews": [
+    {
+      "showId": "2-22-a-ghost-story-noel-coward-west-end-2021",
+      "outletId": "observer",
+      "criticName": "Susannah Clapp",
+      "reason": "venue-url-mismatch",
+      "detail": "URL mentions National Theatre but show venue is Noël Coward Theatre",
+      "llmScore": null,
+      "llmBucket": null,
+      "llmConfidence": null,
+      "dtliThumb": null,
+      "bwwThumb": null,
+      "bwwScore": null,
+      "flaggedAt": "2026-12-27T10:45:20.216Z"
+    },
     {
       "showId": "a-night-with-janis-joplin-2013",
       "outletId": "timeout",
@@ -25,7 +39,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:09:42.219Z"
+      "flaggedAt": "2026-12-27T10:45:28.934Z"
     },
     {
       "showId": "all-of-us-west-end-2022",
@@ -39,7 +53,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:09:50.864Z"
+      "flaggedAt": "2026-12-27T10:45:36.857Z"
     },
     {
       "showId": "approaching-empty-off-west-end-2019",
@@ -53,7 +67,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:10:00.837Z"
+      "flaggedAt": "2026-12-27T10:45:46.296Z"
     },
     {
       "showId": "blackbird-2016",
@@ -67,7 +81,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:10:15.977Z"
+      "flaggedAt": "2026-12-27T10:46:01.241Z"
     },
     {
       "showId": "catch-me-if-you-can-2011",
@@ -81,7 +95,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-27T10:37:20.398Z"
+      "flaggedAt": "2026-12-27T10:46:12.340Z"
     },
     {
       "showId": "dirty-dancing-west-end-2022",
@@ -95,7 +109,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:10:49.833Z"
+      "flaggedAt": "2026-12-27T10:46:33.642Z"
     },
     {
       "showId": "don-juan-in-soho-west-end-2017",
@@ -109,7 +123,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:10:51.522Z"
+      "flaggedAt": "2026-12-27T10:46:35.235Z"
     },
     {
       "showId": "dracula-west-end-2025",
@@ -123,7 +137,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:10:53.154Z"
+      "flaggedAt": "2026-12-27T10:46:36.714Z"
     },
     {
       "showId": "east-is-east-west-end-2021",
@@ -137,7 +151,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:10:54.421Z"
+      "flaggedAt": "2026-12-27T10:46:37.819Z"
     },
     {
       "showId": "enron-2010",
@@ -151,7 +165,7 @@
       "dtliThumb": "DOWN",
       "bwwThumb": null,
       "bwwScore": 6,
-      "flaggedAt": "2026-12-27T10:10:57.681Z"
+      "flaggedAt": "2026-12-27T10:46:40.723Z"
     },
     {
       "showId": "fiddler-on-the-roof-off-west-end-2024",
@@ -165,7 +179,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:11:04.590Z"
+      "flaggedAt": "2026-12-27T10:46:47.176Z"
     },
     {
       "showId": "killing-the-cat-off-west-end-2023",
@@ -179,7 +193,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:11:55.439Z"
+      "flaggedAt": "2026-12-27T10:47:32.466Z"
     },
     {
       "showId": "mary-stuart-west-end-2018",
@@ -193,7 +207,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:37:50.111Z"
+      "flaggedAt": "2026-12-27T10:47:51.997Z"
     },
     {
       "showId": "mary-stuart-west-end-2018",
@@ -207,7 +221,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:37:50.114Z"
+      "flaggedAt": "2026-12-27T10:47:51.998Z"
     },
     {
       "showId": "mary-stuart-west-end-2018",
@@ -221,7 +235,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:37:50.117Z"
+      "flaggedAt": "2026-12-27T10:47:52.000Z"
     },
     {
       "showId": "noises-off-west-end-2023",
@@ -235,7 +249,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:38:07.448Z"
+      "flaggedAt": "2026-12-27T10:48:09.937Z"
     },
     {
       "showId": "oh-hello-on-broadway-2016",
@@ -249,7 +263,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:12:45.466Z"
+      "flaggedAt": "2026-12-27T10:48:11.989Z"
     },
     {
       "showId": "othello-west-end-2022",
@@ -263,7 +277,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:38:12.295Z"
+      "flaggedAt": "2026-12-27T10:48:18.855Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -277,7 +291,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:13:12.802Z"
+      "flaggedAt": "2026-12-27T10:48:31.047Z"
     },
     {
       "showId": "punch-west-end-2025",
@@ -291,7 +305,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:13:12.809Z"
+      "flaggedAt": "2026-12-27T10:48:31.053Z"
     },
     {
       "showId": "romeo-juliet-2024",
@@ -305,7 +319,7 @@
       "dtliThumb": "Up",
       "bwwThumb": "Up",
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:13:23.310Z"
+      "flaggedAt": "2026-12-27T10:48:38.631Z"
     },
     {
       "showId": "rosencrantz-and-guildenstern-are-dead-west-end-2011",
@@ -319,7 +333,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:13:24.114Z"
+      "flaggedAt": "2026-12-27T10:48:39.248Z"
     },
     {
       "showId": "skylight-west-end-2014",
@@ -333,7 +347,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:13:35.434Z"
+      "flaggedAt": "2026-12-27T10:48:48.365Z"
     },
     {
       "showId": "something-rotten-2015",
@@ -347,7 +361,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:38:21.565Z"
+      "flaggedAt": "2026-12-27T10:48:50.884Z"
     },
     {
       "showId": "sweat-2017",
@@ -361,7 +375,7 @@
       "dtliThumb": "Down",
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:38:24.186Z"
+      "flaggedAt": "2026-12-27T10:49:00.135Z"
     },
     {
       "showId": "the-devil-wears-prada-west-end-2024",
@@ -375,7 +389,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:38:28.476Z"
+      "flaggedAt": "2026-12-27T10:49:16.503Z"
     },
     {
       "showId": "the-fear-of-13-off-west-end-2024",
@@ -389,7 +403,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:24:50.640Z"
+      "flaggedAt": "2026-12-27T10:49:19.205Z"
     },
     {
       "showId": "the-heiress-2012",
@@ -403,7 +417,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-27T10:14:22.683Z"
+      "flaggedAt": "2026-12-27T10:49:24.304Z"
     },
     {
       "showId": "the-kite-runner-west-end-2017",
@@ -417,7 +431,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:14:29.393Z"
+      "flaggedAt": "2026-12-27T10:49:29.163Z"
     },
     {
       "showId": "the-one-off-west-end-2018",
@@ -431,7 +445,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:14:43.795Z"
+      "flaggedAt": "2026-12-27T10:49:39.126Z"
     },
     {
       "showId": "the-outsiders-2024",
@@ -445,7 +459,7 @@
       "dtliThumb": "Down",
       "bwwThumb": "Down",
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:38:38.766Z"
+      "flaggedAt": "2026-12-27T10:49:39.873Z"
     },
     {
       "showId": "the-phantom-of-the-opera-west-end-1986",
@@ -459,7 +473,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:38:39.338Z"
+      "flaggedAt": "2026-12-27T10:49:41.615Z"
     },
     {
       "showId": "the-prince-of-egypt-west-end-2020",
@@ -473,7 +487,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:14:51.013Z"
+      "flaggedAt": "2026-12-27T10:49:44.399Z"
     },
     {
       "showId": "the-producers-west-end-2025",
@@ -487,7 +501,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:14:51.537Z"
+      "flaggedAt": "2026-12-27T10:49:44.720Z"
     },
     {
       "showId": "the-two-character-play-off-west-end-2021",
@@ -501,7 +515,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:15:06.500Z"
+      "flaggedAt": "2026-12-27T10:49:54.478Z"
     },
     {
       "showId": "the-two-character-play-off-west-end-2021",
@@ -515,7 +529,7 @@
       "dtliThumb": null,
       "bwwThumb": null,
       "bwwScore": null,
-      "flaggedAt": "2026-12-27T10:15:06.528Z"
+      "flaggedAt": "2026-12-27T10:49:54.504Z"
     },
     {
       "showId": "wit-2012",
@@ -529,7 +543,7 @@
       "dtliThumb": "Up",
       "bwwThumb": null,
       "bwwScore": 9,
-      "flaggedAt": "2026-12-27T10:15:45.868Z"
+      "flaggedAt": "2026-12-27T10:50:18.884Z"
     }
   ]
 }
