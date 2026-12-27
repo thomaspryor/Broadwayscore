@@ -18,7 +18,7 @@ const { hasHelpFlag } = require('./lib/cli-help');
 const { healProof, houseHadAnotherRun } = require('./lib/sibling-misroute-heal');
 const { plan, applyMoves } = require('./rehome-listed-reviews');
 const { urlKey } = require('./lib/orphan-production-clusters');
-const { isIncludableForRebuild } = require('./lib/review-guards');
+const { isIncludableForRebuild, shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { laneBypasses } = require('./lib/opening-night-lane/trust-model');
 const leaseGuard = require('./lib/opening-night-lane/lease-guard');
 const { safeWriteReview, invalidateWrongProductionAutoClear } = require('./lib/review-write-guard');
@@ -100,7 +100,7 @@ function healPlan(hits, shows, dir, { leased = new Set() } = {}) {
 function flagCopy(dir, { rel, targetId, target, neverCounted }) {
   const file = path.join(dir, rel);
   const d = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (laneBypasses(d, 'wrongProduction')) return false;
+  if (laneBypasses(d, 'wrongProduction') || shouldSkipWrongProductionAudit(d)) return false;
   // Checked again here: an earlier flag of this run may have hidden the copy that counted.
   if (!neverCounted && !targetCounts(dir, target, d)) return false;
   d.wrongProduction = true;

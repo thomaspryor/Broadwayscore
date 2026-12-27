@@ -15,6 +15,7 @@ const { venuePhrases } = require('./market-routing');
 const { foldDiacritics } = require('./title-match');
 const { laneBypasses } = require('./opening-night-lane/trust-model');
 const { isFallbackPublishDate } = require('./fallback-date-source');
+const { shouldSkipWrongProductionAudit } = require('./review-guards');
 
 const BEFORE_FIRST_NIGHT_DAYS = 3;
 const AFTER_CLOSE_DAYS = 45; // the slack listed-rehome.js and the orphan definition use
@@ -44,6 +45,7 @@ function healProof(hit, review, host, target) {
   if (!hit || hit.type !== 'reroute' || !review || !host || !target) return null;
   if (review._locked || review.duplicateOf || review.isRoundupArticle || review.isCombinedReview) return null;
   if (laneBypasses(review, 'wrongProduction')) return null; // an aggregator placed it on this page on opening night
+  if (shouldSkipWrongProductionAudit(review)) return null; // a person cleared or overrode this one
   const ms = trustedDate(review);
   if (/^sibling-venue-in-url:/.test(hit.reason || '')) {
     return textAllows(review, host, target, { needsTargetHouse: true }) ? 'venue-in-url' : null;
