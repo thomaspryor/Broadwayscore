@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10081",
   "planId": "c343976c-d429-4c0f-8494-28b19a49692c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T14:13:50.394Z",
   "submitter": {
     "name": null,
@@ -29,5 +29,19 @@
         "fromCommit": "6fb1b86a1e06f2a86426f53e44848d4e437de5e4"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T14:32:05.630Z",
+  "results": [
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Deleted mother-of-him-off-west-end-2019/islingtontribune--sipora-levy.json"
+    },
+    {
+      "action": "review-file-op",
+      "ok": true,
+      "msg": "Restored mother-of-him-off-west-end-2019/islingtontribune--sipora-levy.json@6fb1b86a1e06f2a86426f53e44848d4e437de5e4 -> mother-of-him-off-west-end-2019/islingtontribune--sipora-levy.json"
+    }
+  ],
+  "executedIn": "ci"
 }
