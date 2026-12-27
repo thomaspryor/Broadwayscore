@@ -65961,13 +65961,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T00:42:16.663Z",
+      "lastSeen": "2026-12-27T00:44:20.734Z",
       "lastNotifiedAt": "2026-12-26T14:15:14.993Z",
       "lastSurfacedAt": "2026-12-26T14:15:14.993Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 36
+      "silentRefires": 37
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65975,13 +65975,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T00:42:16.706Z",
+      "lastSeen": "2026-12-27T00:44:20.779Z",
       "lastNotifiedAt": "2026-12-26T14:15:15.037Z",
       "lastSurfacedAt": "2026-12-26T14:15:15.037Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 36
+      "silentRefires": 37
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66111,6 +66111,19 @@
       "lastSeen": "2026-12-27T00:28:50.884Z",
       "lastNotifiedAt": "2026-12-27T00:28:50.884Z",
       "lastSurfacedAt": "2026-12-27T00:28:50.884Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land:land/bro-10032-page-stars": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Landing blocked: unit-tests-node red on land/bro-10032-page-stars",
+      "firstSeen": "2026-12-27T00:44:20.580Z",
+      "incidentOpenedAt": "2026-12-27T00:44:20.580Z",
+      "lastSeen": "2026-12-27T00:44:20.580Z",
+      "lastNotifiedAt": "2026-12-27T00:44:20.580Z",
+      "lastSurfacedAt": "2026-12-27T00:44:20.580Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
