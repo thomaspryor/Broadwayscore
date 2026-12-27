@@ -136,6 +136,29 @@ export function trimMultiShowText(
   };
 }
 
+// Longer than any single review on file; pages past this are columns or transcripts, where naming the
+// show outside its own section is ordinary.
+const SINGLE_REVIEW_MAX_CHARS = 25000;
+
+function countTitleMentions(text: string, titleVariants: string[]): number {
+  const normalize = (s: string) => s.toLowerCase().replace(/['\u2019]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const haystack = normalize(text);
+  return Math.max(0, ...titleVariants.map(normalize).filter(Boolean)
+    .map(v => (haystack.match(new RegExp(`(?<![\\p{L}\\p{N}])${v}(?![\\p{L}\\p{N}])`, 'gu')) || []).length));
+}
+
+/**
+ * True when the text a heading cut would throw away is still about the target show (BRO-10055). A photo
+ * caption, credits box or subhead naming the show also passes isHeadingLine; cutting there kept only the
+ * closing credits of the NYT Next to Normal review (839 of 7748 chars). In a real roundup the rest of the
+ * page is about other shows and hardly names this one.
+ */
+function removedTextIsSameReview(section: string, removed: string, titleVariants: string[]): boolean {
+  if (section.length + removed.length > SINGLE_REVIEW_MAX_CHARS) return false;
+  const outside = countTitleMentions(removed, titleVariants);
+  return outside > 0 && outside * 2 >= countTitleMentions(section, titleVariants);
+}
+
 function trimByHeading(
   fullText: string,
   targetShowTitle: string,
@@ -190,6 +213,11 @@ function trimByHeading(
   const sectionLower = section.toLowerCase();
   const hasTitle = titleVariants.some(v => sectionLower.includes(v));
   if (!hasTitle) {
+    return fail;
+  }
+
+  const removed = [...lines.slice(0, startLine), ...lines.slice(endLine)].join('\n');
+  if (removedTextIsSameReview(section, removed, titleVariants)) {
     return fail;
   }
 
