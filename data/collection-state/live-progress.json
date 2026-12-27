@@ -1,92 +1,26 @@
 {
-  "updatedAt": "2026-12-27T16:53:23.170Z",
-  "processed": 37,
-  "failed": 23,
-  "successRate": "61.7%",
+  "updatedAt": "2026-12-27T16:55:17.412Z",
+  "processed": 8,
+  "failed": 1,
+  "successRate": "88.9%",
   "tierBreakdown": {
-    "playwright": 12,
-    "amp": 1,
-    "browserbase": 14,
+    "playwright": 7,
+    "amp": 0,
+    "browserbase": 0,
     "directCookies": 0,
-    "scrapingdog": 7,
+    "scrapingdog": 1,
     "scrapingbee": 0,
-    "brightdata": 6,
-    "archiveToday": 4,
-    "archive": 9
+    "brightdata": 0,
+    "archiveToday": 1,
+    "archive": 0
   },
   "browserbaseSessions": 7,
   "recentActivity": [
     {
-      "t": "2026-12-27T16:28:33.371Z",
+      "t": "2026-12-27T16:54:02.084Z",
       "event": "bb-session",
-      "session": "c13ae5b4",
-      "url": "https://www.nytimes.com/2017/09/18/theater/the-peculiar-patriot-review.html"
-    },
-    {
-      "t": "2026-12-27T16:28:34.010Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T16:29:06.288Z",
-      "event": "bb-session",
-      "session": "a4512d06",
-      "url": "http://www.nytimes.com/2014/01/20/theater/joe-ortons-loot-is-a-comedy-of-bad-man"
-    },
-    {
-      "t": "2026-12-27T16:29:06.965Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T16:35:24.563Z",
-      "event": "bb-session",
-      "session": "561da91e",
-      "url": "http://www.nytimes.com/2014/10/01/theater/a-walk-in-the-woods-is-revived-with-ka"
-    },
-    {
-      "t": "2026-12-27T16:35:25.282Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T16:40:12.260Z",
-      "event": "bb-session",
-      "session": "8ce955ab",
-      "url": "https://www.nytimes.com/2018/06/28/theater/songs-for-a-new-world-review.html"
-    },
-    {
-      "t": "2026-12-27T16:40:12.909Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T16:40:35.559Z",
-      "event": "bb-session",
-      "session": "b9650504",
-      "url": "https://www.hollywoodreporter.com/news/general-news/carrie-theater-review-296385"
-    },
-    {
-      "t": "2026-12-27T16:44:26.949Z",
-      "event": "bb-session",
-      "session": "410a03af",
-      "url": "http://theater.nytimes.com/2011/01/06/theater/reviews/06dracula.html"
-    },
-    {
-      "t": "2026-12-27T16:44:27.604Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T16:46:57.125Z",
-      "event": "bb-session",
-      "session": "e0d5f580",
-      "url": "http://theater.nytimes.com/2008/06/18/theater/reviews/18hamlet.html?scp=1&sq=Whi"
-    },
-    {
-      "t": "2026-12-27T16:46:57.791Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
+      "session": "7a391b58",
+      "url": "https://bachtrack.com/es_ES/review-britten-midsummer-nights-dream-eno-2"
     }
   ]
 }
