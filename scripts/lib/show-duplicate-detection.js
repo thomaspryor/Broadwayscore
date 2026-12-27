@@ -60,9 +60,13 @@ function houseWordKey(v) {
   return k.split(' ').filter(Boolean).sort().join(' ');
 }
 function sameVenueOrRoom(va, vb) {
+  return compareVenues(va, vb);
+}
+
+function compareVenues(va, vb, keyA, keyB) {
   if (!va || !vb || va === 'tba' || vb === 'tba') return false;
   if (va === vb) return true;
-  if (houseWordKey(va) === houseWordKey(vb)) return true;
+  if ((keyA ?? houseWordKey(va)) === (keyB ?? houseWordKey(vb))) return true;
   const [short, long] = va.length <= vb.length ? [va, vb] : [vb, va];
   if (!long.startsWith(`${short} `)) return false;
   return long.slice(short.length).trim().split(/\s+/).every((w) => ROOM_WORDS.has(w) || /^\d+$|^[a-z]$/.test(w));
@@ -284,12 +288,17 @@ function isStrictTitleSubset(a, b) {
 function findTitleFragmentDupes(shows) {
   const dupes = [];
   if (!Array.isArray(shows)) return dupes;
+  // BRO-10049: the full audit compares every pair in a snapshot of plain records.
+  // Format each row once per scan. A single pair has no repeated work to save.
+  const venues = shows.length > 2 ? Array.from(shows, canonicalVenue) : null;
+  const keys = venues?.map(houseWordKey);
   for (let i = 0; i < shows.length; i++) {
     for (let j = i + 1; j < shows.length; j++) {
       const a = shows[i];
       const b = shows[j];
-      const v = canonicalVenue(a);
-      if (!sameVenueOrRoom(v, canonicalVenue(b))) continue;
+      const v = venues ? venues[i] : canonicalVenue(a);
+      const other = venues ? venues[j] : canonicalVenue(b);
+      if (!compareVenues(v, other, keys?.[i], keys?.[j])) continue;
       if (!datesOverlap(a, b) && !undatedStray(a, b)) continue;
       // Detector only: retire-show-action also uses isStrictTitleSubset and must not widen (BRO-9529 review).
       if (isStrictTitleSubset(a, b) || isRoomQualifierTitle(a, b)) {
