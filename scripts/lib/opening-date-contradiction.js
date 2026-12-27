@@ -226,6 +226,60 @@ function findOpeningDateTooEarly(show, reviewFiles, opts = {}) {
   };
 }
 
+// BRO-10089: small regional runs rarely reach MIN_OUTLETS. Two critics who name the venue and wrote more than three
+// days before the stored opening, with no preview period to explain it, show the date is late.
+const NAMED_VENUE_MIN_OUTLETS = 2;
+const NAMED_VENUE_EARLY_DAYS = 3;
+
+const normText = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/** Does the text name the show's venue? "Royal Exchange Theatre, Manchester" matches "at the Royal Exchange". */
+function namesVenue(show, text) {
+  const venue = normText(String((show && show.venue) || '').split(',')[0]).replace(/^the /, '').replace(/ (theatre|theater|playhouse)$/, '');
+  // Whole words: "Hope Theatre" is not "hopes", "Court" is not "courtroom".
+  if (venue.length <= 3 || !` ${normText(text)} `.includes(` ${venue} `)) return false;
+  // One ordinary word ("I hope it returns") must be used as the house's name; textNamesVenue holds that rule.
+  return venue.includes(' ') || require('./content-filters').textNamesVenue(text, show.venue);
+}
+
+/**
+ * Two or more outlets reviewed this run at this venue more than NAMED_VENUE_EARLY_DAYS before the stored opening.
+ * @returns {null|{id, openingDate, openingDateSource, kind, pressNight, outlets}}
+ */
+function findReviewsBeforeOpening(show, reviewFiles) {
+  const open = show && show.openingDate ? normalizeDate(show.openingDate) : null;
+  if (!open) return null;
+  const openMs = Date.parse(open);
+  const previews = show.previewsStartDate ? normalizeDate(show.previewsStartDate) : null;
+  const days = new Map();
+  for (const review of reviewFiles || []) {
+    if (!countsAsRunReview(review)) continue;
+    const day = reviewDay(review.publishDate || review.date);
+    const key = outletKey(review);
+    if (!day || !key) continue;
+    const early = (openMs - Date.parse(day)) / DAY_MS;
+    if (early <= NAMED_VENUE_EARLY_DAYS || early > WINDOW_DAYS) continue;
+    // A write-up from the preview period does not contradict the press night after it.
+    if (previews && previews < open && day >= previews) continue;
+    if (isWithinPriorRun(day, show.priorRuns) || isWithinTourLeg(day, show.tourLegs)) continue;
+    if (!namesVenue(show, review.fullText)) continue;
+    if (!days.has(key) || day < days.get(key)) days.set(key, day);
+  }
+  if (days.size < NAMED_VENUE_MIN_OUTLETS) return null;
+  return { id: show.id, openingDate: open, openingDateSource: show.openingDateSource || null, kind: 'before-opening', pressNight: [...days.values()].sort()[0], outlets: days.size };
+}
+
+/** Scan every show for reviews before the opening. Returns { flagged, acked }. */
+function scanReviewsBeforeOpening(shows, reviewTextsDir, acks) {
+  const flagged = [];
+  const acked = [];
+  for (const show of shows || []) {
+    if (!show || !show.openingDate) continue;
+    const finding = findReviewsBeforeOpening(show, readShowReviewFiles(reviewTextsDir, show.id));
+    if (finding) (isAcked(finding, acks) ? acked : flagged).push(finding);
+  }
+  return { flagged, acked };
+}
+
 /** Scan every show for the too-early shape. Returns { flagged, acked }. */
 function scanOpeningDateTooEarly(shows, reviewTextsDir, acks, opts = {}) {
   const flagged = [];
@@ -252,7 +306,7 @@ function loadAcks(ackPath = ACK_PATH) {
  * An ack covers one (show, stored date) pair: if the date is later edited the
  * show is re-checked, so an ack can never hide a different wrong date.
  */
-function ackKind(x) { return x && x.kind === 'too-early' ? 'too-early' : 'too-late'; }
+function ackKind(x) { return x && ['too-early', 'before-opening'].includes(x.kind) ? x.kind : 'too-late'; }
 
 // BRO-8955: acks are per finding kind, so acking an advisory too-early show can
 // never hide a later too-late finding for the same id and date (or the reverse).
@@ -263,7 +317,7 @@ function isAcked(finding, acks) {
 function addAck(acks, finding, note, nowIso) {
   const kept = (acks || []).filter((a) => a && !(a.id === finding.id && ackKind(a) === ackKind(finding)));
   const row = { id: finding.id, openingDate: finding.openingDate, ackedAt: nowIso, note: note || '' };
-  if (ackKind(finding) === 'too-early') row.kind = 'too-early';
+  if (ackKind(finding) !== 'too-late') row.kind = ackKind(finding);
   kept.push(row);
   return kept;
 }
@@ -316,4 +370,7 @@ module.exports = {
   addAck,
   readShowReviewFiles,
   scanOpeningDateContradictions,
+  namesVenue,
+  findReviewsBeforeOpening,
+  scanReviewsBeforeOpening,
 };
