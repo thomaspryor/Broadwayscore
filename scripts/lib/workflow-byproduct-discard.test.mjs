@@ -70,3 +70,67 @@ test('unhandledBuildPushes: flags a build-then-push job, passes once public/ is 
   assert.deepEqual(unhandledBuildPushes({ 'a.yml': wf('      - run: git checkout -- public/data/foo.json\n') }), ['a.yml j: "push"']);
 });
 
+
+// BRO-9564 class guard, byproduct writers: validate-data.js and build-slug-redirects.js rewrite tracked files in
+// full, and ~20 jobs run one of them (or pre-deploy-check.js, which calls the latter) and then push something else.
+// Every such output must be autostash=regenerated so a concurrent upstream copy is kept without a conflict row.
+import { execFileSync } from 'node:child_process';
+
+const ROOT = path.resolve(WF_DIR.pathname, '../..');
+const readRepo = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+// Repo paths the two scripts write, read from their source so a new output is covered the day it is added.
+export function wholesaleOutputs(validateSrc, slugSrc) {
+  const audits = [...validateSrc.matchAll(/(\w+)\s*=\s*path\.join\(DATA_DIR, 'audit', '([\w.-]+\.json)'\)/g)]
+    .filter(([, name]) => new RegExp(`writeAuditArtifact\\(${name}\\b`).test(validateSrc))
+    .map(([, , file]) => `data/audit/${file}`);
+  const maps = [...slugSrc.matchAll(/path\.join\(outDir, '([\w.-]+\.json)'\)/g)].map(([, file]) => `data/${file}`);
+  return [...new Set([...audits, ...maps])];
+}
+
+test('class guard: every wholesale output of validate-data.js and build-slug-redirects.js is autostash=regenerated', () => {
+  const outputs = wholesaleOutputs(readRepo('scripts/validate-data.js'), readRepo('scripts/build-slug-redirects.js'));
+  for (const f of ['data/audit/london-only-nyc-accumulation.json', 'data/audit/tony-coverage-gaps.json', 'data/audit/validation-baseline.json', 'data/slug-redirects.json', 'data/slug-redirects-compact.json']) {
+    assert.ok(outputs.includes(f), `extraction no longer finds ${f}`);
+  }
+  const attrs = execFileSync('git', ['check-attr', 'autostash', '--', ...outputs], { cwd: ROOT, encoding: 'utf8' }).trim().split('\n');
+  assert.deepEqual(attrs.filter((l) => !l.endsWith(': autostash: regenerated')), []);
+});
+
+// pre-deploy-check.js may also edit vercel.json, which people edit by hand, so it can never be autostash=regenerated:
+// a job that runs the check and later pushes has to discard it in between.
+export function undiscardedPreDeployPushes(workflows) {
+  const out = [];
+  for (const [file, text] of Object.entries(workflows)) {
+    let doc;
+    try { doc = yaml.load(text); } catch { continue; }
+    for (const [jobName, job] of Object.entries(doc?.jobs || {})) {
+      const code = (Array.isArray(job?.steps) ? job.steps : [])
+        .map((s) => (/commit-scraper-spend-ledger/.test(s?.uses || '') ? 'bash scripts/lib/push-with-retry.sh' : String(s?.run || '')))
+        .join('\n').split('\n').filter((l) => !/^\s*#/.test(l));
+      const check = code.findIndex((l) => /node scripts\/pre-deploy-check\.js/.test(l));
+      if (check < 0) continue;
+      const push = code.findIndex((l, i) => i > check && PUSH_RE.test(l));
+      if (push < 0) continue;
+      if (!code.slice(check, push).some((l) => /git checkout -- (?:\.(?=\s|$)|.*\bvercel\.json)/.test(l))) out.push(`${file} ${jobName}`);
+    }
+  }
+  return out;
+}
+
+test('class guard: no job pushes after pre-deploy-check.js without discarding vercel.json', () => {
+  const dir = WF_DIR.pathname;
+  const workflows = Object.fromEntries(fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+  assert.ok(/node scripts\/pre-deploy-check\.js/.test(workflows['update-deploy-watermark.yml']));
+  assert.deepEqual(undiscardedPreDeployPushes(workflows), []);
+  const wf = (between) => `jobs:\n  j:\n    steps:\n      - run: |\n          node scripts/pre-deploy-check.js\n${between}          bash scripts/lib/push-with-retry.sh\n`;
+  assert.deepEqual(undiscardedPreDeployPushes({ 'a.yml': wf('') }), ['a.yml j']);
+  assert.deepEqual(undiscardedPreDeployPushes({ 'a.yml': wf('          git checkout -- vercel.json\n') }), []);
+});
+
+test('test.yml: data-validation discards the validate-data.js side outputs before its digest-ledger push', () => {
+  const steps = yaml.load(read('test.yml')).jobs['data-validation'].steps;
+  const run = steps.find((s) => s.name === 'Commit data-audit digest line').run;
+  const discard = run.search(/git checkout -- [^\n]*london-only-nyc-accumulation\.json/);
+  assert.ok(discard >= 0 && discard < run.indexOf('bash scripts/lib/push-with-retry.sh'));
+});

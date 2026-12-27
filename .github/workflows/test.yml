@@ -7134,6 +7134,8 @@ jobs:
         # BRO-7130: also on green runs, which now resolve per-step conditions.
         if: ${{ !cancelled() && (github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')) }}
         run: |
+          # BRO-9564: validate-data.js side outputs, never committed by this job; left dirty they hit the push's autostash.
+          git checkout -- data/audit/london-only-nyc-accumulation.json data/audit/tony-coverage-gaps.json data/audit/validation-baseline.json || true
           git add data/audit/alert-ledger.json data/audit/alert-digest-queue.json data/audit/alert-router-attempts.jsonl 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git config user.name "github-actions[bot]"
