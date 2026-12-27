@@ -1,26 +1,98 @@
 {
-  "updatedAt": "2026-12-27T16:55:17.412Z",
-  "processed": 8,
-  "failed": 1,
-  "successRate": "88.9%",
+  "updatedAt": "2026-12-27T17:02:09.225Z",
+  "processed": 1138,
+  "failed": 485,
+  "successRate": "70.1%",
   "tierBreakdown": {
-    "playwright": 7,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 811,
+    "amp": 1,
+    "browserbase": 14,
     "directCookies": 0,
-    "scrapingdog": 1,
+    "scrapingdog": 61,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 1,
-    "archive": 0
+    "brightdata": 77,
+    "archiveToday": 224,
+    "archive": 18
   },
   "browserbaseSessions": 7,
   "recentActivity": [
     {
       "t": "2026-12-27T16:54:02.084Z",
       "event": "bb-session",
-      "session": "7a391b58",
-      "url": "https://bachtrack.com/es_ES/review-britten-midsummer-nights-dream-eno-2"
+      "session": "d2e03dea",
+      "url": "http://www.nytimes.com/2014/03/18/theater/julie-atlas-muz-and-mat-fraser-reinven"
+    },
+    {
+      "t": "2026-12-27T15:13:23.346Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:15:31.753Z",
+      "event": "bb-session",
+      "session": "c631c063",
+      "url": "http://www.nytimes.com/2015/07/10/theater/review-in-the-weir-things-go-bump-in-t"
+    },
+    {
+      "t": "2026-12-27T15:15:32.040Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:16:17.883Z",
+      "event": "bb-session",
+      "session": "65b72351",
+      "url": "https://www.nytimes.com/2022/08/30/theater/review-as-you-like-it.html"
+    },
+    {
+      "t": "2026-12-27T15:16:18.185Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:17:02.856Z",
+      "event": "bb-session",
+      "session": "ebd72f4f",
+      "url": "http://www.nytimes.com/2015/06/18/theater/review-a-midsummer-nights-dream-embrac"
+    },
+    {
+      "t": "2026-12-27T15:17:03.118Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:18:23.925Z",
+      "event": "bb-session",
+      "session": "61fbb885",
+      "url": "http://theater.nytimes.com/2010/09/22/theater/reviews/22foxes.html?ref=theater&p"
+    },
+    {
+      "t": "2026-12-27T15:18:24.231Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T15:19:07.724Z",
+      "event": "bb-session",
+      "session": "eb264cec",
+      "url": "http://www.hollywoodreporter.com/review/all-new-people-theater-review-214793"
+    },
+    {
+      "t": "2026-12-27T15:27:51.204Z",
+      "event": "bb-session",
+      "session": "75868f3e",
+      "url": "https://www.hollywoodreporter.com/lifestyle/lifestyle-news/sticks-bones-theater-"
+    },
+    {
+      "t": "2026-12-27T15:29:17.325Z",
+      "event": "bb-session",
+      "session": "809a006c",
+      "url": "http://theater.nytimes.com/2011/11/22/theater/reviews/blood-and-gifts-at-mitzi-e"
+    },
+    {
+      "t": "2026-12-27T15:29:17.674Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
