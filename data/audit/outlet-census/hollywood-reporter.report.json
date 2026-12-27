@@ -1,7 +1,7 @@
 {
   "outletId": "hollywood-reporter",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:11:35.342Z",
+  "generatedAt": "2026-12-27T09:45:07.510Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -76,14 +76,20 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 487,
+    "rowsInWindow": 491,
     "heldExcludedRows": 0,
-    "notEnumerated": 14,
+    "notEnumerated": 15,
     "noUrl": 2,
     "samples": [
       {
         "showId": "a-life-in-the-theatre-2010",
         "url": "http://www.hollywoodreporter.com/hr/film-reviews/a-life-in-the-theatre-theater-review-1004120521.story",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "accent-on-youth-2009",
+        "url": "https://www.hollywoodreporter.com/hr/film-reviews/theater-review-accent-on-youth-1003967803.story",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -106,12 +112,6 @@
         "why": "not-enumerated"
       },
       {
-        "showId": "eclipsed-2016",
-        "url": "http://www.hollywoodreporter.com/review/lupita-nyongo-danai-guriras-eclipsed-832110",
-        "publishDate": null,
-        "why": "not-enumerated"
-      },
-      {
         "showId": "julius-caesar-off-broadway-2017",
         "url": "http://www.hollywoodreporter.com/review/julius-caesar-1012271",
         "publishDate": null,
@@ -126,6 +126,12 @@
       {
         "showId": "promises-promises-2010",
         "url": "https://www.hollywoodreporter.com/review/promises-promises-theater-review-29520",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "race-2009",
+        "url": "https://www.hollywoodreporter.com/hr/film-reviews/race-theater-review-1004051274.story",
         "publishDate": null,
         "why": "not-enumerated"
       },
@@ -408,7 +414,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     },
     {
@@ -595,7 +602,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     }
   ],

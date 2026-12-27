@@ -1,7 +1,7 @@
 {
   "outletId": "talkinbroadway-unmatched",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:32:28.043Z",
+  "generatedAt": "2026-12-27T10:05:16.366Z",
   "since": "2021-06-01",
   "source": {
     "kind": "committed-file",
@@ -16,8 +16,8 @@
   "corpus": "reviews.json",
   "summary": {
     "counts": {
-      "catalog-gap": 9,
-      "held": 6,
+      "held": 10,
+      "catalog-gap": 5,
       "out-of-window": 3,
       "gap": 1
     },
@@ -25,17 +25,16 @@
       "held": 4,
       "gap": 1
     },
-    "recall": 0.857,
-    "recallWithCatalog": 0.375
+    "recall": 0.909,
+    "recallWithCatalog": 0.625
   },
   "seasons": {
     "2026-27": {
-      "catalog-gap": 1,
-      "held": 3
+      "held": 4
     },
     "2025-26": {
-      "catalog-gap": 8,
-      "held": 3,
+      "catalog-gap": 5,
+      "held": 6,
       "out-of-window": 3,
       "gap": 1
     }
@@ -66,45 +65,9 @@
   "ambiguous": [],
   "catalogGaps": [
     {
-      "url": "https://www.talkinbroadway.com/page/ob/12_15_26.html",
-      "headline": "Christmas Eve in Dikanka",
-      "publishDate": "2026-12-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
       "url": "https://www.talkinbroadway.com/page/ob/07_20_26.html",
       "headline": "What A World! What A World!",
       "publishDate": "2026-07-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.talkinbroadway.com/page/ob/06_12_26.html",
-      "headline": "Blooming in Dry Season",
-      "publishDate": "2026-06-12",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.talkinbroadway.com/page/ob/06_04_26.html",
-      "headline": "I Wanttt a Unicorn Frappe!!!",
-      "publishDate": "2026-06-04",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://www.talkinbroadway.com/page/ob/04_12_26.html",
-      "headline": "The Approach",
-      "publishDate": "2026-04-12",
       "via": null,
       "held": [],
       "matched": [],

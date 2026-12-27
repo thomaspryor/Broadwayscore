@@ -1,7 +1,7 @@
 {
   "outletId": "variety",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:09:09.144Z",
+  "generatedAt": "2026-12-27T09:42:49.700Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -17,20 +17,20 @@
   "summary": {
     "counts": {
       "held": 156,
-      "held-other-market": 32,
-      "not-review": 34,
+      "held-other-market": 41,
+      "not-review": 29,
       "held-alt-url": 20,
-      "out-of-window": 36,
-      "held-unmatched": 6,
-      "catalog-gap": 10,
-      "gap": 1
+      "out-of-window": 30,
+      "held-unmatched": 8,
+      "catalog-gap": 9,
+      "gap": 2
     },
     "viaTitleVariant": {
       "held": 14,
       "held-other-market": 1,
       "held-alt-url": 3
     },
-    "recall": 0.994,
+    "recall": 0.989,
     "recallWithCatalog": 0.941
   },
   "seasons": {
@@ -54,30 +54,31 @@
     },
     "2023-24": {
       "held": 29,
-      "out-of-window": 7,
-      "held-unmatched": 3,
-      "held-other-market": 10,
-      "not-review": 10,
+      "out-of-window": 5,
+      "held-unmatched": 4,
+      "held-other-market": 11,
       "catalog-gap": 1,
-      "held-alt-url": 1
+      "not-review": 9,
+      "held-alt-url": 1,
+      "gap": 1
     },
     "2022-23": {
       "held": 40,
-      "held-other-market": 6,
-      "not-review": 7,
+      "held-other-market": 9,
       "held-alt-url": 4,
-      "out-of-window": 6,
       "gap": 1,
+      "out-of-window": 4,
+      "not-review": 6,
       "catalog-gap": 3
     },
     "2021-22": {
-      "out-of-window": 19,
-      "catalog-gap": 4,
+      "out-of-window": 17,
+      "catalog-gap": 3,
       "held": 27,
-      "not-review": 11,
+      "not-review": 8,
+      "held-other-market": 9,
       "held-alt-url": 7,
-      "held-unmatched": 2,
-      "held-other-market": 4
+      "held-unmatched": 3
     },
     "2020-21": {
       "held": 1,
@@ -88,10 +89,10 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 723,
+    "rowsInWindow": 748,
     "heldExcludedRows": 0,
-    "notEnumerated": 27,
-    "noUrl": 4,
+    "notEnumerated": 44,
+    "noUrl": 8,
     "samples": [
       {
         "showId": "a-christmas-carol-1991",
@@ -112,9 +113,45 @@
         "why": "no-url"
       },
       {
+        "showId": "a-man-for-all-seasons-2008",
+        "url": "https://www.variety.com/review/VE1117938631.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "a-steady-rain-2009",
+        "url": "https://www.variety.com/review/VE1117941264.html?categoryid=33&cs=1&nid=2562",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "accent-on-youth-2009",
+        "url": "https://www.variety.com/review/VE1117940157.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "an-enemy-of-the-people-2024",
         "url": "https://variety.com/2024/legit/reviews/an-enemy-of-the-people-jeremy-strong-broadway-michael-imperioli-1235944570/",
         "publishDate": "2024-03-18",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "blithe-spirit-2009",
+        "url": "https://www.variety.com/review/VE1117939874.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "boeingboeing-2008",
+        "url": null,
+        "publishDate": null,
+        "why": "no-url"
+      },
+      {
+        "showId": "bye-bye-birdie-2009",
+        "url": "https://www.variety.com/review/VE1117941386.html?categoryid=33&cs=1",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -148,6 +185,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "desire-under-the-elms-2009",
+        "url": "https://www.variety.com/review/VE1117940138.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "diana-the-musical-2021",
         "url": "https://variety.com/2021/music/reviews/diana-musical-review-broadway-1235114301/",
         "publishDate": "2021-11-17",
@@ -172,6 +215,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "grease-2007",
+        "url": "https://www.variety.com/review/VE1117934453.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "grey-house-2023",
         "url": "https://variety.com/2023/legit/reviews/grey-house-review-broadway-1235624373/",
         "publishDate": "2023-05-31",
@@ -181,6 +230,18 @@
         "showId": "hangmen-2022",
         "url": "https://variety.com/2022/legit/reviews/hangmen-review-broadway-martin-mcdonagh-1235238447/",
         "publishDate": "2022-04-22",
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "in-the-heights-2008",
+        "url": "https://www.variety.com/review/VE1117936446.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "in-the-next-room-2009",
+        "url": "https://www.variety.com/review/VE1117941643.html?categoryid=33&cs=1",
+        "publishDate": null,
         "why": "not-enumerated"
       },
       {
@@ -214,6 +275,18 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "november-2008",
+        "url": "https://www.variety.com/review/VE1117935811.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
+        "showId": "pal-joey-2008",
+        "url": "https://www.variety.com/review/VE1117939247.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "queen-versailles-2025",
         "url": "https://variety.com/2025/theater/reviews/the-queen-of-versailles-broadway-review-kristin-chenoweth-1236571652/",
         "publishDate": "2025-11-09",
@@ -244,6 +317,12 @@
         "why": "not-enumerated"
       },
       {
+        "showId": "superior-donuts-2009",
+        "url": "https://www.variety.com/review/VE1117941283.html?categoryid=33&cs=1",
+        "publishDate": null,
+        "why": "not-enumerated"
+      },
+      {
         "showId": "sweat-off-broadway-2016",
         "url": "http://variety.com/2016/legit/reviews/sweat-review-lynn-nottage-1201907656/",
         "publishDate": null,
@@ -254,34 +333,23 @@
         "url": "https://variety.com/2024/legit/reviews/swept-away-review-broadway-1236221067/",
         "publishDate": "2024-11-19",
         "why": "not-enumerated"
-      },
-      {
-        "showId": "the-balusters-2026",
-        "url": "https://variety.com/2026/legit/news/balusters-broadway-review-anika-noni-rose-richard-thomas-brilliant-comedy-1236726809/",
-        "publishDate": "2026-04-21",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-hills-of-california-2024",
-        "url": "https://variety.com/2024/legit/reviews/the-hills-of-california-review-broadway-1236197234/",
-        "publishDate": "2024-09-30",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "the-minutes-2022",
-        "url": "https://variety.com/2022/legit/reviews/the-minutes-review-broadway-play-tracy-letts-1235234223/amp/",
-        "publishDate": "2022-04-17",
-        "why": "not-enumerated"
-      },
-      {
-        "showId": "thoughts-of-a-colored-man-2021",
-        "url": "https://variety.com/2021/legit/reviews/thoughts-of-a-colored-man-review-broadway-1235103378/",
-        "publishDate": "2021-10-14",
-        "why": "not-enumerated"
       }
     ]
   },
   "gaps": [
+    {
+      "url": "https://variety.com/2023/legit/reviews/melissa-etheridge-my-window-review-broadway-1235739446/",
+      "headline": "‘Melissa Etheridge: My Window’ Review: A Broadway Memoir, Confession and Concert That’s Worthy of Applause",
+      "publishDate": "2023-09-28",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "melissa-etheridge-my-window-2023"
+      ],
+      "outOfWindow": [
+        "a-broadway-musical-1978"
+      ]
+    },
     {
       "url": "https://variety.com/2023/legit/reviews/dancin-review-broadway-1235559028/",
       "headline": "‘Bob Fosse’s Dancin” Review: A Rapturous Broadway Homage to a Great Choreographer",
@@ -543,6 +611,19 @@
       "outOfWindow": []
     },
     {
+      "url": "https://variety.com/2024/legit/reviews/death-becomes-her-review-musical-chicago-1236010777/",
+      "headline": "‘Death Becomes Her’ Review: Promising Pre-Broadway Musical Makes for a Campy Improvement on the Cult Film",
+      "publishDate": "2024-05-20",
+      "via": null,
+      "held": [
+        "death-becomes-her-2024"
+      ],
+      "matched": [],
+      "outOfWindow": [
+        "death-becomes-her-2024"
+      ]
+    },
+    {
       "url": "https://variety.com/2024/legit/reviews/cabaret-review-broadway-eddie-redmayne-1235977702/",
       "headline": "‘Cabaret’ Review: Eddie Redmayne and Gayle Rankin Lead High-Style Revival That Cuts to the Bone",
       "publishDate": "2024-04-21",
@@ -593,6 +674,17 @@
       "outOfWindow": [
         "the-collaboration-2022"
       ]
+    },
+    {
+      "url": "https://variety.com/2022/legit/reviews/mj-review-michael-jackson-broadway-musical-1235168798/",
+      "headline": "‘MJ’ Review: Flashy Michael Jackson Musical Packs in the Hits, but Struggles to Get Behind the Music",
+      "publishDate": "2022-02-01",
+      "via": null,
+      "held": [
+        "mj-2022"
+      ],
+      "matched": [],
+      "outOfWindow": []
     }
   ],
   "ambiguous": [],
@@ -637,15 +729,6 @@
       "url": "https://variety.com/2022/legit/reviews/devil-wears-prada-review-musical-1235335985/",
       "headline": "‘The Devil Wears Prada’ Review: Broadway-Bound Musical Needs to Take a Cue From Miranda Priestly and Get Meaner",
       "publishDate": "2022-08-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://variety.com/2022/legit/reviews/mj-review-michael-jackson-broadway-musical-1235168798/",
-      "headline": "‘MJ’ Review: Flashy Michael Jackson Musical Packs in the Hits, but Struggles to Get Behind the Music",
-      "publishDate": "2022-02-01",
       "via": null,
       "held": [],
       "matched": [],
@@ -758,17 +841,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2024/legit/reviews/death-becomes-her-review-musical-chicago-1236010777/",
-      "headline": "‘Death Becomes Her’ Review: Promising Pre-Broadway Musical Makes for a Campy Improvement on the Cult Film",
-      "publishDate": "2024-05-20",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "death-becomes-her-2024"
-      ]
-    },
-    {
       "url": "https://variety.com/2024/legit/reviews/the-picture-of-dorian-grey-review-sarah-snook-play-1235914151/",
       "headline": "‘The Picture of Dorian Gray’ Review: Sarah Snook Dazzles in a Flashy Stage-Meets-Screen Retelling",
       "publishDate": "2024-02-16",
@@ -793,28 +865,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2023/legit/reviews/melissa-etheridge-my-window-review-broadway-1235739446/",
-      "headline": "‘Melissa Etheridge: My Window’ Review: A Broadway Memoir, Confession and Concert That’s Worthy of Applause",
-      "publishDate": "2023-09-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-broadway-musical-1978"
-      ]
-    },
-    {
-      "url": "https://variety.com/2023/legit/reviews/the-curious-case-of-benjamin-button-review-musical-1235638565/",
-      "headline": "‘The Curious Case of Benjamin Button’ Review: Good-Hearted Musical Is Long on Incident but Short on Drama",
-      "publishDate": "2023-06-09",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-curious-case-of-benjamin-button-off-broadway-2026"
-      ]
-    },
-    {
       "url": "https://variety.com/2023/legit/reviews/sunday-in-the-park-with-george-review-stephen-sondheim-pasadena-playhouse-1235544492/",
       "headline": "Critic’s Notebook: Stumped by Sondheim After Spending ‘Sunday in the Park with George’",
       "publishDate": "2023-03-06",
@@ -827,22 +877,6 @@
         "sunday-in-the-park-with-george-2008",
         "sunday-in-the-park-with-george-1994",
         "sunday-in-the-park-with-george-1984"
-      ]
-    },
-    {
-      "url": "https://variety.com/2023/legit/reviews/a-streetcar-named-desire-review-paul-mescal-london-1235490092/",
-      "headline": "‘A Streetcar Named Desire’ Review: Paul Mescal Is Explosive in Rebecca Frecknall’s Staggering Revival",
-      "publishDate": "2023-01-15",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "a-streetcar-named-desire-2012",
-        "a-streetcar-named-desire-1992",
-        "a-streetcar-named-desire-1988",
-        "a-streetcar-named-desire-1973",
-        "a-streetcar-named-desire-2005",
-        "a-streetcar-named-desire-off-broadway-2025"
       ]
     },
     {
@@ -905,6 +939,17 @@
       ]
     },
     {
+      "url": "https://variety.com/2022/legit/reviews/freestyle-love-supreme-pasadena-playhouse-tour-review-1235318529/",
+      "headline": "‘Freestyle Love Supreme’ Review: With a Co-Creator Easing Out, Musical Improv Show Has a Bit of Poignance Amid the Mirth in Pasadena",
+      "publishDate": "2022-07-18",
+      "via": null,
+      "held": [],
+      "matched": [],
+      "outOfWindow": [
+        "freestyle-love-supreme-2019"
+      ]
+    },
+    {
       "url": "https://variety.com/2022/legit/reviews/jack-absolute-flies-again-review-play-national-theatre-1235317868/",
       "headline": "‘Jack Absolute Flies Again’ Review: A Knockout New Comedy by the Writer of ‘One Man, Two Guvnors’",
       "publishDate": "2022-07-15",
@@ -951,21 +996,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2022/legit/reviews/glass-menagerie-review-amy-adams-west-end-1235282774/",
-      "headline": "‘The Glass Menagerie’ Review: Underpowered Amy Adams Leads a Slow-Burn Rethink of Tennessee Williams’ Classic",
-      "publishDate": "2022-06-01",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "the-glass-menagerie-2017",
-        "the-glass-menagerie-2013",
-        "the-glass-menagerie-1975",
-        "the-glass-menagerie-2005",
-        "the-glass-menagerie-1983"
-      ]
-    },
-    {
       "url": "https://variety.com/2022/legit/reviews/the-father-and-the-assassin-review-national-theatre-gandhi-play-1235275167/",
       "headline": "‘The Father and the Assassin’ Review: A Star-Making Performance in a Dynamic Play About the Murder of Gandhi",
       "publishDate": "2022-05-23",
@@ -993,17 +1023,6 @@
       ]
     },
     {
-      "url": "https://variety.com/2022/legit/reviews/straight-line-crazy-review-ralph-fiennes-david-hare-1235214559/",
-      "headline": "‘Straight Line Crazy’ Review: Ralph Fiennes Plays Robert Moses in David Hare’s Talky New Play",
-      "publishDate": "2022-03-25",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "straight-off-broadway-2016"
-      ]
-    },
-    {
       "url": "https://variety.com/2021/legit/reviews/cabaret-review-eddie-redmayne-1235131905/",
       "headline": "‘Cabaret’ Review: Eddie Redmayne Dazzles in Triumphant West End Revival",
       "publishDate": "2021-12-13",
@@ -1013,17 +1032,6 @@
       "outOfWindow": [
         "cabaret-2014",
         "cabaret-1987"
-      ]
-    },
-    {
-      "url": "https://variety.com/2021/legit/reviews/the-book-of-dust-la-belle-sauvage-review-play-1235129288/",
-      "headline": "‘The Book of Dust: La Belle Sauvage’ Review: ‘His Dark Materials’ Prequel Is a Triumph of Theatrical Storytelling",
-      "publishDate": "2021-12-08",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": [
-        "triumph-off-broadway-2026"
       ]
     },
     {
@@ -1076,7 +1084,8 @@
         "macbeth-2000",
         "macbeth-1982",
         "macbeth-off-broadway-2026",
-        "macbeth-an-undoing-off-broadway-2024"
+        "macbeth-an-undoing-off-broadway-2024",
+        "macbeth-ethel-barrymore-2013"
       ]
     },
     {

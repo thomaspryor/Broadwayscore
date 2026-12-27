@@ -1,7 +1,7 @@
 {
   "outletId": "nyt-theater",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:17:39.813Z",
+  "generatedAt": "2026-12-27T09:50:55.268Z",
   "since": "2021-06-01",
   "source": {
     "kind": "wp-json",
@@ -19,18 +19,18 @@
       "held": 356,
       "not-review": 158,
       "held-unmatched": 22,
-      "catalog-gap": 52,
+      "catalog-gap": 51,
       "out-of-window": 77,
       "held-alt-url": 2,
       "held-other-market": 1,
-      "gap": 7,
+      "gap": 8,
       "ambiguous": 1
     },
     "viaTitleVariant": {
       "held": 20,
       "gap": 1
     },
-    "recall": 0.981,
+    "recall": 0.978,
     "recallWithCatalog": 0.859
   },
   "seasons": {
@@ -53,9 +53,10 @@
     },
     "2024-25": {
       "out-of-window": 13,
-      "catalog-gap": 8,
+      "catalog-gap": 7,
       "not-review": 23,
       "held": 61,
+      "gap": 1,
       "held-alt-url": 1,
       "held-unmatched": 4
     },
@@ -89,9 +90,9 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 576,
+    "rowsInWindow": 580,
     "heldExcludedRows": 0,
-    "notEnumerated": 20,
+    "notEnumerated": 21,
     "noUrl": 3,
     "samples": [
       {
@@ -171,6 +172,12 @@
         "url": null,
         "publishDate": null,
         "why": "no-url"
+      },
+      {
+        "showId": "melissa-etheridge-my-window-2023",
+        "url": "https://newyorktheater.me/2023/09/28/melissa-etheridge-my-window-revier/",
+        "publishDate": "2023-09-28",
+        "why": "not-enumerated"
       },
       {
         "showId": "oh-mary-2024",
@@ -297,6 +304,17 @@
       "held": [],
       "matched": [
         "art-2025"
+      ],
+      "outOfWindow": []
+    },
+    {
+      "url": "https://newyorktheater.me/2025/08/18/jeff-ross-take-a-banana-for-the-road-broadway-review/",
+      "headline": "Jeff Ross Take a Banana for the Ride Broadway Review",
+      "publishDate": "2025-08-18",
+      "via": "poller-matcher",
+      "held": [],
+      "matched": [
+        "jeff-ross-take-a-banana-for-the-ride-2025"
       ],
       "outOfWindow": []
     },
@@ -686,15 +704,6 @@
       "url": "https://newyorktheater.me/2025/08/28/destination-undefined-review-maybe-unhappy-ending/",
       "headline": "Destination Undefined Review.  Maybe Unhappy Ending",
       "publishDate": "2025-08-28",
-      "via": null,
-      "held": [],
-      "matched": [],
-      "outOfWindow": []
-    },
-    {
-      "url": "https://newyorktheater.me/2025/08/18/jeff-ross-take-a-banana-for-the-road-broadway-review/",
-      "headline": "Jeff Ross Take a Banana for the Ride Broadway Review",
-      "publishDate": "2025-08-18",
       "via": null,
       "held": [],
       "matched": [],

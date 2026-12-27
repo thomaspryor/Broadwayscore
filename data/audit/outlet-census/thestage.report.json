@@ -1,7 +1,7 @@
 {
   "outletId": "thestage",
   "market": "nyc",
-  "generatedAt": "2026-12-25T07:22:32.086Z",
+  "generatedAt": "2026-12-27T09:55:39.858Z",
   "since": "2021-06-01",
   "source": {
     "kind": "sitemap",
@@ -18,11 +18,11 @@
     "counts": {
       "out-of-window": 6,
       "catalog-gap": 4,
-      "not-review": 8,
+      "not-review": 7,
+      "held-other-market": 2,
       "held-unmatched": 4,
       "held": 55,
-      "gap": 1,
-      "held-other-market": 1
+      "gap": 1
     },
     "viaTitleVariant": {
       "held": 1
@@ -37,7 +37,8 @@
       "not-review": 1
     },
     "2025-26": {
-      "not-review": 3
+      "not-review": 2,
+      "held-other-market": 1
     },
     "2024-25": {
       "held-unmatched": 1,
@@ -63,17 +64,11 @@
     }
   },
   "corpusSide": {
-    "rowsInWindow": 138,
+    "rowsInWindow": 137,
     "heldExcludedRows": 0,
-    "notEnumerated": 9,
+    "notEnumerated": 8,
     "noUrl": 0,
     "samples": [
-      {
-        "showId": "44-off-broadway-2025",
-        "url": "https://www.thestage.co.uk/long-reads/how-theatres-harness-the-power-of-pantomime-to-connect-with-communities",
-        "publishDate": "2025-11-20",
-        "why": "not-enumerated"
-      },
       {
         "showId": "a-christmas-carol-off-broadway-2026",
         "url": "https://www.thestage.co.uk/reviews/a-christmas-carol-continues-review",
