@@ -20,16 +20,17 @@
  *     exactly as the remote has it;
  *   - a path only we touched (remote base..remote never touched it) must end
  *     up exactly as our pre-resolution head has it;
- *   - a path both sides left with the SAME content must end up with it;
  *   - any other path both sides touched is left to the existing resolution logic.
  *
- * The same-content rule is BRO-10081: the remote renamed A to B, we edited A
- * and already held an identical B. git merged the rename into B, wrote nested
- * (8-character) conflict markers there and staged it as clean, with exit 0 and
- * no unmerged entry, so no conflict resolver ever saw it.
  * This is precisely what a rename-free three-way merge yields for the
  * one-sided paths, so on any merge that rename detection did not distort it
  * is a no-op.
+ *
+ * BRO-10081, a both-touched shape no resolver sees: the remote renamed A to B,
+ * we edited A and already held an identical B. git merges the rename into B,
+ * writes nested (8-character) conflict markers there and stages it as clean,
+ * with exit 0 and no unmerged entry. `repair --broken-json` redoes that merge
+ * field by field: remote's B, plus what we changed in A.
  *
  * CLI (all refs are commit-ish):
  *   node rename-crosswire.js side   <path> --base B --ours O --remote R
@@ -38,13 +39,16 @@
  *        rewrites the index + worktree for every one-sided path whose HEAD
  *        content differs from its expected side; prints one line per path and
  *        a final `REPAIRED=<n>` line. The caller commits.
- *        --broken-json limits the repair to *.json paths that both sides hold
- *        identically and validly but that do not parse at HEAD. It needs no
- *        --base, and never reverts a valid edit made after the merge.
+ *   node rename-crosswire.js repair --broken-json --ours O --remote R
+ *        rewrites only *.json paths left with conflict markers by the rename
+ *        collision above (both sides hold the same valid copy, and the remote
+ *        renamed another review onto it). Anything else is left alone, so the
+ *        caller's own JSON check must still run.
  * Fail-open: any git error prints a warning and exits 0 with REPAIRED=0.
  */
 const { execFileSync } = require('child_process');
 const fs = require('fs');
+const { mergeReviewJson } = require('./review-json-three-way-merge');
 
 /** Which side's version a path must end with: 'remote', 'ours' or null (both touched). */
 function expectedSource(path, oursTouched, remoteTouched) {
@@ -59,10 +63,9 @@ function expectedSource(path, oursTouched, remoteTouched) {
  * HEAD state differs from their expected side, with the action to take.
  */
 function planRepairs({ paths, oursTouched, remoteTouched, blobs }) {
-  const agreed = (p) => (blobs.ours.get(p) || null) === (blobs.remote.get(p) || null);
   const out = [];
   for (const path of [...new Set(paths)].sort()) {
-    const source = expectedSource(path, oursTouched, remoteTouched) || (agreed(path) ? 'remote' : null);
+    const source = expectedSource(path, oursTouched, remoteTouched);
     if (!source) continue;
     const want = blobs[source].get(path) || null;
     const have = blobs.head.get(path) || null;
@@ -95,18 +98,65 @@ function blobsAt(ref, paths) {
   return map;
 }
 
-function isJsonBlob(oid) {
-  try { JSON.parse(git(['cat-file', 'blob', oid])); return true; } catch { return false; }
+const readBlob = (oid) => git(['cat-file', 'blob', oid]);
+const parseObject = (text) => {
+  try { const v = JSON.parse(text); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch { return null; }
+};
+
+/** Map of new path -> old path for every rename git sees from a to b. */
+function renamesBetween(a, b) {
+  const rec = git(['diff', '-M', '--no-ext-diff', '--diff-filter=R', '--name-status', '-z', a, b]).split('\0');
+  const map = new Map();
+  for (let i = 0; i + 2 < rec.length; i += 3) map.set(rec[i + 2], rec[i + 1]);
+  return map;
 }
 
-/** Paths both sides hold with the same valid JSON that the merge left unparseable at HEAD. */
-function planBrokenJson({ paths, blobs, isJson = isJsonBlob }) {
-  return [...new Set(paths)].sort().filter((p) => {
-    const want = blobs.remote.get(p);
-    const have = blobs.head.get(p);
-    return p.endsWith('.json') && want && have && want !== have && blobs.ours.get(p) === want
-      && !isJson(have) && isJson(want);
-  }).map((path) => ({ path, source: 'remote', action: 'restore' }));
+/**
+ * Files the rename collision left with conflict markers, with the content each
+ * should have. blobs: { head, ours, remote, base } of path -> oid; renames:
+ * new path -> old path on the remote. A bad file whose cause is not proven to be
+ * this collision is not returned.
+ */
+function planBrokenJson({ paths, blobs, renames, read = readBlob }) {
+  const out = [];
+  for (const path of [...new Set(paths)].sort()) {
+    const theirs = blobs.remote.get(path);
+    const have = blobs.head.get(path);
+    const from = renames.get(path);
+    if (!path.endsWith('.json') || !from || !theirs || !have || have === theirs || blobs.ours.get(path) !== theirs) continue;
+    const headText = read(have);
+    if (parseObject(headText) || !/^<{7,} /m.test(headText)) continue;
+    const upstream = parseObject(read(theirs));
+    if (!upstream) continue;
+    const oursOid = blobs.ours.get(from);
+    const baseOid = blobs.base.get(from);
+    // We deleted the old path, or never changed it: nothing of ours to carry.
+    if (!oursOid || oursOid === baseOid) { out.push({ path, from, content: read(theirs), carried: false }); continue; }
+    const base = baseOid ? parseObject(read(baseOid)) : null;
+    const workflow = parseObject(read(oursOid));
+    if (!base || !workflow) continue;
+    const { merged } = mergeReviewJson(base, upstream, workflow, { tie: 'upstream' });
+    out.push({ path, from, content: JSON.stringify(merged, null, 2) + '\n', carried: true });
+  }
+  return out;
+}
+
+function repairBrokenJson(ours, remote) {
+  const base = git(['merge-base', ours, remote]).trim();
+  const paths = [...changedPaths(remote, 'HEAD')].filter((p) => p.endsWith('.json'));
+  const renames = paths.length ? renamesBetween(base, remote) : new Map();
+  const wanted = paths.filter((p) => renames.has(p));
+  const all = [...new Set([...wanted, ...wanted.map((p) => renames.get(p))])];
+  const blobs = Object.fromEntries(Object.entries({ head: 'HEAD', ours, remote, base }).map(([k, ref]) => [k, blobsAt(ref, all)]));
+  const plan = planBrokenJson({ paths: wanted, blobs, renames });
+  for (const r of plan) {
+    git(['checkout', remote, '--', r.path]);
+    fs.writeFileSync(r.path, r.content);
+    git(['add', '--sparse', '--', r.path]);
+    console.log(`  rename-crosswire: rebuilt ${r.path} (renamed from ${r.from} upstream${r.carried ? '; kept our edits to it' : ''})`);
+  }
+  console.log(`REPAIRED=${plan.length}`);
+  return 0;
 }
 
 function parseArgs(argv) {
@@ -123,13 +173,15 @@ function parseArgs(argv) {
 function main(argv) {
   const o = parseArgs(argv);
   const cmd = o._[0];
-  if ((!o.base && !o.brokenJson) || !o.ours || !o.remote || !['side', 'repair'].includes(cmd)) {
-    console.error('usage: rename-crosswire.js side <path>|repair [--broken-json] --base B --ours O --remote R');
+  const cmdOk = o.brokenJson ? cmd === 'repair' : !!o.base && ['side', 'repair'].includes(cmd);
+  if (!cmdOk || !o.ours || !o.remote) {
+    console.error('usage: rename-crosswire.js side <path>|repair --base B --ours O --remote R, or repair --broken-json --ours O --remote R');
     return 2;
   }
   process.chdir(git(['rev-parse', '--show-toplevel']).trim());
-  const oursTouched = o.brokenJson ? new Set() : changedPaths(o.base, o.ours);
-  const remoteTouched = o.brokenJson ? new Set() : changedPaths(o.base, o.remote);
+  if (o.brokenJson) return repairBrokenJson(o.ours, o.remote);
+  const oursTouched = changedPaths(o.base, o.ours);
+  const remoteTouched = changedPaths(o.base, o.remote);
   if (cmd === 'side') {
     const s = expectedSource(o._[1], oursTouched, remoteTouched);
     console.log(s || 'both');
@@ -138,7 +190,7 @@ function main(argv) {
   const paths = [...new Set([...changedPaths(o.remote, 'HEAD'), ...changedPaths(o.ours, 'HEAD')])];
   if (paths.length === 0) { console.log('REPAIRED=0'); return 0; }
   const blobs = { head: blobsAt('HEAD', paths), ours: blobsAt(o.ours, paths), remote: blobsAt(o.remote, paths) };
-  const plan = o.brokenJson ? planBrokenJson({ paths, blobs }) : planRepairs({ paths, oursTouched, remoteTouched, blobs });
+  const plan = planRepairs({ paths, oursTouched, remoteTouched, blobs });
   for (const r of plan) {
     const ref = r.source === 'ours' ? o.ours : o.remote;
     if (r.action === 'restore') git(['checkout', ref, '--', r.path]);

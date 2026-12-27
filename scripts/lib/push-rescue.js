@@ -444,7 +444,8 @@ function replayOne({ sha, ref, info }, claimed, mainWins = false) {
   const created = new Map();
   try {
     for (const p of plan.restore) {
-      const blob = git(['--no-replace-objects', '--no-lazy-fetch', 'cat-file', 'blob', rescueBlob.get(p)], { encoding: 'buffer' });
+      const blob = git(['--no-replace-objects', 'cat-file', 'blob', rescueBlob.get(p)],
+        { encoding: 'buffer', env: { ...process.env, GIT_NO_LAZY_FETCH: '1' } });
       if (blob.status !== 0) throw new Error('could not read validated rescue blob');
       // A directory on the saved base may now be a symlink in the checkout.
       // Do not follow it or write through an existing file at the leaf.

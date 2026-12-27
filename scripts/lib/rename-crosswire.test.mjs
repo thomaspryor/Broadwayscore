@@ -59,23 +59,28 @@ test('planRepairs: no-op when HEAD already matches each one-sided path, and both
   assert.deepEqual(plan, []);
 });
 
-test('BRO-10081: a path both sides hold identically is restored when the merge changed it', () => {
-  const paths = [FT];
-  const touched = new Set([FT]);
-  const blobs = { head: new Map([[FT, 'marked']]), ours: new Map([[FT, 'same']]), remote: new Map([[FT, 'same']]) };
-  assert.deepEqual(planRepairs({ paths, oursTouched: touched, remoteTouched: touched, blobs }),
-    [{ path: FT, source: 'remote', action: 'restore' }]);
-});
-
-test('BRO-10081: planBrokenJson only restores an unparseable copy both sides agree on', () => {
-  const isJson = (oid) => !oid.startsWith('bad');
-  const plan = (head, ours, remote, p = FT) => planBrokenJson({
-    paths: [p], isJson, blobs: { head: new Map([[p, head]]), ours: new Map(ours ? [[p, ours]] : []), remote: new Map(remote ? [[p, remote]] : []) },
-  }).length;
-  assert.equal(plan('bad', 'same', 'same'), 1);
-  assert.equal(plan('later-valid-edit', 'same', 'same'), 0, 'a valid later edit stands');
-  assert.equal(plan('bad', 'o', 'r'), 0, 'the sides differ: hold the push');
-  assert.equal(plan('bad', null, 'r'), 0, 'we never held it');
-  assert.equal(plan('bad', 'bad2', 'bad2'), 0, 'main is broken too');
-  assert.equal(plan('bad', 'same', 'same', 'notes.txt'), 0);
+test('BRO-10081: planBrokenJson redoes only a proven rename collision, keeping our edits', () => {
+  const FROM = 'show-a/tribune--unknown.json';
+  const TO = 'show-a/tribune--levy.json';
+  const store = {
+    base: '{"t":1,"s":1}', edit: '{"t":1,"s":2}', named: '{"t":1,"s":1,"critic":"Levy"}', later: '{"t":9}',
+    marked: '{\n<<<<<<<< HEAD:x\n"s":2\n========\n>>>>>>>> y\n}', cut: '{"t":', markedMain: '<<<<<<< a',
+  };
+  const plan = ({ head = 'marked', ours = 'named', remote = 'named', from = 'edit', renames = [[TO, FROM]] } = {}) => planBrokenJson({
+    paths: [TO], renames: new Map(renames), read: (oid) => store[oid],
+    blobs: {
+      head: new Map([[TO, head]]), remote: new Map([[TO, remote]]), base: new Map([[FROM, 'base']]),
+      ours: new Map([...(ours ? [[TO, ours]] : []), ...(from ? [[FROM, from]] : [])]),
+    },
+  });
+  assert.deepEqual(JSON.parse(plan()[0].content), { t: 1, s: 2, critic: 'Levy' });
+  assert.equal(plan({ from: 'base' })[0].content, store.named, 'we changed nothing in the old file');
+  assert.equal(plan({ from: null })[0].content, store.named, 'we removed the old file');
+  assert.deepEqual(plan({ head: 'later' }), [], 'a valid later edit stands');
+  assert.deepEqual(plan({ head: 'cut' }), [], 'broken some other way: hold the push');
+  assert.deepEqual(plan({ ours: 'later' }), [], 'the sides differ: hold the push');
+  assert.deepEqual(plan({ ours: null }), [], 'we never held it');
+  assert.deepEqual(plan({ ours: 'markedMain', remote: 'markedMain' }), [], 'main is broken too');
+  assert.deepEqual(plan({ from: 'cut' }), [], 'our edit is unreadable: hold the push');
+  assert.deepEqual(plan({ renames: [] }), [], 'no rename to explain it: hold the push');
 });
