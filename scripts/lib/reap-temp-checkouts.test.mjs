@@ -380,6 +380,10 @@ test('BRO-9646 $TMPDIR pass: only idle Maestro leftovers go; other apps\' entrie
   assert.deepEqual(S.rootsToReap({ rootArg: '/y', env: {}, userTmp: '/u/T' }), ['/y']);
   // Headless jobs run with TMPDIR unset; the real folder must still be found.
   if (process.platform === 'darwin') {
+    // A failed lookup (userTmp null) must still filter the real folder. Dry run, nothing "open".
+    const real = S.userTmpRoot();
+    const blind = S.reapStaleTmp({ root: real, userTmp: null, dryRun: true, measure: false, snapshotFn: () => [] });
+    assert.equal(blind.scanned, fs.readdirSync(real).filter((n) => S.isMaestroLeftover(real, n)).length);
     const out = execFileSync(process.execPath, ['-p', `require(${JSON.stringify(require.resolve('./reap-stale-tmp.js'))}).userTmpRoot()`],
       { encoding: 'utf8', env: { PATH: '/usr/bin:/bin' } });
     assert.match(out, /^\/private\/var\/folders\//);

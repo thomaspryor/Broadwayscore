@@ -289,6 +289,7 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
   let removedFd = null;
   try {
     const real = fs.realpathSync(root);
+    const isUserTmp = real === userTmp || USER_TMP_PATH_RE.test(real);
     // One reaper at a time (hourly runs can overlap a slow pass). Dot-named,
     // so this reaper never reaps it; a dead holder's lock is taken over.
     lockDir = path.join(real, '.bro-reap-stale-tmp.lock');
@@ -304,8 +305,8 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
     // What was deleted, by name, so a bad pass can be traced (real root only
     // by default; tests pass their own path or nothing).
     const logPath = removedLog !== undefined ? removedLog
-      : ((real === safeRealpath(DEFAULT_ROOT) || real === userTmp) && !dryRun
-        ? (process.env.TMP_REAP_LOG || path.join(os.homedir(), 'Library', 'Logs', `bro-reap-stale-tmp${real === userTmp ? '-user' : ''}.log`)) : null);
+      : ((real === safeRealpath(DEFAULT_ROOT) || isUserTmp) && !dryRun
+        ? (process.env.TMP_REAP_LOG || path.join(os.homedir(), 'Library', 'Logs', `bro-reap-stale-tmp${isUserTmp ? '-user' : ''}.log`)) : null);
     if (logPath) {
       try {
         try { if (fs.statSync(logPath).size > 50 * 1024 * 1024) fs.renameSync(logPath, `${logPath}.1`); } catch { /* new */ }
@@ -315,7 +316,8 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
     }
     let names = fs.readdirSync(real);
     // Apps keep live state in $TMPDIR: however this root was asked for, only Maestro's leftovers count.
-    if (real === userTmp) names = names.filter((n) => isMaestroLeftover(real, n));
+    // Judged by the path, not only by getconf: a failed lookup must never mean "no filter".
+    if (isUserTmp) names = names.filter((n) => isMaestroLeftover(real, n));
     const openNames = openTopNames(snapshotFn({ excludePid: process.pid }), real);
     if (openNames === null) { log('lsof failed; keeping everything this run'); return { ...summary, skipped: 'lsof failed' }; }
     let batch = [];
@@ -360,6 +362,8 @@ function reapStaleTmp({ root = process.env.TMP_REAP_ROOT || DEFAULT_ROOT, maxAge
   return summary;
 }
 
+const USER_TMP_PATH_RE = /^\/private\/var\/folders\/[^/]+\/[^/]+\/T$/;
+
 /** getconf, not os.tmpdir(): headless jobs run with TMPDIR unset and would get /tmp. */
 function darwinUserTempDir() {
   if (process.platform !== 'darwin') return '';
@@ -369,7 +373,7 @@ function darwinUserTempDir() {
 /** This user's macOS temp dir, or null when it is not the /var/folders one. */
 function userTmpRoot(dir = darwinUserTempDir()) {
   const real = safeRealpath(dir);
-  return real && /^\/private\/var\/folders\/[^/]+\/[^/]+\/T$/.test(real) ? real : null;
+  return real && USER_TMP_PATH_RE.test(real) ? real : null;
 }
 
 /** Pure: roots one CLI run covers. An explicit root (flag or test seam) means that root only. */
