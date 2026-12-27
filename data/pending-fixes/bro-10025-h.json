@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10025-h",
   "planId": "0728be3d-fc4f-403c-9ce4-e3d8c366a759",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-26T23:55:11.957Z",
   "submitter": {
     "name": null,
@@ -24,5 +24,14 @@
         "description": "shows.json: xanadu-regional-2023.synopsis"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T00:45:30.822Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: synopsis updated for xanadu-regional-2023"
+    }
+  ],
+  "executedIn": "ci"
 }
