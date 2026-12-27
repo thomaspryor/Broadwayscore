@@ -76,7 +76,7 @@ test('a review whose text was set aside as another run gets it back on its own p
   assert.equal(d.contentTier, 'complete');
   assert.ok(d.releasedBodyRestoredAt);
   // Text set aside for any other reason, or that never names the show, stays aside.
-  for (const o of [{ incompleteReason: 'url_content_mismatch' }, { contentMismatchNote: 'x' }, { tierReason: 'Paywall' }, { wrongFullText: 'Another play entirely. '.repeat(60) }]) {
+  for (const o of [{ incompleteReason: 'url_content_mismatch' }, { contentMismatchNote: 'x' }, { tierReason: 'Paywall' }, { wrongFullText: 'Another play entirely, with a fine actor. '.repeat(60) }]) {
     assert.equal(rehomedReview(parked(o), target, 'act-2016').fullText, null, JSON.stringify(o).slice(0, 60));
   }
 });
@@ -86,9 +86,10 @@ test('--moved gives back the text of reviews moved earlier, capped, and never ma
   const put = (rel, d) => { fs.mkdirSync(path.join(root, path.dirname(rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), JSON.stringify(d)); };
   const moved = (o) => parked({ wrongProduction: undefined, wrongProductionNote: undefined, showId: 'act-2013', showTitle: 'Act', reroutedFrom: 'act-2016', reroutedAt: '2026-12-27T00:00:00Z', ...o });
   put('act-2013/guardian--a.json', moved());
+  put('act-2016/guardian--stub.json', { showId: 'act-2016', outletId: 'guardian', url: 'https://a.co.uk/1', fullText: null }); // an empty copy is no copy
   const other = 'Act at the Donmar is brisk, funny and over before you know it, thank heavens. '.repeat(30);
   put('act-2013/thestage--b.json', moved({ outletId: 'thestage', url: 'https://b.co.uk/2', wrongFullText: other }));
-  put('act-2016/thestage--c.json', { showId: 'act-2016', outletId: 'thestage', url: 'https://b.co.uk/3', fullText: other });
+  put('act-2016/thestage--c.json', { showId: 'act-2016', outletId: 'thestage', url: 'https://b.co.uk/3', fullText: `Advertisement\n\n${other}` });
   const run = (...a) => spawnSync(process.execPath, [new URL('../restore-released-quarantined-body.js', import.meta.url).pathname, '--moved', `--dir=${root}`, ...a], { encoding: 'utf8' });
   assert.equal(run('--apply', '--max=0').status, 1);
   assert.equal(run('--apply').status, 1, 'a cap is required');
@@ -97,6 +98,11 @@ test('--moved gives back the text of reviews moved earlier, capped, and never ma
   const read = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
   assert.equal(read('act-2013/guardian--a.json').fullText, PARKED);
   assert.equal(read('act-2013/thestage--b.json').fullText, null);
+  const cli = (...a) => spawnSync(process.execPath, [new URL('../restore-released-quarantined-body.js', import.meta.url).pathname, `--dir=${root}`, ...a], { encoding: 'utf8' });
+  assert.equal(cli('--file=act-2013/thestage--b.json', '--apply').status, 1, 'naming the file does not get round it');
+  assert.equal(cli('--scan').status, 0, 'a skipped copy does not turn the daily scan red');
+  put('act-2013/observer--d.json', moved({ outletId: 'observer', url: 'https://b.co.uk/4', wrongFullText: 'Act is a small wonder in a small room, and nobody wants to leave. '.repeat(30) }));
+  assert.equal(cli('--scan').status, 1, 'one that could come back does');
 });
 
 test('the script moves only the expected count, and a re-run is safe', () => {

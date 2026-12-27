@@ -12,8 +12,8 @@
  *   node scripts/restore-released-quarantined-body.js --file=<showId>/<file>.json [--apply]
  *   node scripts/restore-released-quarantined-body.js --moved [--apply --max=N]
  * --moved gives every review that was moved to its own run's page its parked text back (BRO-10035).
- * --scan lists candidates; exit 1 when more than --max (default 0). Daily in
- * check-corpus-drift.js. --file checks one record and, with --apply, writes it
+ * --scan lists candidates; exit 1 when more than --max (default 0). --empty lists only reviews with no live text at
+ * all (daily in check-corpus-drift.js as parked-review-text). --file checks one record and, with --apply, writes it
  * (allowlisted for approved-fix run-script plans). Exit 1 when the record does
  * not qualify, so a plan action fails loudly.
  */
@@ -28,7 +28,7 @@ const { hasHelpFlag } = require('./lib/cli-help.js');
 
 const USAGE = `restore-released-quarantined-body.js — restore a released quarantined review body
 Usage:
-  node scripts/restore-released-quarantined-body.js --scan [--max=N]
+  node scripts/restore-released-quarantined-body.js --scan [--empty] [--max=N]
   node scripts/restore-released-quarantined-body.js --file=<showId>/<file>.json [--apply]
   node scripts/restore-released-quarantined-body.js --moved [--apply --max=N]
 `;
@@ -50,23 +50,28 @@ function movedCandidates(root) {
       if (!d) continue;
       const rel = `${showId}/${f}`;
       if (movedToItsOwnRun(d) && releasedBodyRestoreVerdict(d, DEPS).ok) cands.push({ rel, data: d, fp: computeFingerprint(d.wrongFullText) });
-      else if (!heldAsOtherProduction(d) && !d.wrongShow && !d.duplicateOf) live.push({ rel, url: d.url && urlKey(d.url), text: d.fullText });
+      else if (!heldAsOtherProduction(d) && !d.wrongShow && !d.duplicateOf) live.push({ rel, showId, url: d.url && urlKey(d.url), text: d.fullText, counts: (d.fullText || '').length >= 200 || typeof d.assignedScore === 'number' });
     }
   }
   const fps = new Set(cands.map((c) => c.fp).filter(Boolean));
   const urls = new Set(cands.map((c) => c.data.url && urlKey(c.data.url)).filter(Boolean));
   const heads = new Set(cands.map((c) => c.data.wrongFullText.toLowerCase().replace(/\s+/g, '').slice(0, 200)));
+  // On the pages these reviews left or arrived at, compare every text: one copy may open with page furniture.
+  const near = new Set(cands.flatMap((c) => [c.data.reroutedFrom, c.rel.split('/')[0]]));
   const taken = new Map();
   for (const l of live) {
-    if (l.url && urls.has(l.url)) taken.set(l.url, l.rel);
-    if (!l.text || l.text.length < 200 || !heads.has(l.text.slice(0, 1000).toLowerCase().replace(/\s+/g, '').slice(0, 200))) continue;
+    if (l.url && l.counts && urls.has(l.url)) taken.set(l.url, l.rel);
+    if (!l.text || l.text.length < 200) continue;
+    if (!near.has(l.showId) && !heads.has(l.text.slice(0, 1000).toLowerCase().replace(/\s+/g, '').slice(0, 200))) continue;
     const fp = computeFingerprint(l.text);
     if (fp && fps.has(fp)) taken.set(fp, l.rel);
   }
-  const seen = new Set();
+  const seen = new Map();
   return cands.map((c) => {
-    const twin = taken.get(c.data.url && urlKey(c.data.url)) || taken.get(c.fp) || (c.fp && seen.has(c.fp) ? 'another moved review' : null);
-    if (c.fp) seen.add(c.fp);
+    const url = c.data.url && urlKey(c.data.url);
+    if (c.data.isCombinedReview || c.data.allowCrossShowDuplicate) return { ...c, twin: null }; // one article about several shows
+    const twin = taken.get(url) || taken.get(c.fp) || seen.get(url) || seen.get(c.fp) || null;
+    if (!twin) for (const k of [url, c.fp]) if (k) seen.set(k, c.rel);
     return { ...c, twin };
   });
 }
@@ -80,6 +85,7 @@ function main() {
 
   if (argv.includes('--scan')) {
     const max = arg('max') != null ? parseInt(arg('max'), 10) : 0;
+    if (!fs.existsSync(root) || !listShowDirs(root, { silent: true }).length) { console.error(`no review texts at ${root}`); return 2; }
     const hits = [];
     for (const showId of fs.readdirSync(root)) {
       if (showId.startsWith('_') || showId.startsWith('.')) continue;
@@ -91,10 +97,13 @@ function main() {
         let d;
         try { d = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { continue; }
         if (typeof d.wrongFullText !== 'string') continue;
+        if (movedToItsOwnRun(d)) continue; // below, with the check for a second copy of a live text
         const v = releasedBodyRestoreVerdict(d, DEPS);
-        if (v.ok) hits.push(`${showId}/${f}: ${v.reason} (live ${(d.fullText || '').length} chars, quarantined ${d.wrongFullText.length})`);
+        if (v.ok && (!argv.includes('--empty') || !(d.fullText || '').trim())) hits.push(`${showId}/${f}: ${v.reason} (live ${(d.fullText || '').length} chars, quarantined ${d.wrongFullText.length})`);
       }
     }
+    const moved = movedCandidates(root).filter((c) => !c.twin);
+    for (const c of moved) hits.push(`${c.rel}: moved to its own run, text still set aside (run --moved --apply --max=${moved.length})`);
     console.log(`${hits.length} released review(s) with the full body still quarantined (max ${max})`);
     for (const h of hits) console.log(`  ${h}`);
     if (hits.length) console.log('Fix: read the quarantined text; if it is this review, approved-fix run-script restore-released-quarantined-body.js --file=<show>/<file> --apply');
@@ -127,6 +136,8 @@ function main() {
   const data = JSON.parse(fs.readFileSync(fp, 'utf8'));
   const v = releasedBodyRestoreVerdict(data, DEPS);
   if (!v.ok) { console.error(`REFUSED ${rel}: ${v.reason}`); return 1; }
+  const twin = movedToItsOwnRun(data) && (movedCandidates(root).find((c) => c.rel === rel) || {}).twin;
+  if (twin) { console.error(`REFUSED ${rel}: its text already counts as ${twin}`); return 1; }
   restoreReleasedBody(data, classifyContentTier);
   console.log(`${argv.includes('--apply') ? 'RESTORED' : 'WOULD RESTORE'} ${rel}: ${v.reason}; contentTier ${data.contentTier}, ${data.wordCount} words`);
   if (argv.includes('--apply')) {

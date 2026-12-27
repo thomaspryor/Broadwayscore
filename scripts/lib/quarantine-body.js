@@ -79,13 +79,15 @@ const LONGER_RATIO = 1.5;
 const PARKED_FOR_ANOTHER_REASON = new Set(['url_content_mismatch', 'wrong_content', 'wrong_page_served', 'scraper_garbage', 'non_review', 'url_dead']);
 function movedToItsOwnRun(data) {
   if (!data || !data.reroutedFrom || !data.reroutedAt || data.tierReason !== 'Wrong production') return false;
-  if (data.wrongProduction === true || PARKED_FOR_ANOTHER_REASON.has(data.incompleteReason)) return false;
+  if (data.wrongProduction === true || (data.contentVerification && data.contentVerification.wrongProduction === true)) return false;
+  if (PARKED_FOR_ANOTHER_REASON.has(data.incompleteReason)) return false;
   const { foldDiacritics } = require('./url-slug');
-  const key = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+  // Whole words: "Act" must not match "actor". Apostrophes and dots go, so "Who's" and "Whos" agree.
+  const key = (s) => foldDiacritics(String(s || '')).toLowerCase().replace(/&/g, ' and ').replace(/['’‘.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const title = String(data.showTitle || '');
   const short = key(title.split(/[:(]/)[0]);
   const needle = short.length >= 3 ? short : key(title);
-  return !!needle && key(data.wrongFullText).includes(needle);
+  return !!needle && ` ${key(data.wrongFullText)} `.includes(` ${needle} `);
 }
 
 /**
