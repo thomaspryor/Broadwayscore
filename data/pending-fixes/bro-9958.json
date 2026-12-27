@@ -1,0 +1,243 @@
+{
+  "issueNumber": "bro-9958",
+  "planId": "beb3999d-00d9-4013-b7dc-0a72db5087ff",
+  "status": "pending",
+  "createdAt": "2026-12-27T01:25:49.546Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Remove outlet attributions from 33 stored criticName fields; filename migration remains separate. (part 1 of 2)",
+    "steps": [
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958).",
+      "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "13-going-on-30-toronto-regional-2026/toronto-star--kaitlyn-mcgrath-the-canadian-press.json",
+        "field": "criticName",
+        "oldValue": "Kaitlyn McGrath The Canadian Press",
+        "newValue": "Kaitlyn McGrath",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "a-beautiful-noise-the-neil-diamond-musical-tour-2024/thesuburban--alexandra-cohen-the-suburban.json",
+        "field": "criticName",
+        "oldValue": "Alexandra Cohen The Suburban",
+        "newValue": "Alexandra Cohen",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "absolutely-science-fiction-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Jean Schiffman, Bay City News",
+        "newValue": "Jean Schiffman",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "and-juliet-tour-2024/thesuburban--mike-cohen-the-suburban.json",
+        "field": "criticName",
+        "oldValue": "Mike Cohen The Suburban",
+        "newValue": "Mike Cohen",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "book-of-mormon-tour-2022/localnewsmatters--leslie-katz-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Leslie Katz, Bay City News",
+        "newValue": "Leslie Katz",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dr-seuss-how-the-grinch-stole-christmas-2007/sfgate--chad-jones-special-to-the-chronicle.json",
+        "field": "criticName",
+        "oldValue": "Chad Jones, Special to The Chronicle",
+        "newValue": "Chad Jones",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "dracula-a-feminist-revenge-fantasy-really-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Jean Schiffman, Bay City News",
+        "newValue": "Jean Schiffman",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "frozen-west-end-2021/metro-uk--claire-allfree-for-metro.json",
+        "field": "criticName",
+        "oldValue": "Claire Allfree for Metro",
+        "newValue": "Claire Allfree",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "hells-kitchen-tour-2025/localnewsmatters--leslie-katz-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Leslie Katz, Bay City News",
+        "newValue": "Leslie Katz",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "iphigenia-in-splott-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Jean Schiffman, Bay City News",
+        "newValue": "Jean Schiffman",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/post-and-courier--vincent-harris-special-to-the-post-and-courier.json",
+        "field": "criticName",
+        "oldValue": "Vincent Harris Special to The Post and Courier",
+        "newValue": "Vincent Harris",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "les-miserables-tour-2022/the-herald-bulletin--scott-l-miley-for-cnhi-news-indiana.json",
+        "field": "criticName",
+        "oldValue": "Scott L. Miley For CNHI News Indiana",
+        "newValue": "Scott L. Miley",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "mamma-mia-tour-2026/thesuburban--mike-cohen-the-suburban.json",
+        "field": "criticName",
+        "oldValue": "Mike Cohen The Suburban",
+        "newValue": "Mike Cohen",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "moulin-rouge-tour-2022/localnewsmatters--leslie-katz-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Leslie Katz, Bay City News",
+        "newValue": "Leslie Katz",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "north-by-northwest-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Jean Schiffman, Bay City News",
+        "newValue": "Jean Schiffman",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "parade-tour-2025/localnewsmatters--leslie-katz-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Leslie Katz, Bay City News",
+        "newValue": "Leslie Katz",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "paranormal-activity-sf-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Jean Schiffman, Bay City News",
+        "newValue": "Jean Schiffman",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "prima-facie-west-end-2022/metro-uk--claire-allfree-for-metro.json",
+        "field": "criticName",
+        "oldValue": "Claire Allfree for Metro",
+        "newValue": "Claire Allfree",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "some-like-it-hot-tour-2024/localnewsmatters--leslie-katz-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Leslie Katz, Bay City News",
+        "newValue": "Leslie Katz",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "spamalot-tour-2025/the-daily--anikka-stanley-the-daily.json",
+        "field": "criticName",
+        "oldValue": "Anikka Stanley The Daily",
+        "newValue": "Anikka Stanley",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "suffs-2024/timesofsandiego--drew-sitton-times-of-san-diego.json",
+        "field": "criticName",
+        "oldValue": "Drew Sitton • Times of San Diego",
+        "newValue": "Drew Sitton",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "suffs-tour-2025/localnewsmatters--leslie-katz-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Leslie Katz, Bay City News",
+        "newValue": "Leslie Katz",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-cook-regional-2026/localnewsmatters--jean-schiffman-bay-city-news.json",
+        "field": "criticName",
+        "oldValue": "Jean Schiffman, Bay City News",
+        "newValue": "Jean Schiffman",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/chronicle-telegram--howard-gollop-the-chronicle-telegram.json",
+        "field": "criticName",
+        "oldValue": "Howard Gollop The Chronicle-Telegram",
+        "newValue": "Howard Gollop",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-lion-king-tour-2021/the-herald-bulletin--scott-l-miley-for-the-herald-bulletin.json",
+        "field": "criticName",
+        "oldValue": "Scott L. Miley For The Herald Bulletin",
+        "newValue": "Scott L. Miley",
+        "description": "Remove the outlet attribution from the stored critic byline (BRO-9958)."
+      }
+    ]
+  }
+}
