@@ -717,32 +717,14 @@ test('--bg-sync process: really runs detached-style, logs the outcome, and only 
     assert.equal(run().status, 0);
     assert.match(fs.readFileSync(log, 'utf8'), /another catch-up is already running/);
     assert.equal(fs.readFileSync(path.join(t.stale, 'scripts', 'a.js'), 'utf8').trim(), 'code1', 'not synced while locked');
-    // a stale lock (90+ minutes old) is taken over. Real (unshifted) clock: the
+    // a stale lock (30+ minutes old) is taken over. Real (unshifted) clock: the
     // spawned --bg-sync child reads real time, so the lock mtime must too.
-    const old = new Date(realNowMs() - 100 * 60 * 1000);
+    const old = new Date(realNowMs() - 40 * 60 * 1000);
     fs.utimesSync(lock, old, old);
     assert.equal(run().status, 0);
     assert.match(fs.readFileSync(log, 'utf8'), /synced \w+ -> \w+ \(2 commits\)/);
     assert.equal(fs.readFileSync(path.join(t.stale, 'scripts', 'a.js'), 'utf8').trim(), 'code3');
     assert.equal(fs.existsSync(lock), false, 'the lock is released');
-  } finally { t.cleanup(); }
-});
-
-test('BRO-10034 --bg-sync: a fresh lock whose job was killed is taken over at once', () => {
-  const { spawnSync } = require('child_process');
-  const lib = path.join(REPO_ROOT, 'scripts', 'lib', 'code-checkout-staleness.js');
-  const t = makeStaleClone();
-  const lock = path.join(t.dir, 'bg.lock');
-  const run = () => spawnSync(process.execPath, [lib, '--bg-sync', t.stale], { encoding: 'utf8', env: { ...t.env, CODE_CHECKOUT_BG_LOG: path.join(t.dir, 'bg.log'), CODE_CHECKOUT_BG_LOCK: lock } });
-  const code = () => fs.readFileSync(path.join(t.stale, 'scripts', 'a.js'), 'utf8').trim();
-  try {
-    fs.mkdirSync(lock);
-    fs.writeFileSync(path.join(lock, 'pid'), String(process.pid)); // alive: this test
-    run();
-    assert.equal(code(), 'code1', 'a live owner keeps its lock');
-    fs.writeFileSync(path.join(lock, 'pid'), String(spawnSync('true').pid)); // already exited
-    run();
-    assert.equal(code(), 'code3');
   } finally { t.cleanup(); }
 });
 

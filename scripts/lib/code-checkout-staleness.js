@@ -400,7 +400,7 @@ function trySyncCodeCheckout({ repoDir, behind, ahead, execFn = execFileSync, en
   // are re-read. If main deleted a script this session still has registered,
   // its wrapper skips it ("Hook script missing") and that gate is off for the session.
   const missing = liveRegisteredHookScripts(repoDir, git).filter((p) => {
-    try { git(['cat-file', '-e', `${REMOTE_MAIN}:${p}`]); return false; } catch { return true; }
+    try { return !git(['ls-tree', REMOTE_MAIN, '--', p]); } catch { return true; } // reads the tree only: a blobless clone would download each file for cat-file
   });
   if (missing.length) return no(`origin/main removes registered hook script(s): ${missing.join(', ')}`);
 
@@ -498,17 +498,11 @@ function bgLockPath(repoDir) {
   const key = require('crypto').createHash('sha1').update((() => { try { return fs.realpathSync(String(repoDir)); } catch { return String(repoDir); } })()).digest('hex').slice(0, 8);
   return bgPath('CODE_CHECKOUT_BG_LOCK', `/tmp/code-checkout-bg-sync-${key}.lock`);
 }
-const BG_LOCK_STALE_MS = 90 * 60 * 1000;
+// Longer than any one step between heartbeats; a killed job (its lock is left behind) blocks one 30-min round, not three (BRO-10034).
+const BG_LOCK_STALE_MS = 30 * 60 * 1000;
 /** BRO-7789: true while a background catch-up holds a fresh lock for this checkout; a compact sync then stays out of its way. */
-function backgroundSyncRunning(repoDir) { return bgLockHeld(bgLockPath(repoDir)); }
-/** Held = refreshed in the last 90 min and its owner still alive; a killed job must not block the next one (BRO-10034). */
-function bgLockHeld(lockPath) {
-  const fs = require('fs');
-  try { if (Date.now() - fs.statSync(lockPath).mtimeMs >= BG_LOCK_STALE_MS) return false; } catch { return false; }
-  let pid = 0;
-  try { pid = Number(fs.readFileSync(`${lockPath}/pid`, 'utf8')); } catch { /* older job or just taken: trust the age */ }
-  if (!(pid > 0)) return true;
-  try { process.kill(pid, 0); return true; } catch (e) { return e.code !== 'ESRCH'; }
+function backgroundSyncRunning(repoDir) {
+  try { return Date.now() - require('fs').statSync(bgLockPath(repoDir)).mtimeMs < BG_LOCK_STALE_MS; } catch { return false; }
 }
 
 function backgroundCatchUp({ repoDir, expectHead = null, execFn = execFileSync, sleepFn = null, attempts = BG_ATTEMPTS,
@@ -613,17 +607,17 @@ function startBackgroundSync(repoDir, { spawnFn = null, expectHead = null } = {}
   } catch { return null; }
 }
 
-/** Process entry for `--bg-sync <repoDir> [expectHead]`: one job per checkout (mkdir lock, heartbeat, stale after 90 min without a heartbeat). */
+/** Process entry for `--bg-sync <repoDir> [expectHead]`: one job per checkout (mkdir lock, heartbeat, stale after 30 min without a heartbeat). */
 function runBackgroundSyncMain(argv) {
   const fs = require('fs');
   const logPath = bgPath('CODE_CHECKOUT_BG_LOG', '/tmp/code-checkout-bg-sync.log');
   const lockPath = bgLockPath(argv[0]);
   const log = (m) => { try { fs.appendFileSync(logPath, `${new Date().toISOString()} ${m}\n`); } catch { /* ignore */ } };
-  const take = () => { fs.mkdirSync(lockPath); try { fs.writeFileSync(`${lockPath}/pid`, String(process.pid)); } catch { /* age still guards it */ } };
+  const take = () => { fs.mkdirSync(lockPath); };
   try {
     try { take(); } catch (e) {
       if (e.code !== 'EEXIST') throw e;
-      if (bgLockHeld(lockPath)) { log('another catch-up is already running; exiting'); return { skipped: true }; }
+      if (Date.now() - fs.statSync(lockPath).mtimeMs < BG_LOCK_STALE_MS) { log('another catch-up is already running; exiting'); return { skipped: true }; }
       fs.rmSync(lockPath, { recursive: true, force: true });
       take();
     }
