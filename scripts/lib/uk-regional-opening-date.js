@@ -15,7 +15,8 @@
  * A gap wider than MAX_GAP_DAYS is not trusted (a stray review of another run or a
  * mis-dated page) and is reported for a human instead of applied.
  */
-const SEEDED_SOURCES = new Set(['guardian-review', 'census-review', 'first-review-date', 'tic-first-review', 'bww-first-review']);
+const SEEDED_SOURCES = new Set(['guardian-review', 'census-review', 'first-review-date', 'tic-first-review', 'bww-first-review',
+  'census-earliest-review-date', 'earliest-review-date', 'earliest-published-review-date', 'orphan-review-dates-estimate']); // BRO-10089
 const MAX_GAP_DAYS = 14;
 // BRO-7895 (frozen-marriott-regional-2026, BRO-9324): a BroadwayWorld regional review
 // can land weeks after press night (stored 2026-12-02, four outlets 2026-11-12..18).

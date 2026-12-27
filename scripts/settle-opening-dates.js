@@ -1,0 +1,186 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * settle-opening-dates.js (BRO-10089): replace estimated opening dates with the real opening night, by model vote.
+ *
+ * Regional and Off-West End importers can only store the date of the first review they found, or the first
+ * performance. For each such show: read the write-ups we already hold, then (if they do not say) search and read up to
+ * MAX_PAGES pages; every answering model must name the same night and quote the words that state it
+ * (scripts/lib/opening-date-settlement.js). A settled row gets openingDateSource 'opening-night-vote', which every
+ * other date writer treats as confirmed. Nothing found: tried once more after 30 days, then the estimate stays,
+ * still marked as one. No person is asked.
+ * Kill switch: OPENING_DATE_SETTLER_DISABLED=true.
+ *
+ * Usage: node scripts/settle-opening-dates.js [--apply] [--show=ID,ID] [--limit=40] [--max-usd=1] [--time-budget-min=N] [--no-web]
+ */
+const path = require('path');
+const { hasHelpFlag } = require('./lib/cli-help.js');
+
+const USAGE = `settle-opening-dates.js — find the real opening night behind an estimated opening date, by model vote (BRO-10089).
+
+Usage:
+  node scripts/settle-opening-dates.js [--apply] [--show=ID,ID] [--limit=N] [--max-usd=X] [--time-budget-min=N] [--no-web]
+
+  Without --apply nothing is written (dry run). --no-web reads only the write-ups we hold.
+  Needs at least two of ANTHROPIC_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY; the web pass needs a SERP provider.`;
+
+const argv = process.argv.slice(2);
+const arg = (name, dflt) => { const a = argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.split('=').slice(1).join('=') : dflt; };
+const REVIEW_TEXTS = path.join(__dirname, '..', 'data', 'review-texts');
+const DAY = 864e5;
+const WORKERS = 8;
+const PAGE_DEADLINE_MS = 25_000; // a blocked site walks every provider and then a browser: give it up
+const MAX_PAGES = 4;
+const MIN_HELD_SHOWS = 1000;
+const SAVED_FIELDS = ['openingDate', 'openingDateSource', 'previewsStartDate', 'openingDateCheck'];
+const SAVE_EVERY = 10; // a cancelled step keeps what was settled
+// One show is at worst a search, four parallel page fetches and two votes.
+const MIN_REMAINING_MS_TO_START = 90_000;
+// Our own pages repeat the estimate this job is checking; ticket resellers and social pages never state a press night.
+const SKIP_URL_RE = /broadwayscorecard\.com|vividseats|stubhub|seatgeek|ticketmaster|(?:facebook|instagram|youtube|tiktok|x)\.com|\.pdf(?:$|\?)/i;
+
+const near = (d, anchor, days) => Math.abs(Date.parse(d) - Date.parse(anchor)) <= days * DAY;
+
+/** The write-ups we hold for this run (those naming the venue first) and the date of its earliest review. */
+function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue }) {
+  // Files a rule set aside (another production, a round-up) are not evidence about this one.
+  const docs = files.filter((f) => f.fullText && countsAsRunReview(f))
+    .map((f) => ({ label: f.outlet || f.outletId || 'write-up', published: reviewDay(f.publishDate || f.date), text: f.fullText, url: f.url, named: namesVenue(show, f.fullText) }))
+    .filter((d) => !d.published || near(d.published, show.openingDate, 90))
+    .sort((a, b) => Number(b.named) - Number(a.named) || String(a.published || '9').localeCompare(String(b.published || '9')));
+  // Within 45 days: a review of another run of the title must not become the anchor.
+  const firstReview = files.filter(countsAsRunReview).map((f) => reviewDay(f.publishDate || f.date)).filter((d) => d && near(d, show.openingDate, 45)).sort()[0] || null;
+  return { docs, firstReview };
+}
+
+async function main() {
+  if (process.env.OPENING_DATE_SETTLER_DISABLED === 'true') { console.log('OPENING_DATE_SETTLER_DISABLED=true: nothing to do'); return; }
+  const APPLY = argv.includes('--apply');
+  const only = new Set((arg('show', '') || '').split(',').filter(Boolean));
+  const picked = (s) => !only.size || only.has(s.id) || only.has(s.slug);
+  const LIMIT = Number(arg('limit', 40)) || 40;
+  const MAX_USD = Number(arg('max-usd', 1)) || 1;
+  const WEB = !argv.includes('--no-web');
+  const S = require('./lib/opening-date-settlement');
+  const contradiction = require('./lib/opening-date-contradiction');
+  const { loadShows, saveShows } = require('./lib/shows-write-guard');
+  const { buildVoters, castVote } = require('./lib/model-vote');
+  const { pool } = require('./lib/dual-model-client');
+  const { pagePlainText } = require('./lib/pending-claim-verify');
+  const { parseTimeBudgetMin, createRunBudget } = require('./lib/run-budget');
+
+  const fs = require('fs');
+  // Without the write-ups every show would read as "not found" and use up one of its two tries.
+  if (!fs.existsSync(REVIEW_TEXTS) || fs.readdirSync(REVIEW_TEXTS).length < MIN_HELD_SHOWS) {
+    console.log('::warning::review texts are not checked out; opening dates not checked this run'); process.exitCode = 1; return;
+  }
+  const data = loadShows();
+  const shows = data.shows || data;
+  const at = new Date().toISOString();
+  const today = at.slice(0, 10);
+  const candidates = shows.filter((s) => S.isCandidate(s, today));
+  // Two critics at the venue wrote before the stored date: those go first, anchored on the earlier review.
+  const contradicted = new Map(contradiction.scanReviewsBeforeOpening(candidates.filter(picked), REVIEW_TEXTS, contradiction.loadAcks()).flagged.map((f) => [f.id, f.pressNight]));
+  const due = candidates.filter((s) => picked(s) && S.isDue(s))
+    // Shows running now first, then never-tried before retries, then the newest.
+    .sort((a, b) => Number(contradicted.has(b.id)) - Number(contradicted.has(a.id)) || Number(b.status === 'open') - Number(a.status === 'open')
+      || Number(!!a.openingDateCheck) - Number(!!b.openingDateCheck) || b.openingDate.localeCompare(a.openingDate));
+  if (only.size && !shows.some(picked)) { console.log(`::error::no show matches --show=${[...only].join(',')}`); process.exitCode = 1; return; }
+  const batch = due.slice(0, LIMIT);
+  console.log(`Opening dates that are estimates: ${candidates.length}; due for a check: ${due.length}; this run: ${batch.length}${APPLY ? '' : ' (dry run)'}`);
+  if (!batch.length) return;
+
+  const { voters, totalUsd } = buildVoters({ maxUsd: MAX_USD });
+  if (voters.length < 2) { console.log(`::warning::only ${voters.length} model key(s) set; an opening date needs 2+ models. Nothing settled.`); process.exitCode = 1; return; }
+  const web = WEB ? { ...require('./lib/scraper'), serpQuery: require('./lib/url-discovery').serpQuery } : null;
+  const budget = createRunBudget(parseTimeBudgetMin(argv));
+  const tally = { moved: 0, confirmed: 0, 'earlier review': 0, 'not found': 0, 'not counted': 0, refused: 0, waiting: 0, outages: 0 };
+
+  // The write guard refuses a whole save over one bad row: put this batch's rows back and carry on with the rest.
+  let unsaved = [];
+  let failedSaves = 0;
+  const save = () => {
+    if (!APPLY || !unsaved.length) return;
+    const rows = unsaved;
+    unsaved = [];
+    try { saveShows(data); } catch (e) {
+      failedSaves++;
+      for (const { show, before } of rows) { for (const k of SAVED_FIELDS) { if (before[k] === undefined) delete show[k]; else show[k] = before[k]; } }
+      console.log(`::warning::${rows.length} checked show(s) not saved: ${e.message.split('\n')[0]}`);
+    }
+  };
+
+  const ask = async (show, docs, firstReview) => {
+    const sources = S.buildSources(docs);
+    if (!sources.length) return { none: true, reason: 'nothing about the opening' };
+    return S.decide(show, await castVote(voters, S.buildPrompt(show, sources, firstReview), S.parseReply), sources, firstReview);
+  };
+  const webDocs = async (show) => {
+    const uk = !/, [A-Z]{2}$/.test(show.venue || '');
+    let results = null;
+    try { results = await web.serpQuery(`"${show.title}" ${show.venue || ''} ${show.openingDate.slice(0, 4)} ${uk ? 'press night' : '"opening night" OR "press opening" previews'}`, { nbResults: 8, preferSpeed: true }); } catch { /* counted below */ }
+    if (!results) return null;
+    const hits = results.filter((r) => r && r.url && !SKIP_URL_RE.test(r.url));
+    const pages = await pool(hits.slice(0, MAX_PAGES), MAX_PAGES, async (r) => {
+      let timer;
+      const page = await Promise.race([
+        web.fetchPage(r.url, { timeout: 20_000, fast: true }).catch(() => null),
+        new Promise((resolve) => { timer = setTimeout(resolve, PAGE_DEADLINE_MS, null); }),
+      ]).finally(() => clearTimeout(timer));
+      return { label: `web page ${r.url}`, published: null, url: r.url, text: pagePlainText(typeof page === 'string' ? page : (page && page.content) || '') };
+    });
+    return [...pages.filter((p) => p && p.text), ...hits.map((r) => ({ label: `search result ${r.url}`, published: null, url: r.url, text: `${r.title || ''}. ${r.description || r.snippet || ''}` }))];
+  };
+
+  try {
+    await pool(batch, WORKERS, async (show) => {
+      if (totalUsd() >= MAX_USD || !budget.canStartItem(MIN_REMAINING_MS_TO_START)) { tally.waiting++; return; }
+      const { docs, firstReview: seen } = heldEvidence(show, contradiction.readShowReviewFiles(REVIEW_TEXTS, show.id), contradiction);
+      // The stored date of a review-dated row is itself a review's date, sometimes of one we do not hold.
+      const firstReview = [seen, contradicted.get(show.id), S.estimateKind(show) === 'review' ? show.openingDate : null].filter(Boolean).sort()[0] || null;
+      let d = await ask(show, docs, firstReview);
+      let read = !d.outage;
+      if (d.none && !d.outage && web) {
+        const found = await webDocs(show);
+        if (found) { d = await ask(show, found, firstReview); read = read && !d.outage; } else read = false;
+      }
+      if (d.outage) tally.outages++;
+      const stored = show.openingDate;
+      const before = Object.fromEntries(SAVED_FIELDS.map((k) => [k, show[k]]));
+      const refused = d.none ? null : S.applyOpening(show, d.opening, shows);
+      if (!read && d.none) { tally['not counted']++; console.log(`  ${show.id}: search or models did not answer; tried again next run`); return; }
+      const settled = !d.none && !refused;
+      const earlier = contradicted.get(show.id);
+      if (d.none && read && earlier && !S.applyOpening(show, earlier, shows, S.EARLIER_REVIEW_SOURCE)) {
+        tally['earlier review']++;
+        show.openingDateCheck = { value: earlier, at, attempts: 1, done: false, result: 'moved to the first review', was: stored, wasSource: before.openingDateSource || null };
+        console.log(`  ${show.id}: ${stored} -> ${earlier} (first review at the venue; the night itself is not stated)`);
+        unsaved.push({ show, before });
+        if (unsaved.length >= SAVE_EVERY) save();
+        return;
+      }
+      const result = settled ? (d.opening === stored ? 'confirmed' : 'moved') : refused ? 'refused' : 'not found';
+      tally[result]++;
+      const attempts = (show.openingDateCheck && show.openingDateCheck.value === stored ? show.openingDateCheck.attempts || 0 : 0) + 1;
+      show.openingDateCheck = { value: settled ? d.opening : stored, at, attempts, done: settled || !!refused, result: refused ? `refused: ${refused}` : result, ...(settled ? { was: stored, wasSource: before.openingDateSource || null, source: d.source.url } : {}) };
+      console.log(`  ${show.id}: ${stored}${settled ? ` -> ${d.opening} (${d.source.url})` : ` stays, ${refused || d.reason}`}`);
+      unsaved.push({ show, before });
+      if (unsaved.length >= SAVE_EVERY) save();
+    });
+  } finally {
+    save();
+    if (web) await web.cleanup().catch(() => {});
+  }
+  console.log(`Opening dates: ${Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(', ')}. Model spend $${totalUsd().toFixed(3)}.`);
+  // More shows without an answer than with one: broken keys or search, not shows nobody wrote about.
+  const tried = batch.length - tally.waiting;
+  const answered = !tried || (tally['not counted'] * 2 < tried && tally.outages * 2 < tried);
+  if (!answered) console.log('::error::most shows got no answer: check the model keys and the search provider');
+  if (failedSaves || !answered) process.exitCode = 1;
+}
+
+if (require.main === module) {
+  if (hasHelpFlag(process.argv)) { console.log(USAGE); process.exit(0); }
+  main().then(() => process.exit(process.exitCode || 0)).catch((e) => { console.error(e); process.exit(1); });
+}
+module.exports = { heldEvidence };
