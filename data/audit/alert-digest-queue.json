@@ -553,7 +553,7 @@
     "title": "Data audit failing: Run data validation — already tracked at BRO-9295",
     "description": "This condition already has an open tracker (BRO-9295); not filing a duplicate. It will go quiet in the digest from here.\n\nThe \"Run data validation\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52032860371",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52033346558",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -570,10 +570,10 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52032860371)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52033346558)"
       }
     ],
-    "queuedAt": "2026-12-27T01:18:29.866Z"
+    "queuedAt": "2026-12-27T01:22:22.174Z"
   },
   {
     "conditionKey": "land:land/bro-10032-page-stars",
