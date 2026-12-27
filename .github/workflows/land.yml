@@ -2012,6 +2012,26 @@ jobs:
             echo "No memo key file changed in this landing; nothing to warm."
           fi
 
+      - name: Start a repair for any job that keeps failing on main
+        # BRO-10054: landings run ~70 times a day; a half-hourly cron really runs
+        # every 4-6 hours. Reads failed main runs and the live site's age, and
+        # files one START-NOW card per outage (scripts/lib/repeat-failure-watch.js).
+        # After the landing mutex is released, so it delays nobody. Advisory: a
+        # failed lookup files nothing. Uses this branch's copy of the script.
+        # Off switch: repo variable REPEAT_FAILURE_WATCH_DISABLED=true.
+        if: always() && steps.admit.outcome == 'success' && vars.REPEAT_FAILURE_WATCH_DISABLED != 'true'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          BOARD_WORKER_WAKE_ENABLED: 'true'
+        run: |
+          [ -f scripts/repeat-failure-watch.js ] || { echo "watcher not on this tree yet; skipping"; exit 0; }
+          node scripts/repeat-failure-watch.js
+
       - name: Fail the job on a refused landing
         id: refused
         if: steps.land.outputs.landed != 'true'

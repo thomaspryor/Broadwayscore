@@ -151,8 +151,8 @@ function startNowAnchorMs(issue) {
 // right after filing can pick it.
 // Only on a card with one of these filers' anchors, so another filer can't copy the line to skip the grace.
 const START_NOW_READY_RE = /^\s*START-NOW-READY\s*:/im;
-// The app watcher (BRO-9837) files and wakes the same way.
-const FILED_WHOLE_ANCHORS = ['conditionKey:reader-feedback-fix-', 'inbox-review-key: inbox-review:issue:app-watch-'];
+// The app watcher (BRO-9837) and the repeat-failure watcher (BRO-10054) file and wake the same way.
+const FILED_WHOLE_ANCHORS = ['conditionKey:reader-feedback-fix-', 'inbox-review-key: inbox-review:issue:app-watch-', 'alert-condition: `repeat-failure:'];
 function isStartNow(issue, nowMs) {
   if (!hasStartNowLine(issue) || !issue.state || issue.state.type !== 'unstarted') return false;
   const age = nowMs - startNowAnchorMs(issue);
