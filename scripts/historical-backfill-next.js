@@ -25,6 +25,7 @@ const fs = require('fs');
 const path = require('path');
 const { hasHelpFlag } = require('./lib/cli-help');
 const { filterToLiveShowIds, loadLiveShowIds } = require('./lib/live-show-ids');
+const { readOwed, readSent } = require('./owed-gathers');
 
 const ROOT = path.join(__dirname, '..');
 const BATCHES_PATH = path.join(ROOT, 'scripts', 'backfill-batches.json');
@@ -74,6 +75,12 @@ function pickLiveBackfillSlice(all, cursor, count, liveIds) {
     }
     cur = { next: slice.next, cycle: slice.cycle };
   }
+}
+
+/** Pure (BRO-10035): the next owed shows that shows.json still has, or null when there are none. */
+function pickOwedSlice(owed, count, liveIds) {
+  const { kept } = filterToLiveShowIds(Object.keys(owed || {}), liveIds);
+  return kept.length ? { shows: kept.slice(0, count), left: Math.max(0, kept.length - count) } : null;
 }
 
 const DAY = 86400000;
@@ -146,6 +153,22 @@ function main() {
   const dryRun = args.includes('--dry-run');
   const force = args.includes('--force');
   const all = JSON.parse(fs.readFileSync(BATCHES_PATH, 'utf8')).flat();
+  const liveIds = loadLiveShowIds(path.join(ROOT, 'data', 'shows.json'));
+  // Added shows whose gather found no free slot go first and leave the cursor alone.
+  const owed = pickOwedSlice(readOwed(), count, liveIds);
+  if (owed && readSent().length) {
+    // One owed sweep at a time: two would hold both gather slots when the 08:00 UTC opening-night pass needs one.
+    console.log(`Owed gathers: the last sweep has not finished; ${owed.shows.length + owed.left} still waiting`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'shows=\nfirst=\n');
+    return;
+  }
+  if (owed) {
+    console.log(`Owed gathers: sending ${owed.shows.length} show(s), ${owed.left} still waiting`);
+    console.log(owed.shows.join(','));
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Owed gathers: ${owed.shows.length} sent, ${owed.left} still waiting\n`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `shows=${owed.shows.join(',')}\nfirst=${owed.shows[0]}\nowed=true\n`);
+    return;
+  }
   let cursor = {};
   try { cursor = JSON.parse(fs.readFileSync(CURSOR_PATH, 'utf8')); } catch { /* first run */ }
   // historical-backfill.yml has a backup cron (GitHub sometimes drops a
@@ -156,7 +179,6 @@ function main() {
     if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, 'shows=\nfirst=\n');
     return;
   }
-  const liveIds = loadLiveShowIds(path.join(ROOT, 'data', 'shows.json'));
   if (!liveIds) console.log('::warning::historical-backfill: data/shows.json not found, so stale ids are not filtered (BRO-6866)');
   const { shows, dropped, next, cycle, from } = pickLiveBackfillSlice(all, cursor, count, liveIds);
   if (dropped.length) console.log(`Skipped ${dropped.length} id(s) no longer in shows.json (renamed or removed; prune them from scripts/backfill-batches.json): ${dropped.join(',')}`);
@@ -176,4 +198,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { nextBackfillSlice, pickLiveBackfillSlice, measureYield, alreadyRanToday, DEFAULT_COUNT };
+module.exports = { nextBackfillSlice, pickLiveBackfillSlice, pickOwedSlice, measureYield, alreadyRanToday, DEFAULT_COUNT };
