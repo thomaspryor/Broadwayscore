@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'check-review-count-drift.js');
-const { isAwaitingFirstRebuild, readyAtOf } = createRequire(import.meta.url)('./check-review-count-drift.js');
+const require = createRequire(import.meta.url);
+process.on('exit', require('./lib/shows-json-fixture.js').useShowsFixture([])); // helpers of the script read shows.json too
+const { isAwaitingFirstRebuild, readyAtOf } = require('./check-review-count-drift.js');
 const HOUR = 3600000;
 const NOW = Date.parse('2026-12-27T17:00:00Z');
 const REVIEW = {
