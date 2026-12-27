@@ -21,7 +21,7 @@ function put(dir, name, body, ageHours) {
   fs.utimesSync(f, t, t);
 }
 
-test('the merge step carries a 30,000-file cache, keeps the newest copy and drops day-old entries', (t) => {
+test('the merge step carries a 30,000-file cache, keeps the newest copy and drops day-old entries', { skip: process.platform !== 'linux' && 'runs the Linux runner step' }, (t) => {
   const box = fs.mkdtempSync(path.join(os.tmpdir(), 'serp-merge-'));
   t.after(() => fs.rmSync(box, { recursive: true, force: true }));
   const cache = path.join(box, 'bd-serp-cache');
@@ -60,12 +60,17 @@ test('the merge step carries a 30,000-file cache, keeps the newest copy and drop
   assert.match(r.stdout, /Merged 2 shard cache\(s\); dropped 1 expired/);
 });
 
-test('serpMergeLag flags shards that stop being merged, and nothing else', () => {
-  const at = (key, iso) => ({ key, createdAt: iso });
+test('serpMergeLag flags a shard that waited over 3 hours for its merge, and nothing else', () => {
+  const at = (key, iso) => ({ key, created_at: iso });
+  const now = Date.parse('2026-12-27T07:00:00Z');
   const merged = at('bd-serp-cache-10-merged-1', '2026-12-26T20:57:00Z');
-  assert.equal(serpMergeLag([merged, at('bd-serp-cache-11-gather-3', '2026-12-26T21:30:00Z')]), null);
-  assert.match(serpMergeLag([merged, at('bd-serp-cache-12-gather-0', '2026-12-27T06:34:00Z')]), /merge-serp-cache/);
-  assert.match(serpMergeLag([{ key: 'bd-serp-cache-12-gather-0', created_at: '2026-12-27T06:34:00Z' }]), /missing/);
-  assert.equal(serpMergeLag([at('nextjs-cache-1', '2026-12-27T06:34:00Z')]), null);
-  assert.equal(serpMergeLag([]), null);
+  const shard = (iso) => at('bd-serp-cache-12-gather-0', iso);
+  // Broken since last night, with gathers still arriving.
+  assert.match(serpMergeLag([shard('2026-12-27T06:34:00Z'), shard('2026-12-26T21:30:00Z'), merged], now), /21:30.*20:57/);
+  assert.match(serpMergeLag([shard('2026-12-27T01:00:00Z')], now), /last merge: none/);
+  // Quiet night, then a healthy run whose merge is still to come.
+  assert.equal(serpMergeLag([shard('2026-12-27T06:20:00Z'), merged], now), null);
+  assert.equal(serpMergeLag([merged, shard('2026-12-26T20:30:00Z')], now), null);
+  assert.equal(serpMergeLag([], now), null);
+  assert.match(serpMergeLag(undefined, now), /could not be checked/);
 });
