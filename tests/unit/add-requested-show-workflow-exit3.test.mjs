@@ -29,7 +29,7 @@ test('BRO-9400: the add applies itself, is validated or restored, and gathers on
   assert.match(yml, /id: push_core/);
   assert.match(yml, /steps\.add\.outputs\.added_show_id != '' && steps\.push_core\.outcome == 'success'/);
   assert.match(yml, /gatherableAddedShowIds/);
-  assert.match(yml, /capped-workflow-dispatch\.js --workflow=gather-reviews\.yml/);
+  assert.match(yml, /bash scripts\/lib\/gather-or-owe\.sh "\$SHOWS"/);
 });
 
 // Runs the add step's real shell with `node` stubbed: SCRIPT_RC is what add-requested-show.js returns, VALIDATE is the

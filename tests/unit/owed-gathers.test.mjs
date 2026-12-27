@@ -14,7 +14,7 @@ const { pickOwedSlice } = require('../../scripts/historical-backfill-next.js');
 
 const withDir = (fn) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'owed-'));
-  try { return fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  try { return fn(dir); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 };
 const LIVE = new Set(Array.from({ length: 200 }, (_, i) => `s${i}`));
 
@@ -105,7 +105,7 @@ function runGatherOrOwe(rc, { pushFails = false } = {}) {
     const after = path.join(dir, 'after');
     git(dir, 'clone', '-q', origin, after);
     return { status: r.status, out: r.stdout + r.stderr, owed: Object.keys(readOwed(path.join(after, 'data/audit/owed-gathers'))).sort() };
-  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 }
 
 test('gather-or-owe: a free slot gathers now and owes nothing', () => {
