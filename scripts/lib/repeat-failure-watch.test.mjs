@@ -295,7 +295,7 @@ test('deploys and landings both run the watcher with what it needs', () => {
   assert.match(streak.if, /failure\(\)/);
   const step = streak.steps.find((s) => /repeat-failure-watch\.js --only=vercel-deploy\.yml/.test(s.run || ''));
   const land = load('land.yml').jobs.land.steps.find((s) => /node scripts\/repeat-failure-watch\.js/.test(s.run || ''));
-  assert.match(land.if, /^always\(\)/);
+  assert.match(land.if, /!cancelled\(\)/);
   assert.equal(land['continue-on-error'], true);
   for (const s of [step, land]) {
     for (const k of ['GH_TOKEN', 'GITHUB_TOKEN', 'LINEAR_API_KEY']) assert.ok(s.env[k], k);

@@ -2019,7 +2019,7 @@ jobs:
         # After the landing mutex is released, so it delays nobody. Advisory: a
         # failed lookup files nothing. Uses this branch's copy of the script.
         # Off switch: repo variable REPEAT_FAILURE_WATCH_DISABLED=true.
-        if: always() && steps.admit.outcome == 'success' && vars.REPEAT_FAILURE_WATCH_DISABLED != 'true'
+        if: ${{ !cancelled() && vars.REPEAT_FAILURE_WATCH_DISABLED != 'true' && steps.admit.outcome == 'success' }}
         continue-on-error: true
         timeout-minutes: 2
         env:
