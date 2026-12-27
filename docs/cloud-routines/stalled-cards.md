@@ -60,7 +60,7 @@ open for 21, with nothing scheduled. It does not read the list above, so it can 
 for 3 nights, find the cards in `idle.ids` that `stuck-cards.js` does not list, work out which rule in
 scripts/lib/card-next-step.js wrongly calls them fine, and fix that rule with a test.
 
-## 4. Report
+## 4. Finish
 
 One comment on BRO-9530 (`node scripts/linear-brain.js update BRO-9530 --comment "..."`): each card
 touched and its new state, the number left on the list, the newest `idle` count. Nothing to do: one line saying so.

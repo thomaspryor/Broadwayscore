@@ -27,6 +27,7 @@ const ROUTINE_DOCS = [
   'cloud-worker-check',
   'morning-email',
   'opening-night-backup',
+  'stalled-cards',
   'sunday-newsletter-review',
   'weekly-retro',
 ];
