@@ -533,6 +533,37 @@
     "queuedAt": "2026-12-27T12:14:32.679Z"
   },
   {
+    "conditionKey": "land:land/bro-10036-stranded",
+    "title": "Landing blocked: scripts-lib-tests red on land/bro-10036-stranded",
+    "description": "land.yml did not land land/bro-10036-stranded: the scripts-lib-tests gate went red at 819ead6c66. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52106990907",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-10036-stranded"
+      },
+      {
+        "name": "gate",
+        "value": "scripts-lib-tests"
+      },
+      {
+        "name": "tip",
+        "value": "819ead6c6680d0616dab789606ac00811b8f0ec1"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52106990907"
+      }
+    ],
+    "queuedAt": "2026-12-27T12:43:02.262Z"
+  },
+  {
     "conditionKey": "live-data-test:scripts/verify-adjudication-corrections.test.mjs::every listed review is in its resolved state",
     "title": "Live-data test failing: every listed review is in its resolved state (scripts/verify-adjudication-corrections.test.mjs)",
     "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"every listed review is in its resolved state\" in scripts/verify-adjudication-corrections.test.mjs is red against the live corpus.\n\n1 unresolved:\nheisenberg-2016/huffpost--michael-giltz.json (star-corrected): record missing\n+ actual - expected\n\n+ [\n+   'heisenberg-2016/huffpost--michael-giltz.json (star-corrected): record missing'\n+ ]\n- []\n",
