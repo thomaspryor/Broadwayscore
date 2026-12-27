@@ -1,0 +1,35 @@
+{
+  "issueNumber": "bro-9953",
+  "planId": "c72c6479-52f1-4a42-b3c8-4fcd96b33fa7",
+  "status": "pending",
+  "createdAt": "2026-12-27T09:04:23.048Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Move the 2015 Komisar review of An Act of God to the 2015 production",
+    "steps": [
+      "review of the 2015 Parsons run; flag cleared as it moves to the 2015 entry in the next action",
+      "2015-07-22 review of the Jim Parsons run belongs on the 2015 entry"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "an-act-of-god-2016/the-komisar-scoop--lucy-komisar.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "review of the 2015 Parsons run; flag cleared as it moves to the 2015 entry in the next action"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "an-act-of-god-2016/the-komisar-scoop--lucy-komisar.json",
+        "destPath": "an-act-of-god-2015/the-komisar-scoop--lucy-komisar.json",
+        "description": "2015-07-22 review of the Jim Parsons run belongs on the 2015 entry"
+      }
+    ]
+  }
+}
