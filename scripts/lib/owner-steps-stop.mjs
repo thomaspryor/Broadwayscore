@@ -46,14 +46,54 @@ export function blockMessage(problems) {
   ].join('\n');
 }
 
+// BRO-10074. Only interrupt an explicit contradiction within one update.
+// References to other tools and general endorsements are not decisions.
+function contradictoryHandoff(doc) {
+  const idle = /^(?:nothing (?:is )?needed from you|no action (?:is )?needed|you need to:\s*nothing)[.!]?$/i;
+  const choose = /^(?:choose|pick|reply|vote|decide|answer|approve)(?: (?:one|both|a (?:ticket )?design))? (?:in|via|by opening) (?:the other|another|a separate) (?:chat|session|thread)[.?!]?$/i;
+  const transfer = /^(?:open|go to) linear and take (?:over|it from here)[.?!]?$/i;
+  // Keep only ordinary text and emphasis. Do not turn an inline example,
+  // link or omitted negation into an imperative by removing it.
+  function lineText(node) {
+    if (node.type === 'text') return node.value;
+    if (node.type === 'break') return '\n';
+    if (node.type === 'strong' || node.type === 'emphasis') return node.children.map(lineText).join('');
+    return '\0';
+  }
+  // Quotes can span paragraphs. Keep a placeholder so an example or a
+  // qualifier does not disappear just before a wrapped instruction.
+  const lines = doc.children.map(node => node.type === 'paragraph'
+    ? node.children.map(lineText).join('') : '\x01').join('\n')
+    .replace(/“[^”]*”|"[^"]*"/g, '\0').split('\n').map(s => s.trim());
+  let handoff = false;
+  let noAction = false;
+  for (const [i, line] of lines.entries()) {
+    if (line === '\x01' || /^(?:SAFE TO ARCHIVE|KEEP OPEN|ACTION NEEDED FROM YOU)\b/i.test(line)) {
+      handoff = noAction = false;
+      continue;
+    }
+    if (idle.test(line)) noAction = true;
+    // Do not interpret "you no longer need to" + a soft wrap or a
+    // separate paragraph following "Example:" as a fresh instruction.
+    if (!i || idle.test(lines[i - 1]) || /[.!?]$/.test(lines[i - 1])) {
+      const request = line.replace(/^(?:(?:can|could|would|will) you )?(?:please )?/i, '');
+      if (choose.test(request) || transfer.test(request)) handoff = true;
+    }
+    if (handoff && noAction) return true;
+  }
+  return false;
+}
+
 // BRO-10043. One rewrite hint in interactive web Codex only. Limit the grammar
-// to a bare paired recommendation or a current, explicit visual question.
+// to a bare paired recommendation, explicit visual question or direct handoff conflict.
 // Ignore examples and completed reports. Check the shape of inline Markdown,
 // never open a path or infer what the owner approved from the text.
-function missingPreview(text) {
+function needsOwnerHint(text, checkHandoff) {
   if (typeof text !== 'string' || text.length > 4096 || Buffer.byteLength(text) > 4096) return false;
   const lines = text.split(/\r?\n/);
-  if (lines.length > 200 || !/\b(?:recommend|approve|ship|release|publish)\b/i.test(text)) return false;
+  if (lines.length > 200) return false;
+  const possibleHandoff = checkHandoff && /\b(?:linear|chat|thread|session)\b/i.test(text) && /\b(?:nothing|no action)\b/i.test(text);
+  if (!possibleHandoff && !/\b(?:recommend|approve|ship|release|publish)\b/i.test(text)) return false;
   const images = new Set();
   const links = new Set();
   // Use the site's Markdown parser only on candidates. No file or network reads
@@ -80,7 +120,9 @@ function missingPreview(text) {
   }
   let plain;
   try {
-    plain = read(require('remark').remark().parse(text)).replace(/“[^”]*”|"[^"]*"/g, ' ').trim();
+    const doc = require('remark').remark().parse(text);
+    if (possibleHandoff && contradictoryHandoff(doc)) return true;
+    plain = read(doc).replace(/“[^”]*”|"[^"]*"/g, ' ').trim();
   } catch { return false; } // Also safe before npm ci, or on a Node without require(ESM).
 
   const opening = plain.replace(/^step \d+ of \d+[. :—-]*/i, '').split(
@@ -102,7 +144,7 @@ function missingPreview(text) {
   return needed > 0 && (images.size < needed || ![...links].some((url) => !images.has(url)));
 }
 
-const PREVIEW_HINT = 'Decision preview: Explain what changes, where, and why it matters in plain English. If a visual choice is really pending, show a distinct inline screenshot per option and link the affected page separately. Give tradeoffs, your recommendation and the default without a reply. Preserve prior decisions. Never invent evidence, approvals or a new question.';
+const PREVIEW_HINT = 'Decision preview: Keep technical work with the agent and choices in this chat. Do not send the owner elsewhere to answer. Explain what changes, where, and why it matters in plain English. If a visual choice is really pending, show a distinct inline screenshot per option and link the affected page separately. Give tradeoffs, your recommendation and the default without a reply. Preserve prior decisions. Never invent evidence, approvals or a new question.';
 
 function previewOnce(input) {
   const id = input.session_id;
@@ -142,7 +184,7 @@ export function stopHookDecision({ lastMessage = '', env = process.env }) {
   }
   if (BYPASS_RE.test(lastMessage)) return { decision: 'allow', reason: 'NO-OWNER-STEPS bypass' };
   const problems = lintOwnerSteps(lastMessage);
-  if (!problems.length && codexOwner && missingPreview(lastMessage)) {
+  if (!problems.length && codexOwner && needsOwnerHint(lastMessage, env.CARD_CLOSE_ASK_STOP_DISABLE !== '1')) {
     return { decision: 'block', reason: 'decision-preview', message: PREVIEW_HINT };
   }
   if (!problems.length) return { decision: 'allow', reason: 'no unusable owner steps' };

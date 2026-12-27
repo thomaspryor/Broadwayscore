@@ -225,3 +225,71 @@ test('match the rendered Markdown, including unequal fences, indents and parenth
     pair + '\n' + a + ' ' + page + '\n' + long + '\n' + tick.repeat(3) + '\n' + b + '\n' + long,
   ]) assert.equal(judge(text).decision, 'block', text);
 });
+
+// BRO-10074. The closing must not send a decision to another session or
+// transfer the technical work while claiming there is nothing left to do.
+const noAction = 'Nothing needed from you.';
+const finish = 'SAFE TO ARCHIVE — The comparison is complete.';
+const elsewhere = 'Choose a ticket design by opening the other session.';
+const takeover = 'Go to Linear and take it from here.';
+const closing = (line) => ['The release check finished.', line, 'Nothing is still running.', noAction, finish].join('\n');
+
+test('an explicit handoff contradicts a no-action closing only in interactive web Codex', () => {
+  for (const line of [
+    elsewhere, takeover, 'Could you please reply in another chat?',
+    '**Please choose one in the other session.**', 'Can you open Linear and take over?',
+    'Please decide in the other thread.', 'Would you approve both in a separate chat?',
+  ]) {
+    const result = judge(closing(line));
+    assert.equal(result.reason, 'decision-preview', line);
+    assert.equal(result.decision, 'block', line);
+    assert.match(result.message, /this chat/i);
+    assert.doesNotMatch(result.message, /other session|take it from here|choose one|ticket design/i);
+  }
+  for (const status of ['**Nothing needed from you.**', 'No action is needed.', 'You need to: Nothing.',
+    'No action needed', '**Nothing needed from you**', 'You need to: Nothing']) {
+    assert.equal(judge(status + '\n\n' + takeover + '\n' + finish).decision, 'block');
+  }
+});
+
+test('ordinary mentions, examples and separate updates never become handoffs', () => {
+  const quote = String.fromCharCode(96);
+  for (const line of [
+    'The other session has the report.', 'The reviewer has two changes. I like both.',
+    'Both designs are approved. The other session shipped them.', 'I will take it from here.',
+    'I told the team to choose a ticket design by opening the other session.',
+    'You can read another chat for background.', 'Choose a ticket design here.',
+    'Please do not reply in another chat.', 'No need to open Linear and take over.',
+    'Do not\nreply in another chat.', 'You no longer need to\nreply in another chat.',
+    'Example:\n\n' + takeover, 'Example:\n\n' + elsewhere, 'Sample output:\n\n' + takeover,
+    '“\nChoose one in another chat.\n”', '“First.\n' + takeover + '\n”',
+    '"First.\n\n' + elsewhere + '\n"', '> Example:\n> ' + takeover,
+    'It said “' + takeover + '” on the notice.', 'Old example:\n\n' + takeover + '\n\nEnd of example.',
+    'Please open Linear and check your connection.', 'Open Linear to view the fix.',
+    'Please open another session to read the report.', 'Go to Linear and take a screenshot.',
+    'Reply in the other session if you want more detail.', 'The earlier message was:',
+    '> ' + elsewhere, '> > ' + takeover, quote + takeover + quote,
+    '~~~md\n' + elsewhere + '\n~~~', '“' + takeover + '”', '"' + elsewhere + '"',
+    '[' + takeover + '](https://example.org/history)', 'Example:\n' + takeover,
+    'Previous output\n\n    ' + takeover, quote + 'Do not' + quote + ' ' + takeover,
+  ]) assert.equal(judge(closing(line)).decision, 'allow', line);
+  for (const line of [takeover, elsewhere]) {
+    assert.equal(judge(line).decision, 'allow');
+    for (const split of ['\n\n---\n\n', '\n\n## Next topic\n\n', '\n' + finish + '\n']) {
+      assert.equal(judge(line + split + noAction).decision, 'allow', split);
+    }
+  }
+});
+
+test('the same scope, switches, priority and input bounds apply to handoff hints', () => {
+  for (const env of [ENV, {}, { ...owner, OWNER_STEPS_STOP_DISABLE: '1' },
+    { ...owner, CARD_CLOSE_ASK_STOP_DISABLE: '1' },
+    ...Object.keys(owner).map((k) => ({ ...owner, [k]: '' }))]) {
+    assert.equal(judge(closing(takeover), env).decision, 'allow');
+  }
+  for (const suffix of [' '.repeat(4100), '\n'.repeat(210), '字'.repeat(1400),
+    '\nNO-OWNER-STEPS: exercise the existing bypass']) {
+    assert.equal(judge(closing(takeover) + suffix).decision, 'allow');
+  }
+  assert.equal(judge(closing(takeover) + '\nYou need to: move the Linear card to Done.').reason, 'card-close-ask');
+});
