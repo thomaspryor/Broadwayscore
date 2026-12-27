@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-m",
   "planId": "62211b08-5c75-4f08-baad-da6c35961a5f",
-  "status": "pending",
+  "status": "partial",
   "createdAt": "2026-12-27T02:04:44.254Z",
   "submitter": {
     "name": null,
@@ -409,5 +409,74 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T06:50:27.368Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added elf-2010 (priorRuns link on elf-2012)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added grace-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added mike-tyson-undisputed-truth-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added shatners-world-2012"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added macbeth-ethel-barrymore-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added forever-tango-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added let-it-be-2013"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added penn-teller-on-broadway-2015"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added derren-brown-secret-2019"
+    },
+    {
+      "action": "add-show",
+      "ok": false,
+      "reason": "add-show: crossLinkFrom \"american-utopia-2021\" not found"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added girl-from-the-north-country-2020 (priorRuns link on girl-from-the-north-country-2022)"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added melissa-etheridge-my-window-2023"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added jeff-ross-take-a-banana-for-the-ride-2025"
+    }
+  ],
+  "executedIn": "ci"
 }
