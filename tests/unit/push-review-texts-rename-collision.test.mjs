@@ -24,7 +24,7 @@ const URL_IN_ACTION = `https://x-access-token:${TOKEN}@github.com/thomaspryor/br
 const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_(DIR|WORK_TREE|INDEX_FILE|OBJECT_DIRECTORY|COMMON_DIR|PREFIX)$/.test(k)));
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, env: CLEAN_ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 // Long shared body so git pairs the two paths as a rename.
-const review = (extra) => JSON.stringify({ showId: 'show-a', fullText: 'word '.repeat(300), ingestOrigin: 'manual', ...extra }, null, 2) + '\n';
+const review = (extra) => JSON.stringify({ showId: 'show-a', url: 'https://example.test/levy', fullText: 'word '.repeat(300), ingestOrigin: 'manual', ...extra }, null, 2) + '\n';
 
 function setup() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'push-rt-collide-'));

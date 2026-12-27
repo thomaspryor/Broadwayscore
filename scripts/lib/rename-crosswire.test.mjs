@@ -63,7 +63,7 @@ test('BRO-10081: planBrokenJson redoes only a proven rename collision, keeping o
   const FROM = 'show-a/tribune--unknown.json';
   const TO = 'show-a/tribune--levy.json';
   const store = {
-    base: '{"t":1,"s":1}', edit: '{"t":1,"s":2}', named: '{"t":1,"s":1,"critic":"Levy"}', later: '{"t":9}',
+    base: '{"url":"https://a.com/x","s":1}', edit: '{"url":"https://a.com/x","s":2}', named: '{"url":"https://a.com/x","s":1,"critic":"Levy"}', later: '{"t":9}',
     marked: '{\n<<<<<<<< HEAD:x\n"s":2\n========\n>>>>>>>> y\n}', cut: '{"t":', markedMain: '<<<<<<< a',
   };
   const plan = ({ head = 'marked', ours = 'named', remote = 'named', from = 'edit', base = 'base', renames = [[TO, FROM]] } = {}) => planBrokenJson({
@@ -73,7 +73,7 @@ test('BRO-10081: planBrokenJson redoes only a proven rename collision, keeping o
       ours: new Map([...(ours ? [[TO, ours]] : []), ...(from ? [[FROM, from]] : [])]),
     },
   });
-  assert.deepEqual(JSON.parse(plan()[0].content), { t: 1, s: 2, critic: 'Levy' });
+  assert.deepEqual(JSON.parse(plan()[0].content), { url: 'https://a.com/x', s: 2, critic: 'Levy' });
   assert.equal(plan({ from: 'base' })[0].content, store.named, 'we changed nothing in the old file');
   assert.equal(plan({ from: null })[0].content, store.named, 'we removed the old file');
   assert.deepEqual(plan({ head: 'later' }), [], 'a valid later edit stands');
@@ -83,12 +83,12 @@ test('BRO-10081: planBrokenJson redoes only a proven rename collision, keeping o
   assert.deepEqual(plan({ ours: 'markedMain', remote: 'markedMain' }), [], 'main is broken too');
   assert.deepEqual(plan({ from: 'cut' }), [], 'our edit is unreadable: hold the push');
   Object.assign(store, {
-    urlBase: '{"url":"https://a.com/x","s":1}', urlEdit: '{"url":"https://a.com/x","s":2}',
-    urlNamed: '{"url":"https://a.com/x","s":1,"critic":"Levy"}', urlOther: '{"url":"https://a.com/other","s":1,"critic":"Levy"}',
+    other: '{"url":"https://a.com/other","s":1,"critic":"Levy"}', noUrl: '{"s":1,"critic":"Levy"}',
+    locked: '{"url":"https://a.com/x","s":1,"_locked":true}',
   });
-  const withUrl = (named) => plan({ ours: named, remote: named, from: 'urlEdit', base: 'urlBase' });
-  assert.equal(JSON.parse(withUrl('urlNamed')[0].content).s, 2);
-  assert.deepEqual(withUrl('urlOther'), [], 'git paired another article: never lend it our edits');
+  for (const [named, why] of [['other', 'git paired another article'], ['noUrl', 'identity unproven'], ['locked', 'a locked record']]) {
+    assert.deepEqual(plan({ ours: named, remote: named }), [], `${why}: hold the push`);
+  }
   const scored = (llm, at, extra) => JSON.stringify({ url: 'https://a.com/x', fullText: 'x', assignedScore: llm, scoreSource: 'anchored-v6', llmMetadata: { scoredAt: at }, ...extra });
   store.old = scored(50, '2026-01-01T00:00:00Z');
   store.longerOldScore = scored(60, '2026-01-02T00:00:00Z', { fullText: 'xx' });

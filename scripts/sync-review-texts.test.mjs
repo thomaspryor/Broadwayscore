@@ -270,7 +270,7 @@ for (const phase of ['initial pull', 'retry pull']) {
     try {
       const from = 'show-a/tribune--unknown.json';
       const to = 'show-a/tribune--levy.json';
-      const body = { fullText: 'word '.repeat(300), ingestOrigin: 'manual' };
+      const body = { url: 'https://example.test/levy', fullText: 'word '.repeat(300), ingestOrigin: 'manual' };
       write(f.local, from, body);
       git(f.local, 'add', '-A');
       git(f.local, 'commit', '-qm', 'seed');
