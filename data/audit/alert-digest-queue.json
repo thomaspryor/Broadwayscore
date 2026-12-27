@@ -906,6 +906,20 @@
     "queuedAt": "2026-12-27T03:40:20.895Z"
   },
   {
+    "conditionKey": "corpus-drift:monitor-only",
+    "title": "Data-quality monitors drifting from baseline: 26 (backfill-everybodys-talking-about-jamie-show-exists, aggregator-truth, pull-quote-quality, regex-fp, run-contamination, cast-vs-reviews, +20 more). Checked 2026-12-27.",
+    "description": "Corpus-statistics monitors outside their baseline bands. Informational: each is a trend, not one fixable fault; data/audit/corpus-drift.json holds every audit's command and output.",
+    "severity": "info",
+    "url": null,
+    "decision": false,
+    "info": true,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [],
+    "queuedAt": "2026-12-27T04:15:24.697Z"
+  },
+  {
     "conditionKey": "land-preexisting:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed base#8b2f43c802",
     "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
     "description": "tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure] fails on origin/main itself (unit-tests-node), so landings pass it as pre-existing. It stays red until someone fixes it. Seen on land/codex-bro-9889. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52051941878",
