@@ -1,4 +1,6 @@
 // BRO-8774: the real closers, run end to end with Linear stubbed, against the real refusal output.
+// LIVE-DATA-LANE: spawns the real linear-brain.js and sweep, whose require chains read bot ledgers and core data
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
