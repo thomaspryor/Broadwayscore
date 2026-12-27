@@ -417,3 +417,15 @@ test('a UK tour sibling: a London URL during the London run stays; a tour-stop o
   const revival = { ...tour, id: 'hamilton-off-west-end-2023', category: 'off-west-end', venue: 'Barbican Centre' };
   assert.equal(run([london, revival], timeout).flag, 'wrongProduction');
 });
+
+test('BRO-10073: a London URL during the London run is not moved to the Broadway production once the tour drops out', () => {
+  const london = { id: 'mamma-mia-west-end-2021', title: 'Mamma Mia!', category: 'west-end', venue: 'Novello Theatre', openingDate: '1999-04-06' };
+  const tour = { id: 'mamma-mia-uk-tour-regional-2025', title: 'Mamma Mia!', category: 'regional', venue: 'Palace Theatre, Manchester (UK Tour)', openingDate: '2025-09-04' };
+  const broadway = { id: 'mamma-mia-2025', title: 'Mamma Mia!', category: 'broadway', venue: 'Winter Garden Theatre', openingDate: '2025-08-14' };
+  const run = url => classifyMarketRouting({
+    showId: london.id, url, outletId: 'timeout', publishDate: '2025-10-01', category: 'west-end',
+    siblingIndex: buildSiblingIndex([london, tour, broadway]),
+  });
+  assert.deepEqual(run('https://www.timeout.com/london/theatre/mamma-mia'), { action: 'accept' });
+  assert.notDeepEqual(run('https://www.example.com/london/mamma-mia-swansea-review'), { action: 'accept' });
+});

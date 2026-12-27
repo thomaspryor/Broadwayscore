@@ -605,7 +605,8 @@ function isInheritedRun(sibData, sib) {
 }
 
 // Plus the Irish stops of a "UK and Ireland Tour": the metro table is UK/US only.
-const TOUR_TOWN_SLUGS = [...ukTownSlugs(), 'dublin', 'cork', 'limerick', 'galway', 'killarney', 'wexford'];
+// Also stops the metro table lacks or holds only in a long form (stoke-on-trent, richmond-upon-thames).
+const TOUR_TOWN_SLUGS = [...ukTownSlugs(), 'dublin', 'cork', 'limerick', 'galway', 'killarney', 'wexford', 'swansea', 'stoke', 'wimbledon', 'richmond'];
 
 function isLondonUrlDuringLondonRun(sibData, url, publishDate) {
   if (!isLondonMarket(sibData.category) || !sibData.openingDate) return false;
@@ -664,9 +665,13 @@ function classifyMarketRouting(args) {
   const londonReview = Boolean(sibData) && isLondonUrlDuringLondonRun(sibData, url, publishDate);
   const isTourOverlapOnly = s => londonReview && isUkTourVenue(s.venue)
     && !collectSameTitleSignals(s, { url, publishDate }).includes('venue-substring');
+  // Without the tour's vote the Broadway run would win the same date comparison, so a London URL
+  // with no Broadway marker gives a non-London production no date vote either.
+  const isOtherSideOfOcean = s => londonReview && getShowMarketPool(s) !== 'london'
+    && !urlPathSlug(url).includes('-broadway-');
   const dateSibData = sibData && {
     ...sibData,
-    siblings: sibData.siblings.filter(s => !isInheritedRun(sibData, s) && !isTourOverlapOnly(s)),
+    siblings: sibData.siblings.filter(s => !isInheritedRun(sibData, s) && !isTourOverlapOnly(s) && !isOtherSideOfOcean(s)),
   };
 
   // --- Sibling venue named in the URL (BRO-5386): deterministic, so before the date votes ---
