@@ -11,6 +11,7 @@ import Breadcrumb from '@/components/Breadcrumb';
 import PosterPlaceholder from '@/components/show-cards/PosterPlaceholder';
 import { jsonLdHtml } from '@/lib/json-ld';
 import { affiliateLink, affiliateRel } from '@/lib/affiliate-utils';
+import { ensureHttps } from '@/lib/url-utils';
 
 const currentYear = new Date().getFullYear();
 
@@ -601,6 +602,10 @@ export default function CheapBroadwayTicketsGuide() {
               const affiliateResult = lr.lottery?.url
                 ? affiliateLink(lr.lottery.url, lr.lottery.platform, 'guide')
                 : null;
+              const rushUrl = ensureHttps(lr.rush?.url);
+              const actionResult = rushUrl ? affiliateLink(rushUrl, lr.rush?.platform || '', 'rush') : null;
+              const lotteryParts = [lr.lottery?.platform, lr.lottery?.time].filter(part => part?.trim());
+              const rushParts = [lr.rush?.type, lr.rush?.time, lr.rush?.instructions].filter(part => part?.trim());
               return (
                 <div key={show.id} className="card p-4 sm:p-5">
                   <div className="flex items-start gap-3 sm:gap-4">
@@ -660,9 +665,9 @@ export default function CheapBroadwayTicketsGuide() {
                   <div className="mt-3 pt-3 border-t border-white/5 text-sm text-gray-400">
                     {lr.lottery && (
                       <p className="mb-1">
-                        <strong className="text-gray-300">Lottery:</strong> {lr.lottery.platform} • {lr.lottery.time}
+                        <strong className="text-gray-300">Lottery:</strong> {lotteryParts.join(' • ')}
                         {affiliateResult && (
-                          <> • <a
+                          <>{lotteryParts.length > 0 && ' • '}<a
                             href={affiliateResult.url}
                             target="_blank"
                             rel={affiliateRel(affiliateResult.isAffiliate)}
@@ -680,8 +685,20 @@ export default function CheapBroadwayTicketsGuide() {
                     )}
                     {lr.rush && (
                       <p>
-                        <strong className="text-gray-300">Rush:</strong> {lr.rush.type} • {lr.rush.time}
-                        {lr.rush.instructions && <> • {lr.rush.instructions}</>}
+                        <strong className="text-gray-300">Rush:</strong> {rushParts.join(' • ')}
+                        {actionResult && <>{rushParts.length > 0 && ' • '}<a
+                          href={actionResult.url}
+                          target="_blank"
+                          rel={affiliateRel(actionResult.isAffiliate)}
+                          data-affiliate-platform={actionResult.marker}
+                          data-affiliate-page={actionResult.marker && 'guide'}
+                          data-ticket-click={JSON.stringify({
+                            showId: show.id, showName: show.title, showStatus: show.status,
+                            platform: lr.rush.platform || '', pageType: 'guide',
+                            isAffiliate: actionResult.isAffiliate, placement: 'rush',
+                          })}
+                          className="text-brand hover:text-brand-hover"
+                        >Get rush tickets →</a></>}
                       </p>
                     )}
                   </div>
