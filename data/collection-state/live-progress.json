@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-27T17:19:30.183Z",
-  "processed": 1152,
-  "failed": 485,
-  "successRate": "70.4%",
+  "updatedAt": "2026-12-27T17:26:37.123Z",
+  "processed": 101,
+  "failed": 49,
+  "successRate": "67.3%",
   "tierBreakdown": {
-    "playwright": 816,
-    "amp": 0,
-    "browserbase": 2,
+    "playwright": 52,
+    "amp": 1,
+    "browserbase": 18,
     "directCookies": 0,
-    "scrapingdog": 66,
+    "scrapingdog": 26,
     "scrapingbee": 0,
-    "brightdata": 77,
-    "archiveToday": 224,
-    "archive": 20
+    "brightdata": 13,
+    "archiveToday": 5,
+    "archive": 10
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 10,
   "recentActivity": [
     {
       "t": "2026-12-27T15:13:23.002Z",
@@ -95,10 +95,22 @@
       "domain": "nytimes.com"
     },
     {
-      "t": "2026-12-27T17:15:47.959Z",
+      "t": "2026-12-27T16:53:58.543Z",
       "event": "bb-session",
-      "session": "06a82182",
+      "session": "22a468c2",
       "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
+    },
+    {
+      "t": "2026-12-27T16:56:22.841Z",
+      "event": "bb-session",
+      "session": "71a289fd",
+      "url": "https://deadline.com/2026/12/doomsday-kevin-feige-russo-brothers-theater-workers"
+    },
+    {
+      "t": "2026-12-27T17:00:54.987Z",
+      "event": "bb-session",
+      "session": "363fccd9",
+      "url": "https://www.dailytelegraph.com.au/entertainment/arts/review-the-very-hungry-cate"
     }
   ]
 }
