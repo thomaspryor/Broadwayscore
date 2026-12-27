@@ -107,6 +107,13 @@ test('reviews that turn up under another title are lost', () => {
   assert.deepEqual(flagged([run('a', 'Hamlet'), run('b', 'Macbeth')], filed('b', 0, 25), filed('a', 0, 25)), ['a']);
 });
 
+test('moved reviews do not water down the loss of the rest (19 moved, 5 of 6 own reviews gone)', () => {
+  const shows = [run('a', 'Show'), run('b', 'Show')];
+  const was = [...filed('a', 0, 19), ...filed('b', 0, 19), ...filed('a', 100, 106, 'own')];
+  const now = [...filed('b', 0, 19), ...filed('a', 100, 101, 'own')];
+  assert.deepEqual(flagged(shows, now, was), ['a']);
+});
+
 test('a baseline written before keys existed excuses nothing', () => {
   const { perShowReviewKeys, ...old } = snapshot(filed('t25', 0, 25));
   assert.equal(reviewLosses(totoro, filed('t22', 0, 25), old).shows.length, 1);

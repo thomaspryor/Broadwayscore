@@ -117,8 +117,10 @@ function reviewLosses(shows, reviews, baseline) {
     if (!s || !Object.hasOwn(perShow, s.id)) continue;
     const before = perShow[s.id];
     const after = count.get(s.id) || 0;
-    const gone = before - after - (moved.get(s.id) || 0);
-    if ((gone >= MIN_LOST && gone >= before * (1 - MAX_KEPT)) || (after === 0 && gone >= MIN_WIPED) || gone >= MIN_LOST_ANY) lost.push({ id: s.id, was: before, now: after });
+    const shared = moved.get(s.id) || 0;
+    const gone = before - after - shared;
+    // The share is of the reviews that did not move: moved ones must not water down a real loss.
+    if ((gone >= MIN_LOST && gone >= (before - shared) * (1 - MAX_KEPT)) || (after === 0 && gone >= MIN_WIPED) || gone >= MIN_LOST_ANY) lost.push({ id: s.id, was: before, now: after });
   }
   return { shows: lost.sort((a, b) => (b.was - b.now) - (a.was - a.now)), total };
 }
