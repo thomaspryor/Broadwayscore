@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10023-tourstops",
   "planId": "9a5e5056-3778-4ad3-bd51-67e8ee1f1796",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T05:50:26.825Z",
   "submitter": {
     "name": null,
@@ -59,5 +59,34 @@
         "description": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: wrongProduction"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T07:04:32.571Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json rejectedBy: \"ensemble-scoreability-check\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json rejectionReasoning: \"claude: The Show context specifies the 3Olympia Theatre, Dublin (UK and Ireland Tour), but this review is explicitly about the New Wimbledon Theatre production. These are different stops on the tour, and the review is specifically for the New Wimbledon Theatre engagement, not the Dublin Olympia Theatre engagement.; openai: The review explicitly covers the production at New Wimbledon Theatre, whereas the target show is the UK and Ireland tour performance at 3Olympia Theatre, Dublin.\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json rejectedAt: \"2026-12-27T03:29:15.753Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    }
+  ],
+  "executedIn": "ci"
 }
