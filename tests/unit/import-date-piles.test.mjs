@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([]));
 const L = require('../../scripts/lib/import-date-piles.js');
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
