@@ -8,9 +8,10 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const show = { id: 'demo-2024', title: 'Demo', category: 'broadway', status: 'closed', openingDate: '2024-03-01' };
+process.on('exit', require('../../scripts/lib/shows-json-fixture.js').useShowsFixture([show]));
 const { scoredDropReasons, countDropReasons, isOnSite, carriesScore } = require('../../scripts/lib/scored-absent');
 
-const show = { id: 'demo-2024', title: 'Demo', category: 'broadway', status: 'closed', openingDate: '2024-03-01' };
 const NOW = Date.parse('2026-12-27T00:00:00Z');
 const file = (name, data) => ({ file: `${name}.json`, data: { textFetchedAt: '2024-03-02', assignedScore: 80, ...data } });
 const run = (over) => scoredDropReasons({ showId: show.id, show, files: [], rows: [], ledger: new Map(), explain: () => null, nowMs: NOW, ...over });
