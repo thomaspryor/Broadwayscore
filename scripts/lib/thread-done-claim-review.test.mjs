@@ -25,7 +25,7 @@ const envFor = (dir) => ({ OPENAI_API_KEY: 'x', THREAD_DONE_CLAIM_LOG_DIR: path.
 
 test('real messages that tell the owner something is done are claims', () => {
   for (const t of [LIVE, '**The Hamilton UK tour is live**, with a score of 89.', 'All 21 quiet cards are cleared (14 closed), and the two causes are fixed.', 'Announced early closings now update by themselves too.',
-    'The app update is out, so everything you asked for here is live.', 'Both changes are out in the app.', 'All three fixes that older models gave up on are live.', 'I also cleared 49 old open reports.', 'That bug has been fixed.', "It's now working again.", 'Fixed.', '**Fixed:** the digest wait time.', 'Done.', 'We fixed the two causes.', 'Added 3 missing tours.', 'The page is up on the site.', 'It repaired all 40.']) assert.equal(claimsDone(t), true, t);
+    'The app update is out, so everything you asked for here is live.', 'Both changes are out in the app.', 'All three fixes that older models gave up on are live.', 'I also cleared 49 old open reports.', 'That bug has been fixed.', "It's now working again.", 'Fixed.', '**Fixed:** the digest wait time.', 'Done.', 'We fixed the two causes.', 'Added 3 missing tours.', 'The page is up on the site.', 'It repaired all 40.', 'I updated all 40 show pages.', 'The score has been updated.', 'I removed the duplicate review.', 'The wrong score is gone.', 'Hamilton now has its poster.', 'The broken links are sorted.', 'The issue has been addressed.', 'It is fixed; what else?']) assert.equal(claimsDone(t), true, t);
 });
 
 test('progress, questions and quoted copy are not claims', () => {
@@ -43,8 +43,20 @@ test('private review text and reader mail never reach the reviewer, input or out
   const log = sessionLog(walkTranscript(p));
   assert.doesNotMatch(log, /SECRET-REVIEW/);
   assert.match(log, /content omitted/);
-  // An innocent command can still print a private path or field.
-  assert.doesNotMatch(sessionLog(walkTranscript(save([call('9', 'Bash', { command: 'node x.js' }), result('9', '{"fullText":"SECRET-REVIEW"}')]))), /SECRET-REVIEW/);
+  const quote = 'a warm and generous evening that never quite finds the shape its fine cast deserves and yet sends you out into the night humming every tune twice over with a smile';
+  const show = (name, input, out) => sessionLog(walkTranscript(save([call('9', name, input), result('9', out)])));
+  // An innocent command can still print a private field, a review or reader details.
+  assert.doesNotMatch(show('Bash', { command: 'node x.js' }, '{"fullText":"SECRET-REVIEW"}'), /SECRET-REVIEW/);
+  assert.doesNotMatch(show('Bash', { command: 'head -c 300 hamilton-2015/nytimes--x.json' }, `{"q":"${quote}"}`), /generous evening/);
+  assert.doesNotMatch(show('mcp__Supabase__execute_sql', { query: 'select name, message from contacts' }, '[{"name":"Jane Reader","message":"please call"}]'), /Jane|please call/);
+  assert.doesNotMatch(show('Bash', { command: 'x' }, `${'a'.repeat(235)} jane.doe@example.com ${'b '.repeat(400)}`), /jane\.doe/);
+});
+
+test('a count or a closing line about private data still counts as evidence', () => {
+  const log = sessionLog(walkTranscript(save([call('1', 'Bash', { command: 'grep -L criticName data/review-texts/*/*.json | wc -l' }), result('1', '44\n'),
+    call('2', 'Bash', { command: `node scripts/linear-brain.js update BRO-1 --comment "${'long story '.repeat(200)}\nCOUSINS: 44 of 44 review-texts files fixed"` }), result('2', 'ok')])));
+  assert.match(log, /grep -L criticName[\s\S]*44/);
+  assert.match(log, /COUSINS: 44 of 44 review-texts files fixed/);
 });
 
 test('a search or a ticket made with any tool counts as evidence; chatter does not', () => {
@@ -65,6 +77,7 @@ test('only faults and gaps marked as a miss, with a question, count', () => {
   assert.equal(parseReview(JSON.stringify(MISS)).misses.length, 1);
   assert.equal(parseReview(JSON.stringify(OK)).misses.length, 0);
   assert.equal(parseReview(JSON.stringify({ problems: [{ ...MISS.problems[0], kind: 'new' }] })).misses.length, 0);
+  assert.equal(parseReview(JSON.stringify({ problems: [{ item: 'x', kind: 'other', miss: true }] })).misses.length, 1);
   assert.ok(parseReview('nope').error);
   assert.ok(parseReview('{}').error);
 });
