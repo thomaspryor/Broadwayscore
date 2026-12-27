@@ -502,3 +502,15 @@ test('extractExcerptFromFullText never splices across a dropped sentence or star
   assert.ok(norm(text).includes(norm(ex)), `excerpt must be a contiguous passage: ${ex}`);
   assert.ok(!/^[^“”]*”/.test(ex), `excerpt must not open inside a quotation: ${ex}`);
 });
+
+// BRO-10025: the splitter broke at every full stop, so quotes shipped ending "...as author J.K." or opening
+// "Eliot musical is moving". Synthetic text, no review prose.
+test('extractExcerptFromFullText never cuts a quote at an initial or a title', () => {
+  const { extractExcerptFromFullText } = require('../../scripts/rebuild-all-reviews.js');
+  const filler = 'People sit in rows and the lights go down at eight on most nights of the week here. ';
+  const pick = (s) => extractExcerptFromFullText(filler.repeat(3) + s + ' ' + filler.repeat(3), 'Test Show');
+  const end = 'Ultimately this is a brilliant and compelling evening from the superb author J.K.';
+  assert.ok(!/J\.K\.$/.test(pick(`${end} Tester at the top of a long career.`)));
+  const start = pick('The new T.S. Tester musical is a brilliant &amp; compelling evening, ultimately the best of the superb season.');
+  assert.ok(/^(?!Tester)/.test(start) && /T\.S\. Tester musical/.test(start), start);
+});

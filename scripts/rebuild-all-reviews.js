@@ -79,6 +79,7 @@ const {
   isClippedAggregatorBlurb, startsAsFragment, stripLeadingParenAside, stripCaptionChrome, PAREN_ASIDE_START_RE,
   combinedColumnQuoteLacksOwnShow, quoteFromOtherShowPassage, hasBodyFurniture,
   extendThroughPayoff, isSetupSentence, stopsMidSentence, MAX_QUOTE_LENGTH,
+  REVIEW_SENTENCE_SPLIT_RE, repairAbbreviationCut,
 } = require('./lib/pull-quote-guards');
 const { isTrailerOnlyTruncation, isKnownTrailerComplete, trailerSafeBody, PAYWALL_PROMPT_TAIL_RE } = require('./lib/trailer-signatures');
 const { emitStage, readTrackedShowIds, readPendingTerminalShowIds, selectTerminalShowIds, createExcludedStageEmitter, createHeldStageEmitter, SHOW_HELD_REASONS, isHeldBeforeOpening } = require('./lib/stage-latency');
@@ -613,9 +614,7 @@ function extractExcerptFromFullText(fullText, showTitle) {
   text = text.replace(/googletag\.cmd\.push\([^)]*\);?\s*/g, '');
 
   // Split into sentences
-  // Not before a , ; or : — "Schmigadoon! , director ..." is one sentence
-  // whose title ends in "!" (Slant, The Fantasticks 2026-11-16).
-  const sentences = text.split(/(?<=[.!?])\s+(?![,;:])/);
+  const sentences = text.split(REVIEW_SENTENCE_SPLIT_RE);
 
   // Filter to substantive sentences only (skip bylines, photo credits, metadata, junk)
   const substantive = [];
@@ -764,6 +763,10 @@ function extractExcerptFromFullText(fullText, showTitle) {
   if (excerpt.length > 350) {
     excerpt = truncateAtSentenceBoundary(excerpt, 350) || excerpt;
   }
+
+  // "...as author J.K." / "Eliot musical is moving": finish the broken sentence.
+  excerpt = repairAbbreviationCut(excerpt, text);
+  if (!excerpt) return null;
 
   return excerpt.length > 50 ? excerpt : null;
 }
