@@ -124,6 +124,9 @@ const ALLOWED_SCRIPTS = [
   // BRO-7257: remove named stale manualEntry rows from reviews.json (a manual row always beats its
   // pipeline twin in the snapshot merge). Needs --row=show:outlet:critic_name:score, --apply --expect=N.
   'retire-stale-manual-rows.js',
+  // BRO-10035: move listed review files onto the earlier run they review (rules: scripts/lib/listed-rehome.js).
+  // Put the add-show actions first. Plans pass data/orphan-production-specs/<file>.json --apply --expect=N.
+  'rehome-listed-reviews.js',
 ];
 
 /** Why the executor would refuse this run-script name, or null. */

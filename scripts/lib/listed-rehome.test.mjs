@@ -1,0 +1,79 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { listedRehomeProblem, rehomedReview } = require('./listed-rehome.js');
+const { plan } = require('../rehome-listed-reviews.js');
+const { rollbackReviewTexts } = require('./review-texts-rollback.js');
+
+const target = { id: 'slave-2013', title: 'Act', openingDate: '2013-10-09', closingDate: '2013-12-01' };
+const rv = (o = {}) => ({ showId: 'act-2016', wrongProduction: true, wrongProductionNote: 'Cross-market', publishDate: '2013-10-10', url: 'https://a.co.uk/1', outletId: 'guardian', ...o });
+
+test('refuses everything that must not move', () => {
+  const p = (j, t = target, o) => listedRehomeProblem(j, t, o);
+  assert.equal(p(rv()), null);
+  assert.equal(p(rv(), null), 'target-show-missing');
+  assert.equal(p(rv({ wrongShow: true })), 'wrong-show');
+  assert.equal(p(rv({ duplicateOf: 'x' })), 'duplicate');
+  assert.equal(p(rv({ _locked: true })), 'held-approved-fix');
+  assert.equal(p(rv({ publishDate: null })), 'no-date');
+  assert.equal(p(rv({ publishDate: '2016-06-01' })), 'outside-run');
+  assert.equal(p(rv(), target, { destExists: true }), 'already-on-target');
+  assert.equal(p(rv(), target, { liveUrlsOnTarget: new Set([require('./orphan-production-clusters.js').urlKey('https://a.co.uk/1')]) }), 'same-url-on-target');
+});
+
+test('the moved copy counts on its new page and leaves the input alone', () => {
+  const j = rv();
+  const d = rehomedReview(j, target, 'act-2016');
+  assert.ok(!d.wrongProduction);
+  assert.equal(d.showId, 'slave-2013');
+  assert.equal(d.reroutedFrom, 'act-2016');
+  assert.ok(!d.wrongProductionOverride, 'no blanket exemption from later production checks');
+  assert.equal(j.wrongProduction, true);
+});
+
+test('the script moves only the expected count, and a re-run is safe', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rehome-'));
+  const dir = path.join(root, 'review-texts');
+  fs.mkdirSync(path.join(dir, 'act-2016'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'act-2016', 'guardian--a.json'), JSON.stringify(rv()));
+  fs.writeFileSync(path.join(dir, 'act-2016', 'thestage--b.json'), JSON.stringify(rv({ url: 'https://a.co.uk/2', publishDate: '2016-06-01' })));
+  const spec = { 'slave-2013': ['act-2016/guardian--a.json', 'act-2016/thestage--b.json'] };
+  const { moves, skipped } = plan(spec, [target], dir);
+  assert.deepEqual([moves.length, skipped.map((s) => s.why)], [1, ['outside-run']]);
+  assert.throws(() => plan({ 'slave-2013': ['../x/y.json'] }, [target], dir), /bad file name/);
+  const showsFile = path.join(root, 'shows.json');
+  const specFile = path.join(root, 'spec.json');
+  fs.writeFileSync(showsFile, JSON.stringify({ shows: [target] }));
+  fs.writeFileSync(specFile, JSON.stringify(spec));
+  const run = (n) => spawnSync(process.execPath, [path.join(import.meta.dirname, '../rehome-listed-reviews.js'), specFile, '--apply', `--expect=${n}`],
+    { env: { ...process.env, SHOWS_FILE: showsFile, REVIEW_TEXTS_DIR: dir }, encoding: 'utf8' });
+  assert.equal(run(2).status, 1);
+  assert.ok(fs.existsSync(path.join(dir, 'act-2016', 'guardian--a.json')), 'a refused run writes nothing');
+  assert.equal(run(1).status, 0);
+  assert.ok(fs.existsSync(path.join(dir, 'slave-2013', 'guardian--a.json')));
+  assert.ok(!fs.existsSync(path.join(dir, 'act-2016', 'guardian--a.json')));
+  assert.equal(run(1).status, 0, 'second run: already moved counts as done');
+  fs.rmSync(root, { recursive: true });
+});
+
+test('a failed plan undoes review moves in CI and never touches a local clone', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rt-'));
+  const git = (...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { stdio: 'pipe' });
+  git('init', '-q');
+  fs.mkdirSync(path.join(dir, 'a'));
+  fs.writeFileSync(path.join(dir, 'a', 'r.json'), '{}');
+  git('add', '-A'); git('commit', '-qm', 'x');
+  const move = () => { fs.mkdirSync(path.join(dir, 'b'), { recursive: true }); fs.renameSync(path.join(dir, 'a', 'r.json'), path.join(dir, 'b', 'r.json')); };
+  move();
+  assert.equal(rollbackReviewTexts(dir, { ci: false }), false);
+  assert.ok(fs.existsSync(path.join(dir, 'b', 'r.json')));
+  assert.equal(rollbackReviewTexts(dir, { ci: true }), true);
+  assert.ok(fs.existsSync(path.join(dir, 'a', 'r.json')));
+  assert.ok(!fs.existsSync(path.join(dir, 'b')));
+  fs.rmSync(dir, { recursive: true });
+});

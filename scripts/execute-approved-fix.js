@@ -64,6 +64,7 @@ const { touchedRecordProblems } = require('./lib/commercial-record-checks.js');
 const { unretireId, loadRetiredIds } = require('./lib/retired-show-ids.js');
 const { executeReviewFieldEditIn } = require('./lib/review-field-edit.js');
 const htmlHandoff = require('./lib/html-handoff.js');
+const { rollbackReviewTexts } = require('./lib/review-texts-rollback.js');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -747,6 +748,7 @@ async function main() {
     if (!runValidation(changedFiles, touchedCommercialKeys, priorCommercialShows(coreSnapshot))) {
       console.error('Validation failed — rolling back');
       rollbackDataFiles(coreSnapshot);
+      if (rollbackReviewTexts(path.join(ROOT, 'data/review-texts'))) console.log('  review-texts edits of this plan undone too');
 
       // Update plan status
       planData.status = 'validation-failed';

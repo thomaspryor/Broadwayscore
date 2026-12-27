@@ -16,6 +16,9 @@
  *   node scripts/cluster-orphan-productions.js --update-baseline  # freeze current clusters (supervised)
  *   node scripts/cluster-orphan-productions.js --gate --simulate-revert SPEC.json[,SPEC2] [--keep-shows ID]
  *       # in-memory revert of an applied spec: must FAIL (red-then-green, BRO-8093); SHOWS_FILE env overrides shows.json
+ *   node scripts/cluster-orphan-productions.js --earlier-runs [--gate] [--json PATH]
+ *       # BRO-10035: every year, London reviews on Broadway pages included; 4+ outlets with no page and no verdict in
+ *       # data/audit/earlier-run-verdicts.json. Report only: scripts/auto-draft-orphan-productions.js never reads it.
  * Wired into scripts/check-corpus-drift.js AUDITS (non-blocking; BRO-3535 precedent).
  * Baseline: data/audit/orphan-production-clusters-baseline.json (ratchet: only shrinks).
  */
@@ -29,6 +32,7 @@ const L = require('./lib/orphan-production-clusters');
 
 const ROOT = path.join(__dirname, '..');
 const BASELINE_PATH = path.join(ROOT, 'data', 'audit', 'orphan-production-clusters-baseline.json');
+const VERDICTS_PATH = path.join(ROOT, 'data', 'audit', 'earlier-run-verdicts.json');
 const ARGV = process.argv.slice(2);
 if (hasHelpFlag(ARGV)) {
   console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0].replace(/^#!.*\n\/\*\*?/, ''));
@@ -49,7 +53,7 @@ function loadShows() {
   return Array.isArray(raw) ? raw : raw.shows;
 }
 
-function collect() {
+function collect(find = L.findOrphans) {
   let shows = loadShows();
   const outletsRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'outlet-registry.json'), 'utf8'));
   const outlets = outletsRaw.outlets || outletsRaw;
@@ -80,11 +84,25 @@ function collect() {
     console.log(`SIMULATED REVERT of ${targets.size} spec'd productions (${added.size} removed from shows view)`);
     if (missingHosts.length) console.warn(`WARN: ${missingHosts.length} rehomed file(s) point at a host not in shows.json (not counted): ${missingHosts.slice(0, 5).join('; ')}`);
   }
-  return L.findOrphans(all, shows, outlets, Date.now());
+  return find(all, shows, outlets, Date.now());
+}
+
+/** BRO-10035: the all-years pass (see the lib). Exit 1 under --gate when a run has neither a page nor a verdict. */
+function earlierRuns() {
+  const verdicts = JSON.parse(fs.readFileSync(VERDICTS_PATH, 'utf8')).verdicts;
+  const open = L.unsettledEarlierRuns(collect(L.findEarlierRunOrphans), verdicts);
+  const line = (c) => `  ${c.id} reviews=${c.count} outlets=${c.outlets.size} "${c.title}" ${new Date(c.firstMs).toISOString().slice(0, 10)}..${new Date(c.lastMs).toISOString().slice(0, 10)} on ${Object.keys(c.hosts).join(',')}`;
+  if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(open.map((c) => ({ ...c, outlets: [...c.outlets] })), null, 2));
+  if (!open.length) { console.log(`PASS: every earlier run with ${L.EARLIER_RUN_MIN_OUTLETS}+ held reviews has a page or a verdict (${verdicts.length} verdicts)`); process.exit(0); }
+  console.log(`${GATE ? 'FAIL' : 'OPEN'}: ${open.length} earlier run(s) with ${L.EARLIER_RUN_MIN_OUTLETS}+ held reviews, no page and no verdict:`);
+  for (const c of open.slice(0, GATE ? 30 : 1e4)) console.log(line(c));
+  console.log('Fix: add the run (add-show action) and move its reviews (scripts/rehome-listed-reviews.js), or record why not in data/audit/earlier-run-verdicts.json.');
+  process.exit(GATE ? 1 : 0);
 }
 
 // Existing ids, so a proposal for a second same-year production never reuses one (proposeEntry takes -N).
 const EXISTING_IDS = new Set(loadShows().map((s) => s.id));
+if (ARGV.includes('--earlier-runs')) earlierRuns();
 const orphans = collect();
 const clusters = L.clusterOrphans(orphans);
 const gated = clusters.filter((c) => c.count >= MIN);

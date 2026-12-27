@@ -26,8 +26,11 @@ function parseDate(d) {
 }
 
 function normTitle(t) {
-  return foldDiacritics(t || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[:\-–—].*$/, '')
-    .replace(/^(the|a|an) /, '').replace(/[^a-z0-9]/g, '');
+  const full = foldDiacritics(t || '').toLowerCase().replace(/\(.*?\)/g, '');
+  const key = (s) => s.replace(/^(the|a|an) /, '').replace(/[^a-z0-9]/g, '');
+  const stem = key(full.replace(/[:\-–—].*$/, ''));
+  // BRO-10035: a stem this short names nothing ("2:22 - A Ghost Story" became "2"), so keep the whole title.
+  return stem.length < 3 ? key(full) : stem;
 }
 
 /** Review date: URL /YYYY/MM/(DD)/ beats publishDate (matches the original audit). */
@@ -211,6 +214,60 @@ function findOrphans(records, shows, outlets, now) {
   return orphans;
 }
 
+// BRO-10035: the all-years pass. findOrphans above looks back 2 years and skips every "Cross-market" note, and the
+// ratchet baseline froze what it already knew, so a 2013 London run whose reviews sat on a 2016 Broadway page was
+// never raised: a director had to write in (Tango After Dark). This pass reads every year and reports, it never drafts.
+const EARLIER_RUN_MIN_OUTLETS = 4;
+// The London catalogue starts with the 2010-11 season; earlier London runs are out of scope, not missing.
+const LONDON_HISTORY_FROM = Date.UTC(2010, 5, 1);
+const VERDICT_SLACK_DAYS = 60;
+
+/** A note or address naming a tour, a fringe or Edinburgh: not a run that gets its own page here. */
+function isTourOrFringeNote(j) {
+  return /Edinburgh|fringe|tour/i.test((j.wrongProductionReason || j.wrongProductionNote || '') + (j.url || ''));
+}
+
+/** Reviews of an earlier run that no page covers, any year. Same dedupe rules as findOrphans. */
+function findEarlierRunOrphans(records, shows, outlets, now) {
+  const { isWithinPriorRun, isWithinTourLeg } = require('./wrong-production-autoclear');
+  const byTitle = indexShows(shows);
+  const showById = new Map(shows.map((s) => [s.id, s]));
+  const live = new Set();
+  for (const [, , j] of records) if (j.url && !j.wrongProduction && !j.wrongShow && !j.duplicateOf) live.add(urlKey(j.url));
+  const seen = new Set();
+  const out = [];
+  for (const [id, f, j] of records) {
+    const show = showById.get(id);
+    if (!show || !j.wrongProduction || j.wrongShow || j.duplicateOf || isTourOrFringeNote(j)) continue;
+    const ms = reviewDateMs(j);
+    if (!ms || ms > now) continue;
+    const titleKey = normTitle(show.title);
+    const market = reviewMarket(j, outlets);
+    if (market === 'west-end' && ms < LONDON_HISTORY_FROM) continue;
+    if (isCovered(byTitle, titleKey, ms, now)) continue;
+    // A declared earlier run that shares its reviews with the page covers them; inheritReviews:false does not.
+    const day = new Date(ms).toISOString().slice(0, 10);
+    if ((byTitle.get(titleKey) || []).some((s) => isWithinPriorRun(day, s.priorRuns) || isWithinTourLeg(day, s.tourLegs))) continue;
+    if (j.url && live.has(urlKey(j.url))) continue;
+    const k = `${titleKey}|${market}|${j.url ? urlKey(j.url) : `${f}|${ms}`}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push({ hostId: id, title: show.title, file: f, ms, outletId: j.outletId, market });
+  }
+  return out;
+}
+
+/** The recorded verdict (data/audit/earlier-run-verdicts.json) for this cluster: same title and market, dates overlapping. */
+function verdictFor(c, verdicts) {
+  const slack = VERDICT_SLACK_DAYS * DAY;
+  return (verdicts || []).find((v) => v.key === c.key && c.firstMs >= parseDate(v.from) - slack && c.lastMs <= parseDate(v.to) + slack) || null;
+}
+
+/** Clusters of 4+ outlets with no page and no recorded verdict: each is an earlier run someone has to settle. */
+function unsettledEarlierRuns(orphans, verdicts) {
+  return clusterOrphans(orphans).filter((c) => c.outlets.size >= EARLIER_RUN_MIN_OUTLETS && !verdictFor(c, verdicts));
+}
+
 /** title|market -> review total over clusters with count >= min (gate keys; stable as the 2-year cutoff rolls). */
 function gateKeyTotals(clusters, min) {
   const t = {};
@@ -247,6 +304,7 @@ function revertRehome(records, shows, addedIds, rehomeTargets) {
 }
 
 module.exports = {
+  findEarlierRunOrphans, unsettledEarlierRuns, verdictFor, isTourOrFringeNote, EARLIER_RUN_MIN_OUTLETS,
   findOrphans, gateKeyTotals, gateFailures, revertRehome,
   urlKey, titlesCompatible,
   DAY, COVER_SLACK_DAYS, CLUSTER_GAP_DAYS,
