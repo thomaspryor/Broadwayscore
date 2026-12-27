@@ -1337,7 +1337,21 @@
     "noises-off-off-west-end-2019/buzzmag--unknown.json",
     "noises-off-off-west-end-2019/evening-chronicle--unknown.json",
     "noises-off-off-west-end-2019/london-theatre--unknown.json",
-    "noises-off-off-west-end-2019/onceaweektheatre--unknown.json"
+    "noises-off-off-west-end-2019/onceaweektheatre--unknown.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json"
   ],
   "failed": [
     "the-waverly-gallery-2018/nypost--johnny-oleksinski.json",
@@ -2849,7 +2863,11 @@
       "noises-off-off-west-end-2019/buzzmag--unknown.json",
       "noises-off-off-west-end-2019/evening-chronicle--unknown.json",
       "noises-off-off-west-end-2019/london-theatre--unknown.json",
-      "noises-off-off-west-end-2019/onceaweektheatre--unknown.json"
+      "noises-off-off-west-end-2019/onceaweektheatre--unknown.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [
       "data/review-texts/finians-rainbow-off-broadway-2009/variety--steven-suskin.json",
@@ -2874,7 +2892,9 @@
       "data/review-texts/sticks-and-bones-off-broadway-2014/hollywood-reporter--unknown.json",
       "sticks-and-bones-off-broadway-2014/hollywood-reporter--unknown.json",
       "data/review-texts/blood-and-gifts-off-broadway-2011/nytimes--charles-isherwood.json",
-      "blood-and-gifts-off-broadway-2011/nytimes--charles-isherwood.json"
+      "blood-and-gifts-off-broadway-2011/nytimes--charles-isherwood.json",
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
     ],
     "directCookies": [],
     "scrapingdog": [
@@ -2950,7 +2970,12 @@
       "american-utopia-2021/the-globe-and-mail--unknown.json",
       "richard-iii-off-west-end-2019/artshub--unknown.json",
       "richard-iii-off-west-end-2019/the-spectator-uk--unknown.json",
-      "slavas-snowshow-2019/theater-scene--victor-gluck.json"
+      "slavas-snowshow-2019/theater-scene--victor-gluck.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -3046,7 +3071,8 @@
       "slavas-snowshow-2019/backstage--unknown.json",
       "slavas-snowshow-2019/broadwayworld--michael-dale.json",
       "slavas-snowshow-2019/dailybeast--tim-teeman.json",
-      "slavas-snowshow-2019/talkinbroadway--david-hurst.json"
+      "slavas-snowshow-2019/talkinbroadway--david-hurst.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json"
     ],
     "archiveToday": [
       "data/review-texts/the-parisian-woman-2017/newnownextcom--michael-musto.json",
@@ -3316,11 +3342,13 @@
       "daddy-a-melodrama-off-west-end-2022/independent--isobel-lewis.json",
       "richard-iii-off-west-end-2019/nytimes--unknown.json",
       "slavas-snowshow-2019/timeout--naveen-kumar.json",
-      "derren-brown-secret-2019/amny--matt-windman.json"
+      "derren-brown-secret-2019/amny--matt-windman.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
     ]
   },
   "startTime": "2026-12-27T05:17:48.642Z",
-  "lastProcessed": "noises-off-off-west-end-2019/onceaweektheatre--unknown.json",
+  "lastProcessed": "galileo-2026/pages-on-stages--mason-pilevsky.json",
   "log": [
     {
       "t": "2026-12-27T15:13:23.002Z",
@@ -3399,6 +3427,12 @@
       "t": "2026-12-27T15:29:17.674Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T19:13:24.566Z",
+      "event": "bb-session",
+      "session": "2db0e513",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ],
   "recoveredAfterFailure": [

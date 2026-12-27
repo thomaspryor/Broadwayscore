@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-27T18:55:19.763Z",
-  "processed": 1338,
+  "updatedAt": "2026-12-27T19:17:52.995Z",
+  "processed": 1352,
   "failed": 531,
-  "successRate": "71.6%",
+  "successRate": "71.8%",
   "tierBreakdown": {
-    "playwright": 975,
+    "playwright": 979,
     "amp": 7,
-    "browserbase": 14,
+    "browserbase": 16,
     "directCookies": 0,
-    "scrapingdog": 73,
+    "scrapingdog": 78,
     "scrapingbee": 0,
-    "brightdata": 93,
-    "archiveToday": 240,
+    "brightdata": 94,
+    "archiveToday": 239,
     "archive": 29
   },
-  "browserbaseSessions": 0,
+  "browserbaseSessions": 1,
   "recentActivity": [
     {
       "t": "2026-12-27T15:13:23.002Z",
@@ -93,6 +93,12 @@
       "t": "2026-12-27T15:29:17.674Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T19:13:24.566Z",
+      "event": "bb-session",
+      "session": "2db0e513",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
