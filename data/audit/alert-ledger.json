@@ -41849,7 +41849,7 @@
       "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-outlet-registry-gaps": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "Data audit failing: Audit outlet-registry gaps",
       "firstSeen": "2026-11-10T15:36:09.494Z",
@@ -41863,7 +41863,9 @@
       "linearIdentifier": null,
       "notifyCountAtRelease": 20,
       "sweptTracker": "BRO-8847",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-27T11:44:36.539Z",
+      "resolveReason": "step passed"
     },
     "test-yml:data-validation-red:audit-stale-duplicateof-flags": {
       "status": "resolved",
@@ -41904,13 +41906,13 @@
       "firstSeen": "2026-11-10T15:36:09.546Z",
       "incidentOpenedAt": "2026-12-27T03:35:59.972Z",
       "deferredAuto": true,
-      "lastSeen": "2026-12-27T11:11:38.363Z",
+      "lastSeen": "2026-12-27T11:44:36.587Z",
       "lastNotifiedAt": "2026-12-27T03:35:59.972Z",
       "lastSurfacedAt": "2026-12-27T03:35:59.972Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 11
+      "silentRefires": 12
     },
     "land:land/bro-7291": {
       "status": "resolved",
