@@ -3,15 +3,19 @@
     "blind": false,
     "count": 0,
     "reason": "ok",
-    "at": "2026-12-26T14:37:49.868Z"
+    "at": "2026-12-27T08:44:22.905Z"
   },
   "venueReaders": {
-    "at": "2026-12-26T14:37:49.868Z",
+    "at": "2026-12-27T08:44:22.905Z",
     "readers": 54,
     "active": 207,
     "activeCovered": 108,
     "activeDated": 81,
     "uncovered": {
+      "tank": {
+        "firstSeen": "2026-10-01T15:00:20.501Z",
+        "venue": "The Tank"
+      },
       "irish arts center": {
         "firstSeen": "2026-11-02T12:40:14.355Z",
         "venue": "Irish Arts Center"
@@ -20,9 +24,17 @@
         "firstSeen": "2026-10-03T12:53:57.507Z",
         "venue": "La MaMa Experimental Theatre Club"
       },
-      "tank": {
-        "firstSeen": "2026-10-01T15:00:20.501Z",
-        "venue": "The Tank"
+      "la mama the downstairs": {
+        "firstSeen": "2026-12-16T03:27:02.409Z",
+        "venue": "La MaMa / The Downstairs"
+      },
+      "paradise factory": {
+        "firstSeen": "2026-10-28T12:31:12.035Z",
+        "venue": "Paradise Factory Theater"
+      },
+      "theater 154": {
+        "firstSeen": "2026-12-20T14:01:34.931Z",
+        "venue": "Theater 154"
       },
       "theatre row theatre 5": {
         "firstSeen": "2026-09-30T01:29:53.899Z",
@@ -68,21 +80,9 @@
         "firstSeen": "2026-12-23T05:43:32.597Z",
         "venue": "Kaye Playhouse at Hunter College"
       },
-      "la mama the downstairs": {
-        "firstSeen": "2026-12-16T03:27:02.409Z",
-        "venue": "La MaMa / The Downstairs"
-      },
-      "paradise factory": {
-        "firstSeen": "2026-10-28T12:31:12.035Z",
-        "venue": "Paradise Factory Theater"
-      },
       "secret": {
         "firstSeen": "2026-10-27T13:47:25.490Z",
         "venue": "The Secret Theatre"
-      },
-      "theater 154": {
-        "firstSeen": "2026-12-20T14:01:34.931Z",
-        "venue": "Theater 154"
       },
       "triad": {
         "firstSeen": "2026-11-07T14:32:28.965Z",
@@ -96,14 +96,14 @@
         "reason": "sells through Ludus behind a Cloudflare JS challenge; the Wix site lists shows as free text"
       },
       {
+        "venue": "Theater 555",
+        "recentShows": 6,
+        "reason": "Wix pages are image-only; tickets are a VenueTix single-page app"
+      },
+      {
         "venue": "The Shed",
         "recentShows": 5,
         "reason": "queue-it bot wall on theshed.org/program; needs a real browser"
-      },
-      {
-        "venue": "Theater 555",
-        "recentShows": 5,
-        "reason": "Wix pages are image-only; tickets are a VenueTix single-page app"
       },
       {
         "venue": "Culture Club",
@@ -143,7 +143,7 @@
     ]
   },
   "venueReadersLondon": {
-    "at": "2026-12-26T14:37:49.868Z",
+    "at": "2026-12-27T08:44:22.905Z",
     "readers": 25,
     "active": 101,
     "activeCovered": 35,
@@ -231,6 +231,11 @@
         "reason": "seasonal pop-up in Kew Gardens"
       },
       {
+        "venue": "The Vaults",
+        "recentShows": 3,
+        "reason": "Wix site: the programme is images and Eventbrite links, no dated listing, JSON-LD events or ticketing feed (probed 2026-09-30, BRO-4433)"
+      },
+      {
         "venue": "Alexandra Palace",
         "recentShows": 2,
         "reason": "concert and events venue"
@@ -254,11 +259,6 @@
         "venue": "Richmond",
         "recentShows": 2,
         "reason": "a place name, not a venue: fix the show rows"
-      },
-      {
-        "venue": "The Vaults Theatre",
-        "recentShows": 2,
-        "reason": "Wix site: the programme is images and Eventbrite links, no dated listing, JSON-LD events or ticketing feed (probed 2026-09-30, BRO-4433)"
       }
     ],
     "undatedOnly": [
@@ -283,7 +283,7 @@
     "title": "Heart of a Dog"
   },
   "londonNearOpening": {
-    "at": "2026-12-26T14:37:49.868Z",
+    "at": "2026-12-27T08:44:22.905Z",
     "rows": 501,
     "gaps": 0,
     "partial": [],
