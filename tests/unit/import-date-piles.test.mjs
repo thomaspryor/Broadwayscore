@@ -277,6 +277,13 @@ test('the year guess never hides a copy tied to its run, and hides the other one
   assert.equal(shouldSkipCrossShowUrlFlag(guess), false);
 });
 
+test('a year in the show title is not read as the page date', () => {
+  const { pickOwner } = require('../../scripts/lib/cross-show-owner.js');
+  const dates = { 'then-1984': { title: '1984', openingDate: '1984-05-01' }, 'now-2017': { title: '1984', openingDate: '2017-06-22' } };
+  const copy = (showId, critic) => ({ showId, file: `variety--${critic}.json`, data: {} });
+  assert.equal(pickOwner([copy('then-1984', 'unknown'), copy('now-2017', 'jo-doe')], dates, 'variety.com/1984/review').showId, 'now-2017');
+});
+
 test('a hidden copy stays hidden when the outlet already shows the same words under another name', () => {
   const words = 'Stockard Channing and Martha Plimpton shine in a revival that '.repeat(8);
   assert.equal(L.alreadyShown({ outletId: 'variety', criticName: 'A', fullText: words }, [{ outletId: 'variety', criticName: 'B', assignedScore: 60, fullText: words }]), true);

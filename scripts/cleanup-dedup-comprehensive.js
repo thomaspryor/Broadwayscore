@@ -255,7 +255,7 @@ function cleanupCrossShowUrlDupes() {
   const showsList = showsData.shows || Object.values(showsData);
   for (const show of showsList) {
     const id = show.id || show.slug; if (!id) continue;
-    showDates[id] = { openingDate: show.openingDate, previewsDate: show.previewsDate, closingDate: show.closingDate };
+    showDates[id] = { openingDate: show.openingDate, previewsDate: show.previewsDate, closingDate: show.closingDate, title: show.title, akaTitles: show.akaTitles };
   }
   console.log('  Building global URL index...');
   const urlIndex = {}; const showDirs = getShowDirs(); let totalFiles = 0;

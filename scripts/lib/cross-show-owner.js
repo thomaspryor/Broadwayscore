@@ -3,6 +3,7 @@
  * cleanup-dedup-comprehensive.js, which hides the other copies. BRO-10036.
  */
 const { isTiedToRun } = require('./run-tied-clear');
+const { firstPathYearExcludingTitle } = require('./show-title-years');
 
 const year = (d) => (d ? parseInt(String(d).substring(0, 4), 10) : null);
 
@@ -10,8 +11,8 @@ function ownerScore({ data, file }, dates, normUrl) {
   let score = 0;
   if (isTiedToRun(data)) score += 1000; // its text or address names this run; years are only a guess
   const inDate = String(data.publishDate || '').match(/\b(19|20)\d{2}\b/);
-  const inUrl = normUrl.match(/\/((?:19|20)\d{2})\//);
-  const written = (inDate && +inDate[0]) || (inUrl && +inUrl[1]) || null;
+  const inUrl = firstPathYearExcludingTitle(normUrl, dates); // "/1984/" can be the title
+  const written = (inDate && +inDate[0]) || inUrl || null;
   const opened = year(dates.openingDate) || year(dates.previewsDate);
   if (written && opened) {
     const off = Math.abs(written - opened);
