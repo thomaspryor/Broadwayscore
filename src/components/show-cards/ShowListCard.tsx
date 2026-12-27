@@ -14,7 +14,7 @@ import { scoreGateArg } from '@/config/scoring';
 import { getRunAgeLabel, getRunLength, formatOpeningDate, getDurationSuffix, formatShowDate } from '@/lib/date-utils';
 import { formatClosingLabel } from '@/lib/closing-label';
 import { shortCity } from '@/lib/tour-schedule';
-import { getMarketLabel, isLondonMarket, getTierMarket } from '@/lib/market-utils';
+import { getMarketLabel, isLondonMarket, getTierMarket, isUkTour } from '@/lib/market-utils';
 import { isOperaShow, getOperaHouseSuffix, getOperaMarketLabel } from '@/lib/show-market';
 import { showsMarketBadge } from '../../../scripts/lib/market-badge';
 import ShowPageBookmark from '@/components/user/ShowPageBookmark';
@@ -226,7 +226,7 @@ const ShowListCard = memo(function ShowListCard({
         {showFormatPill && (isNonTheatricalGenre(show.genre)
           ? <GenrePill genre={show.genre} />
           : <FormatPill type={show.type} />)}
-        {showCategoryBadge && <CategoryBadge category={category} isOpera={isOpera} />}
+        {showCategoryBadge && <CategoryBadge category={category} isOpera={isOpera} ukTour={isUkTour(show)} />}
         {isRevival && <ProductionPill isRevival={true} />}
         {show.offOffBroadway && <OffOffBroadwayPill />}
       </div>

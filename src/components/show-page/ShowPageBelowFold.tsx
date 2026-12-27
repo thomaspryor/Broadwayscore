@@ -545,7 +545,7 @@ export default function ShowPageBelowFold({
             </div>
           )}
           <div className="sm:col-span-2">
-            <dt className="text-fg-muted">{isTour ? 'Where' : isWestEnd ? 'Theatre' : isUkTour(show) ? 'Opened at' : 'Theater'}</dt>
+            <dt className="text-fg-muted">{isTour ? 'Where' : isWestEnd ? 'Theatre' : isUkTour(show) ? (isPreOpeningStatus(show.status) ? 'Opens at' : 'Opened at') : 'Theater'}</dt>
             <dd className="text-white mt-0.5">
               {/* A tour has no house: its venue is the current stop (or a placeholder), never a /theater page.
                   An announced show may have no theater yet (BRO-5814): no /theater/null link. */}

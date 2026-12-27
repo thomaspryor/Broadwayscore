@@ -150,6 +150,11 @@ export function generateAuthorPersonSchema() {
   };
 }
 
+/** A UK tour in search data is a place, not the one theater it opened at (BRO-10023). */
+function ukTourPlace(country: string) {
+  return { '@type': 'Place', name: 'UK Tour', address: { '@type': 'PostalAddress', addressCountry: country } };
+}
+
 // Parse address string like "226 W 46th St, New York, NY 10036" into PostalAddress.
 // country has no default — every caller must resolve it explicitly. A silent
 // 'US' default let generateTheaterSchema assert a country it never checked
@@ -289,8 +294,10 @@ export function generateShowSchema(show: ComputedShow, lastUpdated?: string, per
     inLanguage: 'en',
     // An announced show with no theater yet gets the market stand-in, as the
     // list schema does (toPostalAddress(null) crashed its page, BRO-5808).
-    location: onTheRoad
-      ? { '@type': 'Place', name: isUkTour(show) ? 'UK Tour' : show.venue, address: { '@type': 'PostalAddress', addressCountry: country } }
+    location: isUkTour(show)
+      ? ukTourPlace(country)
+      : isTour
+      ? { '@type': 'Place', name: show.venue, address: { '@type': 'PostalAddress', addressCountry: country } }
       : show.venue
         ? {
             '@type': 'PerformingArtsTheater',
@@ -503,7 +510,7 @@ export function generateItemListSchema(items: {
       // US is also the fallback for unmapped countries (e.g. Toronto, ON).
       // Preserve a plain venue address there rather than assert the wrong country.
       const regionalCity = itemCountry === 'US' || isUkTour(item) ? undefined : getRegionalTitleCity(item);
-      event.location = item.venue ? {
+      event.location = isUkTour(item) ? ukTourPlace(itemCountry) : item.venue ? {
         '@type': 'PerformingArtsTheater',
         name: item.venue,
         address: item.theaterAddress
@@ -834,7 +841,7 @@ export function getShowFAQs(show: ComputedShow, consensusText?: string | null, t
     faqs.push({
       question: notPlayingYet ? `Where will ${show.title} play${whereLabel}?` : `Where is ${show.title} playing${whereLabel}?`,
       answer: ukTour
-        ? `${show.title} ${notPlayingYet ? 'will tour' : 'is touring'} theaters around ${getRegionalCityLabel(show) ?? 'the UK'}. The tour ${notPlayingYet ? 'opens' : 'opened'} at ${openedAt}${openingDateStr ? ` on ${openingDateStr}` : ''}.`
+        ? `${show.title} ${notPlayingYet ? 'will tour' : 'is touring'} theaters around ${getRegionalCityLabel(show) ?? 'the UK'}.${openedAt ? ` The tour ${isPreOpeningStatus(show.status) ? 'opens' : 'opened'} at ${openedAt}${openingDateStr ? ` on ${openingDateStr}` : ''}.` : ''}`
         : `${show.title} ${notPlayingYet ? 'will play' : 'is playing'} at ${show.venue}${show.theaterAddress ? `, located at ${show.theaterAddress}` : ''}.`,
     });
   }

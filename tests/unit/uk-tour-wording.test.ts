@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { generateShowSchema, getShowFAQs } from '../../src/lib/seo';
+import { generateItemListSchema, generateShowSchema, getShowFAQs } from '../../src/lib/seo';
 import { getRegionalLabel, getUkTourOpeningHouse } from '../../src/lib/market-utils';
 import type { ComputedShow } from '../../src/lib/engine';
 
@@ -40,8 +40,34 @@ test('search data gives a tour no single theater, and labels read UK Tour', () =
   assert.equal(getUkTourOpeningHouse(show()), 'Opera House, Manchester');
 });
 
-test('the page parts that word a regional show ask whether it is a tour first', () => {
-  for (const f of ["src/app/show/[slug]/page.tsx", "src/components/show-page/ShowTrustLines.tsx", "src/components/show-page/ShowPageBelowFold.tsx"]) {
-    assert.match(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'), /isUkTour\(show\)/, f);
+test('a list of shows gives a tour no single theater either', () => {
+  const list = (venue: string) => (generateItemListSchema([
+    { name: 'Example', url: 'https://example.com/show/x', category: 'regional', venue, status: 'open', startDate: '2026-02-23' },
+  ], 'List') as unknown as { itemListElement: { item: { location: { '@type': string; name: string } } }[] }).itemListElement[0].item.location;
+  assert.equal(list('Opera House, Manchester (UK Tour)')['@type'], 'Place');
+  assert.equal(list('Opera House, Manchester (UK Tour)').name, 'UK Tour');
+  assert.equal(list('Leeds Playhouse, Leeds')['@type'], 'PerformingArtsTheater');
+});
+
+test('a tour still in previews opens later, and one with no house on file names none', () => {
+  assert.match(faqText(show({ status: 'previews', openingDate: '2027-02-23' })), /The tour opens at Opera House, Manchester on February 23, 2027/);
+  const none = faqText(show({ venue: '(UK Tour)' }));
+  assert.doesNotMatch(none, /undefined/);
+  assert.match(none, /is touring theaters around the UK\./);
+});
+
+test('every place the show page words a regional show asks whether it is a tour first', () => {
+  const src = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  const page = src('src/app/show/[slug]/page.tsx');
+  const fold = src('src/components/show-page/ShowPageBelowFold.tsx');
+  const trust = src('src/components/show-page/ShowTrustLines.tsx');
+  assert.match(page, /isUkTour\(show\) \|\| isTourMeta \? ` \$\{label\} on tour\.`/);
+  assert.match(page, /isUkTour\(show\) \? 'UK Tour' : 'Regional'/);
+  assert.match(fold, /isUkTour\(show\) \? 'on tour'/);
+  assert.match(fold, /'Opens at' : 'Opened at'/);
+  assert.match(trust, /isUkTour\(show\) \? 'UK tour'/);
+  assert.match(trust, /isUkTour\(show\) \? ': a touring production/);
+  for (const f of ['src/app/show/[slug]/page.tsx', 'src/components/show-page/ShowHeroRedesign.tsx', 'src/components/show-cards/ShowListCard.tsx']) {
+    assert.match(src(f), /<CategoryBadge category=\{(show\.)?category\}[^>]*ukTour=\{isUkTour\(show\)\}/, f);
   }
 });

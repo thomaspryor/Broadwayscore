@@ -88,7 +88,8 @@ export function AudienceChip({ grade }: { grade: { grade: string; color: string;
 
 // Category badge - for Off-Broadway and West End shows.
 // Opera shows (Met Opera) suppress the badge since FormatPill already says "OPERA".
-export function CategoryBadge({ category, isOpera = false }: { category?: string; isOpera?: boolean }) {
+// A UK tour is filed as regional; `ukTour` gives it its own words (BRO-10023).
+export function CategoryBadge({ category, isOpera = false, ukTour = false }: { category?: string; isOpera?: boolean; ukTour?: boolean }) {
   if (!category || !showsMarketBadge(category, isOpera)) return null;
 
   const config: Record<string, { label: string; colorClass: string }> = {
@@ -105,7 +106,7 @@ export function CategoryBadge({ category, isOpera = false }: { category?: string
       colorClass: 'bg-white/5 text-gray-400 border border-white/10',
     },
     'regional': {
-      label: 'REGIONAL',
+      label: ukTour ? 'UK TOUR' : 'REGIONAL',
       colorClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30',
     },
     'tour': {

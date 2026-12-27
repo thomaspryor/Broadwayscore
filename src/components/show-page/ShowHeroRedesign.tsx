@@ -86,7 +86,7 @@ import { insertIdFor, saveNewReview } from '@/lib/review-save';
 import { newPhotoId } from '@/lib/review-photo-model';
 import { featureFlags } from '@/config/feature-flags';
 import { getOptimizedImageUrl } from '@/lib/images';
-import { getCurrencySymbol, getRegionalLabel, getTierMarket } from '@/lib/market-utils';
+import { getCurrencySymbol, getRegionalLabel, getTierMarket, isUkTour } from '@/lib/market-utils';
 import { isOperaShow, getOperaMarketLabel } from '@/lib/show-market';
 import { getBroadwayDuration } from '@/lib/date-utils';
 import { getShowDateLineSegments, getHeroDurationSuffix, formatShowDate as formatDate } from '@/lib/show-date-line';
@@ -712,7 +712,7 @@ function Inner({
             {isNonTheatricalGenre(show.genre) ? <GenrePill genre={show.genre} /> : <FormatPill type={show.type} />}
             {show.isRevival && <ProductionPill isRevival />}
             <LimitedRunBadge show={show} />
-            {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOperaShow(show)} />}
+            {show.offOffBroadway ? <OffOffBroadwayPill /> : <CategoryBadge category={show.category} isOpera={isOperaShow(show)} ukTour={isUkTour(show)} />}
           </HeroPillRow>
           <h1 className="text-2xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
             {show.title}
