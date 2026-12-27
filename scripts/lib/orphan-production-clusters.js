@@ -41,9 +41,14 @@ function reviewDateMs(j) {
   return t;
 }
 
+/** What a scorer-rejected review with no flag says about where it belongs. */
+function rejectionNote(j) {
+  return !j.wrongProduction && j.rejectionReason === 'wrong_production' ? String(j.rejectionReasoning || '').replace(/tour[ -]de[ -]force|detours?/gi, '') : '';
+}
+
 function isCrossMarketNote(j) {
   return /Cross-market|UK or overseas|Edinburgh|fringe|tour/i
-    .test((j.wrongProductionReason || j.wrongProductionNote || '') + (j.url || ''));
+    .test((j.wrongProductionReason || j.wrongProductionNote || rejectionNote(j)) + (j.url || ''));
 }
 
 /**
@@ -235,7 +240,7 @@ const NEW_YORK = new Set(['broadway', 'off-broadway']);
 
 /** A note or address naming a tour, a fringe or Edinburgh: not a run that gets its own page here. */
 function isTourOrFringeNote(j) {
-  return /edinburgh|fringe|\btour(?:s|ing)?\b/i.test([j.wrongProductionReason, j.wrongProductionNote, j.url].filter(Boolean).join(' '));
+  return /edinburgh|fringe|\btour(?:s|ing)?\b/i.test([j.wrongProductionReason, j.wrongProductionNote, rejectionNote(j), j.url].filter(Boolean).join(' '));
 }
 
 /** Reviews of an earlier run that no page covers, any year. Same dedupe rules as findOrphans. */

@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 const { listShowDirs } = require('./lib/list-show-dirs');
-const { urlKey } = require('./lib/orphan-production-clusters');
+const { urlKey, heldAsOtherProduction } = require('./lib/orphan-production-clusters');
 const { computeFingerprint } = require('./lib/fingerprint-memo');
 const { listedRehomeProblem, rehomedReview, setAsideBorrowedBody } = require('./lib/listed-rehome');
 
@@ -42,7 +42,7 @@ function dropBorrowedBodies(moves, dir) {
       const file = path.join(sdir, f);
       if (!f.endsWith('.json') || moving.has(file)) continue;
       const j = readJson(file);
-      if (!j || j.wrongProduction || j.wrongShow || j.duplicateOf) continue;
+      if (!j || heldAsOtherProduction(j) || j.wrongShow || j.duplicateOf) continue;
       // On the page the review leaves, compare every body: one copy may carry page furniture the other lacks.
       const near = j.fullText ? moves.filter((m) => m.host === show && !m.data.allowCrossShowDuplicate && !m.data.isCombinedReview) : [];
       for (const m of new Set([...(want.get(bodyKey(j.fullText)) || []), ...near])) {
@@ -69,7 +69,7 @@ function plan(spec, shows, dir) {
     const names = new Set(existing);
     const held = existing.map((f) => readJson(path.join(tdir, f))).filter((j) => j && j.url);
     const urls = new Set(held.map((j) => urlKey(j.url)));
-    const counting = new Set(held.filter((j) => !j.wrongProduction && !j.wrongShow && !j.duplicateOf).map((j) => urlKey(j.url)));
+    const counting = new Set(held.filter((j) => !heldAsOtherProduction(j) && !j.wrongShow && !j.duplicateOf).map((j) => urlKey(j.url)));
     for (const rel of files) {
       if (!NAME_RE.test(rel)) throw new Error(`bad file name in spec: ${rel}`);
       if (sources.has(rel)) throw new Error(`listed twice in spec: ${rel}`);
@@ -86,11 +86,11 @@ function plan(spec, shows, dir) {
       let why = listedRehomeProblem(j, target, { destExists: names.has(file), liveUrlsOnTarget: urls });
       // Once the page exists the site's own gap checks fetch its reviews too (7 of 148 on 2026-12-27). The same article
       // already counting there, with the old copy hidden, is what the move is for.
-      if ((why === 'already-on-target' || why === 'same-url-on-target') && j.wrongProduction && counting.has(urlKey(j.url || ''))) why = 'already-there';
+      if ((why === 'already-on-target' || why === 'same-url-on-target') && heldAsOtherProduction(j) && counting.has(urlKey(j.url || ''))) why = 'already-there';
       if (why) { skipped.push({ rel, targetId, why }); continue; }
       names.add(file);
       if (j.url) urls.add(urlKey(j.url));
-      moves.push({ from, to, host, target, wasLive: !j.wrongProduction, data: rehomedReview(j, target, host) });
+      moves.push({ from, to, host, target, wasLive: !heldAsOtherProduction(j), data: rehomedReview(j, target, host) });
     }
   }
   return { moves, skipped, borrowed: moves.length ? dropBorrowedBodies(moves, dir) : [] };

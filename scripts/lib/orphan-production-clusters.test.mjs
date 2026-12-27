@@ -189,5 +189,7 @@ test('BRO-10035: a run whose reviews were only rejected by the scorer, never fla
   const rejected = parkedE().map(([a, f, j]) => [a, f, { ...j, wrongProduction: undefined, wrongProductionNote: undefined, rejectionReason: 'wrong_production', rejectedAt: '2026-02-05T01:29:07.264Z', fullText: 'A real review. '.repeat(60) }]);
   assert.equal(openE(rejected, [hostE]).length, 1);
   assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, rejectionReason: 'not_a_review' }]), [hostE]).length, 0);
+  assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, rejectionReasoning: 'claude: this is the UK tour, not the run on this page' }]), [hostE]).length, 0, 'a tour named only in the rejection');
+  assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, rejectionReasoning: 'claude: a tour de force at the Donmar, not this page' }]), [hostE]).length, 1);
   assert.equal(openE(rejected.map(([a, f, j]) => [a, f, { ...j, wrongProductionOverride: true }]), [hostE]).length, 0, 'a cleared verdict means the review is live here');
 });
