@@ -214,8 +214,10 @@ test('Beyond London browse lists the entire eligible UK shelf and is registered 
 test('UK market overrides and the view-all link are wired to existing UI callers (BRO-6420)', async () => {
   const { readFileSync } = await import('node:fs');
   const layout = readFileSync('src/app/layout.tsx', 'utf8');
-  assert.match(layout, /getUkRegionalShows\(\)\.map\(show => \[show.slug, getEffectiveMarket\(show\)\]/);
-  assert.match(layout, /getAuRegionalShows\(\)\.map\(show => \[show.slug, 'au-regional'\]/);
+  const core = readFileSync('src/lib/data-core.ts', 'utf8'); // getNavShowMarkets (BRO-9809)
+  assert.match(layout, /const showMarkets = getNavShowMarkets\(\)/);
+  assert.match(core, /getUkRegionalShows\(\)\.map\(show => \[show.slug, getEffectiveMarket\(show\)\]/);
+  assert.match(core, /getAuRegionalShows\(\)\.map\(show => \[show.slug, 'au-regional'\]/);
   assert.match(layout, /<ShowMarketProvider showMarkets=\{showMarkets\}>/);
   assert.match(layout, /<MarketNav stats=\{marketStats\}/);
   const nav = readFileSync('src/components/MarketNav.tsx', 'utf8');
