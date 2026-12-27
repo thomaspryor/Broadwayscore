@@ -1372,7 +1372,7 @@ function checkQuality() {
     // scored-review-percentage drop, which is not what this measures).
     runCheck('Quality: opening date vs review dates', () => {
       const name = 'Quality: opening date vs review dates';
-      const { scanOpeningDateContradictions, scanOpeningDateTooEarly, loadAcks } = require('./lib/opening-date-contradiction');
+      const { scanOpeningDateContradictions, scanOpeningDateTooEarly, scanReviewsBeforeOpening, loadAcks } = require('./lib/opening-date-contradiction');
       const rtDir = path.join(DATA_DIR, 'review-texts');
       const rtSkip = reviewTextsSkipReason();
       if (rtSkip) {
@@ -1384,7 +1384,10 @@ function checkQuality() {
       const { flagged, acked } = scanOpeningDateContradictions(shows, rtDir, acks);
       // BRO-8955: too-EARLY mirror, advisory only (rule 19): named in the message, never the status yet.
       const early = scanOpeningDateTooEarly(shows, rtDir, acks).flagged;
-      const earlyNote = early.length ? `; advisory, ${early.length} stored date(s) look too early: ${early.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.firstReview})`).join('; ')}` : '';
+      // BRO-10089: 2+ critics at the venue wrote before the stored opening. Advisory; settle-opening-dates.js works through them.
+      const before = scanReviewsBeforeOpening(shows, rtDir, acks).flagged;
+      const beforeNote = before.length ? `; advisory, ${before.length} show(s) reviewed 3+ days before the stored opening: ${before.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.pressNight})`).join('; ')}` : '';
+      const earlyNote = beforeNote + (early.length ? `; advisory, ${early.length} stored date(s) look too early: ${early.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, first review ${f.firstReview})`).join('; ')}` : '');
       if (flagged.length > 0) {
         const sample = flagged.slice(0, 3).map((f) => `${f.id} (stored ${f.openingDate}, reviews ${f.pressNight})`).join('; ');
         return { name, status: 'warn', message: `${flagged.length} show(s) store an opening date later than their reviews: ${sample}${earlyNote}`, hint: 'node scripts/audit-opening-date-vs-reviews.js; fix with a data-edit plan or --ack=<id>' };
@@ -5532,14 +5535,14 @@ function checkStarBandDrift() {
 // is an upper bound on press night; a review dated before it means the date is late.
 function checkUkRegionalOpeningDates() {
   try {
-    const { reconcileOpeningDate } = require('./lib/uk-regional-opening-date');
+    const { reconcileOpeningDate, SEEDED_SOURCES } = require('./lib/uk-regional-opening-date');
     const { isUkRegionalVenue } = require('./lib/market-label');
     const raw = require('../data/shows.json');
     const all = Array.isArray(raw) ? raw : raw.shows;
     const byShow = {};
     for (const r of require('../data/reviews.json').reviews) (byShow[r.showId] = byShow[r.showId] || []).push(r.publishDate);
     const late = all.filter((s) => s.category === 'regional' && isUkRegionalVenue(s.venue)
-      && reconcileOpeningDate(s, byShow[s.id]).action !== 'none' && ['guardian-review', 'census-review', 'first-review-date'].includes(s.openingDateSource));
+      && reconcileOpeningDate(s, byShow[s.id]).action !== 'none' && SEEDED_SOURCES.has(s.openingDateSource));
     if (!late.length) return [{ name: 'Data: UK regional opening dates', status: 'pass', message: 'No UK regional opening date sits after its earliest review' }];
     return [{
       name: 'Data: UK regional opening dates',

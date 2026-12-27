@@ -34,7 +34,7 @@ for (const r of reviews) if (ids.has(r.showId)) (byShow[r.showId] = byShow[r.sho
 
 const { foldDiacritics } = require('./lib/url-slug');
 const { isStaleUkRegionalRun } = require('./lib/auto-close-expired');
-const { reconcileOpeningDate } = require('./lib/uk-regional-opening-date');
+const { reconcileOpeningDate, SEEDED_SOURCES } = require('./lib/uk-regional-opening-date');
 const { scoreOutsideStarBand } = require('./lib/star-band-bounds');
 const norm = (t) => foldDiacritics(String(t || '')).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const today = new Date().toISOString().slice(0, 10);
@@ -79,7 +79,7 @@ for (const s of uk) {
     if (d < -3) add('earliestReviewBeforeOpening', s.id, `${d}d`);
     // BRO-6725: a review-seeded date (guardian-review/census-review/first-review-date) is only an upper bound,
     // so any review dated before it is a derivation error. --strict fails on this class.
-    if (['guardian-review', 'census-review', 'first-review-date'].includes(s.openingDateSource) && reconcileOpeningDate(s, dated).action !== 'none') add('seededOpeningAfterReview', s.id, `${d}d`);
+    if (SEEDED_SOURCES.has(s.openingDateSource) && reconcileOpeningDate(s, dated).action !== 'none') add('seededOpeningAfterReview', s.id, `${d}d`);
     if (d > 14) add('earliestReviewLongAfterOpening', s.id, `+${d}d`);
     if (s.openingDateSource) out._openingSources = out._openingSources || {}, (out._openingSources[s.openingDateSource] = (out._openingSources[s.openingDateSource] || 0) + 1);
   }

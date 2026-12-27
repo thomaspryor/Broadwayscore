@@ -73,6 +73,12 @@ const ALWAYS_UNCONFIRMED = new Set([
   // is the earliest review across outlets, written by reconcile-uk-regional-opening-dates.js.
   'census-review',
   'first-review-date',
+  // BRO-10089: the same thing under the names city-finder-stage.js and orphan-auto-draft.js write. Missing here, 94
+  // rows holding a review's date counted as confirmed and nothing could correct them.
+  'census-earliest-review-date',
+  'earliest-review-date',
+  'earliest-published-review-date',
+  'orphan-review-dates-estimate',
   null,
   undefined,
   '',
