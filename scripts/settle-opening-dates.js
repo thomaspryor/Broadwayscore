@@ -43,8 +43,9 @@ const near = (d, anchor, days) => Math.abs(Date.parse(d) - Date.parse(anchor)) <
 
 /** The write-ups we hold for this run (those naming the venue first) and the date of its earliest review. */
 function heldEvidence(show, files, { reviewDay, countsAsRunReview, namesVenue }) {
-  // Files a rule set aside (another production, a round-up) are not evidence about this one.
-  const docs = files.filter((f) => f.fullText && countsAsRunReview(f))
+  // A write-up a rule set aside is evidence only when it names this venue: a casting story is no review, but it is where
+  // "press night is 8 October" is printed; one about another city's production is neither.
+  const docs = files.filter((f) => f.fullText && (countsAsRunReview(f) || namesVenue(show, f.fullText)))
     .map((f) => ({ label: f.outlet || f.outletId || 'write-up', published: reviewDay(f.publishDate || f.date), text: f.fullText, url: f.url, named: namesVenue(show, f.fullText) }))
     .filter((d) => !d.published || near(d.published, show.openingDate, 90))
     .sort((a, b) => Number(b.named) - Number(a.named) || String(a.published || '9').localeCompare(String(b.published || '9')));

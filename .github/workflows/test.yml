@@ -31,6 +31,7 @@ on:
       - 'scripts/settle-critic-splits.js' # BRO-9550: tests/unit/critic-split-settlement.test.mjs covers it
       - 'scripts/settle-held-out-reviews.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs covers it
       - 'scripts/settle-junk-page-reviews.js' # BRO-10085: tests/unit/settle-junk-page-reviews.test.mjs covers it
+      - 'scripts/settle-opening-dates.js' # BRO-10089: tests/unit/opening-date-settlement.test.mjs covers it
       - 'scripts/audit-scored-absent.js' # BRO-10085: tests/unit/scored-review-drop-reason.test.mjs covers it
       - 'scripts/audit-cross-show-url-flags.js' # BRO-9281: tests/unit/settle-held-out-reviews.test.mjs requires its scan
       - 'scripts/backtest-held-out-settler.js' # BRO-9281: replays the vote on past human rulings (manual)

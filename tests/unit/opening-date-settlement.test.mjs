@@ -98,3 +98,18 @@ describe('candidates and writes', () => {
     assert.equal(s.openingDate, '2026-11-02');
   });
 });
+
+describe('heldEvidence', () => {
+  const contradiction = require('../../scripts/lib/opening-date-contradiction');
+  const { heldEvidence } = require('../../scripts/settle-opening-dates.js');
+  const file = (o) => ({ outletId: 'x', publishDate: '2026-09-03', wrongProduction: true, wrongProductionReason: 'pre-opening', ...o });
+  it('reads a set-aside casting story that names the venue, not one about another city', () => {
+    const nina = { id: 'nina-off-west-end-2026', venue: 'Battersea Arts Centre', openingDate: '2026-10-12' };
+    const { docs, firstReview } = heldEvidence(nina, [
+      file({ outlet: 'Casting', fullText: 'NINA runs at Battersea Arts Centre, with press night on 8 October.' }),
+      file({ outlet: 'Elsewhere', fullText: 'Nina opened on 8 September in Dublin.' }),
+    ], contradiction);
+    assert.deepEqual(docs.map((d) => d.label), ['Casting']);
+    assert.equal(firstReview, null, 'evidence for the night, never a review date to anchor on');
+  });
+});
