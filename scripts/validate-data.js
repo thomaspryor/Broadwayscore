@@ -79,6 +79,7 @@ const { sameUrlDuplicateKey } = require('./lib/review-url-collision');
 const { loadSameUrlBaseline } = require('./lib/final-key-dedup');
 const { hasRealImage, PLACEHOLDER_FILE_HASHES } = require('./lib/show-images');
 const { findImagePointerProblems, imagePointerSeverity } = require('./lib/image-pointers');
+const { imageRemotePatterns } = require('./lib/image-remote-patterns');
 const { buildOutletMaps } = require('./lib/outlet-region-map');
 const { previewsAfterOpening, excessivePreviewGap, longPreviewGap, inheritedDateFromSibling, suspiciousInheritedYear, normTitle } = require('./lib/show-date-integrity');
 
@@ -1605,7 +1606,7 @@ function validateTheaterAddress(shows) {
 function validateImageFiles(shows) {
   const problems = findImagePointerProblems(shows, {
     publicDir: path.join(__dirname, '..', 'public'),
-    remotePatterns: require('../next.config.js').images.remotePatterns,
+    remotePatterns: imageRemotePatterns(),
   });
   for (const problem of problems) {
     const { id, key, value, reason } = problem;
