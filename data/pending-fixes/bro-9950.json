@@ -1,0 +1,170 @@
+{
+  "issueNumber": "bro-9950",
+  "planId": "5a15297b-a965-4297-a98d-de803f031487",
+  "status": "pending",
+  "createdAt": "2026-12-27T01:06:36.744Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Record the announced National Theatre Salesman cast, credits and 2027 window, plus its repertory companion with the same omission; exact London dates and the two review recoveries remain outstanding",
+    "steps": [
+      "September 9, 2026 National Theatre announcement, checked 2026-12-27. Only Salesman credits, excluding the repertory companion's cast roles and creative team. Source: https://www.theatermania.com/news/tracy-letts-paul-mescal-ciaran-hinds-to-lead-london-death-of-a-salesman_1852914/",
+      "September 9, 2026 National Theatre announcement, checked 2026-12-27. Only Salesman credits, excluding the repertory companion's cast roles and creative team. Source: https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/",
+      "Summer/autumn 2027 announcement envelope only, not exact performance dates. Keep the current ID, announced status and null preview/opening/closing dates. Source checked 2026-12-27: https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/",
+      "Cousin from the same repertory announcement: explicitly confirmed A Whistle in the Dark credits, kept separate from Salesman. Source checked 2026-12-27: https://www.todaytix.com/london/shows/44286-a-whistle-in-the-dark",
+      "Cousin from the same repertory announcement: explicitly confirmed A Whistle in the Dark credits, kept separate from Salesman. Source checked 2026-12-27: https://www.todaytix.com/london/shows/44286-a-whistle-in-the-dark",
+      "Cousin from the same repertory announcement: summer/autumn 2027 envelope only. National Theatre dates remain null; October 13-30 are Abbey Theatre transfer dates, not London dates. Source checked 2026-12-27: https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-west-end-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Tracy Letts",
+            "role": "Willy Loman"
+          },
+          {
+            "name": "Monica Dolan",
+            "role": "Linda Loman"
+          },
+          {
+            "name": "Paul Mescal",
+            "role": "Biff Loman"
+          },
+          {
+            "name": "Ciarán Hinds",
+            "role": "Uncle Ben"
+          },
+          {
+            "name": "Peter Corboy",
+            "role": "Howard"
+          },
+          {
+            "name": "Eimhin Fitzgerald Doherty",
+            "role": "Stanley"
+          },
+          {
+            "name": "Aisling Loftus",
+            "role": "Miss Forsythe"
+          },
+          {
+            "name": "Julian Moore-Cook",
+            "role": "Bernard"
+          }
+        ],
+        "description": "September 9, 2026 National Theatre announcement, checked 2026-12-27. Only Salesman credits, excluding the repertory companion's cast roles and creative team. Source: https://www.theatermania.com/news/tracy-letts-paul-mescal-ciaran-hinds-to-lead-london-death-of-a-salesman_1852914/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Arthur Miller",
+            "role": "Playwright"
+          },
+          {
+            "name": "Rebecca Frecknall",
+            "role": "Director"
+          }
+        ],
+        "description": "September 9, 2026 National Theatre announcement, checked 2026-12-27. Only Salesman credits, excluding the repertory companion's cast roles and creative team. Source: https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "death-of-a-salesman-west-end-2026",
+        "field": "announcedRunWindow",
+        "oldValue": null,
+        "newValue": {
+          "start": "2027-06-01",
+          "end": "2027-11-30",
+          "sourceUrl": "https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/"
+        },
+        "description": "Summer/autumn 2027 announcement envelope only, not exact performance dates. Keep the current ID, announced status and null preview/opening/closing dates. Source checked 2026-12-27: https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-whistle-in-the-dark-west-end-2026",
+        "field": "cast",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Paul Mescal",
+            "role": "Michael Carney"
+          },
+          {
+            "name": "Peter Corboy",
+            "role": "Hugo Carney"
+          },
+          {
+            "name": "Eimhin Fitzgerald Doherty",
+            "role": "Des Carney"
+          },
+          {
+            "name": "Ryan Donaldson",
+            "role": "Iggy Carney"
+          },
+          {
+            "name": "Ciarán Hinds",
+            "role": "Dada"
+          },
+          {
+            "name": "Aisling Loftus",
+            "role": "Betty"
+          },
+          {
+            "name": "Julian Moore-Cook",
+            "role": "Mush"
+          }
+        ],
+        "description": "Cousin from the same repertory announcement: explicitly confirmed A Whistle in the Dark credits, kept separate from Salesman. Source checked 2026-12-27: https://www.todaytix.com/london/shows/44286-a-whistle-in-the-dark"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-whistle-in-the-dark-west-end-2026",
+        "field": "creativeTeam",
+        "oldValue": [],
+        "newValue": [
+          {
+            "name": "Tom Murphy",
+            "role": "Playwright"
+          },
+          {
+            "name": "Caitríona McLaughlin",
+            "role": "Director"
+          },
+          {
+            "name": "Renell Shaw",
+            "role": "Composer"
+          }
+        ],
+        "description": "Cousin from the same repertory announcement: explicitly confirmed A Whistle in the Dark credits, kept separate from Salesman. Source checked 2026-12-27: https://www.todaytix.com/london/shows/44286-a-whistle-in-the-dark"
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "a-whistle-in-the-dark-west-end-2026",
+        "field": "announcedRunWindow",
+        "oldValue": null,
+        "newValue": {
+          "start": "2027-06-01",
+          "end": "2027-11-30",
+          "sourceUrl": "https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/"
+        },
+        "description": "Cousin from the same repertory announcement: summer/autumn 2027 envelope only. National Theatre dates remain null; October 13-30 are Abbey Theatre transfer dates, not London dates. Source checked 2026-12-27: https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/"
+      }
+    ]
+  }
+}
