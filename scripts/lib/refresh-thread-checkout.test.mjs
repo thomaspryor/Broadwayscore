@@ -34,18 +34,24 @@ test('a clean checkout moves to the landed gate', () => {
   assert.equal(fs.existsSync(path.join(d, '.git/bsc-refresh.lock')), false);
 });
 
+test('a detached HEAD or an empty work branch (how threads really start) is updated too', () => {
+  for (const how of [['checkout', '-q', '--detach'], ['checkout', '-qb', 'work']]) {
+    const d = setup(); g(d, ...how); run(d); assert.equal(get(d, 'gate.sh'), 'new\n', how.join(' '));
+  }
+});
+
 test('local lines in an append-only log are kept and do not block the update', () => {
   const d = setup(); fs.appendFileSync(path.join(d, 'log.jsonl'), 'mine\n+plus\n'); run(d);
   assert.equal(get(d, 'gate.sh'), 'new\n');
   assert.equal(get(d, 'log.jsonl'), 'a\nb\nmine\n+plus\n');
 });
 
-test('a local edit, a local commit, another branch and the off switch are left alone', () => {
+test('a local edit, a local commit, a rebase in progress and the off switch are left alone', () => {
   let d = setup(); put(d, 'gate.sh', 'mine\n'); fs.appendFileSync(path.join(d, 'log.jsonl'), 'l\n'); run(d);
   assert.equal(get(d, 'gate.sh'), 'mine\n'); assert.equal(get(d, 'log.jsonl'), 'a\nl\n'); assert.match(get(d, '.git/bsc-refresh'), /local edit in gate\.sh/);
   d = setup(); put(d, 'other.txt', 'y\n'); g(d, 'commit', '-qam', 'local'); run(d);
   assert.equal(get(d, 'gate.sh'), 'old\n'); assert.equal(get(d, 'other.txt'), 'y\n');
-  d = setup(); g(d, 'checkout', '-qb', 'work'); run(d); assert.equal(get(d, 'gate.sh'), 'old\n');
+  d = setup(); fs.mkdirSync(path.join(d, '.git/rebase-merge')); run(d); assert.equal(get(d, 'gate.sh'), 'old\n');
   d = setup(); put(d, 'log.jsonl', 'rewritten\n'); run(d); assert.equal(get(d, 'log.jsonl'), 'rewritten\n');
   d = setup(); run(d, { THREAD_CHECKOUT_REFRESH_DISABLED: '1' }); assert.equal(get(d, 'gate.sh'), 'old\n');
 });

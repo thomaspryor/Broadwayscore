@@ -3,7 +3,7 @@
 # A project thread runs its hooks from the checkout made when the thread started. Threads stay open for days, so a rule
 # or gate landed later never reached them (Dec 27: a thread from Dec 16 was still on Dec 16's gates).
 # home-hook-runner.sh starts this in the background, at most every 30 minutes, in project threads only.
-# Fast-forward only, main only. A local edit is never lost: git refuses the merge when one overlaps, and the only files
+# Fast-forward only, so a checkout with commits of its own is left alone. A local edit is never lost: git refuses the merge when one overlaps, and the only files
 # moved out of the way are append-only logs (merge=union), whose own new lines are put back afterwards.
 # A hook newly REGISTERED in settings.json still needs scripts/install-home-claude-config.js; this updates hook contents.
 # Off: THREAD_CHECKOUT_REFRESH_DISABLED=1. Result of the last run: <git dir>/bsc-refresh.
@@ -18,7 +18,8 @@ trap 'rm -rf "$save"; rmdir "$G/bsc-refresh.lock" 2>/dev/null' EXIT
 done_() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$1" > "$G/bsc-refresh"; exit 0; }
 touch "$G/bsc-refresh"
 
-[ "$(git -C "$R" symbolic-ref --short -q HEAD)" = main ] || done_ "skipped: not on main"
+# Threads start on a detached HEAD or their own empty branch, so the test is "nothing of its own", not the branch name.
+for d in rebase-merge rebase-apply BISECT_LOG MERGE_HEAD CHERRY_PICK_HEAD; do [ ! -e "$G/$d" ] || done_ "skipped: $d in progress"; done
 timeout 90 git -C "$R" fetch -q origin main 2>/dev/null || done_ "skipped: fetch failed"
 git -C "$R" merge -q --ff-only origin/main >/dev/null 2>&1 && done_ "current: $(git -C "$R" rev-parse --short HEAD)"
 
