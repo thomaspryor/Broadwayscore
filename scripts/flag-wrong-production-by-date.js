@@ -28,6 +28,24 @@ const { isAwaitingUrlCorrectionRefetch } = require('./lib/stale-flag-after-url-c
 const { evaluateDatePlausibility } = require('./lib/date-plausibility');
 const { shouldSkipWrongProductionAudit } = require('./lib/review-guards');
 const { isLondonMarket } = require('./lib/venue-classification');
+const { findImportDatePiles, decideImportDated, decideDefaultedDate, applyImportDateRelease, sameTitleIndex, bylineCounts, alreadyShown, repairReleased } = require('./lib/import-date-piles');
+
+/** Every review with its show, for the site import dates and the byline counts (BRO-10036). Keeps only the fields they read. */
+function corpusRows(showDirs, showMap) {
+  const rows = [];
+  for (const showDir of showDirs) {
+    const show = showMap[showDir];
+    if (!show) continue;
+    const dir = path.join(REVIEW_TEXTS_DIR, showDir);
+    for (const file of fs.readdirSync(dir)) {
+      if (!file.endsWith('.json')) continue;
+      let d;
+      try { d = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')); } catch { continue; }
+      rows.push({ show, review: { outletId: d.outletId, criticName: d.criticName, source: d.source, url: d.url, publishDate: d.publishDate, importPublishDate: d.importPublishDate } });
+    }
+  }
+  return rows;
+}
 
 // Multi-production (revival) title index: a show id whose base title has ≥2
 // productions in shows.json. Used by the dateless-revival guard below to decide
@@ -89,6 +107,12 @@ function run() {
   const showDirs = listShowDirs(REVIEW_TEXTS_DIR);
 
   const multiProductionTitleIds = buildMultiProductionTitleIds(showMap);
+  const corpus = corpusRows(showDirs, showMap);
+  const importDatePiles = findImportDatePiles(corpus);
+  const counts = bylineCounts(corpus);
+  const sameTitle = sameTitleIndex(Object.values(showMap));
+  let importDateReleased = 0, importDateUnflagged = 0;
+  const importDateKept = {};
 
   let flaggedEarly = 0, flaggedLate = 0, skipped = 0, noDate = 0, noWindow = 0, ok = 0;
   let priorRunSkipped = 0, datelessRevivalFlagged = 0, priorRunRepublishFlagged = 0, showScorePrevFlagged = 0, siteLaunchFlagged = 0;
@@ -109,7 +133,7 @@ function run() {
     if (!earliestStr) { noWindow++; continue; }
 
     const dirPath = path.join(REVIEW_TEXTS_DIR, showDir);
-    const files = fs.readdirSync(dirPath).filter(f => f.endsWith('.json'));
+    const files = fs.readdirSync(dirPath).filter(f => f.endsWith('.json')).sort();
 
     for (const file of files) {
       const filePath = path.join(dirPath, file);
@@ -135,6 +159,30 @@ function run() {
             const r = safeWriteReview(filePath, data);
             if (r.lockedSkipped) lockedSkipCount++;
           }
+        }
+      }
+
+      // Site import dates (BRO-10036): the day a website was rebuilt is not the day a review ran. Ahead of the
+      // already-flagged skip on purpose, so a flag resting only on such a date is lifted here.
+      if (!laneBypasses(data, 'wrongProduction')) {
+        const rivals = sameTitle(show);
+        let imported = decideImportDated({ review: data, show, piles: importDatePiles, sameTitle: rivals });
+        if (imported.action === 'none') imported = decideDefaultedDate({ review: data, show, sameTitle: rivals });
+        const siblings = imported.action !== 'release' ? [] : fs.readdirSync(path.dirname(filePath)).sort().filter((f) => f.endsWith('.json') && f !== file)
+          .map((f) => { try { return JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), f), 'utf8')); } catch { return {}; } });
+        if (data.wrongProduction && alreadyShown(data, siblings)) imported = { action: 'keep', why: 'already-shown' };
+        if (imported.action === 'release') {
+          const { wasFlagged } = applyImportDateRelease(data, imported.why);
+          const repaired = repairReleased(data, { counts, siblings });
+          importDateReleased++;
+          if (wasFlagged) importDateUnflagged++;
+          console.log(`  IMPORT-DATE ${showDir}/${file}: ${data.importPublishDate || 'July 1'} is a site import, page-update or made-up date, review is this run's (${imported.why})${wasFlagged ? ', flag lifted' : ''}${repaired.length ? `, repaired ${repaired.join(' + ')}` : ''}`);
+          if (!DRY_RUN) {
+            const r = safeWriteReview(filePath, data, { force: true });
+            if (r.lockedSkipped) lockedSkipCount++;
+          }
+        } else if (imported.action === 'keep') {
+          importDateKept[imported.why] = (importDateKept[imported.why] || 0) + 1;
         }
       }
 
@@ -457,6 +505,7 @@ function run() {
 
   console.log(`\n--- Summary ---`);
   console.log(`Year-corrected dates:  ${yearCorrected}`);
+  console.log(`Site import dates:     ${importDatePiles.size} found; ${importDateReleased} reviews ${DRY_RUN ? 'would be' : ''} re-dated as unknown (${importDateUnflagged} flags lifted); left alone: ${JSON.stringify(importDateKept)}`);
   console.log(`Held (corroboration):  ${corroborationHeld}`);
   console.log(`Warned (weak corrob):  ${corroborationWarned}`);
   console.log(`OK (within window):    ${ok}`);

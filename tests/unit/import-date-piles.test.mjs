@@ -1,0 +1,213 @@
+// BRO-10036: a website's re-import date must not hide a real review as "another production".
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+
+const require = createRequire(import.meta.url);
+const L = require('../../scripts/lib/import-date-piles.js');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+const show = (id, title, open, close, extra = {}) => ({ id, title, category: 'broadway', openingDate: open, previewsStartDate: open, closingDate: close, venue: 'Booth Theatre', cast: [], creativeTeam: [], ...extra });
+const SHOWS = [
+  show('thurgood-2008', 'Thurgood', '2008-04-30', '2008-08-17', { cast: [{ name: 'Laurence Fishburne' }] }),
+  show('november-2008', 'November', '2008-01-17', '2008-07-13', { venue: 'Ethel Barrymore Theatre', cast: [{ name: 'Nathan Lane' }] }),
+  show('xanadu-2007', 'Xanadu', '2007-07-10', '2008-09-28', { venue: 'Helen Hayes Theater', cast: [{ name: 'Kerry Butler' }] }),
+  show('pal-joey-2008', 'Pal Joey', '2008-12-18', '2009-03-01', { venue: 'Studio 54', cast: [{ name: 'Stockard Channing' }, { name: 'Martha Plimpton' }] }),
+  show('pal-joey-1976', 'Pal Joey', '1976-06-27', '1976-08-29', { venue: 'Circle in the Square Theatre', cast: [{ name: 'Joan Copeland' }] }),
+];
+const byId = Object.fromEntries(SHOWS.map((s) => [s.id, s]));
+const DAY = 'April 22, 2014';
+const review = (over = {}) => ({ outletId: 'variety', source: 'web-search', url: `https://variety.com/review/${Math.random()}`, publishDate: DAY, ...over });
+const flagged = (over = {}) => review({ wrongProduction: true, wrongProductionNote: 'Date guard: review April 22, 2014 is 2067d after 2008-08-17 (close+7d) — likely different production', ...over });
+const corpus = ['thurgood-2008', 'november-2008', 'xanadu-2007'].map((id) => ({ show: byId[id], review: review() }));
+const piles = L.findImportDatePiles(corpus);
+const decide = (id, r, p = piles) => L.decideImportDated({ review: r, show: byId[id], piles: p, sameTitle: L.sameTitleIndex(SHOWS)(byId[id]) });
+
+test('one outlet, one date, three long-closed titles is an import date', () => {
+  assert.deepEqual([...piles], ['outlet:variety|2014-04-22']);
+});
+
+test('copies of one review across productions of one title are not an import date', () => {
+  const carol = [1994, 2001, 2019, 2022].map((y) => ({ show: show(`carol-${y}`, 'A Christmas Carol', `${y}-11-20`, `${y}-12-31`), review: review({ publishDate: '2025-11-26', url: 'https://x.com/carol' }) }));
+  assert.equal(L.findImportDatePiles(carol).size, 0);
+});
+
+test('a busy day of current shows is not an import date', () => {
+  const now = ['A', 'B', 'C', 'D'].map((t) => ({ show: show(t, t, '2014-04-20', '2014-09-01'), review: review() }));
+  assert.equal(L.findImportDatePiles(now).size, 0);
+});
+
+test('a pile stays recognised once its dates were parked', () => {
+  const parked = corpus.map(({ show: s, review: r }) => ({ show: s, review: { ...r, publishDate: null, importPublishDate: r.publishDate } }));
+  assert.equal(L.findImportDatePiles(parked).size, 1);
+});
+
+test('review naming this run\'s cast is released, date parked, flag lifted, no blanket override', () => {
+  const r = flagged({ dtliExcerpt: 'Laurence Fishburne instantly commands the stage' });
+  const d = decide('thurgood-2008', r);
+  assert.equal(d.action, 'release');
+  L.applyImportDateRelease(r, d.why);
+  assert.ok(!r.wrongProduction);
+  assert.equal(r.wrongProductionNote, undefined);
+  assert.equal(r.publishDate, null);
+  assert.equal(r.importPublishDate, DAY);
+  assert.equal(r.wrongProductionOverride, undefined);
+});
+
+test('nothing but the date to go on: the flag stands', () => {
+  assert.deepEqual(decide('thurgood-2008', flagged({ fullText: 'A fine evening.' })), { action: 'keep', why: 'no-evidence' });
+});
+
+test('the 2008 Pal Joey review filed under 1976 stays hidden, and is released on 2008', () => {
+  const byText = { dtliExcerpt: 'Stockard Channing and Martha Plimpton shine' };
+  assert.equal(decide('pal-joey-1976', flagged(byText)).why, 'names-another-run');
+  assert.equal(decide('pal-joey-2008', flagged(byText)).action, 'release');
+  const byUrl = { url: 'http://weblogs.amny.com/stage/blog/2008/12/pal_joey.html' };
+  assert.equal(decide('pal-joey-1976', flagged(byUrl)).why, 'url-date-outside-run');
+  assert.equal(decide('pal-joey-2008', flagged(byUrl)).action, 'release');
+});
+
+test('an import date before this run opened still proves another production', () => {
+  const later = show('thurgood-2020', 'Thurgood', '2020-01-01', '2020-05-01', { cast: [{ name: 'Laurence Fishburne' }] });
+  assert.equal(L.decideImportDated({ review: flagged({ fullText: 'Laurence Fishburne' }), show: later, piles, sameTitle: [] }).action, 'none');
+});
+
+test('other verdicts are left standing', () => {
+  const text = { dtliExcerpt: 'Laurence Fishburne commands the stage' };
+  const kept = (over) => decide('thurgood-2008', flagged({ ...text, ...over })).action;
+  assert.equal(kept({ wrongProductionNote: 'Cross-market: US outlet' }), 'keep');
+  assert.equal(kept({ wrongProductionReason: 'dateless-revival' }), 'keep');
+  assert.equal(kept({ humanReviewedWrongProduction: true }), 'keep');
+  assert.equal(kept({ wrongShow: true }), 'keep');
+  assert.equal(kept({ _locked: true }), 'keep');
+  assert.equal(kept({ contentVerification: { wrongProduction: true, reasoning: 'reviews the London staging' } }), 'keep');
+});
+
+test('a content check that only repeats the import date does not count as a second opinion', () => {
+  const cv = { wrongProduction: true, confidence: 'high', reasoning: 'Published April 30, 2008, not April 22, 2014 as expected.' };
+  const at = (over) => decide('thurgood-2008', flagged({ dtliExcerpt: 'Laurence Fishburne', contentVerification: { ...cv, ...over } })).action;
+  assert.equal(at({}), 'release');
+  assert.equal(at({ isFilmTv: true }), 'keep');
+  assert.equal(at({ reasoning: 'Reviews the 2014 film adaptation.' }), 'keep');
+});
+
+test('one article: a url month inside the run beats a later "page updated" date', () => {
+  const none = new Set();
+  const at = (url, date) => decide('thurgood-2008', flagged({ url, publishDate: date, dtliExcerpt: 'Laurence Fishburne' }), none).action;
+  assert.equal(at('https://vulture.com/2008/05/thurgood.html', '2019-12-19'), 'release');
+  assert.equal(at('https://vulture.com/2019/12/thurgood.html', '2019-12-19'), 'none');
+  assert.equal(at('https://vulture.com/2008/09/thurgood.html', '2019-12-19'), 'none', 'url month after closing');
+  assert.equal(at('https://vulture.com/thurgood.html', '2019-12-19'), 'none', 'a cast name does not make a real date wrong');
+});
+
+test('a made-up July 1 date: the url month or the text puts the review back on this run', () => {
+  const s = show('sylvia-2015', 'Sylvia', '2015-10-27', '2016-01-03', { cast: [{ name: 'Annaleigh Ashford' }, { name: 'Matthew Broderick' }] });
+  const at = (over) => L.decideDefaultedDate({ show: s, sameTitle: [], review: {
+    outletId: 'towleroad', publishDate: null, wrongProduction: true,
+    wrongProductionNote: 'Pre-opening guard: review dated 2015-07-01 is 90+ days before show starts 2015-10-27', ...over } }).action;
+  assert.equal(at({ url: 'https://www.towleroad.com/2015/10/sylvia-review/' }), 'release');
+  assert.equal(at({ url: 'https://www.towleroad.com/2015/03/sylvia/' }), 'keep', 'month before this run');
+  assert.equal(at({ url: 'https://x.com/2015/sylvia' }), 'keep', 'year only and nothing in the text');
+  assert.equal(at({ url: 'https://x.com/2015/sylvia', fullText: 'Annaleigh Ashford is a very good dog.' }), 'release');
+  assert.equal(at({ url: 'https://x.com/2015/10/sylvia', wrongShow: true }), 'keep');
+  assert.equal(at({ url: 'https://x.com/2015/10/sylvia', wrongProductionNote: 'Pre-opening guard: review dated 2015-06-30 is 90+ days before show starts 2015-10-27' }), 'none', 'a real date');
+});
+
+test('a full article that names nobody from the run is not released on the listing alone', () => {
+  const grease = show('grease-2007', 'Grease', '2007-08-19', '2009-01-04', { cast: ['Max Crumm', 'Laura Osnes', 'Jenny Powers', 'Matthew Saldivar', 'Kirsten Wyatt'].map((name) => ({ name })) });
+  const on = (over) => L.runEvidence({ review: { outletId: 'thr', source: 'dtli', publishDate: DAY, ...over }, show: grease, sameTitle: [] });
+  assert.equal(on({ dtliExcerpt: 'Tackily produced.' }).ok, true);
+  assert.equal(on({ fullText: 'Fox did Grease Live with a big cast and cameras. '.repeat(40) }).why, 'text-names-nobody-from-run');
+});
+
+test('release strips a byline that only the listing gave, and keeps a real one', () => {
+  const rows = [...Array(25)].map(() => ({ review: { criticName: 'Ben Brantley', outletId: 'nytimes', source: 'web-search' } }));
+  rows.push({ review: { criticName: 'Elysa Gardner', outletId: 'usatoday', source: 'web-search' } });
+  const counts = L.bylineCounts(rows);
+  const url = 'http://www.usatoday.com/2009-09-29-rain_N.htm';
+  const fix = (over, siblings = []) => { const r = { criticName: 'Ben Brantley', outletId: 'usatoday', source: 'dtli', url, ...over }; L.repairReleased(r, { counts, siblings }); return r.criticName; };
+  assert.equal(fix({}), 'Unknown');
+  assert.equal(fix({}, [{ outletId: 'usatoday', criticName: 'Elysa Gardner', url: `${url}?csp=34`.replace('http:', 'https:') }]), 'Elysa Gardner');
+  assert.equal(fix({ outletId: 'nytimes' }), 'Ben Brantley');
+  assert.equal(fix({ source: 'web-search' }), 'Ben Brantley');
+  assert.equal(fix({ fullText: 'By Ben Brantley. A fine evening.' }), 'Ben Brantley');
+  assert.equal(fix({ criticName: 'Jane Newcomer' }), 'Jane Newcomer', 'no home elsewhere: nothing contradicts it');
+});
+
+test('release drops a star icon scraped off a listing page and asks for a new score', () => {
+  const r = { outletId: 'timeout', scoreSource: 'star-icon', scoreConfidence: 'low', originalScore: '1/5', originalScoreNormalized: 20, assignedScore: 88, llmScore: { score: 81 } };
+  assert.deepEqual(L.repairReleased(r, { counts: new Map() }), ['star-icon']);
+  assert.equal(r.originalScore, null);
+  assert.equal(r.originalScoreNormalized, null);
+  assert.equal(r.scoreSource, 'star-icon-cleared');
+  assert.equal(r.needsRescore, true);
+  const real = { outletId: 'timeout', scoreSource: 'timeout-svg-stars', originalScore: '4/5' };
+  assert.deepEqual(L.repairReleased(real, { counts: new Map() }), []);
+});
+
+test('nothing a release empties is put back by the push restore', () => {
+  const { PROTECTED_FIELDS, isIntentionalClear } = require('../../scripts/lib/review-write-guard.js');
+  const committed = flagged({ criticName: 'David Cote', outletId: 'timeout', source: 'bww-reviews', dtliExcerpt: 'Laurence Fishburne', contentTier: 'invalid', contentTierReason: 'Wrong production', incompleteReason: 'x',
+    fullText: 'Laurence Fishburne commands the stage. '.repeat(60), scoreSource: 'star-icon', scoreConfidence: 'low', originalScore: '1/5', originalScoreNormalized: 20, assignedScore: 88, llmScore: { score: 81 } });
+  const local = structuredClone(committed);
+  L.applyImportDateRelease(local, 'names');
+  L.repairReleased(local, { counts: new Map() });
+  const empty = (v) => v == null || v === '';
+  const back = PROTECTED_FIELDS.filter((f) => !empty(committed[f]) && empty(local[f]) && !isIntentionalClear(f, local, committed));
+  assert.deepEqual(back, []);
+  assert.notEqual(local.contentTierReason, 'Wrong production');
+});
+
+test('a hidden copy stays hidden when the same critic\'s review is already on the site', () => {
+  const r = { outletId: 'timeout', criticName: 'Adam Feldman' };
+  const shown = { outletId: 'timeout', criticName: 'Adam Feldman', assignedScore: 97 };
+  assert.equal(L.alreadyShown(r, [shown]), true);
+  assert.equal(L.alreadyShown(r, [{ ...shown, wrongProduction: true }, { ...shown, criticName: 'David Cote' }]), false);
+  assert.equal(L.alreadyShown({ ...r, criticName: 'Unknown' }, [{ ...shown, criticName: 'Unknown' }]), false);
+});
+
+test('a corrected date is judged on its own, not on the one parked before it', () => {
+  const r = review({ importPublishDate: DAY, publishDate: '2015-02-03' });
+  assert.equal(L.isImportDated(r, piles), false);
+});
+
+test('url dates: slash, dash, compact and US forms; article ids are ignored', () => {
+  assert.deepEqual(L.urlYearMonth('http://a.com/blog/2008/12/x.html'), { year: 2008, month: 12 });
+  assert.deepEqual(L.urlYearMonth('http://a.com/reviews/2008-01-10-mermaid_N.htm'), { year: 2008, month: 1 });
+  assert.deepEqual(L.urlYearMonth('http://news.yahoo.com/s/ap/20090426/x'), { year: 2009, month: 4 });
+  assert.deepEqual(L.urlYearMonth('http://www.nypost.com/seven/01182008/x'), { year: 2008, month: 1 });
+  assert.equal(L.urlYearMonth('http://a.com/reviews/1984-2/', { title: '1984' }), null, 'title year');
+  assert.equal(L.urlYearMonth('http://a.com/x?d=2008/12/01'), null, 'query string');
+  assert.equal(L.urlYearMonth('http://a.com/x/05112008/'), null, 'day-first or an id');
+  assert.equal(L.urlYearMonth('http://www.variety.com/review/VE1117939837.html'), null);
+  assert.equal(L.urlYearMonth('http://web.archive.org/web/20100417211256/http://a.com/x'), null);
+});
+
+test('end to end: the date flagger lifts the flags and a second run changes nothing', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'import-date-'));
+  const texts = join(dir, 'review-texts');
+  const names = { 'thurgood-2008': 'Laurence Fishburne', 'november-2008': 'Nathan Lane', 'xanadu-2007': 'Kerry Butler' };
+  for (const [id, name] of Object.entries(names)) {
+    mkdirSync(join(texts, id), { recursive: true });
+    writeFileSync(join(texts, id, 'variety--unknown.json'), JSON.stringify(flagged({ showId: id, outlet: 'Variety', dtliExcerpt: `${name} is a joy.` })));
+  }
+  writeFileSync(join(dir, 'shows.json'), JSON.stringify({ shows: SHOWS }));
+  const run = () => {
+    const r = spawnSync('node', [join(ROOT, 'scripts/flag-wrong-production-by-date.js'), '--apply'], { env: { ...process.env, REVIEW_TEXTS_DIR: texts, SHOWS_PATH: join(dir, 'shows.json') }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return Object.keys(names).map((id) => readFileSync(join(texts, id, 'variety--unknown.json'), 'utf8'));
+  };
+  const first = run();
+  for (const raw of first) {
+    const d = JSON.parse(raw);
+    assert.ok(!d.wrongProduction, 'flag lifted');
+    assert.ok(!d.publishDate);
+    assert.equal(d.importPublishDate, DAY);
+  }
+  assert.deepEqual(run(), first);
+});

@@ -196,6 +196,7 @@ const EXCLUDED_FILES = new Set([
   'scripts/lib/regional-venue-mismatch.js', // BRO-8643: on the scoring inclusion watchlist
   'scripts/rebuild-all-reviews.js',
   'scripts/lib/date-guard.js',
+  'scripts/lib/import-date-piles.js', // BRO-10036: on the scoring inclusion watchlist
   'scripts/lib/wrong-production-autoclear.js',
   'scripts/lib/show-title-years.js', // BRO-8591: scoring watchlist entry
   'scripts/lib/collected-before-previews.js',
