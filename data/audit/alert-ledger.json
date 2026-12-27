@@ -65687,13 +65687,13 @@
       "title": "Test red on main: no bare-string override collides with another tracked show's own title [testCodeFailure]",
       "firstSeen": "2026-12-25T18:56:41.383Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.383Z",
-      "lastSeen": "2026-12-27T04:30:27.923Z",
+      "lastSeen": "2026-12-27T04:45:55.162Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.282Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.282Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "land-preexisting:tests/unit/mezzanine-override-collision-auditor.test.mjs::Mezzanine override collision auditor": {
       "status": "open",
@@ -65701,13 +65701,13 @@
       "title": "Test red on main: Mezzanine override collision auditor",
       "firstSeen": "2026-12-25T18:56:41.411Z",
       "incidentOpenedAt": "2026-12-25T18:56:41.411Z",
-      "lastSeen": "2026-12-27T04:30:27.959Z",
+      "lastSeen": "2026-12-27T04:45:55.185Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.310Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.310Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 1
+      "silentRefires": 2
     },
     "live-data-test:tests/unit/mezzanine-override-collision-auditor.test.mjs::no bare-string override collides with another tracked show's own title": {
       "status": "open",
@@ -65949,13 +65949,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T04:30:28.033Z",
+      "lastSeen": "2026-12-27T04:45:55.091Z",
       "lastNotifiedAt": "2026-12-26T14:15:14.993Z",
       "lastSurfacedAt": "2026-12-26T14:15:14.993Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 43
+      "silentRefires": 44
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65963,13 +65963,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T04:30:28.072Z",
+      "lastSeen": "2026-12-27T04:45:55.114Z",
       "lastNotifiedAt": "2026-12-26T14:15:15.037Z",
       "lastSurfacedAt": "2026-12-26T14:15:15.037Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 43
+      "silentRefires": 44
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66194,13 +66194,13 @@
       "title": "Test red on main: at least 300 UK regional productions with a city, each scoreable or listed below-bar [testCodeFailure]",
       "firstSeen": "2026-12-27T03:19:58.409Z",
       "incidentOpenedAt": "2026-12-27T03:19:58.409Z",
-      "lastSeen": "2026-12-27T04:30:27.996Z",
+      "lastSeen": "2026-12-27T04:45:55.140Z",
       "lastNotifiedAt": "2026-12-27T03:19:58.409Z",
       "lastSurfacedAt": "2026-12-27T03:19:58.409Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 3
+      "silentRefires": 4
     },
     "live-data-test:scripts/uk-regional-coverage.test.mjs::at least 300 UK regional productions with a city, each scoreable or listed below-bar": {
       "status": "open",
@@ -66237,12 +66237,13 @@
       "title": "Test red on main: classify-market-routing parity vs committed baseline (95 samples) [testCodeFailure]",
       "firstSeen": "2026-12-27T04:11:55.252Z",
       "incidentOpenedAt": "2026-12-27T04:11:55.252Z",
-      "lastSeen": "2026-12-27T04:30:27.882Z",
+      "lastSeen": "2026-12-27T04:45:55.063Z",
       "lastNotifiedAt": "2026-12-27T04:11:55.252Z",
       "lastSurfacedAt": "2026-12-27T04:11:55.252Z",
       "notifyCount": 1,
       "cardId": null,
-      "linearIdentifier": null
+      "linearIdentifier": null,
+      "silentRefires": 1
     },
     "live-data-test:tests/unit/classify-market-routing-parity.test.mjs::classify-market-routing parity vs committed baseline (95 samples)": {
       "status": "open",
