@@ -316,6 +316,8 @@ export function quietThinWeek(facts, stats) {
   const ownOpening = (t) => (facts.lines || []).some(l => l.startsWith(`Opening: ${t}, `)
     && new RegExp(`^${own}(?! \\(secondary)`).test(l.slice(`Opening: ${t}, `.length)));
   const titles = [...stats.keys()];
+  // Nothing thinly reviewed to keep out of the lead: the normal rules are fine.
+  if (!titles.some(t => ownOpening(t) && stats.get(t).count < WELL_REVIEWED_MIN)) return null;
   const over = (t) => (facts.lines || []).includes(closedFactLine(t));
   const leads = titles.filter(t => (inLine('Closing soon', t) || ownOpening(t)) && !over(t) && stats.get(t).count >= WELL_REVIEWED_MIN)
     .sort((a, b) => stats.get(b).count - stats.get(a).count);
