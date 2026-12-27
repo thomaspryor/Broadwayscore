@@ -483,6 +483,13 @@ function depsChangedSince(git, base, head) {
   return Boolean(git('diff', '--name-only', base, head, '--', 'package.json', 'package-lock.json').stdout);
 }
 
+// A scoped run cannot establish that a dependency change passes the full suite.
+function reportScopedDependencyGates(summary, git, base, head, scoped) {
+  if (!scoped || !depsChangedSince(git, base, head)) return summary;
+  return summary.replace(/^(\| (?:unit-tests-node|unit-tests-tsx|unit-tests-e2e|scripts-lib-tests) \|) PASS (\|.*) \|$/gm,
+    '$1 SKIPPED $2; related tests only, dependencies changed, full suite runs in land.yml |');
+}
+
 /**
  * Run fn(worktreeDir) on <sha> checked out in a throwaway detached worktree at <dir>, then remove
  * it. The caller's checkout (HEAD, branch, index) is never touched, so it can keep committing
@@ -764,7 +771,8 @@ function main(argv = process.argv.slice(2)) {
         }
       }
       const d = run('node', ['scripts/lib/land-gate-delta.js', '--base-dir', baseDir, '--branch-dir', branchDir, '--gates', opts.gates.join(','), '--base-source', depsChanged ? 'skipped: deps changed vs base (BRO-6114)' : red ? `ran locally for ${red}` : 'not needed (every gate green on HEAD)'], { env: localGateEnv(env), stdio: ['ignore', 'pipe', 'inherit'] });
-      console.log(d.stdout);
+      const report = reportScopedDependencyGates(d.stdout, git, base, head, Boolean(localScope.dir));
+      console.log(report);
       let clean = d.code === 0;
       // BRO-7186: disk filled during the run, or the raw gate logs show ENOSPC (on either side, clean or not):
       // those failures are the machine's, not the branch's. The delta summary drops error text, so read the logs.
@@ -781,7 +789,7 @@ function main(argv = process.argv.slice(2)) {
         console.log(`land-local-check: re-ran ${files.length} new-failure file(s) alone: ${again.code === 0 ? 'all pass (failed only under gauntlet load)' : 'still failing'}`);
         clean = again.code === 0;
       }
-      console.log(`land-local-check: ${clean ? 'CLEAN, no new failures' : 'NEW FAILURES, fix them before pushing land/'} (${Math.round((Date.now() - t0) / 60_000)} min; logs in ${out})`);
+      console.log(`land-local-check: ${clean ? (report !== d.stdout ? 'SCOPED, no new failures; dependency test gates skipped' : 'CLEAN, no new failures') : 'NEW FAILURES, fix them before pushing land/'} (${Math.round((Date.now() - t0) / 60_000)} min; logs in ${out})`);
       return clean ? 0 : 1;
     }, {
       pollMs: 15_000,
@@ -797,7 +805,7 @@ function main(argv = process.argv.slice(2)) {
   }
 }
 
-module.exports = { localGateEnv, prepareLocalScope, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
+module.exports = { localGateEnv, prepareLocalScope, reportScopedDependencyGates, runWithinBudget, LOCAL_BUDGET_MS, printRunProof, deepenRounds, nextHistoryStep, noCommonHistoryRecipe, findMergeBase, headShallowRoots, DEEPEN_TIMEOUT_MS, isolatedRecheckPlan, aloneRunFinished, writeScopeFiles, adoptAloneResult, MAX_ISOLATED_FILES, cleanupStaleRuns, staleRunDecision, processCwds, liveProcessIn, parseWorktreeList, clearStaleDevTypes, dirtyTreeMessage, nodeModulesRemedy, main, withBaseWorktree, depsChangedSince, linkIgnored, resolvedNodeModules, ignoredPaths, parseArgs, newFailureFiles, missingCoreData, hasOwnNodeModules, restorePrebuildResidue, stageGauntletHarness, HARNESS_FILES, CORE_DATA_FILES, DEFAULT_GATES, LOCAL_SKIPPED_GATES };
 
 module.exports.makeWaiter = makeWaiter;
 module.exports.MutexTimeout = MutexTimeout;
