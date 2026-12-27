@@ -1,35 +1,13 @@
 {
-  "generatedAt": "2026-12-27T08:34:21.531Z",
+  "generatedAt": "2026-12-27T09:57:33.821Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 359,
-  "clean": 358,
-  "defective": 1,
-  "byType": {
-    "missing-from-prod": 1
-  },
-  "shows": [
-    {
-      "showId": "oh-zeus-uk-tour-regional-2026",
-      "title": "Oh Zeus!",
-      "openingDate": "2026-03-20",
-      "ok": false,
-      "defects": [
-        {
-          "type": "missing-from-prod",
-          "detail": "2 scored outlet(s) absent from the deployed payload: all-that-dazzles-uk, thereviewshub"
-        }
-      ],
-      "missingFromProd": [
-        "all-that-dazzles-uk",
-        "thereviewshub"
-      ],
-      "localCount": 2,
-      "deployedCount": 0,
-      "firstDefectAt": "2026-12-27T08:34:18.351Z"
-    }
-  ],
+  "clean": 359,
+  "defective": 0,
+  "byType": {},
+  "shows": [],
   "persistentDefective": 0,
   "staleGraceHours": 6
 }
