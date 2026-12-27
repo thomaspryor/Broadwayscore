@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9109-c",
   "planId": "f989d6c1-1110-447c-b173-a289e6f86b1c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T05:07:12.539Z",
   "submitter": {
     "name": null,
@@ -230,5 +230,129 @@
         "description": "west-side-story-2009/theater-life--eric-march.json: dateSource"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T06:15:56.945Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mary-stuart-2009/theater-life--eric-march.json publishDate: \"2010-04-05T02:05:00\" -> \"2009-04-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mary-stuart-2009/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mary-stuart-2009/theater-life--eric-march.json wrongProduction: true -> false (retracted contentTier, contentTierReason, incompleteDetail, incompleteReason, tierReason)"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "mary-stuart-2009/theater-life--eric-march.json wrongProductionManualClear: null -> true"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "newsies-the-musical-2012/theater-life--eric-march.json publishDate: \"2012-09-17T17:25:00\" -> \"2012-03-29\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "newsies-the-musical-2012/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "once-2012/theater-life--eric-march.json publishDate: \"2012-09-17T17:26:00\" -> \"2012-03-18\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "once-2012/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "south-pacific-2008/theater-life--eric-march.json publishDate: \"2010-03-22T18:51:00\" -> \"2008-04-03\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "south-pacific-2008/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tarzan-2006/theater-life--eric-march.json publishDate: \"2007-02-05T18:29:00\" -> \"2006-05-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "tarzan-2006/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-color-purple-2005/theater-life--eric-march.json publishDate: \"2007-01-18T21:45:00\" -> \"2005-12-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-color-purple-2005/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-drowsy-chaperone-2006/theater-life--eric-march.json publishDate: \"2007-01-18T15:41:00\" -> \"2006-05-01\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-drowsy-chaperone-2006/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-dog-laughed-2006/theater-life--eric-march.json publishDate: \"2007-02-05T18:32:00\" -> \"2006-11-13\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-dog-laughed-2006/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-mermaid-2008/theater-life--eric-march.json publishDate: \"2009-01-14T01:38:00\" -> \"2008-01-10\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-little-mermaid-2008/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-vertical-hour-2006/theater-life--eric-march.json publishDate: \"2007-01-18T18:08:00\" -> \"2006-11-30\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-vertical-hour-2006/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "west-side-story-2009/theater-life--eric-march.json publishDate: \"2010-03-22T18:43:00\" -> \"2009-03-19\""
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "west-side-story-2009/theater-life--eric-march.json dateSource: null -> \"aggregator-listing:theater-life-upload\""
+    }
+  ],
+  "executedIn": "ci"
 }
