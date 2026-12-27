@@ -1,43 +1,21 @@
 {
-  "updatedAt": "2026-12-27T23:27:28.754Z",
-  "processed": 1682,
-  "failed": 663,
-  "successRate": "71.7%",
+  "updatedAt": "2026-12-28T00:01:52.220Z",
+  "processed": 1727,
+  "failed": 688,
+  "successRate": "71.5%",
   "tierBreakdown": {
-    "playwright": 1238,
+    "playwright": 1271,
     "amp": 13,
-    "browserbase": 28,
+    "browserbase": 34,
     "directCookies": 0,
-    "scrapingdog": 83,
+    "scrapingdog": 89,
     "scrapingbee": 0,
-    "brightdata": 125,
-    "archiveToday": 305,
-    "archive": 59
+    "brightdata": 128,
+    "archiveToday": 318,
+    "archive": 63
   },
-  "browserbaseSessions": 14,
+  "browserbaseSessions": 18,
   "recentActivity": [
-    {
-      "t": "2026-12-27T23:07:19.913Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T23:09:58.053Z",
-      "event": "bb-session",
-      "session": "dae95f44",
-      "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011430208&html_title="
-    },
-    {
-      "t": "2026-12-27T23:09:58.330Z",
-      "event": "bb-cookie-inject",
-      "domain": "nytimes.com"
-    },
-    {
-      "t": "2026-12-27T23:11:32.773Z",
-      "event": "bb-session",
-      "session": "55979edd",
-      "url": "https://www.bloomberg.com/news/2010-10-01/miners-morph-into-painters-in-play-by-"
-    },
     {
       "t": "2026-12-27T23:11:33.074Z",
       "event": "bb-cookie-inject",
@@ -125,6 +103,30 @@
       "t": "2026-12-27T23:23:46.796Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:34:31.354Z",
+      "event": "bb-session",
+      "session": "355d7a5a",
+      "url": "https://www.hollywoodreporter.com/review/david-byrnes-american-utopia-theater-re"
+    },
+    {
+      "t": "2026-12-27T23:35:01.359Z",
+      "event": "bb-session",
+      "session": "7607b330",
+      "url": "https://deadline.com/2019/10/david-byrne-broadway-review-american-utopia-talking"
+    },
+    {
+      "t": "2026-12-27T23:43:29.302Z",
+      "event": "bb-session",
+      "session": "dd38f262",
+      "url": "http://www.theaterscene.net/plays/offbway-plays/fairview/victor-gluck/"
+    },
+    {
+      "t": "2026-12-27T23:57:04.664Z",
+      "event": "bb-session",
+      "session": "8b6e4829",
+      "url": "http://www.huffingtonpost.com/entry/stage-door-pete-the-cat-the-government-inspe"
     }
   ]
 }
