@@ -51724,13 +51724,13 @@
       "title": "Test red on main: real data loads and gives the expected answers for the four JS outlets [testCodeFailure]",
       "firstSeen": "2026-11-25T21:15:32.320Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.536Z",
-      "lastSeen": "2026-12-27T21:45:52.471Z",
+      "lastSeen": "2026-12-27T22:05:26.955Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.536Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.536Z",
       "notifyCount": 6,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "live-data-test:tests/unit/site-search-market-history-live.test.mjs::real data loads and gives the expected answers for the four JS outlets": {
       "status": "open",
@@ -64877,13 +64877,13 @@
       "title": "Test red on main: REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption [testCodeFailure]",
       "firstSeen": "2026-12-23T03:39:06.984Z",
       "incidentOpenedAt": "2026-12-27T21:17:28.331Z",
-      "lastSeen": "2026-12-27T21:45:52.587Z",
+      "lastSeen": "2026-12-27T22:05:27.060Z",
       "lastNotifiedAt": "2026-12-27T21:17:28.331Z",
       "lastSurfacedAt": "2026-12-27T21:17:28.331Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "land:land/bro-9800-speed": {
       "status": "resolved",
@@ -65970,13 +65970,13 @@
       "title": "Test red on main: live reviews.json carries at most 3100 Unknown/missing critic names [testCodeFailure]",
       "firstSeen": "2026-12-26T14:15:14.993Z",
       "incidentOpenedAt": "2026-12-26T14:15:14.993Z",
-      "lastSeen": "2026-12-27T21:45:52.513Z",
+      "lastSeen": "2026-12-27T22:05:27.012Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.173Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.173Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 26
+      "silentRefires": 27
     },
     "land-preexisting:tests/unit/unknown-critic-backlog-live-data.test.mjs::Unknown-critic backlog ceiling": {
       "status": "open",
@@ -65984,13 +65984,13 @@
       "title": "Test red on main: Unknown-critic backlog ceiling",
       "firstSeen": "2026-12-26T14:15:15.037Z",
       "incidentOpenedAt": "2026-12-26T14:15:15.037Z",
-      "lastSeen": "2026-12-27T21:45:52.550Z",
+      "lastSeen": "2026-12-27T22:05:27.035Z",
       "lastNotifiedAt": "2026-12-27T14:40:21.214Z",
       "lastSurfacedAt": "2026-12-27T14:40:21.214Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 26
+      "silentRefires": 27
     },
     "land:land/bro-9914-continuations": {
       "status": "resolved",
@@ -66594,13 +66594,13 @@
       "title": "Test red on main: reviews.json: no new included review stores an aggregator-page url [testCodeFailure]",
       "firstSeen": "2026-12-27T20:28:28.631Z",
       "incidentOpenedAt": "2026-12-27T20:28:28.631Z",
-      "lastSeen": "2026-12-27T21:45:52.666Z",
+      "lastSeen": "2026-12-27T22:05:27.083Z",
       "lastNotifiedAt": "2026-12-27T20:28:28.631Z",
       "lastSurfacedAt": "2026-12-27T20:28:28.631Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null,
-      "silentRefires": 7
+      "silentRefires": 8
     },
     "land:land/bro-10093-critic-names": {
       "status": "resolved",
@@ -66680,6 +66680,19 @@
       "lastSeen": "2026-12-27T21:45:00.342Z",
       "lastNotifiedAt": "2026-12-27T21:45:00.342Z",
       "lastSurfacedAt": "2026-12-27T21:45:00.342Z",
+      "notifyCount": 1,
+      "cardId": null,
+      "linearIdentifier": null
+    },
+    "land-preexisting:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live r#0b7b84f57c": {
+      "status": "open",
+      "disposition": "digest",
+      "title": "Test red on main: urlNamesOtherNyHouse never fires on a live review of its own show [testCodeFailure]",
+      "firstSeen": "2026-12-27T22:05:26.986Z",
+      "incidentOpenedAt": "2026-12-27T22:05:26.986Z",
+      "lastSeen": "2026-12-27T22:05:26.986Z",
+      "lastNotifiedAt": "2026-12-27T22:05:26.986Z",
+      "lastSurfacedAt": "2026-12-27T22:05:26.986Z",
       "notifyCount": 1,
       "cardId": null,
       "linearIdentifier": null
