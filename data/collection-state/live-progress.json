@@ -1,19 +1,130 @@
 {
-  "updatedAt": "2026-12-27T23:23:49.665Z",
-  "processed": 1,
-  "failed": 0,
-  "successRate": "100.0%",
+  "updatedAt": "2026-12-27T23:27:28.754Z",
+  "processed": 1682,
+  "failed": 663,
+  "successRate": "71.7%",
   "tierBreakdown": {
-    "playwright": 1,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 1238,
+    "amp": 13,
+    "browserbase": 28,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 83,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 0
+    "brightdata": 125,
+    "archiveToday": 305,
+    "archive": 59
   },
-  "browserbaseSessions": 0,
-  "recentActivity": []
+  "browserbaseSessions": 14,
+  "recentActivity": [
+    {
+      "t": "2026-12-27T23:07:19.913Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:09:58.053Z",
+      "event": "bb-session",
+      "session": "dae95f44",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011430208&html_title="
+    },
+    {
+      "t": "2026-12-27T23:09:58.330Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:11:32.773Z",
+      "event": "bb-session",
+      "session": "55979edd",
+      "url": "https://www.bloomberg.com/news/2010-10-01/miners-morph-into-painters-in-play-by-"
+    },
+    {
+      "t": "2026-12-27T23:11:33.074Z",
+      "event": "bb-cookie-inject",
+      "domain": "bloomberg.com"
+    },
+    {
+      "t": "2026-12-27T23:13:12.140Z",
+      "event": "bb-session",
+      "session": "ca3cd2c0",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9f0ce0df143ff931a25753c1"
+    },
+    {
+      "t": "2026-12-27T23:13:12.414Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:14:08.993Z",
+      "event": "bb-session",
+      "session": "2b87700c",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?id=1077011431924&html_title="
+    },
+    {
+      "t": "2026-12-27T23:14:09.210Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:16:23.428Z",
+      "event": "bb-session",
+      "session": "e66dadf5",
+      "url": "http://www.nytimes.com/2013/07/15/arts/dance/forever-tango-incudes-dancing-with-"
+    },
+    {
+      "t": "2026-12-27T23:16:23.677Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:18:27.554Z",
+      "event": "bb-session",
+      "session": "1da0b526",
+      "url": "http://www.hollywoodreporter.com/review/let-be-theater-review-592468"
+    },
+    {
+      "t": "2026-12-27T23:19:45.716Z",
+      "event": "bb-session",
+      "session": "da766a8f",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9c03e7dd1431f937a15753c1"
+    },
+    {
+      "t": "2026-12-27T23:19:46.019Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:20:53.524Z",
+      "event": "bb-session",
+      "session": "cc0ca113",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?res=9B0CE4D71639F936A15757C0"
+    },
+    {
+      "t": "2026-12-27T23:20:53.759Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:22:18.884Z",
+      "event": "bb-session",
+      "session": "a7110b9b",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?html_title=&tols_title=45%20"
+    },
+    {
+      "t": "2026-12-27T23:22:19.108Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T23:23:46.559Z",
+      "event": "bb-session",
+      "session": "f93c6746",
+      "url": "http://theater.nytimes.com/mem/theater/treview.html?_r=3&html_title=&tols_title="
+    },
+    {
+      "t": "2026-12-27T23:23:46.796Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    }
+  ]
 }
