@@ -27,6 +27,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const http = require('http');
 const https = require('https');
 const { hasHelpFlag } = require('./lib/cli-help.js');
 const { extractBylineFromText, printedBylineOverride } = require('./lib/byline-from-text');
@@ -86,7 +87,11 @@ function isOutletNamePlaceholder(outletId, data) {
 
 function getPage(url, redirects = 3) {
   return new Promise((resolve) => {
-    const req = https.get(url, { headers: { 'User-Agent': 'curl/8.5.0' }, timeout: 25000 }, (res) => {
+    // A stored http:// link made https.get throw and ended the whole run (BRO-10093).
+    let client = null;
+    try { client = { 'http:': http, 'https:': https }[new URL(url).protocol]; } catch { /* not a link */ }
+    if (!client) { resolve(null); return; }
+    const req = client.get(url, { headers: { 'User-Agent': 'curl/8.5.0' }, timeout: 25000 }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
         res.resume();
         resolve(getPage(new URL(res.headers.location, url).toString(), redirects - 1));
@@ -198,6 +203,6 @@ async function main() {
   console.log(`\n${apply ? 'APPLIED' : 'DRY RUN'}: override ${counts.override}, page-override ${counts['page-override']}, fill ${counts.fill}, page ${counts.page}, refused ${counts.refused} ${JSON.stringify(refusals)}, untouched ${counts.noop}`);
 }
 
-module.exports = { decideByline, isUnnamed, isOutletNamePlaceholder };
+module.exports = { decideByline, isUnnamed, isOutletNamePlaceholder, getPage };
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
