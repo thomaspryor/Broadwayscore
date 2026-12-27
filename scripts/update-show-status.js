@@ -24,6 +24,7 @@ const { shouldTrustShowScoreClosed } = require('./lib/showscore-closure-guard');
 const { writeClosingDate, canWriteClosingDate } = require('./lib/closing-date-guard');
 const { isTodayTixBookingHorizon } = require('./lib/closing-date-evidence');
 const { hasBookableEvidence, buildBlockedReopenRecord, formatBlockedReopensSummary } = require('./lib/todaytix-reopen-guard');
+const { isSeparateReturnRun, listingStartOf } = require('./lib/separate-return-run');
 const { countByShow, isStuckInPreviews, reviewsPredateRun, openingDateStillAhead, openSignalFromReviews, openSignalFromDiscovery, openingDateCorrectionFromCluster, openingDateCorrectionFromRoundup, chooseOpeningDateBackfill, estimatePressNight, dayOutletsFromDiscoveredReviews, openingDateFixForOpenShow, REVIEW_DERIVED_SOURCES } = require('./lib/opening-signal');
 const { previewsFallbackOpening, PREVIEWS_FALLBACK_GRACE_DAYS } = require('./lib/opening-date-fallback');
 const { openingDateSourceHint } = require('./lib/opening-date-sources');
@@ -294,6 +295,13 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
                 blockedReopens.push(buildBlockedReopenRecord(closedMatch, ttShow, 'no-bookable-evidence'));
                 break;
               }
+              // A return on the same id is a new run, not proof the old one never closed:
+              // reopening would stretch the old run over the gap. Discovery adds the return.
+              if (isSeparateReturnRun(closedMatch, ttShow)) {
+                console.log(`  ⏭️  ${closedMatch.title}: TodayTix (id=${ttShow.id}) sells a new run from ${listingStartOf(ttShow)}; ours ended ${closedMatch.closingDate} — staying closed`);
+                blockedReopens.push(buildBlockedReopenRecord(closedMatch, ttShow, 'separate-return-run'));
+                break;
+              }
               // A human-corrected closingDate is an explicit signal to trust over
               // TodayTix — reopening would leave status=open next to a protected,
               // now-contradictory closingDate.
@@ -344,6 +352,10 @@ async function refreshTodayTixDates(data, updates, opts = {}) {
 
         if (!ttEndDate) continue; // Open-ended run, skip date updates
         if (ttDateIsHorizon) continue; // BRO-7251: booking horizon, not a closing
+        if (isSeparateReturnRun(match, ttShow)) {
+          console.log(`  ⏭️  ${match.title}: TodayTix sells a new run from ${listingStartOf(ttShow)}; ours ends ${match.closingDate} — not an extension`);
+          continue;
+        }
 
         // Compare dates: only update if TodayTix date is LATER (extension)
         if (match.closingDate && ttEndDate > match.closingDate) {

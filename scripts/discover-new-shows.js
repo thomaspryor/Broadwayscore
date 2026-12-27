@@ -44,6 +44,8 @@ const { newRowDuplicate } = require('./lib/add-show-action');
 const { writeClosingDate } = require('./lib/closing-date-guard');
 const { applyTmFill } = require('./lib/tm-ob-fill');
 const { slugify, checkForDuplicate, findSameTitleTwinIfNoOpeningDate } = require('./lib/deduplication');
+const { rowForTodayTixListing, priorRunLink, returnRunId } = require('./lib/separate-return-run');
+const { hasBookableEvidence } = require('./lib/todaytix-reopen-guard');
 const { computeShowReconciliation, resolveReconciliationFields, appendReconciliationAudit, unreadableCandidateDates, planBreakerRelease, releasedByBreakerLast24h } = require('./lib/discovery-reconcile');
 const { validateChangeStability } = require('./lib/change-stability-guard');
 const { classifyTodayTixStartDate, unconfirmedStartFlags, productionIdYear } = require('./lib/todaytix-dates');
@@ -611,6 +613,7 @@ async function fetchShowsFromTodayTix() {
       description: show.description || '',
       todayTixCategory: show.category?.name || null,
       todaytixId: show.id || null,
+      todaytixBookable: hasBookableEvidence(show),
       ...unconfirmedStartFlags(bwayStart.unconfirmedStartDate),
       // provisional + discoverySource when rescued by the Broadway-house fallback
       ...bwayFallbackFlags(show),
@@ -646,6 +649,7 @@ async function fetchShowsFromTodayTix() {
       description: show.description || '',
       todayTixCategory: show.category?.name || null,
       todaytixId: show.id || null,
+      todaytixBookable: hasBookableEvidence(show),
       ...unconfirmedStartFlags(obStart.unconfirmedStartDate),
       // provisional + discoverySource when rescued by the venue-name fallback
       ...obFallbackFlags(show),
@@ -978,6 +982,7 @@ async function fetchShowsFromTodayTixLondon({ readPage = fetchTodayTixLondonPage
       description,
       todayTixCategory: show.category?.name || null,
       todaytixId: show.id || null,
+      todaytixBookable: hasBookableEvidence(show),
       ...unconfirmedStartFlags(weStart.unconfirmedStartDate),
     });
   }
@@ -2811,7 +2816,9 @@ async function discoverShows() {
   // Build todaytixId index for fast dedup
   const existingTodaytixIds = new Map();
   for (const s of data.shows) {
-    if (s.todaytixId) existingTodaytixIds.set(s.todaytixId, s);
+    if (!s.todaytixId) continue;
+    if (!existingTodaytixIds.has(s.todaytixId)) existingTodaytixIds.set(s.todaytixId, []);
+    existingTodaytixIds.get(s.todaytixId).push(s);
   }
 
   // Records candidate patches keyed by existing show id (BRO-2072) instead of
@@ -3040,8 +3047,9 @@ async function discoverShows() {
     }
 
     // Step 0: TodayTix ID dedup — most reliable, catches name mismatches
-    if (show.todaytixId && existingTodaytixIds.has(show.todaytixId)) {
-      const existing = existingTodaytixIds.get(show.todaytixId);
+    // (null when our rows on the id all ended well before this listing starts: a return run, added below).
+    const existing = show.todaytixId ? rowForTodayTixListing(existingTodaytixIds.get(show.todaytixId), show) : null;
+    if (existing) {
       reconcileMatchedShow(existing, show, null);
       skippedDuplicates.push({
         title: show.title,
@@ -3144,8 +3152,13 @@ async function discoverShows() {
     // ONE mintCandidateId() call at the top of this iteration (S0-T3) — see
     // that helper for the id-year rule (2027-Encores! chain) and the
     // market-suffix idempotency note (BRO-3237). Nothing between there and
-    // here mutates `show`, so this is byte-for-byte the id the retired-id
+    // here mutates `show`, so (a same-year return aside) this is byte-for-byte the id the retired-id
     // check just cleared.
+    // Step 0 let this through, so our rows on its TodayTix id are earlier runs (a recycled id has another title).
+    const returnOf = show.todaytixId ? priorRunLink((existingTodaytixIds.get(show.todaytixId) || [])
+      .filter((r) => titleKeyLoose(r.title) === titleKeyLoose(show.title))) : null;
+    // A return in the same year as the first run mints the first run's id, and would be dropped below.
+    if (returnOf && existingIds.has(minted.showId)) minted.marketSlug = minted.showId = returnRunId(minted.showId);
     const { openingDate, closingDate, previewsStartDate, idYear, idYearProvisional, marketSlug, showId } = minted;
 
     // Guard: skip if generated ID collides with existing DB or batch.
@@ -3210,6 +3223,7 @@ async function discoverShows() {
       // S5-T4: only stamped when the id year is the current-year fallback —
       // see mintCandidateId. A dated row carries no flag at all.
       ...(idYearProvisional ? { idYearProvisional: true } : {}),
+      ...(returnOf ? { priorRuns: [returnOf] } : {}),
     });
   }
 
@@ -3673,6 +3687,7 @@ async function discoverShows() {
         // BRO-9285: a title guessed from a URL slug stays findable for a fix.
         ...(show.titleFromUrl ? { titleFromUrl: true } : {}),
         ...(show.unconfirmedStartDate ? { unconfirmedStartDate: show.unconfirmedStartDate } : {}),
+        ...(show.priorRuns ? { priorRuns: show.priorRuns } : {}),
       };
       // BRO-4856: provenance, only when the gate kept the producer copy.
       if (showEntry.synopsis) showEntry.synopsisSource = 'discovery';

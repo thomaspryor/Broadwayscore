@@ -429,6 +429,7 @@ function titlesAgree(a, b) {
  * @returns {Array<{a:string, b:string, key:string, reason:string}>}
  */
 function findSharedTicketIdentityDupes(shows) {
+  const { isSeparateReturnRun } = require('./separate-return-run.js'); // lazy: it loads deduplication.js, which loads this file
   const dupes = [];
   if (!Array.isArray(shows)) return dupes;
   const byKey = new Map();
@@ -453,6 +454,8 @@ function findSharedTicketIdentityDupes(shows) {
         if (a.id === b.id) continue;
         if (isDeclaredTransferPair(a, b)) continue;
         if (!titlesAgree(a, b)) continue; // recycled listing id, not one production
+        // One listing id reused for a return that starts well after the other row closed: two runs, not a pair.
+        if (isSeparateReturnRun(a, b) || isSeparateReturnRun(b, a)) continue;
         const pairKey = [a.id, b.id].sort().join('\0');
         if (seen.has(pairKey)) continue;
         seen.add(pairKey);

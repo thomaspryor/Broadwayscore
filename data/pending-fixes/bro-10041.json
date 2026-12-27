@@ -1,0 +1,559 @@
+{
+  "issueNumber": "bro-10041",
+  "planId": "d9642d19-342e-43aa-a294-05663738d117",
+  "status": "pending",
+  "createdAt": "2026-12-27T04:22:06.238Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Give five returning shows and The Harder They Come one page per run, with true closing dates",
+    "steps": [
+      "BRO-10041: the 2026 UK premiere ran 18 March to 25 April 2026 (WhatsOnStage, Playbill).",
+      "BRO-10041: the 2026 run is over; the 2027 return is its own page.",
+      "BRO-10041: Return run at the Lyric Hammersmith, 28 January to 27 February 2027",
+      "BRO-10041: the 2026 run played one weekend in May; TodayTix reopened it with the 2027 dates on 20 November.",
+      "BRO-10041: the 2026 run is over; the March 2027 return is its own page.",
+      "BRO-10041: Return run at 92NY, 13 to 20 March 2027",
+      "BRO-10041: the summer run closed 16 August 2026 (BroadwayWorld).",
+      "BRO-10041: the summer run is over; the holiday return is its own page.",
+      "BRO-10041: Holiday return at Theater 555, 19 December 2026 to 3 January 2027",
+      "BRO-10041: the 2026 dates at the Garrick ended 12 July 2026.",
+      "BRO-10041: the 2026 dates are over; the January 2027 dates are their own page.",
+      "BRO-10041: Return dates at the Garrick, 11 and 18 January 2027",
+      "BRO-10041: Return run at DR2 Theatre, 27 June 2026 to 10 January 2027",
+      "BRO-10041: the first run began 13 September 2025.",
+      "BRO-10041: press night was 23 September 2025 (Theatre Weekly).",
+      "BRO-10041: the first run closed 1 November 2025 after a one-week extension.",
+      "BRO-10041: it is a musical.",
+      "BRO-10041: synopsis was empty.",
+      "BRO-10041: it is a musical.",
+      "BRO-10041: Return run at Stratford East, 16 May to 4 July 2026",
+      "BRO-10041: May 2026 review of the return run",
+      "BRO-10041: May 2026 review of the return run",
+      "BRO-10041: May 2026 review of the return run"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jajas-african-hair-braiding-off-west-end-2026",
+        "field": "closingDate",
+        "oldValue": "2027-02-27",
+        "newValue": "2026-04-25",
+        "description": "BRO-10041: the 2026 UK premiere ran 18 March to 25 April 2026 (WhatsOnStage, Playbill)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "jajas-african-hair-braiding-off-west-end-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "BRO-10041: the 2026 run is over; the 2027 return is its own page."
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10041: Return run at the Lyric Hammersmith, 28 January to 27 February 2027",
+        "priorRunOf": "jajas-african-hair-braiding-off-west-end-2026",
+        "inheritReviews": false,
+        "show": {
+          "id": "jajas-african-hair-braiding-off-west-end-2027",
+          "title": "Jaja's African Hair Braiding",
+          "slug": "jajas-african-hair-braiding-off-west-end-2027",
+          "venue": "Lyric Hammersmith",
+          "previewsStartDate": "2027-01-28",
+          "openingDate": null,
+          "closingDate": "2027-02-27",
+          "status": "upcoming",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [],
+          "runtime": "1h 30m",
+          "intermissions": 0,
+          "synopsis": "Jaja’s African Hair Braiding in Harlem is a salon full of funny, whip-smart, talented women ready to make you look and feel nice-nice. Every day, a lively and eclectic group of West African immigrant hair braiders are creating masterpieces on the heads of neighborhood women. Just like her mother, Dreamer Marie is trying to secure her future; she’s just graduated high school and all she wants to do is go to college.",
+          "images": {
+            "thumbnail": "/images/shows/jajas-african-hair-braiding-off-west-end-2027/thumbnail.webp",
+            "poster": "/images/shows/jajas-african-hair-braiding-off-west-end-2027/poster.webp",
+            "hero": "/images/shows/jajas-african-hair-braiding-off-west-end-2027/hero.webp"
+          },
+          "cast": [],
+          "creativeTeam": [
+            {
+              "name": "Jocelyn Bioh",
+              "role": "Playwright"
+            },
+            {
+              "name": "Monique Touko",
+              "role": "Director"
+            }
+          ],
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.whatsonstage.com/news/jajas-african-hair-braiding-to-return-to-london_1733883/",
+            "https://www.atgtickets.com/shows/jajas-african-hair-braiding/lyric-hammersmith/"
+          ],
+          "statusSource": "Return run at the Lyric Hammersmith, 28 January to 27 February 2027 (BRO-10041)",
+          "ticketLinks": [
+            {
+              "platform": "TodayTix",
+              "url": "https://www.todaytix.com/london/shows/45247-jajas-african-hair-braiding",
+              "priceFrom": 15
+            }
+          ]
+        }
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "messy-millie-off-broadway-2026",
+        "field": "closingDate",
+        "oldValue": "2027-03-20",
+        "newValue": "2026-05-03",
+        "description": "BRO-10041: the 2026 run played one weekend in May; TodayTix reopened it with the 2027 dates on 20 November."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "messy-millie-off-broadway-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "BRO-10041: the 2026 run is over; the March 2027 return is its own page."
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10041: Return run at 92NY, 13 to 20 March 2027",
+        "priorRunOf": "messy-millie-off-broadway-2026",
+        "inheritReviews": false,
+        "show": {
+          "id": "messy-millie-off-broadway-2027",
+          "title": "Messy Millie",
+          "slug": "messy-millie-off-broadway-2027",
+          "venue": "92NY Buttenwieser Hall",
+          "previewsStartDate": "2027-03-13",
+          "openingDate": "2027-03-13",
+          "closingDate": "2027-03-20",
+          "status": "upcoming",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [],
+          "runtime": "1h",
+          "intermissions": 0,
+          "ageRecommendation": "Ages 6+",
+          "synopsis": "Meet Millie. Millie has an amazing imagination! Millie is the most creative student in her class! Millie is a whirlwind of ideas! But Millie has one problem — she’s a mess!",
+          "images": {
+            "hero": "/images/shows/messy-millie-off-broadway-2027/hero.webp",
+            "thumbnail": "/images/shows/messy-millie-off-broadway-2027/thumbnail.webp",
+            "poster": "/images/shows/messy-millie-off-broadway-2027/poster.webp"
+          },
+          "cast": [],
+          "creativeTeam": [
+            {
+              "name": "Megan Doyle",
+              "role": "Director"
+            },
+            {
+              "name": "Megan Doyle",
+              "role": "Choreographer"
+            },
+            {
+              "name": "Jeffrey Sanzel",
+              "role": "Book"
+            },
+            {
+              "name": "Andrew Heidorn",
+              "role": "Music & Lyrics"
+            }
+          ],
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.newyorktheatreguide.com/show/43817-messy-millie",
+            "https://www.todaytix.com/nyc/shows/43817-messy-millie"
+          ],
+          "statusSource": "Return run at 92NY, 13 to 20 March 2027 (BRO-10041)",
+          "openingDateSource": "producer-schedule:92ny:no-previews",
+          "ticketLinks": [
+            {
+              "platform": "TodayTix",
+              "url": "https://www.todaytix.com/nyc/shows/43817-messy-millie",
+              "priceFrom": 48
+            }
+          ]
+        }
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "that-math-show-off-broadway-2026",
+        "field": "closingDate",
+        "oldValue": "2027-01-03",
+        "newValue": "2026-08-16",
+        "description": "BRO-10041: the summer run closed 16 August 2026 (BroadwayWorld)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "that-math-show-off-broadway-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "BRO-10041: the summer run is over; the holiday return is its own page."
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10041: Holiday return at Theater 555, 19 December 2026 to 3 January 2027",
+        "priorRunOf": "that-math-show-off-broadway-2026",
+        "inheritReviews": false,
+        "show": {
+          "id": "that-math-show-return-off-broadway-2026",
+          "title": "That Math Show",
+          "slug": "that-math-show-return-off-broadway-2026",
+          "venue": "Theater 555",
+          "previewsStartDate": "2026-12-19",
+          "openingDate": "2026-12-19",
+          "closingDate": "2027-01-03",
+          "status": "open",
+          "type": "special",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [],
+          "runtime": "1h 15m",
+          "intermissions": 0,
+          "synopsis": "The  Science Theater Company, that presented more than 800 performances of THAT PHYSICS SHOW and THAT CHEMISTRY SHOW, returns to off-Broadway with THAT MATH SHOW.  In association with the National Museum Of Mathematics (MoMath), the show features Dr. Arthur Benjamin, a nationally known \"math-e-magician\".",
+          "images": {
+            "thumbnail": "/images/shows/that-math-show-return-off-broadway-2026/thumbnail.webp",
+            "poster": "/images/shows/that-math-show-return-off-broadway-2026/poster.webp",
+            "hero": "/images/shows/that-math-show-return-off-broadway-2026/hero.webp"
+          },
+          "cast": [],
+          "creativeTeam": [],
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.newyorktheatreguide.com/show/47198-that-math-show",
+            "https://www.todaytix.com/nyc/shows/47198-that-math-show"
+          ],
+          "statusSource": "Holiday return at Theater 555, 19 December 2026 to 3 January 2027 (BRO-10041)",
+          "ticketLinks": [
+            {
+              "platform": "TodayTix",
+              "url": "https://www.todaytix.com/nyc/shows/47198-that-math-show",
+              "priceFrom": 57
+            }
+          ]
+        }
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "black-is-the-color-of-my-voice-west-end-2026",
+        "field": "closingDate",
+        "oldValue": "2027-01-18",
+        "newValue": "2026-07-12",
+        "description": "BRO-10041: the 2026 dates at the Garrick ended 12 July 2026."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "black-is-the-color-of-my-voice-west-end-2026",
+        "field": "status",
+        "oldValue": "open",
+        "newValue": "closed",
+        "description": "BRO-10041: the 2026 dates are over; the January 2027 dates are their own page."
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10041: Return dates at the Garrick, 11 and 18 January 2027",
+        "priorRunOf": "black-is-the-color-of-my-voice-west-end-2026",
+        "inheritReviews": false,
+        "show": {
+          "id": "black-is-the-color-of-my-voice-west-end-2027",
+          "title": "Black Is The Color Of My Voice",
+          "slug": "black-is-the-color-of-my-voice-west-end-2027",
+          "venue": "Garrick Theatre",
+          "previewsStartDate": "2027-01-11",
+          "openingDate": "2027-01-11",
+          "closingDate": "2027-01-18",
+          "status": "upcoming",
+          "type": "play",
+          "isRevival": false,
+          "category": "west-end",
+          "market": "west-end",
+          "tags": [],
+          "runtime": "1h 15m",
+          "intermissions": 0,
+          "ageRecommendation": "Ages 12+",
+          "synopsis": "Apphia Campbell's one-woman show about Nina Simone, charting the singer's journey from child prodigy to civil rights icon through her extraordinary music.",
+          "images": {
+            "hero": "/images/shows/black-is-the-color-of-my-voice-west-end-2027/hero.webp",
+            "thumbnail": "/images/shows/black-is-the-color-of-my-voice-west-end-2027/thumbnail.webp",
+            "poster": "/images/shows/black-is-the-color-of-my-voice-west-end-2027/poster.webp"
+          },
+          "cast": [
+            {
+              "name": "Apphia Campbell",
+              "role": "Solo performer"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Apphia Campbell",
+              "role": "Playwright"
+            }
+          ],
+          "provisional": true,
+          "evidenceUrls": [
+            "https://nimaxtheatres.com/shows/black-is-the-color-of-my-voice/"
+          ],
+          "statusSource": "Return dates at the Garrick, 11 and 18 January 2027 (BRO-10041)",
+          "ticketLinks": [
+            {
+              "platform": "TodayTix",
+              "url": "https://www.todaytix.com/london/shows/45893-black-is-the-color-of-my-voice",
+              "priceFrom": 33
+            }
+          ]
+        }
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10041: Return run at DR2 Theatre, 27 June 2026 to 10 January 2027",
+        "priorRunOf": "the-very-hungry-caterpillar-show-off-broadway-2023",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-very-hungry-caterpillar-show-off-broadway-2026",
+          "title": "The Very Hungry Caterpillar Show",
+          "slug": "the-very-hungry-caterpillar-show-off-broadway-2026",
+          "venue": "DR2 Theatre",
+          "previewsStartDate": "2026-06-27",
+          "openingDate": "2026-06-27",
+          "closingDate": "2027-01-10",
+          "status": "open",
+          "type": "play",
+          "isRevival": false,
+          "category": "off-broadway",
+          "market": "broadway",
+          "tags": [],
+          "runtime": "55m",
+          "intermissions": 0,
+          "ageRecommendation": "All ages",
+          "synopsis": "Four Eric Carle picture books come to life with dozens of handmade puppets, from the hungry caterpillar himself to a very lonely firefly and ten little rubber ducks.",
+          "images": {
+            "thumbnail": "/images/shows/the-very-hungry-caterpillar-show-off-broadway-2026/thumbnail.jpg",
+            "poster": "/images/shows/the-very-hungry-caterpillar-show-off-broadway-2026/poster.jpg",
+            "hero": null
+          },
+          "cast": [],
+          "creativeTeam": [
+            {
+              "name": "Eric Carle",
+              "role": "Original Books"
+            },
+            {
+              "name": "Jonathan Rockefeller",
+              "role": "Creator"
+            }
+          ],
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.newyorktheatreguide.com/show/46817-the-very-hungry-caterpillar-interactive-show",
+            "https://www.broadway.com/shows/very-hungry-caterpillar-show/"
+          ],
+          "statusSource": "Return run at DR2 Theatre, 27 June 2026 to 10 January 2027 (BRO-10041)",
+          "ticketLinks": [
+            {
+              "platform": "TodayTix",
+              "url": "https://www.todaytix.com/nyc/shows/46817-the-very-hungry-caterpillar-show"
+            }
+          ]
+        }
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-harder-they-come-off-west-end-2026",
+        "field": "previewsStartDate",
+        "oldValue": null,
+        "newValue": "2025-09-13",
+        "description": "BRO-10041: the first run began 13 September 2025."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-harder-they-come-off-west-end-2026",
+        "field": "openingDate",
+        "oldValue": "2025-09-24",
+        "newValue": "2025-09-23",
+        "description": "BRO-10041: press night was 23 September 2025 (Theatre Weekly)."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-harder-they-come-off-west-end-2026",
+        "field": "closingDate",
+        "oldValue": "2026-07-04",
+        "newValue": "2025-11-01",
+        "description": "BRO-10041: the first run closed 1 November 2025 after a one-week extension."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-harder-they-come-off-west-end-2026",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10041: it is a musical."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-harder-they-come-off-west-end-2026",
+        "field": "synopsis",
+        "oldValue": "",
+        "newValue": "Ivan, a young singer, arrives in Kingston, Jamaica, set on becoming a star, and runs into corruption in the church, the music business and the police. Suzan-Lori Parks adapts the 1972 film, with songs by Jimmy Cliff, Desmond Dekker and Toots and the Maytals.",
+        "description": "BRO-10041: synopsis was empty."
+      },
+      {
+        "type": "data-edit",
+        "file": "shows.json",
+        "showId": "the-harder-they-come-off-broadway-2023",
+        "field": "type",
+        "oldValue": "play",
+        "newValue": "musical",
+        "description": "BRO-10041: it is a musical."
+      },
+      {
+        "type": "add-show",
+        "description": "BRO-10041: Return run at Stratford East, 16 May to 4 July 2026",
+        "priorRunOf": "the-harder-they-come-off-west-end-2026",
+        "inheritReviews": false,
+        "show": {
+          "id": "the-harder-they-come-return-off-west-end-2026",
+          "title": "The Harder They Come",
+          "slug": "the-harder-they-come-return-off-west-end-2026",
+          "venue": "Theatre Royal Stratford East",
+          "previewsStartDate": "2026-05-16",
+          "openingDate": "2026-05-16",
+          "closingDate": "2026-07-04",
+          "status": "closed",
+          "type": "musical",
+          "isRevival": false,
+          "category": "off-west-end",
+          "market": "west-end",
+          "tags": [],
+          "runtime": "2h 30m",
+          "intermissions": 1,
+          "synopsis": "Ivan, a young singer, arrives in Kingston, Jamaica, set on becoming a star, and runs into corruption in the church, the music business and the police. Suzan-Lori Parks adapts the 1972 film, with songs by Jimmy Cliff, Desmond Dekker and Toots and the Maytals.",
+          "images": {
+            "thumbnail": "/images/shows/the-harder-they-come-return-off-west-end-2026/thumbnail.jpg",
+            "poster": "/images/shows/the-harder-they-come-return-off-west-end-2026/poster.jpg",
+            "hero": null
+          },
+          "cast": [
+            {
+              "name": "Natey Jones",
+              "role": "Ivan"
+            },
+            {
+              "name": "Madeline Charlemagne",
+              "role": "Elsa (to 6 June)"
+            },
+            {
+              "name": "Chanice Alexander-Burnett",
+              "role": "Elsa (from 8 June)"
+            },
+            {
+              "name": "Rachel John",
+              "role": "Daisy"
+            },
+            {
+              "name": "Danny Bailey",
+              "role": "José"
+            },
+            {
+              "name": "Craig Blake",
+              "role": "Ray"
+            },
+            {
+              "name": "Simon-Anthony Rhoden",
+              "role": "Pedro"
+            },
+            {
+              "name": "Ashley Samuels",
+              "role": "Preacher"
+            },
+            {
+              "name": "Thomas Vernal",
+              "role": "Mr. Hilton"
+            }
+          ],
+          "creativeTeam": [
+            {
+              "name": "Suzan-Lori Parks",
+              "role": "Book"
+            },
+            {
+              "name": "Jimmy Cliff",
+              "role": "Music & Lyrics"
+            },
+            {
+              "name": "Matthew Xia",
+              "role": "Director"
+            },
+            {
+              "name": "Shelley Maxwell",
+              "role": "Choreographer"
+            },
+            {
+              "name": "Simon Kenny",
+              "role": "Set Design"
+            },
+            {
+              "name": "Jessica Cabassa",
+              "role": "Costume Design"
+            },
+            {
+              "name": "Ciarán Cunningham",
+              "role": "Lighting Design"
+            }
+          ],
+          "provisional": true,
+          "evidenceUrls": [
+            "https://www.londonboxoffice.co.uk/news/post/full-cast-announced-for-the-harder-they-come",
+            "https://theatreweekly.com/the-harder-they-come-to-return-to-stratford-east-in-2026/"
+          ],
+          "statusSource": "Return run at Stratford East, 16 May to 4 July 2026 (BRO-10041)",
+          "openingDateSource": "producer-schedule:stratford-east:first-performance"
+        }
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-harder-they-come-off-west-end-2026/everything-theatre--sheilina-somani.json",
+        "destPath": "the-harder-they-come-return-off-west-end-2026/everything-theatre--sheilina-somani.json",
+        "description": "BRO-10041: May 2026 review of the return run"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-harder-they-come-off-west-end-2026/london-box-office--stuart-king.json",
+        "destPath": "the-harder-they-come-return-off-west-end-2026/london-box-office--stuart-king.json",
+        "description": "BRO-10041: May 2026 review of the return run"
+      },
+      {
+        "type": "review-file-op",
+        "operation": "move",
+        "sourcePath": "the-harder-they-come-off-west-end-2026/loureviews--louise-penn.json",
+        "destPath": "the-harder-they-come-return-off-west-end-2026/loureviews--louise-penn.json",
+        "description": "BRO-10041: May 2026 review of the return run"
+      }
+    ]
+  }
+}

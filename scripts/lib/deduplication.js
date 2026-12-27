@@ -1517,6 +1517,7 @@ module.exports = {
   getMarketPool,
   isSlugContainmentDuplicate,
   findSameTitleTwinIfNoOpeningDate,
+  sameHouseVenue,
   isLongClosedTwin,
   isSubtitleVariantOf,
   isColonSegmentVariant,

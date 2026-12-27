@@ -780,7 +780,7 @@ module.exports = {
   NYTG_BASE,
   cleanListingTitle,
   isoDay,
-  mergeByTitle,
+  mergeByTitle, RUN_BLOCK_GAP_DAYS,
   parseOvationTixBundle,
   parseTribeEvents,
   extractDatedJsonLdEvents,
