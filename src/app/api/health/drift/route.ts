@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'fs';
 import path from 'path';
 import { isAdmin } from '@/lib/admin-auth';
+import reviewsData from '../../../../../data/reviews.json';
+import showsData from '../../../../../data/shows.json';
 import { createRequire } from 'module';
 
 const nodeRequire = createRequire(import.meta.url);
-// scripts/lib/review-count-probe.js is the same library the cron uses
+// scripts/lib/review-count-stages.js is the same library the cron uses
 // (scripts/check-opening-night-drift.js). Reusing it keeps API + CLI + cron
 // in perfect agreement on how each stage is counted. See the script's header
 // for the 4-stage model.
@@ -14,7 +15,7 @@ const {
   fetchLiveRc,
   countLocalPerShowJson,
   computeDrift,
-} = nodeRequire('../../../../../scripts/lib/review-count-probe') as {
+} = nodeRequire('../../../../../scripts/lib/review-count-stages') as {
   countAggregate: (showId: string, reviewsDoc: unknown) => number;
   fetchLiveRc: (showId: string) => Promise<{ rc: number | null; err: string | null }>;
   countLocalPerShowJson: (
@@ -31,10 +32,11 @@ const {
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-// BRO-8155: a distinct maxDuration keeps this route out of the shared Vercel function
-// group, because it alone fs-reads data/reviews.json (46MB) and would add it to every
-// route packed with it. scripts/lib/trace-route-excludes.js, tests/unit/trace-route-excludes.test.mjs.
-export const maxDuration = 60;
+// BRO-10023: reviews and shows are imported, never read with fs, so only the compact runtime
+// copies ship. This page also ships every public/data/shows file (30 MB); a maxDuration no other
+// route uses keeps those out of the function other routes share.
+// tests/unit/trace-route-excludes.test.mjs guards both.
+export const maxDuration = 45;
 
 /**
  * Health endpoint for phone-friendly monitoring of review-count drift across
@@ -67,40 +69,8 @@ interface ReviewsDoc {
   reviews?: unknown[];
 }
 
-interface CacheEntry<T> {
-  data: T;
-  expiresAt: number;
-}
-
-const CACHE_TTL_MS = 60_000;
-let reviewsCache: CacheEntry<ReviewsDoc> | null = null;
-let showsCache: CacheEntry<ShowRecord[]> | null = null;
-
-function loadJson<T>(p: string): T {
-  return JSON.parse(fs.readFileSync(p, 'utf8')) as T;
-}
-
-function loadReviewsDoc(): ReviewsDoc | null {
-  if (reviewsCache && reviewsCache.expiresAt > Date.now()) return reviewsCache.data;
-  const p = path.join(process.cwd(), 'data', 'reviews.json');
-  if (!fs.existsSync(p)) return null;
-  try {
-    const doc = loadJson<ReviewsDoc>(p);
-    reviewsCache = { data: doc, expiresAt: Date.now() + CACHE_TTL_MS };
-    return doc;
-  } catch {
-    return null;
-  }
-}
-
-function loadShows(): ShowRecord[] {
-  if (showsCache && showsCache.expiresAt > Date.now()) return showsCache.data;
-  const p = path.join(process.cwd(), 'data', 'shows.json');
-  const raw = loadJson<ShowRecord[] | { shows: ShowRecord[] }>(p);
-  const shows = Array.isArray(raw) ? raw : raw.shows || [];
-  showsCache = { data: shows, expiresAt: Date.now() + CACHE_TTL_MS };
-  return shows;
-}
+const reviewsDoc = reviewsData as unknown as ReviewsDoc;
+const shows = showsData.shows as unknown as ShowRecord[];
 
 function pickTargetShows(
   shows: ShowRecord[],
@@ -144,10 +114,9 @@ interface ShowResult {
 
 async function probeShow(
   show: ShowRecord,
-  reviewsDoc: ReviewsDoc | null,
   threshold: number,
 ): Promise<ShowResult> {
-  const aggregate = reviewsDoc ? countAggregate(show.id, reviewsDoc) : 0;
+  const aggregate = countAggregate(show.id, reviewsDoc);
   const localJsonRec = countLocalPerShowJson(
     show.id,
     path.join(process.cwd(), 'public', 'data', 'shows'),
@@ -184,7 +153,6 @@ function renderHtml(body: {
   threshold: number;
   summary: { total: number; ok: number; watching: number; alerting: number };
   shows: ShowResult[];
-  reviewsJsonAvailable: boolean;
 }): string {
   const statusColor: Record<ShowResult['status'], string> = {
     ok: '#22c55e',
@@ -206,9 +174,6 @@ function renderHtml(body: {
       </tr>`;
     })
     .join('\n');
-  const reviewsWarning = body.reviewsJsonAvailable
-    ? ''
-    : `<p style="color:#d97706"><strong>Note:</strong> data/reviews.json not readable from this deploy. Aggregate column shows 0 for all shows.</p>`;
   const stageBanner = `<div style="background:#1e3a5f;border-left:3px solid #60a5fa;padding:8px 12px;margin-bottom:12px;font-size:12px;color:#dbeafe">
     <strong>Stages 2-4 only.</strong> Stage 1 (scoreable review-texts, private repo) is not visible here. A <code>drift=0</code> row could still have a review-texts gap. Full drift check runs every 30 min via <code>check-opening-night-drift.yml</code> cron and alerts on Discord.
   </div>`;
@@ -239,7 +204,6 @@ function renderHtml(body: {
 <h1>Drift: Opening Window (±${body.window}d)</h1>
 <div class="meta">Generated ${escapeHtml(body.generated)} · threshold=${body.threshold}</div>
 ${stageBanner}
-${reviewsWarning}
 <div class="summary">
   <span class="pill">Total: ${body.summary.total}</span>
   <span class="pill ok">OK: ${body.summary.ok}</span>
@@ -275,21 +239,10 @@ export async function GET(request: NextRequest) {
   const specificShow = searchParams.get('show');
   const format = searchParams.get('format') === 'html' ? 'html' : 'json';
 
-  let shows: ShowRecord[];
-  try {
-    shows = loadShows();
-  } catch (err) {
-    return NextResponse.json(
-      { error: 'shows.json unreadable', detail: String(err) },
-      { status: 500 },
-    );
-  }
-
-  const reviewsDoc = loadReviewsDoc();
   const targetShows = pickTargetShows(shows, specificShow, window);
 
   const results: ShowResult[] = await Promise.all(
-    targetShows.map((s) => probeShow(s, reviewsDoc, threshold)),
+    targetShows.map((s) => probeShow(s, threshold)),
   );
 
   // Sort by drift desc so the most alarming rows surface first on phone.
@@ -308,7 +261,6 @@ export async function GET(request: NextRequest) {
     threshold,
     summary,
     shows: results,
-    reviewsJsonAvailable: reviewsDoc != null,
   };
 
   if (format === 'html') {

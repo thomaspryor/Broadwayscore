@@ -1,0 +1,63 @@
+{
+  "issueNumber": "bro-10023-tourstops",
+  "planId": "9a5e5056-3778-4ad3-bd51-67e8ee1f1796",
+  "status": "pending",
+  "createdAt": "2026-12-27T05:50:26.825Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "Restore a 5-star UK tour review that was rejected because it covered another stop on the same tour",
+    "steps": [
+      "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: rejectionReason",
+      "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: rejectedBy",
+      "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: rejectionReasoning",
+      "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: rejectedAt",
+      "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: wrongProduction"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json",
+        "field": "rejectionReason",
+        "oldValue": "wrong_production",
+        "newValue": null,
+        "description": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: rejectionReason"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json",
+        "field": "rejectedBy",
+        "oldValue": "ensemble-scoreability-check",
+        "newValue": null,
+        "description": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: rejectedBy"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json",
+        "field": "rejectionReasoning",
+        "oldValue": "claude: The Show context specifies the 3Olympia Theatre, Dublin (UK and Ireland Tour), but this review is explicitly about the New Wimbledon Theatre production. These are different stops on the tour, and the review is specifically for the New Wimbledon Theatre engagement, not the Dublin Olympia Theatre engagement.; openai: The review explicitly covers the production at New Wimbledon Theatre, whereas the target show is the UK and Ireland tour performance at 3Olympia Theatre, Dublin.",
+        "newValue": null,
+        "description": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: rejectionReasoning"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json",
+        "field": "rejectedAt",
+        "oldValue": "2026-12-27T03:29:15.753Z",
+        "newValue": null,
+        "description": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: rejectedAt"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json",
+        "field": "wrongProduction",
+        "oldValue": true,
+        "newValue": false,
+        "description": "girl-from-the-north-country-uk-tour-regional-2022/everything-theatre--dean-wood.json: wrongProduction"
+      }
+    ]
+  }
+}

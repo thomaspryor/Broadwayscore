@@ -21,7 +21,6 @@ const READER_MAX_DURATION = 60;
 
 /** Routes (as Next names them) whose compiled code reads data/reviews.json with fs. */
 const REVIEWS_JSON_FS_READERS = [
-  '/api/health/drift',
   '/api/admin/ingest-review',
   '/api/admin/ingest-review/detect',
   '/api/admin/lock-score',

@@ -7,6 +7,9 @@
  *     build) must have that stand-in's runtime copy in its own trace. Same 500.
  *  3. No server chunk may carry a big data file inside its JavaScript. Parsing a
  *     50 MB one cost a cold server ~5 s before its first byte.
+ *  4. Only a declared reader (REVIEWS_JSON_FS_READERS) may ship data/reviews.json beside
+ *     its runtime copy. Together they are 94 MB; api/health/drift did, passed the 180 MB
+ *     limit as data grew, and every deploy failed on 2026-12-27 (BRO-10023).
  *
  * Usage: node scripts/lib/check-trace-runtime-reads.js [.next dir]
  * Exit 0 ok, 1 a problem above, 2 no build output.
@@ -16,7 +19,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const { READERS_FILE, RUNTIME_JSON, swappedFiles } = require('./runtime-json');
+const { READERS_FILE, RUNTIME_JSON, runtimeCopyFor, swappedFiles } = require('./runtime-json');
+const { REVIEWS_JSON_FS_READERS } = require('./trace-route-excludes');
 
 // A compiled fs read names the file as path.join(.., 'data', 'x.json'),
 // 'data/x.json' (cwd + '/data/x.json', join(cwd, 'data/x.json'), ../data/x.json) or a
@@ -96,6 +100,18 @@ function untracedCopies(serverDir, repoRoot) {
   return out;
 }
 
+/** Undeclared routes whose trace has both data/reviews.json and its runtime copy. */
+function doubleShipped(nftPaths, serverDir, repoRoot, readers = REVIEWS_JSON_FS_READERS) {
+  const original = 'data/reviews.json';
+  const declared = new Set(readers.map((r) => `app${r}/route.js.nft.json`));
+  return nftPaths.filter((nft) => {
+    if (declared.has(path.relative(serverDir, nft).split(path.sep).join('/'))) return false;
+    const files = new Set((JSON.parse(fs.readFileSync(nft, 'utf8')).files || [])
+      .map((f) => path.relative(repoRoot, path.resolve(path.dirname(nft), f)).split(path.sep).join('/')));
+    return files.has(original) && files.has(runtimeCopyFor(original));
+  }).map((nft) => path.relative(serverDir, nft));
+}
+
 function main() {
   const nextDir = path.resolve(process.argv[2] || '.next');
   const repoRoot = path.dirname(nextDir);
@@ -128,10 +144,14 @@ function main() {
     failed++;
     console.log(`FAIL chunks/${c.file} is ${c.mb.toFixed(1)} MB (limit ${MAX_CHUNK_MB}): a big data file is compiled into the server code. Add it to RUNTIME_JSON, with a stand-in module, in scripts/lib/runtime-json/index.js`);
   }
+  for (const entry of doubleShipped(nfts, serverDir, repoRoot)) {
+    failed++;
+    console.log(`FAIL ${entry}: ships data/reviews.json and its runtime copy. Import the data instead of reading it with fs, and load a smaller helper if one it requires names the file`);
+  }
   console.log(`checked ${nfts.length} traces; routes shipping each file: ${JSON.stringify(stillTraced)}; ${failed} problem(s)`);
   process.exit(failed ? 1 : 0);
 }
 
 if (require.main === module) main();
 
-module.exports = { MAX_CHUNK_MB, inspectNft, oversizedChunks, readsFileRegex, READS_FILE, untracedCopies };
+module.exports = { MAX_CHUNK_MB, doubleShipped, inspectNft, oversizedChunks, readsFileRegex, READS_FILE, untracedCopies };
