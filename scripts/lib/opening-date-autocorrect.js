@@ -74,19 +74,22 @@ function isMovableSource(show) {
     || (typeof src === 'string' && MOVABLE_PREFIXES.some((p) => src.startsWith(p)));
 }
 
-function looksLikeTwoRuns(reviews, earlyEntries, openMs) {
+function looksLikeTwoRuns(reviews, earlyEntries, openMs, gapDays) {
   const earlyOutlets = new Set(earlyEntries.map((e) => e.outlet));
   const wave = new Set();
+  const repeats = new Set();
   for (const r of reviews) {
     const outlet = r.outletId || r.outlet;
     const day = reviewDay(r.publishDate || r.date);
     if (!outlet || !day) continue;
     const after = (Date.parse(day) - openMs) / DAY_MS;
     if (after < 0 || after > WINDOW_DAYS) continue;
-    if (earlyOutlets.has(outlet)) return true;
+    if (earlyOutlets.has(outlet)) repeats.add(outlet);
     if (after <= SECOND_WAVE_DAYS) wave.add(outlet);
   }
-  return wave.size >= SECOND_WAVE_OUTLETS;
+  // Close together, late stragglers are normal, but two outlets reviewing twice is not.
+  if (repeats.size >= 2) return true;
+  return gapDays > SAME_RUN_GAP_DAYS && (repeats.size > 0 || wave.size >= SECOND_WAVE_OUTLETS);
 }
 
 /**
@@ -117,7 +120,7 @@ function planOpeningDateMove(show, reviews, { now, acks = [] } = {}) {
   if (cluster.clusterSize / finding.outlets < MIN_CLUSTER_SHARE) return null;
   const gapDays = Math.round((openMs - cluster.anchorMs) / DAY_MS);
   if (gapDays > MAX_AUTO_GAP_DAYS) return null;
-  if (gapDays > SAME_RUN_GAP_DAYS && looksLikeTwoRuns(clean, entries, openMs)) return null;
+  if (looksLikeTwoRuns(clean, entries, openMs, gapDays)) return null;
   return {
     openingDate: cluster.anchorIso,
     openingDateSource: REVERSE_SOURCE,
