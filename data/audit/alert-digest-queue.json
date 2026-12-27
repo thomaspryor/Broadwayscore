@@ -901,7 +901,7 @@
     "title": "Data audit failing: Run self-contradictory-clear drain acceptance test (needs review-texts)",
     "description": "The \"Run self-contradictory-clear drain acceptance test (needs review-texts)\" step of test.yml's Data Validation job is failing on main. The job is non-blocking (BRO-3425), so main stays green, but the audit is reporting a real data or code problem. This card is scoped to this one step; another failing step gets its own card.",
     "severity": "warning",
-    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52152064552",
+    "url": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52152375414",
     "decision": false,
     "info": false,
     "decisionPrompt": null,
@@ -918,10 +918,10 @@
       },
       {
         "name": "Run",
-        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52152064552)"
+        "value": "[View logs](https://github.com/thomaspryor/Broadwayscore/actions/runs/52152375414)"
       }
     ],
-    "queuedAt": "2026-12-27T18:35:13.279Z"
+    "queuedAt": "2026-12-27T18:35:36.588Z"
   },
   {
     "conditionKey": "land:land/bro-10089-opening-dates",
