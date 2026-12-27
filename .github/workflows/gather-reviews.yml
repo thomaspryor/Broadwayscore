@@ -602,8 +602,9 @@ jobs:
             d=$(mktemp -d)
             tar -C "$d" -xf "$t"
             if [ -d "$d/bd-serp-cache" ]; then
-              files=("$d"/bd-serp-cache/*)
-              [ ${#files[@]} -gt 0 ] && cp -p -u "${files[@]}" /tmp/bd-serp-cache/
+              # Copy the folder, never a list of its files: at ~49,000 files the
+              # list passed the command-line limit and every merge failed (BRO-10050).
+              cp -p -u -r "$d/bd-serp-cache/." /tmp/bd-serp-cache/
             fi
             n=$((n+1))
           done

@@ -125,3 +125,24 @@ function selectEntriesToEvict(
 module.exports.selectEntriesToEvict = selectEntriesToEvict;
 module.exports.HEAL_TARGET_BYTES = HEAL_TARGET_BYTES;
 module.exports.EVICTABLE_PREFIXES = EVICTABLE_PREFIXES;
+
+// BRO-10050: gather-reviews' merge-serp-cache job is continue-on-error, so when it
+// broke (2026-12-26) every run stayed green while later runs restored one shard's
+// searches and bought the rest again. A run saves its shards at most ~75 min
+// before its merge, so a shard saved since the last merge and still waiting after
+// this long means merging stopped (measured from the shard, not from the last
+// merge, so a quiet night before a healthy run is not an alarm).
+const MERGE_WAIT_HOURS = 3;
+
+/** @returns {string|null} what is wrong, or null when merging keeps up (or no gather ran). */
+function serpMergeLag(entries, now = Date.now()) {
+  if (!Array.isArray(entries)) return 'the cache listing came back without entries, so merging could not be checked';
+  const times = (re) =>
+    entries.filter((e) => re.test(String(e.key || ''))).map((e) => new Date(e.created_at || e.createdAt || 0).getTime() || 0);
+  const merged = Math.max(0, ...times(/^bd-serp-cache-\d+-merged-/));
+  const waiting = times(/^bd-serp-cache-\d+-gather-/).filter((t) => t > merged);
+  if (!waiting.length || now - Math.min(...waiting) <= MERGE_WAIT_HOURS * 3600e3) return null;
+  return `gather-reviews saved a search-cache shard at ${new Date(Math.min(...waiting)).toISOString()} that was never merged (last merge: ${merged ? new Date(merged).toISOString() : 'none'}): read the merge-serp-cache job log of a recent Gather Review Data run`;
+}
+
+module.exports.serpMergeLag = serpMergeLag;
