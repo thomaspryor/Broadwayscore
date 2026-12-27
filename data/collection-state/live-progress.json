@@ -1,26 +1,92 @@
 {
-  "updatedAt": "2026-12-27T16:37:45.161Z",
-  "processed": 7,
-  "failed": 1,
-  "successRate": "87.5%",
+  "updatedAt": "2026-12-27T16:53:23.170Z",
+  "processed": 37,
+  "failed": 23,
+  "successRate": "61.7%",
   "tierBreakdown": {
-    "playwright": 6,
-    "amp": 0,
-    "browserbase": 0,
+    "playwright": 12,
+    "amp": 1,
+    "browserbase": 14,
     "directCookies": 0,
-    "scrapingdog": 0,
+    "scrapingdog": 7,
     "scrapingbee": 0,
-    "brightdata": 0,
-    "archiveToday": 0,
-    "archive": 1
+    "brightdata": 6,
+    "archiveToday": 4,
+    "archive": 9
   },
-  "browserbaseSessions": 1,
+  "browserbaseSessions": 7,
   "recentActivity": [
     {
-      "t": "2026-12-27T16:35:05.945Z",
+      "t": "2026-12-27T16:28:33.371Z",
       "event": "bb-session",
-      "session": "b3b1788e",
-      "url": "https://bachtrack.com/review-the-sleeping-beauty-macmillan-english-national-ball"
+      "session": "c13ae5b4",
+      "url": "https://www.nytimes.com/2017/09/18/theater/the-peculiar-patriot-review.html"
+    },
+    {
+      "t": "2026-12-27T16:28:34.010Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T16:29:06.288Z",
+      "event": "bb-session",
+      "session": "a4512d06",
+      "url": "http://www.nytimes.com/2014/01/20/theater/joe-ortons-loot-is-a-comedy-of-bad-man"
+    },
+    {
+      "t": "2026-12-27T16:29:06.965Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T16:35:24.563Z",
+      "event": "bb-session",
+      "session": "561da91e",
+      "url": "http://www.nytimes.com/2014/10/01/theater/a-walk-in-the-woods-is-revived-with-ka"
+    },
+    {
+      "t": "2026-12-27T16:35:25.282Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T16:40:12.260Z",
+      "event": "bb-session",
+      "session": "8ce955ab",
+      "url": "https://www.nytimes.com/2018/06/28/theater/songs-for-a-new-world-review.html"
+    },
+    {
+      "t": "2026-12-27T16:40:12.909Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T16:40:35.559Z",
+      "event": "bb-session",
+      "session": "b9650504",
+      "url": "https://www.hollywoodreporter.com/news/general-news/carrie-theater-review-296385"
+    },
+    {
+      "t": "2026-12-27T16:44:26.949Z",
+      "event": "bb-session",
+      "session": "410a03af",
+      "url": "http://theater.nytimes.com/2011/01/06/theater/reviews/06dracula.html"
+    },
+    {
+      "t": "2026-12-27T16:44:27.604Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T16:46:57.125Z",
+      "event": "bb-session",
+      "session": "e0d5f580",
+      "url": "http://theater.nytimes.com/2008/06/18/theater/reviews/18hamlet.html?scp=1&sq=Whi"
+    },
+    {
+      "t": "2026-12-27T16:46:57.791Z",
+      "event": "bb-cookie-inject",
+      "domain": "nytimes.com"
     }
   ]
 }
