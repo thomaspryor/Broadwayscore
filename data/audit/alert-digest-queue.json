@@ -1434,6 +1434,21 @@
     "queuedAt": "2026-12-27T22:07:21.806Z"
   },
   {
+    "conditionKey": "live-data-test:tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+    "title": "Live-data test failing: urlNamesOtherNyHouse never fires on a live review of its own show (tests/unit/census-other-ny-house-live-reviews.test.mjs)",
+    "description": "check-corpus-drift.yml \"Live-data assertions\" step: node:test \"urlNamesOtherNyHouse never fires on a live review of its own show\" in tests/unit/census-other-ny-house-live-reviews.test.mjs is red against the live corpus.\n\nExpected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'charm-off-broadway-2017 http://www.thedailybeast.com/inside-chicagos-etiquette-class-for-transgender-youth-review-of-charm-at-mcc-theater'\n+ ]\n- []\n",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "testId": "tests/unit/census-other-ny-house-live-reviews.test.mjs::urlNamesOtherNyHouse never fires on a live review of its own show",
+    "fields": [],
+    "queuedAt": "2026-12-27T22:36:56.611Z"
+  },
+  {
     "conditionKey": "red-first-skip:BRO-10097",
     "title": "Red-first dispatch skipped BRO-10097 — no job spawned (recent-attempt:follow-up)",
     "description": "The BRO-4054 red-first pass skipped \"main test.yml red: Unit Test Shard (4) / Run scripts/lib tests shard — \"REGRESSION: every real tracked *.jsonl (repo-wide) is either merge=union or a documented exemption\"\" (BRO-10097) this tick with reason \"recent-attempt:follow-up\" — no dispatch was attempted and no job was spawned. Unless this reason clears on its own (e.g. the daily cap resetting), the card will keep sitting here with nobody looking at it.",
