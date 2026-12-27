@@ -12,6 +12,7 @@
  */
 const { parseDate, DAY } = require('./orphan-production-clusters');
 const { venuePhrases } = require('./market-routing');
+const { EXCERPT_FIELDS } = require('./excerpt-fields');
 const { foldDiacritics } = require('./title-match');
 const { laneBypasses } = require('./opening-night-lane/trust-model');
 const { isFallbackPublishDate } = require('./fallback-date-source');
@@ -32,9 +33,10 @@ const names = (text, show) => venuePhrases(show.venue).some((p) => text.includes
  * excerpt, must name the target's house too; a file with no text yet has nothing to contradict the URL.
  */
 function textAllows(review, host, target, { needsTargetHouse }) {
-  const text = slug(review.fullText);
+  const held = [review.fullText, review.excerpt, ...EXCERPT_FIELDS.map((f) => review[f])].filter(Boolean).join(' ');
+  const text = slug(held);
   if (names(text, host)) return false;
-  return !needsTargetHouse || !String(review.fullText || '').trim() || names(text, target);
+  return !needsTargetHouse || !held.trim() || names(text, target);
 }
 
 /**

@@ -164,3 +164,25 @@ test('the corpus-drift workflow runs the heal before the audits and before the o
   assert.ok(heal < yml.indexOf('node scripts/auto-draft-orphan-productions.js'));
   assert.ok(heal < yml.indexOf('node scripts/check-corpus-drift.js $ARGS'));
 });
+
+test('a baselined hit is never healed', () => {
+  const { notBaselined } = require('../heal-sibling-misroutes.js');
+  const file = new URL('../../data/audit/sibling-title-misroute-baseline.json', import.meta.url);
+  const first = JSON.parse(fs.readFileSync(file, 'utf8')).hits[0];
+  const fresh = { ...first, file: 'not-in-the-baseline.json' };
+  assert.deepEqual(notBaselined([first, fresh]), [fresh]);
+});
+
+test('an excerpt counts as text, and a held copy or a poorer target keeps the review where it is', () => {
+  const h = { type: 'reroute', showId: tour.id, targetShowId: lyric.id, file: 'artsdesk--a.json', reason: 'sibling-venue-in-url: "lyric-hammersmith"' };
+  assert.equal(healProof(h, { url: LYRIC_URL, bwwExcerpt: 'The touring cast shine.' }, tour, lyric), null);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'misroute-held-'));
+  const put = (show, file, d) => { fs.mkdirSync(path.join(dir, show), { recursive: true }); fs.writeFileSync(path.join(dir, show, file), JSON.stringify({ showId: show, ...d })); };
+  put(tour.id, 'artsdesk--a.json', { outletId: 'artsdesk', url: LYRIC_URL, publishDate: '2024-02-07' });
+  put(tour.id, 'artsdesk--unknown.json', { outletId: 'artsdesk', url: LYRIC_URL, duplicateOf: 'artsdesk--a.json', wrongProductionManualClear: true });
+  assert.equal(healPlan([h], [tour, lyric], dir).left[0].why, 'has-a-held-copy');
+  fs.rmSync(path.join(dir, tour.id, 'artsdesk--unknown.json'));
+  put(tour.id, 'artsdesk--a.json', { outletId: 'artsdesk', url: LYRIC_URL, publishDate: '2024-02-07', originalScore: '4/5' });
+  put(lyric.id, 'artsdesk--b.json', { outletId: 'artsdesk', url: LYRIC_URL, bwwExcerpt: 'A fine evening at the Lyric Hammersmith.' });
+  assert.equal(healPlan([h], [tour, lyric], dir).flags.length, 0, 'the scored copy is not hidden behind a stub');
+});

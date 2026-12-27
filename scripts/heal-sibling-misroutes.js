@@ -35,11 +35,14 @@ function targetCounts(dir, target, review) {
     const file = path.join(dir, targetId, f);
     let d;
     try { d = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return false; }
-    return !!d.url && urlKey(d.url) === urlKey(review.url) && !d.duplicateOf && isIncludableForRebuild(d, target, file);
+    // Never hide the richer copy behind a stub: the one that stays must hold at least as much text and a score if this one does.
+    return !!d.url && urlKey(d.url) === urlKey(review.url) && !d.duplicateOf && isIncludableForRebuild(d, target, file)
+      && textLength(d) >= textLength(review) && (!scored(review) || scored(d));
   });
 }
 
 const textLength = (d) => String(d.fullText || '').trim().length;
+const scored = (d) => d.originalScore != null || d.assignedScore != null || !!d.llmScore;
 
 /** Files in the same folder marked as a duplicate of `rel`. Moving `rel` alone would leave them pointing at nothing. */
 function localCopies(dir, rel) {
@@ -47,7 +50,8 @@ function localCopies(dir, rel) {
   return fs.readdirSync(path.join(dir, show)).filter((f) => f.endsWith('.json') && f !== file).flatMap((f) => {
     try {
       const d = JSON.parse(fs.readFileSync(path.join(dir, show, f), 'utf8'));
-      return d.duplicateOf === file ? [{ rel: `${show}/${f}`, url: d.url, text: textLength(d), done: !!d.wrongProduction, lane: laneBypasses(d, 'wrongProduction') }] : [];
+      return d.duplicateOf === file ? [{ rel: `${show}/${f}`, url: d.url, text: textLength(d), done: !!d.wrongProduction, lane: laneBypasses(d, 'wrongProduction'),
+        held: !d.wrongProduction && (!!d._locked || shouldSkipWrongProductionAudit(d)) }] : [];
     } catch { return []; }
   });
 }
@@ -70,6 +74,8 @@ function healPlan(hits, shows, dir, { leased = new Set() } = {}) {
     const mine = localCopies(dir, rel);
     // The rebuild ignores a flag on an opening-night copy, so even a flagged one could count once its original is gone.
     if (mine.some((c) => c.lane)) { left.push({ rel, targetId: h.targetShowId, why: 'has-an-opening-night-copy' }); continue; }
+    // A locked or person-cleared copy cannot be flagged, so moving its original would leave it counting here.
+    if (mine.some((c) => c.held)) { left.push({ rel, targetId: h.targetShowId, why: 'has-a-held-copy' }); continue; }
     if (mine.some((c) => !c.url || urlKey(c.url) !== urlKey(review.url))) { left.push({ rel, targetId: h.targetShowId, why: 'has-a-copy-with-another-url' }); continue; }
     // The proof read this file's text only, and moving a stub would leave the full review hidden here.
     if (mine.some((c) => c.text > textLength(review))) { left.push({ rel, targetId: h.targetShowId, why: 'a-copy-has-more-text' }); continue; }
@@ -111,6 +117,13 @@ function flagCopy(dir, { rel, targetId, target, neverCounted }) {
   return true;
 }
 
+/** Drop hits the baseline records as confirmed false positives: the audit keeps listing them, the heal must not act. */
+function notBaselined(hits, file = path.join(ROOT, 'data', 'audit', 'sibling-title-misroute-baseline.json')) {
+  const key = (h) => `${h.type}:${h.showId}:${h.file}:${h.targetShowId || ''}`;
+  const held = new Set(JSON.parse(fs.readFileSync(file, 'utf8')).hits.map(key));
+  return hits.filter((h) => !held.has(key(h)));
+}
+
 function main(argv) {
   if (hasHelpFlag(argv)) { console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]); return 0; }
   if (process.env.SIBLING_MISROUTE_HEAL_DISABLED === 'true') { console.log('disabled by SIBLING_MISROUTE_HEAL_DISABLED'); return 0; }
@@ -122,7 +135,7 @@ function main(argv) {
   const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'shows.json'), 'utf8'));
   leaseGuard.syncNow(); // on CI: the push re-syncs right before it enforces, so read the same leases
   const leased = new Set(leaseGuard.writeBlockedShowIds().shows);
-  const { moves, flags, left } = healPlan(audit.reroute, raw.shows || raw, DIR, { leased });
+  const { moves, flags, left } = healPlan(notBaselined(audit.reroute), raw.shows || raw, DIR, { leased });
   for (const m of moves) console.log(`move ${m.host}/${path.basename(m.from)} -> ${m.target.id}`);
   for (const f of flags) console.log(`flag ${f.rel} (already on ${f.targetId})`);
   for (const l of left) console.log(`left ${l.rel} -> ${l.targetId}: ${l.why}`);
@@ -136,4 +149,4 @@ function main(argv) {
 }
 
 if (require.main === module) require('./lib/exit-flushed.js').exitFlushed(main(process.argv.slice(2)));
-module.exports = { healPlan, flagCopy };
+module.exports = { healPlan, flagCopy, notBaselined };
