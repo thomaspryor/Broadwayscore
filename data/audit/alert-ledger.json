@@ -48271,7 +48271,7 @@
       "resolveReason": "fire rate 322%"
     },
     "cron-cancelled:scrape-new-aggregators.yml": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "digest",
       "title": "scrape-new-aggregators.yml: 5 of its 18 runs were cancelled",
       "firstSeen": "2026-11-21T19:35:58.734Z",
@@ -48282,7 +48282,9 @@
       "notifyCount": 11,
       "cardId": null,
       "linearIdentifier": "BRO-9833",
-      "silentRefires": 1
+      "silentRefires": 1,
+      "resolvedAt": "2026-12-27T18:14:33.011Z",
+      "resolveReason": "cancelled share back under threshold"
     },
     "cron-cancelled:opening-night-orchestrator.yml": {
       "status": "resolved",
@@ -60305,7 +60307,7 @@
       "resolveReason": "test file passes on main (BRO-9069)"
     },
     "arm-yield:workflow:scrape-wp-blogs": {
-      "status": "open",
+      "status": "resolved",
       "disposition": "auto",
       "title": "scrape-wp-blogs has stopped updating (15 days)",
       "firstSeen": "2026-12-14T03:55:07.267Z",
@@ -60316,7 +60318,8 @@
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-9729",
-      "silentRefires": 5
+      "silentRefires": 5,
+      "resolvedAt": "2026-12-27T18:12:53.487Z"
     },
     "live-data-test:scripts/lib/build-aggregator-truth.live.test.mjs::scripts/lib/build-aggregator-truth.live.test.mjs": {
       "status": "resolved",
@@ -62529,13 +62532,13 @@
       "title": "scrape-thestage-roundups has stopped updating (22 days)",
       "firstSeen": "2026-12-17T18:01:27.078Z",
       "incidentOpenedAt": "2026-12-17T18:01:27.078Z",
-      "lastSeen": "2026-12-26T17:50:44.222Z",
+      "lastSeen": "2026-12-27T18:12:51.341Z",
       "lastNotifiedAt": "2026-12-24T19:01:31.381Z",
       "lastSurfacedAt": "2026-12-24T19:01:31.381Z",
       "notifyCount": 2,
       "cardId": null,
       "linearIdentifier": "BRO-9876",
-      "silentRefires": 2
+      "silentRefires": 3
     },
     "opening-night-cv-wrongproduction-unhandled-bill-bailey-vaudevillean-off-west-end-2026": {
       "status": "resolved",
@@ -65056,16 +65059,15 @@
     "cron-fire-rate:ceo-dashboard.yml": {
       "status": "open",
       "disposition": "digest",
-      "title": "ceo-dashboard.yml is running 18% of the time it should",
+      "title": "ceo-dashboard.yml is running 32% of the time it should",
       "firstSeen": "2026-12-23T19:13:20.319Z",
       "incidentOpenedAt": "2026-12-23T19:13:20.319Z",
-      "lastSeen": "2026-12-26T17:51:53.316Z",
-      "lastNotifiedAt": "2026-12-25T18:58:00.738Z",
-      "lastSurfacedAt": "2026-12-25T18:58:00.738Z",
-      "notifyCount": 2,
+      "lastSeen": "2026-12-27T18:14:30.490Z",
+      "lastNotifiedAt": "2026-12-27T18:14:30.490Z",
+      "lastSurfacedAt": "2026-12-27T18:14:30.490Z",
+      "notifyCount": 3,
       "cardId": null,
-      "linearIdentifier": null,
-      "silentRefires": 1
+      "linearIdentifier": null
     },
     "land:land/bro-9837-app-alerts-investigated": {
       "status": "resolved",
