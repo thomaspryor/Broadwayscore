@@ -1,0 +1,36 @@
+{
+  "issueNumber": "bro-9879-rocky",
+  "planId": "e827818c-f6f5-45d0-b86c-b9cc38d2bb73",
+  "status": "pending",
+  "createdAt": "2026-12-27T04:44:00.966Z",
+  "submitter": {
+    "name": null,
+    "email": null
+  },
+  "plan": {
+    "summary": "BRO-9879: one Rocky Horror review covers the tour, not the London run",
+    "steps": [
+      "BRO-9879: covers the UK tour's Cheltenham stop, before the London run opened",
+      "BRO-9879: reason for the flag"
+    ],
+    "riskLevel": "low",
+    "actions": [
+      {
+        "type": "review-field-edit",
+        "file": "the-rocky-horror-show-off-west-end-2023/sunday-times--martin-samuel.json",
+        "field": "wrongProduction",
+        "oldValue": null,
+        "newValue": true,
+        "description": "BRO-9879: covers the UK tour's Cheltenham stop, before the London run opened"
+      },
+      {
+        "type": "review-field-edit",
+        "file": "the-rocky-horror-show-off-west-end-2023/sunday-times--martin-samuel.json",
+        "field": "wrongProductionReason",
+        "oldValue": null,
+        "newValue": "Covers the UK tour's April 2023 Cheltenham stop, not the May 2023 Peacock Theatre run",
+        "description": "BRO-9879: reason for the flag"
+      }
+    ]
+  }
+}
