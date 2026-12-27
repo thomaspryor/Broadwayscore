@@ -342,6 +342,11 @@ function cutRanges(text, ranges) {
 /** Cut code regions out of `text`. Returns the same string when nothing is cut. */
 function stripScriptResidue(text) {
   if (typeof text !== 'string' || text.length < 120) return text;
+  // Word exports can leave just the comment banner and a single section rule.
+  // Match only this specific fragment so an unterminated banner cannot eat prose.
+  const wordStub = /<!--\s*\/\*\s*Font Definitions(?:\s+(?:a:link,\s*a:visited,\s*)?div\.(?:Word)?Section\d+\s*\{\s*page\s*:\s*(?:Word)?Section\d+\s*;\s*\})?(?:\s*-->)?/g;
+  const wordRanges = [...text.matchAll(wordStub)].map(m => [m.index, m.index + m[0].length]);
+  if (wordRanges.length) text = cutRanges(text, wordRanges);
   if (countScriptMarkers(text) < 3) {
     // CSS-only residue (a Word "Style Definitions" block, a WSJ emotion style tag) carries 1-2 markers (BRO-9650).
     if (CSS_RULE_HINT.test(text)) {
