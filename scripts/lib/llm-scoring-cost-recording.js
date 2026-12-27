@@ -19,30 +19,16 @@
 
 const fs = require('fs');
 const path = require('path');
+const { logRow, pruneRuns, retentionCutoffMs } = require('./llm-scoring-runs-log.js');
 
 const DEFAULT_RUNS_LOG_PATH = path.join(__dirname, '../../data/llm-scoring-runs.json');
 const DEFAULT_THRESHOLDS_PATH = path.join(__dirname, '../config/provider-spend-thresholds.json');
 
-/**
- * Keep at least 100 summaries, plus every summary that completed on or after
- * 00:00Z of the UTC day before the newest one (BRO-7576). The daily spend job
- * (check-provider-spend.js) sums YESTERDAY's whole UTC day the next morning;
- * with only "100 rows + last 24h" kept, that day's early runs were already gone
- * on 9 of 20 days checked (2026-10-27..11-15), so the day total was unknowable.
- */
-const MAX_RUNS_KEPT = 100;
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** 00:00Z of the UTC day before the one `iso` falls on (NaN when unparseable). */
-function retentionCutoffMs(iso) {
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return NaN;
-  return Date.parse(`${new Date(t).toISOString().slice(0, 10)}T00:00:00Z`) - DAY_MS;
-}
 
 /**
  * Append `summary` to the run log at `runsLogPath` (capped at the last
- * MAX_RUNS_KEPT entries plus everything since 00:00Z yesterday), and return the resulting in-memory array so
+ * MAX_RUNS_KEPT entries plus everything since retentionCutoffMs), and return the resulting in-memory array so
  * callers (e.g. a breach check right after saving) don't need to re-read
  * the file they just wrote.
  */
@@ -77,11 +63,7 @@ function appendRunSummary(summary, { runsLogPath = DEFAULT_RUNS_LOG_PATH } = {})
     summary.logKeepsSince = new Date(Math.max(cutoff, prevKeeps)).toISOString();
   }
 
-  runs.push(summary);
-
-  if (runs.length > MAX_RUNS_KEPT) {
-    runs = runs.filter((r, i) => i >= runs.length - MAX_RUNS_KEPT || Date.parse(r?.completedAt) >= cutoff);
-  }
+  runs = pruneRuns([...runs, summary].map(logRow), cutoff);
 
   fs.mkdirSync(path.dirname(runsLogPath), { recursive: true });
   fs.writeFileSync(runsLogPath, JSON.stringify(runs, null, 2) + '\n');
