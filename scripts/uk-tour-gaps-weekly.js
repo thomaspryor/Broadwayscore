@@ -85,11 +85,10 @@ function loadListings(dir) {
 }
 
 /** { ok, problems, tours, capped }: tours still being reviewed in the last recentDays, minus decided ones. */
-function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays = 150, maxNew = 8, dispositions = {}, reviews = null }) {
+function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays = 150, maxNew = 8, dispositions = {}, reviewDispositions = {}, reviews = null }) {
   const since = new Date(Date.parse(now) - recentDays * DAY).toISOString().slice(0, 10);
   const problems = [];
   if (!shows.length) problems.push('shows.json unreadable or empty');
-  if (reviews && !reviews.length) problems.push('reviews.json unreadable or empty');
   // The Reviews Hub is the only listing that names every house, so without it the check sees nothing.
   const age = (Date.parse(now) - Date.parse((listings || {})[HUB] || 0)) / DAY;
   if (!(age <= FRESH_DAYS)) problems.push('The Reviews Hub listing was not refreshed in this run');
@@ -103,11 +102,13 @@ function buildPlan({ rows, listings, incomplete = [] }, shows, { now, recentDays
   const decided = (t) => { const d = dispositions[t.key]; return !!d && (!d.decidedAt || t.first <= d.decidedAt); };
   const all = problems.length ? [] : missingTours(rows, shows).filter((t) => t.last >= since && !decided(t));
   return { ok: problems.length === 0, problems, week: isoWeek(now), tours: all.slice(0, maxNew), capped: all.slice(maxNew).map((t) => t.title),
-    misfiled: problems.length ? [] : tourReviewsOnLondonPages(reviews || [], shows, rows) };
+    // Its own health: an unreadable reviews.json must not hide a missing tour.
+    reviewsUnread: !!reviews && !reviews.length,
+    misfiled: problems.length ? [] : tourReviewsOnLondonPages(reviews || [], shows, rows).filter((m) => !reviewDispositions[m.url]) };
 }
 
 const misfiledNotes = (list) => (!list.length ? [] : ['',
-  `${list.length} review(s) of a tour stop are counted on the London page of the same title. Move each file with a review-file-op plan (data/pending-fixes/bro-10023-tour-moves.json is the model; ingest-urls.yml refuses a URL another page holds):`,
+  `${list.length} review(s) of a tour stop look to be counted on the London page of the same title. Open each and confirm it was seen on the tour, then move the file with a review-file-op plan (data/pending-fixes/bro-10023-tour-moves.json is the model; ingest-urls.yml refuses a URL another page holds). One that belongs to London goes in data/audit/uk-tour-dispositions.json as {"reviews": {"<url>": {"decision": "london", "reason": "...", "decidedAt": "YYYY-MM-DD"}}}:`,
   ...list.map((m) => `   ${m.date} ${m.url} (${m.from} -> ${m.to})`)]);
 
 function cardNotes(plan) {
@@ -125,7 +126,7 @@ function cardNotes(plan) {
   });
   if (plan.capped.length) lines.push('', `Over this week's cap, listed again next week: ${plan.capped.join('; ')}.`);
   lines.push(...misfiledNotes(plan.misfiled || []));
-  lines.push('', 'Closes when every title above is added (PR-EVIDENCE on the add-show land) or has a disposition entry, and every review listed for a move is on its tour page.');
+  lines.push('', 'Closes when every title above is added (PR-EVIDENCE on the add-show land) or has a disposition entry, and every review listed for a move is on its tour page or has a disposition entry.');
   return lines.join('\n');
 }
 
@@ -142,11 +143,13 @@ function main(argv, file = fileListCard) {
   try { o = parseArgs(argv); } catch (e) { console.error(e.message); return 2; }
   const j = readJson(o.shows, []);
   const rv = readJson(o.reviews, []);
-  const plan = buildPlan(loadListings(o.reportsDir), Array.isArray(j) ? j : j.shows || [], { ...o, reviews: Array.isArray(rv) ? rv : rv.reviews || [], dispositions: (readJson(o.dispositions, {}) || {}).titles || {} });
+  const decisions = readJson(o.dispositions, {}) || {};
+  const plan = buildPlan(loadListings(o.reportsDir), Array.isArray(j) ? j : j.shows || [], { ...o, reviews: Array.isArray(rv) ? rv : rv.reviews || [], dispositions: decisions.titles || {}, reviewDispositions: decisions.reviews || {} });
   const md = [`### UK tours we do not list (${plan.week})`, `${plan.tours.length} listed, ${plan.capped.length} over the cap.`,
     ...plan.tours.map((t) => `- ${t.title}: ${t.outlets.length} outlets, ${t.houses.length} theatres (${t.first} to ${t.last})`),
     ...plan.misfiled.map((m) => `- move: ${m.date} ${m.url} (${m.from} -> ${m.to})`)];
   if (!plan.ok) md.push('', `HEALTH: ${plan.problems.join('; ')}`);
+  if (plan.reviewsUnread) md.push('', 'HEALTH: reviews.json unreadable or empty, so misfiled tour reviews were not checked');
   console.log(md.join('\n'));
   if (process.env.GITHUB_STEP_SUMMARY) { try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md.join('\n')}\n`); } catch { /* summary is advisory */ } }
   if (o.out) fs.writeFileSync(o.out, `${JSON.stringify(plan, null, 2)}\n`);
@@ -159,7 +162,7 @@ function main(argv, file = fileListCard) {
     console.log(`card: ${JSON.stringify(r)}`);
     if (/failed$/.test(r.action)) { console.error(`::error::UK tour card step failed (${r.action})`); return 1; }
   }
-  return 0;
+  return plan.reviewsUnread ? 1 : 0;
 }
 
 if (require.main === module) require('./lib/exit-flushed').exitFlushed(main(process.argv.slice(2)));

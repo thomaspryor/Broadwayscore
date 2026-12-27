@@ -173,7 +173,7 @@ test('a tour-stop review counted on the London page is listed for a move; London
   ]);
 });
 
-test('misfiled tour reviews reach the card even in a week with no new tour, and an unreadable reviews file is a problem', () => {
+test('misfiled tour reviews reach the card even in a week with no new tour, can be dismissed, and an unreadable reviews file is said', () => {
   const now = '2024-08-01T12:00:00Z';
   const day = '2024-08-01T06:00:00Z';
   const listings = { thereviewshub: day, whatsonstage: day, thestage: day, a: day, b: day };
@@ -186,5 +186,10 @@ test('misfiled tour reviews reach the card even in a week with no new tour, and 
   assert.equal(plan.tours.length, 0);
   assert.equal(plan.misfiled.length, 1);
   assert.match(cardNotes(plan), /1 review\(s\) of a tour stop.*[\s\S]*h-london -> h-tour/);
-  assert.equal(buildPlan(input, shows, { now, reviews: [] }).ok, false);
+  const url = 'https://example.com/thereviewshub/2024-07-03';
+  assert.equal(buildPlan(input, shows, { now, reviews: [rev('h-london', '2024-07-03', url)], reviewDispositions: { [url]: { decision: 'london' } } }).misfiled.length, 0);
+  // Unreadable reviews are said out loud and do not hide the missing-tour check.
+  const unread = buildPlan(input, [shows[1]], { now, reviews: [] });
+  assert.equal(unread.reviewsUnread, true);
+  assert.equal(unread.tours.length, 1);
 });

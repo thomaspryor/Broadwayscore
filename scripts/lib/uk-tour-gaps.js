@@ -146,7 +146,8 @@ const urlKey = (u) => String(u || '').replace(/^https?:\/\/(?:www\.)?/i, '').rep
  * Counted reviews of a tour stop that sit on the London page of the same title (18 did on 2026-12-27: Sheffield and
  * Salford reviews of The Car Man counted for Sadler's Wells). Ingest refuses a URL another page holds, so the tour page
  * stays short of reviews and nobody is told. A review is a tour stop's when the tour row covers its date and either the
- * London run does not, or The Reviews Hub's headline names a theatre outside London.
+ * London run does not, or The Reviews Hub's headline names a theatre outside London. These are leads, not proof (a late
+ * London review can fall here), and another outlet's review during an open London run is not seen.
  */
 function tourReviewsOnLondonPages(reviews, shows, rows = []) {
   const day = (d) => { const t = Date.parse(d || ''); return Number.isNaN(t) ? null : t; };
@@ -165,14 +166,14 @@ function tourReviewsOnLondonPages(reviews, shows, rows = []) {
     const hit = london.get(r.showId);
     const at = day(r.publishDate);
     if (!hit || at === null || !r.url) continue;
-    const tour = hit.tours.find((t) => { const from = day(t.previewsStartDate || t.openingDate); return from !== null && at >= from - 3 * DAY && at <= (day(t.closingDate) ?? Infinity) + 14 * DAY; });
-    if (!tour) continue;
+    const tours = hit.tours.filter((t) => { const from = day(t.previewsStartDate || t.openingDate); return from !== null && at >= from - 3 * DAY && at <= (day(t.closingDate) ?? Infinity) + 14 * DAY; });
+    if (!tours.length) continue;
     const from = day(hit.show.previewsStartDate || hit.show.openingDate);
     const to = day(hit.show.closingDate);
     const outsideRun = (from !== null && at < from - 2 * DAY) || (to !== null && at > to + 30 * DAY);
     const house = houseOf.get(urlKey(r.url));
     const onTheRoad = !!house && !isLondonOnly(house) && !playedAt({ houses: [house] }, hit.show.venue);
-    if (outsideRun || onTheRoad) out.push({ url: r.url, date: String(r.publishDate).slice(0, 10), from: hit.show.id, to: tour.id });
+    if (outsideRun || onTheRoad) out.push({ url: r.url, date: String(r.publishDate).slice(0, 10), from: hit.show.id, to: tours.map((t) => t.id).join(' or ') });
   }
   return out;
 }
