@@ -24,7 +24,7 @@
 import '../lib/llm-usage-install.js'; // LLM spend meter: keep it the first import (BRO-5043)
 import { createRequire } from 'node:module';
 const require_ = createRequire(import.meta.url);
-const { SOCIAL_WRITER, GPT55 } = require_('../lib/models.js');
+const { NEWSLETTER_WRITER, GPT55 } = require_('../lib/models.js');
 const { finalResponseText, firstJsonObject } = require_('../lib/anthropic-response-text.js');
 const { callWithTimeout } = require_('../lib/llm-call-budget.js');
 const { foldDiacritics } = require_('../lib/title-match.js');
@@ -834,7 +834,7 @@ async function postJson(url, body, headers, ms, label) {
 }
 
 async function claude(prompt, env = process.env) {
-  const j = await postJson('https://api.anthropic.com/v1/messages', { model: SOCIAL_WRITER, max_tokens: 16000, messages: [{ role: 'user', content: prompt }] },
+  const j = await postJson('https://api.anthropic.com/v1/messages', { model: NEWSLETTER_WRITER, max_tokens: 16000, messages: [{ role: 'user', content: prompt }] },
     { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, CALL_MS, 'Claude');
   const json = firstJsonObject(finalResponseText(j.content));
   if (!json) throw new Error(`Claude: no JSON in reply (stop_reason ${j.stop_reason})`);

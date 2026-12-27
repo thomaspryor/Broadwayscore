@@ -54,6 +54,7 @@ module.exports = {
   ADJUDICATE_SONNET: 'claude-sonnet-4-6',
   EXTRACTION_SONNET: 'claude-sonnet-4-6',
   COPY_FALLBACK_SONNET: 'claude-sonnet-4-6',
+  // BRO-9885: kept on 5.5. Of 3 drafts each, 5.6 had one claiming the owner saw a show; 5.5 had none.
   REDDIT_SONNET: 'claude-sonnet-5-5',
   WALKTHROUGH_SONNET: 'claude-sonnet-5',
   TRIAGE_SONNET: 'claude-sonnet-5',
@@ -123,7 +124,11 @@ module.exports = {
   // ~$0.02. Its own pin so a swap never moves other callers. Rollback = this line.
   SHOW_TAKES_MODEL: 'gpt-5.4-mini',
   // Social score posts (BRO-6959): Claude writes from the fact pool, GPT-5.5 fact-checks it.
-  SOCIAL_WRITER: 'claude-opus-5-5',
+  // BRO-9885 (2026-12-27): moved to 5.6 after old-vs-new drafts on 3 shows came out level (2 of 3
+  // clean each, same failure). Rollback = this line. Eval: scripts/evals/social-reddit-model-check.js.
+  SOCIAL_WRITER: 'claude-opus-5-6',
+  // Newsletter subject and intro writer: its own pin because BRO-9885 compared captions only.
+  NEWSLETTER_WRITER: 'claude-opus-5-5',
   GPT55: 'gpt-5.5',
   // Asks the owner's questions before a project thread says something is done (thread-done-claim-review.mjs, BRO-10034).
   GPT56_SOL: 'gpt-5.6-sol',

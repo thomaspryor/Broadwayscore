@@ -13,7 +13,7 @@ Quality guard (owner condition): `node scripts/model-quality-scorecard.js --swit
 | 2026-11-25 (default) | Routine default from Opus to Sonnet | Delete the `model` key and `_comment_model` in `.claude/settings.json`; set `review-panelist` and its line in `tests/unit/claude-agent-models.test.mjs` to the `DISPATCH_OPUS` id |
 | 2026-12-24 (BRO-9792) | 5.5 to 5.6, same Sonnet/Opus split | Set these back from `-5-6` to `-5-5`: `DISPATCH_SONNET` and `DISPATCH_OPUS` in `scripts/lib/models.js`, `model` in `.claude/settings.json`, both files in `.claude/agents/`, and the ids in `tests/unit/claude-agent-models.test.mjs` and `tests/unit/model-table-single-source.test.mjs`. The board-workers scheduled task stores its own model, so set that back too |
 
-Keep the scorecard after a rollback. `REDDIT_SONNET` and `SOCIAL_WRITER` stayed on 5.5: the 5.6 test covered code work, not reader-facing copy.
+Keep the scorecard after a rollback. `SOCIAL_WRITER` moved to 5.6 (BRO-9885); `REDDIT_SONNET` and `NEWSLETTER_WRITER` stayed on 5.5: the 5.6 test covered code work, not reader-facing copy.
 
 ## Retry after a model switch (BRO-9997)
 
