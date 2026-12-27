@@ -66,10 +66,10 @@ test('BRO-10081: planBrokenJson redoes only a proven rename collision, keeping o
     base: '{"t":1,"s":1}', edit: '{"t":1,"s":2}', named: '{"t":1,"s":1,"critic":"Levy"}', later: '{"t":9}',
     marked: '{\n<<<<<<<< HEAD:x\n"s":2\n========\n>>>>>>>> y\n}', cut: '{"t":', markedMain: '<<<<<<< a',
   };
-  const plan = ({ head = 'marked', ours = 'named', remote = 'named', from = 'edit', renames = [[TO, FROM]] } = {}) => planBrokenJson({
+  const plan = ({ head = 'marked', ours = 'named', remote = 'named', from = 'edit', base = 'base', renames = [[TO, FROM]] } = {}) => planBrokenJson({
     paths: [TO], renames: new Map(renames), read: (oid) => store[oid],
     blobs: {
-      head: new Map([[TO, head]]), remote: new Map([[TO, remote]]), base: new Map([[FROM, 'base']]),
+      head: new Map([[TO, head]]), remote: new Map([[TO, remote]]), base: new Map([[FROM, base]]),
       ours: new Map([...(ours ? [[TO, ours]] : []), ...(from ? [[FROM, from]] : [])]),
     },
   });
@@ -82,5 +82,17 @@ test('BRO-10081: planBrokenJson redoes only a proven rename collision, keeping o
   assert.deepEqual(plan({ ours: null }), [], 'we never held it');
   assert.deepEqual(plan({ ours: 'markedMain', remote: 'markedMain' }), [], 'main is broken too');
   assert.deepEqual(plan({ from: 'cut' }), [], 'our edit is unreadable: hold the push');
+  Object.assign(store, {
+    urlBase: '{"url":"https://a.com/x","s":1}', urlEdit: '{"url":"https://a.com/x","s":2}',
+    urlNamed: '{"url":"https://a.com/x","s":1,"critic":"Levy"}', urlOther: '{"url":"https://a.com/other","s":1,"critic":"Levy"}',
+  });
+  const withUrl = (named) => plan({ ours: named, remote: named, from: 'urlEdit', base: 'urlBase' });
+  assert.equal(JSON.parse(withUrl('urlNamed')[0].content).s, 2);
+  assert.deepEqual(withUrl('urlOther'), [], 'git paired another article: never lend it our edits');
+  const scored = (llm, at, extra) => JSON.stringify({ url: 'https://a.com/x', fullText: 'x', assignedScore: llm, scoreSource: 'anchored-v6', llmMetadata: { scoredAt: at }, ...extra });
+  store.old = scored(50, '2026-01-01T00:00:00Z');
+  store.longerOldScore = scored(60, '2026-01-02T00:00:00Z', { fullText: 'xx' });
+  store.newScore = scored(80, '2026-02-01T00:00:00Z');
+  assert.equal(JSON.parse(plan({ ours: 'newScore', remote: 'newScore', from: 'longerOldScore', base: 'old' })[0].content).assignedScore, 80, 'the newest score wins');
   assert.deepEqual(plan({ renames: [] }), [], 'no rename to explain it: hold the push');
 });
