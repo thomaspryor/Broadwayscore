@@ -667,7 +667,8 @@ const PREVIEW_ARTICLE_TYPE_GUIDANCE = `   - **preview**: written BEFORE the crit
  */
 function buildVerificationPrompt({ scrapedText, excerpt, showTitle, akaTitles, outletName, criticName, openingDate, venue, market, publishDate, isLongRunningProduction, url, priorRuns, tourLegs }) {
   // Market-aware prompt construction
-  const effectiveMarket = market || 'broadway';
+  const ukTour = market === 'regional' && require('./market-label').isUkTourVenue(venue);
+  const effectiveMarket = ukTour ? 'uk-tour' : market || 'broadway';
   const marketConfig = {
     'broadway': {
       label: 'Broadway',
@@ -772,6 +773,20 @@ function buildVerificationPrompt({ scrapedText, excerpt, showTitle, akaTitles, o
         'A pre-Broadway tryout of the title'
       ]
     },
+    // 'uk-tour': a UK tour is filed as regional at its first theatre (BRO-10023), so the
+    // regional profile calls every other stop "a different theater than the named venue".
+    'uk-tour': {
+      label: 'UK tour',
+      description: 'one touring production reviewed at any stop on its UK and Ireland tour (any town or touring house, London theatres on the tour included, is correct, not a mismatch)',
+      dateLabel: 'Tour launch date',
+      venueLabel: 'First theatre of the tour',
+      wrongProdExamples: [
+        'A West End or Broadway sit-down run of the title',
+        'A US or other overseas production of the title',
+        'A different UK tour of the title (another year or another company)',
+        'A regional, amateur or school staging of the title (its own cast and creative team, not the touring company)'
+      ]
+    },
     // 'special-venue' — off-broadway/type:'special' shows filed at large or
     // prestige NYC venues (Radio City Music Hall, Park Avenue Armory, Carnegie
     // Hall, NYU Skirball, New York City Center) that read as "Broadway-caliber"
@@ -797,13 +812,19 @@ function buildVerificationPrompt({ scrapedText, excerpt, showTitle, akaTitles, o
   // "on Broadway now" signals the WRONG run, the Kennedy Center is a normal tour
   // stop, and a local critic at the local stop is the ordinary case, not an exception.
   const isTour = effectiveMarket === 'tour';
-  const correctRunPhrases = isTour
+  const correctRunPhrases = ukTour
+    ? `"on its UK tour", "runs at [theatre] until [date], then touring", "the tour continues to [town]"`
+    : isTour
     ? `"now playing [city]'s [touring venue]", "on its national tour", "the touring company"`
     : `"on Broadway/West End now", "in its new ${mc.label} incarnation"`;
-  const differentRunExamples = isTour
+  const differentRunExamples = ukTour
+    ? 'the West End or Broadway sit-down run / a US production / a regional or amateur staging / TV / film'
+    : isTour
     ? 'the original Broadway run in New York / a West End or UK production / a regional or community staging / TV / film'
     : 'a Kennedy Center / Almeida / La Jolla / TV / film / prior-revival';
-  const outletLocationGuidance = isTour
+  const outletLocationGuidance = ukTour
+    ? `- **A review from any town on the tour is the NORMAL case.** A theatre different from the one above is another stop of the same tour and is correct for this show. Only flag wrongProduction when the body reviews a West End or Broadway sit-down run, an overseas production, or a non-touring staging.`
+    : isTour
     ? `- **Local critics reviewing their city's tour stop is the NORMAL case.** A local outlet (Denver Post, Chicago Sun-Times, Tulsa World, a BroadwayWorld city edition) and a touring venue or presenter (Kennedy Center, Ahmanson, Golden Gate, Buell, Hobby Center, a "Broadway in [city]" series) are correct for this show. Only flag wrongProduction when the body reviews the New York Broadway run (a Broadway theatre named as where the critic saw it) or a non-touring staging.`
     : `- **Outlet location does NOT determine production location.** Many out-of-town newspapers have critics who cover ${mc.label} reviews from NYC/London. Peter Marks (Washington Post), Chris Jones (Chicago Tribune), Charles McNulty (LA Times), Matt Wolf (London Theatre / International Herald Tribune), Dominic Cavendish (Telegraph), Michael Billington (Guardian), and many others file reviews of the ${mc.label} production from their home paper. The byline/outlet being "Washington Post" or "Chicago Tribune" or "Manchester Evening News" is NOT by itself evidence of wrong production — look at the VENUE named in the body.`;
 
