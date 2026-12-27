@@ -1,18 +1,18 @@
 {
-  "generatedAt": "2026-12-27T14:03:39.142Z",
+  "generatedAt": "2026-12-27T15:19:51.726Z",
   "windowDays": 1095,
   "targets": 6,
   "auditedThisRun": 6,
-  "carriedForward": 3486,
+  "carriedForward": 3487,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
-    "withGap": 733,
-    "missingCurrentRun": 1944,
+    "withGap": 734,
+    "missingCurrentRun": 1945,
     "totalCitedNoUrl": 0,
     "totalFlaggedMisses": 900,
     "totalRecoverable": 44,
-    "totalRecovered": 280,
+    "totalRecovered": 284,
     "humanExcluded": 62,
     "automatedExcluded": 933,
     "automatedExcludedListed": 736,
@@ -336795,6 +336795,195 @@
       "computedAt": "2026-12-18T00:04:10.924Z"
     },
     {
+      "showId": "mamma-mia-the-party-off-west-end-2019",
+      "title": "Mamma Mia! The Party",
+      "openingDate": null,
+      "status": "open",
+      "category": "off-west-end",
+      "previewsStartDate": "2019-08-29",
+      "aggregatorArticles": [
+        "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Lay-All-Their-Love-On-Londons-MAMMA-MIA-THE-PARTY-20190924"
+      ],
+      "aggregatorListedUrls": [
+        "https://www.londontheatre.co.uk/reviews/review-mamma-mia-the-party-at-the-o2",
+        "https://www.dailymail.co.uk/news/article-7492125/ANDREW-PIERCE-reviews-new-Mamma-Mia-restaurant-live-show.html",
+        "https://inews.co.uk/culture/arts/mamma-mia-the-party-the-o2-london-review-tickets-dates-636579",
+        "https://www.thestage.co.uk/reviews/2019/mamma-mia-the-party-review-at-o2-london-sets-new-standards-for-immersive-dining-shows/",
+        "https://www.timeout.com/london/theatre/mamma-mia-the-party-review",
+        "https://www.telegraph.co.uk/theatre/what-to-see/mamma-mia-party-o2-arena-review-silliness-irresistible/",
+        "https://www.mirror.co.uk/news/uk-news/mamma-mia-party-review-what-20161308"
+      ],
+      "dirFiles": 14,
+      "dirClean": 6,
+      "inReviewsJson": 0,
+      "missing": [
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/review-mamma-mia-the-party-at-the-o2",
+          "host": "londontheatre.co.uk",
+          "knownOutletId": "london-theatre",
+          "sources": [
+            {
+              "source": "aggregator-article",
+              "sourceUrl": "https://www.broadwayworld.com/article/Review-Roundup-Did-Critics-Lay-All-Their-Love-On-Londons-MAMMA-MIA-THE-PARTY-20190924"
+            }
+          ]
+        }
+      ],
+      "dirOnly": [],
+      "flaggedMisses": [],
+      "citedNoUrl": [],
+      "weReference": null,
+      "serpCensus": {
+        "ran": false,
+        "reason": "out-of-window"
+      },
+      "candidatesRejected": {
+        "count": 291,
+        "byReason": {
+          "write-path-blocked": 1,
+          "not-http-url": 43,
+          "aggregator-internal-nav": 217,
+          "aggregator-section-root": 4,
+          "non-review-host": 26
+        }
+      },
+      "dedupedVariants": [],
+      "automatedExcludedListed": 0,
+      "unextractable": [],
+      "ingestResults": [
+        {
+          "url": "https://www.londontheatre.co.uk/reviews/review-mamma-mia-the-party-at-the-o2",
+          "host": "londontheatre.co.uk",
+          "outletId": "london-theatre",
+          "provisional": false,
+          "ok": true,
+          "noop": false,
+          "conflict": false,
+          "conflictReason": null,
+          "expected": false,
+          "expectedReason": null,
+          "unclassified": false,
+          "zeroChar": false,
+          "reason": null
+        }
+      ],
+      "ingestSkippedByCap": [],
+      "recoveryResults": [
+        {
+          "url": "https://www.dailymail.co.uk/news/article-7492125/ANDREW-PIERCE-reviews-new-Mamma-Mia-restaurant-live-show.html",
+          "host": "dailymail.co.uk",
+          "file": "daily-mail--andrew-pierce.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.express.co.uk/life-style/life/1951808/mamma-mia-party-london-review",
+          "host": "express.co.uk",
+          "file": "express-uk--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://inews.co.uk/culture/arts/mamma-mia-the-party-the-o2-london-review-tickets-dates-636579",
+          "host": "inews.co.uk",
+          "file": "i-paper--alice-jones.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        },
+        {
+          "url": "https://www.londonmumsmagazine.com/whats-on/attractions-for-families-in-london/mamma-mia-the-party-at-the-o2-review-of-the-biggest-immersive-dining-experience-in-london/",
+          "host": "londonmumsmagazine.com",
+          "file": "londonmumsmagazine--unknown.json",
+          "recovered": true,
+          "skipped": false,
+          "provisional": false,
+          "starFallback": false,
+          "reason": null,
+          "recoveryCount": 0,
+          "uncited": true
+        }
+      ],
+      "listedGapSince": {},
+      "censusVerdict": {
+        "verdict": "incomplete",
+        "missing": [
+          {
+            "outletId": "london-theatre",
+            "outlet": "london-theatre",
+            "critic": "Unknown",
+            "stars": null,
+            "url": "https://www.londontheatre.co.uk/reviews/review-mamma-mia-the-party-at-the-o2"
+          }
+        ],
+        "suppressedMissing": [],
+        "candidates": [
+          {
+            "url": "https://www.dailymail.co.uk/news/article-7492125/ANDREW-PIERCE-reviews-new-Mamma-Mia-restaurant-live-show.html",
+            "outletId": "dailymail.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T15:19:51.726Z"
+          },
+          {
+            "url": "https://inews.co.uk/culture/arts/mamma-mia-the-party-the-o2-london-review-tickets-dates-636579",
+            "outletId": "inews.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T15:19:51.726Z"
+          },
+          {
+            "url": "https://www.thestage.co.uk/reviews/2019/mamma-mia-the-party-review-at-o2-london-sets-new-standards-for-immersive-dining-shows/",
+            "outletId": "thestage.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T15:19:51.726Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/mamma-mia-the-party-review",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T15:19:51.726Z"
+          },
+          {
+            "url": "https://www.telegraph.co.uk/theatre/what-to-see/mamma-mia-party-o2-arena-review-silliness-irresistible/",
+            "outletId": "telegraph.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T15:19:51.726Z"
+          },
+          {
+            "url": "https://www.mirror.co.uk/news/uk-news/mamma-mia-party-review-what-20161308",
+            "outletId": "mirror.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-27T15:19:51.726Z"
+          },
+          {
+            "url": "https://www.londontheatre.co.uk/reviews/review-mamma-mia-the-party-at-the-o2",
+            "outletId": "london-theatre",
+            "state": "IN_FLIGHT",
+            "reason": "within-grace",
+            "firstSeenAt": "2026-12-27T15:19:51.726Z"
+          }
+        ],
+        "censusSchema": 4,
+        "excluded": [],
+        "liveCount": 6,
+        "candidateCount": 7
+      },
+      "computedAt": "2026-12-27T15:19:51.726Z"
+    },
+    {
       "showId": "mamma-mia-tour-2026",
       "title": "Mamma Mia!",
       "openingDate": "2026-03-05",
@@ -455033,7 +455222,7 @@
         "liveCount": 1,
         "candidateCount": 4
       },
-      "computedAt": "2026-12-27T12:19:58.874Z"
+      "computedAt": "2026-12-27T15:19:51.726Z"
     },
     {
       "showId": "sea-wall-a-life-2019",
@@ -483644,7 +483833,7 @@
         "liveCount": 3,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-27T02:52:48.663Z"
+      "computedAt": "2026-12-27T15:19:51.726Z"
     },
     {
       "showId": "stiletto-off-west-end-2025",
@@ -573342,7 +573531,8 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0
+            "fetchErrors": 0,
+            "skipped": true
           },
           "lbo-roundup": {
             "found": false,
@@ -573400,7 +573590,7 @@
         "liveCount": 1,
         "candidateCount": 1
       },
-      "computedAt": "2026-12-27T12:19:58.874Z"
+      "computedAt": "2026-12-27T15:19:51.726Z"
     },
     {
       "showId": "the-nutcracker-suite-dorrance-dance-off-broadway-2026",
@@ -573616,7 +573806,7 @@
         "liveCount": 0,
         "candidateCount": 3
       },
-      "computedAt": "2026-12-27T12:19:58.874Z"
+      "computedAt": "2026-12-27T15:19:51.726Z"
     },
     {
       "showId": "the-official-biography-regional-2026",
@@ -618652,7 +618842,7 @@
         "liveCount": 5,
         "candidateCount": 7
       },
-      "computedAt": "2026-12-27T12:19:58.874Z"
+      "computedAt": "2026-12-27T15:19:51.726Z"
     },
     {
       "showId": "time-and-the-conways-2017",
@@ -668377,20 +668567,20 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T14:03:39.142Z",
+    "at": "2026-12-27T15:19:51.726Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "fly-you-fools-off-broadway-2026"
+      "stick-man-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
     "catalogueAttempted": [
-      "abba-voyage-off-west-end-2026"
+      "mamma-mia-the-party-off-west-end-2019"
     ],
-    "neverAuditedDueAtStart": 0,
+    "neverAuditedDueAtStart": 1,
     "oldestDueRowAtStart": {
-      "showId": "cats-the-jellicle-ball-off-broadway-2024",
-      "computedAt": "2026-12-13T14:17:02.156Z",
-      "ageHours": 335.7
+      "showId": "stick-man-off-west-end-2026",
+      "computedAt": "2026-12-27T02:52:48.663Z",
+      "ageHours": 12.3
     },
     "oldestDueRowAfterRun": null
   }

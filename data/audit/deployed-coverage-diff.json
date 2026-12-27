@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T14:05:58.637Z",
+  "generatedAt": "2026-12-27T15:21:42.392Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
@@ -11,20 +11,20 @@
   },
   "shows": [
     {
-      "showId": "witness-for-the-prosecution-off-west-end-2022",
-      "title": "Witness for the Prosecution",
-      "openingDate": "2017-10-23",
+      "showId": "cinderella-lyric-hammersmith-off-west-end-2026",
+      "title": "Cinderella",
+      "openingDate": "2026-11-21",
       "ok": false,
       "defects": [
         {
           "type": "score-drift",
-          "detail": "deployed cs 75.99 vs local 75.13 (Δ0.86)"
+          "detail": "deployed cs 70.27 vs local 72.74 (Δ2.47)"
         }
       ],
       "missingFromProd": [],
       "localCount": 19,
-      "deployedCount": 19,
-      "firstDefectAt": "2026-12-27T14:05:53.076Z"
+      "deployedCount": 20,
+      "firstDefectAt": "2026-12-27T15:21:33.969Z"
     }
   ],
   "persistentDefective": 0,
