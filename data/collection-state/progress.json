@@ -48,7 +48,21 @@
     "describe-the-night-off-west-end-2018/maturetimes--unknown.json",
     "describe-the-night-off-west-end-2018/thestage--natasha-tripney.json",
     "one-green-bottle-off-west-end-2018/timeout-london--fergus-morgan.json",
-    "one-green-bottle-off-west-end-2018/thestage--rosemary-waugh.json"
+    "one-green-bottle-off-west-end-2018/thestage--rosemary-waugh.json",
+    "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+    "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+    "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+    "the-conversation-off-broadway-2026/deadline--katie-campione.json",
+    "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+    "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+    "the-conversation-off-broadway-2026/smh--callum-godde.json",
+    "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+    "galileo-2026/one-minute-critic--matthew-wexler.json",
+    "galileo-2026/onstage-blog--chris-peterson.json",
+    "galileo-2026/pages-on-stages--mason-pilevsky.json"
   ],
   "failed": [
     "the-one-off-west-end-2018/elementaltheatre--unknown.json",
@@ -106,15 +120,27 @@
       "describe-the-night-off-west-end-2018/artsdesk--unknown.json",
       "describe-the-night-off-west-end-2018/maturetimes--unknown.json",
       "describe-the-night-off-west-end-2018/thestage--natasha-tripney.json",
-      "one-green-bottle-off-west-end-2018/thestage--rosemary-waugh.json"
+      "one-green-bottle-off-west-end-2018/thestage--rosemary-waugh.json",
+      "a-view-from-the-bridge-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "finn-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "penelope-an-epic-new-musical-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "divine-beyond-the-flamingos-off-broadway-2026/the-recs--randall-david-cook.json",
+      "hole-off-broadway-2026/one-minute-critic--matthew-wexler.json",
+      "the-conversation-off-broadway-2026/new-york-notebook--sandy-macdonald.json",
+      "the-conversation-off-broadway-2026/the-recs--randall-david-cook.json",
+      "galileo-2026/pages-on-stages--mason-pilevsky.json"
     ],
     "amp": [
       "data/review-texts/the-prime-of-miss-jean-brodie-off-west-end-2018/variety--unknown.json"
     ],
-    "browserbase": [],
+    "browserbase": [
+      "data/review-texts/the-conversation-off-broadway-2026/deadline--katie-campione.json",
+      "the-conversation-off-broadway-2026/deadline--katie-campione.json"
+    ],
     "directCookies": [],
     "scrapingdog": [
-      "heathers-the-musical-off-west-end-2018/daily-mail--unknown.json"
+      "heathers-the-musical-off-west-end-2018/daily-mail--unknown.json",
+      "the-conversation-off-broadway-2026/smh--callum-godde.json"
     ],
     "scrapingbee": [],
     "brightdata": [
@@ -130,11 +156,15 @@
       "the-one-off-west-end-2018/a-younger-theatre--unknown.json",
       "heathers-the-musical-off-west-end-2018/musical-theatre-review--unknown.json",
       "blueberry-toast-off-west-end-2018/standard--unknown.json",
-      "describe-the-night-off-west-end-2018/nytimes--jesse-green.json"
+      "describe-the-night-off-west-end-2018/nytimes--jesse-green.json",
+      "spring-awakening-off-broadway-2026/broadwayworld--chloe-rabinowitz.json",
+      "the-conversation-off-broadway-2026/broadwayworld--bww-special-offer.json",
+      "galileo-2026/one-minute-critic--matthew-wexler.json",
+      "galileo-2026/onstage-blog--chris-peterson.json"
     ]
   },
   "startTime": "2026-12-27T03:38:48.273Z",
-  "lastProcessed": "one-green-bottle-off-west-end-2018/thestage--rosemary-waugh.json",
+  "lastProcessed": "galileo-2026/pages-on-stages--mason-pilevsky.json",
   "log": [
     {
       "t": "2026-12-27T03:53:34.726Z",
@@ -146,6 +176,12 @@
       "t": "2026-12-27T03:53:35.001Z",
       "event": "bb-cookie-inject",
       "domain": "nytimes.com"
+    },
+    {
+      "t": "2026-12-27T03:58:27.010Z",
+      "event": "bb-session",
+      "session": "644a8693",
+      "url": "https://deadline.com/2026/12/shemd-podcast-womens-health-hailey-bieber-kim-karda"
     }
   ]
 }
