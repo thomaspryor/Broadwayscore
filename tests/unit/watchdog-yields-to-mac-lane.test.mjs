@@ -145,3 +145,29 @@ test('Mac-only cards that launched count as work; one whose launch was refused d
   assert.equal(watchdog.claimsInClaimWindow(NOW, null, [laneRow(1)]), -1);
   assert.equal(laneLaunchesSince(null, null, 0, NOW), 0);
 });
+
+test('the real drain in lane mode: starts a Mac-only card and journals it, reads comments only for Mac-only cards, starts nothing once cancelled', async () => {
+  const drain = require('../../scripts/linear-drain-parked.js');
+  const mk = (n, description) => ({ identifier: `BRO-${n}`, title: `Card ${n}`, priority: 3, state: { type: 'unstarted', name: 'Todo' }, labels: { nodes: [] }, comments: { nodes: [] }, description });
+  const VERIFY = '\n\nVERIFY: `node --test scripts/lib/mac-lane-drain.test.mjs`\n';
+  const cards = [
+    mk(1, `MAC-ONLY: needs the iPhone simulator on the Mac Studio.${VERIFY}`),
+    mk(2, `PARKED: Auto-filed by owner-alert-router (condition: x); parked for triage.${VERIFY}`),
+  ];
+  const run = async (isCancelled) => {
+    const read = []; const started = []; const rows = [];
+    const r = await drain.main(['--mac-lane'], {
+      log: () => {}, isCancelled, listOpenIssuesWithDescriptions: async () => cards,
+      getIssue: async (id) => { read.push(id); return cards.find((c) => c.identifier === id); },
+      dispatchFn: (id) => started.push(id), readLedger: () => [], appendLedger: (e) => rows.push(e), dispatchLedgerEntries: () => [], freeJobSlots: () => 1,
+    });
+    return { r, read, started, rows };
+  };
+  const ok = await run();
+  assert.deepEqual(ok.read, ['BRO-1']);
+  assert.deepEqual(ok.r.dispatched, ['BRO-1']);
+  assert.deepEqual(ok.started, ['linear:BRO-1']);
+  assert.ok(ok.rows[0].macOnly && ok.rows[0].identifier === 'BRO-1'); // what lastLaneStartMs reads back
+  const late = await run(() => true);
+  assert.deepEqual([late.r.dispatched, late.started, late.rows], [[], [], []]);
+});

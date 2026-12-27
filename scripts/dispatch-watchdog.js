@@ -584,13 +584,7 @@ function macLaneTookSlot(plan, onTick) {
     state: macLaneState, onTick,
     limit: () => jobLimit.macJobLimit(), freeSlots: () => jobLimit.freeJobSlots(),
     readLaneLedger: () => drain.readLedger(), readDispatchLedger: () => dispatchLedger.readEntries(),
-    runLane: isCancelled => drain.main(['--mac-lane'], {
-      log: m => console.error(m),
-      dispatchFn: (...args) => {
-        if (isCancelled()) throw new Error('the sweep stopped waiting for this lane run');
-        return require('./lib/digest-autofix.js').dispatchDetached(...args);
-      },
-    }),
+    runLane: isCancelled => drain.main(['--mac-lane'], { log: m => console.error(m), isCancelled }),
   });
 }
 
