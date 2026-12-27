@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9879-we-1718",
   "planId": "e5cbc4fc-de2a-4ddf-a232-d2ac9322a48c",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-24T21:51:23.207Z",
   "submitter": {
     "name": null,
@@ -419,5 +419,79 @@
         }
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T01:03:08.819Z",
+  "results": [
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added one-green-bottle-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added describe-the-night-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added blueberry-toast-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-prime-of-miss-jean-brodie-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added heathers-the-musical-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added genesis-inc-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added it-happened-in-key-west-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-one-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added alkaline-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added allelujah-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added end-of-the-pier-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added aristocrats-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-rise-and-fall-of-little-voice-off-west-end-2018"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added the-humans-off-west-end-2018"
+    }
+  ],
+  "executedIn": "ci"
 }
