@@ -530,5 +530,36 @@
       }
     ],
     "queuedAt": "2026-12-27T00:11:24.506Z"
+  },
+  {
+    "conditionKey": "land:land/bro-9932-upcoming-note",
+    "title": "Landing blocked: next-lint red on land/bro-9932-upcoming-note",
+    "description": "land.yml did not land land/bro-9932-upcoming-note: the next-lint gate went red at 1253f98269. The branch ref was left in place and nothing was pushed to main. Run: https://github.com/thomaspryor/Broadwayscore/actions/runs/52027661235",
+    "severity": "error",
+    "url": null,
+    "decision": false,
+    "info": false,
+    "decisionPrompt": null,
+    "model": null,
+    "tracked": null,
+    "fields": [
+      {
+        "name": "branch",
+        "value": "land/bro-9932-upcoming-note"
+      },
+      {
+        "name": "gate",
+        "value": "next-lint"
+      },
+      {
+        "name": "tip",
+        "value": "1253f982698d25844f265e92a206c3c89944dca4"
+      },
+      {
+        "name": "run",
+        "value": "https://github.com/thomaspryor/Broadwayscore/actions/runs/52027661235"
+      }
+    ],
+    "queuedAt": "2026-12-27T00:28:50.885Z"
   }
 ]
