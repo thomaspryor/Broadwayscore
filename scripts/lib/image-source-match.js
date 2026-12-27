@@ -18,6 +18,8 @@ const { todaytixMarket } = require('./todaytix-market');
 const { findOtherSameTitleProduction } = require('./canon-poster-art');
 const { isStockPhotoSource } = require('./stock-photo-source');
 
+const STOCK_PHOTO_REASON = 'watermarked stock-photo agency preview';
+
 const DAY = 86400000;
 const MAX_DATE_GAP_DAYS = 730;
 const AT_VENUE_MAX_GAP_DAYS = 1095;
@@ -296,6 +298,7 @@ function wrongEraTodayTixReason(show, source) {
  */
 function refusedSourceReason(show, source, owner = null) {
   if (!show || typeof source !== 'string' || !source) return null;
+  if (isStockPhotoSource(source)) return STOCK_PHOTO_REASON;
   if (isRejectedImage({ hero: source }, show)) return 'recorded from rejected';
   return wrongEraTodayTixReason(show, source)
     || (owner && owner !== show ? wrongEraTodayTixReason(owner, source) : null);
@@ -363,6 +366,18 @@ function findRejectedSourcesInUse(shows, sources) {
     }
   }
   return out;
+}
+
+/**
+ * Clear every field still serving a stock-photo agency's preview. Run after a
+ * fetch: one that found nothing never reaches applyImages, so the watermark
+ * stayed on the page. Returns [{ id, format, source }].
+ */
+function clearStockPhotos(shows, sources) {
+  const rows = findRejectedSourcesInUse(shows, sources).filter((r) => r.why === STOCK_PHOTO_REASON);
+  const byId = new Map(shows.filter(Boolean).map((s) => [s.id, s]));
+  for (const r of rows) byId.get(r.id).images[r.format] = null;
+  return rows;
 }
 
 /**
@@ -454,6 +469,7 @@ module.exports = {
   mezzDateMs,
   pinnedListingConflict,
   freshSourceFor,
+  clearStockPhotos,
   normalizeMezzTitle,
   buildMezzIndex,
   sourceBase,

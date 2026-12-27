@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const {
   normalizeVenueName, venuesMatch, pickMezzanineCandidate, theatrEligible, isRejectedImage, ibdbEligible, buildVenueCityIndex,
-  canReuseArchivedFile,
+  canReuseArchivedFile, clearStockPhotos,
   mayServeDiskImage, thumbnailFallbackAction,
   keepExistingImage, findRejectedSourcesInUse, wrongEraTodayTixReason, refusedSourceReason, missingFileRedownload, freshSourceFor, recordFileSources, fileSourceUrls, imagePathOwner, isDownloadableSource, recordedSourceFor, localImageAction,
 } = require('./image-source-match.js');
@@ -481,5 +481,9 @@ test('a stock-photo agency picture is refused for every show, on every route', (
   for (const u of ['https://www.londontheatre.co.uk/alamy.jpg', 'https://notalamy.com/p.jpg', 'https://images.ctfassets.net/6pezt69ih962/a.jpg', undefined]) {
     assert.equal(isRejectedImage({ thumbnail: u }, show), false, String(u));
   }
-  assert.deepEqual(findRejectedSourcesInUse([show], { x: { thumbnail: 'https://c8.alamy.com/comp/a.jpg' } }).map((r) => r.id || r.showId), ['x']);
+  // A fetch that finds nothing must still take the watermark down, and leave the show's own poster.
+  const row = { id: 'x', images: { thumbnail: '/images/shows/x/thumbnail.jpg', poster: '/images/shows/x/poster.jpg' } };
+  const cleared = clearStockPhotos([row], { x: { thumbnail: 'https://c8.alamy.com/comp/a.jpg', poster: 'https://theatre.example/poster.jpg' } });
+  assert.deepEqual(cleared.map((r) => r.format), ['thumbnail']);
+  assert.deepEqual(row.images, { thumbnail: null, poster: '/images/shows/x/poster.jpg' });
 });
