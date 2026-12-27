@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-27T18:51:10.109Z",
+  "generatedAt": "2026-12-27T19:13:29.346Z",
   "windowDays": 1095,
-  "targets": 10,
-  "auditedThisRun": 10,
-  "carriedForward": 3483,
+  "targets": 2,
+  "auditedThisRun": 2,
+  "carriedForward": 3491,
   "prunedStale": 0,
   "retentionDays": 395,
   "counts": {
@@ -120309,18 +120309,18 @@
       "previewsStartDate": "2026-12-05",
       "aggregatorArticles": [],
       "aggregatorListedUrls": [
+        "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
+        "https://rolandcat.substack.com/review-cinderella-the-london-palladium",
+        "https://www.londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
+        "https://www.timeout.com/london/theatre/cinderella-58",
         "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
         "https://www.thestage.co.uk/reviews/cinderella-review-2026-michael-harrison-london-palladium-dawn-french-jennifer-saunders",
-        "https://rolandcat.substack.com/review-cinderella-the-london-palladium",
         "https://www.theguardian.com/stage/2026/dec/22/cinderella-london-palladium-review-french-and-saunders",
-        "https://www.timeout.com/london/theatre/cinderella-58",
         "https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/",
-        "https://www.londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
         "https://www.timeout.com/london/news/cinderella-2026-french-saunders-palladium-review-122226",
         "https://rolandcat.substack.com/p/review-cinderella-the-london-palladium",
         "https://overtures-live-on-stage.com/cinderella-review",
         "https://www.britishtheatreguide.info/cinderella-london-palladiu-13850",
-        "https://www.londontheatre.co.uk/reviews/matthew-bournes-new-adventures-cinderella-review-sadlers-wells",
         "https://www.londonboxoffice.co.uk/news/post/cinderella-la-cenerentola-eno-review",
         "https://www.thetimes.com/culture/theatre-dance/article/cinderella-review-french-saunders-london-palladium-panto-xhg53gfdn"
       ],
@@ -120444,12 +120444,73 @@
         }
       },
       "serpCensus": {
-        "ran": false,
-        "reason": "cooldown"
+        "ran": true,
+        "complete": true,
+        "query": "\"Cinderella\" West End review 2026",
+        "queryStatus": [
+          {
+            "arm": "primary",
+            "query": "\"Cinderella\" West End review 2026",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 3,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "scoped1",
+            "query": "\"Cinderella\" review london",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p0",
+            "query": "Cinderella London Palladium review",
+            "page": 0,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          },
+          {
+            "arm": "naive-p1",
+            "query": "Cinderella London Palladium review",
+            "page": 1,
+            "geo": "gb",
+            "ok": true,
+            "results": 5,
+            "accepted": 2,
+            "error": null
+          },
+          {
+            "arm": "naive-p2",
+            "query": "Cinderella London Palladium review",
+            "page": 2,
+            "geo": "gb",
+            "ok": true,
+            "results": 2,
+            "accepted": 0,
+            "error": null
+          }
+        ],
+        "queriesOk": 5,
+        "queriesTotal": 5,
+        "resultCount": 4,
+        "error": null
       },
       "candidatesRejected": {
-        "count": 0,
-        "byReason": {}
+        "count": 6,
+        "byReason": {
+          "non-review-host": 4,
+          "census-junk-host": 1,
+          "no-review-evidence": 1
+        }
       },
       "dedupedVariants": [],
       "automatedExcludedListed": 1,
@@ -120496,7 +120557,7 @@
           "expectedReason": null,
           "unclassified": false,
           "zeroChar": false,
-          "reason": "⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
+          "reason": "::warning::scraper-spend ledger is at its size limit and now starts at 2026-12-26T02:27:05.895Z, after 2026-12-26T00:00:00.000Z: the daily spend check may undercount (scripts/lib/spend-ledger-trim.js)\n⚠️  Scrapingdog failed (dynamic=false, domain=britishtheatreguide.info): Scrapingdog HTTP 404: {\"message\":\"This URL does not exist or the url is wrong.\"}\nFetch failed: fetch failed: All scraping methods failed; no archive.org capture"
         }
       ],
       "ingestSkippedByCap": [],
@@ -120522,6 +120583,24 @@
         "suppressedMissing": [],
         "candidates": [
           {
+            "url": "https://rolandcat.substack.com/review-cinderella-the-london-palladium",
+            "outletId": "rolandcat.substack.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-17T01:12:37.067Z"
+          },
+          {
+            "url": "https://www.londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
+            "outletId": "londontheatre.co.uk",
+            "state": "live",
+            "firstSeenAt": "2026-12-23T06:40:05.650Z"
+          },
+          {
+            "url": "https://www.timeout.com/london/theatre/cinderella-58",
+            "outletId": "timeout.com",
+            "state": "live",
+            "firstSeenAt": "2026-12-22T23:02:15.779Z"
+          },
+          {
             "url": "https://monstagigz.com/2026/12/06/theatre-review-cinderella-starring-french-and-saunders-at-the-london-palladium/",
             "outletId": "monstagigz.com",
             "state": "live",
@@ -120534,34 +120613,16 @@
             "firstSeenAt": "2026-12-22T22:23:45.040Z"
           },
           {
-            "url": "https://rolandcat.substack.com/review-cinderella-the-london-palladium",
-            "outletId": "rolandcat.substack.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-17T01:12:37.067Z"
-          },
-          {
             "url": "https://www.theguardian.com/stage/2026/dec/22/cinderella-london-palladium-review-french-and-saunders",
             "outletId": "theguardian.com",
             "state": "live",
             "firstSeenAt": "2026-12-23T10:18:30.271Z"
           },
           {
-            "url": "https://www.timeout.com/london/theatre/cinderella-58",
-            "outletId": "timeout.com",
-            "state": "live",
-            "firstSeenAt": "2026-12-22T23:02:15.779Z"
-          },
-          {
             "url": "https://www.whatsonstage.com/news/cinderella-pantomime-at-the-london-palladium-review-french-saunders-are-having-a-ball_1740353/",
             "outletId": "whatsonstage.com",
             "state": "live",
             "firstSeenAt": "2026-12-23T10:18:30.271Z"
-          },
-          {
-            "url": "https://www.londontheatre.co.uk/reviews/cinderella-review-french-saunders-julian-clary-palladium-panto",
-            "outletId": "londontheatre.co.uk",
-            "state": "live",
-            "firstSeenAt": "2026-12-23T06:40:05.650Z"
           },
           {
             "url": "https://www.timeout.com/london/news/cinderella-2026-french-saunders-palladium-review-122226",
@@ -120601,7 +120662,7 @@
         "liveCount": 8,
         "candidateCount": 10
       },
-      "computedAt": "2026-12-27T06:49:40.349Z"
+      "computedAt": "2026-12-27T19:13:29.346Z"
     },
     {
       "showId": "circle-jerk-off-broadway-2022",
@@ -311717,8 +311778,7 @@
             "rows": 0,
             "emptyParse": false,
             "error": null,
-            "fetchErrors": 0,
-            "skipped": true
+            "fetchErrors": 0
           },
           "lbo-roundup": {
             "found": true,
@@ -312215,7 +312275,7 @@
         "liveCount": 41,
         "candidateCount": 46
       },
-      "computedAt": "2026-12-27T06:49:40.349Z"
+      "computedAt": "2026-12-27T19:13:29.346Z"
     },
     {
       "showId": "lear-pitlochry-festival-regional-2026",
@@ -668257,21 +668317,18 @@
     }
   ],
   "staleness": {
-    "at": "2026-12-27T18:51:10.109Z",
+    "at": "2026-12-27T19:13:29.345Z",
     "reserveEvery": 4,
     "reservedAttempted": [
-      "mother-russia-off-west-end-2026",
-      "dr-seusss-how-the-grinch-stole-christmas-regional-2026"
+      "lear-off-west-end-2026"
     ],
     "catalogueReserveEvery": 12,
-    "catalogueAttempted": [
-      "maybe-happy-ending-tour-2026"
-    ],
+    "catalogueAttempted": [],
     "neverAuditedDueAtStart": 0,
     "oldestDueRowAtStart": {
-      "showId": "maybe-happy-ending-tour-2026",
-      "computedAt": "2026-12-20T18:40:57.308Z",
-      "ageHours": 168.1
+      "showId": "cinderella-west-end-2026",
+      "computedAt": "2026-12-27T06:49:40.349Z",
+      "ageHours": 12.4
     },
     "oldestDueRowAfterRun": null
   }

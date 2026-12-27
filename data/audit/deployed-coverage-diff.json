@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-27T18:53:00.184Z",
+  "generatedAt": "2026-12-27T19:15:30.326Z",
   "base": "https://broadwayscorecard.com",
   "daysChecked": 21,
   "skippedForBudget": 0,
   "checked": 358,
-  "clean": 356,
-  "defective": 2,
+  "clean": 355,
+  "defective": 3,
   "byType": {
     "missing-from-prod": 2,
-    "score-drift": 2
+    "score-drift": 3
   },
   "shows": [
     {
@@ -23,7 +23,7 @@
         },
         {
           "type": "score-drift",
-          "detail": "deployed cs 88.66 vs local 87.82 (Δ0.84)"
+          "detail": "deployed cs 88.66 vs local 87.62 (Δ1.04)"
         }
       ],
       "missingFromProd": [
@@ -55,6 +55,22 @@
       "localCount": 33,
       "deployedCount": 31,
       "firstDefectAt": "2026-12-27T18:52:55.559Z"
+    },
+    {
+      "showId": "garry-starr-classic-penguins-off-west-end-2026",
+      "title": "Garry Starr Classic Penguins",
+      "openingDate": "2026-10-23",
+      "ok": false,
+      "defects": [
+        {
+          "type": "score-drift",
+          "detail": "deployed cs 87.05 vs local 87.17 (Δ0.12)"
+        }
+      ],
+      "missingFromProd": [],
+      "localCount": 18,
+      "deployedCount": 18,
+      "firstDefectAt": "2026-12-27T19:15:28.293Z"
     }
   ],
   "persistentDefective": 0,
