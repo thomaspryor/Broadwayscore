@@ -43,7 +43,7 @@
     "via": "model vote"
   },
   "_health": {
-    "at": "2026-12-27T08:44:57.040Z",
+    "at": "2026-12-27T15:04:06.800Z",
     "gateOk": true,
     "open": 17,
     "splitFinal": 0,
@@ -346,5 +346,24 @@
     "outcome": "decided",
     "answer": "a-streetcar-named-desire-off-west-end-2022",
     "via": "model vote"
+  },
+  "regional:the-wiz-regional-2021:the-wiz-2024": {
+    "at": "2026-12-27T15:03:57.560Z",
+    "outcome": "decided",
+    "answer": "none",
+    "via": "model vote",
+    "distinct": [
+      "the-wiz-regional-2021>the-wiz-2024"
+    ]
+  },
+  "london:2-22-a-ghost-story-west-end-2022:2-22-a-ghost-story-west-end-2021": {
+    "at": "2026-12-27T15:03:57.560Z",
+    "outcome": "decided",
+    "answer": "2-22-a-ghost-story-west-end-2021",
+    "via": "model vote"
+  },
+  "london:king-lear-off-west-end-2024:king-lear-west-end-2023": {
+    "at": "2026-12-27T15:04:05.959Z",
+    "outcome": "split"
   }
 }

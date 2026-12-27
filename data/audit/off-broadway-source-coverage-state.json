@@ -3,10 +3,10 @@
     "blind": false,
     "count": 0,
     "reason": "ok",
-    "at": "2026-12-27T08:44:22.905Z"
+    "at": "2026-12-27T15:03:40.331Z"
   },
   "venueReaders": {
-    "at": "2026-12-27T08:44:22.905Z",
+    "at": "2026-12-27T15:03:40.331Z",
     "readers": 54,
     "active": 207,
     "activeCovered": 108,
@@ -143,9 +143,9 @@
     ]
   },
   "venueReadersLondon": {
-    "at": "2026-12-27T08:44:22.905Z",
+    "at": "2026-12-27T15:03:40.331Z",
     "readers": 25,
-    "active": 101,
+    "active": 103,
     "activeCovered": 35,
     "activeDated": 29,
     "uncovered": {
@@ -165,9 +165,17 @@
         "firstSeen": "2026-10-27T13:47:25.490Z",
         "venue": "Greenwich Theatre"
       },
+      "o2 arena": {
+        "firstSeen": "2026-12-27T15:03:40.331Z",
+        "venue": "The O2 Arena"
+      },
       "royal court theatre upstairs": {
         "firstSeen": "2026-11-12T16:31:58.693Z",
         "venue": "Royal Court Theatre Upstairs"
+      },
+      "underbelly boulevard": {
+        "firstSeen": "2026-12-27T15:03:40.331Z",
+        "venue": "Underbelly Boulevard"
       },
       "unicorn": {
         "firstSeen": "2026-10-26T14:45:07.145Z",
@@ -226,6 +234,11 @@
         "reason": "Regent's Park Open Air Theatre site renders its listing in JavaScript"
       },
       {
+        "venue": "Queen Elizabeth Hall",
+        "recentShows": 3,
+        "reason": "Southbank Centre concert hall"
+      },
+      {
         "venue": "Theatre on Kew",
         "recentShows": 3,
         "reason": "seasonal pop-up in Kew Gardens"
@@ -249,11 +262,6 @@
         "venue": "New Wimbledon Theatre",
         "recentShows": 2,
         "reason": "ATG receiving house (UK tours)"
-      },
-      {
-        "venue": "Queen Elizabeth Hall - Southbank Centre",
-        "recentShows": 2,
-        "reason": "Southbank Centre halls are concert venues"
       },
       {
         "venue": "Richmond",
@@ -283,7 +291,7 @@
     "title": "Heart of a Dog"
   },
   "londonNearOpening": {
-    "at": "2026-12-27T08:44:22.905Z",
+    "at": "2026-12-27T15:03:40.331Z",
     "rows": 501,
     "gaps": 0,
     "partial": [],
