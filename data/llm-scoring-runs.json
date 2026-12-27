@@ -1495426,5 +1495426,61 @@
     "source": "comparative-rescore",
     "errorDetails": [],
     "logKeepsSince": "2026-12-26T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-27T11:53:54.520Z",
+    "completedAt": "2026-12-27T11:56:02.044Z",
+    "totalReviews": 290,
+    "processed": 397,
+    "skipped": 264,
+    "errors": 3,
+    "tokensUsed": {
+      "input": 2295574,
+      "output": 133291,
+      "cacheRead": 1522661,
+      "cacheWrite": 67783,
+      "total": 5983860
+    },
+    "costUsd": 4.42147885,
+    "runId": "52103939398",
+    "source": "index",
+    "errorDetails": [
+      {
+        "showId": "here-there-are-blueberries-2026",
+        "outletId": "stageandcinema",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "a-christmas-carol-west-end-2025",
+        "outletId": "nysr",
+        "error": "resume_input_hash_mismatch"
+      },
+      {
+        "showId": "a-christmas-carol-west-end-2025",
+        "outletId": "one-minute-critic",
+        "error": "resume_input_hash_mismatch"
+      }
+    ],
+    "logKeepsSince": "2026-12-26T00:00:00.000Z"
+  },
+  {
+    "startedAt": "2026-12-27T12:00:58.276Z",
+    "completedAt": "2026-12-27T12:01:45.026Z",
+    "totalReviews": 12,
+    "processed": 12,
+    "skipped": 0,
+    "errors": 0,
+    "tokensUsed": {
+      "input": 31630,
+      "output": 2781,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "total": 34411
+    },
+    "costUsd": 0.060113700000000006,
+    "runId": "52103939398",
+    "source": "comparative-rescore",
+    "errorDetails": [],
+    "logKeepsSince": "2026-12-26T00:00:00.000Z"
   }
 ]
