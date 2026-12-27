@@ -31,6 +31,7 @@ const { versionedImagePath } = require('./lib/versioned-image-path');
 // added; a tour's fixed-city TodayTix links dropped, since the app has no
 // per-stop links). Raw show.ticketLinks alone left the app behind the web.
 const { mergeTodayTixLinks } = require('../src/lib/ticket-link-merge');
+const { isEstimatedOpening } = require('./lib/uk-regional-opening-date');
 const { mobileTicketLinks } = require('./lib/mobile-feed-fields');
 const REGIONAL_TICKETS = (() => {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname, '../data/tour-tickets.json'), 'utf8')).regional || {}; } catch { return {}; }
@@ -234,6 +235,7 @@ const mobileShows = visibleShows.map(show => {
   // city needs no app-side venue list. Only launched registry cities (data/city-hubs.json) are carried.
   if (show.city && CITY_HUB_SLUGS.has(show.city)) entry.cy = show.city;
   if (show.openingDate) entry.od = show.openingDate;
+  if (isEstimatedOpening(show)) entry.oe = 1; // od is the first review's date: the app shows the month only (BRO-10089)
   if (show.closingDate) entry.cd = show.closingDate;
   // First preview date (YYYY-MM-DD) when shows.json has one; omitted otherwise.
   if (isIsoDate(show.previewsStartDate)) entry.ps = show.previewsStartDate;

@@ -8,7 +8,7 @@ import { featureFlags } from '@/config/feature-flags';
 import { dependsOnDate, hasLocalDateArrived } from '@/lib/show-rateability';
 import { getMarketLabel, isUkTour, isUsRegionalShow } from '@/lib/market-utils';
 import { getBroadwayDuration, getRunLength } from '@/lib/date-utils';
-import { formatShowDate as formatDate } from '@/lib/show-date-line';
+import { formatShowDate as formatDate, formatOpeningNight } from '@/lib/show-date-line';
 import { hasEnoughReviews } from '@/config/score-buckets';
 import { showStatusLabel } from '@/lib/show-status-label';
 import { hasEnoughAudienceReviews } from '@/lib/audience-grade-utils';
@@ -490,7 +490,7 @@ export default function ShowPageBelowFold({
           {formatDate(show.openingDate) && (
             <div>
               <dt className="text-fg-muted">{show.status === 'previews' || show.status === 'upcoming' || show.status === 'announced' ? 'Opens' : 'Opened'}</dt>
-              <dd className="text-white mt-0.5">{formatDate(show.openingDate)}</dd>
+              <dd className="text-white mt-0.5">{formatOpeningNight(show)}</dd>
             </div>
           )}
           {show.previewsStartDate && (show.status === 'previews' || show.status === 'upcoming') && (
