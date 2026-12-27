@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-10035-u-d",
   "planId": "2aa153db-a534-4cfb-969f-5265ef663080",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T19:01:29.315Z",
   "submitter": {
     "name": null,
@@ -125,5 +125,59 @@
         "args": "data/orphan-production-specs/bro-10035-15.json --apply --expect=4"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T20:55:26.572Z",
+  "results": [
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-humans-off-broadway-2015/front-row-center--tulis-mccall.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-humans-off-broadway-2015/front-row-center--tulis-mccall.json rejectedAt: \"2026-07-22T09:22:06.445Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-humans-off-broadway-2015/theater-pizzazz--sandi-durell.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-humans-off-broadway-2015/theater-pizzazz--sandi-durell.json rejectedAt: \"2026-02-22T20:46:31.563Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sign-in-sidney-brusteins-window-off-broadway-2023/washpost--peter-marks.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "the-sign-in-sidney-brusteins-window-off-broadway-2023/washpost--peter-marks.json rejectedAt: \"2026-02-15T18:30:18.586Z\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "buena-vista-social-club-off-broadway-2023/cititour--brian-scott-lipton.json rejectionReason: \"wrong_production\" -> null"
+    },
+    {
+      "action": "review-field-edit",
+      "ok": true,
+      "msg": "buena-vista-social-club-off-broadway-2023/cititour--brian-scott-lipton.json rejectedAt: \"2026-02-11T05:13:58.887Z\" -> null"
+    },
+    {
+      "action": "add-show",
+      "ok": true,
+      "msg": "shows.json: added rehab-the-musical-off-west-end-2022 (priorRuns link on rehab-the-musical-off-west-end-2024)"
+    },
+    {
+      "action": "run-script",
+      "ok": true,
+      "msg": "Ran rehome-listed-reviews.js successfully"
+    }
+  ],
+  "executedIn": "ci"
 }
