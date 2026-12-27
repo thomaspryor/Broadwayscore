@@ -20,6 +20,7 @@ const { resolveReviewTextsDir } = require('./lib/review-texts-dir');
 // the on-disk per-show ledgers instead, accepted only when written within 6h of reviews.json.
 function run({ root = path.join(__dirname, '..'), argv = process.argv.slice(2), log = console.log, ledgers = null, textsDir: textsDirOpt = null } = {}) {
   const strict = argv.includes('--strict');
+  let ledgersRead = 0;
   const outArg = (argv.find((a) => a.startsWith('--out=')) || '').slice('--out='.length) || null;
   const graceArg = Number((argv.find((a) => a.startsWith('--grace-hours=')) || '').split('=')[1]);
   const graceHours = Number.isFinite(graceArg) && graceArg >= 0 && argv.some((a) => a.startsWith('--grace-hours=')) ? graceArg : 48;
@@ -52,10 +53,10 @@ function run({ root = path.join(__dirname, '..'), argv = process.argv.slice(2), 
       try { const fp = path.join(dir, f); files.push({ file: f, data: JSON.parse(fs.readFileSync(fp, 'utf8')), mtimeMs: fs.statSync(fp).mtimeMs }); } catch { /* unreadable: not ours */ }
     }
     const ledger = ledgers ? (ledgers.get(showId) || new Map()) : new Map();
-    if (!ledgers) try {
+    if (!ledgers) try { // standalone
       // A ledger from a different run is not evidence for this reviews.json (rebuild never deletes a stale one).
       const led = JSON.parse(fs.readFileSync(path.join(auditDir, `rebuild-exclusions-${showId}.json`), 'utf8'));
-      if (Math.abs(Date.parse(led.generatedAt) - reviewsMtime) < 6 * 3600e3) for (const e of led.exclusions || []) ledger.set(e.file, e.reason);
+      if (Math.abs(Date.parse(led.generatedAt) - reviewsMtime) < 6 * 3600e3 && ++ledgersRead) for (const e of led.exclusions || []) ledger.set(e.file, e.reason);
     } catch { /* no ledger for this show */ }
     rows.push(...findScoredAbsent({ showId, show, files, presentOutlets: present.get(showId) || new Set(), ledger, explain, scoreable: isScoreable, normalize: normalizeOutlet, graceHours }));
     drops.push(...scoredDropReasons({ showId, show, files, rows: rowsOf.get(showId) || [], ledger, explain: (d, s, f) => explain(d, s, path.join(dir, f)), normalize: normalizeOutlet, graceHours }));
@@ -65,7 +66,7 @@ function run({ root = path.join(__dirname, '..'), argv = process.argv.slice(2), 
   log(`by reason: ${JSON.stringify(summary.byReason)}`);
   for (const r of rows.filter((x) => x.status === 'silent').slice(0, 25)) log(`  SILENT ${r.showId}/${r.file}`);
   const noReason = drops.filter((r) => r.status === 'no-reason');
-  log(`scored reviews off the site: ${drops.length}, NO RECORDED REASON ${noReason.length}`);
+  log(`scored reviews off the site: ${drops.length}, NO RECORDED REASON ${noReason.length}${noReason.length && !ledgers && !ledgersRead ? ' (no rebuild ledger on disk, so rules only the rebuild knows, such as duplicates, show up here; trust the count a rebuild prints)' : ''}`);
   log(`by rule: ${JSON.stringify(countDropReasons(drops))}`);
   for (const r of noReason.slice(0, 25)) log(`  NO REASON ${r.showId}/${r.file}`);
   if (outArg) {
