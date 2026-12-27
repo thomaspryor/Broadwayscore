@@ -101,6 +101,11 @@ export function isUkTour(show: { category?: string; venue?: string }): boolean {
   return show.category === 'regional' && UK_TOUR_VENUE.test(show.venue || '');
 }
 
+/** The house a UK tour opened at, without the "(UK Tour)" suffix. Say "opened at", never "playing at". */
+export function getUkTourOpeningHouse(show: { category?: string; venue?: string }): string | undefined {
+  return isUkTour(show) ? show.venue!.replace(UK_TOUR_VENUE, '').trim() || undefined : undefined;
+}
+
 // A hand-entered venue ("Sheffield Crucible", "Royal Exchange Manchester") may
 // carry an alias instead of the canonical `match` string; the pipeline accepts
 // both, so the site must too or the show lands on the Pre-Broadway shelf.
@@ -178,8 +183,9 @@ export function isUsRegionalShow(show: { category?: string; venue?: string }): b
   return show.category === 'regional' && getRegionalCountry(show) === 'US';
 }
 
-/** Badge/alt-text wording for a regional show: UK flagship houses read "UK Regional", US tryouts "Regional" (BRO-5269). */
+/** Badge/alt-text wording for a regional show: UK flagship houses read "UK Regional", UK tours "UK Tour", US tryouts "Regional" (BRO-5269). */
 export function getRegionalLabel(show: { category?: string; venue?: string }): string {
+  if (isUkTour(show)) return 'UK Tour';
   const c = getRegionalCountry(show);
   return c === 'UK' ? 'UK Regional' : c === 'AU' ? 'Australia' : 'Regional';
 }

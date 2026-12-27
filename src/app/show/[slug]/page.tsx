@@ -36,7 +36,7 @@ import { getBlogReviewByShowSlug } from '@/lib/data-reviews-blog';
 import { featureFlags } from '@/config/feature-flags';
 import { generateShowSchema, generateBreadcrumbSchema, generateShowFAQSchema, getShowFAQs, getShowFAQExtras, metaVerdictSentence, BASE_URL } from '@/lib/seo';
 import { isLondonMarket } from '@/lib/venue-classification';
-import { getCurrencySymbol, getRegionalCityLabel, getRegionalTitleCity, getTierMarket, isAuRegionalShow, isUkRegionalShow, londonTitleNeedsSuffix } from '@/lib/market-utils';
+import { getCurrencySymbol, getRegionalCityLabel, getRegionalTitleCity, getTierMarket, isAuRegionalShow, isUkRegionalShow, isUkTour, londonTitleNeedsSuffix } from '@/lib/market-utils';
 import { isOperaShow, getOperaHouseSuffix, getOperaMarketLabel } from '@/lib/show-market';
 import { liveInHdLine, liveInHdDescription } from '@/lib/met-live-in-hd';
 import { getOptimizedImageUrl } from '@/lib/images';
@@ -228,7 +228,7 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
   const tourNow = isTourMeta && show.status !== 'closed' ? getTourNowNextForShow(show)?.now : null;
   const venuePhrase = (label: string) => (tourNow
     ? ` Now in ${tourNow.city} (${tourNow.venue}) through ${formatShowDate(tourNow.end, { month: 'short', day: 'numeric' })}.`
-    : isTourMeta ? ` ${label} on tour.` : show.venue ? ` ${label} at ${show.venue}.` : ` ${label}.`);
+    : isUkTour(show) || isTourMeta ? ` ${label} on tour.` : show.venue ? ` ${label} at ${show.venue}.` : ` ${label}.`);
   const statusPart = statusLabel ? venuePhrase(statusLabel) : '';
   // A regional production's description names its city too ("My Fair Lady in Melbourne, Australia").
   const descTitle = isBroadwayTryout ? `${show.title}'s ${cityLabel ?? 'pre-Broadway'} tryout` : cityLabel ? `${show.title} in ${cityLabel}` : show.title;
