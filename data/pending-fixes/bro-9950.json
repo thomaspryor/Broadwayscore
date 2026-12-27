@@ -1,7 +1,7 @@
 {
   "issueNumber": "bro-9950",
   "planId": "5a15297b-a965-4297-a98d-de803f031487",
-  "status": "pending",
+  "status": "applied",
   "createdAt": "2026-12-27T01:06:36.744Z",
   "submitter": {
     "name": null,
@@ -166,5 +166,41 @@
         "description": "Cousin from the same repertory announcement: summer/autumn 2027 envelope only. National Theatre dates remain null; October 13-30 are Abbey Theatre transfer dates, not London dates. Source checked 2026-12-27: https://www.whatsonstage.com/news/cast-including-tracy-letts-monica-dolan-and-ciaran-hinds-to-join-paul-mescal-in-national-theatres-repertory-shows_1731271/"
       }
     ]
-  }
+  },
+  "executedAt": "2026-12-27T03:57:13.487Z",
+  "results": [
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast already [{\"name\":\"Tracy Letts\",\"role\":\"Willy Loman\"},{\"name\":\"Monica Dolan\",\"role\":\"Linda Loman\"},{\"name\":\"Paul Mescal\",\"role\":\"Biff Loman\"},{\"name\":\"Ciarán Hinds\",\"role\":\"Uncle Ben\"},{\"name\":\"Peter Corboy\",\"role\":\"Howard\"},{\"name\":\"Eimhin Fitzgerald Doherty\",\"role\":\"Stanley\"},{\"name\":\"Aisling Loftus\",\"role\":\"Miss Forsythe\"},{\"name\":\"Julian Moore-Cook\",\"role\":\"Bernard\"}], pins refreshed for death-of-a-salesman-west-end-2026",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for death-of-a-salesman-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: announcedRunWindow updated for death-of-a-salesman-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: cast already [{\"name\":\"Paul Mescal\",\"role\":\"Michael Carney\"},{\"name\":\"Peter Corboy\",\"role\":\"Hugo Carney\"},{\"name\":\"Eimhin Fitzgerald Doherty\",\"role\":\"Des Carney\"},{\"name\":\"Ryan Donaldson\",\"role\":\"Iggy Carney\"},{\"name\":\"Ciarán Hinds\",\"role\":\"Dada\"},{\"name\":\"Aisling Loftus\",\"role\":\"Betty\"},{\"name\":\"Julian Moore-Cook\",\"role\":\"Mush\"}], pins refreshed for a-whistle-in-the-dark-west-end-2026",
+      "noop": true
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: creativeTeam updated for a-whistle-in-the-dark-west-end-2026"
+    },
+    {
+      "action": "data-edit",
+      "ok": true,
+      "msg": "shows.json: announcedRunWindow updated for a-whistle-in-the-dark-west-end-2026"
+    }
+  ],
+  "executedIn": "ci"
 }
